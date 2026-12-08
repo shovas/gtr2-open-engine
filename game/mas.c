@@ -736,6 +736,19 @@ static int file_at(const char *from, const char *rel, char *out, size_t cap) {
     return plat_stat(out, &st) >= 0 && !st.is_dir;
 }
 
+static int mas_search_mas_try_open(MasSearch *s, const char *path) {
+    int i;
+    /* avoid reopening same archive */
+    for (i = 0; i < s->mas_count; i++) {
+        if (strcmp(s->mas[i].path, path) == 0) return 1;
+    }
+    if (mas_index_open(&s->mas[s->mas_count], path)) {
+        s->mas_count++;
+        return 1;
+    }
+    return 0;
+}
+
 int mas_search_mas(MasSearch *s, const char *name) {
     char path[PATH_CAP];
     int i;
@@ -744,11 +757,23 @@ int mas_search_mas(MasSearch *s, const char *name) {
     }
     for (i = 0; i < s->dir_count; i++) {
         if (file_at(s->dirs[i].path, name, path, sizeof(path))) {
-            if (mas_index_open(&s->mas[s->mas_count], path)) {
-                s->mas_count++;
-                return 1;
+            return mas_search_mas_try_open(s, path);
+        }
+    }
+    /* GTR2 fallback: some .gtr MAS files (e.g. STEX.GTR) are referenced without a path
+       that resolves from the CAS/SCN search dirs; try common GTR2 locations. */
+    if (s->dir_count > 0 && s->dirs[0].path[0]) {
+        static const char *const prefixes[] = {
+            "GameData/Teams/", "GameData/Locations/", "GameData/Shared/", "GameData/Sounds/", ""
+        };
+        for (i = 0; i < (int)(sizeof(prefixes) / sizeof(prefixes[0])); i++) {
+            snprintf(path, sizeof(path), "%s/%s%s", s->dirs[0].path, prefixes[i], name);
+            if (plat_stat(path, &(PlatStat){0}) >= 0) { /* exists? */
+                PlatStat st;
+                if (plat_stat(path, &st) >= 0 && !st.is_dir) {
+                    if (mas_search_mas_try_open(s, path)) return 1;
+                }
             }
-            return 0;
         }
     }
     return 0;

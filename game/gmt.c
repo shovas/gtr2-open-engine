@@ -912,6 +912,17 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
             /* fallback: material name as DDS */
             snprintf(m->texture, sizeof(m->texture), "%.120s.dds", m->name);
         }
+        /* Populate minimal stage/level so track renderer (which reads stages) can load textures. */
+        m->stage_count = 1;
+        m->base = 0;
+        m->level = 0;
+        m->levels[0].first = 0;
+        m->levels[0].count = 1;
+        str_copy(m->levels[0].shader, sizeof(m->levels[0].shader), "L0DIFFUSET0");
+        str_copy(m->stages[0].texture, sizeof(m->stages[0].texture), m->texture);
+        m->stages[0].type = 1; /* diffuse */
+        m->stages[0].index = 0;
+        m->stages[0].mip_levels = -1;
     }
     free(starts);
 }
