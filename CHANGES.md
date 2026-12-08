@@ -23,6 +23,7 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Added minimal non-`autotest.txt` bootstrap selection via CLI/env (`--track=... --veh=... --race --drive` / `RFPC_TRACK` / `RFPC_VEH`) so a different GTR2 track/car can be started without `autotest.txt` (evidenced: Barcelona+Porsche 996 Cup, `Race begins`, repeated `perf drive`; RF1 regression still passes).
 - Added `--list` CLI mode to print scanned catalog tracks/vehicles and exit (useful for GTR2 installs without UI/rFm; evidenced under Wine on GTR2Steam, exit 0, 34 tracks/145 vehicles listed).
 - Corrected GTR2 MAS fallback search to derive install root from `GameData` paths (avoids building invalid `trackdir/GameData/...` lookups); no measured missing-texture reduction on sampled Donington case, but no regression (GTR2 Donington + RF1 Toban_Long smoke still pass under Wine).
+- Added `scripts/smoke_gtr2_wine.sh` for repeatable GTR2 Wine smoke runs (`--mode quick|normal|full`, `--nice/--ionice`, timeout/root/wine overrides, per-case keyline evidence and summary). Quick mode verified (Donington+Viper, `Race begins`, `perf drive`, PASS).
 
 ### 2026-05-08 15:45:00 +0200
 
