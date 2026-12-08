@@ -26,12 +26,16 @@ Plan created from the documentation review; progressed without blocking on decis
 - [x] Decision recorded: import clean Open-rFactor baseline snapshot into this repo, then adapt for GTR2; keep GPL/NOTICE obligations. (`knowledge/topics/codebase-strategy.md`)
 - [x] MVP defined: buildable PC baseline, RF1 regression, then GTR2 install/content-loading slice behind explicit port toggles.
 
-## Phase 5 — Engine bring-up (blocked/next)
+## Phase 5 — Engine bring-up (in progress)
 - [x] `scripts/import_openrfactor_baseline.sh` prepared (dry-run shows upstream `0.8.0` / `152bfc8`).
 - [x] Baseline import executed (Open-rFactor `0.8.0` / `152bfc8` source snapshot imported, `.git` excluded; Open-GTR2-owned docs/license/scripts/knowledge preserved by import script).
-- [ ] Build on Windows toolchain (CMake/zig/ninja/Vulkan SDK) per Open-rFactor docs.
-- [ ] RF1Vanilla regression baseline.
-- [ ] GTR2Steam adaptation slice with evidence.
+- [x] Linux cross-build succeeded (`scripts/build_pc_linux.sh`, ziglang+cmake+ninja, minimal Vulkan SDK headers + glslang DLL): produced `dist/rfpc/rfpc.exe` (PE32+ x64 Windows GUI).
+- [x] RF1Vanilla smoke under Wine: rfpc.exe initialized Vulkan (GTX 1060), loaded RF1 content/menu, ran until timeout (evidence: `rfpc_rf1_2.log`).
+- [x] GTR2Steam detection under Wine: rfpc.exe initialized Vulkan, loaded `GTR2/UIData/GAME.DIC`, detected GTR2 install and reported missing UI bootstrap (evidence: `rfpc_gtr2_4.log`). `game/main.c` updated to accept GTR2 root marker (`gtr2ui.mnu`/`GTR2.exe`).
+- [ ] Native GTR2 UI/bootstrap path (GTR2 has no `UI.OSC`; need CLI/bootstrap launcher or GTR2 UI loader).
+- [ ] Full Windows toolchain validation (native Windows build).
+- [ ] RF1Vanilla regression baseline beyond smoke.
+- [ ] GTR2Steam adaptation slice with evidence (track/car load, session).
 
 ## Not feasible in this session / environment
 - Windows PC build/Vulkan SDK validation (this host is Linux, no Vulkan SDK toolchain configured here).

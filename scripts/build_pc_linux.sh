@@ -52,4 +52,12 @@ ionice -c 3 -n "$IONICE_VAL" nice -n "$NICE_VAL" \
 ionice -c 3 -n "$IONICE_VAL" nice -n "$NICE_VAL" \
   cmake --build "$BUILD" -j "$JOBS"
 
-echo "[result] build finished. Check $BUILD and dist output." 
+# Restore runtime glslang DLLs (build copies dummy glslang.dll from fake SDK).
+GLANG_BIN="$HOME/tmp/opencode/vulkansdk/Bin"
+GLANG_DEPS="$HOME/tmp/opencode"
+for f in glslang.dll; do [ -f "$GLANG_BIN/$f" ] && cp "$GLANG_BIN/$f" "$DIST/" 2>/dev/null || true; done
+for f in   "$GLANG_DEPS/gcc14/mingw64/bin/libstdc++-6.dll"   "$GLANG_DEPS/gcc14/mingw64/bin/libgcc_s_seh-1.dll"   "$GLANG_DEPS/winp/mingw64/bin/libwinpthread-1.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools-opt.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools-shared.dll"   "$GLANG_DEPS/glslangpkg/mingw64/bin/libglslang-default-resource-limits.dll"   "$GLANG_DEPS/glslangpkg/mingw64/bin/SPIRV.dll"; do
+  [ -f "$f" ] && cp "$f" "$DIST/" 2>/dev/null || true
+done
+
+echo "[result] build finished. Check $BUILD and $DIST (glslang runtime DLLs restored if available)."
