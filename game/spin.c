@@ -12622,7 +12622,19 @@ static int veh_ref(const char *name, const char *ext, char *out, size_t cap) {
         return 0;
     }
     vehicles_dir(vrel, sizeof(vrel));
-    return g_root[0] && resolve_from(g_root, vrel, vabs, sizeof(vabs)) && veh_ref_find(g_veh_dir, vabs, name, ext, out, cap);
+    if (g_root[0] && resolve_from(g_root, vrel, vabs, sizeof(vabs)) && veh_ref_find(g_veh_dir, vabs, name, ext, out, cap)) return 1;
+    /* GTR2 uses .cas graphics files (same GEN format) and stores cars under Teams. */
+    if (ext && strcmp(ext, ".gen") == 0) {
+        if (g_root[0] && resolve_from(g_root, vrel, vabs, sizeof(vabs)) && veh_ref_find(g_veh_dir, vabs, name, ".cas", out, cap)) return 1;
+    }
+    /* GTR2 fallback: search up from car dir to GameData (Teams layout has no VehiclesDir). */
+    if (g_root[0]) {
+        char gdata[PATH_CAP];
+        snprintf(gdata, sizeof(gdata), "%s/GameData", g_root);
+        if (veh_ref_find(g_veh_dir, gdata, name, ext, out, cap)) return 1;
+        if (ext && strcmp(ext, ".gen") == 0 && veh_ref_find(g_veh_dir, gdata, name, ".cas", out, cap)) return 1;
+    }
+    return 0;
 }
 
 /* Texture detail of a car load (spec_cameras 5.2.4): the override when set (>= 0), else the detail. */
