@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-08 11:12:04 -0500
+
+- Added `knowledge/` project-memory skeleton (`INDEX.md`, `SUMMARY.md`, `SOURCES.md`, `CHANGELOG.md`, `topics/`) for cross-session discovery.
+- Refined agent instructions in `AGENTS.md` (version-control practice, documentation maintenance rules, knowledge workflow, and tooling defaults).
+
 ## 2026-12-08 11:08:10 -0500
 
 - Initialized the Open-GTR2 repository (`git` repo created).

@@ -27,15 +27,31 @@
 - Add continuous logging for long-running tools (realtime progress; no more than 1 log line/sec per channel) and benchmarking (wall time, CPU, max RSS, IO/throughput as applicable).
 - Keep outputs reproducible/stable; avoid timestamps/random ordering in generated artifacts except explicit logs/reports.
 
-## End-user docs to maintain
-- `CHANGES.md` — newest-first, timestamped entries (release-notes source).
-- `FEATURES.md` — brief user-facing feature overview.
-- `CAPABILITIES.md` — lower-level technical capabilities (possible even if not typical user flow).
-- `DEPENDENCIES.md` — required/optional software, repos, folders, and setup notes.
-- Update these when user-visible behavior/capabilities/deps change.
+## Project documentation (maintain; accuracy is part of completion)
+- `CHANGES.md`: newest-first timestamped (`YYYY-MM-DD HH:MM:SS ±HHMM`) release-note-ready additions/improvements/fixes/removals/breaking changes; user-visible outcomes, not dev activity. Preserve history; correct inaccuracies explicitly. Omit doc housekeeping unless meaningful to users.
+- `FEATURES.md`: brief implemented user-facing features/value, ordered by user relevance; no implementation detail/exhaustive capability lists.
+- `CAPABILITIES.md`: detailed actual technical operations/behaviors, including scope, limitations, prerequisites.
+- `DEPENDENCIES.md`: required/optional external software/libs/tools/projects/services/files/dirs; acquisition/install/config and relevant versions/compatibility; omit standard components unless relevant.
+- After meaningful functionality/requirement/behavior change, review/update only impacted docs. Distinguish implemented/experimental/partial/unsupported/planned; never imply unverified support. Keep terms/claims/versions/limits consistent.
+
+## Reference knowledge (`knowledge/`)
+- Maintain persistent memory for fresh sessions: `knowledge/INDEX.md` (discovery by topic/keyword/alias/use-case), `SUMMARY.md`, `SOURCES.md`, `topics/` (details + exact source locations), `CHANGELOG.md`.
+- At substantive task start, consult `knowledge/INDEX.md`; read relevant topic docs then original sources for authoritative detail. Use targeted search/partial reads; never rely only on memory/summaries when originals exist.
+- Record findings, exact retrieval context (paths/sections/symbols/offsets), contradictions/unknowns; distinguish source facts vs interpretation/hypotheses/experiments. Reindex only affected material. Keep AGENTS <=8 KiB, master indexes <=16 KiB.
+
+## Problem solving / tooling defaults
+- Own problems end-to-end (investigate -> implement -> verify). Prefer correct, measurable, simple/robust solutions; verify with tests/measurements/evidence.
+- Throttle routine progress logs to <=1/sec (errors/state changes immediate). Parallelize independent work.
+- Expose `--jobs=N` where useful (default physical CPU cores; no arbitrary max). Default `nice` 10 and `ionice` class 3 (idle); expose `--nice=N`/`--ionice=N` overrides where applicable. Report unsupported platform cases.
+- Benchmark material tools (elapsed time; for material jobs peak memory + storage I/O) without disproportionate overhead.
+- Recurring automation/tests must support `--mode quick|normal|full` (default normal): quick <=60s (prefer <=10s) targeted smoke/changed-path checks; normal <=5min broader regression/integration; full comprehensive only on explicit user request (never hooks/commits/pre-push/fallback). Report coverage/duration/results; never auto-escalate.
+- Optimize by evidence: architecture -> algorithms -> data structures/layout -> implementation -> micro-optimizations; measure before/after, keep only proven net wins.
+- Prefer project-relative paths/configurable args/env vars; no hardcoded machine-specific absolute paths in reusable tooling. Document required external/fixed paths and overrides.
 
 ## Git policy
-- Commit coherent, verified changes locally. Do not push automatically.
-- **Push only when the user explicitly requests it in the current prompt.** Previous prompts do not grant future approval.
+- Commit after each user prompt that changes files (when Git exists). Do not create an empty commit when a prompt changes no files.
+- History is for auditing/recovery: do not defer a commit over possible mistakes; fix with a follow-up commit or `git revert`.
+- Do not push automatically. **Push only when the user explicitly requests it in the current prompt.** Previous prompts do not grant future approval.
 - No interactive approval required after an explicit push request; `.githooks/pre-push` is the policy gate. Hooks path is configured via `git config core.hooksPath .githooks`.
+- Rewrite history only when the user explicitly asks.
 - Never commit game assets, binaries from proprietary installs, or secrets.

@@ -1,0 +1,15 @@
+# Knowledge Index
+
+Master discovery index. Keep <=16 KiB. Update when new sources/topics are examined.
+
+## Topics
+
+| Topic | Keywords / aliases | Summary | Detail |
+|---|---|---|---|
+| Open-rFactor reference | open-rfactor, rfpc, rfactor 1, parent engine, port base, vulkan, pc build | Local parent engine checkout; build/layout/constraints reference for Open-GTR2 | [../docs/OPEN_RFACTOR.md](../docs/OPEN_RFACTOR.md) |
+| /home/agentshare resources | agentshare, gtr2.1, gtr2-agent-tools, gtr2-agent-conv, isimotor, simwiki, rfactortools | Local machine reference materials for GTR2/ISI research and tooling | [../docs/AGENTSHARE.md](../docs/AGENTSHARE.md) |
+| Project bootstrap | open-gtr2, scope, status, clean-room | Repo purpose, constraints, current bootstrap status | [../README.md](../README.md), [SUMMARY.md](SUMMARY.md) |
+
+## Source lookup
+
+See [SOURCES.md](SOURCES.md) for examined source paths, authority, and indexing status.
