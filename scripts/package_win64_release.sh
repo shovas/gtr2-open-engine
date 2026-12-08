@@ -1,0 +1,107 @@
+#!/usr/bin/env sh
+set -eu
+
+MODE=release
+NICE_VAL=10
+IONICE_VAL=3
+JOBS=$(lscpu -p=CPU,CORE,SOCKET 2>/dev/null | grep -v '^#' | awk -F, '{print $2"-"$3}' | sort -u | wc -l)
+[ "$JOBS" -gt 0 ] 2>/dev/null || JOBS=$(nproc 2>/dev/null || echo 4)
+BUILD=0
+CLEAN=0
+OUT_NAME="open-gtr2-win64"
+
+usage() {
+  cat <<EOF
+Usage: $0 [--mode release|debug] [--build] [--clean] [--jobs N] [--nice N] [--ionice N] [--out-name NAME]
+Packages the Win64 dist into dist/<name>/ and dist/<name>.zip (no game assets).
+--build runs scripts/build_pc_linux.sh first (Linux cross-build).
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mode) MODE="$2"; shift 2;;
+    --build) BUILD=1; shift;;
+    --clean) CLEAN=1; shift;;
+    --jobs) JOBS="$2"; shift 2;;
+    --nice) NICE_VAL="$2"; shift 2;;
+    --ionice) IONICE_VAL="$2"; shift 2;;
+    --out-name) OUT_NAME="$2"; shift 2;;
+    -h|--help) usage; exit 0;;
+    *) echo "Unknown arg: $1" >&2; usage; exit 2;;
+  esac
+done
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$ROOT_DIR"
+START=$(date +%s)
+
+if [ "$BUILD" -eq 1 ]; then
+  echo "[package] building mode=$MODE jobs=$JOBS nice=$NICE_VAL ionice=$IONICE_VAL"
+  ./scripts/build_pc_linux.sh --mode "$MODE" --jobs "$JOBS" --nice "$NICE_VAL" --ionice "$IONICE_VAL" $( [ "$CLEAN" -eq 1 ] && printf '%s' --clean )
+fi
+
+SRC="dist/rfpc"
+[ -d "$SRC" ] || { echo "ERROR: $SRC not found. Run build first or pass --build." >&2; exit 2; }
+[ -f "$SRC/rfpc.exe" ] || { echo "ERROR: $SRC/rfpc.exe not found." >&2; exit 2; }
+
+DEST="dist/$OUT_NAME"
+ZIP="dist/$OUT_NAME.zip"
+rm -rf "$DEST" "$ZIP"
+mkdir -p "$DEST"
+
+# Core binaries/DLLs
+cp "$SRC"/rfpc.exe "$DEST"/
+for f in "$SRC"/*.dll; do [ -f "$f" ] && cp "$f" "$DEST"/; done
+# Packs/content shipped by build
+for d in licenses pitcrew steeringpack themes weather wheels; do
+  [ -d "$SRC/$d" ] && cp -r "$SRC/$d" "$DEST/$d"
+done
+# Docs/licenses
+for f in LICENSE NOTICE README.md; do [ -f "$f" ] && cp "$f" "$DEST/$f"; done
+cp docs/OPEN_RFACTOR.md "$DEST/OPEN_RFACTOR.md" 2>/dev/null || true
+cp docs/WINDOWS_RELEASE.md "$DEST/WINDOWS_RELEASE.md" 2>/dev/null || true
+
+# Default rfpc.ini (same template as build_pc.ps1, engine-only)
+cat > "$DEST/rfpc.ini" <<'INI'
+; Open-GTR2 / Open-rFactor PC (Win64). Each key can also be given on the command line: --Key value.
+[rfpc]
+; The game installation, read only. Empty: folder above rfpc.exe containing UIData\UI.OSC (rFactor) or GTR2 root detection.
+GameRoot=
+; The PC version's own folder (log.txt, caches), relative to rfpc.exe.
+RunDir=run
+; Width/Height/Fullscreen/Display optional. Leave commented for desktop borderless window.
+;Width=1920
+;Height=1080
+;Fullscreen=1
+;Display=0
+;VSync=0
+;Validation=0
+INI
+
+# Build metadata
+{
+  echo "name=$OUT_NAME"
+  echo "mode=$MODE"
+  echo "date_utc=$(date -u '+%Y-%m-%d %H:%M:%S %z')"
+  echo "source_commit=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
+  echo "platform=windows-x64"
+  echo "builder=linux-cross-zig"
+} > "$DEST/BUILD_INFO.txt"
+
+# Zip (python fallback)
+python3 - <<'PY' "$DEST" "$ZIP"
+import os, sys, zipfile
+root, out = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+    for dp, _, fns in sorted(os.walk(root)):
+        for fn in sorted(fns):
+            p = os.path.join(dp, fn)
+            z.write(p, os.path.relpath(p, os.path.dirname(root)))
+print(out)
+PY
+
+ELAPSED=$(( $(date +%s) - START ))
+SIZE=$(du -sb "$DEST" 2>/dev/null | awk '{print $1}')
+ZSIZE=$(du -sb "$ZIP" 2>/dev/null | awk '{print $1}')
+echo "[package] dest=$DEST size_bytes=${SIZE:-?} zip=$ZIP zip_bytes=${ZSIZE:-?} elapsed_s=$ELAPSED"
