@@ -22,6 +22,7 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - GTR2 stub bootstrap (no `UI.OSC`, no `autotest.txt`) now auto-selects a default catalog track/vehicle and starts a drivable race session (evidenced: Anderstorp+BMW M3 GTR, `Race begins`, repeated `perf drive`). Full original GTR2 UI/mod/rFm selection flow is still not implemented.
 - Added minimal non-`autotest.txt` bootstrap selection via CLI/env (`--track=... --veh=... --race --drive` / `RFPC_TRACK` / `RFPC_VEH`) so a different GTR2 track/car can be started without `autotest.txt` (evidenced: Barcelona+Porsche 996 Cup, `Race begins`, repeated `perf drive`; RF1 regression still passes).
 - Added `--list` CLI mode to print scanned catalog tracks/vehicles and exit (useful for GTR2 installs without UI/rFm; evidenced under Wine on GTR2Steam, exit 0, 34 tracks/145 vehicles listed).
+- Corrected GTR2 MAS fallback search to derive install root from `GameData` paths (avoids building invalid `trackdir/GameData/...` lookups); no measured missing-texture reduction on sampled Donington case, but no regression (GTR2 Donington + RF1 Toban_Long smoke still pass under Wine).
 
 ### 2026-05-08 15:45:00 +0200
 

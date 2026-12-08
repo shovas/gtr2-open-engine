@@ -761,17 +761,38 @@ int mas_search_mas(MasSearch *s, const char *name) {
         }
     }
     /* GTR2 fallback: some .gtr MAS files (e.g. STEX.GTR) are referenced without a path
-       that resolves from the CAS/SCN search dirs; try common GTR2 locations. */
+       that resolves from the CAS/SCN search dirs; try common GTR2 locations relative to
+       the install root (derived from a GameData/* dir when possible). */
     if (s->dir_count > 0 && s->dirs[0].path[0]) {
         static const char *const prefixes[] = {
             "GameData/Teams/", "GameData/Locations/", "GameData/Shared/", "GameData/Sounds/", ""
         };
-        for (i = 0; i < (int)(sizeof(prefixes) / sizeof(prefixes[0])); i++) {
-            snprintf(path, sizeof(path), "%s/%s%s", s->dirs[0].path, prefixes[i], name);
-            if (plat_stat(path, &(PlatStat){0}) >= 0) { /* exists? */
-                PlatStat st;
-                if (plat_stat(path, &st) >= 0 && !st.is_dir) {
-                    if (mas_search_mas_try_open(s, path)) return 1;
+        char root[PATH_CAP];
+        int r;
+        root[0] = 0;
+        /* derive install root from first dir containing /GameData/ */
+        {
+            const char *p = strstr(s->dirs[0].path, "/GameData/");
+            const char *p2 = strstr(s->dirs[0].path, "\\GameData\\");
+            const char *q = p ? p : p2;
+            if (q) {
+                size_t len = (size_t)(q - s->dirs[0].path);
+                if (len >= sizeof(root)) len = sizeof(root) - 1;
+                memcpy(root, s->dirs[0].path, len);
+                root[len] = 0;
+            } else {
+                str_copy(root, sizeof(root), s->dirs[0].path);
+            }
+        }
+        for (r = 0; r < 2; r++) {
+            const char *base = (r == 0) ? root : s->dirs[0].path;
+            for (i = 0; i < (int)(sizeof(prefixes) / sizeof(prefixes[0])); i++) {
+                snprintf(path, sizeof(path), "%s/%s%s", base, prefixes[i], name);
+                {
+                    PlatStat st;
+                    if (plat_stat(path, &st) >= 0 && !st.is_dir) {
+                        if (mas_search_mas_try_open(s, path)) return 1;
+                    }
                 }
             }
         }
