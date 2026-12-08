@@ -898,14 +898,18 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
         m->ambient[0]=m->ambient[1]=m->ambient[2]=m->ambient[3]=1.0f;
         m->base = -1;
         read_cstr(raw, raw_size, 0, 63, m->name, sizeof(m->name));
-        /* Prefer stage 3 (4th block) for texture name, then scan whole material. */
+        /* Prefer stage 3 (4th block) for texture name, then other stages, then whole material. */
         if (raw_size >= 152 + 4 * 264) {
-            const uint8_t *s3 = raw + 152 + 3 * 264;
-            /* try common offsets first */
-            read_cstr(s3, 264, 28, 63, m->texture, sizeof(m->texture));
-            if (!gmt2_has_tex_ext(m->texture)) m->texture[0] = 0;
-            if (!m->texture[0]) { read_cstr(s3, 264, 200, 63, m->texture, sizeof(m->texture)); if (!gmt2_has_tex_ext(m->texture)) m->texture[0] = 0; }
-            if (!m->texture[0]) gmt2_scan_tex(s3, 264, m->texture, sizeof(m->texture));
+            int si;
+            /* stage 3 first (most common observed location), then 0,1,2 */
+            int order[4] = {3, 0, 1, 2};
+            for (si = 0; si < 4 && !m->texture[0]; si++) {
+                const uint8_t *stg = raw + 152 + order[si] * 264;
+                read_cstr(stg, 264, 28, 63, m->texture, sizeof(m->texture));
+                if (!gmt2_has_tex_ext(m->texture)) m->texture[0] = 0;
+                if (!m->texture[0]) { read_cstr(stg, 264, 200, 63, m->texture, sizeof(m->texture)); if (!gmt2_has_tex_ext(m->texture)) m->texture[0] = 0; }
+                if (!m->texture[0]) gmt2_scan_tex(stg, 264, m->texture, sizeof(m->texture));
+            }
         }
         if (!m->texture[0] && raw_size > 0) gmt2_scan_tex(raw, raw_size, m->texture, sizeof(m->texture));
         if (!m->texture[0] && m->name[0]) {
