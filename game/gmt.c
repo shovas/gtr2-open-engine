@@ -927,6 +927,22 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
         m->stages[0].type = 1; /* diffuse */
         m->stages[0].index = 0;
         m->stages[0].mip_levels = -1;
+        /* Minimal GTR2 cutout heuristic (no full shader/flag decode yet): common foliage/fence/crowd
+           materials need alpha test to avoid opaque quads. Conservative name match only. */
+        {
+            const char *n = m->name[0] ? m->name : m->texture;
+            char u[128]; size_t k = 0;
+            while (n[k] && k + 1 < sizeof(u)) { char c = n[k]; u[k++] = (c >= 'a' && c <= 'z') ? (char)(c - 'a' + 'A') : c; }
+            u[k] = 0;
+            if (strstr(u, "FENCE") || strstr(u, "TREE") || strstr(u, "BUSH") || strstr(u, "LEAF") ||
+                strstr(u, "CROWD") || strstr(u, "PEOPLE") || strstr(u, "MARSHAL") || strstr(u, "FLAG") ||
+                strstr(u, "WIRE") || strstr(u, "CHAIN") || strstr(u, "NET") || strstr(u, "BANNER") ||
+                strstr(u, "SCRN")) {
+                m->chroma = 1;
+                m->stages[0].flags |= GMT_STAGE_KEY;
+                m->stages[0].alpha_ref = 1;
+            }
+        }
     }
     free(starts);
 }

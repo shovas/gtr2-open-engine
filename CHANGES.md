@@ -21,6 +21,11 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Documented/evidenced remaining GTR2 bootstrap gaps: no binary `.trk` files observed in GTR2Steam/`../isimotor` scans (text CUBEASF/comment-style only); no-autotest Wine launch detects GTR2, loads stub menu, and scans catalog (145 vehicles/34 tracks) without crash.
 - GTR2 stub bootstrap (no `UI.OSC`, no `autotest.txt`) now auto-selects a default catalog track/vehicle and starts a drivable race session (evidenced: Anderstorp+BMW M3 GTR, `Race begins`, repeated `perf drive`). Full original GTR2 UI/mod/rFm selection flow is still not implemented.
 - Added minimal non-`autotest.txt` bootstrap selection via CLI/env (`--track=... --veh=... --race --drive` / `RFPC_TRACK` / `RFPC_VEH`) so a different GTR2 track/car can be started without `autotest.txt` (evidenced: Barcelona+Porsche 996 Cup, `Race begins`, repeated `perf drive`; RF1 regression still passes).
+
+### 2026-05-08 15:45:00 +0200
+
+#### Changed
+- GTR2 GMT 2.10 material loading now applies a conservative alpha-test/chroma heuristic for common cutout material names (fence/tree/bush/leaf/crowd/people/marshal/flag/wire/chain/net/banner/scrn) to avoid obviously opaque cutout quads; heuristic only (no full GTR2 shader/blend/material-flag decode). GTR2 Donington race/drive and RF1 Toban_Long regression still pass under Wine autotest.
 - GTR2 `.trk` empty-scene fallback is now treated as a loaded track when AIW/grid data is present, allowing GTR2 autotest to start a drivable race session under Wine.
 - GTR2 text `.trk` scene files (CUBEASF/SCN-like) are now loaded as real track scenes. Donington Wine autotest now loads real track geometry/collision (`686/686 meshes`, `167687` collision triangles kept) and runs a drivable race session (`session: Race begins`, repeated `perf drive` with track batches drawn).
 - RF1 Wine autotest race/drive regression (Toban_Long, form06_01.veh) starts a race session and produces repeated `perf drive` frames (no regression observed from GTR2 changes).
