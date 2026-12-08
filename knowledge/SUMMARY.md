@@ -12,4 +12,5 @@
 ## Open questions / next decisions
 - MVP scope for Open-GTR2 (first playable GTR2 path vs. menu/content parity).
 - How to structure the Open-GTR2 codebase relative to Open-rFactor (fork/copy-in/adapt) while preserving GPL/NOTICE obligations.
-- Which GTR2 format/behavior deltas vs rFactor 1 must be handled first (content loading, vehicle/track formats, UI, physics constants). 
+- Which GTR2 format/behavior deltas vs rFactor 1 must be handled first (content loading, vehicle/track formats, UI, physics constants).
+- When to copy in runnable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (most pertinent game folders); keep originals read-only and assets out of git. 

@@ -15,6 +15,7 @@
 - `../Open-rFactor` — parent engine (GPL-3.0-or-later, see its `LICENSE`/`NOTICE`). Use as implementation reference.
 - `/home/agentshare` — local GTR2/ISI material (docs, tools, decomp/research). See `docs/AGENTSHARE.md`.
 - `../isimotor` — local ISI-motor asset library (game installs/tools/docs; external mount symlink). See `docs/ISIMOTOR.md`.
+- **Most pertinent game folders:** `../isimotor/GTR2Steam` (primary GTR2 target) and `../isimotor/RF1Vanilla` (rFactor 1 reference). Future work will need local runnable copies for testing; keep originals read-only and never commit game assets.
 
 ## Commands / verification (current)
 - No build/test commands in this repo yet.
