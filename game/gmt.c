@@ -816,6 +816,106 @@ static int gtr2_version_ok(const uint8_t *p) {
     return 1;
 }
 
+static int gmt2_has_tex_ext(const char *s) {
+    const char *dot = strrchr(s, '.');
+    if (!dot) return 0;
+    dot++;
+    return (c_icmp(dot, "dds") == 0 || c_icmp(dot, "tga") == 0 || c_icmp(dot, "bmp") == 0);
+}
+
+static void gmt2_scan_tex(const uint8_t *p, size_t n, char *out, size_t cap) {
+    size_t i = 0;
+    while (i < n) {
+        size_t j;
+        char name[128];
+        size_t len;
+        if (p[i] < 32 || p[i] >= 127) { i++; continue; }
+        j = i;
+        while (j < n && p[j] >= 32 && p[j] < 127) j++;
+        len = j - i;
+        if (len >= 4 && len < sizeof(name)) {
+            memcpy(name, p + i, len);
+            name[len] = 0;
+            if (gmt2_has_tex_ext(name)) { str_copy(out, cap, name); return; }
+        }
+        i = j + 1;
+    }
+}
+
+static int gmt2_find_mat_starts(const uint8_t *tail, size_t tail_size, uint32_t count, uint32_t *starts) {
+    uint32_t found = 0;
+    size_t i;
+    if (count == 0 || count > 4096) return 0;
+    for (i = 8; i + 152 + 2 <= tail_size && found < count + 16; i++) {
+        if (tail[i + 152] == 'L' && tail[i + 153] == '0') {
+            /* plausible record start: L0 at +152 */
+            if (found < count) starts[found] = (uint32_t)i;
+            found++;
+            /* skip ahead a bit to avoid duplicate hits inside same record */
+            i += 151;
+        }
+    }
+    if (found == count && starts[0] == 8) return 1;
+    /* fallback: equal split */
+    if (tail_size > 8) {
+        uint32_t rec = (uint32_t)((tail_size - 8) / count);
+        if (rec >= 152 + 264) {
+            for (i = 0; i < count; i++) starts[i] = 8 + (uint32_t)i * rec;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh) {
+    uint32_t obj_off, count = 0;
+    const uint8_t *tail;
+    size_t tail_size;
+    uint32_t *starts = 0;
+    uint32_t i;
+    mesh->material_count = 0;
+    mesh->materials = 0;
+    if (size < 8) return;
+    obj_off = rd32(data + 0);
+    if (obj_off + 8 > size || obj_off < 0x174) return;
+    tail = data + obj_off;
+    tail_size = size - obj_off;
+    count = rd32(tail + 4);
+    if (count == 0 || count > 4096) return;
+    starts = (uint32_t *)malloc((count + 1) * sizeof(uint32_t));
+    if (!starts) return;
+    if (!gmt2_find_mat_starts(tail, tail_size, count, starts)) { free(starts); return; }
+    mesh->materials = (GmtMaterial *)calloc(count, sizeof(GmtMaterial));
+    if (!mesh->materials) { free(starts); return; }
+    mesh->material_count = (int)count;
+    for (i = 0; i < count; i++) {
+        size_t start = starts[i];
+        size_t end = (i + 1 < count) ? starts[i + 1] : tail_size;
+        size_t raw_size = (end > start && end <= tail_size) ? (end - start) : 0;
+        const uint8_t *raw = tail + start;
+        GmtMaterial *m = &mesh->materials[i];
+        m->diffuse[0]=m->diffuse[1]=m->diffuse[2]=m->diffuse[3]=1.0f;
+        m->ambient[0]=m->ambient[1]=m->ambient[2]=m->ambient[3]=1.0f;
+        m->base = -1;
+        read_cstr(raw, raw_size, 0, 63, m->name, sizeof(m->name));
+        /* Prefer stage 3 (4th block) for texture name, then scan whole material. */
+        if (raw_size >= 152 + 4 * 264) {
+            const uint8_t *s3 = raw + 152 + 3 * 264;
+            /* try common offsets first */
+            read_cstr(s3, 264, 28, 63, m->texture, sizeof(m->texture));
+            if (!gmt2_has_tex_ext(m->texture)) m->texture[0] = 0;
+            if (!m->texture[0]) { read_cstr(s3, 264, 200, 63, m->texture, sizeof(m->texture)); if (!gmt2_has_tex_ext(m->texture)) m->texture[0] = 0; }
+            if (!m->texture[0]) gmt2_scan_tex(s3, 264, m->texture, sizeof(m->texture));
+        }
+        if (!m->texture[0] && raw_size > 0) gmt2_scan_tex(raw, raw_size, m->texture, sizeof(m->texture));
+        if (!m->texture[0] && m->name[0]) {
+            /* fallback: material name as DDS */
+            snprintf(m->texture, sizeof(m->texture), "%.120s.dds", m->name);
+        }
+    }
+    free(starts);
+}
+
 /* GTR2/GTL GMT (magic at 0x08, "GMOTOR_GMT_2.10"). Observed layout (gmt-format.md):
    0x00 object/material list offset, 0x16C u32 count/u32 first_record, records 108 bytes (27*u32):
    [1]=flags [2]=material [3]=vertex_count [4]=vertex_offset [10]=index_count [11]=index_offset.
@@ -830,18 +930,21 @@ static int parse_gtr2_plain(const uint8_t *data, size_t size, GmtMesh *mesh, int
     if (count == 0 || count > 1024 || first < 0x210 || first + (size_t)count * 108 > size) return 0;
     mesh->flags = rd32(data + 4);
     read_cstr(data, size, 0x194, 63, mesh->name, sizeof(mesh->name));
-    /* No RF1 matrix/materials in this layout; use identity and default material. */
+    /* No RF1 matrix in this layout; use identity. Parse material table for texture names. */
     {
         mesh->basis[0] = mesh->basis[4] = mesh->basis[8] = 1.0f;
     }
-    mesh->material_count = 1;
-    mesh->materials = calloc(1, sizeof(GmtMaterial));
-    if (!mesh->materials) return 0;
-    str_copy(mesh->materials[0].name, sizeof(mesh->materials[0].name), "default");
-    str_copy(mesh->materials[0].texture, sizeof(mesh->materials[0].texture), "default.dds");
-    mesh->materials[0].diffuse[0]=mesh->materials[0].diffuse[1]=mesh->materials[0].diffuse[2]=mesh->materials[0].diffuse[3]=1.0f;
-    mesh->materials[0].ambient[0]=mesh->materials[0].ambient[1]=mesh->materials[0].ambient[2]=mesh->materials[0].ambient[3]=1.0f;
-    mesh->materials[0].base = -1;
+    gmt2_read_materials(data, size, mesh);
+    if (mesh->material_count <= 0 || !mesh->materials) {
+        mesh->material_count = 1;
+        mesh->materials = calloc(1, sizeof(GmtMaterial));
+        if (!mesh->materials) return 0;
+        str_copy(mesh->materials[0].name, sizeof(mesh->materials[0].name), "default");
+        str_copy(mesh->materials[0].texture, sizeof(mesh->materials[0].texture), "default.dds");
+        mesh->materials[0].diffuse[0]=mesh->materials[0].diffuse[1]=mesh->materials[0].diffuse[2]=mesh->materials[0].diffuse[3]=1.0f;
+        mesh->materials[0].ambient[0]=mesh->materials[0].ambient[1]=mesh->materials[0].ambient[2]=mesh->materials[0].ambient[3]=1.0f;
+        mesh->materials[0].base = -1;
+    }
     mesh->prims = calloc(count, sizeof(GmtPrim));
     if (!mesh->prims) return 0;
     at = (int *)malloc(count * sizeof(int));
@@ -851,14 +954,29 @@ static int parse_gtr2_plain(const uint8_t *data, size_t size, GmtMesh *mesh, int
         const uint8_t *rec = data + first + (size_t)i * 108;
         uint32_t vc = rd32(rec + 12);
         uint32_t vo = rd32(rec + 16);
+        uint32_t v5 = rd32(rec + 20);
+        uint32_t v6 = rd32(rec + 24);
+        uint32_t v7 = rd32(rec + 28);
+        uint32_t v8 = rd32(rec + 32);
         uint32_t ic = rd32(rec + 40);
         uint32_t io = rd32(rec + 44);
         uint32_t mat = rd32(rec + 8);
         uint32_t j;
         GmtPrim *prim;
+        const uint8_t *uvs = 0;
         if (vc == 0 || vc > 65535 || ic < 3) continue;
         if ((size_t)vo + (size_t)vc * 32 > size) continue;
         if ((size_t)io + 4 + (size_t)ic * 2 > size) continue;
+        /* UV stream (GTR2): 32 bytes/vertex, U/V at +4/+8. Prefer stream2. */
+        if (v6 > 0) {
+            uint32_t s2o = 0, s3o = 0;
+            if (v7 > v6 && (size_t)v7 <= size && (v7 - v6) == vc * 32) s2o = v6;
+            else if (io > v6 && (io - v6) == vc * 32 && (size_t)io <= size) s2o = v6;
+            if (v8 > v7 && v7 > 0 && (size_t)v8 <= size && (v8 - v7) == vc * 32) s3o = v7;
+            if (s2o && (size_t)s2o + (size_t)vc * 32 <= size) uvs = data + s2o;
+            else if (s3o && (size_t)s3o + (size_t)vc * 32 <= size) uvs = data + s3o;
+        }
+        (void)v5; (void)v8;
         prim = &mesh->prims[mesh->prim_count];
         memset(prim, 0, sizeof(*prim));
         prim->material = (mat < (uint32_t)mesh->material_count) ? (int)mat : 0;
@@ -876,7 +994,12 @@ static int parse_gtr2_plain(const uint8_t *data, size_t size, GmtMesh *mesh, int
                 float len = dst[3]*dst[3]+dst[4]*dst[4]+dst[5]*dst[5];
                 if (!(len > 0.0000001f)) { dst[3]=0; dst[4]=1; dst[5]=0; }
             }
-            dst[6] = 0.0f; dst[7] = 0.0f; /* no UV in base 32-byte vertex */
+            if (uvs) {
+                dst[6] = rdf(uvs + (size_t)j * 32 + 4);
+                dst[7] = rdf(uvs + (size_t)j * 32 + 8);
+            } else {
+                dst[6] = 0.0f; dst[7] = 0.0f;
+            }
         }
         /* indices: 4-byte lead + u16. Observed: may be triangle list or strip. */
         {
