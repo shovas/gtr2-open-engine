@@ -1,0 +1,36 @@
+# Codebase strategy (decision)
+
+## Decision (2026-12-08)
+Use **Option B+: import a clean Open-rFactor baseline snapshot into this repo, then adapt for GTR2** (fork-structured in git history, but not a live GitHub fork workflow).
+
+### Why
+- Open-rFactor is the proven parent engine; rebuilding from scratch wastes evidence already encoded there.
+- A snapshot import gives a buildable baseline and keeps Open-GTR2 history auditable in one repo.
+- We can still diff against `../Open-rFactor` (canonical local reference) and selectively port upstream fixes.
+
+### Rejected / deferred
+- **Live fork tracking as primary workflow**: useful later, but this workspace already has a local reference repo and no upstream PR flow.
+- **Minimal reimplementation**: too slow/risky given Open-rFactor already solves most engine concerns.
+
+## Compliance requirements (must do during import)
+- Keep GPL-3.0-or-later licensing and preserve Open-rFactor NOTICE section-7 terms.
+- Preserve "Open-rFactor, by retromodding90" attribution and upstream URL in notices/docs/about.
+- Mark Open-GTR2 as modified/different (name/notices/docs); do not present as Open-rFactor release.
+- Record imported upstream version/commit in `CHANGES.md` and knowledge.
+
+## MVP (proposed)
+1. Buildable PC baseline from imported Open-rFactor code (Windows toolchain).
+2. Run against RF1Vanilla copy as regression baseline.
+3. Add GTR2 install detection/content loading slice (read-only `../isimotor/GTR2Steam` copy) behind explicit port toggles.
+4. Reach menu / basic session load for GTR2 evidence capture.
+
+## First GTR2 deltas to investigate
+- Root marker/config differences (`UIData/UI.OSC` vs GTR2 layout), executable/config naming.
+- Content/package differences (`.gtr`/`.scn`/track formats, vehicle `.veh`/`.hdv` expectations, MAS usage).
+- UI/menu assets and strings.
+- Physics/AI constants only after evidence (do not guess). 
+
+## Verification for import phase
+- `python -I tools/check_build.py` / PC build per Open-rFactor docs passes on Windows.
+- RF1 smoke/regression still works.
+- GTR2 copy loads to first observable milestone with logs/evidence.

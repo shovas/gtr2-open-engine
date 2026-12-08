@@ -2,6 +2,13 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-08 11:28:51 -0500
+
+- Added `LICENSE` (GPL-3.0-or-later) and `NOTICE` documenting Open-GTR2 status and required upstream Open-rFactor attribution/modified-version obligations.
+- Added bootstrap and validation tooling: `scripts/bootstrap.sh`, `scripts/check_docs.py` (quick/normal/full modes, jobs/nice/ionice, benchmark output), and `scripts/prepare_test_install.py` (dry-run-safe local test-copy planner).
+- Added `scripts/import_openrfactor_baseline.sh` (dry-run by default) for a reviewed Open-rFactor baseline import.
+- Added planning/knowledge artifacts: `docs/PLAN.md` and `knowledge/topics/` (porting baseline, local test installs, authoritative copies, codebase strategy/MVP).
+
 ## 2026-12-08 11:21:37 -0500
 
 - Corrected `docs/ISIMOTOR.md` GTR2Steam details (TimeTrial present; no `MoTeC/` directory observed).

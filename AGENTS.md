@@ -18,9 +18,10 @@
 - **Most pertinent game folders:** `../isimotor/GTR2Steam` (primary GTR2 target) and `../isimotor/RF1Vanilla` (rFactor 1 reference). Future work will need local runnable copies for testing; keep originals read-only and never commit game assets.
 
 ## Commands / verification (current)
-- No build/test commands in this repo yet.
+- Bootstrap local hooks: `./scripts/bootstrap.sh`
+- Doc checks: `python3 scripts/check_docs.py --mode quick|normal|full` (default `normal`; applies `nice`/`ionice` defaults, reports elapsed/max RSS).
 - For Open-rFactor build/check commands (Windows/PC): see `docs/OPEN_RFACTOR.md` (source of truth: `../Open-rFactor/README.md`, `platforms/pc/build_pc.ps1`, `tools/ci_pc.py`).
-- Quick sanity after edits: `git status` and review Markdown links/paths.
+- Quick sanity after edits: `git status` and `python3 scripts/check_docs.py --mode quick`.
 
 ## When adding tooling/code (apply from day 1)
 - Prefer small, deterministic, evidence-backed changes; keep port additions explicit (Open-rFactor uses `game/port.h`-style named toggles).

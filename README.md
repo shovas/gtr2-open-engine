@@ -8,10 +8,16 @@ This repository is in bootstrap state. The immediate goal is to reuse Open-rFact
 
 - [x] Repository initialized
 - [x] Open-rFactor reference documented
-- [x] Local `/home/agentshare` resource map documented
-- [ ] Define Open-GTR2 scope/MVP (which GTR2 behaviors/content to target first)
-- [ ] Stand up a buildable PC baseline (fork/adapt Open-rFactor layout)
-- [ ] Identify GTR2-specific deltas vs rFactor 1 (formats, UI flow, physics/content data, packaging)
+- [x] Local `/home/agentshare` and `../isimotor` resource maps documented
+- [x] License/NOTICE baseline established (GPL-3.0-or-later; upstream Open-rFactor attribution obligations recorded)
+- [x] Bootstrap/doc-check tooling added (`scripts/bootstrap.sh`, `scripts/check_docs.py`)
+- [x] Initial knowledge topics and codebase/MVP decision recorded
+- [ ] Import Open-rFactor baseline snapshot into this repo (script prepared)
+- [ ] Stand up a buildable PC baseline (Windows toolchain)
+- [ ] Create writable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (later)
+- [ ] Identify/implement first GTR2-specific deltas with evidence (formats, UI flow, physics/content data, packaging)
+
+See [docs/PLAN.md](docs/PLAN.md) for the working plan.
 
 ## Project principles (inherited from Open-rFactor)
 
@@ -33,12 +39,16 @@ This repository is in bootstrap state. The immediate goal is to reuse Open-rFact
 |---|---|
 | `README.md` | Project overview and status |
 | `AGENTS.md` | High-signal instructions for coding agents working in this repo |
+| `scripts/` | Bootstrap/check tooling (`bootstrap.sh`, `check_docs.py`) |
 | `docs/OPEN_RFACTOR.md` | Open-rFactor reference notes |
 | `docs/AGENTSHARE.md` | `/home/agentshare` resource map |
 | `docs/ISIMOTOR.md` | `../isimotor` ISI-motor asset library map |
+| `docs/PLAN.md` | Working plan and status |
+| `knowledge/` | Persistent project memory (index/summary/sources/topics/changelog) |
 
 ## Legal / safety notes
 
 - Do **not** copy proprietary GTR2/rFactor assets, binaries, or decompiled original source into this repository.
 - GTR2 and rFactor content must come from a user's own legally obtained installation.
 - When using reverse-engineering/reference material from `/home/agentshare`, respect each project's license and keep clean-room boundaries clear (see `docs/AGENTSHARE.md`).
+- Repository license: GPL-3.0-or-later (`LICENSE`). See `NOTICE` for Open-GTR2 status and required upstream Open-rFactor attribution/modified-version obligations when Open-rFactor-derived material is imported/adapted.

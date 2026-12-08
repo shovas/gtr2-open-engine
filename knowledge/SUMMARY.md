@@ -9,8 +9,12 @@
 - Local resource pools: `/home/agentshare` (curated docs/tools/decomp research) and `../isimotor` (large external-mount ISI game/tool corpus including `GTR2Steam`, `RF1Vanilla`, `GTLSteam`, `Race07*`, conversion tools). See `docs/AGENTSHARE.md`, `docs/ISIMOTOR.md`.
 - Hard constraints: clean-room only; no game asset/binary redistribution; relative paths by default; machine-local absolute paths (`../Open-rFactor`, `/home/agentshare`, `../isimotor`) documented as exceptions.
 
-## Open questions / next decisions
-- MVP scope for Open-GTR2 (first playable GTR2 path vs. menu/content parity).
-- How to structure the Open-GTR2 codebase relative to Open-rFactor (fork/copy-in/adapt) while preserving GPL/NOTICE obligations.
-- Which GTR2 format/behavior deltas vs rFactor 1 must be handled first (content loading, vehicle/track formats, UI, physics constants).
-- When to copy in runnable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (most pertinent game folders); keep originals read-only and assets out of git. 
+## Decisions (2026-12-08)
+- License baseline: GPL-3.0-or-later for Open-GTR2 materials, with preserved upstream Open-rFactor attribution/NOTICE obligations on import/adaptation (`LICENSE`, `NOTICE`).
+- Codebase strategy: import clean Open-rFactor baseline snapshot into this repo, then adapt for GTR2 (see `topics/codebase-strategy.md`).
+- MVP: buildable PC baseline, RF1 regression, then GTR2 install/content-loading slice behind explicit port toggles.
+
+## Remaining open questions
+- Exact first GTR2-vs-rF1 deltas (install markers, content/UI flow, formats, physics constants) need evidence from `GTR2Steam`.
+- When/where to create writable local copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (outside git).
+- Which duplicate local tool repo copies are authoritative for edits (default: read-only; see `topics/authoritative-copies.md`). 

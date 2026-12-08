@@ -13,3 +13,5 @@
 | `/home/agentshare/isimotor/ISI-Documentation-Archive/` | docs | ISI format/physics/graphics/sounds docs | Primary ISI-family reference | Located, not deeply indexed |
 | `/home/agentshare/simwiki-files/` | docs/PDFs | GTR2 manuals/setup/modding guides | Useful behavior/format reference | Located, not deeply indexed |
 | `../isimotor` (`/sb4tbusb/agent-assets/isimotor`) | local asset library (symlink) | Large ISI-motor corpus: GTR2Steam/RF1Vanilla/GTL/Race07 installs, rfactortools, conversion tools, docs, quickbms, scratch | Machine-local, read-only, root-owned, external mount; proprietary game assets present | Indexed (catalog): see `../docs/ISIMOTOR.md` |
+| `../isimotor/GTR2Steam/` | game install | Primary GTR2 target reference (stock install layout) | Read-only; proprietary assets | Top-level examined: `knowledge/topics/local-test-installs.md` |
+| `../isimotor/RF1Vanilla/` | game install | rFactor 1 reference install | Read-only; proprietary assets | Top-level examined: `knowledge/topics/local-test-installs.md` |

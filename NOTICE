@@ -1,0 +1,25 @@
+Open-GTR2 (bootstrap repository)
+https://github.com/retromodding90/Open-rFactor (upstream reference: Open-rFactor, by retromodding90)
+
+Open-GTR2 is intended as a clean-room port/adaptation of Open-rFactor targeting GTR 2 (ISI/SimBin 2006).
+This repository currently contains documentation/scaffolding and does not yet import Open-rFactor source code.
+
+License (for original Open-GTR2 materials in this repository, unless a file states otherwise):
+  GNU General Public License, version 3 or (at your option) any later version (see LICENSE).
+
+Upstream attribution / derivative obligations (must be preserved when Open-rFactor-derived code/material is imported or adapted):
+  Open-rFactor, by retromodding90
+  https://github.com/retromodding90/Open-rFactor
+
+  Open-rFactor's engine code is licensed under GPL-3.0-or-later with additional terms (section 7):
+  (b) Attribution: keep the mention "Open-rFactor, by retromodding90" and the upstream repository URL
+      in Appropriate Legal Notices (About/log/start screen) and accompanying documentation.
+  (c) Modified versions: mark modified versions as different (name/notices/docs identify it as modified
+      and by whom) and do not present it as a release of Open-rFactor. May add own name beside (b), not remove it.
+
+  Upstream source of these terms: ../Open-rFactor/NOTICE (review before any code import).
+
+Project identity / non-affiliation:
+  Open-GTR2 is not Open-rFactor and is not a release of Open-rFactor.
+  Open-GTR2 is not affiliated with or endorsed by Image Space Incorporated, Studio 397, SimBin, or 10tacle.
+  This project must not ship GTR2/rFactor proprietary game assets. Users must supply their own legally obtained installs.

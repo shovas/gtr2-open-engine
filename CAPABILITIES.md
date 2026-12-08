@@ -5,8 +5,10 @@ Lower-level, technically possible actions/workflows this repository currently su
 ## Documentation / onboarding
 
 - Read `docs/OPEN_RFACTOR.md` to locate Open-rFactor subsystems (physics, AI, UI, rendering, netcode, packs) and their source-of-truth files.
-- Read `docs/AGENTSHARE.md` to locate local GTR2/ISI reference material under `/home/agentshare` (format tools, runtime tools, decomp projects, docs).
+- Read `docs/AGENTSHARE.md` / `docs/ISIMOTOR.md` to locate local GTR2/ISI reference material under `/home/agentshare` and `../isimotor`.
 - Use `AGENTS.md` as the agent-facing operating guide for repo conventions and verified commands.
+- Run `./scripts/bootstrap.sh` to configure local git hooks.
+- Run `python3 scripts/check_docs.py --mode quick|normal|full` to validate required files, markdown links, and key consistency (default normal; supports `--jobs/--nice/--ionice`; reports elapsed/max RSS).
 
 ## Reference inspection (local)
 

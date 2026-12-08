@@ -1,5 +1,10 @@
 # Knowledge Changelog
 
+## 2026-12-08 11:28:51 -0500
+
+- Added topics: `open-rfactor-porting.md`, `local-test-installs.md`, `authoritative-copies.md`, `codebase-strategy.md`.
+- Recorded codebase/license/MVP decision and local test-copy workflow (GTR2Steam/RF1Vanilla).
+
 ## 2026-12-08 11:16:50 -0500
 
 - Indexed `../isimotor` (`/sb4tbusb/agent-assets/isimotor`) as a local ISI-motor asset corpus; added `../docs/ISIMOTOR.md` catalog and updated index/sources/summary.
