@@ -25,6 +25,7 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Corrected GTR2 MAS fallback search to derive install root from `GameData` paths (avoids building invalid `trackdir/GameData/...` lookups); no measured missing-texture reduction on sampled Donington case, but no regression (GTR2 Donington + RF1 Toban_Long smoke still pass under Wine).
 - Added `scripts/smoke_gtr2_wine.sh` for repeatable GTR2 Wine smoke runs (`--mode quick|normal|full`, `--nice/--ionice`, timeout/root/wine overrides, per-case keyline evidence and summary). Quick mode verified (Donington+Viper, `Race begins`, `perf drive`, PASS).
 - Added Win64 release packaging (`scripts/package_win64_release.sh`) producing `dist/open-gtr2-win64(.zip)` (exe+DLLs+packs+licenses/docs+`rfpc.ini` template, no game assets) and `docs/WINDOWS_RELEASE.md` (native Windows build checklist + Linux cross-build/Wine path). Packaged exe smoke-validated under Wine (GTR2 Donington race+drive; RF1 Toban_Long race+drive).
+- Added `run/bootstrap.txt` file-based bootstrap selection (`track=`/`veh=`/`race`/`drive`) as a non-CLI/non-`autotest.txt` path for GTR2 stub mode (evidenced: 4Magny+Viper selected, `Race begins`, `perf drive`; RF1 regression still passes).
 
 ### 2026-05-08 15:45:00 +0200
 

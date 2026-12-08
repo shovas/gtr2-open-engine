@@ -9059,6 +9059,26 @@ int main(int argc, char **argv) {
         /* The rules page's server options are Multiplayer.ini's (spec_multijoueur 2). */
         settings_on_mp_file(net_option, net_option_set);
         autotest_read();
+        if (!g_auto.on) {
+            /* Minimal non-CLI/non-autotest bootstrap selection file (run/bootstrap.txt). */
+            char bp[2048]; const char *p; int fd, n;
+            port_path(bp, sizeof(bp), "bootstrap.txt");
+            fd = plat_open(bp, PLAT_O_READ);
+            if (fd >= 0) {
+                n = plat_read(fd, bp, sizeof(bp) - 1);
+                plat_close(fd);
+                bp[n > 0 ? n : 0] = 0;
+                p = strstr(bp, "track="); if (p) { const char *t = p + 6; int k = 0; while (*t > ' ' && k < (int)sizeof(g_auto.track) - 1) g_auto.track[k++] = *t++; g_auto.track[k] = 0; test_word_name(g_auto.track); }
+                p = strstr(bp, "veh="); if (p) { const char *t = p + 4; int k = 0; while (*t > ' ' && k < (int)sizeof(g_auto.veh) - 1) g_auto.veh[k++] = *t++; g_auto.veh[k] = 0; test_word_name(g_auto.veh); }
+                if (strstr(bp, "race")) g_auto.race = 1;
+                if (strstr(bp, "drive")) g_auto.drive = 1;
+                if (g_auto.track[0] || g_auto.veh[0] || g_auto.race || g_auto.drive) {
+                    g_auto.on = 1;
+                    if (!g_auto.race && !g_auto.drive) { g_auto.race = 1; g_auto.drive = 1; }
+                    { char line[256]; snprintf(line, sizeof(line), "bootstrap: bootstrap.txt track=%s veh=%s", g_auto.track, g_auto.veh); log_line(line); }
+                }
+            }
+        }
         {
             /* Minimal non-autotest bootstrap selection (CLI/env). Useful for GTR2 installs without UI.OSC. */
             const char *env_track = getenv("RFPC_TRACK");
