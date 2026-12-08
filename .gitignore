@@ -1,0 +1,57 @@
+# Build outputs (future)
+dist/
+build/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+
+# Local runtime/cache (future)
+run/
+logs/
+*.log
+
+# OS/editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Never commit game assets/binaries from proprietary installs
+*.exe
+*.dll
+*.mas
+*.gmt
+*.grd
+*.veh
+*.hdv
+*.tbc
+*.tgm
+*.pm
+*.aiw
+*.gdb
+*.scn
+*.tdf
+*.rfm
+*.plr
+*.cch
+*.hac
+*.hat
+*.cbash
+*.psh
+*.bik
+*.wav
+*.mp3
+*.ogg
+*.dds
+*.tga
+*.bmp
+*.png
+*.jpg
+*.jpeg
+
+# Local scratch
+*.deleteme/
+*.tmp
+.tmp/

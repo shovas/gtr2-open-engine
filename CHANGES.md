@@ -2,6 +2,12 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-08 11:21:37 -0500
+
+- Corrected `docs/ISIMOTOR.md` GTR2Steam details (TimeTrial present; no `MoTeC/` directory observed).
+- Added a safety-focused `.gitignore` to reduce risk of accidentally committing game assets/binaries and build artifacts.
+- Updated `AGENTS.md` "Read first" list to include `docs/ISIMOTOR.md` and `knowledge/INDEX.md`.
+
 ## 2026-12-08 11:16:50 -0500
 
 - Added `docs/ISIMOTOR.md` documenting the local `../isimotor` ISI-motor asset library (game installs, tools, docs, scratch areas, cautions).

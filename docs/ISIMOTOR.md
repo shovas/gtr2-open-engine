@@ -19,7 +19,7 @@ A local library of ISIMotor-family game installs, modding tools, docs, conversio
 
 | Dir | Likely identity | Notes |
 |---|---|---|
-| `GTR2Steam/` | GTR2 (Steam) | Primary GTR2 target reference. Contains `GTR2.exe`, `GTR2Config.exe`, `GTR2Dedicated.exe`, `GameData/`, `UIData/`, `UserData/`, `Plugins/`, `ReplayData/`, `MoTeC`-adjacent files absent here but present in GTR1; has `net.dll`/`net_dedicated.dll`. No `Version.txt` file observed. |
+| `GTR2Steam/` | GTR2 (Steam) | Primary GTR2 target reference. Contains `GTR2.exe`, `GTR2Config.exe`, `GTR2Dedicated.exe`, `GameData/`, `UIData/`, `UserData/`, `Plugins/`, `ReplayData/`, `TimeTrial/`; has `net.dll`/`net_dedicated.dll`. No `Version.txt` or `MoTeC/` dir observed (GTR1Vanilla has `MoTeC/`). |
 | `GTR1Vanilla/` | GTR (vanilla) | Includes `GTR.exe`, `GTRDedicated.exe`, `MoTeC/`, `Teams/`, `Tracks/`, `UserData/`. |
 | `GTLSteam/` | GT Legends (Steam) | Includes `GTL.exe`, `GTLConfig.exe`, `GTLDedicated.exe`, `AIStrat.gtl`, `GameData/`. |
 | `RF1Vanilla/` | rFactor 1 (vanilla) | Includes `rFactor.exe`, `rF Config.exe`, `GameData/`, `Plugins/`, `MovieFiles/`. |
