@@ -8824,7 +8824,7 @@ static unsigned sessiontest_frame(int *cursor_x, int *cursor_y, int *tap) {
     return keys;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
     Menu menu;
     MasLibrary library;
     char root[PATH_CAP] = "";
@@ -9059,6 +9059,28 @@ int main(void) {
         /* The rules page's server options are Multiplayer.ini's (spec_multijoueur 2). */
         settings_on_mp_file(net_option, net_option_set);
         autotest_read();
+        {
+            /* Minimal non-autotest bootstrap selection (CLI/env). Useful for GTR2 installs without UI.OSC. */
+            const char *env_track = getenv("RFPC_TRACK");
+            const char *env_veh = getenv("RFPC_VEH");
+            int cli_auto = 0;
+            int i;
+            for (i = 1; i < argc; i++) {
+                const char *a = argv[i] ? argv[i] : "";
+                if (strncmp(a, "--track=", 8) == 0 && a[8]) { str_copy(g_auto.track, sizeof(g_auto.track), a + 8); cli_auto = 1; }
+                else if (strncmp(a, "--veh=", 6) == 0 && a[6]) { str_copy(g_auto.veh, sizeof(g_auto.veh), a + 6); cli_auto = 1; }
+                else if (strcmp(a, "--race") == 0) { g_auto.race = 1; cli_auto = 1; }
+                else if (strcmp(a, "--drive") == 0) { g_auto.drive = 1; cli_auto = 1; }
+                else if (strcmp(a, "--autostart") == 0) { cli_auto = 1; }
+            }
+            if (env_track && env_track[0]) { str_copy(g_auto.track, sizeof(g_auto.track), env_track); cli_auto = 1; }
+            if (env_veh && env_veh[0]) { str_copy(g_auto.veh, sizeof(g_auto.veh), env_veh); cli_auto = 1; }
+            if (cli_auto) {
+                g_auto.on = 1;
+                if (!g_auto.race && !g_auto.drive) { g_auto.race = 1; g_auto.drive = 1; }
+                { char line[256]; snprintf(line, sizeof(line), "bootstrap: cli/env selection track=%s veh=%s", g_auto.track, g_auto.veh); log_line(line); }
+            }
+        }
         if (!g_auto.on && g_gtr2_stub) {
             char t[64], v[96];
             if (apps_catalog_default(t, sizeof(t), v, sizeof(v))) {
