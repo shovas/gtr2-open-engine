@@ -33,7 +33,7 @@ Plan created from the documentation review; progressed without blocking on decis
 - [x] RF1Vanilla smoke under Wine: rfpc.exe initialized Vulkan (GTX 1060), loaded RF1 content/menu, ran until timeout (evidence: `rfpc_rf1_2.log`).
 - [x] GTR2Steam detection/bootstrap (Wine): GTR2 root detected (`gtr2ui.mnu`/`GTR2.exe`), stub menu loaded when no `UI.OSC`, `~Mods Folder Only` disabled for GTR2 loose installs, `.car` vehicles scanned from `GameData/Teams`, GTR2 `.gdb` tracks cataloged without `.scn`. Evidence: autotest boot log shows `catalog: 145 vehicles, 34 tracks ... 145 accepted`, track selected (`3Donington`), then load stops at `SCN not found for ...3Donington.gdb` because GTR2 tracks use binary `.trk` (not rFactor `.scn`).
 - [x] Minimal GTR2 track-load fallback: when `.trk` exists without `.scn`, loader uses an empty scene stub so GTR2 GDB/AIW loads (evidence: log shows `.trk scene detected... loading minimal empty scene`, then `track: ...3Donington.gdb ... SCN ...3Donington.trk ...`, `grid 104, pits 52`).
-- [ ] GTR2 vehicle/session bootstrap: confirm selected `.car` loads once track loader exists; handle rFm-less GTR2 UI flow.
+- [ ] GTR2 vehicle/session bootstrap: opponent pool fallback for no-rFm added; session still does not start (no "No vehicles..." but no drivable session/green flag evidence yet). Needs rFm-less vehicle instantiation path.
 - [ ] Full Windows toolchain validation (native Windows build).
 - [ ] RF1Vanilla regression baseline beyond smoke.
 - [ ] GTR2Steam adaptation slice with evidence (track/car load, session).
