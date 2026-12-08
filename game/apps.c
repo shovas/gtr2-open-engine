@@ -8104,6 +8104,24 @@ int apps_test_vehicle(const char *file) {
     return g_cat != 0;
 }
 
+int apps_catalog_default(char *track, size_t tcap, char *veh, size_t vcap) {
+    if (track && tcap) track[0] = 0;
+    if (veh && vcap) veh[0] = 0;
+    if (!g_cat) return 0;
+    if (track && tcap && g_cat->track_count > 0) {
+        const CatalogItem *t = &g_cat->tracks[0];
+        str_copy(track, tcap, t->stem ? t->stem : "");
+    }
+    if (veh && vcap && g_cat->vehicle_count > 0) {
+        const char *p = g_cat->vehicles[0].path, *b = p, *c;
+        if (p) {
+            for (c = p; *c; c++) if (*c == '/' || *c == '\\') b = c + 1;
+            str_copy(veh, vcap, b);
+        }
+    }
+    return (track && track[0] && veh && veh[0]) ? 1 : 0;
+}
+
 int apps_test_vehicle_source(const char *file, char *out, size_t cap) {
     const CatalogItem *car = vehicle_named(file);
     uint8_t *b = 0, sha[32];

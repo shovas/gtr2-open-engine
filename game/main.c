@@ -5235,6 +5235,8 @@ static int texcache_frame(void *ctx, const TexcacheProgress *p) {
     return (pressed & PLAT_BTN_TRIANGLE) != 0;
 }
 
+static int g_gtr2_stub = 0;
+
 /* A test run (autotest.txt) seeds the game's generator alike every time it loads a mod, before the menus load the
    profile's (apps.c open_mod; the clock otherwise, as the game): 1, the run-time's first word, or "seed=N". */
 static void autotest_seed(void) {
@@ -8986,6 +8988,7 @@ int main(void) {
             /* GTR2 has no rFactor UI.OSC. Build a minimal stub menu so the engine can boot for
                CLI/autotest-driven sessions (GTR2 content bootstrap). */
             log_line("No UI.OSC found; using minimal stub menu (GTR2/bootstrap mode)");
+            g_gtr2_stub = 1;
             memset(&menu, 0, sizeof(menu));
             str_copy(menu.start_page, sizeof(menu.start_page), "MAIN MENU");
             menu.layer_count = 1;
@@ -9056,6 +9059,20 @@ int main(void) {
         /* The rules page's server options are Multiplayer.ini's (spec_multijoueur 2). */
         settings_on_mp_file(net_option, net_option_set);
         autotest_read();
+        if (!g_auto.on && g_gtr2_stub) {
+            char t[64], v[96];
+            if (apps_catalog_default(t, sizeof(t), v, sizeof(v))) {
+                g_auto.on = 1;
+                g_auto.race = 1;
+                g_auto.drive = 1;
+                str_copy(g_auto.track, sizeof(g_auto.track), t);
+                str_copy(g_auto.veh, sizeof(g_auto.veh), v);
+                log_line("GTR2 stub bootstrap: no autotest.txt; auto-starting default race session");
+                { char line[256]; snprintf(line, sizeof(line), "GTR2 stub bootstrap: track=%s veh=%s", t, v); log_line(line); }
+            } else {
+                log_line("GTR2 stub bootstrap: no autotest.txt and no default catalog track/vehicle found");
+            }
+        }
         /* The first reading of the menus' file: the game's pictures of the start, faded from black (intro.h). The
            dedicated program reads no menus' file (its Options::Setup returns at once) and plays no video: none. */
         if (ded_on()) {
