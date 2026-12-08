@@ -1,0 +1,12 @@
+# Changes
+
+Newest-first change log. Entries are timestamped to support release-note generation.
+
+## 2026-12-08 11:08:10 -0500
+
+- Initialized the Open-GTR2 repository (`git` repo created).
+- Added `README.md` describing project goal (Open-rFactor-based port targeting GTR2), status, and principles.
+- Added `docs/OPEN_RFACTOR.md` with a thorough reference map of the local `../Open-rFactor` checkout (layout, build, checks, constraints).
+- Added `docs/AGENTSHARE.md` with a thorough map of `/home/agentshare` resources relevant to Open-GTR2.
+- Added `AGENTS.md` with high-signal agent guidance and tooling conventions.
+- Added end-user docs: `FEATURES.md`, `CAPABILITIES.md`, `DEPENDENCIES.md`.

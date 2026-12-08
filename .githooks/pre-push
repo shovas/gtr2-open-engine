@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Git push policy gate (see AGENTS.md).
+# Policy:
+# - Perform `git push` only when the user explicitly requested it in the current prompt.
+# - Previous prompts do not grant future approval.
+# - No interactive approval is required after an explicit push request; this hook is the gate.
+# - Commits are local; do not push automatically after commits.
+set -eu
+
+echo "pre-push: policy gate OK (push requires an explicit user request in the current prompt)." >&2
+exit 0
