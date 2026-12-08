@@ -2,6 +2,7 @@
 #include "fsutil.h"
 
 #include "common.h"
+#include "jca.h"
 #include "plat.h"
 
 #include <strings.h>
@@ -313,6 +314,22 @@ int read_file(const char *path, uint8_t **out, size_t *out_size) {
     }
     data[size] = 0;
     plat_close(fd);
+    /* JCA-encrypted (Race 07 / GTR Evo etc.): decrypt transparently. */
+    if (jca_is_encrypted(data, (size_t)size)) {
+        unsigned char *plain = NULL;
+        size_t plain_size = 0;
+        if (jca_decrypt(data, (size_t)size, &plain, &plain_size) == 0 && plain) {
+            free(data);
+            {
+                unsigned char *tmp = (unsigned char *)realloc(plain, (size_t)plain_size + 1);
+                if (!tmp) { free(plain); return 0; }
+                data = tmp;
+                size = (int64_t)plain_size;
+                data[size] = 0;
+            }
+        }
+        /* on decrypt failure, fall through with original bytes */
+    }
     *out = data;
     *out_size = (size_t)size;
     return 1;

@@ -28,6 +28,10 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Added `run/bootstrap.txt` file-based bootstrap selection (`track=`/`veh=`/`race`/`drive`) as a non-CLI/non-`autotest.txt` path for GTR2 stub mode (evidenced: 4Magny+Viper selected, `Race begins`, `perf drive`; RF1 regression still passes).
 - GTR2 root detection now uses `UIData/gtr2ui.mnu` as the menu script when present (instead of forcing stub mode for missing `UI.OSC`), with fallback to stub only when menu load fails; evidenced by Wine boot logging `GTR2 install detected (using UIData/gtr2ui.mnu)` and reaching catalog/menu load + `Race begins`/`perf drive`.
 
+- 2026-12-08 17:00:00 +0000
+  - **Added:** Transparent JCA-encrypted file decryption in the engine file loader (magic `0xFFFFB10F`, versions 0-7, Blowfish+zlib+XOR) so Race 07/GTR-Evo-style encrypted `.trk/.scn`/text resources can be read. Engine code is Open-GTR2; JCA key/S-box tables are kept as-is (GPLv2, wtcced/Luigi Auriemma notice preserved in `game/jca_tables_gpl2.c`). External reference/helper copied as-is to `tools/third_party/jca/`.
+  - **Evidence:** C decryptor output is byte-identical to the reference Python decryptor for a real Race 07 encrypted TRK (`2007_ANDERSTORP.trk`, ver 3, 86214 bytes out, SHA-256 `f7f83d83b6664e3be6e0a2a12d4a19c4309f830b5eb2bfc2021ec6794aeef708`). GTR2 Donington quick Wine smoke PASS (`Race begins`, `perf drive`); RF1 Toban_Long Wine smoke PASS (`Race begins`, `perf drive`).
+
 ### 2026-05-08 15:45:00 +0200
 
 #### Changed

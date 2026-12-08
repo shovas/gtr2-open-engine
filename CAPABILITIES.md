@@ -15,6 +15,12 @@ Lower-level, technically possible actions/workflows this repository currently su
 - Inspect the Open-rFactor source at `../Open-rFactor` (read-only reference) to understand engine behavior and build wiring.
 - Inspect `/home/agentshare` resources (read-only) for GTR2 format evidence, tooling, and prior research.
 
+## JCA-encrypted resources (Race 07 / GTR Evo family)
+- `read_file()` transparently decrypts JCA containers (magic `0xFFFFB10F`, versions 0-7) using Blowfish + optional zlib + XOR 0xEB.
+- Proven on a real Race 07 encrypted TRK (`2007_ANDERSTORP.trk`, version 3): C output byte-identical to reference Python decrypt (SHA-256 `f7f83d83b6664e3be6e0a2a12d4a19c4309f830b5eb2bfc2021ec6794aeef708`).
+- Engine integration is generic (any file read through `read_file()`); no Race07 full-content boot proven beyond decrypt+normal GTR2/RF1 no-regression smokes.
+- License/provenance: `game/jca_tables_gpl2.c` and `tools/third_party/jca/*` retain upstream GPLv2 notices (wtcced/Luigi Auriemma attribution).
+
 ## Planned capabilities
 
 - Build a PC Open-GTR2 binary from source (Windows toolchain, CMake/zig/ninja/Vulkan SDK as per Open-rFactor).
