@@ -128,6 +128,7 @@ int apps_test_series(const char *file);
    profile or the career. */
 int apps_test_vehicle(const char *file);
 int apps_catalog_default(char *track, size_t tcap, char *veh, size_t vcap);
+void apps_catalog_log(void);
 /* Test only (a join's "veh="): where the session reads that car's VEH (its path, size, SHA-256 and the archive it comes
    from: a server's copy, docs/MULTIPLAYER.md "Same name, other content"); 0 not in the catalogue. */
 int apps_test_vehicle_source(const char *file, char *out, size_t cap);

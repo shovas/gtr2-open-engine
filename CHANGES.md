@@ -21,6 +21,7 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Documented/evidenced remaining GTR2 bootstrap gaps: no binary `.trk` files observed in GTR2Steam/`../isimotor` scans (text CUBEASF/comment-style only); no-autotest Wine launch detects GTR2, loads stub menu, and scans catalog (145 vehicles/34 tracks) without crash.
 - GTR2 stub bootstrap (no `UI.OSC`, no `autotest.txt`) now auto-selects a default catalog track/vehicle and starts a drivable race session (evidenced: Anderstorp+BMW M3 GTR, `Race begins`, repeated `perf drive`). Full original GTR2 UI/mod/rFm selection flow is still not implemented.
 - Added minimal non-`autotest.txt` bootstrap selection via CLI/env (`--track=... --veh=... --race --drive` / `RFPC_TRACK` / `RFPC_VEH`) so a different GTR2 track/car can be started without `autotest.txt` (evidenced: Barcelona+Porsche 996 Cup, `Race begins`, repeated `perf drive`; RF1 regression still passes).
+- Added `--list` CLI mode to print scanned catalog tracks/vehicles and exit (useful for GTR2 installs without UI/rFm; evidenced under Wine on GTR2Steam, exit 0, 34 tracks/145 vehicles listed).
 
 ### 2026-05-08 15:45:00 +0200
 

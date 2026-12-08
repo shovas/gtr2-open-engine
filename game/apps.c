@@ -8122,6 +8122,25 @@ int apps_catalog_default(char *track, size_t tcap, char *veh, size_t vcap) {
     return (track && track[0] && veh && veh[0]) ? 1 : 0;
 }
 
+void apps_catalog_log(void) {
+    int i;
+    char line[512];
+    if (!g_cat) { apps_log("catalog: not loaded"); return; }
+    snprintf(line, sizeof(line), "catalog: %d vehicles, %d tracks", g_cat->vehicle_count, g_cat->track_count);
+    apps_log(line);
+    for (i = 0; i < g_cat->track_count && i < 200; i++) {
+        const CatalogItem *t = &g_cat->tracks[i];
+        snprintf(line, sizeof(line), "catalog track: %s", t->stem ? t->stem : (t->path ? t->path : "?"));
+        apps_log(line);
+    }
+    for (i = 0; i < g_cat->vehicle_count && i < 400; i++) {
+        const char *p = g_cat->vehicles[i].path, *b = p, *c;
+        if (p) { for (c = p; *c; c++) if (*c == '/' || *c == '\\') b = c + 1; } else b = "?";
+        snprintf(line, sizeof(line), "catalog veh: %s", b);
+        apps_log(line);
+    }
+}
+
 int apps_test_vehicle_source(const char *file, char *out, size_t cap) {
     const CatalogItem *car = vehicle_named(file);
     uint8_t *b = 0, sha[32];

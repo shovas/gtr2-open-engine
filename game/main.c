@@ -9064,6 +9064,7 @@ int main(int argc, char **argv) {
             const char *env_track = getenv("RFPC_TRACK");
             const char *env_veh = getenv("RFPC_VEH");
             int cli_auto = 0;
+            int want_list = 0;
             int i;
             for (i = 1; i < argc; i++) {
                 const char *a = argv[i] ? argv[i] : "";
@@ -9072,9 +9073,16 @@ int main(int argc, char **argv) {
                 else if (strcmp(a, "--race") == 0) { g_auto.race = 1; cli_auto = 1; }
                 else if (strcmp(a, "--drive") == 0) { g_auto.drive = 1; cli_auto = 1; }
                 else if (strcmp(a, "--autostart") == 0) { cli_auto = 1; }
+                else if (strcmp(a, "--list") == 0) { want_list = 1; }
             }
             if (env_track && env_track[0]) { str_copy(g_auto.track, sizeof(g_auto.track), env_track); cli_auto = 1; }
             if (env_veh && env_veh[0]) { str_copy(g_auto.veh, sizeof(g_auto.veh), env_veh); cli_auto = 1; }
+            if (want_list) {
+                apps_catalog_log();
+                log_line("bootstrap: --list requested; exiting");
+                plat_exit();
+                return 0;
+            }
             if (cli_auto) {
                 g_auto.on = 1;
                 if (!g_auto.race && !g_auto.drive) { g_auto.race = 1; g_auto.drive = 1; }
