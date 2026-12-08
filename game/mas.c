@@ -228,6 +228,7 @@ int mas_index_open(MasIndex *index, const char *path) {
     uint32_t count, i;
     int64_t file_size, data_start;
     int fd;
+    int type0 = 0; /* GMOTORMAS10 (GTR2 etc.) */
     memset(index, 0, sizeof(*index));
     fd = plat_open(path, PLAT_O_READ);
     g_opens++;
@@ -240,8 +241,14 @@ int mas_index_open(MasIndex *index, const char *path) {
         plat_close(fd);
         return 0;
     }
-    count = rd32le(header + 20);
-    data_start = 0x1C + (uint64_t)count * 0x100;
+    type0 = memcmp(header, "GMOTORMAS10", 11) == 0;
+    if (type0) {
+        count = rd32le(header + 16);
+        data_start = 24 + (uint64_t)count * 0x100;
+    } else {
+        count = rd32le(header + 20);
+        data_start = 0x1C + (uint64_t)count * 0x100;
+    }
     if (count == 0 || count > 65536 || data_start > file_size) {
         plat_close(fd);
         return 0;
@@ -260,13 +267,25 @@ int mas_index_open(MasIndex *index, const char *path) {
     for (i = 0; i < count; i++) {
         const uint8_t *record = dir + i * 0x100;
         MasEntry *e = &index->entries[index->count];
-        uint32_t flags = rd32le(record);
-        uint32_t offset = rd32le(record + 0xF0);
-        uint32_t unpacked = rd32le(record + 0xF4);
-        uint32_t stored = rd32le(record + 0xF8);
-        size_t n = mas_member_name(record + 4, e->name, sizeof(e->name), 1);
-        e->raw = (flags & 0x10u) == 0;
-        e->size = e->raw ? unpacked : stored;
+        uint32_t offset, unpacked, stored;
+        size_t n;
+        if (type0) {
+            /* GMOTORMAS10: dummy(4) offset(4) size(4) zsize(4) name(240) */
+            offset = rd32le(record + 4);
+            unpacked = rd32le(record + 8);
+            stored = rd32le(record + 12);
+            n = mas_member_name(record + 16, e->name, sizeof(e->name), 1);
+            e->raw = (stored == 0 || stored == unpacked);
+            e->size = e->raw ? unpacked : stored;
+        } else {
+            uint32_t flags = rd32le(record);
+            offset = rd32le(record + 0xF0);
+            unpacked = rd32le(record + 0xF4);
+            stored = rd32le(record + 0xF8);
+            n = mas_member_name(record + 4, e->name, sizeof(e->name), 1);
+            e->raw = (flags & 0x10u) == 0;
+            e->size = e->raw ? unpacked : stored;
+        }
         if (n == 0 || data_start + (uint64_t)offset + (uint64_t)e->size > file_size) {
             continue;
         }
