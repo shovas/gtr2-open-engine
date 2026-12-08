@@ -24,6 +24,7 @@ This repository is in bootstrap state. The immediate goal is to reuse Open-rFact
 
 - [docs/OPEN_RFACTOR.md](docs/OPEN_RFACTOR.md) — thorough documentation of the local `../Open-rFactor` codebase (architecture, build, commands, layout, constraints).
 - [docs/AGENTSHARE.md](docs/AGENTSHARE.md) — map of `/home/agentshare` resources relevant to GTR2/Open-GTR2 work.
+- [docs/ISIMOTOR.md](docs/ISIMOTOR.md) — map of local `../isimotor` ISI-motor asset library (game installs, tools, docs; external-mount symlink).
 - Local Open-rFactor checkout: `../Open-rFactor` (git: `https://github.com/retromodding90/Open-rFactor`, `main`).
 
 ## Repository layout (current)
@@ -34,6 +35,7 @@ This repository is in bootstrap state. The immediate goal is to reuse Open-rFact
 | `AGENTS.md` | High-signal instructions for coding agents working in this repo |
 | `docs/OPEN_RFACTOR.md` | Open-rFactor reference notes |
 | `docs/AGENTSHARE.md` | `/home/agentshare` resource map |
+| `docs/ISIMOTOR.md` | `../isimotor` ISI-motor asset library map |
 
 ## Legal / safety notes
 

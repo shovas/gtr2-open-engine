@@ -8,6 +8,7 @@ What is needed to work with this repository, and what is optional. This repo is 
   - After clone, enable repo hooks: `git config core.hooksPath .githooks` (codifies git push policy gate).
 - **Local reference checkout: `../Open-rFactor`** — primary code/reference base for this port. Expected to be the Open-rFactor git repo (`https://github.com/retromodding90/Open-rFactor`). Documented in `docs/OPEN_RFACTOR.md`.
 - **Local shared resources: `/home/agentshare`** — local read-only reference materials (GTR2 tools/docs/decomp projects). Documented in `docs/AGENTSHARE.md`. This is a hard-wired local path; if your environment differs, update references/docs accordingly.
+- **Local ISI-motor asset library: `../isimotor`** — symlink to external mount (`/sb4tbusb/agent-assets/isimotor`) containing ISI-family game installs, tools, and modding docs. Documented in `docs/ISIMOTOR.md`. Machine-local/not portable; read-only.
 
 ## Required for future PC engine builds (inherited from Open-rFactor; not yet wired here)
 

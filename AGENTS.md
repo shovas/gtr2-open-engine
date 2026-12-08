@@ -9,11 +9,12 @@
 - **Clean-room only.** Do not copy original game code/assets or decompiled original-binary output into this repo (including from `/home/agentshare/gtr2.1`). Behavior must be justified by observable evidence/formats from legally owned copies.
 - **Read-only game installs.** Never modify or redistribute rFactor/GTR2 installation assets.
 - **Relative paths by default.** Tooling/content must be movable/shareable; avoid hard-wired absolute paths. If an absolute path is unavoidable, document it in end-user docs.
-  - Known local exceptions (documented): reference repos/resources at `../Open-rFactor` and `/home/agentshare` (machine-local, not portable).
+  - Known local exceptions (documented): reference repos/resources at `../Open-rFactor`, `/home/agentshare`, and `../isimotor` (symlink to external mount; machine-local, not portable).
 
 ## Local references (read-only)
 - `../Open-rFactor` — parent engine (GPL-3.0-or-later, see its `LICENSE`/`NOTICE`). Use as implementation reference.
-- `/home/agentshare` — local GTR2/ISI material (docs, tools, decomp/research). See `docs/AGENTSHARE.md` for the map and caution notes.
+- `/home/agentshare` — local GTR2/ISI material (docs, tools, decomp/research). See `docs/AGENTSHARE.md`.
+- `../isimotor` — local ISI-motor asset library (game installs/tools/docs; external mount symlink). See `docs/ISIMOTOR.md`.
 
 ## Commands / verification (current)
 - No build/test commands in this repo yet.

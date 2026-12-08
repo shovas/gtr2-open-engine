@@ -12,3 +12,4 @@
 | `/home/agentshare/gtr2-agent-conv/AGENTS.md` | doc | ISIMotor->GTR2 conversion scripts | Reference for format conversion research | Examined (summary only) |
 | `/home/agentshare/isimotor/ISI-Documentation-Archive/` | docs | ISI format/physics/graphics/sounds docs | Primary ISI-family reference | Located, not deeply indexed |
 | `/home/agentshare/simwiki-files/` | docs/PDFs | GTR2 manuals/setup/modding guides | Useful behavior/format reference | Located, not deeply indexed |
+| `../isimotor` (`/sb4tbusb/agent-assets/isimotor`) | local asset library (symlink) | Large ISI-motor corpus: GTR2Steam/RF1Vanilla/GTL/Race07 installs, rfactortools, conversion tools, docs, quickbms, scratch | Machine-local, read-only, root-owned, external mount; proprietary game assets present | Indexed (catalog): see `../docs/ISIMOTOR.md` |

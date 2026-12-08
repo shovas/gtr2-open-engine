@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-08 11:16:50 -0500
+
+- Added `docs/ISIMOTOR.md` documenting the local `../isimotor` ISI-motor asset library (game installs, tools, docs, scratch areas, cautions).
+- Updated `AGENTS.md`, `README.md`, `DEPENDENCIES.md`, and `knowledge/` indexes to reference `../isimotor`.
+
 ## 2026-12-08 11:12:04 -0500
 
 - Added `knowledge/` project-memory skeleton (`INDEX.md`, `SUMMARY.md`, `SOURCES.md`, `CHANGELOG.md`, `topics/`) for cross-session discovery.
