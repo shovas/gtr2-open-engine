@@ -15,7 +15,9 @@ Newest-first change log. Entries are timestamped to support release-note generat
 
 - Fixed GMOTORMAS10 (GTR2 `.gtr`) archive parsing to seek the type-0 directory at offset 24, allowing GTR2 car MAS members to be indexed/extracted.
 - Added minimal GTR2/GTL GMT 2.10 geometry parsing (magic at offset 0x08, mesh table at 0x16C) so GTR2 car meshes load for bootstrap/display; textures/material mapping remain minimal.
-- GTR2 `.trk` empty-scene fallback is now treated as a loaded track when AIW/grid data is present, allowing GTR2 autotest to start a drivable race session under Wine (3Donington: session/race begins, `perf drive` with player+9 AI cars; track geometry/collision still empty).
+- GTR2 `.trk` empty-scene fallback is now treated as a loaded track when AIW/grid data is present, allowing GTR2 autotest to start a drivable race session under Wine.
+- GTR2 text `.trk` scene files (CUBEASF/SCN-like) are now loaded as real track scenes. Donington Wine autotest now loads real track geometry/collision (`686/686 meshes`, `167687` collision triangles kept) and runs a drivable race session (`session: Race begins`, repeated `perf drive` with track batches drawn).
+- RF1 Wine autotest race/drive regression (Toban_Long, form06_01.veh) starts a race session and produces repeated `perf drive` frames (no regression observed from GTR2 changes).
 
 ## 2026-12-08 11:21:37 -0500
 

@@ -9844,11 +9844,32 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     /* The scene's texts (SCN, TDF, GDB) are game data: asked like game geometry (mem_need) until the meshes begin. */
     mem_need(1);
     if (!sibling(gdb_path, ".scn", scn, sizeof(scn)) || !read_file(scn, &text, &size)) {
-        /* GTR2 uses binary .trk scenes (no .scn). Minimal bootstrap: load with an empty scene so
-           session/physics can initialize; geometry rendering requires TRK support (TODO). */
+        /* GTR2 commonly ships .trk scenes (text CUBEASF/SCN-like). Prefer the real .trk scene;
+           fall back to an empty stub only if .trk is missing or unreadable as a scene file. */
         char trk[PATH_CAP];
         PlatStat st;
-        if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && plat_stat(trk, &st) == 0) {
+        text = 0; size = 0;
+        if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && read_file(trk, &text, &size) && size > 0) {
+            /* Text scene (CUBEASF/Instance/SearchPath) -> use directly. */
+            int looks_text = (text[0] == 'C' || text[0] == 'S' || text[0] == 's' || text[0] == '/' || text[0] == '\r' || text[0] == '\n' || text[0] == 'M' || text[0] == 'I' || text[0] == 'L' || text[0] == 'V');
+            if (!looks_text) {
+                /* Binary TRK not supported yet: keep empty stub bootstrap. */
+                free(text); text = 0; size = 0;
+                glview_log("track: binary .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
+                str_copy(scn, sizeof(scn), trk);
+                {
+                    const char *stub = "SearchPath=.\n";
+                    size = strlen(stub);
+                    text = (uint8_t *)malloc(size + 1);
+                    if (!text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
+                    memcpy(text, stub, size + 1);
+                }
+                gtr2_trk_stub = 1;
+            } else {
+                glview_log("track: using GTR2 .trk scene text");
+                str_copy(scn, sizeof(scn), trk);
+            }
+        } else if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && plat_stat(trk, &st) == 0) {
             glview_log("track: GTR2 .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
             str_copy(scn, sizeof(scn), trk);
             {

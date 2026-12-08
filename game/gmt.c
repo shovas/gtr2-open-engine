@@ -900,6 +900,7 @@ static int parse_gtr2_plain(const uint8_t *data, size_t size, GmtMesh *mesh, int
                 mesh_release(prim->verts); prim->verts = 0;
                 mesh->lost++; continue;
             }
+            mesh->file_tris += prim->icount / 3;
         }
         at[i] = mesh->prim_count;
         mesh->prim_count++;

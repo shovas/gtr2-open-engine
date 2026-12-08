@@ -32,11 +32,11 @@ Plan created from the documentation review; progressed without blocking on decis
 - [x] Linux cross-build succeeded (`scripts/build_pc_linux.sh`, ziglang+cmake+ninja, minimal Vulkan SDK headers + glslang DLL): produced `dist/rfpc/rfpc.exe` (PE32+ x64 Windows GUI).
 - [x] RF1Vanilla smoke under Wine: rfpc.exe initialized Vulkan (GTX 1060), loaded RF1 content/menu, ran until timeout (evidence: `rfpc_rf1_2.log`).
 - [x] GTR2Steam detection/bootstrap (Wine): GTR2 root detected (`gtr2ui.mnu`/`GTR2.exe`), stub menu loaded when no `UI.OSC`, `~Mods Folder Only` disabled for GTR2 loose installs, `.car` vehicles scanned from `GameData/Teams`, GTR2 `.gdb` tracks cataloged without `.scn`. Evidence: autotest boot log shows `catalog: 145 vehicles, 34 tracks ... 145 accepted`, track selected (`3Donington`), then load stops at `SCN not found for ...3Donington.gdb` because GTR2 tracks use binary `.trk` (not rFactor `.scn`).
-- [x] Minimal GTR2 track-load fallback: when `.trk` exists without `.scn`, loader uses an empty scene stub so GTR2 GDB/AIW loads (evidence: log shows `.trk scene detected... loading minimal empty scene`, then `track: ...3Donington.gdb ... SCN ...3Donington.trk ...`, `grid 104, pits 52`).
-- [x] GTR2 vehicle/session bootstrap (minimal): opponent pool fallback for no-rFm added; `.cas` graphics fallback + GameData search added; GMOTORMAS10 (GTR2 `.gtr`) parsing fixed; minimal GTR2 GMT 2.10 geometry parser added. GTR2 Wine autotest now loads car meshes and starts a drivable session (`session: Race begins ...`, `perf drive` with player+9 AI cars) on 3Donington.
+- [x] GTR2 `.trk` scene loading (real text path): GTR2 `.trk` CUBEASF/SCN-like scenes are loaded as track scenes (not stubbed). Donington evidence: `using GTR2 .trk scene text`, `686/686 meshes`, `collision check: complete ... 167687 triangles ... kept 167687`, `grid 104, pits 52`, then `session: Race begins (type 7, 9 AI)` and repeated `perf drive` with track batches drawn.
+- [x] GTR2 vehicle/session bootstrap (minimal): opponent pool fallback for no-rFm added; `.cas` graphics fallback + GameData search added; GMOTORMAS10 (GTR2 `.gtr`) parsing fixed; minimal GTR2 GMT 2.10 geometry parser added (geometry/indices; UV/material mapping still minimal).
 - [ ] Full Windows toolchain validation (native Windows build).
-- [ ] RF1Vanilla regression baseline beyond smoke.
-- [ ] GTR2Steam adaptation slice with evidence (track/car load, session).
+- [x] RF1Vanilla regression baseline (Wine, autotest race/drive): Toban_Long + form06_01.veh started `session: Race begins (type 7, 9 AI)` and produced repeated `perf drive` frames (track batches/cars drawn). (Not Windows-native.)
+- [ ] GTR2 adaptation complete (remaining: real binary-TRK support if needed elsewhere, full GMT UV/material/texture fidelity, GTR2 UI/mod flow, broader track/car coverage).
 
 ## Not feasible in this session / environment
 - Windows PC build/Vulkan SDK validation (this host is Linux, no Vulkan SDK toolchain configured here).

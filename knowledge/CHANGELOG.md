@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-08 12:45:00 -0500
+
+- Recorded GTR2 runtime progress: text `.trk` (CUBEASF/SCN-like) scenes now loaded as real track geometry; GTR2 GMT parser sets `file_tris` so collision check completes.
+- Evidence (Wine autotest, 3Donington): 686/686 meshes, 167687 collision triangles kept, grid 104/pits 52, `session: Race begins (type 7, 9 AI)`, repeated `perf drive` with track batches drawn.
+- RF1 regression evidence (Wine autotest, Toban_Long/form06_01.veh): race begins and repeated `perf drive` frames.
+- Remaining: binary-TRK support (if encountered), GTR2 GMT UV/material/texture fidelity, GTR2 UI/mod flow, broader coverage, Windows-native validation.
+
 ## 2026-12-08 11:28:51 -0500
 
 - Added topics: `open-rfactor-porting.md`, `local-test-installs.md`, `authoritative-copies.md`, `codebase-strategy.md`.

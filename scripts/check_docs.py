@@ -88,7 +88,8 @@ class RateLogger:
 
 
 def md_files() -> list[Path]:
-    return sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.parts)
+    skip = {".git", "dist", "build"}
+    return sorted(p for p in ROOT.rglob("*.md") if not (set(p.parts) & skip))
 
 
 def check_required() -> list[str]:
