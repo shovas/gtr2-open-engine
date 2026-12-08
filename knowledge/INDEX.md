@@ -11,6 +11,7 @@ Master discovery index. Keep <=16 KiB. Update when new sources/topics are examin
 | ../isimotor asset library | isimotor, gtr2steam, rf1vanilla, race07, gtl, quickbms, mas, game installs | External-mount ISI-motor game/tool/doc corpus used for evidence | [../docs/ISIMOTOR.md](../docs/ISIMOTOR.md), [topics/local-test-installs.md](topics/local-test-installs.md) |
 | Authoritative copies | canonical copy, duplicate, which repo | Which local copy to use when duplicates exist | [topics/authoritative-copies.md](topics/authoritative-copies.md) |
 | Codebase strategy / MVP | import, fork, snapshot, license, mvp, gtr2 deltas | Decision for how to base Open-GTR2 on Open-rFactor | [topics/codebase-strategy.md](topics/codebase-strategy.md), [../docs/PLAN.md](../docs/PLAN.md) |
+| Wine setup | wine, xvfb, mfc100, gtr2dedicated, linux | Local Wine setup and writable game copies for running GTR2/RF1 | [topics/wine-setup.md](topics/wine-setup.md) |
 | Project bootstrap | open-gtr2, scope, status, clean-room | Repo purpose, constraints, current bootstrap status | [../README.md](../README.md), [SUMMARY.md](SUMMARY.md) |
 
 ## Source lookup
