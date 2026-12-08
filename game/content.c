@@ -681,6 +681,7 @@ static int g_scan_gdb_n, g_scan_gdb_cap, g_scan_scn_n, g_scan_scn_cap;
 
 static void tracks_pair(void) {
     int i, k;
+    /* rFactor: pair .scn with same-name .gdb. */
     for (i = 0; i < g_scan_scn_n; i++) {
         const char *scn = g_scan_scn[i], *dot = strrchr(scn, '.'), *slash = scn, *p;
         char want[PATH_CAP];
@@ -695,6 +696,26 @@ static void tracks_pair(void) {
         }
         add_track(found ? found->path : want, slash, found ? &found->st : 0);
     }
+    /* GTR2: tracks are .gdb + .trk (no .scn). Add GDBs that weren't paired by SCN. */
+    for (k = 0; k < g_scan_gdb_n; k++) {
+        int paired = 0;
+        const char *gdb = g_scan_gdb[k].path;
+        for (i = 0; i < g_scan_scn_n && !paired; i++) {
+            const char *scn = g_scan_scn[i], *dot = strrchr(scn, '.'), *p;
+            char want[PATH_CAP];
+            for (p = scn; *p; p++) {}
+            (void)p;
+            if (!dot) dot = scn + strlen(scn);
+            snprintf(want, sizeof(want), "%.*s.gdb", (int)(dot - scn), scn);
+            if (strcasecmp(gdb, want) == 0) paired = 1;
+        }
+        if (!paired) {
+            /* Use gdb basename as scene name placeholder; loader will report missing .scn/.trk support. */
+            const char *slash = gdb, *p;
+            for (p = gdb; *p; p++) if (*p == '/' || *p == '\\') slash = p + 1;
+            add_track(gdb, slash, &g_scan_gdb[k].st);
+        }
+    }
     free(g_scan_gdb);
     free(g_scan_scn);
     g_scan_gdb = 0;
@@ -708,7 +729,7 @@ static void visit_vehicles(void *ctx, const char *path, const char *name, const 
     (void)ctx;
     /* Port, texture cache: the archives and the loose textures of the cars, with the stamps of this listing. */
     texcache_scan_file(path, name, st);
-    if (ends_with(name, ".veh")) {
+    if (ends_with(name, ".veh") || ends_with(name, ".car")) {
         add_vehicle(path, name, st);
     } else if (ends_with(name, ".tbc")) {
         if (g_tbc_count >= g_tbc_cap) {
@@ -856,6 +877,13 @@ Catalog *content_scan(const char *install_root) {
     snprintf(path, sizeof(path), "%s/GameData/Vehicles", install_root);
     str_copy(g_scan_vehicles, sizeof(g_scan_vehicles), path);
     vref_walk(path, visit_vehicles, 0);
+    /* GTR2 keeps cars under GameData/Teams (and no GameData/Vehicles). Scan both; duplicates are harmless
+       because the catalog is keyed by discovered file path. */
+    {
+        char teams[PATH_CAP];
+        snprintf(teams, sizeof(teams), "%s/GameData/Teams", install_root);
+        vref_walk(teams, visit_vehicles, 0);
+    }
     snprintf(path, sizeof(path), "%s/GameData/Locations", install_root);
     vref_walk(path, visit_tracks, 0);
     tracks_pair();
@@ -1069,6 +1097,7 @@ static void accept_vehicles(Catalog *catalog, const char *vdir, const char *filt
     size_t vlen = strlen(vdir);
     unsigned cap = 64, i;
     const char **taken;
+    int no_rfm = (!filter || strcmp(filter, "*") == 0);
     while (vlen > 1 && (vdir[vlen - 1] == '/' || vdir[vlen - 1] == '\\')) vlen--;
     while (cap < (unsigned)catalog->vehicle_count * 2u + 2u) cap *= 2;
     taken = xmalloc(cap * sizeof(*taken));
@@ -1079,9 +1108,20 @@ static void accept_vehicles(Catalog *catalog, const char *vdir, const char *filt
         const char *name = file_name(car->path);
         unsigned h = name_hash(name) & (cap - 1);
         car->accepted = 0;
-        if (!under(car->path, vdir)) continue;
+        /* GTR2 stores cars under GameData/Teams; accept if under vdir OR under Teams when no rFm. */
+        if (!under(car->path, vdir)) {
+            int is_teams = 0;
+            if (no_rfm) {
+                const char *p;
+                for (p = car->path; *p; p++) {
+                    if ((p[0]=='/'||p[0]=='\\') && (p[1]=='T'||p[1]=='t') && (p[2]=='e'||p[2]=='E') && (p[3]=='a'||p[3]=='A')
+                        && (p[4]=='m'||p[4]=='M') && (p[5]=='s'||p[5]=='S') && (p[6]=='/'||p[6]=='\\')) { is_teams = 1; break; }
+                }
+            }
+            if (!is_teams) continue;
+        }
         g_acc_listed++;
-        if (strlen(name) > 23) {
+        if (!no_rfm && strlen(name) > 23) {
             g_acc_long++;
             continue;
         }
@@ -1094,7 +1134,7 @@ static void accept_vehicles(Catalog *catalog, const char *vdir, const char *filt
             g_acc_class++;
             continue;
         }
-        if (car->ref_need < 0 || (size_t)car->ref_need < vlen) {
+        if (!no_rfm && (car->ref_need < 0 || (size_t)car->ref_need < vlen)) {
             g_acc_refs++;
             continue;
         }

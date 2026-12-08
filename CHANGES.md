@@ -10,6 +10,7 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Added planning/knowledge artifacts: `docs/PLAN.md` and `knowledge/topics/` (porting baseline, local test installs, authoritative copies, codebase strategy/MVP).
 - Imported Open-rFactor `0.8.0` (`152bfc8`) source snapshot as baseline (excluding `.git`; preserved Open-GTR2-owned docs/license/scripts/knowledge).
 - Built `rfpc.exe` via Linux cross-build (zig/cmake/ninja) and smoke-ran it under Wine: RF1Vanilla reached menu; GTR2Steam was detected but needs a UI/bootstrap path (no `UI.OSC`).
+- Added GTR2 bootstrap slice: detects GTR2 install roots, loads a stub menu without `UI.OSC`, scans GTR2 `.car` vehicles/Teams content, catalogs GTR2 `.gdb` tracks, and (under autotest) selects a GTR2 track/vehicle; track loading now stops on missing GTR2 `.trk` scene support (`SCN not found`).
 
 ## 2026-12-08 11:21:37 -0500
 

@@ -8891,8 +8891,9 @@ int main(void) {
             str_copy(root, sizeof(root), plat_game_root(i));
         }
     }
-    /* GTR2/Open-GTR2: accept a GTR2 install root even without UI.OSC (GTR2 uses gtr2ui.mnu/.GTR UI).
-       Root is detected; menu loading below may still require an rF1-style OSC until GTR2 UI/bootstrap exists. */
+    /* GTR2/Open-GTR2: accept a GTR2 install root even without UI.OSC (GTR2 uses gtr2ui.mnu/.GTR UI). */
+    /* GTR2/Open-GTR2: accept a GTR2 install root even without UI.OSC (GTR2 uses gtr2ui.mnu/.GTR UI). */
+    int gtr2_install = 0;
     if (!root[0]) {
         for (i = 0; plat_game_root(i) && !root[0]; i++) {
             char test[PATH_CAP];
@@ -8903,17 +8904,27 @@ int main(void) {
             {
                 PlatStat st;
                 if (find_ci(test, "gtr2ui.mnu", gtr2_mnu, sizeof(gtr2_mnu)) || plat_stat(gtr2_exe, &st) == 0) {
-                str_copy(root, sizeof(root), plat_game_root(i));
-                osc_path[0] = 0;
-                log_line("GTR2 install detected (no rFactor UI.OSC); Open-GTR2 bootstrap UI not implemented yet");
+                    str_copy(root, sizeof(root), plat_game_root(i));
+                    osc_path[0] = 0;
+                    gtr2_install = 1;
+                    log_line("GTR2 install detected (no rFactor UI.OSC); Open-GTR2 bootstrap mode");
                 }
             }
+        }
+    } else {
+        /* Root was found by UI.OSC; still detect GTR2 marker for loose-content handling. */
+        char test[PATH_CAP], gtr2_mnu[PATH_CAP], gtr2_exe[PATH_CAP];
+        snprintf(test, sizeof(test), "%s/UIData", root);
+        snprintf(gtr2_exe, sizeof(gtr2_exe), "%s/GTR2.exe", root);
+        {
+            PlatStat st;
+            if (find_ci(test, "gtr2ui.mnu", gtr2_mnu, sizeof(gtr2_mnu)) || plat_stat(gtr2_exe, &st) == 0) gtr2_install = 1;
         }
     }
     /* The mod archives of the game's Mods folder (port choice ~Mod Archives, modfs.h), mounted before any file of the
        game is read: read at the start, the machine's value or rfpc.ini's line (no profile is loaded yet). Before them,
        ~Mods Folder Only: the mods installed loose outside Mods left out (the game's own content stays). */
-    if (root[0]) modfs_only_mods(root, port_on(PORT_MODS_FOLDER_ONLY), log_line);
+    if (root[0]) modfs_only_mods(root, gtr2_install ? 0 : port_on(PORT_MODS_FOLDER_ONLY), log_line);
     /* The folders of Mods read as mods offline only (~Mod Folders, modfs.h modfs_set_folders): the dedicated server
        reads the archives alone, the player's game takes them away in the multiplayer (mods_online). */
     modfs_set_folders(!port_on(PORT_MOD_FOLDERS) ? -1 : ded_on() ? 0 : 1);
@@ -8971,19 +8982,39 @@ int main(void) {
     if (root[0]) lang_load(root, log_line);
     TRACE(2, "Entered menu_load()");
     if (!root[0] || !read_file(osc_path, &osc_data, &osc_size) || !menu_load(&menu, (char *)osc_data)) {
-        const char *hint = root[0]
-            ? "Open-GTR2 detected a GTR2 install, but GTR2 UI/OSC bootstrap is not implemented yet. Use an rFactor install for now, or add a bootstrap launcher."
-            : "Copy UIData to the game folder (UIData/UI.OSC for rFactor, or a GTR2 install root).";
-        log_line(root[0] ? "GTR2 install detected but no compatible UI.OSC/menu bootstrap available" : "UI.OSC not found");
-        TRACE(1, "UIData/UI.OSC not found");
-        {
-            char where[256];
-            snprintf(where, sizeof(where), "%s", hint);
-            show_message(root[0] ? "Open-GTR2: GTR2 UI bootstrap not implemented" : "rFactor's UIData not found", where);
+        if (root[0] && (!osc_data || !osc_path[0])) {
+            /* GTR2 has no rFactor UI.OSC. Build a minimal stub menu so the engine can boot for
+               CLI/autotest-driven sessions (GTR2 content bootstrap). */
+            log_line("No UI.OSC found; using minimal stub menu (GTR2/bootstrap mode)");
+            memset(&menu, 0, sizeof(menu));
+            str_copy(menu.start_page, sizeof(menu.start_page), "MAIN MENU");
+            menu.layer_count = 1;
+            memset(&menu.layers[0], 0, sizeof(menu.layers[0]));
+            str_copy(menu.layers[0].name, sizeof(menu.layers[0].name), "Main");
+            menu.layers[0].page_count = 1;
+            menu.layers[0].pages = (Page *)calloc(1, sizeof(Page));
+            if (!menu.layers[0].pages) {
+                log_line("stub menu alloc failed");
+                glview_shutdown();
+                plat_exit();
+                return 0;
+            }
+            str_copy(menu.layers[0].pages[0].name, sizeof(menu.layers[0].pages[0].name), "MAIN MENU");
+        } else {
+            const char *hint = root[0]
+                ? "Open-GTR2 detected a GTR2 install, but GTR2 UI/OSC bootstrap is not implemented yet. Use an rFactor install for now, or add a bootstrap launcher."
+                : "Copy UIData to the game folder (UIData/UI.OSC for rFactor, or a GTR2 install root).";
+            log_line(root[0] ? "GTR2 install detected but no compatible UI.OSC/menu bootstrap available" : "UI.OSC not found");
+            TRACE(1, "UIData/UI.OSC not found");
+            {
+                char where[256];
+                snprintf(where, sizeof(where), "%s", hint);
+                show_message(root[0] ? "Open-GTR2: GTR2 UI bootstrap not implemented" : "rFactor's UIData not found", where);
+            }
+            glview_shutdown();
+            plat_exit();
+            return 0;
         }
-        glview_shutdown();
-        plat_exit();
-        return 0;
     }
     free(osc_data);
     log_pair("layers %d attrs %d", menu.layer_count, menu.attribute_count);
