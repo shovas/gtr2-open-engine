@@ -12,7 +12,7 @@ This repository is in bootstrap state. The immediate goal is to reuse Open-rFact
 - [x] License/NOTICE baseline established (GPL-3.0-or-later; upstream Open-rFactor attribution obligations recorded)
 - [x] Bootstrap/doc-check tooling added (`scripts/bootstrap.sh`, `scripts/check_docs.py`)
 - [x] Initial knowledge topics and codebase/MVP decision recorded
-- [ ] Import Open-rFactor baseline snapshot into this repo (script prepared)
+- [x] Open-rFactor `0.8.0` (`152bfc8`) baseline source snapshot imported (Open-GTR2 docs/license/scripts preserved)
 - [ ] Stand up a buildable PC baseline (Windows toolchain)
 - [ ] Create writable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (later)
 - [ ] Identify/implement first GTR2-specific deltas with evidence (formats, UI flow, physics/content data, packaging)

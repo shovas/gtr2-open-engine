@@ -28,7 +28,7 @@ Plan created from the documentation review; progressed without blocking on decis
 
 ## Phase 5 — Engine bring-up (blocked/next)
 - [x] `scripts/import_openrfactor_baseline.sh` prepared (dry-run shows upstream `0.8.0` / `152bfc8`).
-- [ ] Execute baseline import (large change; do after confirming no unintended overwrites and after NOTICE review).
+- [x] Baseline import executed (Open-rFactor `0.8.0` / `152bfc8` source snapshot imported, `.git` excluded; Open-GTR2-owned docs/license/scripts/knowledge preserved by import script).
 - [ ] Build on Windows toolchain (CMake/zig/ninja/Vulkan SDK) per Open-rFactor docs.
 - [ ] RF1Vanilla regression baseline.
 - [ ] GTR2Steam adaptation slice with evidence.

@@ -8,6 +8,7 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Added bootstrap and validation tooling: `scripts/bootstrap.sh`, `scripts/check_docs.py` (quick/normal/full modes, jobs/nice/ionice, benchmark output), and `scripts/prepare_test_install.py` (dry-run-safe local test-copy planner).
 - Added `scripts/import_openrfactor_baseline.sh` (dry-run by default) for a reviewed Open-rFactor baseline import.
 - Added planning/knowledge artifacts: `docs/PLAN.md` and `knowledge/topics/` (porting baseline, local test installs, authoritative copies, codebase strategy/MVP).
+- Imported Open-rFactor `0.8.0` (`152bfc8`) source snapshot as baseline (excluding `.git`; preserved Open-GTR2-owned docs/license/scripts/knowledge).
 
 ## 2026-12-08 11:21:37 -0500
 

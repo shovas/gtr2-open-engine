@@ -4,6 +4,7 @@
 
 - Added topics: `open-rfactor-porting.md`, `local-test-installs.md`, `authoritative-copies.md`, `codebase-strategy.md`.
 - Recorded codebase/license/MVP decision and local test-copy workflow (GTR2Steam/RF1Vanilla).
+- Recorded baseline import: Open-rFactor `0.8.0` (`152bfc8`) snapshot imported into repo (Open-GTR2-owned files preserved).
 
 ## 2026-12-08 11:16:50 -0500
 

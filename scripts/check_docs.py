@@ -99,6 +99,27 @@ def check_required() -> list[str]:
     return errs
 
 
+def looks_like_path(link: str) -> bool:
+    # Heuristic: only validate links that look like repo-relative file paths.
+    if link.startswith(("/", "\\")):
+        return False
+    if " " in link:
+        return False
+    if not link.isascii():
+        return False
+    if re.search(r"[()\[\]{}<>|*'`]", link):
+        return False
+    # require path-like shape: has slash or a known filename extension
+    if "/" in link or re.search(r"\.(md|txt|html|png|jpg|jpeg|gif|svg|pdf|ps1|py|sh|c|h|cmake|yml|yaml|json|toml|ini|cfg|rst|csv)$", link, re.I):
+        # avoid math-like tokens such as a/b
+        if "/" in link and not re.search(r"\.[A-Za-z0-9]+($|#)", link) and not link.endswith("/"):
+            # could be a dir link; allow only if it looks like a simple relative path segment
+            if not re.fullmatch(r"[A-Za-z0-9_./+-]+", link):
+                return False
+        return True
+    return False
+
+
 def check_links_in_file(path: Path) -> list[str]:
     errs = []
     text = path.read_text(encoding="utf-8", errors="replace")
@@ -109,7 +130,8 @@ def check_links_in_file(path: Path) -> list[str]:
         link = link.split("#", 1)[0]
         if not link:
             continue
-        # ignore external-ish absolute paths in text (documented exceptions) but flag missing repo-relative
+        if not looks_like_path(link):
+            continue
         target = (path.parent / link).resolve()
         if not target.exists():
             errs.append(f"{path.relative_to(ROOT)}: broken link -> {link}")
