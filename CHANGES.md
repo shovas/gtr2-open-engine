@@ -13,6 +13,9 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Added GTR2 bootstrap slice: detects GTR2 install roots, loads a stub menu without `UI.OSC`, scans GTR2 `.car` vehicles/Teams content, catalogs GTR2 `.gdb` tracks, and (under autotest) selects a GTR2 track/vehicle; track loading now stops on missing GTR2 `.trk` scene support (`SCN not found`).
 - Added a minimal GTR2 `.trk` fallback: when no `.scn` exists but a `.trk` does, the track loader boots an empty scene so GTR2 GDB/AIW track data can load (geometry still unsupported).
 
+- Fixed GMOTORMAS10 (GTR2 `.gtr`) archive parsing to seek the type-0 directory at offset 24, allowing GTR2 car MAS members to be indexed/extracted.
+- Added minimal GTR2/GTL GMT 2.10 geometry parsing (magic at offset 0x08, mesh table at 0x16C) so GTR2 car meshes load for bootstrap/display; textures/material mapping remain minimal. GTR2 Wine autotest now reports car meshes loaded (e.g. 39 meshes / 106 pieces) instead of "spinner: no mesh", but session start and real `.trk` geometry are still incomplete.
+
 ## 2026-12-08 11:21:37 -0500
 
 - Corrected `docs/ISIMOTOR.md` GTR2Steam details (TimeTrial present; no `MoTeC/` directory observed).

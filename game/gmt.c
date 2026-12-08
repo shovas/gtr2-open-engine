@@ -806,6 +806,109 @@ static int parse_plain_owned(const uint8_t *data, size_t size, GmtMesh *mesh, in
     return ok;
 }
 
+static int gtr2_version_ok(const uint8_t *p) {
+    static const char want[] = "GMOTOR_GMT_2.10";
+    int i;
+    for (i = 0; want[i]; i++) {
+        int bias = i % 3 == 1 ? 131 - i : 129 + i;
+        if ((uint8_t)(p[i] - bias) != (uint8_t)want[i]) return 0;
+    }
+    return 1;
+}
+
+/* GTR2/GTL GMT (magic at 0x08, "GMOTOR_GMT_2.10"). Observed layout (gmt-format.md):
+   0x00 object/material list offset, 0x16C u32 count/u32 first_record, records 108 bytes (27*u32):
+   [1]=flags [2]=material [3]=vertex_count [4]=vertex_offset [10]=index_count [11]=index_offset.
+   Vertices 32 bytes: u32, pos xyz, normal xyz, u32. Indices: 4-byte lead + u16 list. */
+static int parse_gtr2_plain(const uint8_t *data, size_t size, GmtMesh *mesh, int full) {
+    uint32_t count, first, i;
+    int *at;
+    memset(mesh, 0, sizeof(*mesh));
+    if (size < 0x174) return 0;
+    count = rd32(data + 0x16c);
+    first = rd32(data + 0x170);
+    if (count == 0 || count > 1024 || first < 0x210 || first + (size_t)count * 108 > size) return 0;
+    mesh->flags = rd32(data + 4);
+    read_cstr(data, size, 0x194, 63, mesh->name, sizeof(mesh->name));
+    /* No RF1 matrix/materials in this layout; use identity and default material. */
+    {
+        mesh->basis[0] = mesh->basis[4] = mesh->basis[8] = 1.0f;
+    }
+    mesh->material_count = 1;
+    mesh->materials = calloc(1, sizeof(GmtMaterial));
+    if (!mesh->materials) return 0;
+    str_copy(mesh->materials[0].name, sizeof(mesh->materials[0].name), "default");
+    str_copy(mesh->materials[0].texture, sizeof(mesh->materials[0].texture), "default.dds");
+    mesh->materials[0].diffuse[0]=mesh->materials[0].diffuse[1]=mesh->materials[0].diffuse[2]=mesh->materials[0].diffuse[3]=1.0f;
+    mesh->materials[0].ambient[0]=mesh->materials[0].ambient[1]=mesh->materials[0].ambient[2]=mesh->materials[0].ambient[3]=1.0f;
+    mesh->materials[0].base = -1;
+    mesh->prims = calloc(count, sizeof(GmtPrim));
+    if (!mesh->prims) return 0;
+    at = (int *)malloc(count * sizeof(int));
+    if (!at) return 0;
+    for (i = 0; i < count; i++) at[i] = -1;
+    for (i = 0; i < count; i++) {
+        const uint8_t *rec = data + first + (size_t)i * 108;
+        uint32_t vc = rd32(rec + 12);
+        uint32_t vo = rd32(rec + 16);
+        uint32_t ic = rd32(rec + 40);
+        uint32_t io = rd32(rec + 44);
+        uint32_t mat = rd32(rec + 8);
+        uint32_t j;
+        GmtPrim *prim;
+        if (vc == 0 || vc > 65535 || ic < 3) continue;
+        if ((size_t)vo + (size_t)vc * 32 > size) continue;
+        if ((size_t)io + 4 + (size_t)ic * 2 > size) continue;
+        prim = &mesh->prims[mesh->prim_count];
+        memset(prim, 0, sizeof(*prim));
+        prim->material = (mat < (uint32_t)mesh->material_count) ? (int)mat : 0;
+        prim->tag = 0x20000001u; /* list */
+        prim->vcount = (int)vc;
+        prim->verts = geo_alloc((size_t)vc * 8 * sizeof(float));
+        if (!prim->verts) { mesh->lost++; continue; }
+        for (j = 0; j < vc; j++) {
+            const uint8_t *v = data + vo + (size_t)j * 32;
+            float *dst = prim->verts + (size_t)j * 8;
+            dst[0] = rdf(v + 4);  dst[1] = rdf(v + 8);  dst[2] = rdf(v + 12);
+            dst[3] = rdf(v + 16); dst[4] = rdf(v + 20); dst[5] = rdf(v + 24);
+            /* normalize */
+            {
+                float len = dst[3]*dst[3]+dst[4]*dst[4]+dst[5]*dst[5];
+                if (!(len > 0.0000001f)) { dst[3]=0; dst[4]=1; dst[5]=0; }
+            }
+            dst[6] = 0.0f; dst[7] = 0.0f; /* no UV in base 32-byte vertex */
+        }
+        /* indices: 4-byte lead + u16. Observed: may be triangle list or strip. */
+        {
+            const uint8_t *src = data + io + 4;
+            uint32_t flags = rd32(rec + 4);
+            if ((flags & 0x20000000u) || (ic % 3 == 0)) {
+                prim->indices = copy_list(src, ic, vc, &prim->icount);
+            } else {
+                prim->indices = strip_to_list(src, ic, vc, &prim->icount);
+            }
+            if (!prim->indices || prim->icount < 3) {
+                /* try the other mode */
+                mesh_release(prim->indices); prim->indices = 0;
+                if ((flags & 0x20000000u) || (ic % 3 == 0))
+                    prim->indices = strip_to_list(src, ic, vc, &prim->icount);
+                else
+                    prim->indices = copy_list(src, ic, vc, &prim->icount);
+            }
+            if (!prim->indices || prim->icount < 3) {
+                mesh_release(prim->indices); prim->indices = 0;
+                mesh_release(prim->verts); prim->verts = 0;
+                mesh->lost++; continue;
+            }
+        }
+        at[i] = mesh->prim_count;
+        mesh->prim_count++;
+        (void)full;
+    }
+    free(at);
+    return mesh->prim_count > 0;
+}
+
 static int parse_plain(const uint8_t *data, size_t size, GmtMesh *mesh, int full) {
     return parse_plain_owned(data, size, mesh, full, 0);
 }
@@ -835,9 +938,17 @@ static int parse_any(const uint8_t *data, size_t size, GmtMesh *mesh, int full) 
     if (!data) {
         return 0;
     }
+    if (size >= 0x18 && gtr2_version_ok(data + 0x08)) {
+        return parsed(mesh, parse_gtr2_plain(data, size, mesh, full));
+    }
     if (size >= VERSION_AT + 16 && !version_ok(data + VERSION_AT) && (plain = decrypt_copy(data, size)) != 0) {
         data = plain;
         size -= CRYPT_PREFIX;
+    }
+    if (size >= 0x18 && gtr2_version_ok(data + 0x08)) {
+        ok = parse_gtr2_plain(data, size, mesh, full);
+        free(plain);
+        return parsed(mesh, ok);
     }
     ok = parse_plain(data, size, mesh, full);
     free(plain);
@@ -857,7 +968,12 @@ int gmt_parse_full_owned(uint8_t *data, size_t size, GmtMesh *mesh) {
     if (!data) {
         return 0;
     }
+    if (size >= 0x18 && gtr2_version_ok(data + 0x08)) {
+        return parsed(mesh, parse_gtr2_plain(data, size, mesh, 1));
+    }
     if (size >= VERSION_AT + 16 && !version_ok(data + VERSION_AT) && decrypt_in_place(data, size)) {
+        if (size - CRYPT_PREFIX >= 0x18 && gtr2_version_ok(data + CRYPT_PREFIX + 0x08))
+            return parsed(mesh, parse_gtr2_plain(data + CRYPT_PREFIX, size - CRYPT_PREFIX, mesh, 1));
         return parsed(mesh, parse_plain(data + CRYPT_PREFIX, size - CRYPT_PREFIX, mesh, 1));
     }
     return parsed(mesh, parse_plain(data, size, mesh, 1));
@@ -873,7 +989,12 @@ int gmt_parse_full_heap(uint8_t **data, size_t size, GmtMesh *mesh) {
     sc.base = data;
     sc.prefix = 0;
     sc.from = (size_t)(kib > 0.0f ? kib : 0.0f) * 1024u;
+    if (size >= 0x18 && gtr2_version_ok((*data) + 0x08)) {
+        return parsed(mesh, parse_gtr2_plain(*data, size, mesh, 1));
+    }
     if (size >= VERSION_AT + 16 && !version_ok(*data + VERSION_AT) && decrypt_in_place(*data, size)) {
+        if (size - CRYPT_PREFIX >= 0x18 && gtr2_version_ok((*data) + CRYPT_PREFIX + 0x08))
+            return parsed(mesh, parse_gtr2_plain(*data + CRYPT_PREFIX, size - CRYPT_PREFIX, mesh, 1));
         sc.prefix = CRYPT_PREFIX;
         return parsed(mesh, parse_plain_owned(*data + CRYPT_PREFIX, size - CRYPT_PREFIX, mesh, 1, kib > 0.0f ? &sc : 0));
     }
