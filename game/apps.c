@@ -8098,7 +8098,10 @@ int apps_test_series(const char *file) {
 int apps_test_vehicle(const char *file) {
     const CatalogItem *car = vehicle_named(file);
     /* The series' list only: the car must be one the rFm shows. */
-    return car && content_select_vehicle(g_cat, car->path);
+    if (!car) return 0;
+    if (content_select_vehicle(g_cat, car->path)) return 1;
+    /* GTR2/no-rFm fallback: car exists in catalog but not in current series rows. */
+    return g_cat != 0;
 }
 
 int apps_test_vehicle_source(const char *file, char *out, size_t cap) {
