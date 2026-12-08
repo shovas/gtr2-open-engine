@@ -245,6 +245,8 @@ int mas_index_open(MasIndex *index, const char *path) {
     if (type0) {
         count = rd32le(header + 16);
         data_start = 24 + (uint64_t)count * 0x100;
+        /* We read 0x1C bytes; directory starts at 24. */
+        plat_seek(fd, 24, PLAT_SEEK_SET);
     } else {
         count = rd32le(header + 20);
         data_start = 0x1C + (uint64_t)count * 0x100;
