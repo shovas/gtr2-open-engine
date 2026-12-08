@@ -8893,8 +8893,7 @@ int main(int argc, char **argv) {
             str_copy(root, sizeof(root), plat_game_root(i));
         }
     }
-    /* GTR2/Open-GTR2: accept a GTR2 install root even without UI.OSC (GTR2 uses gtr2ui.mnu/.GTR UI). */
-    /* GTR2/Open-GTR2: accept a GTR2 install root even without UI.OSC (GTR2 uses gtr2ui.mnu/.GTR UI). */
+    /* GTR2/Open-GTR2: accept a GTR2 install root even without UI.OSC (GTR2 uses gtr2ui.mnu). */
     int gtr2_install = 0;
     if (!root[0]) {
         for (i = 0; plat_game_root(i) && !root[0]; i++) {
@@ -8905,11 +8904,17 @@ int main(int argc, char **argv) {
             snprintf(gtr2_exe, sizeof(gtr2_exe), "%s/GTR2.exe", plat_game_root(i));
             {
                 PlatStat st;
-                if (find_ci(test, "gtr2ui.mnu", gtr2_mnu, sizeof(gtr2_mnu)) || plat_stat(gtr2_exe, &st) == 0) {
+                int has_mnu = find_ci(test, "gtr2ui.mnu", gtr2_mnu, sizeof(gtr2_mnu));
+                if (has_mnu) {
+                    str_copy(root, sizeof(root), plat_game_root(i));
+                    str_copy(osc_path, sizeof(osc_path), gtr2_mnu);
+                    gtr2_install = 1;
+                    log_line("GTR2 install detected (using UIData/gtr2ui.mnu)");
+                } else if (plat_stat(gtr2_exe, &st) == 0) {
                     str_copy(root, sizeof(root), plat_game_root(i));
                     osc_path[0] = 0;
                     gtr2_install = 1;
-                    log_line("GTR2 install detected (no rFactor UI.OSC); Open-GTR2 bootstrap mode");
+                    log_line("GTR2 install detected (no rFactor UI.OSC/gtr2ui.mnu); Open-GTR2 bootstrap mode");
                 }
             }
         }
@@ -8984,10 +8989,11 @@ int main(int argc, char **argv) {
     if (root[0]) lang_load(root, log_line);
     TRACE(2, "Entered menu_load()");
     if (!root[0] || !read_file(osc_path, &osc_data, &osc_size) || !menu_load(&menu, (char *)osc_data)) {
-        if (root[0] && (!osc_data || !osc_path[0])) {
-            /* GTR2 has no rFactor UI.OSC. Build a minimal stub menu so the engine can boot for
-               CLI/autotest-driven sessions (GTR2 content bootstrap). */
-            log_line("No UI.OSC found; using minimal stub menu (GTR2/bootstrap mode)");
+        if (root[0] && (gtr2_install || !osc_data || !osc_path[0])) {
+            /* GTR2 menu may not be fully compatible with the rFactor UI.OSC loader yet;
+               fall back to a minimal stub menu so CLI/bootstrap/autotest still work. */
+            if (osc_data && osc_path[0]) log_line("GTR2 UI menu load failed; falling back to minimal stub menu");
+            else log_line("No UI.OSC found; using minimal stub menu (GTR2/bootstrap mode)");
             g_gtr2_stub = 1;
             memset(&menu, 0, sizeof(menu));
             str_copy(menu.start_page, sizeof(menu.start_page), "MAIN MENU");
