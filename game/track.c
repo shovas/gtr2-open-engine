@@ -9818,6 +9818,7 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     int count = 0;
     int i;
     int loaded = 0, coll_refuse;
+    int gtr2_trk_stub = 0;
     uint64_t t_start = prof_now(), t_scn, t_gmt = 0, t_lots, t_grids, t_aiw, t_screen = 0, prog0 = shaders_compile_us();
     uint64_t io0, zlib0, io1, zlib1;
     unsigned opens0, opens1;
@@ -9857,6 +9858,7 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
                 if (!text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
                 memcpy(text, stub, size + 1);
             }
+            gtr2_trk_stub = 1;
         } else {
             mem_need(0);
             snprintf(g_status, sizeof(g_status), "SCN not found for %s", gdb_path);
@@ -10355,7 +10357,7 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
             return 0;
         }
     }
-    g_loaded = loaded > 0;
+    g_loaded = loaded > 0 || (gtr2_trk_stub && g_grid_count > 0);
     /* The sky's end of the load (spec_ciel 4.1): its keys, its clouds' draws, its line. */
     if (g_loaded) sky_loaded();
     /* The port's animated pit crew (crew.h), where the game makes its crew (STARTBOX.GMT loaded). */
