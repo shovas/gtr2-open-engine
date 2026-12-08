@@ -9843,9 +9843,25 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     /* The scene's texts (SCN, TDF, GDB) are game data: asked like game geometry (mem_need) until the meshes begin. */
     mem_need(1);
     if (!sibling(gdb_path, ".scn", scn, sizeof(scn)) || !read_file(scn, &text, &size)) {
-        mem_need(0);
-        snprintf(g_status, sizeof(g_status), "SCN not found for %s", gdb_path);
-        return 0;
+        /* GTR2 uses binary .trk scenes (no .scn). Minimal bootstrap: load with an empty scene so
+           session/physics can initialize; geometry rendering requires TRK support (TODO). */
+        char trk[PATH_CAP];
+        PlatStat st;
+        if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && plat_stat(trk, &st) == 0) {
+            glview_log("track: GTR2 .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
+            str_copy(scn, sizeof(scn), trk);
+            {
+                const char *stub = "SearchPath=.\n";
+                size = strlen(stub);
+                text = (uint8_t *)malloc(size + 1);
+                if (!text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
+                memcpy(text, stub, size + 1);
+            }
+        } else {
+            mem_need(0);
+            snprintf(g_status, sizeof(g_status), "SCN not found for %s", gdb_path);
+            return 0;
+        }
     }
     g_batch_cap = 6144;
     g_slot_cap = 16384;

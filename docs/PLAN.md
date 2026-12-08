@@ -32,7 +32,7 @@ Plan created from the documentation review; progressed without blocking on decis
 - [x] Linux cross-build succeeded (`scripts/build_pc_linux.sh`, ziglang+cmake+ninja, minimal Vulkan SDK headers + glslang DLL): produced `dist/rfpc/rfpc.exe` (PE32+ x64 Windows GUI).
 - [x] RF1Vanilla smoke under Wine: rfpc.exe initialized Vulkan (GTX 1060), loaded RF1 content/menu, ran until timeout (evidence: `rfpc_rf1_2.log`).
 - [x] GTR2Steam detection/bootstrap (Wine): GTR2 root detected (`gtr2ui.mnu`/`GTR2.exe`), stub menu loaded when no `UI.OSC`, `~Mods Folder Only` disabled for GTR2 loose installs, `.car` vehicles scanned from `GameData/Teams`, GTR2 `.gdb` tracks cataloged without `.scn`. Evidence: autotest boot log shows `catalog: 145 vehicles, 34 tracks ... 145 accepted`, track selected (`3Donington`), then load stops at `SCN not found for ...3Donington.gdb` because GTR2 tracks use binary `.trk` (not rFactor `.scn`).
-- [ ] GTR2 track loader: support GTR2 binary `.trk` scene format (current blocker for session load).
+- [x] Minimal GTR2 track-load fallback: when `.trk` exists without `.scn`, loader uses an empty scene stub so GTR2 GDB/AIW loads (evidence: log shows `.trk scene detected... loading minimal empty scene`, then `track: ...3Donington.gdb ... SCN ...3Donington.trk ...`, `grid 104, pits 52`).
 - [ ] GTR2 vehicle/session bootstrap: confirm selected `.car` loads once track loader exists; handle rFm-less GTR2 UI flow.
 - [ ] Full Windows toolchain validation (native Windows build).
 - [ ] RF1Vanilla regression baseline beyond smoke.
