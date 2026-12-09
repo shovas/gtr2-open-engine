@@ -3256,60 +3256,82 @@ static void ter_commit(char *block, const TerVar *vars, int nv) {
     char mats[256] = "", incl[160] = "", excl[160] = "";
     float gap = 0;
     int has_sound = 0, has_coll = 0, has_road = 0;
-    if (g_ter_count >= TER_MAX) return;
+if (g_ter_count >= TER_MAX) return;
     memset(&t, 0, sizeof(t));
     t.wear = 1.0f;
     t.fx_block = -1;
     t.bump_len = 0.1f;
     t.top_speed = 1.0f / 104.0f;
     ter_sound(&t, TERRAIN_SOUND_DRY);
-    for (tok = strtok_r(block, " \t", &save); tok; tok = strtok_r(0, " \t", &save)) {
-        char *eq = strchr(tok, '='), *v;
-        if (!eq) continue;
-        *eq = 0;
-        v = eq + 1;
-        if (strcasecmp(tok, "Dry") == 0) {
-            t.dry = ter_value(v, vars, nv, 0);
-            gap = t.dry;
-        } else if (strcasecmp(tok, "Wet") == 0) gap = t.dry - ter_value(v, vars, nv, 0);
-        else if (strcasecmp(tok, "Resistance") == 0) t.resistance = ter_value(v, vars, nv, 0);
-        else if (strcasecmp(tok, "Wear") == 0) t.wear = ter_value(v, vars, nv, 1.0f);
-        else if (strcasecmp(tok, "BumpAmp") == 0) t.bump_amp = ter_value(v, vars, nv, 0);
-        else if (strcasecmp(tok, "BumpWavelen") == 0) t.bump_len = fmaxf(ter_value(v, vars, nv, 0), 0.4f);
-        else if (strcasecmp(tok, "Spring") == 0) t.spring = ter_value(v, vars, nv, 0);
-        else if (strcasecmp(tok, "Damper") == 0) t.damper = ter_value(v, vars, nv, 0);
-        else if (strcasecmp(tok, "CollFrict") == 0) t.coll_frict = ter_value(v, vars, nv, 0);
-        else if (strcasecmp(tok, "Sparks") == 0) t.sparks = atoi(v) & 255;
-        else if (strcasecmp(tok, "Scraping") == 0) t.scraping = atoi(v) & 255;
-        else if (strcasecmp(tok, "WallSkids") == 0) t.wall_skids = atoi(v) & 255;
-        else if (strcasecmp(tok, "Sink") == 0) t.sink = ter_value(v, vars, nv, 0);
-        else if (strcasecmp(tok, "TopSpeed") == 0) t.top_speed = 1.0f / fmaxf(ter_value(v, vars, nv, 104.0f), 1.0f);
-        else if (strcasecmp(tok, "Legal") == 0) t.legal = strcasecmp(v, "true") == 0;
-        else if (strcasecmp(tok, "FilterID") == 0) {
-            int id = atoi(v);
-            if (id >= 0 && id <= 254) t.filter_id = id;
-        } else if (strcasecmp(tok, "Sound") == 0) {
-            int s;
-            for (s = 0; s < 9; s++) {
-                if (strcasecmp(v, k_sounds[s]) == 0) {
-                    ter_sound(&t, s);
-                    has_sound = 1;
-                }
+    /* manual tokenization (avoid strtok_r CRT mismatch in MSVC probe build) */
+    {
+        char *pcur = block;
+        int guard = 0;
+        while (*pcur && guard++ < 10000) {
+            char *start;
+            char *endtok;
+            char saved;
+            char *eq;
+            char *v;
+            while (*pcur == ' ' || *pcur == '\t') pcur++;
+            if (!*pcur) break;
+            start = pcur;
+            endtok = pcur;
+            while (*endtok && *endtok != ' ' && *endtok != '\t') endtok++;
+            saved = *endtok;
+            *endtok = 0;
+            tok = start;
+            eq = strchr(tok, '=');
+            if (eq) {
+                *eq = 0;
+                v = eq + 1;
+                if (strcasecmp(tok, "Dry") == 0) {
+                    t.dry = ter_value(v, vars, nv, 0);
+                    gap = t.dry;
+                } else if (strcasecmp(tok, "Wet") == 0) gap = t.dry - ter_value(v, vars, nv, 0);
+                else if (strcasecmp(tok, "Resistance") == 0) t.resistance = ter_value(v, vars, nv, 0);
+                else if (strcasecmp(tok, "Wear") == 0) t.wear = ter_value(v, vars, nv, 1.0f);
+                else if (strcasecmp(tok, "BumpAmp") == 0) t.bump_amp = ter_value(v, vars, nv, 0);
+                else if (strcasecmp(tok, "BumpWavelen") == 0) t.bump_len = fmaxf(ter_value(v, vars, nv, 0), 0.4f);
+                else if (strcasecmp(tok, "Spring") == 0) t.spring = ter_value(v, vars, nv, 0);
+                else if (strcasecmp(tok, "Damper") == 0) t.damper = ter_value(v, vars, nv, 0);
+                else if (strcasecmp(tok, "CollFrict") == 0) t.coll_frict = ter_value(v, vars, nv, 0);
+                else if (strcasecmp(tok, "Sparks") == 0) t.sparks = atoi(v) & 255;
+                else if (strcasecmp(tok, "Scraping") == 0) t.scraping = atoi(v) & 255;
+                else if (strcasecmp(tok, "WallSkids") == 0) t.wall_skids = atoi(v) & 255;
+                else if (strcasecmp(tok, "Sink") == 0) t.sink = ter_value(v, vars, nv, 0);
+                else if (strcasecmp(tok, "TopSpeed") == 0) t.top_speed = 1.0f / fmaxf(ter_value(v, vars, nv, 104.0f), 1.0f);
+                else if (strcasecmp(tok, "Legal") == 0) t.legal = strcasecmp(v, "true") == 0;
+                else if (strcasecmp(tok, "FilterID") == 0) {
+                    int id = atoi(v);
+                    if (id >= 0 && id <= 254) t.filter_id = id;
+                } else if (strcasecmp(tok, "Sound") == 0) {
+                    int si;
+                    for (si = 0; si < 9; si++) {
+                        if (strcasecmp(v, k_sounds[si]) == 0) {
+                            ter_sound(&t, si);
+                            has_sound = 1;
+                        }
+                    }
+                } else if (strcasecmp(tok, "InsideColl") == 0 || strcasecmp(tok, "OutsideColl") == 0) {
+                    str_copy(t.coll_file[tolower((unsigned char)tok[0]) == 'o'], sizeof(t.coll_file[0]), v);
+                    has_coll = 1;
+                } else if (strcasecmp(tok, "InsideRoad") == 0 || strcasecmp(tok, "OutsideRoad") == 0) {
+                    str_copy(t.road_file[tolower((unsigned char)tok[0]) == 'o'], sizeof(t.road_file[0]), v);
+                    has_road = 1;
+                } else if (strcasecmp(tok, "Reaction") == 0) {
+                    int fi;
+                    for (fi = 0; fi < 16; fi++) {
+                        if (strcasecmp(v, k_fx[fi]) == 0) t.reactions |= 1u << fi;
+                    }
+                } else if (strcasecmp(tok, "Materials") == 0) str_copy(mats, sizeof(mats), v);
+                else if (strcasecmp(tok, "IncludeTracks") == 0) str_copy(incl, sizeof(incl), v);
+                else if (strcasecmp(tok, "ExcludeTracks") == 0) str_copy(excl, sizeof(excl), v);
+                *eq = '=';
             }
-        } else if (strcasecmp(tok, "InsideColl") == 0 || strcasecmp(tok, "OutsideColl") == 0) {
-            str_copy(t.coll_file[tolower((unsigned char)tok[0]) == 'o'], sizeof(t.coll_file[0]), v);
-            has_coll = 1;
-        } else if (strcasecmp(tok, "InsideRoad") == 0 || strcasecmp(tok, "OutsideRoad") == 0) {
-            str_copy(t.road_file[tolower((unsigned char)tok[0]) == 'o'], sizeof(t.road_file[0]), v);
-            has_road = 1;
-        } else if (strcasecmp(tok, "Reaction") == 0) {
-            int f;
-            for (f = 0; f < 16; f++) {
-                if (strcasecmp(v, k_fx[f]) == 0) t.reactions |= 1u << f;
-            }
-        } else if (strcasecmp(tok, "Materials") == 0) str_copy(mats, sizeof(mats), v);
-        else if (strcasecmp(tok, "IncludeTracks") == 0) str_copy(incl, sizeof(incl), v);
-        else if (strcasecmp(tok, "ExcludeTracks") == 0) str_copy(excl, sizeof(excl), v);
+            *endtok = saved;
+            pcur = saved ? (endtok + 1) : endtok;
+        }
     }
     if (!mats[0]) return;
     if (incl[0] && !ci_contains(incl, g_gdb_name)) return;
@@ -3395,9 +3417,9 @@ static void tdf_load(const char *gdb_path) {
     g_ter_count = g_ter_match_count = 0;
     g_tdf_dir_n = g_tdf_mas_n = 0;
     parent_of(gdb_path, dir, sizeof(dir));
-    gdb_load(gdb_path);
-    track_gdb_text("TerrainDataFile", name, sizeof(name));
-    /* GDB values win over the TDF's track variables. */
+gdb_load(gdb_path);
+track_gdb_text("TerrainDataFile", name, sizeof(name));
+/* GDB values win over the TDF's track variables. */
     for (i = 0; i < g_gdb_key_count && nv < 160; i++) {
         char *end;
         float f = strtof(g_gdb_keys[i].text, &end);
@@ -3406,14 +3428,16 @@ static void tdf_load(const char *gdb_path) {
         vars[nv++].v = f;
     }
     n_gdb = nv;
-    if (!(name[0] && walk_find(dir, name, path, sizeof(path))) && !walk_find(dir, "terrain.tdf", path, sizeof(path))) return;
-    if (!read_file(path, &text, &size)) return;
-    text = xrealloc(text, size + 1);
+if (!(name[0] && walk_find(dir, name, path, sizeof(path))) && !walk_find(dir, "terrain.tdf", path, sizeof(path))) {
+return; }
+if (!read_file(path, &text, &size)) {
+return; }
+text = xrealloc(text, size + 1);
     text[size] = 0;
     block[0] = 0;
-    for (p = (const char *)text;;) {
+for (p = (const char *)text;;) {
         char line[512], *c;
-        size_t n = 0;
+size_t n = 0;
         int end = !*p;
         if (!end) {
             while (*p && *p != '\n' && *p != '\r') { if (n + 1 < sizeof(line)) line[n++] = *p; p++; }
@@ -3427,18 +3451,19 @@ static void tdf_load(const char *gdb_path) {
                 /* The block's reactions go to particles.c (spec_effets 2) when the block exists for this track. */
                 static char copy[2048];
                 int before = g_ter_count;
-                str_copy(copy, sizeof(copy), block);
+str_copy(copy, sizeof(copy), block);
                 ter_commit(block, vars, nv);
-                if (g_ter_count > before) {
+if (g_ter_count > before) {
                     g_ter[before].fx_block = before;
-                    particles_declare(copy, before);
-                }
+particles_declare(copy, before);
+}
             }
             block[0] = 0;
             in_block = !end && strncasecmp(line, "[FEEDBACK]", 10) == 0;
             in_vars = !end && strncasecmp(line, "[TRACKVARS]", 11) == 0;
             in_loose = !end && strncasecmp(line, "[LOOSE]", 7) == 0;
-            if (end) break;
+            if (end) {
+break; }
             continue;
         }
         if (in_loose) {
@@ -9950,8 +9975,8 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     /* The scene's shadows (shadows.c): the PLR's choices are read now, as the game reads them at the scene's load. */
     shadows_scene_begin();
     g_max_shadow_range = 350.0f;
-    tdf_load(gdb_path);
-    if (progress) {
+tdf_load(gdb_path);
+if (progress) {
         /* The game's loading screen (loadbar.h): the scene's MeshFile lines counted, then its file opened (the colour, the
            picture, a first picture at once). */
         uint64_t t0 = prof_now();
@@ -9959,12 +9984,12 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
         loadbar_scene_file();
         t_screen += prof_now() - t0;
     }
-    parse_scn((char *)text, scn_dir, &g_reqs, &count);
-    reqs = g_reqs;
+parse_scn((char *)text, scn_dir, &g_reqs, &count);
+reqs = g_reqs;
     shadows_set_range(g_max_shadow_range);
-    sky_resolve(reqs, count);
-    sky_cloud_maps(gdb_path);
-    {
+sky_resolve(reqs, count);
+sky_cloud_maps(gdb_path);
+{
         /* The scene's lights (spec_eclairage): with an omni light the materials take a program with them; the meshes of
            each instance are counted (an instance of several meshes takes the list of its last one in view). */
         char line[300];

@@ -719,7 +719,19 @@ int __cdecl snprintf(char *buf, size_t size, const char *fmt, ...) {
     va_end(ap);
     return n;
 }
-char *strtok_r(char *str, const char *delim, char **saveptr) { return strtok_s(str, delim, saveptr); }
+char *strtok_r(char *str, const char *delim, char **saveptr) {
+    char *p, *start;
+    if (str) *saveptr = str;
+    if (!*saveptr) return NULL;
+    p = *saveptr;
+    while (*p && strchr(delim, (unsigned char)*p)) p++;
+    if (!*p) { *saveptr = p; return NULL; }
+    start = p;
+    while (*p && !strchr(delim, (unsigned char)*p)) p++;
+    if (*p) { *p++ = '\0'; }
+    *saveptr = p;
+    return start;
+}
 float strtof(const char *nptr, char **endptr) { return (float)strtod(nptr, endptr); }
 long lrint(double x) { return (long)((x >= 0.0) ? floor(x + 0.5) : ceil(x - 0.5)); }
 long lrintf(float x) { return (long)((x >= 0.0f) ? floorf(x + 0.5f) : ceilf(x - 0.5f)); }
