@@ -41,11 +41,12 @@ Build Open-GTR2 (clean-room Open-rFactor-based port targeting GTR2 original game
 - RF1 quick smoke PASS after change.
 **Remaining:** real GUI click-through proof on Windows desktop (manual).
 
-### 3) Pure-MSVC x64 build wiring (incremental)
-1. Add `scripts/build_pc_msvc.sh` (Wine-wrapped cl/link) and/or cmake MSVC toolchain wrapper.
-2. Prove compile/link of representative target, then attempt `rfpc`.
-3. Build/wire deps for MSVC (zlib/lua/ffmpeg/glslang/Vulkan); capture first concrete blocker if not solvable.
-**Evidence:** PE32+ x64 `rfpc.exe` built by MSVC toolchain and smoke-tested, or blocker log with exact failing dep/flag.
+### 3) Pure-MSVC x64 build wiring (incremental) — PARTIAL (2026-12-08)
+- Added `scripts/build_pc_msvc.sh` (quick/normal; Wine-wrapped VS2010 x86_amd64 cl/link, extracted SDK7.1 x64 libs).
+- **Compile proof:** `game/jca.c` and `game/jca_tables_gpl2.c` compile with VS2010 x86_amd64 cl.exe under Wine (quick mode).
+- **Link blocker:** jca probe link needs MSVC-built zlib (`unresolved external symbol uncompress`).
+- **CMake blocker:** wine-wrapped MSVC compiler is not accepted by CMake compiler detection (`missing source filename`); normal mode captures blocker log.
+**Remaining:** build zlib/lua (and then ffmpeg/glslang/Vulkan) with MSVC, or use a native Windows MSVC host; alternatively provide a non-cmake ninja build script using cl.exe directly.
 
 ### 4) GTR2/Race07 fidelity (evidence-driven)
 1. Pick one concrete unresolved case (e.g. Race07 Anderstorp GDB/SCN warning or a GTR2 missing texture/material with install asset present).
