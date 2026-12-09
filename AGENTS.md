@@ -4,6 +4,7 @@
 - Bootstrap repo for **Open-GTR2**: a planned clean-room port of `../Open-rFactor` targeting GTR2 (ISI/SimBin 2006), not rFactor 1.
 - Current state: documentation/scaffold only. No engine source/build scripts here yet.
 - Read first: `README.md`, `docs/OPEN_RFACTOR.md`, `docs/AGENTSHARE.md`, `docs/ISIMOTOR.md`, then `knowledge/INDEX.md` for topic lookup.
+- Current mission/plan: `docs/MISSION.md` (active objective, evidenced state, next steps).
 
 ## Non-negotiable constraints
 - **Clean-room only.** Do not copy original game code/assets or decompiled original-binary output into this repo (including from `/home/agentshare/gtr2.1`). Behavior must be justified by observable evidence/formats from legally owned copies.
