@@ -52,6 +52,22 @@ cat > "$VCINC/codeanalysis/sourceannotations.h" <<'H'
 #define _SOURCEANNOTATIONS_H_
 #endif
 H
+
+# Minimal intrin.h stub: VS2010 intrin.h is incompatible with MSVC14 cl parser.
+cat > "$VCINC/intrin.h" <<'H'
+#ifndef _INC_INTRIN
+#define _INC_INTRIN
+#include <crtdefs.h>
+#if defined(_M_X64) || defined(_M_IX86)
+static __inline void __cpuid(int info[4], int func){ info[0]=info[1]=info[2]=info[3]=0; (void)func; }
+static __inline void __cpuidex(int info[4], int func, int sub){ info[0]=info[1]=info[2]=info[3]=0; (void)func; (void)sub; }
+static __inline unsigned __int64 __rdtsc(void){ return 0; }
+/* prevent VS2010 intrin.h from being pulled in */
+#define __INTRIN_H_
+#endif
+#endif
+H
+
 WIN_INCLUDE="$(z "$VCINC");$(z "$VS2010_ROOT/sdk7.1/Include")"
 WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
@@ -208,7 +224,11 @@ fi
 log "== compile rfpc game/platform C sources (MSVC) =="
 # collect sources (same as ninja)
 GAME_SRCS=()
-while IFS= read -r f; do GAME_SRCS+=("$f"); done < <(cd "$ROOT_DIR" && ls game/*.c game/third_party/*.c game/third_party/monocypher/*.c game/third_party/lzma/*.c 2>/dev/null)
+while IFS= read -r f; do
+  # avoid linking both bink implementations
+  if [ "$f" = "game/bink_none.c" ] && [ -f "$ROOT_DIR/game/bink.c" ]; then continue; fi
+  GAME_SRCS+=("$f")
+done < <(cd "$ROOT_DIR" && ls game/*.c game/third_party/*.c game/third_party/monocypher/*.c game/third_party/lzma/*.c 2>/dev/null)
 PLAT_SRCS=(src/platform/plat_pc.c src/platform/plat_pc_fs.c src/platform/plat_pc_input.c src/platform/plat_pc_dinput.c src/platform/plat_pc_xinput.c src/platform/plat_pc_vidmode.c src/platform/plat_pc_net.c shared/orf_vidmode.c shared/orf_config.c shared/orf_wheels.c src/gfx/gfx_pc.c src/gfx/gfx_null.c src/vulkan/vk_core.c src/vulkan/vk_mem.c src/vulkan/vk_frame.c src/vulkan/vk_tex.c src/vulkan/vk_prog.c src/vulkan/vk_hlsl.c src/vulkan/vk_tone.c src/vulkan/vk_post.c src/vulkan/vk_rain.c src/vulkan/vk_glass.c game/bink.c)
 # excludes? keep same set roughly
 FAIL=0; OK=0

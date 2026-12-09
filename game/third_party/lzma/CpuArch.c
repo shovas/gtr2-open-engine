@@ -235,7 +235,11 @@ void __declspec(naked) Z7_FASTCALL z7_x86_cpuid_subFunc(UInt32 p[4], UInt32 func
 #else // MY_CPU_AMD64
 
     #if _MSC_VER >= 1600
-      #include <intrin.h>
+      #if !defined(_MSC_VER) || defined(__clang__)
+#include <intrin.h>
+#else
+/* MSVC14+VS2010 mixed headers: intrin.h is incompatible; use no-intrin path. */
+#endif
       #define MY_cpuidex  __cpuidex
 
 static

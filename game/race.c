@@ -6019,7 +6019,7 @@ int race_flag_debug(char *out, size_t cap) {
         float gy = 0;
         int ground = track_height(g_pos[0], g_pos[2], g_pos[1] + 2.0f, &gy, 0);
         /* The order as placed: per row the car (P the player), laps / timing sector / lap-open mark / scoring distance. */
-        char ord[24 * race_field_n()];
+        char ord[24 * 260];
         RaceStanding st[260];
         int n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n())), used = 0;
         ord[0] = 0;
@@ -9552,8 +9552,9 @@ static void time_remaining(void) {
 /* The AI form drift reads each car's place in the same order as the monitor. */
 static void push_field_order(void) {
     RaceStanding st[260];
-    int cars = ai_count(), place[cars > 0 ? cars : 1];
+    int cars = ai_count(), place[260];
     int n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n())), i;
+    if (cars > 260) cars = 260;
     memset(place, 0, sizeof(place));
     for (i = 0; i < n; i++) {
         if (st[i].ai >= 0 && st[i].ai < cars) place[st[i].ai] = i + 1;
@@ -11566,8 +11567,9 @@ void race_update(const RaceInput *in, float dt) {
     aid_context();
     {
         int n = 0, ri, rc = ai_count();
-        PhysRival rivals[rc + 1];
+        PhysRival rivals[260];
         memset(rivals, 0, sizeof(rivals));
+        if (rc > 258) rc = 258;
         /* The safety car, solid with Safety Car Collidable: immovable, it takes nothing back. */
         if (ai_sc_rival(&rivals[n])) n++;
         for (ri = 0; ri < rc; ri++) {
@@ -11610,8 +11612,8 @@ void race_update(const RaceInput *in, float dt) {
     if (phys_take_stall_missed() && g_pit_state == PIT_APPROACH) g_pit_state = PIT_LEAVING;
     {
         /* The car the player struck takes the opposite impulse at its next step. */
-        PhysReaction react[ai_count() + 1];
-        int nr = phys_take_reactions(react, ai_count() + 1), k;
+        PhysReaction react[260];
+        int nr = phys_take_reactions(react, (ai_count() + 1 > 260 ? 260 : ai_count() + 1)), k;
         for (k = 0; k < nr; k++) ai_push_impulse(react[k].id, react[k].impulse, react[k].point);
     }
     if (player_crash_recovery(dt)) player_removal();
@@ -11975,7 +11977,8 @@ static float vis_dist(const float p[3], const float cam_dir[3], int was, int par
 static void select_visible(void) {
     float mx = settings_value("Max Visible Vehicles", 20.0f), ex = settings_value("Extra Visible Vehicles", 105.0f);
     int n = ai_count(), N0, N, total, i, j;
-    float d[n + 1], sorted[n + 1], cam_dir[3], thr;
+    float d[260], sorted[260], cam_dir[3], thr;
+    if (n > 259) n = 259;
     if (mx < 6.0f) mx = 6.0f;
     if (mx > 105.0f) mx = 105.0f;
     if (ex < 0) ex = 0;
@@ -15119,10 +15122,11 @@ int race_field_n(void) {
 static int g_norder[GAME_SLOTS], g_norder_n;
 
 static void net_order_apply(Field *field, int n) {
-    Field tmp[n > 0 ? n : 1];
-    unsigned char used[n > 0 ? n : 1];
+    Field *tmp = (Field*)malloc(sizeof(Field) * (size_t)(n > 0 ? n : 1));
+    unsigned char *used = (unsigned char*)malloc((size_t)(n > 0 ? n : 1));
     int m = 0, k, i;
-    memset(used, 0, sizeof(used));
+    if (!tmp || !used) { free(tmp); free(used); return; }
+    memset(used, 0, (size_t)(n > 0 ? n : 1));
     for (k = 0; k < g_norder_n; k++) {
         for (i = 0; i < n; i++) {
             if (used[i] || field[i].s.ai != g_norder[k]) continue;
@@ -15135,6 +15139,7 @@ static void net_order_apply(Field *field, int n) {
         if (!used[i]) tmp[m++] = field[i];
     }
     memcpy(field, tmp, sizeof(Field) * (size_t)n);
+    free(tmp); free(used);
 }
 
 void race_net_order(const int *id, int n) {
@@ -15145,7 +15150,7 @@ void race_net_order(const int *id, int n) {
 }
 
 int race_standings(RaceStanding *out, int cap) {
-    Field field[race_field_n()];
+    Field field[260];
     /* Without the local player's car: the kiosk; a multiplayer client without a car of its own (a spectator, a
        passenger: no slot, spec_multijoueur 6.1, so no vehicle of its own in the standings). Until 1 December 2026
        the port listed a spectator's chosen car in its own monitor, last with no lap. */
