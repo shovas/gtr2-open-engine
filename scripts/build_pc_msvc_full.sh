@@ -739,6 +739,10 @@ int __cdecl __isnan(double x) { volatile double v=x; return v!=v; }
 int __cdecl isnan(double x) { volatile double v=x; return v!=v; }
 int __cdecl isfinite(double x) { return _finite(x); }
 int __cdecl signbit(double x) { return (x < 0.0); }
+double __cdecl fmax(double a, double b){ return (a>b)?a:b; }
+double __cdecl fmin(double a, double b){ return (a<b)?a:b; }
+float __cdecl fmaxf(float a, float b){ return (a>b)?a:b; }
+float __cdecl fminf(float a, float b){ return (a<b)?a:b; }
 void __cdecl __report_rangecheckfailure(void) { }
 /* compat for objects that referenced old msvcrt __iob_func */
 struct _iobuf_compat { char *_ptr; int _cnt; char *_base; int _flag; int _file; int _charbuf; int _bufsiz; char *_tmpfname; };
