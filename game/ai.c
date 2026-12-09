@@ -3507,7 +3507,9 @@ void ai_garages_again(const char *player_group, int player_grid) {
 
 /* The pits with a car (the player's and every car of the field): doors, tents and boxes (track_occupy_pits). */
 static void occupy_pits(void) {
-    int teams[g_count + 1], nt = 0, i, k;
+    int *teams = (int *)malloc((size_t)(g_count + 1) * sizeof(*teams));
+    int nt = 0, i, k;
+    if (!teams) { track_occupy_pits(NULL, 0); return; }
     if (g_pl_pit >= 0) teams[nt++] = g_pl_pit;
     for (i = 0; i < g_count; i++) {
         int seen = 0;
@@ -3516,6 +3518,7 @@ static void occupy_pits(void) {
         if (!seen) teams[nt++] = g_bot[i].team;
     }
     track_occupy_pits(teams, nt);
+    free(teams);
 }
 
 /* The car of entry d into the field (g_bot[g_count]): its pit and garage spot, its grid slot in the race (the qualifying's
@@ -8792,7 +8795,7 @@ int ai_sc_rival(PhysRival *r) {
    pole's. */
 static int files_make(int player_grid, int garage_too, int *ents, int *pole_side) {
     float g0[3], g1[3], g2[3], g3[3], yaw;
-    int odd_a = 1, i, f, grids[g_count + 1], all[g_count + 1], n = 0, m = 0;
+    int odd_a = 1, i, f, grids[260], all[260], n = 0, m = 0;
     TrackPoint p;
     *pole_side = 0;
     g_file_n[0] = g_file_n[1] = 0;
@@ -8859,7 +8862,7 @@ static int files_make(int player_grid, int garage_too, int *ents, int *pole_side
    branch, the timing sector's cut). The formation's start makes the files again from the grid (ai_form_begin); the
    game keeps those of the loading, which hold the same cars in the same order. */
 void ai_files_load(int type, float vf, float vp, int player_grid) {
-    int ents[g_count + 1], n, i, ps;
+    int ents[260], n, i, ps;
     g_files_load = 0;
     g_file_n[0] = g_file_n[1] = 0;
     if (type != 1 && type != 2) return;
@@ -8884,7 +8887,7 @@ void ai_files_load(int type, float vf, float vp, int player_grid) {
 
 void ai_form_begin(int type, float vf, float vp, int rolling_loc, int player_grid, double clock) {
     float L = lap_len();
-    int pole_side = 0, i, ents[g_count + 1], n;
+    int pole_side = 0, i, ents[260], n;
     /* Without the local player's car (the kiosk) the files are the field's alone. */
     if (g_no_player) player_grid = -1;
     g_form = type == 1 || type == 2 ? type : 0;
@@ -9343,7 +9346,7 @@ static int ent_laps(int e) {
 /* A double-file restart (state 5, sub_485020): the queue is split on laps - queue counter; the cars with the highest
    value (the leader's lap) stay in the second file (outside, 21), the others go to the first (inside, 22). */
 static void yel_split(void) {
-    int all[g_file_n[0] + g_file_n[1] + 1], n = 0, k, best = -1000000;
+    int all[260], n = 0, k, best = -1000000;
     for (k = 0; k < g_file_n[1]; k++) all[n++] = g_file[1][k];
     for (k = 0; k < g_file_n[0]; k++) all[n++] = g_file[0][k];
     for (k = 0; k < n; k++) {
@@ -9517,7 +9520,7 @@ static int frz_on_track(int e) {
 static void frz_build(void) {
     int n = 0, i, j, lead = leader_e(), start = 0;
     Frozen tmp;
-    float key[g_count + 1];
+    float key[260];
     if (g_frz_cap < g_count + 1) {
         g_frz_cap = g_count + 1;
         g_frz = xrealloc(g_frz, sizeof(Frozen) * (size_t)g_frz_cap);
@@ -9567,7 +9570,7 @@ static int frz_index(int e) {
 
 /* The single file rebuilt in the frozen order, the counters corrected (sub_484B70). */
 static void frz_file(void) {
-    int n = g_file_n[1], old[n + 1], k, i, lead = -1, m = 0;
+    int n = g_file_n[1], old[260], k, i, lead = -1, m = 0;
     double best = -1.0e300;
     float L = lap_len();
     if (g_frz_n <= 0 || n <= 0) return;
@@ -10729,7 +10732,7 @@ static void push_impulse(int index, const float imp[3], const float pt[3], const
 }
 
 static void route_reactions(void) {
-    PhysReaction r[g_count + 2];
+    PhysReaction r[260];
     int n = phys_take_reactions(r, g_count + 2), i, k;
     for (i = 0; i < n; i++) {
         if (r[i].id < 0) {
@@ -10784,7 +10787,7 @@ static void grid_place(int key, const void *state) {
    AI cars (the safety car and the player's car under the AI are AI cars) only on the ticks of AI to AI Collision Rate;
    the safety car only with Safety Car Collidable. */
 static void set_traffic(int self) {
-    PhysRival r[g_count + 3];
+    PhysRival r[260];
     int n = 0, j, self_ai = self != PL_HUMAN, aiai = !self_ai || g_aiai_due;
     if (g_coll_player && self != PL_HUMAN && g_hold) rival_of(&r[n++], g_hold, -1, 0);
     if (g_pl_ai && self != PL_ID && aiai && g_bot[PL_ID].state != ST_GARAGE && g_bot[PL_ID].car) {
@@ -11361,7 +11364,7 @@ static float ro_wp_s(int w) {
    every car's waypoint step (step_marks) and before the controllers. The safety car is not in the ring; its place is
    kept for its own walk from the car nearest to it on the lap (sub_420E90). */
 static void order_step(const float *player) {
-    int ids[g_count + 1], n = 0, i, j;
+    int ids[260], n = 0, i, j;
     if (!g_no_player) ids[n++] = PL_ID;
     for (i = 0; i < g_count; i++) {
         if (g_bot[i].booted) continue;
@@ -12406,8 +12409,8 @@ static void traffic_step(Bot *b, int self, const float *player, float player_spe
    taken only inside 3 m of the car and on the road, else the car keeps its own latitude. The lanes of
    a row are the references of the next. The offset holds 100 m, then fades (see ai_update). */
 static void start_lanes(const float *player, float clock) {
-    int idx[g_count + 1], grid[g_count + 1];
-    float lat[g_count + 1], lo[g_count + 1], hi[g_count + 1], lane[g_count + 1], dry[g_count + 1];
+    int idx[260], grid[260];
+    float lat[260], lo[260], hi[260], lane[260], dry[260];
     float refs[2];
     int n = 0, nref = 0, i, j;
     for (i = -1; i < g_count && n < g_count + 1; i++) {
@@ -13074,8 +13077,8 @@ static void to_world_ai(const float rot[9], const float l[3], float out[3]) {
 static float g_player_wake[3];
 
 static void draft_update(void) {
-    PhysWakeCar w[g_count + 2];
-    Bot *who[g_count + 2];
+    PhysWakeCar w[260];
+    Bot *who[260];
     int n = 0, i, k;
     if (g_player_on && g_hold && !g_pl_ai) {
         memset(&w[n], 0, sizeof(w[n]));
