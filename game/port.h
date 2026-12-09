@@ -7,6 +7,12 @@
 #ifndef __attribute__
 #define __attribute__(x)
 #endif
+#ifndef NAN
+#define NAN (-(float)(((float)(1e+300 * 1e+300)) * 0.0F))
+#endif
+#ifndef INFINITY
+#define INFINITY ((float)(1e+300 * 1e+300))
+#endif
 #endif
 
 /* The port's choices (port tool, not in the game; PORTING "Platform layer and the port's choices per platform"): what

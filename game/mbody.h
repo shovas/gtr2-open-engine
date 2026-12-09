@@ -23,6 +23,15 @@ typedef float mbreal;
 #define MB_FLOAT 1
 #endif
 
+#ifndef MB_ALIGN16
+#ifdef _MSC_VER
+#define MB_ALIGN16 __declspec(align(16))
+#else
+#define MB_ALIGN16 __attribute__((aligned(16)))
+#endif
+#endif
+
+
 #define MB_BODIES 16
 #define MB_CONS 48
 #define MB_ROWS 96
@@ -122,11 +131,6 @@ struct MbSys {
     unsigned short vseg[MB_VSEG][5];      /* assembly: K's cell, J's first cell, first cell of A, groups of 4, body */
     unsigned short vz[MB_ROWS][2];        /* per column: first cell and length of the stored rows to clear */
     unsigned char vbz[MB_ROWS][2];        /* per group column: first stored bar row and bars to clear */
-#ifdef _MSC_VER
-#define MB_ALIGN16 __declspec(align(16))
-#else
-#define MB_ALIGN16 __attribute__((aligned(16)))
-#endif
     mbreal vm[MB_VCELLS] MB_ALIGN16;   /* A, then L D (lower, by columns) */
     mbreal vl[MB_VCELLS] MB_ALIGN16;   /* L */
     mbreal vy[MB_VMAX * 2 + 8] MB_ALIGN16;   /* right-hand side, y, lambda (stored rows) */
@@ -141,12 +145,12 @@ struct MbSys {
     unsigned char vprun[MB_VPT][3];                   /* runs of one body: body, first point, points */
     unsigned char vbar[MB_CONS], vball[MB_CONS];      /* bars in row order, balls */
     unsigned char vbq[MB_CONS];                       /* per quad of bars: 1 J's P cells, 2 N cells, 4 rows consecutive */
-    mbreal vpc[3][MB_VPT] __attribute__((aligned(16)));   /* local point */
-    mbreal vpr[3][MB_VPT] __attribute__((aligned(16)));   /* arm in world */
-    mbreal vpv[3][MB_VPT] __attribute__((aligned(16)));   /* velocity */
-    mbreal vpq[3][MB_VPT] __attribute__((aligned(16)));   /* free acceleration */
-    mbreal vpx[3][MB_VPT] __attribute__((aligned(16)));   /* the body's CG */
-    mbreal vbl[MB_CONS + 4] __attribute__((aligned(16)));  /* bars' lengths */
+    mbreal vpc[3][MB_VPT] MB_ALIGN16;   /* local point */
+    mbreal vpr[3][MB_VPT] MB_ALIGN16;   /* arm in world */
+    mbreal vpv[3][MB_VPT] MB_ALIGN16;   /* velocity */
+    mbreal vpq[3][MB_VPT] MB_ALIGN16;   /* free acceleration */
+    mbreal vpx[3][MB_VPT] MB_ALIGN16;   /* the body's CG */
+    mbreal vbl[MB_CONS + 4] MB_ALIGN16;  /* bars' lengths */
 };
 
 /* Bodies and links are added with their data, then mb_build orders the rows and prepares the programs. */
