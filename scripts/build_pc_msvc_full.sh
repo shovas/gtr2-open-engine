@@ -697,17 +697,26 @@ cat > "$TMP/stdio_shim.c" <<'C'
 #include <float.h>
 #pragma function(floor, ceil, floorf, ceilf)
 int __cdecl _vsnprintf(char*, size_t, const char*, va_list);
+int __cdecl _vscprintf(const char*, va_list);
+int __cdecl vsnprintf(char *buf, size_t size, const char *fmt, va_list ap) {
+    va_list ap2;
+    int n;
+    va_copy(ap2, ap);
+    n = _vsnprintf(buf, size, fmt, ap2);
+    va_end(ap2);
+    if (n < 0) {
+        va_copy(ap2, ap);
+        n = _vscprintf(fmt, ap2);
+        va_end(ap2);
+    }
+    if (buf && size > 0 && n >= (int)size) buf[size - 1] = '\0';
+    return n;
+}
 int __cdecl snprintf(char *buf, size_t size, const char *fmt, ...) {
     va_list ap; int n;
     va_start(ap, fmt);
-    n = _vsnprintf(buf, size, fmt, ap);
+    n = vsnprintf(buf, size, fmt, ap);
     va_end(ap);
-    if (size > 0 && n < 0) buf[size-1] = '\0';
-    return n;
-}
-int __cdecl vsnprintf(char *buf, size_t size, const char *fmt, va_list ap) {
-    int n = _vsnprintf(buf, size, fmt, ap);
-    if (size > 0 && n < 0) buf[size-1] = '\0';
     return n;
 }
 char *strtok_r(char *str, const char *delim, char **saveptr) { return strtok_s(str, delim, saveptr); }
@@ -744,10 +753,14 @@ double __cdecl fmin(double a, double b){ return (a<b)?a:b; }
 float __cdecl fmaxf(float a, float b){ return (a>b)?a:b; }
 float __cdecl fminf(float a, float b){ return (a<b)?a:b; }
 void __cdecl __report_rangecheckfailure(void) { }
-/* compat for objects that referenced old msvcrt __iob_func */
-struct _iobuf_compat { char *_ptr; int _cnt; char *_base; int _flag; int _file; int _charbuf; int _bufsiz; char *_tmpfname; };
-static struct _iobuf_compat _iob_compat[3];
-void *__cdecl __iob_func(void) { return _iob_compat; }
+/* For MSVC14-compiled objects using UCRT headers, stdout/stderr/stdin macros
+   resolve to __acrt_iob_func(idx). When linking against legacy msvcrt.dll,
+   provide __acrt_iob_func that maps into msvcrt's __iob_func() table.
+   Do NOT provide a fake __iob_func here: let msvcrt.lib supply the real one.
+   msvcrt x64 FILE layout is 48 bytes. */
+struct _msvcrt_iobuf { char *_ptr; int _cnt; char *_base; int _flag; int _file; int _charbuf; int _bufsiz; char *_tmpfname; char _pad[8]; };
+void *__cdecl __iob_func(void);
+void *__cdecl __acrt_iob_func(unsigned idx) { return ((struct _msvcrt_iobuf *)__iob_func()) + idx; }
 C
 "$WINE" "$CL" /nologo /c /O2 /Oi- /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/stdio_shim.c")" "/Fo$(z "$TMP/obj/stdio_shim.obj")" >>"$LOG" 2>&1 || true
 
