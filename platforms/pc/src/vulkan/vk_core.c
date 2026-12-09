@@ -7,6 +7,7 @@
  * FSAA, spec_pc_video 1.5, 1.8, 7.2), the swapchain of the window and its present mode (VSync).
  */
 #include "vk_int.h"
+#include "../../../game/common.h"
 
 #include "../platform/pc.h"
 
