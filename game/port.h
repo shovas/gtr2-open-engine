@@ -3,6 +3,12 @@
 
 #include <stddef.h>
 
+#ifdef _MSC_VER
+#ifndef __attribute__
+#define __attribute__(x)
+#endif
+#endif
+
 /* The port's choices (port tool, not in the game; PORTING "Platform layer and the port's choices per platform"): what
    the port does to fit the game in the console, apart from the game's own behaviour. One table, one column per
    machine: on the Vita each choice keeps the value it had; on the PC every one is off, the game's behaviour.

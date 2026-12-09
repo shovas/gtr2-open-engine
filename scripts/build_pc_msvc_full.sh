@@ -57,7 +57,7 @@ WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
 run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; }
-cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "$@" "/Fo$(z "$obj")"; }
+cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
 log "mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE"
 log "VS2010_ROOT=$VS2010_ROOT"
 log "SDK7_X64_LIBS=$SDK7_X64_LIBS"
@@ -89,6 +89,23 @@ cat > "$ZINC/strings.h" <<'H'
 #ifndef _STRINGS_H
 #define _STRINGS_H
 #include <string.h>
+#endif
+H
+cat > "$ZINC/msvc_compat.h" <<'H'
+/* MSVC portability shim for Open-GTR2 build probe. */
+#ifndef OPENGTR2_MSVC_COMPAT_H
+#define OPENGTR2_MSVC_COMPAT_H
+#ifdef _MSC_VER
+#ifndef __attribute__
+#define __attribute__(x)
+#endif
+#ifndef __restrict
+#define __restrict __restrict
+#endif
+#ifndef NAN
+#define NAN (-(float)(((float)(1e+300 * 1e+300)) * 0.0F))
+#endif
+#endif
 #endif
 H
 

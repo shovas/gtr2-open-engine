@@ -42,11 +42,11 @@ Build Open-GTR2 (clean-room Open-rFactor-based port targeting GTR2 original game
 **Remaining:** real GUI click-through proof on Windows desktop (manual).
 
 ### 3) Pure-MSVC x64 build wiring (incremental) — PARTIAL (2026-12-08)
-- Added `scripts/build_pc_msvc.sh` (quick/normal; Wine-wrapped VS2010 x86_amd64 cl/link, extracted SDK7.1 x64 libs).
-- **Compile proof:** `game/jca.c` and `game/jca_tables_gpl2.c` compile with VS2010 x86_amd64 cl.exe under Wine (quick mode).
-- **Link blocker:** jca probe link needs MSVC-built zlib (`unresolved external symbol uncompress`).
-- **CMake blocker:** wine-wrapped MSVC compiler is not accepted by CMake compiler detection (`missing source filename`); normal mode captures blocker log.
-**Remaining:** build zlib/lua (and then ffmpeg/glslang/Vulkan) with MSVC, or use a native Windows MSVC host; alternatively provide a non-cmake ninja build script using cl.exe directly.
+- Added `scripts/build_pc_msvc.sh` (quick probe) and `scripts/build_pc_msvc_full.sh` (full source build attempt).
+- **Toolchain (local, no sudo):** real MSVC 14.52 Hostx64/x64 cl/link/lib installed via msvc-wine at `$HOME/opt/msvc/`; VS2010+SDK7.1 headers/libs reused; dinput8/dxguid x64 import libs can be generated via `lib.exe`.
+- **Compile proof:** zlib+lua built as MSVC static libs. MSVC14 compiles 129/163 game/platform C sources (C11 mode). Earlier VS2010 compiled 40/163.
+- **Blockers (full linked rfpc.exe):** (1) MSVC does not support C VLAs used across game code (main/ai/apps/physics/race/etc. still fail); (2) missing MSVC-built SDL3/ffmpeg/glslang static libs; (3) no MSVC-built Vulkan/SDL3 runtime deps; (4) cmake configure not viable with wine-wrapped cl.exe.
+**Remaining:** replace/guard VLAs for MSVC C (or compile those units as C++/clang-cl), build SDL3+ffmpeg+glslang with MSVC, then link.
 
 ### 4) GTR2/Race07 fidelity (evidence-driven)
 1. Pick one concrete unresolved case (e.g. Race07 Anderstorp GDB/SCN warning or a GTR2 missing texture/material with install asset present).
