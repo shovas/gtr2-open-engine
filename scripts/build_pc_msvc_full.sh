@@ -58,13 +58,7 @@ cat > "$VCINC/intrin.h" <<'H'
 #ifndef _INC_INTRIN
 #define _INC_INTRIN
 #include <crtdefs.h>
-#if defined(_M_X64) || defined(_M_IX86)
-/* MSVC provides these as intrinsics; declare only. */
-void __cpuid(int info[4], int func);
-void __cpuidex(int info[4], int func, int sub);
-unsigned __int64 __rdtsc(void);
-#pragma intrinsic(__cpuid, __cpuidex, __rdtsc)
-#endif
+/* Avoid redefining MSVC built-in intrinsics; just block VS2010 intrin.h. */
 #define __INTRIN_H_
 #endif
 H
@@ -129,9 +123,12 @@ cat > "$ZINC/msvc_compat.h" <<'H'
 #define __ATOMIC_RELAXED 0
 #define __ATOMIC_ACQUIRE 2
 #define __ATOMIC_RELEASE 3
+#define __ATOMIC_ACQ_REL 4
 #define __ATOMIC_SEQ_CST 5
 #define __atomic_load_n(ptr, order) (*(ptr))
 #define __atomic_store_n(ptr, val, order) ((void)(*(ptr) = (val)))
+#define __atomic_exchange_n(ptr, val, order) (*(ptr))
+#define __atomic_fetch_add(ptr, val, order) ((*(ptr)) += (val))
 #endif
 #endif
 #endif
@@ -297,6 +294,19 @@ if [ ! -f "$TMP/lib/dxguid.lib" ]; then
   echo "EXPORTS" >> "$TMP/dxguid.def"
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dxguid.def")" /out:"$(z "$TMP/lib/dxguid.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
+# Vulkan loader import lib (for link probe)
+if [ ! -f "$TMP/lib/vulkan-1.lib" ]; then
+  cat > "$TMP/vulkan-1.def" <<'DEF'
+LIBRARY vulkan-1.dll
+EXPORTS
+vkGetInstanceProcAddr
+vkCreateInstance
+vkEnumerateInstanceVersion
+vkEnumerateInstanceLayerProperties
+vkEnumerateInstanceExtensionProperties
+DEF
+  "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/vulkan-1.def")" /out:"$(z "$TMP/lib/vulkan-1.lib")" /machine:x64 >>"$LOG" 2>&1 || true
+fi
 export LIB="$WIN_LIB;$(z "$TMP/lib")" 
 
 log "== link attempt =="
@@ -311,7 +321,7 @@ for need in sdl3.lib avformat.lib avcodec.lib avutil.lib glslang.lib; do
   [ -f "$TMP/lib/$need" ] || log "BLOCKER missing dep lib: $need (needs MSVC build or prebuilt MSVC import lib)"
 done
 set +e
-SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib)
+SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib vulkan-1.lib)
 # add bcrypt if available
 if [ -f "$SDK7_X64_LIBS/Bcrypt.Lib" ] || [ -f "$SDK7_X64_LIBS/bcrypt.lib" ]; then SYSLIBS+=(bcrypt.lib); fi
 run "$WINE" "$LINK" /nologo "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 

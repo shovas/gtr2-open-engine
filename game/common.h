@@ -17,9 +17,12 @@
 #define __ATOMIC_RELAXED 0
 #define __ATOMIC_ACQUIRE 2
 #define __ATOMIC_RELEASE 3
+#define __ATOMIC_ACQ_REL 4
 #define __ATOMIC_SEQ_CST 5
 #define __atomic_load_n(ptr, order) (*(ptr))
 #define __atomic_store_n(ptr, val, order) ((void)(*(ptr) = (val)))
+#define __atomic_exchange_n(ptr, val, order) ((*(ptr)))
+#define __atomic_fetch_add(ptr, val, order) ((*(ptr)))
 #endif
 #endif
 
