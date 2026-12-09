@@ -22,7 +22,9 @@
 #define __atomic_load_n(ptr, order) (*(ptr))
 #define __atomic_store_n(ptr, val, order) ((void)(*(ptr) = (val)))
 #define __atomic_exchange_n(ptr, val, order) ((*(ptr)))
-#define __atomic_fetch_add(ptr, val, order) ((*(ptr)))
+#define __atomic_fetch_add(ptr, val, order) ((*(ptr)) += (val), (*(ptr)) - (val))
+#define __atomic_add_fetch(ptr, val, order) ((*(ptr)) += (val))
+#define __atomic_fetch_sub(ptr, val, order) ((*(ptr)) -= (val), (*(ptr)) + (val))
 #endif
 #endif
 

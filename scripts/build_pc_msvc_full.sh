@@ -91,7 +91,7 @@ WIN_INCLUDE="$(z "$VCINC");$(z "$MSVC14_ROOT/include");$(z "$SDKINC");$(z "$VS20
 WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROOT/lib/x64")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
-run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; }
+run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; return ${PIPESTATUS[0]}; }
 cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
 log "mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE"
 log "VS2010_ROOT=$VS2010_ROOT"
@@ -147,7 +147,6 @@ typedef struct {
   glslang_messages_t messages;
   const glslang_resource_t* resource;
 } glslang_input_t;
-typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
 typedef struct { int generate_debug_info; int strip_debug_info; int disable_optimizer; int optimize_size; int disassemble; int validate; int emit_nonsemantic_shader_debug_info; int emit_nonsemantic_shader_debug_source; int compile_only; int optimize_performance; } glslang_spv_options_t;
 typedef struct { int major; int minor; int patch; const char* flavor; } glslang_version_t;
 static inline int glslang_initialize_process(void){return 1;}
@@ -258,7 +257,6 @@ typedef struct {
   glslang_messages_t messages;
   const glslang_resource_t* resource;
 } glslang_input_t;
-typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
 typedef struct { int generate_debug_info; int strip_debug_info; int disable_optimizer; int optimize_size; int disassemble; int validate; int emit_nonsemantic_shader_debug_info; int emit_nonsemantic_shader_debug_source; int compile_only; int optimize_performance; } glslang_spv_options_t;
 typedef struct { int major; int minor; int patch; const char* flavor; } glslang_version_t;
 static inline int glslang_initialize_process(void){return 1;}
@@ -298,7 +296,7 @@ typedef struct glslang_resource_s {
   int max_compute_atomic_counters; int max_compute_atomic_counter_buffers; int max_varying_components; int max_vertex_output_components;
   int max_geometry_input_components; int max_geometry_output_components; int max_fragment_input_components; int max_image_units;
   int max_combined_image_units_and_fragment_outputs; int max_combined_shader_output_resources; int max_image_samples; int max_vertex_image_uniforms;
-   int max_combined_image_uniforms; int max_geometry_texture_image_units; int max_geometry_output_vertices;
+  int max_fragment_image_uniforms; int max_combined_image_uniforms; int max_geometry_texture_image_units; int max_geometry_output_vertices;
   int max_geometry_total_output_components; int max_geometry_uniform_components; int max_geometry_varying_components; int max_tess_control_input_components;
   int max_tess_control_output_components; int max_tess_control_texture_image_units; int max_tess_control_uniform_components; int max_tess_control_total_output_components;
   int max_tess_evaluation_input_components; int max_tess_evaluation_output_components; int max_tess_evaluation_texture_image_units; int max_tess_evaluation_uniform_components;
@@ -346,8 +344,17 @@ cat > "$ZINC/msvc_compat.h" <<'H'
 #define __atomic_load_n(ptr, order) (*(ptr))
 #define __atomic_store_n(ptr, val, order) ((void)(*(ptr) = (val)))
 #define __atomic_exchange_n(ptr, val, order) (*(ptr))
-#define __atomic_fetch_add(ptr, val, order) ((*(ptr)) += (val))
+#define __atomic_fetch_add(ptr, val, order) ((*(ptr)) += (val), (*(ptr)) - (val))
+#define __atomic_add_fetch(ptr, val, order) ((*(ptr)) += (val))
+#define __atomic_fetch_sub(ptr, val, order) ((*(ptr)) -= (val), (*(ptr)) + (val))
 #endif
+
+/* MSVC probe math fallbacks */
+#include <math.h>
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
 #endif
 #endif
 H
@@ -442,7 +449,12 @@ log "== compile rfpc game/platform C sources (MSVC) =="
 GAME_SRCS=()
 while IFS= read -r f; do
   # avoid linking both bink implementations
-  if [ "$f" = "game/bink_none.c" ] && [ -f "$ROOT_DIR/game/bink.c" ]; then continue; fi
+  if [ ! -f "$TMP/lib/avcodec.lib" ]; then
+    # MSVC probe without ffmpeg libs: use bink_none
+    if [ "$f" = "game/bink.c" ]; then continue; fi
+  else
+    if [ "$f" = "game/bink_none.c" ] && [ -f "$ROOT_DIR/game/bink.c" ]; then continue; fi
+  fi
   GAME_SRCS+=("$f")
 done < <(cd "$ROOT_DIR" && ls game/*.c game/third_party/*.c game/third_party/monocypher/*.c game/third_party/lzma/*.c 2>/dev/null)
 PLAT_SRCS=(
@@ -512,6 +524,46 @@ if [ ! -f "$TMP/lib/dxguid.lib" ]; then
   echo "EXPORTS" >> "$TMP/dxguid.def"
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dxguid.def")" /out:"$(z "$TMP/lib/dxguid.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
+
+# SDL3 import lib (from known DLL locations) for MSVC link probe
+if [ ! -f "$TMP/lib/SDL3.lib" ]; then
+  SDL3_DLL=""
+  for cand in \
+    "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-build/SDL3.dll" \
+    "$(find /<host>/home/<account> -name 'SDL3.dll' -path '*x86_64*' 2>/dev/null | head -1)" \
+    "$(find /usr -name 'SDL3.dll' 2>/dev/null | head -1)"; do
+    [ -n "$cand" ] && [ -f "$cand" ] && SDL3_DLL="$cand" && break
+  done
+  if [ -n "$SDL3_DLL" ]; then
+    objdump -p "$SDL3_DLL" | python3 -c "
+import sys
+exports=[]; in_table=False
+for line in sys.stdin:
+    line=line.rstrip()
+    if '[Ordinal/Name Pointer] Table' in line:
+        in_table=True; continue
+    if in_table:
+        s=line.strip()
+        if not s:
+            if exports: break
+            continue
+        if s.startswith('[') and ']' in s:
+            name=s.split(']',1)[1].strip()
+            if name: exports.append(name)
+        else:
+            if exports: break
+print('LIBRARY SDL3.dll')
+print('EXPORTS')
+for e in exports: print(e)
+" > "$TMP/SDL3.def" 2>>"$LOG" || true
+    if [ -s "$TMP/SDL3.def" ]; then
+      "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/SDL3.def")" /out:"$(z "$TMP/lib/SDL3.lib")" /machine:x64 >>"$LOG" 2>&1 || true
+      log "SDL3 import lib generated from $SDL3_DLL"
+    fi
+  else
+    log "BLOCKER missing dep lib: SDL3.lib (no SDL3.dll found for import-lib generation)"
+  fi
+fi
 # Vulkan loader import lib (for link probe)
 if [ ! -f "$TMP/lib/vulkan-1.lib" ]; then
   cat > "$TMP/vulkan-1.def" <<'DEF'
@@ -525,24 +577,75 @@ vkEnumerateInstanceExtensionProperties
 DEF
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/vulkan-1.def")" /out:"$(z "$TMP/lib/vulkan-1.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
-export LIB="$WIN_LIB;$(z "$TMP/lib")" 
+# UCRT fallback: MSVC14 objects may reference ucrt.lib; reuse VS2010 msvcrt import lib when no real UCRT SDK libs exist.
+for stub in ucrt libucrt; do
+  if [ ! -f "$TMP/lib/${stub}.lib" ]; then
+    if [ -f "$VS2010_ROOT/VC/lib/amd64/msvcrt.lib" ]; then
+      cp "$VS2010_ROOT/VC/lib/amd64/msvcrt.lib" "$TMP/lib/${stub}.lib"
+    else
+      printf 'int __ucrt_stub_%s(void){return 0;}\n' "$stub" > "$TMP/${stub}_stub.c"
+      "$WINE" "$CL" /nologo /c /O2 "$(z "$TMP/${stub}_stub.c")" /Fo"$(z "$TMP/${stub}_stub.obj")" >>"$LOG" 2>&1 || true
+      "$WINE" "$LIBEXE" /nologo /OUT:"$(z "$TMP/lib/${stub}.lib")" /MACHINE:X64 "$(z "$TMP/${stub}_stub.obj")" >>"$LOG" 2>&1 || true
+    fi
+  fi
+done
+export LIB="$(z "$TMP/lib");$WIN_LIB" 
 
 log "== link attempt =="
+# stdio/math shim for mixed CRT (SDK7.1 msvcrt + MSVC14 toolchain)
+cat > "$TMP/stdio_shim.c" <<'C'
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#include <float.h>
+#include <stdint.h>
+int __cdecl _vsnprintf(char*, size_t, const char*, va_list);
+int __cdecl snprintf(char *buf, size_t size, const char *fmt, ...) {
+    va_list ap; int n;
+    va_start(ap, fmt);
+    n = _vsnprintf(buf, size, fmt, ap);
+    va_end(ap);
+    if (size > 0 && n < 0) buf[size-1] = '\0';
+    return n;
+}
+int __cdecl vsnprintf(char *buf, size_t size, const char *fmt, va_list ap) {
+    int n = _vsnprintf(buf, size, fmt, ap);
+    if (size > 0 && n < 0) buf[size-1] = '\0';
+    return n;
+}
+char *strtok_r(char *str, const char *delim, char **saveptr) { return strtok_s(str, delim, saveptr); }
+float strtof(const char *nptr, char **endptr) { return (float)strtod(nptr, endptr); }
+long lrint(double x) { return (long)((x >= 0.0) ? floor(x + 0.5) : ceil(x - 0.5)); }
+long lrintf(float x) { return (long)((x >= 0.0f) ? floorf(x + 0.5f) : ceilf(x - 0.5f)); }
+long long llrint(double x) { return (long long)lrint(x); }
+long long llrintf(float x) { return (long long)lrintf(x); }
+float rintf(float x) { return (float)((x >= 0.0f) ? floorf(x + 0.5f) : ceilf(x - 0.5f)); }
+double rint(double x) { return (x >= 0.0) ? floor(x + 0.5) : ceil(x - 0.5); }
+float exp2f(float x) { return powf(2.0f, x); }
+double exp2(double x) { return pow(2.0, x); }
+/* log2/log2f may be intrinsics in MSVC; provide only if linker asks (handled by aliases below) */
+long lround(double x) { return lrint(x); }
+long lroundf(float x) { return lrintf(x); }
+C
+cc_one "$TMP/obj/stdio_shim.obj" "$(z "$TMP/stdio_shim.c")" >>"$LOG" 2>&1 || true
 OBJS=()
 while IFS= read -r o; do OBJS+=("$(z "$o")"); done < <(find "$TMP/obj/rfpc" -name '*.obj' -type f | sort)
+[ -f "$TMP/obj/stdio_shim.obj" ] && OBJS+=("$(z "$TMP/obj/stdio_shim.obj")")
 if [ ${#OBJS[@]} -eq 0 ]; then log "BLOCKER: no objects to link"; exit 0; fi
 LIBS=()
 [ -f "$TMP/lib/zlib.lib" ] && LIBS+=("$(z "$TMP/lib/zlib.lib")")
 [ -f "$TMP/lib/lua.lib" ] && LIBS+=("$(z "$TMP/lib/lua.lib")")
 # SDL3/ffmpeg/glslang built as MSVC? not present
-for need in sdl3.lib avformat.lib avcodec.lib avutil.lib glslang.lib; do
+[ -f "$TMP/lib/SDL3.lib" ] && LIBS+=("$(z "$TMP/lib/SDL3.lib")")
+for need in avformat.lib avcodec.lib avutil.lib glslang.lib; do
   [ -f "$TMP/lib/$need" ] || log "BLOCKER missing dep lib: $need (needs MSVC build or prebuilt MSVC import lib)"
 done
 set +e
-SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib vulkan-1.lib)
+SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib vulkan-1.lib oldnames.lib msvcrt.lib)
 # add bcrypt if available
 if [ -f "$SDK7_X64_LIBS/Bcrypt.Lib" ] || [ -f "$SDK7_X64_LIBS/bcrypt.lib" ]; then SYSLIBS+=(bcrypt.lib); fi
-run "$WINE" "$LINK" /nologo "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
+run "$WINE" "$LINK" /nologo /FORCE:MULTIPLE /NODEFAULTLIB:libucrt.lib /NODEFAULTLIB:ucrt.lib "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
 LINK_RC=$?
 set -e
 log "link_exit=$LINK_RC"
