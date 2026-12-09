@@ -16,6 +16,7 @@ while [[ $# -gt 0 ]]; do case "$1" in --mode) MODE="$2"; shift 2;; --jobs) JOBS=
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 VS2010_ROOT=${VS2010_ROOT:-/<host>/home/<account>/tiw-gtr2/gtr2-recompile-deps/vs2010}
 SDK7_X64_LIBS=${SDK7_X64_LIBS:-$HOME/tmp/opencode/sdk7-x64lib-full}
+MSVC14_ROOT=${MSVC14_ROOT:-$HOME/opt/msvc/VC/Tools/MSVC/14.52.37025}
 WINE=${WINE:-$HOME/wine/bin/wine}
 export WINEPREFIX=${WINEPREFIX:-$HOME/tmp/opencode/wineprefix-gtr2}
 export WINEDEBUG=${WINEDEBUG:--all}
@@ -26,24 +27,70 @@ LOG="$LOGDIR/msvc_full_${MODE}_${STAMP}.log"
 z(){ echo "Z:${1//\//\\}"; }
 TMP="$HOME/tmp/opencode/msvc-full-$STAMP"
 mkdir -p "$TMP/obj" "$TMP/lib" "$TMP/bin"
-# symlink tool bin
-for f in "$VS2010_ROOT/VC/bin/x86_amd64"/* "$VS2010_ROOT/VC/bin"/mspdb*.dll "$VS2010_ROOT/VC/bin"/msvcr*.dll "$VS2010_ROOT/VC/bin"/msvcp*.dll "$VS2010_ROOT/Common7/IDE"/*.dll; do [ -e "$f" ] || continue; ln -sf "$f" "$TMP/bin/$(basename "$f")" 2>/dev/null || true; done
+# Prefer modern MSVC (C11 support) with VS2010+SDK7.1 headers/libs (local, pure MSVC compiler/linker).
+if [ -x "$MSVC14_ROOT/bin/Hostx64/x64/cl.exe" ]; then
+  MSVC_BIN="$MSVC14_ROOT/bin/Hostx64/x64"
+  echo "using MSVC14: $MSVC_BIN" | tee -a "$LOG"
+  for f in "$MSVC_BIN"/*; do [ -e "$f" ] || continue; ln -sf "$f" "$TMP/bin/$(basename "$f")" 2>/dev/null || true; done
+  COMPILER_NAME="msvc14"
+  EXTRA_CFLAGS="/std:c11"
+else
+  MSVC_BIN="$VS2010_ROOT/VC/bin/x86_amd64"
+  echo "using VS2010: $MSVC_BIN" | tee -a "$LOG"
+  for f in "$VS2010_ROOT/VC/bin/x86_amd64"/* "$VS2010_ROOT/VC/bin"/mspdb*.dll "$VS2010_ROOT/VC/bin"/msvcr*.dll "$VS2010_ROOT/VC/bin"/msvcp*.dll "$VS2010_ROOT/Common7/IDE"/*.dll; do [ -e "$f" ] || continue; ln -sf "$f" "$TMP/bin/$(basename "$f")" 2>/dev/null || true; done
+  COMPILER_NAME="vs2010"
+  EXTRA_CFLAGS=""
+fi
 CL="$TMP/bin/cl.exe"; LINK="$TMP/bin/link.exe"; LIBEXE="$TMP/bin/lib.exe"
-WIN_INCLUDE="$(z "$VS2010_ROOT/VC/include");$(z "$VS2010_ROOT/sdk7.1/Include")"
+# Patched VS2010 VC include (remove codeanalysis SAL conflict for modern cl.exe) + SDK7.1 includes.
+VCINC="$TMP/vc_include"
+cp -a "$VS2010_ROOT/VC/include" "$VCINC"
+rm -rf "$VCINC/CodeAnalysis" "$VCINC/codeanalysis"
+mkdir -p "$VCINC/codeanalysis"
+cat > "$VCINC/codeanalysis/sourceannotations.h" <<'H'
+#ifndef _SOURCEANNOTATIONS_H_
+#define _SOURCEANNOTATIONS_H_
+#endif
+H
+WIN_INCLUDE="$(z "$VCINC");$(z "$VS2010_ROOT/sdk7.1/Include")"
 WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
 run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; }
-cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W3 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG "$@" "/Fo$(z "$obj")"; }
+cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "$@" "/Fo$(z "$obj")"; }
 log "mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE"
 log "VS2010_ROOT=$VS2010_ROOT"
 log "SDK7_X64_LIBS=$SDK7_X64_LIBS"
 log "TMP=$TMP"
 for p in "$VS2010_ROOT/VC/bin/x86_amd64/cl.exe" "$VS2010_ROOT/VC/bin/x86_amd64/link.exe" "$VS2010_ROOT/VC/bin/x86_amd64/lib.exe" "$SDK7_X64_LIBS"; do [ -e "$p" ] || { log "missing: $p"; exit 1; }; done
 
-# zlib include
+# shim includes (zlib + C99 compat for VS2010)
 ZINC="$TMP/zinc"; mkdir -p "$ZINC"
 for h in zlib.h zconf.h; do [ -f "/usr/include/$h" ] && cp -f "/usr/include/$h" "$ZINC/"; [ -f "$ROOT_DIR/build/pc-linux/release/_deps/zlib-src/$h" ] && cp -f "$ROOT_DIR/build/pc-linux/release/_deps/zlib-src/$h" "$ZINC/"; done
+cat > "$ZINC/stdbool.h" <<'H'
+#ifndef _STDBOOL_H
+#define _STDBOOL_H
+#ifndef __cplusplus
+typedef unsigned char bool;
+#define true 1
+#define false 0
+#endif
+#define __bool_true_false_are_defined 1
+#endif
+H
+cat > "$ZINC/inttypes.h" <<'H'
+#ifndef _INTTYPES_H
+#define _INTTYPES_H
+#include <stdint.h>
+#endif
+H
+# some code uses strings.h
+cat > "$ZINC/strings.h" <<'H'
+#ifndef _STRINGS_H
+#define _STRINGS_H
+#include <string.h>
+#endif
+H
 
 log "== build zlib (MSVC) =="
 ZLIB_SRC="$ROOT_DIR/build/pc-linux/release/_deps/zlib-src"
