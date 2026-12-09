@@ -21,7 +21,9 @@
 #define __ATOMIC_SEQ_CST 5
 #define __atomic_load_n(ptr, order) (*(ptr))
 #define __atomic_store_n(ptr, val, order) ((void)(*(ptr) = (val)))
-#define __atomic_exchange_n(ptr, val, order) ((*(ptr)))
+static __inline long long __msvc_atomic_exchange_n_ll(volatile long long *p, long long v){ long long o=*p; *p=v; return o; }
+static __inline int __msvc_atomic_exchange_n_i(volatile int *p, int v){ int o=*p; *p=v; return o; }
+#define __atomic_exchange_n(ptr, val, order) ((sizeof(*(ptr))==8) ? __msvc_atomic_exchange_n_ll((volatile long long*)(void*)(ptr),(long long)(val)) : __msvc_atomic_exchange_n_i((volatile int*)(void*)(ptr),(int)(val)))
 #define __atomic_fetch_add(ptr, val, order) ((*(ptr)) += (val), (*(ptr)) - (val))
 #define __atomic_add_fetch(ptr, val, order) ((*(ptr)) += (val))
 #define __atomic_fetch_sub(ptr, val, order) ((*(ptr)) -= (val), (*(ptr)) + (val))

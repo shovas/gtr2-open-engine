@@ -30,12 +30,14 @@ mkdir -p "$TMP/obj" "$TMP/lib" "$TMP/bin"
 # Prefer modern MSVC (C11 support) with VS2010+SDK7.1 headers/libs (local, pure MSVC compiler/linker).
 if [ -f "$MSVC14_ROOT/bin/Hostx64/x64/cl.exe" ]; then
   MSVC_BIN="$MSVC14_ROOT/bin/Hostx64/x64"
+  MSVC_ROOT="$MSVC14_ROOT"
   echo "using MSVC14: $MSVC_BIN" | tee -a "$LOG"
   for f in "$MSVC_BIN"/*; do [ -e "$f" ] || continue; ln -sf "$f" "$TMP/bin/$(basename "$f")" 2>/dev/null || true; done
   COMPILER_NAME="msvc14"
   EXTRA_CFLAGS="/std:c11"
 else
   MSVC_BIN="$VS2010_ROOT/VC/bin/x86_amd64"
+  MSVC_ROOT="$VS2010_ROOT/VC"
   echo "using VS2010: $MSVC_BIN" | tee -a "$LOG"
   for f in "$VS2010_ROOT/VC/bin/x86_amd64"/* "$VS2010_ROOT/VC/bin"/mspdb*.dll "$VS2010_ROOT/VC/bin"/msvcr*.dll "$VS2010_ROOT/VC/bin"/msvcp*.dll "$VS2010_ROOT/Common7/IDE"/*.dll; do [ -e "$f" ] || continue; ln -sf "$f" "$TMP/bin/$(basename "$f")" 2>/dev/null || true; done
   COMPILER_NAME="vs2010"
@@ -92,7 +94,7 @@ WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROO
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
 run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; return ${PIPESTATUS[0]}; }
-cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /Qvec- /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /DRFV_RESIM_COPY /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
+cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /DRFV_RESIM_COPY /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
 log "mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE"
 log "VS2010_ROOT=$VS2010_ROOT"
 log "SDK7_X64_LIBS=$SDK7_X64_LIBS"
@@ -343,7 +345,9 @@ cat > "$ZINC/msvc_compat.h" <<'H'
 #define __ATOMIC_SEQ_CST 5
 #define __atomic_load_n(ptr, order) (*(ptr))
 #define __atomic_store_n(ptr, val, order) ((void)(*(ptr) = (val)))
-#define __atomic_exchange_n(ptr, val, order) (*(ptr))
+static __inline long long __msvc_atomic_exchange_n_ll(volatile long long *p, long long v){ long long o=*p; *p=v; return o; }
+static __inline int __msvc_atomic_exchange_n_i(volatile int *p, int v){ int o=*p; *p=v; return o; }
+#define __atomic_exchange_n(ptr, val, order) ((sizeof(*(ptr))==8) ? __msvc_atomic_exchange_n_ll((volatile long long*)(void*)(ptr),(long long)(val)) : __msvc_atomic_exchange_n_i((volatile int*)(void*)(ptr),(int)(val)))
 #define __atomic_fetch_add(ptr, val, order) ((*(ptr)) += (val), (*(ptr)) - (val))
 #define __atomic_add_fetch(ptr, val, order) ((*(ptr)) += (val))
 #define __atomic_fetch_sub(ptr, val, order) ((*(ptr)) -= (val), (*(ptr)) + (val))
@@ -518,6 +522,8 @@ for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
   case "$src" in
     game/third_party/dr_mp3.c) EXTRA+=(/DDR_MP3_NO_SIMD) ;;
     game/third_party/lzma/CpuArch.c) EXTRA+=(/DZ7_NO_SHA_STUB) ;;
+    # Avoid MSVC x64 vector-call helpers (__vdecl_floorf4/__vdecl_fmod2) in probe link.
+    game/rainfx_glass.c|game/sky.c) EXTRA+=(/Od) ;;
   esac
   set +e
   cc_one "$obj" "${EXTRA[@]}" "${INC[@]}" "$(z "$ROOT_DIR/$src")" >>"$LOG" 2>&1
@@ -546,32 +552,24 @@ DEF
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dinput8.def")" /out:"$(z "$TMP/lib/dinput8.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
 if [ ! -f "$TMP/lib/dxguid.lib" ]; then
-  # Fallback dxguid.lib with common DirectInput GUID/data-format symbols.
-  cat > "$TMP/dxguid.def" <<'DEF'
-LIBRARY dxguid.dll
-EXPORTS
-GUID_SysKeyboard
-GUID_SysMouse
-GUID_Joystick
-GUID_ConstantForce
-GUID_RampForce
-GUID_Square
-GUID_Sine
-GUID_Triangle
-GUID_SawtoothUp
-GUID_SawtoothDown
-GUID_Spring
-GUID_Damper
-GUID_Inertia
-GUID_Friction
-GUID_CustomForce
-IID_IDirectInput8A
-IID_IDirectInput8W
-c_dfDIKeyboard
-c_dfDIJoystick
-c_dfDIJoystick2
-DEF
-  "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dxguid.def")" /out:"$(z "$TMP/lib/dxguid.lib")" /machine:x64 >>"$LOG" 2>&1 || true
+  # Build a local dxguid-like static lib defining DirectInput GUIDs/data formats.
+  # Avoids importing dxguid.dll (not present in Wine) and missing c_dfDI* symbols.
+  cat > "$TMP/dxguid_shim.c" <<'C'
+#include <windows.h>
+#define DIRECTINPUT_VERSION 0x0800
+#include <initguid.h>
+#include <dinput.h>
+
+static DIOBJECTDATAFORMAT g_kbd_fmt[1];
+static DIOBJECTDATAFORMAT g_joy_fmt[1];
+const DIDATAFORMAT c_dfDIKeyboard = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_RELAXIS, 256, 0, g_kbd_fmt };
+const DIDATAFORMAT c_dfDIJoystick = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, 80, 0, g_joy_fmt };
+const DIDATAFORMAT c_dfDIJoystick2 = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, 80, 0, g_joy_fmt };
+C
+  "$WINE" "$CL" /nologo /c /O2 /W2 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/dxguid_shim.c")" "/Fo$(z "$TMP/obj/dxguid_shim.obj")" >>"$LOG" 2>&1 || true
+  if [ -f "$TMP/obj/dxguid_shim.obj" ]; then
+    "$WINE" "$LIBEXE" /nologo "/OUT:$(z "$TMP/lib/dxguid.lib")" "$(z "$TMP/obj/dxguid_shim.obj")" >>"$LOG" 2>&1 || true
+  fi
 fi
 
 if [ ! -f "$TMP/lib/bcrypt.lib" ]; then
@@ -636,16 +634,52 @@ vkEnumerateInstanceExtensionProperties
 DEF
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/vulkan-1.def")" /out:"$(z "$TMP/lib/vulkan-1.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
-# UCRT fallback: MSVC14 objects may reference ucrt.lib; reuse VS2010 msvcrt import lib when no real UCRT SDK libs exist.
-for stub in ucrt libucrt; do
-  if [ ! -f "$TMP/lib/${stub}.lib" ]; then
-    if [ -f "$VS2010_ROOT/VC/lib/amd64/msvcrt.lib" ]; then
-      cp "$VS2010_ROOT/VC/lib/amd64/msvcrt.lib" "$TMP/lib/${stub}.lib"
-    else
-      printf 'int __ucrt_stub_%s(void){return 0;}\n' "$stub" > "$TMP/${stub}_stub.c"
-      "$WINE" "$CL" /nologo /c /O2 "$(z "$TMP/${stub}_stub.c")" /Fo"$(z "$TMP/${stub}_stub.obj")" >>"$LOG" 2>&1 || true
-      "$WINE" "$LIBEXE" /nologo /OUT:"$(z "$TMP/lib/${stub}.lib")" /MACHINE:X64 "$(z "$TMP/${stub}_stub.obj")" >>"$LOG" 2>&1 || true
+# UCRT import lib for mixed MSVC14 toolchain objects (prefer Wine ucrtbase.dll exports).
+if [ ! -f "$TMP/lib/ucrtbase.lib" ]; then
+  UCRT_DLL=""
+  for cand in \
+    "$HOME/wine/lib/wine/x86_64-windows/ucrtbase.dll" \
+    "$(find /usr -name 'ucrtbase.dll' -path '*x86_64*windows*' 2>/dev/null | head -1)" \
+    "$(find $HOME -name 'ucrtbase.dll' -path '*x86_64*windows*' 2>/dev/null | head -1)"; do
+    [ -n "$cand" ] && [ -f "$cand" ] && UCRT_DLL="$cand" && break
+  done
+  if [ -n "$UCRT_DLL" ]; then
+    objdump -p "$UCRT_DLL" | python3 -c "
+import sys
+exports=[]; in_table=False
+for line in sys.stdin:
+    line=line.rstrip()
+    if '[Ordinal/Name Pointer] Table' in line:
+        in_table=True; continue
+    if in_table:
+        s=line.strip()
+        if not s:
+            if exports: break
+            continue
+        if s.startswith('[') and ']' in s:
+            name=s.split(']',1)[1].strip()
+            if name: exports.append(name)
+        else:
+            if exports: break
+print('LIBRARY ucrtbase.dll')
+print('EXPORTS')
+for e in exports: print(e)
+" > "$TMP/ucrtbase.def" 2>>"$LOG" || true
+    if [ -s "$TMP/ucrtbase.def" ]; then
+      "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/ucrtbase.def")" /out:"$(z "$TMP/lib/ucrtbase.lib")" /machine:x64 >>"$LOG" 2>&1 || true
+      log "ucrtbase import lib generated from $UCRT_DLL"
     fi
+  fi
+fi
+for stub in ucrt libucrt; do
+  if [ ! -f "$TMP/lib/${stub}.lib" ] && [ -f "$TMP/lib/ucrtbase.lib" ]; then
+    cp "$TMP/lib/ucrtbase.lib" "$TMP/lib/${stub}.lib"
+  fi
+done
+# fallback to msvcrt import lib only when ucrtbase is unavailable
+for stub in ucrt libucrt; do
+  if [ ! -f "$TMP/lib/${stub}.lib" ] && [ -f "$VS2010_ROOT/VC/lib/amd64/msvcrt.lib" ]; then
+    cp "$VS2010_ROOT/VC/lib/amd64/msvcrt.lib" "$TMP/lib/${stub}.lib"
   fi
 done
 export LIB="$(z "$TMP/lib");$WIN_LIB" 
@@ -706,6 +740,18 @@ int __cdecl isnan(double x) { volatile double v=x; return v!=v; }
 int __cdecl isfinite(double x) { return _finite(x); }
 int __cdecl signbit(double x) { return (x < 0.0); }
 void __cdecl __report_rangecheckfailure(void) { }
+/* legacy stdio compat */
+typedef struct { void *_ptr; int _cnt; void *_base; int _flag; int _file; int _charbuf; int _bufsiz; void *_tmpfname; } FILE_compat;
+static FILE_compat _iob[3];
+void *__cdecl __iob_func(void) { return _iob; }
+int __cdecl __stdio_common_vsnprintf_s(unsigned __int64 options, char *buffer, size_t sizeOfBuffer, size_t count, const char *format, void *locale, va_list argptr) {
+    (void)options; (void)locale;
+    return _vsnprintf(buffer, sizeOfBuffer, format, argptr);
+}
+int __cdecl __stdio_common_vsprintf_s(unsigned __int64 options, char *buffer, size_t sizeOfBuffer, const char *format, void *locale, va_list argptr) {
+    (void)options; (void)locale;
+    return _vsnprintf(buffer, sizeOfBuffer, format, argptr);
+}
 int _fltused = 0;
 int __cdecl _set_app_type(int t){ (void)t; return 0; }
 int __cdecl _set_new_mode(int m){ (void)m; return 0; }
@@ -728,6 +774,7 @@ C
 OBJS=()
 while IFS= read -r o; do OBJS+=("$(z "$o")"); done < <(find "$TMP/obj/rfpc" -name '*.obj' -type f | sort)
 [ -f "$TMP/obj/stdio_shim.obj" ] && OBJS+=("$(z "$TMP/obj/stdio_shim.obj")")
+[ -f "$TMP/obj/dxguid_shim.obj" ] && OBJS+=("$(z "$TMP/obj/dxguid_shim.obj")")
 if [ ${#OBJS[@]} -eq 0 ]; then log "BLOCKER: no objects to link"; exit 0; fi
 LIBS=()
 [ -f "$TMP/lib/zlib.lib" ] && LIBS+=("$(z "$TMP/lib/zlib.lib")")
@@ -737,8 +784,8 @@ for need in avformat.lib avcodec.lib avutil.lib glslang.lib; do
   [ -f "$TMP/lib/$need" ] || log "BLOCKER missing dep lib: $need (needs MSVC build or prebuilt MSVC import lib)"
 done
 set +e
-SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib vulkan-1.lib bcrypt.lib oldnames.lib msvcrt.lib)
-run "$WINE" "$LINK" /nologo /FORCE:MULTIPLE /NODEFAULTLIB:libucrt.lib /NODEFAULTLIB:ucrt.lib /SUBSYSTEM:CONSOLE /ENTRY:mainCRTStartup "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
+SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib vulkan-1.lib bcrypt.lib oldnames.lib msvcrt.lib)
+run "$WINE" "$LINK" /nologo /FORCE:MULTIPLE /SUBSYSTEM:CONSOLE /ENTRY:mainCRTStartup "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
 LINK_RC=$?
 set -e
 log "link_exit=$LINK_RC"
