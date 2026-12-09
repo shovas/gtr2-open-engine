@@ -69,7 +69,7 @@ static __inline unsigned __int64 __rdtsc(void){ return 0; }
 H
 
 WIN_INCLUDE="$(z "$VCINC");$(z "$VS2010_ROOT/sdk7.1/Include")"
-WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS")"
+WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROOT/lib/x64")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
 run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; }
@@ -229,7 +229,30 @@ while IFS= read -r f; do
   if [ "$f" = "game/bink_none.c" ] && [ -f "$ROOT_DIR/game/bink.c" ]; then continue; fi
   GAME_SRCS+=("$f")
 done < <(cd "$ROOT_DIR" && ls game/*.c game/third_party/*.c game/third_party/monocypher/*.c game/third_party/lzma/*.c 2>/dev/null)
-PLAT_SRCS=(src/platform/plat_pc.c src/platform/plat_pc_fs.c src/platform/plat_pc_input.c src/platform/plat_pc_dinput.c src/platform/plat_pc_xinput.c src/platform/plat_pc_vidmode.c src/platform/plat_pc_net.c shared/orf_vidmode.c shared/orf_config.c shared/orf_wheels.c src/gfx/gfx_pc.c src/gfx/gfx_null.c src/vulkan/vk_core.c src/vulkan/vk_mem.c src/vulkan/vk_frame.c src/vulkan/vk_tex.c src/vulkan/vk_prog.c src/vulkan/vk_hlsl.c src/vulkan/vk_tone.c src/vulkan/vk_post.c src/vulkan/vk_rain.c src/vulkan/vk_glass.c game/bink.c)
+PLAT_SRCS=(
+  platforms/pc/src/platform/plat_pc.c
+  platforms/pc/src/platform/plat_pc_fs.c
+  platforms/pc/src/platform/plat_pc_input.c
+  platforms/pc/src/platform/plat_pc_dinput.c
+  platforms/pc/src/platform/plat_pc_xinput.c
+  platforms/pc/src/platform/plat_pc_vidmode.c
+  platforms/pc/src/platform/plat_pc_net.c
+  platforms/pc/src/shared/orf_vidmode.c
+  platforms/pc/src/shared/orf_config.c
+  platforms/pc/src/shared/orf_wheels.c
+  platforms/pc/src/gfx/gfx_pc.c
+  platforms/pc/src/gfx/gfx_null.c
+  platforms/pc/src/vulkan/vk_core.c
+  platforms/pc/src/vulkan/vk_mem.c
+  platforms/pc/src/vulkan/vk_frame.c
+  platforms/pc/src/vulkan/vk_tex.c
+  platforms/pc/src/vulkan/vk_prog.c
+  platforms/pc/src/vulkan/vk_hlsl.c
+  platforms/pc/src/vulkan/vk_tone.c
+  platforms/pc/src/vulkan/vk_post.c
+  platforms/pc/src/vulkan/vk_rain.c
+  platforms/pc/src/vulkan/vk_glass.c
+)
 # excludes? keep same set roughly
 FAIL=0; OK=0
 for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
@@ -237,7 +260,7 @@ for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
   obj="$TMP/obj/rfpc/${src%.c}.obj"
   mkdir -p "$(dirname "$obj")"
   # per-source includes
-  INC=( "/I$(z "$ROOT_DIR/game")" "/I$(z "$ROOT_DIR/src")" "/I$(z "$ROOT_DIR/src/platform")" "/I$(z "$ROOT_DIR/src/gfx")" "/I$(z "$ROOT_DIR/src/vulkan")" "/I$(z "$ROOT_DIR/src/shared")" "/I$(z "$ROOT_DIR/shared")" "/I$(z "$ROOT_DIR/game/third_party")" "/I$(z "$ROOT_DIR/game/third_party/monocypher")" "/I$(z "$ROOT_DIR/game/third_party/lzma")" "/I$(z "$ZINC")" "/I$(z "$LUA_SRC")" )
+  INC=( "/I$(z "$ROOT_DIR/game")" "/I$(z "$ROOT_DIR/platforms/pc/src")" "/I$(z "$ROOT_DIR/platforms/pc/src/platform")" "/I$(z "$ROOT_DIR/platforms/pc/src/gfx")" "/I$(z "$ROOT_DIR/platforms/pc/src/vulkan")" "/I$(z "$ROOT_DIR/platforms/pc/src/shared")" "/I$(z "$ROOT_DIR/shared")" "/I$(z "$ROOT_DIR/game/third_party")" "/I$(z "$ROOT_DIR/game/third_party/monocypher")" "/I$(z "$ROOT_DIR/game/third_party/lzma")" "/I$(z "$ZINC")" "/I$(z "$LUA_SRC")" )
   # SDL3/ffmpeg/glslang includes if present
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/include" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/include")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/ffmpeg-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/ffmpeg-src")" )
