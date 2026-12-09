@@ -3874,10 +3874,11 @@ static void classif_start(void) {
 }
 
 static void classif_step(float dt) {
-    RaceStanding st[race_field_n()];
-    int n, i, me = -1, done;
+    RaceStanding st[260];
+    int n, i, me = -1, done, capn = race_field_n();
     if (!g_cls_on || !race_session_is_race()) return;
-    n = race_standings(st, race_field_n());
+    if (capn > 260) capn = 260;
+    n = race_standings(st, capn);
     if (n <= 0) return;
     for (i = 0; i < n; i++) {
         if (st[i].ai < 0) me = i + 1;
@@ -4139,7 +4140,7 @@ int race_hud_gap(int a, int b, float *secs, int *laps) {
     AiScore sa, sb;
     int la, lb, ta, tb, fb = 0;
     float ra, rb, total_a = 0, total_b = 0;
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i;
     *secs = 0;
     *laps = 0;
@@ -4148,7 +4149,7 @@ int race_hud_gap(int a, int b, float *secs, int *laps) {
     else ai_score(a, &sa);
     if (b < 0) player_score(&sb);
     else ai_score(b, &sb);
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     la = lb = 0;
     for (i = 0; i < n; i++) {
         if (st[i].ai == a) {
@@ -4194,10 +4195,10 @@ int race_hud_gap(int a, int b, float *secs, int *laps) {
 
 /* The laps the cars complete (sub_4BB640 at each one), the session's races. */
 static void ov_laps(void) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, watched = g_follow_ai;
     if (!race_session_is_race()) return;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     for (i = 0; i < n; i++) {
         int key = st[i].ai < 0 ? 0 : 1 + st[i].ai;
         if (key >= GAME_FIELD_MAX) continue;
@@ -4233,8 +4234,8 @@ static void ov_step(float dt) {
     g_ov_t -= dt;
     if (g_ov_cur == 16) {
         /* While the watched car is the winner (sub_51BD30: finished, first). */
-        RaceStanding st[race_field_n()];
-        int n = race_standings(st, race_field_n());
+        RaceStanding st[260];
+        int n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
         if (n <= 0 || st[0].ai != g_follow_ai || st[0].status != 1) g_ov_t = -1.0f;
     }
     if (g_ov_t <= 0) {
@@ -4591,8 +4592,8 @@ static int walkthrough(void) {
 
 /* The cars in the game's vehicle order (the player's first here) and their places now. */
 static void cin_cars(void) {
-    RaceStanding st[race_field_n()];
-    int n = race_standings(st, race_field_n()), i, a;
+    RaceStanding st[260];
+    int n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n())), i, a;
     g_cin_n = 0;
     g_cin_key[g_cin_n++] = 0;
     for (a = 0; a < ai_count() && g_cin_n < GAME_SLOTS; a++) {
@@ -5060,8 +5061,8 @@ static int pits_closed_now(void) {
 }
 
 static int leader_laps(void) {
-    RaceStanding st[race_field_n()];
-    return race_standings(st, race_field_n()) > 0 ? st[0].laps : 0;
+    RaceStanding st[260];
+    return race_standings(st, (race_field_n() > 260 ? 260 : race_field_n())) > 0 ? st[0].laps : 0;
 }
 
 /* One car's weight at this look; *slow is set when it is under its threshold (a local yellow where it is). */
@@ -5167,11 +5168,11 @@ static void incidents(int race, int oval) {
 /* Lucky dog (LuckyDog, or "Lucky Dog Override"; bit 1 ovals, bit 2 road courses), with at least LuckyDogLapsLeft
    laps to go: the first car one lap down is let past the safety car at the last caution lap. */
 static void lucky_dog(int oval) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int rule = (int)settings_value("Lucky Dog Override", -1.0f), n, k, left;
     if (rule < 0) rule = (int)scoring("LuckyDog", 0);
     if (!(rule & (oval ? 1 : 2))) return;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     if (n < 2) return;
     left = laps_total() > 0 ? laps_total() - st[0].laps : 1000;
     if (left < (int)scoring("LuckyDogLapsLeft", 10)) return;
@@ -6019,8 +6020,8 @@ int race_flag_debug(char *out, size_t cap) {
         int ground = track_height(g_pos[0], g_pos[2], g_pos[1] + 2.0f, &gy, 0);
         /* The order as placed: per row the car (P the player), laps / timing sector / lap-open mark / scoring distance. */
         char ord[24 * race_field_n()];
-        RaceStanding st[race_field_n()];
-        int n = race_standings(st, race_field_n()), used = 0;
+        RaceStanding st[260];
+        int n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n())), used = 0;
         ord[0] = 0;
         for (k = 0; k < n && used < (int)sizeof(ord) - 24; k++) {
             AiScore c;
@@ -6102,12 +6103,12 @@ static int pit_exit_open(void);
    and in its state 2; in state 3 open to a car at most a lap down, and with exactly one lap down not behind the
    leader on the lap distance. */
 static int pits_open_player(void) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, d;
     if (!race_session_is_race() || !g_yel_close) return 1;
     if (g_yel == YEL_PENDING || g_yel == YEL_CLOSED) return 0;
     if (g_yel != YEL_LEAD) return 1;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     if (n < 1) return 1;
     d = st[0].laps - g_lap;
     if (d > 1) return 0;
@@ -9550,9 +9551,9 @@ static void time_remaining(void) {
 
 /* The AI form drift reads each car's place in the same order as the monitor. */
 static void push_field_order(void) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int cars = ai_count(), place[cars > 0 ? cars : 1];
-    int n = race_standings(st, race_field_n()), i;
+    int n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n())), i;
     memset(place, 0, sizeof(place));
     for (i = 0; i < n; i++) {
         if (st[i].ai >= 0 && st[i].ai < cars) place[st[i].ai] = i + 1;
@@ -14121,8 +14122,8 @@ static void instruments(int ai, const AiDash *ad, int inside) {
     v.clock = g_clock;
     v.laps = race_session_is_race() ? laps_total() : 0;
     if (ai >= 0) {
-        RaceStanding st[race_field_n()];
-        int n = race_standings(st, race_field_n()), k;
+        RaceStanding st[260];
+        int n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n())), k;
         kind = 1;
         v.speed = ad->speed;
         v.rpm = ad->rpm;
@@ -15375,12 +15376,12 @@ static void player_aids(char *out, size_t cap) {
 /* The session ends (sub_463490 as a landmark): the results' block is closed in the session's order, then written
    (results.c), and the replay is closed by the next start_session. */
 static void session_close(void) {
-    RaceStanding st[race_field_n()];
-    ResultsDriver d[race_field_n()];
+    RaceStanding st[260];
+    ResultsDriver d[260];
     int n, i, k, m = 0, race = race_session_is_race();
     if (!g_active || g_rp_replay_mode || !g_session_count) return;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     for (i = 0; i < n; i++) {
         ResultsDriver *r = &d[m++];
         memset(r, 0, sizeof(*r));
@@ -15411,8 +15412,10 @@ static void session_close(void) {
     {
         /* <Points> and <ClassPoints> (sub_48C600): the points of the car with its place, then with its class place
            (spec_championnat 3.5, 13 No. 8). */
-        SeasonCar cars[race_field_n() + 1];
-        int ai_of[race_field_n() + 1], nc = race_season_cars(cars, ai_of, race_field_n() + 1), c;
+        SeasonCar cars[260];
+        int ai_of[260], nc, c;
+        int capn2 = race_field_n() + 1; if (capn2>260) capn2=260;
+        nc = race_season_cars(cars, ai_of, capn2);
         for (i = 0; i < m && i < n; i++) {
             for (c = 0; c < nc && ai_of[c] != st[i].ai; c++) {
             }
@@ -15439,11 +15442,12 @@ static void session_close(void) {
    weekend's race. A car without a time is behind those with one (the player in a championship without one starts
    last). */
 static void grid_from_qualifying(void) {
-    RaceStanding st[race_field_n()];
-    int slots = 1 + ai_entries(), map[slots], n, i;
+    RaceStanding st[260];
+    int slots = 1 + ai_entries(), map[260], n, i;
+    if (slots > 260) slots = 260;
     for (i = 0; i < slots; i++) map[i] = -1;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     for (i = 0; i < n; i++) {
         int slot = st[i].ai < 0 ? 0 : ai_slot(st[i].ai);
         if (slot >= 0 && slot < slots) map[slot] = i;
@@ -15505,11 +15509,14 @@ static int sim_reason(int r) {
    race the clock goes to the end + 1 s. The player's car is never simulated. */
 void race_finish_session(void) {
     const Session *s;
-    int n = ai_count(), cars = n > 0 ? n : 1, i, race, place[cars], touched[cars], rate, failures, guard, go = 1;
-    float k = 0, limit, tlim, sim, start, base[cars], lap[cars], acc[cars];
-    AiSim a[cars];
-    RaceStanding st[race_field_n()];
-    if (!g_active || g_rp_replay_mode || !g_session_count || g_sim_done) return;
+    int n = ai_count(), cars = n > 0 ? n : 1, i, race, rate, failures, guard, go = 1;
+    int *place = (int*)malloc(sizeof(int)*cars), *touched = (int*)malloc(sizeof(int)*cars);
+    float k = 0, limit, tlim, sim, start;
+    float *base = (float*)malloc(sizeof(float)*cars), *lap = (float*)malloc(sizeof(float)*cars), *acc = (float*)malloc(sizeof(float)*cars);
+    AiSim *a = (AiSim*)malloc(sizeof(AiSim)*cars);
+    RaceStanding st[260];
+    if (!g_active || g_rp_replay_mode || !g_session_count || g_sim_done) { free(place); free(touched); free(base); free(lap); free(acc); free(a); return; }
+    if (!place||!touched||!base||!lap||!acc||!a) { free(place); free(touched); free(base); free(lap); free(acc); free(a); return; }
     s = session();
     race = s->kind == SES_RACE;
     /* Failure Rate (dword_752F88): 1 a failure factor of 1, in a race 1 / s; 2 a factor of 1; 0 and 3 no failures. */
@@ -15527,7 +15534,7 @@ void race_finish_session(void) {
     for (i = 0; i < cars; i++) place[i] = touched[i] = 0;
     g_rank_at = -1.0f;
     {
-        int m = race_standings(st, race_field_n()), r;
+        int m = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n())), r;
         for (r = 0; r < m; r++) {
             if (st[r].ai >= 0 && st[r].ai < n) place[st[r].ai] = r + 1;
         }
@@ -15666,11 +15673,11 @@ int race_session_kind(void) {
 }
 
 int race_season_cars(SeasonCar *cars, int *ai_of_car, int cap) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, k, m = 0, champ = settings_is_champ();
     if (!g_active || !g_session_count) return 0;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     /* The order of the vehicle slots: the player is slot 0, or slot N after the AI entries in a championship. */
     for (k = -1; k <= ai_count(); k++) {
         int want = champ ? (k == ai_count() ? -1 : k) : k;
@@ -15704,7 +15711,7 @@ int race_season_cars(SeasonCar *cars, int *ai_of_car, int cap) {
 
 int race_mid_session(void) {
     const Session *s;
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, limit, half;
     if (!g_active || !g_session_count) return 0;
     if (g_sim_done || g_over) return 1;
@@ -15719,7 +15726,7 @@ int race_mid_session(void) {
     /* (limit + 1) >> 1 laps at the line; without a limit, the first crossing. */
     half = limit > 0 ? (limit + 1) >> 1 : 0;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     for (i = 0; i < n; i++) {
         const ResultsLap *laps = 0;
         if (half > 0 ? st[i].laps >= half : results_laps(st[i].ai < 0 ? 0 : ai_slot(st[i].ai), &laps) > 0) return 1;
@@ -15728,11 +15735,11 @@ int race_mid_session(void) {
 }
 
 void race_leave_simulate(void) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, running = 0;
     if (!g_active || g_rp_replay_mode || !g_session_count || !race_session_is_race()) return;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, (race_field_n() > 260 ? 260 : race_field_n()));
     for (i = 0; i < n; i++) running |= st[i].status == 0;
     if (!running) return;
     if (!g_sim_done) race_finish_session();
@@ -15999,8 +16006,10 @@ int race_green(void) {
 }
 
 void race_watch_row(int row) {
-    RaceStanding s[race_field_n()];
-    int n = race_standings(s, race_field_n());
+    RaceStanding s[260];
+    int capn = race_field_n(), n;
+    if (capn > 260) capn = 260;
+    n = race_standings(s, capn);
     if (row < 0 || row >= n) {
         g_watch = -1;
         return;
@@ -16050,8 +16059,11 @@ int race_map_lane(int ai) {
 }
 
 int race_place(void) {
-    RaceStanding s[race_field_n()];
-    int n = race_standings(s, race_field_n()), i;
+    RaceStanding s[260];
+    int capn = race_field_n();
+    int n, i;
+    if (capn > 260) capn = 260;
+    n = race_standings(s, capn);
     for (i = 0; i < n; i++) {
         if (s[i].player) return i + 1;
     }
@@ -16915,7 +16927,8 @@ int race_replay_car(char *driver, size_t cap, float *speed, float *rpm, int *gea
    (g_drive_watch in the car, the monitor's g_watch there). */
 static void view_vehicle(int dir, int *watch) {
     int cap = race_field_n(), n, i, me = -1;
-    RaceStanding st[cap > 0 ? cap : 1];
+    RaceStanding st[260];
+    if (cap > 260) cap = 260;
     /* The drone camera stays: it may come back behind the new car (port choice ~Drone Camera). */
     if (!drone_on()) leave_spectator();
     if (dir == 0) {
@@ -17264,7 +17277,8 @@ int race_labels(RaceLabel *out, int cap, float w, float h, int only_laggy) {
     /* In a formation or behind the safety car, the car to follow (the one placed ahead of the player) comes first. */
     if (race_session_is_race() && ((g_race_started && !g_green) || g_yel != YEL_NONE)) {
         int fn = race_field_n(), sn, me = -1;
-        RaceStanding st[fn > 0 ? fn : 1];
+        RaceStanding st[260];
+        if (fn > 260) fn = 260;
         sn = race_standings(st, fn);
         for (i = 0; i < sn; i++) {
             if (st[i].player) me = i;
@@ -17940,7 +17954,7 @@ int race_grid_order(int *id, int cap) {
 }
 
 void race_grid_set(const int *id, int n) {
-    int slots = 1 + ai_entries(), map[slots + 1], i;
+    int slots = 1 + ai_entries(), map[260], i;
     if (!g_active || n <= 0) return;
     for (i = 0; i <= slots; i++) map[i] = -1;
     for (i = 0; i < n; i++) {

@@ -222,9 +222,15 @@ for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/include" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/include")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/ffmpeg-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/ffmpeg-src")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/rfv_ffmpeg-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/rfv_ffmpeg-src")" )
+  [ -d "$ROOT_DIR/build/pc-linux/release/ffmpeg/include" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/ffmpeg/include")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/glslang-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/glslang-src")" )
+  EXTRA=()
+  case "$src" in
+    game/third_party/dr_mp3.c) EXTRA+=(/DDR_MP3_NO_SIMD) ;;
+    game/third_party/lzma/CpuArch.c) EXTRA+=(/DZ7_NO_SHA_STUB) ;;
+  esac
   set +e
-  cc_one "$obj" "${INC[@]}" "$(z "$ROOT_DIR/$src")" >>"$LOG" 2>&1
+  cc_one "$obj" "${EXTRA[@]}" "${INC[@]}" "$(z "$ROOT_DIR/$src")" >>"$LOG" 2>&1
   rc=$?
   set -e
   if [ $rc -eq 0 ]; then OK=$((OK+1)); else FAIL=$((FAIL+1)); echo "FAIL $src (rc=$rc)" | tee -a "$LOG"; fi
