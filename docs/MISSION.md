@@ -1,63 +1,22 @@
-# Open-GTR2 Mission (active)
+# Current Mission (Open-GTR2)
 
-## Objective
-Build Open-GTR2 (clean-room Open-rFactor-based port targeting GTR2 original game files) so it runs GTR2 content, preserves RF1 regression, and progresses to a Windows 10/11 x64 release.
+## Objective (active)
+Produce a Windows 10/11 x64 release of Open-GTR2 that can run GTR2 original game content (primary: `../isimotor/GTR2Steam`) with RF1 as regression (`../isimotor/RF1Vanilla`), using clean-room evidence-backed implementation.
 
-## Non-negotiables
-- Clean-room only: no original game code/assets or decompiled original-binary output in repo.
-- Game installs read-only; never commit game assets/binaries from proprietary installs.
-- Prefer relative paths; document unavoidable absolute paths.
-- Maintain docs: `CHANGES.md` (newest-first, timestamped), `FEATURES.md`, `CAPABILITIES.md`, `DEPENDENCIES.md`.
-- Tooling: `--mode quick|normal|full` (default normal), `--jobs=N` (default physical cores), `--nice` default 10 / `--ionice` default 3, progress <=1 line/sec, benchmark material jobs.
-- Git: commit after each prompt that changes files (no empty commit). No push unless explicitly requested in the current prompt.
+## Current evidenced state (2026-12-09)
+- Code/build baseline is in-repo and cross-builds on Linux: `./scripts/build_pc_linux.sh --mode release --jobs 4` PASS.
+- GTR2 bootstrap/menu path is evidenced: `gtr2ui.mnu` loads, menu-driven RaceWeekend starts (`$HOME/tmp/opencode/evidence/gtr2_menustart_keylines.txt`); RF1 quick smoke PASS (`scripts/smoke_rf1_wine.sh --mode quick`).
+- Packaging/smoke tooling exists: `scripts/package_windows_release.sh`, `scripts/smoke_rf1_wine.sh`, `scripts/smoke_gtr2_wine.sh`, `docs/WINDOWS_RELEASE.md`.
+- Pure-MSVC local probe (`scripts/build_pc_msvc_full.sh`, MSVC 14.52 + VS2010/SDK7.1 headers/libs under Wine): game/platform C sources compile (`compile objects: ok=180 fail=0` in `$HOME/tmp/opencode/evidence/msvc_full_normal_20261209-044343.log`) but link fails (missing MSVC-built ffmpeg/glslang/spirv-tools import libs; CRT/math shim + shared orf source wiring in progress). No `rfpc_msvc.exe` produced yet.
+- Native Windows 10/11 x64 GUI click-through validation is a manual/external blocker (no Windows host/GUI automation here).
 
-## Current evidenced state (2026-12-08)
-- Win64 package built (zig cross-build): `dist/open-gtr2-win64.zip` (PE32+ x64). GTR2+RF1 Wine smokes PASS (`session: Race begins`, `perf drive`).
-- GTR2 menu script loads: `GTR2 install detected (using UIData/gtr2ui.mnu)`, `layers 16 attrs 203`, `fonts 31`; no stub fallback.
-- `menustart` autotest evidences menu-loaded race start. Evidence: `$HOME/tmp/opencode/evidence/gtr2_menustart_keylines.txt`.
-- JCA decrypt implemented (transparent in `read_file()`); real Race07 encrypted TRK decrypts byte-identical to reference; Race07 Anderstorp 2007 reaches `Race begins` + repeated `perf drive`.
-- RF1 regression PASS (`scripts/smoke_rf1_wine.sh --mode quick`).
-- **Pure MSVC toolchain/build probe (local, no sudo):** real MSVC 14.52 Hostx64/x64 cl/link/lib installed via msvc-wine at `$HOME/opt/msvc/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/`. `scripts/build_pc_msvc_full.sh` builds zlib+lua static libs with MSVC.
-  - Compile progress (evidence logs): 40/163 (VS2010) -> ... -> 161/2 (`...233436.log`, only `race.c`+`CpuArch.c`) -> **162/0 game C objects** (`...000955.log`, game-only source set; link failed) -> **177/3** (`...002206.log`) -> **178/2** (`...005529.log`, fails: `plat_pc_dinput.c` SDK7.1 propidl parse, `vk_prog.c` incomplete glslang stub). Post-005529 local fixes: SDK7.1 `WTypes.h` token-paste patched case-insensitively; glslang stub expanded (resource limits/profile/messages/SPV options/entry-point sig) so `vk_prog.c` compiles standalone under MSVC14 probe env; `plat_pc_dinput.c` also compiles standalone after patch. Full rerun pending (next log to confirm ok/fail totals and link blockers).
-  - Manual MSVC14 verification: `race.c` and `third_party/lzma/CpuArch.c` compile with MSVC14 (objects produced). DX import libs generated (`dinput8.lib`,`dxguid.lib`).
-  - Current blocker: no pure-MSVC linked `rfpc_msvc.exe`. Needs remaining compile fixes (dinput/SDK header conflict, glslang headers/build) + MSVC-built SDL3/ffmpeg/glslang/spirv-tools libs and Vulkan loader/import wiring.
+## Next steps (in order)
+1. **Pure-MSVC link**: fix `scripts/build_pc_msvc_full.sh` so it compiles required shared sources (`platforms/pc/shared/orf_*.c`), defines `RFV_RESIM_COPY`, uses working dxguid/bcrypt/SDL3 import libs, and provides CRT/math shims; rerun until `rfpc_msvc.exe` links (no ffmpeg -> `bink_none`, glslang loaded dynamically).
+2. **Smoke MSVC exe**: run `rfpc_msvc.exe` against RF1 quick smoke and GTR2 bootstrap/menu smoke under Wine (`--game-dir` / wrapper script as needed); capture logs/evidence.
+3. **Package Windows release**: produce `dist/open-gtr2-win64.zip` (and MSVC exe variant if linked) with checksums/manifest; verify contents.
+4. **Final regression/docs**: run quick checks (`python3 scripts/check_docs.py --mode quick`, relevant smoke), update `docs/MISSION.md`/`CHANGES.md`/`CAPABILITIES.md`/`WINDOWS_RELEASE.md` with exact evidence and remaining manual blocker, then commit (no push).
 
-## Remaining gaps (blockers)
-- **Native Windows 10/11 x64 validation:** no Windows host here (manual/external).
-- **Real GUI click-through menu proof:** no GUI automation; `menustart` is host-side automated menu-loaded evidence.
-- **Full pure-MSVC linked `rfpc.exe`:** remaining portability/dep issues (apps/race remaining VLAs; bink ffmpeg config/header wiring for MSVC; dr_mp3/CpuArch intrinsics-header mismatch), then build SDL3/ffmpeg/glslang with MSVC and link/smoke.
-- **GTR2 UI/mod-rFm/material/shader/UV fidelity and exhaustive content matrix:** partial/heuristic.
-
-## Plan (detailed, ordered)
-
-### 1) Make MSVC build compile all game/platform C sources (this host)
-1. Fix remaining VLAs in `apps.c` and `race.c` (heap/fixed buffers; no behavior change).
-2. Fix bink/ffmpeg include config for MSVC probe (`avconfig.h` path; or compile with `HAVE_FFMPEG`-appropriate guards when headers unavailable).
-3. Fix dr_mp3/CpuArch intrinsics mismatch (use `DR_MP3_NO_SIMD`, and for CpuArch use compatible include path / disable intrinsics / compile with matching toolchain includes).
-4. Re-run `scripts/build_pc_msvc_full.sh --mode normal` after each batch; record ok/fail delta.
-**Acceptance:** `compile objects: ok=163 fail=0` (or explicit remaining blocker with evidence).
-
-### 2) Build/link deps for MSVC and produce a linked rfpc.exe (this host)
-1. Build zlib/lua (done) + SDL3/ffmpeg/glslang/spirv-tools with MSVC14 (scripted). Reuse fetched `_deps` sources.
-2. Generate missing x64 import libs (dinput8/dxguid/etc.) in script.
-3. Link `rfpc_msvc.exe`; smoke under Wine (`--list`, GTR2 race+drive, RF1 race+drive) and compare keylines.
-**Acceptance:** PE32+ x64 MSVC-linked exe runs smokes with `Race begins` + `perf drive`.
-
-### 3) Automate menu-path / selection proof further (this host)
-1. Extend autotest with menu-action command invoking loaded gtr2ui.mnu action handlers.
-2. Save keyline evidence; keep RF1 smoke PASS.
-**Acceptance:** keylines show menu action + `Race begins`/`perf drive`.
-
-### 4) GTR2/Race07 fidelity (evidence-driven)
-1. Pick one concrete install-present defect (from logs).
-2. Before/after keylines, minimal fix, rebuild, GTR2 quick smoke + RF1 quick smoke.
-**Acceptance:** specific defect fixed; no regression.
-
-### 5) Native Windows validation (manual, blocked here)
-1. Copy `dist/open-gtr2-win64.zip` (or MSVC-built exe) to Win10/11 x64.
-2. Run GTR2/RF1 smokes and GUI menu click-through; capture `run/log.txt`.
-**Evidence:** Windows log keylines/screenshot.
-
-## Execution rules
-- No game assets committed. No push unless explicitly requested.
-- After code changes: rebuild, run relevant quick smokes, update docs/CHANGES as needed, commit.
+## Guardrails
+- Clean-room only; no original game assets/binaries/decompiled output committed; read-only installs.
+- No push unless explicitly requested in the current prompt.
+- Prefer relative paths; document unavoidable absolute/toolchain paths.

@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-09 06:00:51 -0500
+
+- Pure-MSVC local build probe (`scripts/build_pc_msvc_full.sh`, MSVC 14.52 + VS2010/SDK7.1 headers/libs under Wine) now compiles all selected game/platform C sources (`ok=185 fail=0`, includes `platforms/pc/shared/orf_*.c`, `RFV_RESIM_COPY`, `bink_none` fallback when no MSVC ffmpeg libs are present) and links a PE32+ x64 console executable in probe TMP (`rfpc_msvc.exe`) after CRT/math/atomic compatibility shims; scripted full run still needs confirmation after x64 import-lib/`/Qvec-` fixes (evidence: `$HOME/tmp/opencode/evidence/msvc_full_normal_20261209-053931.log`).
+- Added MSVC compatibility guards in `game/common.h` for `va_copy`, `__sync_synchronize`, and `__builtin_popcountll` to support MSVC-built objects.
+
 ## 2026-12-08 11:28:51 -0500
 
 - Added local pure-MSVC build probe (`scripts/build_pc_msvc_full.sh`): installs/uses real MSVC 14.52 (Hostx64/x64 cl/link/lib) via msvc-wine + SDK7.1 headers/libs; builds zlib+lua static libs with MSVC and compiles 129/163 game/platform C sources. Blockers for a full linked `rfpc.exe`: MSVC lacks C VLA support (many remaining C99-VLA sources fail), missing MSVC-built SDL3/ffmpeg/glslang libs, and DirectX x64 import libs (dinput8/dxguid) not in SDK7.1 extraction (workaround: generate import libs via `lib.exe`).

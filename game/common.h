@@ -26,6 +26,22 @@
 #define __atomic_add_fetch(ptr, val, order) ((*(ptr)) += (val))
 #define __atomic_fetch_sub(ptr, val, order) ((*(ptr)) -= (val), (*(ptr)) + (val))
 #endif
+
+#ifndef va_copy
+#define va_copy(dest, src) ((dest) = (src))
+#endif
+#ifndef __sync_synchronize
+#define __sync_synchronize() _ReadWriteBarrier()
+#endif
+#ifndef __builtin_popcountll
+#define __builtin_popcountll __builtin_popcountll
+static __inline int __builtin_popcountll(unsigned __int64 x) {
+    x = x - ((x >> 1) & 0x5555555555555555ULL);
+    x = (x & 0x3333333333333333ULL) + ((x >> 2) & 0x3333333333333333ULL);
+    return (int)((((x + (x >> 4)) & 0x0F0F0F0F0F0F0F0FULL) * 0x0101010101010101ULL) >> 56);
+}
+#endif
+
 #endif
 
 #include <stdio.h>

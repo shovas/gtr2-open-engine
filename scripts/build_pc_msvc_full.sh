@@ -92,7 +92,7 @@ WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROO
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
 run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; return ${PIPESTATUS[0]}; }
-cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
+cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /Qvec- /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /DRFV_RESIM_COPY /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
 log "mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE"
 log "VS2010_ROOT=$VS2010_ROOT"
 log "SDK7_X64_LIBS=$SDK7_X64_LIBS"
@@ -349,6 +349,22 @@ cat > "$ZINC/msvc_compat.h" <<'H'
 #define __atomic_fetch_sub(ptr, val, order) ((*(ptr)) -= (val), (*(ptr)) + (val))
 #endif
 
+#ifndef va_copy
+#define va_copy(dest, src) ((dest) = (src))
+#endif
+#ifndef __sync_synchronize
+#define __sync_synchronize() _ReadWriteBarrier()
+#endif
+#ifndef __builtin_popcountll
+#define __builtin_popcountll __builtin_popcountll
+static __inline int __builtin_popcountll(unsigned __int64 x) {
+    x = x - ((x >> 1) & 0x5555555555555555ULL);
+    x = (x & 0x3333333333333333ULL) + ((x >> 2) & 0x3333333333333333ULL);
+    return (int)((((x + (x >> 4)) & 0x0F0F0F0F0F0F0F0FULL) * 0x0101010101010101ULL) >> 56);
+}
+#endif
+
+
 /* MSVC probe math fallbacks */
 #include <math.h>
 #ifndef M_PI
@@ -465,9 +481,11 @@ PLAT_SRCS=(
   platforms/pc/src/platform/plat_pc_xinput.c
   platforms/pc/src/platform/plat_pc_vidmode.c
   platforms/pc/src/platform/plat_pc_net.c
-  platforms/pc/src/shared/orf_vidmode.c
-  platforms/pc/src/shared/orf_config.c
-  platforms/pc/src/shared/orf_wheels.c
+  platforms/pc/shared/orf_vidmode.c
+  platforms/pc/shared/orf_config.c
+  platforms/pc/shared/orf_wheels.c
+  platforms/pc/shared/orf_ffbcal.c
+  platforms/pc/shared/orf_ffbtune.c
   platforms/pc/src/gfx/gfx_pc.c
   platforms/pc/src/gfx/gfx_null.c
   platforms/pc/src/vulkan/vk_core.c
@@ -511,6 +529,14 @@ log "compile objects: ok=$OK fail=$FAIL"
 
 # generate minimal DirectX import libs if missing (x64)
 mkdir -p "$TMP/lib"
+# prefer real x64 SDK libs when available (avoid x86 libs)
+for lib in dinput8.lib dxguid.lib bcrypt.lib; do
+  if [ ! -f "$TMP/lib/$lib" ]; then
+    for cand in "$VS2010_ROOT/sdk7.1/Lib/x64/$lib" "$SDK7_X64_LIBS/$lib"; do
+      if [ -f "$cand" ]; then cp "$cand" "$TMP/lib/$lib"; break; fi
+    done
+  fi
+done
 if [ ! -f "$TMP/lib/dinput8.lib" ]; then
   cat > "$TMP/dinput8.def" <<'DEF'
 LIBRARY dinput8.dll
@@ -520,9 +546,41 @@ DEF
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dinput8.def")" /out:"$(z "$TMP/lib/dinput8.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
 if [ ! -f "$TMP/lib/dxguid.lib" ]; then
-  echo "LIBRARY dxguid.dll" > "$TMP/dxguid.def"
-  echo "EXPORTS" >> "$TMP/dxguid.def"
+  # Fallback dxguid.lib with common DirectInput GUID/data-format symbols.
+  cat > "$TMP/dxguid.def" <<'DEF'
+LIBRARY dxguid.dll
+EXPORTS
+GUID_SysKeyboard
+GUID_SysMouse
+GUID_Joystick
+GUID_ConstantForce
+GUID_RampForce
+GUID_Square
+GUID_Sine
+GUID_Triangle
+GUID_SawtoothUp
+GUID_SawtoothDown
+GUID_Spring
+GUID_Damper
+GUID_Inertia
+GUID_Friction
+GUID_CustomForce
+IID_IDirectInput8A
+IID_IDirectInput8W
+c_dfDIKeyboard
+c_dfDIJoystick
+c_dfDIJoystick2
+DEF
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dxguid.def")" /out:"$(z "$TMP/lib/dxguid.lib")" /machine:x64 >>"$LOG" 2>&1 || true
+fi
+
+if [ ! -f "$TMP/lib/bcrypt.lib" ]; then
+  cat > "$TMP/bcrypt.def" <<'DEF'
+LIBRARY bcrypt.dll
+EXPORTS
+BCryptGenRandom
+DEF
+  "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/bcrypt.def")" /out:"$(z "$TMP/lib/bcrypt.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
 
 # SDL3 import lib (from known DLL locations) for MSVC link probe
@@ -564,6 +622,7 @@ for e in exports: print(e)
     log "BLOCKER missing dep lib: SDL3.lib (no SDL3.dll found for import-lib generation)"
   fi
 fi
+
 # Vulkan loader import lib (for link probe)
 if [ ! -f "$TMP/lib/vulkan-1.lib" ]; then
   cat > "$TMP/vulkan-1.def" <<'DEF'
@@ -591,8 +650,9 @@ for stub in ucrt libucrt; do
 done
 export LIB="$(z "$TMP/lib");$WIN_LIB" 
 
+
 log "== link attempt =="
-# stdio/math shim for mixed CRT (SDK7.1 msvcrt + MSVC14 toolchain)
+# compile stdio/math shim for mixed CRT link
 cat > "$TMP/stdio_shim.c" <<'C'
 #include <stdarg.h>
 #include <stdio.h>
@@ -600,6 +660,8 @@ cat > "$TMP/stdio_shim.c" <<'C'
 #include <math.h>
 #include <float.h>
 #include <stdint.h>
+#include <stdlib.h>
+#pragma function(floor, ceil, floorf, ceilf)
 int __cdecl _vsnprintf(char*, size_t, const char*, va_list);
 int __cdecl snprintf(char *buf, size_t size, const char *fmt, ...) {
     va_list ap; int n;
@@ -618,17 +680,51 @@ char *strtok_r(char *str, const char *delim, char **saveptr) { return strtok_s(s
 float strtof(const char *nptr, char **endptr) { return (float)strtod(nptr, endptr); }
 long lrint(double x) { return (long)((x >= 0.0) ? floor(x + 0.5) : ceil(x - 0.5)); }
 long lrintf(float x) { return (long)((x >= 0.0f) ? floorf(x + 0.5f) : ceilf(x - 0.5f)); }
-long long llrint(double x) { return (long long)lrint(x); }
-long long llrintf(float x) { return (long long)lrintf(x); }
 float rintf(float x) { return (float)((x >= 0.0f) ? floorf(x + 0.5f) : ceilf(x - 0.5f)); }
 double rint(double x) { return (x >= 0.0) ? floor(x + 0.5) : ceil(x - 0.5); }
+float roundf(float x) { return (x >= 0.0f) ? floorf(x + 0.5f) : ceilf(x - 0.5f); }
+double round(double x) { return (x >= 0.0) ? floor(x + 0.5) : ceil(x - 0.5); }
+float nearbyintf(float x) { return rintf(x); }
+double nearbyint(double x) { return rint(x); }
+double nextafter(double x, double y) { (void)x; return y; }
+float nextafterf(float x, float y) { (void)x; return y; }
+double lgamma(double x) { (void)x; return 0.0; }
 float exp2f(float x) { return powf(2.0f, x); }
 double exp2(double x) { return pow(2.0, x); }
-/* log2/log2f may be intrinsics in MSVC; provide only if linker asks (handled by aliases below) */
 long lround(double x) { return lrint(x); }
 long lroundf(float x) { return lrintf(x); }
+float log2f(float x) { return logf(x) / 0.6931471805599453f; }
+double log2(double x) { return log(x) / 0.6931471805599453; }
+float truncf(float x) { return x >= 0 ? floorf(x) : ceilf(x); }
+double trunc(double x) { return x >= 0 ? floor(x) : ceil(x); }
+double cbrt(double x) { return pow(x, 1.0/3.0); }
+float cbrtf(float x) { return powf(x, 1.0f/3.0f); }
+long long atoll(const char *s) { return _atoi64(s); }
+int __cdecl __isnanf(float x) { volatile float v=x; return v!=v; }
+int __cdecl __isnan(double x) { volatile double v=x; return v!=v; }
+int __cdecl isnan(double x) { volatile double v=x; return v!=v; }
+int __cdecl isfinite(double x) { return _finite(x); }
+int __cdecl signbit(double x) { return (x < 0.0); }
+void __cdecl __report_rangecheckfailure(void) { }
+int _fltused = 0;
+int __cdecl _set_app_type(int t){ (void)t; return 0; }
+int __cdecl _set_new_mode(int m){ (void)m; return 0; }
+int __cdecl _configure_narrow_argv(int m){ (void)m; return 0; }
+int __cdecl _initialize_narrow_environment(void){ return 0; }
+char **__cdecl _get_initial_narrow_environment(void){ return 0; }
+int __cdecl _crt_atexit(void (*f)(void)){ (void)f; return 0; }
+int __cdecl _crt_at_quick_exit(void (*f)(void)){ (void)f; return 0; }
+int __cdecl _execute_onexit_table(void *t){ (void)t; return 0; }
+int __cdecl _register_onexit_function(void *t, void *f){ (void)t; (void)f; return 0; }
+int __cdecl _register_thread_local_exe_atexit_callback(void *f){ (void)f; return 0; }
+int __cdecl _seh_filter_exe(int e, void *p){ (void)e; (void)p; return 1; }
+int __cdecl _seh_filter_dll(int e, void *p){ (void)e; (void)p; return 1; }
+int __cdecl _initialize_onexit_table(void *t){ (void)t; return 0; }
+void __cdecl _cexit(void){}
+void __cdecl terminate(void){ for(;;){} }
 C
-cc_one "$TMP/obj/stdio_shim.obj" "$(z "$TMP/stdio_shim.c")" >>"$LOG" 2>&1 || true
+"$WINE" "$CL" /nologo /c /O2 /Oi- /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/stdio_shim.c")" "/Fo$(z "$TMP/obj/stdio_shim.obj")" >>"$LOG" 2>&1 || true
+
 OBJS=()
 while IFS= read -r o; do OBJS+=("$(z "$o")"); done < <(find "$TMP/obj/rfpc" -name '*.obj' -type f | sort)
 [ -f "$TMP/obj/stdio_shim.obj" ] && OBJS+=("$(z "$TMP/obj/stdio_shim.obj")")
@@ -636,16 +732,13 @@ if [ ${#OBJS[@]} -eq 0 ]; then log "BLOCKER: no objects to link"; exit 0; fi
 LIBS=()
 [ -f "$TMP/lib/zlib.lib" ] && LIBS+=("$(z "$TMP/lib/zlib.lib")")
 [ -f "$TMP/lib/lua.lib" ] && LIBS+=("$(z "$TMP/lib/lua.lib")")
-# SDL3/ffmpeg/glslang built as MSVC? not present
 [ -f "$TMP/lib/SDL3.lib" ] && LIBS+=("$(z "$TMP/lib/SDL3.lib")")
 for need in avformat.lib avcodec.lib avutil.lib glslang.lib; do
   [ -f "$TMP/lib/$need" ] || log "BLOCKER missing dep lib: $need (needs MSVC build or prebuilt MSVC import lib)"
 done
 set +e
-SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib vulkan-1.lib oldnames.lib msvcrt.lib)
-# add bcrypt if available
-if [ -f "$SDK7_X64_LIBS/Bcrypt.Lib" ] || [ -f "$SDK7_X64_LIBS/bcrypt.lib" ]; then SYSLIBS+=(bcrypt.lib); fi
-run "$WINE" "$LINK" /nologo /FORCE:MULTIPLE /NODEFAULTLIB:libucrt.lib /NODEFAULTLIB:ucrt.lib "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
+SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib vulkan-1.lib bcrypt.lib oldnames.lib msvcrt.lib)
+run "$WINE" "$LINK" /nologo /FORCE:MULTIPLE /NODEFAULTLIB:libucrt.lib /NODEFAULTLIB:ucrt.lib /SUBSYSTEM:CONSOLE /ENTRY:mainCRTStartup "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
 LINK_RC=$?
 set -e
 log "link_exit=$LINK_RC"
