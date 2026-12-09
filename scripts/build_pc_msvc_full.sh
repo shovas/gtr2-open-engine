@@ -28,7 +28,7 @@ z(){ echo "Z:${1//\//\\}"; }
 TMP="$HOME/tmp/opencode/msvc-full-$STAMP"
 mkdir -p "$TMP/obj" "$TMP/lib" "$TMP/bin"
 # Prefer modern MSVC (C11 support) with VS2010+SDK7.1 headers/libs (local, pure MSVC compiler/linker).
-if [ -x "$MSVC14_ROOT/bin/Hostx64/x64/cl.exe" ]; then
+if [ -f "$MSVC14_ROOT/bin/Hostx64/x64/cl.exe" ]; then
   MSVC_BIN="$MSVC14_ROOT/bin/Hostx64/x64"
   echo "using MSVC14: $MSVC_BIN" | tee -a "$LOG"
   for f in "$MSVC_BIN"/*; do [ -e "$f" ] || continue; ln -sf "$f" "$TMP/bin/$(basename "$f")" 2>/dev/null || true; done
@@ -167,9 +167,10 @@ for need in sdl3.lib avformat.lib avcodec.lib avutil.lib glslang.lib; do
   [ -f "$TMP/lib/$need" ] || log "BLOCKER missing dep lib: $need (needs MSVC build or prebuilt MSVC import lib)"
 done
 set +e
-run "$WINE" "$LINK" /nologo "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" \
-  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib \
-  winmm.lib ws2_32.lib bcrypt.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib
+SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib dxguid.lib)
+# add bcrypt if available
+if [ -f "$SDK7_X64_LIBS/Bcrypt.Lib" ] || [ -f "$SDK7_X64_LIBS/bcrypt.lib" ]; then SYSLIBS+=(bcrypt.lib); fi
+run "$WINE" "$LINK" /nologo "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
 LINK_RC=$?
 set -e
 log "link_exit=$LINK_RC"
