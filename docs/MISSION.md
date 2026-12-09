@@ -18,9 +18,9 @@ Build Open-GTR2 (clean-room Open-rFactor-based port targeting GTR2 original game
 - JCA decrypt implemented (transparent in `read_file()`); real Race07 encrypted TRK decrypts byte-identical to reference; Race07 Anderstorp 2007 reaches `Race begins` + repeated `perf drive`.
 - RF1 regression PASS (`scripts/smoke_rf1_wine.sh --mode quick`).
 - **Pure MSVC toolchain/build probe (local, no sudo):** real MSVC 14.52 Hostx64/x64 cl/link/lib installed via msvc-wine at `$HOME/opt/msvc/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/`. `scripts/build_pc_msvc_full.sh` builds zlib+lua static libs with MSVC.
-  - Compile progress (evidence logs): 40/163 (VS2010) -> 103/60 -> 129/34 (`msvc_full_normal_20261208-203942.log`) -> 142/21 (`...211705.log`) -> 148/15 (`...213812.log`) -> 155/8 (`...220140.log`) -> **157/6** (`...225320.log`). Latest remaining fails: `apps.c, race.c, bink.c, dr_mp3.c, CpuArch.c` (plus transient intrinsics-header mismatch for dr_mp3/CpuArch when using VS2010 includes with MSVC14 cl).
-  - `main.c/settings.c/simmath.c/sky.c/physics.c` manually verified to compile with MSVC14.
-  - Link blocked: missing MSVC-built SDL3/ffmpeg/glslang and DX import-lib wiring (dinput8/dxguid); no linked `rfpc_msvc.exe` yet.
+  - Compile progress (evidence logs): 40/163 (VS2010) -> 103/60 -> 129/34 (`msvc_full_normal_20261208-203942.log`) -> 142/21 (`...211705.log`) -> 148/15 (`...213812.log`) -> 155/8 (`...220140.log`) -> 157/6 (`...225320.log`) -> 161/2 (`...233436.log`, only `race.c`+`CpuArch.c`) -> **162/0 game C objects** (`...000955.log`, game/platform-only source set; link failed: missing platform objs/deps) -> **177/3** (`...002206.log`, after adding real `platforms/pc` sources; fails: `plat_pc_dinput.c` SDK propidl header conflict, `vk_core.c` atomic macro gap, `vk_prog.c` missing glslang headers; 301 unresolved externals at link).
+  - Manual MSVC14 verification: `race.c` and `third_party/lzma/CpuArch.c` compile with MSVC14 (objects produced). DX import libs generated (`dinput8.lib`,`dxguid.lib`).
+  - Current blocker: no pure-MSVC linked `rfpc_msvc.exe`. Needs remaining compile fixes (dinput/SDK header conflict, glslang headers/build) + MSVC-built SDL3/ffmpeg/glslang/spirv-tools libs and Vulkan loader/import wiring.
 
 ## Remaining gaps (blockers)
 - **Native Windows 10/11 x64 validation:** no Windows host here (manual/external).

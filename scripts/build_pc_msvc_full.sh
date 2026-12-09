@@ -63,7 +63,26 @@ cat > "$VCINC/intrin.h" <<'H'
 #endif
 H
 
-WIN_INCLUDE="$(z "$VCINC");$(z "$VS2010_ROOT/sdk7.1/Include")"
+# Patched SDK7.1 headers for MSVC14 preprocessor (oaidl/propidl _VARIANT_BOOL token-paste issue)
+SDKINC="$TMP/sdk_include"
+mkdir -p "$SDKINC"
+cp -a "$VS2010_ROOT/sdk7.1/Include/." "$SDKINC/"
+SDKINC="$SDKINC" python3 - <<'PY2'
+import os
+root=os.environ.get('SDKINC','')
+# Fix wtypes.h: MSVC14 preprocessor chokes on _VARIANT_BOOL /##/ token paste.
+for name in ('wtypes.h','oaidl.h','propidl.h'):
+    p=os.path.join(root,name)
+    if not os.path.exists(p): continue
+    t=open(p,errors='ignore').read()
+    t2=t.replace('/##/','//')
+    if name=='wtypes.h':
+        t2=t2.replace('#define _VARIANT_BOOL\t/##/','#define _VARIANT_BOOL /##/')
+        t2=t2.replace('#define _VARIANT_BOOL /##/','#define _VARIANT_BOOL VARIANT_BOOL')
+    if t2!=t:
+        open(p,'w').write(t2)
+PY2
+WIN_INCLUDE="$(z "$VCINC");$(z "$MSVC14_ROOT/include");$(z "$SDKINC");$(z "$VS2010_ROOT/sdk7.1/Include")"
 WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROOT/lib/x64")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
