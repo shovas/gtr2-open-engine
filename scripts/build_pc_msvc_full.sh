@@ -137,6 +137,22 @@ static inline int fetestexcept(int e){(void)e;return 0;}
 static inline int fesetround(int e){(void)e;return 0;}
 #endif
 H
+# stubs for intrinsics headers missing from VS2010 include set
+cat > "$ZINC/ammintrin.h" <<'H'
+#ifndef _AMMINTRIN_H_INCLUDED
+#define _AMMINTRIN_H_INCLUDED
+#endif
+H
+cat > "$ZINC/immintrin.h" <<'H'
+#ifndef _IMMINTRIN_H_INCLUDED
+#define _IMMINTRIN_H_INCLUDED
+#endif
+H
+cat > "$ZINC/nmmintrin.h" <<'H'
+#ifndef _NMMINTRIN_H_INCLUDED
+#define _NMMINTRIN_H_INCLUDED
+#endif
+H
 
 log "== build zlib (MSVC) =="
 ZLIB_SRC="$ROOT_DIR/build/pc-linux/release/_deps/zlib-src"
@@ -205,6 +221,7 @@ for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
   # SDL3/ffmpeg/glslang includes if present
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/include" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/include")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/ffmpeg-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/ffmpeg-src")" )
+  [ -d "$ROOT_DIR/build/pc-linux/release/_deps/rfv_ffmpeg-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/rfv_ffmpeg-src")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/glslang-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/glslang-src")" )
   set +e
   cc_one "$obj" "${INC[@]}" "$(z "$ROOT_DIR/$src")" >>"$LOG" 2>&1

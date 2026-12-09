@@ -93,7 +93,9 @@ void d3dx_unorm_table(int bits, float table[256]) {
 /* Each operation fenced (its operands and its result pass through an empty volatile asm, which keeps its place among the
    fesetround calls): none can be moved across a change of rounding (GCC moves plain float operations across calls, even
    with -frounding-math). */
-#if defined(__arm__)
+#if defined(_MSC_VER)
+#define FENCE(x) ((void)0)
+#elif defined(__arm__)
 #define FENCE(x) __asm__ volatile("" : "+t"(x))
 #elif defined(__x86_64__) || defined(__i386__)
 #define FENCE(x) __asm__ volatile("" : "+x"(x))

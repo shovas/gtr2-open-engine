@@ -8406,9 +8406,10 @@ static void sc_control(Bot *b, float clock) {
 static void form_follow(double clock) {
     int f, k, j;
     for (f = 0; f < 2; f++) {
-        int n = g_file_n[f], intact[n + 1], passed[n + 1];
+        int n = g_file_n[f], intact[260], passed[260];
         float prev_x = g_lead.on ? sc_bot()->fx : 0;
         int chain = 1;
+        if (n > 259) n = 259;
         for (k = 0; k < n; k++) {
             int e = g_file[f][k], fol;
             float x = ent_ok(e) ? ent_x(e) : -1.0e9f, gap;
