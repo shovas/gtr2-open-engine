@@ -12,48 +12,53 @@ Build Open-GTR2 (clean-room Open-rFactor-based port targeting GTR2 original game
 - Git: commit after each prompt that changes files (no empty commit). No push unless explicitly requested in the current prompt.
 
 ## Current evidenced state (2026-12-08)
-- Win64 package built: `dist/open-gtr2-win64.zip` (PE32+ x64). GTR2+RF1 Wine smokes PASS (`session: Race begins`, `perf drive`).
-- GTR2 menu script loads: `GTR2 install detected (using UIData/gtr2ui.mnu)`, `layers 16 attrs 203`, `fonts 31`; no stub fallback. Menu-loaded run reaches `Race begins` + `perf drive` (3Donington/Viper).
-- JCA decrypt implemented (transparent in `read_file()`): real Race07 encrypted TRK (`2007_ANDERSTORP.trk`, ver 3, 86214 bytes) decrypts byte-identical to Python reference (SHA256 `f7f83d83b6664e3be6e0a2a12d4a19c4309f830b5eb2bfc2021ec6794aeef708`). Real Race07 Anderstorp 2007 (JCA-encrypted location) reaches `Race begins` + repeated `perf drive` in-engine (Wine overlay).
-- MSVC toolchain found/assembled locally (no sudo): VS2010 x86_amd64 `cl.exe`/`link.exe` in `/<host>/home/<account>/tiw-gtr2/gtr2-recompile-deps/vs2010/` (VC includes/libs + SDK7.1 includes). Official `GRMSDKX_EN_DVD.iso` downloaded; 115 named AMD64 SDK import libs extracted/mapped. Pure MSVC x64 compile+link proven for non-trivial Win64 programs (GUI + WinSock2/Shell/CRT), runs under Wine (`EXIT=0`). Project `game/jca.c` and `game/jca_tables_gpl2.c` compile with x86_amd64 cl.exe.
-- Smoke scripts: `scripts/smoke_gtr2_wine.sh`, `scripts/smoke_rf1_wine.sh` (quick PASS).
+- Win64 package built (zig cross-build): `dist/open-gtr2-win64.zip` (PE32+ x64). GTR2+RF1 Wine smokes PASS (`session: Race begins`, `perf drive`).
+- GTR2 menu script loads: `GTR2 install detected (using UIData/gtr2ui.mnu)`, `layers 16 attrs 203`, `fonts 31`; no stub fallback.
+- `menustart` autotest command evidences menu-loaded race start (gtr2ui.mnu loaded -> `autotest: menustart` -> `Race begins` -> `perf drive`). Evidence: `$HOME/tmp/opencode/evidence/gtr2_menustart_keylines.txt`.
+- JCA decrypt implemented (transparent in `read_file()`): real Race07 encrypted TRK decrypts byte-identical to reference (SHA256 `f7f83d83b6664e3be6e0a2a12d4a19c4309f830b5eb2bfc2021ec6794aeef708`); Race07 Anderstorp 2007 reaches `Race begins` + repeated `perf drive` (Wine overlay).
+- RF1 regression PASS (`scripts/smoke_rf1_wine.sh --mode quick`).
+- **Pure MSVC toolchain/build probe (local, no sudo):** real MSVC 14.52 Hostx64/x64 cl/link/lib installed via msvc-wine at `$HOME/opt/msvc/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/`. `scripts/build_pc_msvc_full.sh` builds zlib+lua static libs with MSVC and compiles **129/163** game/platform C sources (MSVC14 `/std:c11`) vs 40/163 with VS2010. Evidence log: `$HOME/tmp/opencode/evidence/msvc_full_normal_20261208-203942.log`.
 
-## Remaining gaps
-- Native Windows 10/11 x64 validation not performed on a real Windows host.
-- No automated GUI click-through menu selection-to-race. Menu script loads and `menustart` autotest evidences menu-loaded race start (`gtr2_menustart_keylines.txt`); manual Windows GUI click-through proof still needed.
-- No pure-MSVC full `rfpc` project build wiring (toolchain/libs proven; deps/build wiring incomplete).
-- GTR2 UI/mod-rFm/material/shader/UV fidelity gaps; exhaustive car/content matrix not done.
+## Remaining gaps (blockers)
+- **Native Windows 10/11 x64 validation:** no Windows host here (manual).
+- **Real GUI click-through menu proof:** no GUI automation; `menustart` is the host-side automated menu-loaded evidence.
+- **Full pure-MSVC linked `rfpc.exe`:** 34/163 sources still fail to compile under MSVC C (primary: C VLAs not supported by MSVC; also bink.c needs ffmpeg headers, dr_mp3 intrin header mix, minor portability). Missing MSVC-built SDL3/ffmpeg/glslang libs and full SDK wiring. dinput8/dxguid x64 import libs can be generated.
+- **GTR2 UI/mod-rFm/material/shader/UV fidelity and exhaustive content matrix:** partial/heuristic.
 
-## Plan (next steps)
+## Plan (detailed, ordered)
 
-### 1) Native Windows 10 x64 validation (manual, blocker)
-1. Copy `dist/open-gtr2-win64.zip` to Win10/11 x64 and extract.
-2. Run:
-   - `rfpc.exe --list --root C:\Games\GTR2`
-   - `rfpc.exe --root C:\Games\GTR2 --track=3Donington --veh=03004_GT_VIPER.car --race --drive --loglevel 2`
-   - `rfpc.exe --root C:\Games\RF1 --track=Toban_Long --veh=form06_01.veh --race --drive --loglevel 2`
-3. Manual menu proof: launch `rfpc.exe --root C:\Games\GTR2`, navigate gtr2ui.mnu to start race.
-**Evidence:** `run/log.txt` with `GTR2 install detected (using UIData/gtr2ui.mnu)`, `session: Race begins`, `perf drive`.
+### 1) Make MSVC build compile all game/platform C sources (this host)
+1. Fix portability blockers in source (guarded, no behavior change on existing toolchains):
+   - `__attribute__` no-op under `_MSC_VER` (done in `game/port.h`).
+   - Replace C VLAs in failing sources with fixed-size stack buffers / `_alloca` / heap fallback (start with `main.c`, `ai.c`, `apps.c`, `physics.c`, `race.c`, `simmath.c`, `settings.c`, `career.c`).
+   - Fix dr_mp3/CpuArch intrin/header issues by using MSVC14 intrinsics headers or guarded fallbacks.
+   - Fix bink.c ffmpeg include path (use build deps headers) or compile with `HAVE_FFMPEG`-appropriate guards for MSVC probe.
+2. Re-run `scripts/build_pc_msvc_full.sh --mode normal` after each batch; record ok/fail delta and remaining errors.
+3. Add `--nice/--ionice` handling and job control in script (already has args; ensure used).
+**Acceptance/evidence:** compile failures reduced toward 0; log shows `compile objects: ok=163 fail=0` (or explicit remaining blockers).
 
-### 2) Automated menu-path smoke (this host) — DONE (2026-12-08)
-- Added `menustart` autotest command (`game/main.c`).
-- Evidence: `$HOME/tmp/opencode/evidence/gtr2_menustart_keylines.txt` shows `GTR2 install detected (using UIData/gtr2ui.mnu)`, `autotest: menustart ...`, `session: Race begins`, repeated `perf drive`.
-- RF1 quick smoke PASS after change.
-**Remaining:** real GUI click-through proof on Windows desktop (manual).
+### 2) Build/link deps for MSVC and produce a linked rfpc.exe (this host)
+1. Build zlib/lua (done) and then SDL3/ffmpeg/glslang/spirv-tools with MSVC14 (scripted). Reuse fetched sources in `build/pc-linux/release/_deps` where possible.
+2. Generate missing x64 import libs (dinput8/dxguid/others) via `lib.exe /def` in script.
+3. Link `rfpc_msvc.exe` with MSVC link.exe.
+4. Smoke under Wine: `--list`, GTR2 race+drive, RF1 race+drive; compare keylines to zig-built exe.
+**Acceptance/evidence:** PE32+ x64 linked by MSVC toolchain, `run/log.txt` shows `Race begins` + `perf drive` for GTR2/RF1.
 
-### 3) Pure-MSVC x64 build wiring (incremental) — PARTIAL (2026-12-08)
-- Added `scripts/build_pc_msvc.sh` (quick probe) and `scripts/build_pc_msvc_full.sh` (full source build attempt).
-- **Toolchain (local, no sudo):** real MSVC 14.52 Hostx64/x64 cl/link/lib installed via msvc-wine at `$HOME/opt/msvc/`; VS2010+SDK7.1 headers/libs reused; dinput8/dxguid x64 import libs can be generated via `lib.exe`.
-- **Compile proof:** zlib+lua built as MSVC static libs. MSVC14 compiles 129/163 game/platform C sources (C11 mode). Earlier VS2010 compiled 40/163.
-- **Blockers (full linked rfpc.exe):** (1) MSVC does not support C VLAs used across game code (main/ai/apps/physics/race/etc. still fail); (2) missing MSVC-built SDL3/ffmpeg/glslang static libs; (3) no MSVC-built Vulkan/SDL3 runtime deps; (4) cmake configure not viable with wine-wrapped cl.exe.
-**Remaining:** replace/guard VLAs for MSVC C (or compile those units as C++/clang-cl), build SDL3+ffmpeg+glslang with MSVC, then link.
+### 3) Automate menu-path / selection proof further (this host)
+1. Extend autotest with a menu-action command (e.g. `menu action <id>` / `menu start`) that invokes loaded gtr2ui.mnu action handlers when menu is loaded.
+2. Save keyline evidence (menu loaded, action invoked, session begins).
+**Acceptance/evidence:** keylines show menu action + `Race begins`/`perf drive`; RF1 smoke still PASS.
 
 ### 4) GTR2/Race07 fidelity (evidence-driven)
-1. Pick one concrete unresolved case (e.g. Race07 Anderstorp GDB/SCN warning or a GTR2 missing texture/material with install asset present).
-2. Capture before log/keylines, implement minimal fix, rebuild.
-3. Rerun affected case + GTR2/RF1 quick smokes.
-**Evidence:** before/after keylines; no regressions.
+1. Pick one concrete install-present defect (from logs).
+2. Before/after keylines, minimal fix, rebuild, GTR2 quick smoke + RF1 quick smoke.
+**Acceptance/evidence:** specific defect reduced/fixed; no regression.
 
-### 5) Packaging/docs
-- After code changes: rebuild, quick smokes, `./scripts/package_win64_release.sh`, update `CHANGES.md`/`CAPABILITIES.md`/`WINDOWS_RELEASE.md` as affected.
-- No game assets committed; no push without explicit request.
+### 5) Native Windows validation (manual, blocked here)
+1. Copy `dist/open-gtr2-win64.zip` (or MSVC-built exe) to Win10/11 x64.
+2. Run GTR2/RF1 smokes and GUI menu click-through.
+**Evidence:** Windows `run/log.txt` keylines/screenshot.
+
+## Execution rules
+- No game assets committed. No push unless explicitly requested.
+- After code changes: rebuild, run relevant quick smokes, update docs/CHANGES as needed, commit.
