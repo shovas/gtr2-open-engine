@@ -59,16 +59,17 @@ cat > "$VCINC/intrin.h" <<'H'
 #define _INC_INTRIN
 #include <crtdefs.h>
 #if defined(_M_X64) || defined(_M_IX86)
-static __inline void __cpuid(int info[4], int func){ info[0]=info[1]=info[2]=info[3]=0; (void)func; }
-static __inline void __cpuidex(int info[4], int func, int sub){ info[0]=info[1]=info[2]=info[3]=0; (void)func; (void)sub; }
-static __inline unsigned __int64 __rdtsc(void){ return 0; }
-/* prevent VS2010 intrin.h from being pulled in */
-#define __INTRIN_H_
+/* MSVC provides these as intrinsics; declare only. */
+void __cpuid(int info[4], int func);
+void __cpuidex(int info[4], int func, int sub);
+unsigned __int64 __rdtsc(void);
+#pragma intrinsic(__cpuid, __cpuidex, __rdtsc)
 #endif
+#define __INTRIN_H_
 #endif
 H
 
-WIN_INCLUDE="$(z "$VCINC");$(z "$VS2010_ROOT/sdk7.1/Include")"
+WIN_INCLUDE="$(z "$VCINC");$(z "$MSVC14_ROOT/include");$(z "$VS2010_ROOT/sdk7.1/Include")"
 WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROOT/lib/x64")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
@@ -260,13 +261,14 @@ for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
   obj="$TMP/obj/rfpc/${src%.c}.obj"
   mkdir -p "$(dirname "$obj")"
   # per-source includes
-  INC=( "/I$(z "$ROOT_DIR/game")" "/I$(z "$ROOT_DIR/platforms/pc/src")" "/I$(z "$ROOT_DIR/platforms/pc/src/platform")" "/I$(z "$ROOT_DIR/platforms/pc/src/gfx")" "/I$(z "$ROOT_DIR/platforms/pc/src/vulkan")" "/I$(z "$ROOT_DIR/platforms/pc/src/shared")" "/I$(z "$ROOT_DIR/shared")" "/I$(z "$ROOT_DIR/game/third_party")" "/I$(z "$ROOT_DIR/game/third_party/monocypher")" "/I$(z "$ROOT_DIR/game/third_party/lzma")" "/I$(z "$ZINC")" "/I$(z "$LUA_SRC")" )
+  INC=( "/I$(z "$ROOT_DIR/game")" "/I$(z "$ROOT_DIR/platforms/pc/src")" "/I$(z "$ROOT_DIR/platforms/pc/src/platform")" "/I$(z "$ROOT_DIR/platforms/pc/src/gfx")" "/I$(z "$ROOT_DIR/platforms/pc/src/vulkan")" "/I$(z "$ROOT_DIR/platforms/pc/shared")" "/I$(z "$ROOT_DIR/shared")" "/I$(z "$ROOT_DIR/game/third_party")" "/I$(z "$ROOT_DIR/game/third_party/monocypher")" "/I$(z "$ROOT_DIR/game/third_party/lzma")" "/I$(z "$ZINC")" "/I$(z "$LUA_SRC")" )
   # SDL3/ffmpeg/glslang includes if present
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/include" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/include")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/ffmpeg-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/ffmpeg-src")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/rfv_ffmpeg-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/rfv_ffmpeg-src")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/ffmpeg/include" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/ffmpeg/include")" )
   [ -d "$ROOT_DIR/build/pc-linux/release/_deps/glslang-src" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/glslang-src")" )
+  [ -d "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/src/video/khronos" ] && INC+=( "/I$(z "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-src/src/video/khronos")" )
   EXTRA=()
   case "$src" in
     game/third_party/dr_mp3.c) EXTRA+=(/DDR_MP3_NO_SIMD) ;;
