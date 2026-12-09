@@ -258,6 +258,7 @@ done
 log "compile objects: ok=$OK fail=$FAIL"
 
 # generate minimal DirectX import libs if missing (x64)
+mkdir -p "$TMP/lib"
 if [ ! -f "$TMP/lib/dinput8.lib" ]; then
   cat > "$TMP/dinput8.def" <<'DEF'
 LIBRARY dinput8.dll
@@ -267,11 +268,11 @@ DEF
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dinput8.def")" /out:"$(z "$TMP/lib/dinput8.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
 if [ ! -f "$TMP/lib/dxguid.lib" ]; then
-  # best-effort: create empty lib placeholder (GUID symbols may be unresolved)
   echo "LIBRARY dxguid.dll" > "$TMP/dxguid.def"
   echo "EXPORTS" >> "$TMP/dxguid.def"
   "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dxguid.def")" /out:"$(z "$TMP/lib/dxguid.lib")" /machine:x64 >>"$LOG" 2>&1 || true
 fi
+export LIB="$WIN_LIB;$(z "$TMP/lib")" 
 
 log "== link attempt =="
 OBJS=()

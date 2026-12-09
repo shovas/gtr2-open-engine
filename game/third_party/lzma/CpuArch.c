@@ -7,6 +7,11 @@ Igor Pavlov : Public domain */
 
 #include "CpuArch.h"
 
+/* MSVC build-probe: avoid x86 cpuid/intrin/asm path incompatibilities. */
+#if defined(_MSC_VER) && !defined(__clang__)
+#undef MY_CPU_X86_OR_AMD64
+#endif
+
 #ifdef MY_CPU_X86_OR_AMD64
 
 #undef NEED_CHECK_FOR_CPUID
@@ -235,11 +240,7 @@ void __declspec(naked) Z7_FASTCALL z7_x86_cpuid_subFunc(UInt32 p[4], UInt32 func
 #else // MY_CPU_AMD64
 
     #if _MSC_VER >= 1600
-      #if !defined(_MSC_VER) || defined(__clang__)
-#include <intrin.h>
-#else
-/* MSVC14+VS2010 mixed headers: intrin.h is incompatible; use no-intrin path. */
-#endif
+      #include <intrin.h>
       #define MY_cpuidex  __cpuidex
 
 static
