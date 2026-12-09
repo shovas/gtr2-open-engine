@@ -7,6 +7,7 @@ Newest-first change log. Entries are timestamped to support release-note generat
 - Added local pure-MSVC build probe (`scripts/build_pc_msvc_full.sh`): installs/uses real MSVC 14.52 (Hostx64/x64 cl/link/lib) via msvc-wine + SDK7.1 headers/libs; builds zlib+lua static libs with MSVC and compiles 129/163 game/platform C sources. Blockers for a full linked `rfpc.exe`: MSVC lacks C VLA support (many remaining C99-VLA sources fail), missing MSVC-built SDL3/ffmpeg/glslang libs, and DirectX x64 import libs (dinput8/dxguid) not in SDK7.1 extraction (workaround: generate import libs via `lib.exe`).
 - Added a small MSVC portability guard in `game/port.h` (`__attribute__(x)` no-op under `_MSC_VER`) and made `game/mbody.h` alignment macro portable.
 - Replaced main.c VLA debug buffers with heap allocation (MSVC C compatibility; no behavior change).
+- Fixed all remaining main.c VLAs for MSVC C compatibility; `game/main.c` now compiles with MSVC 14.52 (`/std:c11`) under Wine (verified).
 
 - Added `scripts/build_pc_msvc.sh` (Wine-wrapped VS2010 x86_amd64 cl/link) to probe MSVC x64 compile of representative project sources and attempt cmake configure. Evidence: `jca.c` and `jca_tables_gpl2.c` compile with VS2010 cl.exe (x64 target) under Wine; link probe needs MSVC-built zlib (unresolved `uncompress`); cmake MSVC-wine configure fails at compiler detection (`missing source filename`) — concrete blocker logged.
 
