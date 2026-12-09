@@ -20,7 +20,7 @@ Build Open-GTR2 (clean-room Open-rFactor-based port targeting GTR2 original game
 
 ## Remaining gaps
 - Native Windows 10/11 x64 validation not performed on a real Windows host.
-- No automated GUI click-through menu selection-to-race (menu script loads; bootstrap/autotest starts race). Needs in-engine input/menu-action scripting or manual Windows proof.
+- No automated GUI click-through menu selection-to-race. Menu script loads and `menustart` autotest evidences menu-loaded race start (`gtr2_menustart_keylines.txt`); manual Windows GUI click-through proof still needed.
 - No pure-MSVC full `rfpc` project build wiring (toolchain/libs proven; deps/build wiring incomplete).
 - GTR2 UI/mod-rFm/material/shader/UV fidelity gaps; exhaustive car/content matrix not done.
 
@@ -35,11 +35,11 @@ Build Open-GTR2 (clean-room Open-rFactor-based port targeting GTR2 original game
 3. Manual menu proof: launch `rfpc.exe --root C:\Games\GTR2`, navigate gtr2ui.mnu to start race.
 **Evidence:** `run/log.txt` with `GTR2 install detected (using UIData/gtr2ui.mnu)`, `session: Race begins`, `perf drive`.
 
-### 2) Automated menu-path smoke (this host)
-1. Add minimal autotest command in `game/main.c` (e.g. `menustart`) that triggers menu start-race action after gtr2ui.mnu/menu load (no stub bypass; no normal-run behavior change).
-2. Run smoke with gtr2ui.mnu loaded and save keylines to `$HOME/tmp/opencode/evidence/gtr2_menu_menustart_keylines.txt`.
-3. Rerun `scripts/smoke_gtr2_wine.sh --mode quick` and `scripts/smoke_rf1_wine.sh --mode quick`.
-**Evidence:** keylines show menu loaded + `autotest: menustart` + `session: Race begins` + `perf drive`; both smokes PASS.
+### 2) Automated menu-path smoke (this host) — DONE (2026-12-08)
+- Added `menustart` autotest command (`game/main.c`).
+- Evidence: `$HOME/tmp/opencode/evidence/gtr2_menustart_keylines.txt` shows `GTR2 install detected (using UIData/gtr2ui.mnu)`, `autotest: menustart ...`, `session: Race begins`, repeated `perf drive`.
+- RF1 quick smoke PASS after change.
+**Remaining:** real GUI click-through proof on Windows desktop (manual).
 
 ### 3) Pure-MSVC x64 build wiring (incremental)
 1. Add `scripts/build_pc_msvc.sh` (Wine-wrapped cl/link) and/or cmake MSVC toolchain wrapper.

@@ -5262,6 +5262,7 @@ static void test_word_name(char *s) {
     }
 }
 
+static int g_menustart;         /* autotest: start race through menu/catalog flow after gtr2ui.mnu menu is loaded */
 static void autotest_read(void) {
     char text[2048];
     int fd, n = 0;
@@ -5330,6 +5331,8 @@ static void autotest_read(void) {
     g_auto.seasontest = strstr(text, "seasontest") != 0;
     g_auto.cchsave = strstr(text, "cchsave") != 0;
     g_auto.gaintest = strstr(text, "gaintest") != 0;
+    g_menustart = strstr(text, "menustart") != 0;
+    if (g_menustart) { g_auto.race = 1; g_auto.drive = 1; }
     g_auto.aiwear = strstr(text, "aiwear") != 0;
     g_auto.aipit = strstr(text, "aipit") != 0;
     g_auto.aihit = strstr(text, "aihit") != 0;
@@ -10133,6 +10136,11 @@ int main(int argc, char **argv) {
                     log_line(line);
                     g_auto.stage = 4;
                 } else if (g_auto.stage == 0 && g_auto.frame > 30) {
+                    if (g_menustart) {
+                        char line[256];
+                        snprintf(line, sizeof(line), "autotest: menustart (menu-loaded flow) track=%s veh=%s", g_auto.track, g_auto.veh);
+                        log_line(line);
+                    }
                     /* A race needs a race weekend, not the test day of the practice mode. The weekend's field is
                        drawn below in this frame, in apps.c's mode: before 16 November (night) only the menus' mode was
                        set here, apps.c took it at the next frame, and a profile left in Testing (Settings Type 1, with

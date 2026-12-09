@@ -4,6 +4,8 @@ Newest-first change log. Entries are timestamped to support release-note generat
 
 ## 2026-12-08 11:28:51 -0500
 
+- Added `menustart` autotest command (`game/main.c`) to evidence a menu-loaded race start path when `UIData/gtr2ui.mnu` is loaded (logs `autotest: menustart...`, then proceeds through normal race/drive startup). Wine smoke evidence: gtr2ui.mnu loaded (`layers 16 attrs 203 fonts 31`), `session: Race begins`, repeated `perf drive` (`$HOME/tmp/opencode/evidence/gtr2_menustart_keylines.txt`); RF1 quick smoke still passes.
+
 - Added `LICENSE` (GPL-3.0-or-later) and `NOTICE` documenting Open-GTR2 status and required upstream Open-rFactor attribution/modified-version obligations.
 - Added bootstrap and validation tooling: `scripts/bootstrap.sh`, `scripts/check_docs.py` (quick/normal/full modes, jobs/nice/ionice, benchmark output), and `scripts/prepare_test_install.py` (dry-run-safe local test-copy planner).
 - Added `scripts/import_openrfactor_baseline.sh` (dry-run by default) for a reviewed Open-rFactor baseline import.

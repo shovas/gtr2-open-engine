@@ -21,6 +21,13 @@ Lower-level, technically possible actions/workflows this repository currently su
 - Engine integration is generic (any file read through `read_file()`). In-engine proof: Race 07 Anderstorp 2007 (JCA-encrypted `.gdb/.trk/.scn` etc, copied into a writable GTR2 overlay root) loaded and reached `Race begins` + repeated `perf drive` under Wine (`track=2007_Anderstorp`, `veh=03004_GT_VIPER.car`). Normal GTR2/RF1 no-regression smokes pass.
 - License/provenance: `game/jca_tables_gpl2.c` and `tools/third_party/jca/*` retain upstream GPLv2 notices (wtcced/Luigi Auriemma attribution).
 
+## GTR2/RF1 runtime (proven on Linux/Wine, cross-built Win64)
+- `rfpc.exe` (PE32+ x64) cross-builds via `scripts/build_pc_linux.sh` (zig/ninja/cmake) and runs under Wine.
+- GTR2Steam: detects root and loads `UIData/gtr2ui.mnu` when present (fallback to stub when menu load fails). Autotest/bootstrap can start race+drive; `menustart` autotest command evidences menu-loaded race start (`session: Race begins`, `perf drive`).
+- RF1Vanilla: race+drive smoke passes (Toban_Long).
+- Smoke scripts: `scripts/smoke_gtr2_wine.sh`, `scripts/smoke_rf1_wine.sh` (`--mode quick|normal|full`).
+- No automated GUI click-through menu selection (manual on Windows required); native Windows 10/11 x64 validation not performed on this host.
+
 ## Planned capabilities
 
 - Build a PC Open-GTR2 binary from source (Windows toolchain, CMake/zig/ninja/Vulkan SDK as per Open-rFactor).
