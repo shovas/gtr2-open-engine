@@ -71,14 +71,19 @@ SDKINC="$SDKINC" python3 - <<'PY2'
 import os
 root=os.environ.get('SDKINC','')
 # Fix wtypes.h: MSVC14 preprocessor chokes on _VARIANT_BOOL /##/ token paste.
-for name in ('wtypes.h','oaidl.h','propidl.h'):
-    p=os.path.join(root,name)
-    if not os.path.exists(p): continue
+# Handle case-insensitive filenames on Linux.
+targets = {'wtypes.h','oaidl.h','propidl.h'}
+for fn in os.listdir(root):
+    if fn.lower() not in targets: continue
+    p=os.path.join(root,fn)
     t=open(p,errors='ignore').read()
     t2=t.replace('/##/','//')
-    if name=='wtypes.h':
-        t2=t2.replace('#define _VARIANT_BOOL\t/##/','#define _VARIANT_BOOL /##/')
-        t2=t2.replace('#define _VARIANT_BOOL /##/','#define _VARIANT_BOOL VARIANT_BOOL')
+    if fn.lower()=='wtypes.h':
+        # Replace the broken macro definition robustly.
+        import re
+        t2=re.sub(r'(?m)^#define\s+_VARIANT_BOOL\s+//\s*$', '#define _VARIANT_BOOL VARIANT_BOOL', t2)
+        # Also handle any leftover form
+        t2=t2.replace('#define _VARIANT_BOOL\t//', '#define _VARIANT_BOOL VARIANT_BOOL')
     if t2!=t:
         open(p,'w').write(t2)
 PY2
@@ -141,8 +146,8 @@ H
 cat > "$ZINC/glslang/Public/resource_limits_c.h" <<'H'
 #ifndef RESOURCE_LIMITS_C_STUB_H
 #define RESOURCE_LIMITS_C_STUB_H
-typedef struct glslang_resource_s { int dummy; } glslang_resource_t;
-static inline const glslang_resource_t* glslang_default_resource(void){ return (const glslang_resource_t*)0; }
+typedef struct glslang_resource_s { int max_lights; int max_clip_planes; int max_texture_units; int max_texture_coords; int max_vertex_attribs; int max_vertex_uniform_components; int max_varying_floats; int max_vertex_texture_image_units; int max_combined_texture_image_units; int max_texture_image_units; int max_fragment_uniform_components; int max_draw_buffers; int max_vertex_uniform_vectors; int max_varying_vectors; int max_fragment_uniform_vectors; int max_vertex_output_vectors; int max_fragment_input_vectors; int min_program_texel_offset; int max_program_texel_offset; int max_clip_distances; int max_compute_work_group_count_x; int max_compute_work_group_count_y; int max_compute_work_group_count_z; int max_compute_work_group_size_x; int max_compute_work_group_size_y; int max_compute_work_group_size_z; int max_compute_uniform_components; int max_compute_texture_image_units; int max_compute_image_uniforms; int max_compute_atomic_counters; int max_compute_atomic_counter_buffers; int max_varying_components; int max_vertex_output_components; int max_geometry_input_components; int max_geometry_output_components; int max_fragment_input_components; int max_image_units; int max_combined_image_units_and_fragment_outputs; int max_combined_shader_output_resources; int max_image_samples; int max_vertex_image_uniforms; int max_fragment_image_uniforms; int max_combined_image_uniforms; int max_geometry_texture_image_units; int max_geometry_output_vertices; int max_geometry_total_output_components; int max_geometry_uniform_components; int max_geometry_varying_components; int max_tess_control_input_components; int max_tess_control_output_components; int max_tess_control_texture_image_units; int max_tess_control_uniform_components; int max_tess_control_total_output_components; int max_tess_evaluation_input_components; int max_tess_evaluation_output_components; int max_tess_evaluation_texture_image_units; int max_tess_evaluation_uniform_components; int max_tess_patch_components; int max_patch_vertices; int max_tess_gen_level; int max_viewports; int max_vertex_atomic_counters; int max_tess_control_atomic_counters; int max_tess_evaluation_atomic_counters; int max_geometry_atomic_counters; int max_fragment_atomic_counters; int max_combined_atomic_counters; int max_atomic_counter_bindings; int max_vertex_atomic_counter_buffers; int max_tess_control_atomic_counter_buffers; int max_tess_evaluation_atomic_counter_buffers; int max_geometry_atomic_counter_buffers; int max_fragment_atomic_counter_buffers; int max_combined_atomic_counter_buffers; int max_atomic_counter_buffer_size; int max_transform_feedback_buffers; int max_transform_feedback_interleaved_components; int max_cull_distances; int max_combined_clip_and_cull_distances; int max_samples; int pad[128]; } glslang_resource_t;
+static inline const glslang_resource_t* glslang_default_resource(void){ static glslang_resource_t r; return &r; }
 #endif
 H
 cat > "$ZINC/stdbool.h" <<'H'
@@ -200,8 +205,8 @@ H
 cat > "$ZINC/glslang/Public/resource_limits_c.h" <<'H'
 #ifndef RESOURCE_LIMITS_C_STUB_H
 #define RESOURCE_LIMITS_C_STUB_H
-typedef struct glslang_resource_s { int dummy; } glslang_resource_t;
-static inline const glslang_resource_t* glslang_default_resource(void){ return (const glslang_resource_t*)0; }
+typedef struct glslang_resource_s { int max_lights; int max_clip_planes; int max_texture_units; int max_texture_coords; int max_vertex_attribs; int max_vertex_uniform_components; int max_varying_floats; int max_vertex_texture_image_units; int max_combined_texture_image_units; int max_texture_image_units; int max_fragment_uniform_components; int max_draw_buffers; int max_vertex_uniform_vectors; int max_varying_vectors; int max_fragment_uniform_vectors; int max_vertex_output_vectors; int max_fragment_input_vectors; int min_program_texel_offset; int max_program_texel_offset; int max_clip_distances; int max_compute_work_group_count_x; int max_compute_work_group_count_y; int max_compute_work_group_count_z; int max_compute_work_group_size_x; int max_compute_work_group_size_y; int max_compute_work_group_size_z; int max_compute_uniform_components; int max_compute_texture_image_units; int max_compute_image_uniforms; int max_compute_atomic_counters; int max_compute_atomic_counter_buffers; int max_varying_components; int max_vertex_output_components; int max_geometry_input_components; int max_geometry_output_components; int max_fragment_input_components; int max_image_units; int max_combined_image_units_and_fragment_outputs; int max_combined_shader_output_resources; int max_image_samples; int max_vertex_image_uniforms; int max_fragment_image_uniforms; int max_combined_image_uniforms; int max_geometry_texture_image_units; int max_geometry_output_vertices; int max_geometry_total_output_components; int max_geometry_uniform_components; int max_geometry_varying_components; int max_tess_control_input_components; int max_tess_control_output_components; int max_tess_control_texture_image_units; int max_tess_control_uniform_components; int max_tess_control_total_output_components; int max_tess_evaluation_input_components; int max_tess_evaluation_output_components; int max_tess_evaluation_texture_image_units; int max_tess_evaluation_uniform_components; int max_tess_patch_components; int max_patch_vertices; int max_tess_gen_level; int max_viewports; int max_vertex_atomic_counters; int max_tess_control_atomic_counters; int max_tess_evaluation_atomic_counters; int max_geometry_atomic_counters; int max_fragment_atomic_counters; int max_combined_atomic_counters; int max_atomic_counter_bindings; int max_vertex_atomic_counter_buffers; int max_tess_control_atomic_counter_buffers; int max_tess_evaluation_atomic_counter_buffers; int max_geometry_atomic_counter_buffers; int max_fragment_atomic_counter_buffers; int max_combined_atomic_counter_buffers; int max_atomic_counter_buffer_size; int max_transform_feedback_buffers; int max_transform_feedback_interleaved_components; int max_cull_distances; int max_combined_clip_and_cull_distances; int max_samples; int pad[128]; } glslang_resource_t;
+static inline const glslang_resource_t* glslang_default_resource(void){ static glslang_resource_t r; return &r; }
 #endif
 H
 # some code uses strings.h
