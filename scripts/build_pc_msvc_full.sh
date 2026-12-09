@@ -115,28 +115,56 @@ cat > "$ZINC/glslang/Include/glslang_c_interface.h" <<'H'
 #define GLSLANG_C_IFACE_STUB_H
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdint.h>
+#include "glslang/Public/resource_limits_c.h"
 typedef struct glslang_shader_s glslang_shader_t;
 typedef struct glslang_program_s glslang_program_t;
-typedef enum { GLSLANG_STAGE_VERTEX=0, GLSLANG_STAGE_FRAGMENT=4 } glslang_stage_t;
-typedef enum { GLSLANG_SOURCE_HLSL=2 } glslang_source_t;
-typedef struct { int dummy; } glslang_input_t;
-typedef struct { int dummy; } glslang_spv_options_t;
-static inline int glslang_initialize_process(void){return 0;}
+typedef enum { GLSLANG_STAGE_VERTEX=0, GLSLANG_STAGE_TESSCONTROL=1, GLSLANG_STAGE_TESSEVALUATION=2, GLSLANG_STAGE_GEOMETRY=3, GLSLANG_STAGE_FRAGMENT=4, GLSLANG_STAGE_COMPUTE=5 } glslang_stage_t;
+typedef enum { GLSLANG_SOURCE_NONE=0, GLSLANG_SOURCE_GLSL=1, GLSLANG_SOURCE_HLSL=2 } glslang_source_t;
+typedef enum { GLSLANG_CLIENT_NONE=0, GLSLANG_CLIENT_VULKAN=1, GLSLANG_CLIENT_OPENGL=2 } glslang_client_t;
+typedef enum { GLSLANG_TARGET_VULKAN_1_0 = (1<<22), GLSLANG_TARGET_VULKAN_1_3 = (1<<22)|3 } glslang_target_client_version_t;
+typedef enum { GLSLANG_TARGET_NONE=0, GLSLANG_TARGET_SPV_1_0 = (1<<16), GLSLANG_TARGET_SPV_1_6 = (1<<16)|6 } glslang_target_language_t;
+#define GLSLANG_TARGET_SPV GLSLANG_TARGET_SPV_1_0
+typedef glslang_target_language_t glslang_target_language_version_t;
+typedef enum { GLSLANG_MSG_DEFAULT_BIT=0, GLSLANG_MSG_RELAXED_ERRORS_BIT=(1<<0), GLSLANG_MSG_SUPPRESS_WARNINGS_BIT=(1<<1), GLSLANG_MSG_AST_BIT=(1<<2), GLSLANG_MSG_SPV_RULES_BIT=(1<<3), GLSLANG_MSG_VULKAN_RULES_BIT=(1<<4), GLSLANG_MSG_READ_HLSL_BIT=(1<<8), GLSLANG_MSG_HLSL_DX9_COMPATIBLE_BIT=(1<<16), GLSLANG_MSG_ONLY_PREPROCESSOR_BIT=(1<<20) } glslang_messages_t;
+typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
+typedef struct {
+  glslang_source_t language;
+  glslang_stage_t stage;
+  glslang_client_t client;
+  glslang_target_client_version_t client_version;
+  glslang_target_language_t target_language;
+  glslang_target_language_version_t target_language_version;
+  const char** strings;
+  int strings_count;
+  const char* code;
+  const char* entrypoint;
+  const char* source_entrypoint;
+  int default_version;
+  glslang_profile_t default_profile;
+  int force_default_version_and_profile;
+  int forward_compatible;
+  glslang_messages_t messages;
+  const glslang_resource_t* resource;
+} glslang_input_t;
+typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
+typedef struct { int generate_debug_info; int strip_debug_info; int disable_optimizer; int optimize_size; int disassemble; int validate; int emit_nonsemantic_shader_debug_info; int emit_nonsemantic_shader_debug_source; int compile_only; int optimize_performance; } glslang_spv_options_t;
+static inline int glslang_initialize_process(void){return 1;}
 static inline void glslang_finalize_process(void){}
-static inline int glslang_get_version(void){return 0;}
-static inline glslang_shader_t* glslang_shader_create(const void* i){(void)i;return (glslang_shader_t*)0;}
+static inline const char* glslang_get_version(void){return "stub";}
+static inline glslang_shader_t* glslang_shader_create(const glslang_input_t* i){(void)i;return (glslang_shader_t*)1;}
 static inline void glslang_shader_delete(glslang_shader_t* s){(void)s;}
 static inline void glslang_shader_set_entry_point(glslang_shader_t* s,const char* p){(void)s;(void)p;}
-static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, glslang_stage_t st, const char* p){(void)s;(void)st;(void)p;}
-static inline int glslang_shader_preprocess(glslang_shader_t* s,const void* i){(void)s;(void)i;return 0;}
-static inline int glslang_shader_parse(glslang_shader_t* s,const void* i){(void)s;(void)i;return 0;}
+static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, const char* e, glslang_stage_t st, const char* p){(void)s;(void)e;(void)st;(void)p;}
+static inline int glslang_shader_preprocess(glslang_shader_t* s,const glslang_input_t* i){(void)s;(void)i;return 1;}
+static inline int glslang_shader_parse(glslang_shader_t* s,const glslang_input_t* i){(void)s;(void)i;return 1;}
 static inline const char* glslang_shader_get_info_log(glslang_shader_t* s){(void)s;return "";}
 static inline const char* glslang_shader_get_preprocessed_code(glslang_shader_t* s){(void)s;return "";}
-static inline glslang_program_t* glslang_program_create(void){return (glslang_program_t*)0;}
+static inline glslang_program_t* glslang_program_create(void){return (glslang_program_t*)1;}
 static inline void glslang_program_delete(glslang_program_t* p){(void)p;}
 static inline void glslang_program_add_shader(glslang_program_t* p, glslang_shader_t* s){(void)p;(void)s;}
-static inline int glslang_program_link(glslang_program_t* p,int m){(void)p;(void)m;return 0;}
-static inline void glslang_program_SPIRV_generate_with_options(glslang_program_t* p, glslang_stage_t st, void* o){(void)p;(void)st;(void)o;}
+static inline int glslang_program_link(glslang_program_t* p,int m){(void)p;(void)m;return 1;}
+static inline void glslang_program_SPIRV_generate_with_options(glslang_program_t* p, glslang_stage_t st, glslang_spv_options_t* o){(void)p;(void)st;(void)o;}
 static inline size_t glslang_program_SPIRV_get_size(glslang_program_t* p){(void)p;return 0;}
 static inline void glslang_program_SPIRV_get(glslang_program_t* p, unsigned int* out){(void)p;(void)out;}
 static inline const char* glslang_program_get_info_log(glslang_program_t* p){(void)p;return "";}
@@ -146,7 +174,30 @@ H
 cat > "$ZINC/glslang/Public/resource_limits_c.h" <<'H'
 #ifndef RESOURCE_LIMITS_C_STUB_H
 #define RESOURCE_LIMITS_C_STUB_H
-typedef struct glslang_resource_s { int max_lights; int max_clip_planes; int max_texture_units; int max_texture_coords; int max_vertex_attribs; int max_vertex_uniform_components; int max_varying_floats; int max_vertex_texture_image_units; int max_combined_texture_image_units; int max_texture_image_units; int max_fragment_uniform_components; int max_draw_buffers; int max_vertex_uniform_vectors; int max_varying_vectors; int max_fragment_uniform_vectors; int max_vertex_output_vectors; int max_fragment_input_vectors; int min_program_texel_offset; int max_program_texel_offset; int max_clip_distances; int max_compute_work_group_count_x; int max_compute_work_group_count_y; int max_compute_work_group_count_z; int max_compute_work_group_size_x; int max_compute_work_group_size_y; int max_compute_work_group_size_z; int max_compute_uniform_components; int max_compute_texture_image_units; int max_compute_image_uniforms; int max_compute_atomic_counters; int max_compute_atomic_counter_buffers; int max_varying_components; int max_vertex_output_components; int max_geometry_input_components; int max_geometry_output_components; int max_fragment_input_components; int max_image_units; int max_combined_image_units_and_fragment_outputs; int max_combined_shader_output_resources; int max_image_samples; int max_vertex_image_uniforms; int max_fragment_image_uniforms; int max_combined_image_uniforms; int max_geometry_texture_image_units; int max_geometry_output_vertices; int max_geometry_total_output_components; int max_geometry_uniform_components; int max_geometry_varying_components; int max_tess_control_input_components; int max_tess_control_output_components; int max_tess_control_texture_image_units; int max_tess_control_uniform_components; int max_tess_control_total_output_components; int max_tess_evaluation_input_components; int max_tess_evaluation_output_components; int max_tess_evaluation_texture_image_units; int max_tess_evaluation_uniform_components; int max_tess_patch_components; int max_patch_vertices; int max_tess_gen_level; int max_viewports; int max_vertex_atomic_counters; int max_tess_control_atomic_counters; int max_tess_evaluation_atomic_counters; int max_geometry_atomic_counters; int max_fragment_atomic_counters; int max_combined_atomic_counters; int max_atomic_counter_bindings; int max_vertex_atomic_counter_buffers; int max_tess_control_atomic_counter_buffers; int max_tess_evaluation_atomic_counter_buffers; int max_geometry_atomic_counter_buffers; int max_fragment_atomic_counter_buffers; int max_combined_atomic_counter_buffers; int max_atomic_counter_buffer_size; int max_transform_feedback_buffers; int max_transform_feedback_interleaved_components; int max_cull_distances; int max_combined_clip_and_cull_distances; int max_samples; int pad[128]; } glslang_resource_t;
+typedef struct glslang_limits_s { int non_inductive_for_loops; int while_loops; int do_while_loops; int general_uniform_indexing; int general_attribute_matrix_vector_indexing; int general_varying_indexing; int general_sampler_indexing; int general_variable_indexing; int general_constant_matrix_vector_indexing; } glslang_limits_t;
+typedef struct glslang_resource_s {
+  int max_lights; int max_clip_planes; int max_texture_units; int max_texture_coords; int max_vertex_attribs;
+  int max_vertex_uniform_components; int max_varying_floats; int max_vertex_texture_image_units; int max_combined_texture_image_units;
+  int max_texture_image_units; int max_fragment_uniform_components; int max_draw_buffers; int max_vertex_uniform_vectors;
+  int max_varying_vectors; int max_fragment_uniform_vectors; int max_vertex_output_vectors; int max_fragment_input_vectors;
+  int min_program_texel_offset; int max_program_texel_offset; int max_clip_distances; int max_compute_work_group_count_x;
+  int max_compute_work_group_count_y; int max_compute_work_group_count_z; int max_compute_work_group_size_x; int max_compute_work_group_size_y;
+  int max_compute_work_group_size_z; int max_compute_uniform_components; int max_compute_texture_image_units; int max_compute_image_uniforms;
+  int max_compute_atomic_counters; int max_compute_atomic_counter_buffers; int max_varying_components; int max_vertex_output_components;
+  int max_geometry_input_components; int max_geometry_output_components; int max_fragment_input_components; int max_image_units;
+  int max_combined_image_units_and_fragment_outputs; int max_combined_shader_output_resources; int max_image_samples; int max_vertex_image_uniforms;
+  int max_fragment_image_uniforms; int max_combined_image_uniforms; int max_geometry_texture_image_units; int max_geometry_output_vertices;
+  int max_geometry_total_output_components; int max_geometry_uniform_components; int max_geometry_varying_components; int max_tess_control_input_components;
+  int max_tess_control_output_components; int max_tess_control_texture_image_units; int max_tess_control_uniform_components; int max_tess_control_total_output_components;
+  int max_tess_evaluation_input_components; int max_tess_evaluation_output_components; int max_tess_evaluation_texture_image_units; int max_tess_evaluation_uniform_components;
+  int max_tess_patch_components; int max_patch_vertices; int max_tess_gen_level; int max_viewports;
+  int max_vertex_atomic_counters; int max_tess_control_atomic_counters; int max_tess_evaluation_atomic_counters; int max_geometry_atomic_counters; int max_fragment_atomic_counters; int max_combined_atomic_counters;
+  int max_atomic_counter_bindings; int max_vertex_atomic_counter_buffers; int max_tess_control_atomic_counter_buffers; int max_tess_evaluation_atomic_counter_buffers; int max_geometry_atomic_counter_buffers; int max_fragment_atomic_counter_buffers; int max_combined_atomic_counter_buffers;
+  int max_atomic_counter_buffer_size; int max_transform_feedback_buffers; int max_transform_feedback_interleaved_components; int max_cull_distances; int max_combined_clip_and_cull_distances; int max_samples;
+  int max_mesh_output_vertices_nv; int max_mesh_output_primitives_nv; int max_mesh_work_group_size_x_nv; int max_mesh_work_group_size_y_nv; int max_mesh_work_group_size_z_nv; int max_task_work_group_size_x_nv; int max_task_work_group_size_y_nv; int max_task_work_group_size_z_nv; int max_mesh_view_count_nv;
+  int max_mesh_output_vertices_ext; int max_mesh_output_primitives_ext; int max_mesh_work_group_size_x_ext; int max_mesh_work_group_size_y_ext; int max_mesh_work_group_size_z_ext; int max_task_work_group_size_x_ext; int max_task_work_group_size_y_ext; int max_task_work_group_size_z_ext; int max_mesh_view_count_ext; int max_dual_source_draw_buffers_ext;
+  glslang_limits_t limits;
+} glslang_resource_t;
 static inline const glslang_resource_t* glslang_default_resource(void){ static glslang_resource_t r; return &r; }
 #endif
 H
@@ -174,28 +225,56 @@ cat > "$ZINC/glslang/Include/glslang_c_interface.h" <<'H'
 #define GLSLANG_C_IFACE_STUB_H
 #include <stddef.h>
 #include <stdbool.h>
+#include <stdint.h>
+#include "glslang/Public/resource_limits_c.h"
 typedef struct glslang_shader_s glslang_shader_t;
 typedef struct glslang_program_s glslang_program_t;
-typedef enum { GLSLANG_STAGE_VERTEX=0, GLSLANG_STAGE_FRAGMENT=4 } glslang_stage_t;
-typedef enum { GLSLANG_SOURCE_HLSL=2 } glslang_source_t;
-typedef struct { int dummy; } glslang_input_t;
-typedef struct { int dummy; } glslang_spv_options_t;
-static inline int glslang_initialize_process(void){return 0;}
+typedef enum { GLSLANG_STAGE_VERTEX=0, GLSLANG_STAGE_TESSCONTROL=1, GLSLANG_STAGE_TESSEVALUATION=2, GLSLANG_STAGE_GEOMETRY=3, GLSLANG_STAGE_FRAGMENT=4, GLSLANG_STAGE_COMPUTE=5 } glslang_stage_t;
+typedef enum { GLSLANG_SOURCE_NONE=0, GLSLANG_SOURCE_GLSL=1, GLSLANG_SOURCE_HLSL=2 } glslang_source_t;
+typedef enum { GLSLANG_CLIENT_NONE=0, GLSLANG_CLIENT_VULKAN=1, GLSLANG_CLIENT_OPENGL=2 } glslang_client_t;
+typedef enum { GLSLANG_TARGET_VULKAN_1_0 = (1<<22), GLSLANG_TARGET_VULKAN_1_3 = (1<<22)|3 } glslang_target_client_version_t;
+typedef enum { GLSLANG_TARGET_NONE=0, GLSLANG_TARGET_SPV_1_0 = (1<<16), GLSLANG_TARGET_SPV_1_6 = (1<<16)|6 } glslang_target_language_t;
+#define GLSLANG_TARGET_SPV GLSLANG_TARGET_SPV_1_0
+typedef glslang_target_language_t glslang_target_language_version_t;
+typedef enum { GLSLANG_MSG_DEFAULT_BIT=0, GLSLANG_MSG_RELAXED_ERRORS_BIT=(1<<0), GLSLANG_MSG_SUPPRESS_WARNINGS_BIT=(1<<1), GLSLANG_MSG_AST_BIT=(1<<2), GLSLANG_MSG_SPV_RULES_BIT=(1<<3), GLSLANG_MSG_VULKAN_RULES_BIT=(1<<4), GLSLANG_MSG_READ_HLSL_BIT=(1<<8), GLSLANG_MSG_HLSL_DX9_COMPATIBLE_BIT=(1<<16), GLSLANG_MSG_ONLY_PREPROCESSOR_BIT=(1<<20) } glslang_messages_t;
+typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
+typedef struct {
+  glslang_source_t language;
+  glslang_stage_t stage;
+  glslang_client_t client;
+  glslang_target_client_version_t client_version;
+  glslang_target_language_t target_language;
+  glslang_target_language_version_t target_language_version;
+  const char** strings;
+  int strings_count;
+  const char* code;
+  const char* entrypoint;
+  const char* source_entrypoint;
+  int default_version;
+  glslang_profile_t default_profile;
+  int force_default_version_and_profile;
+  int forward_compatible;
+  glslang_messages_t messages;
+  const glslang_resource_t* resource;
+} glslang_input_t;
+typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
+typedef struct { int generate_debug_info; int strip_debug_info; int disable_optimizer; int optimize_size; int disassemble; int validate; int emit_nonsemantic_shader_debug_info; int emit_nonsemantic_shader_debug_source; int compile_only; int optimize_performance; } glslang_spv_options_t;
+static inline int glslang_initialize_process(void){return 1;}
 static inline void glslang_finalize_process(void){}
-static inline int glslang_get_version(void){return 0;}
-static inline glslang_shader_t* glslang_shader_create(const void* i){(void)i;return (glslang_shader_t*)0;}
+static inline const char* glslang_get_version(void){return "stub";}
+static inline glslang_shader_t* glslang_shader_create(const glslang_input_t* i){(void)i;return (glslang_shader_t*)1;}
 static inline void glslang_shader_delete(glslang_shader_t* s){(void)s;}
 static inline void glslang_shader_set_entry_point(glslang_shader_t* s,const char* p){(void)s;(void)p;}
-static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, glslang_stage_t st, const char* p){(void)s;(void)st;(void)p;}
-static inline int glslang_shader_preprocess(glslang_shader_t* s,const void* i){(void)s;(void)i;return 0;}
-static inline int glslang_shader_parse(glslang_shader_t* s,const void* i){(void)s;(void)i;return 0;}
+static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, const char* e, glslang_stage_t st, const char* p){(void)s;(void)e;(void)st;(void)p;}
+static inline int glslang_shader_preprocess(glslang_shader_t* s,const glslang_input_t* i){(void)s;(void)i;return 1;}
+static inline int glslang_shader_parse(glslang_shader_t* s,const glslang_input_t* i){(void)s;(void)i;return 1;}
 static inline const char* glslang_shader_get_info_log(glslang_shader_t* s){(void)s;return "";}
 static inline const char* glslang_shader_get_preprocessed_code(glslang_shader_t* s){(void)s;return "";}
-static inline glslang_program_t* glslang_program_create(void){return (glslang_program_t*)0;}
+static inline glslang_program_t* glslang_program_create(void){return (glslang_program_t*)1;}
 static inline void glslang_program_delete(glslang_program_t* p){(void)p;}
 static inline void glslang_program_add_shader(glslang_program_t* p, glslang_shader_t* s){(void)p;(void)s;}
-static inline int glslang_program_link(glslang_program_t* p,int m){(void)p;(void)m;return 0;}
-static inline void glslang_program_SPIRV_generate_with_options(glslang_program_t* p, glslang_stage_t st, void* o){(void)p;(void)st;(void)o;}
+static inline int glslang_program_link(glslang_program_t* p,int m){(void)p;(void)m;return 1;}
+static inline void glslang_program_SPIRV_generate_with_options(glslang_program_t* p, glslang_stage_t st, glslang_spv_options_t* o){(void)p;(void)st;(void)o;}
 static inline size_t glslang_program_SPIRV_get_size(glslang_program_t* p){(void)p;return 0;}
 static inline void glslang_program_SPIRV_get(glslang_program_t* p, unsigned int* out){(void)p;(void)out;}
 static inline const char* glslang_program_get_info_log(glslang_program_t* p){(void)p;return "";}
@@ -205,7 +284,30 @@ H
 cat > "$ZINC/glslang/Public/resource_limits_c.h" <<'H'
 #ifndef RESOURCE_LIMITS_C_STUB_H
 #define RESOURCE_LIMITS_C_STUB_H
-typedef struct glslang_resource_s { int max_lights; int max_clip_planes; int max_texture_units; int max_texture_coords; int max_vertex_attribs; int max_vertex_uniform_components; int max_varying_floats; int max_vertex_texture_image_units; int max_combined_texture_image_units; int max_texture_image_units; int max_fragment_uniform_components; int max_draw_buffers; int max_vertex_uniform_vectors; int max_varying_vectors; int max_fragment_uniform_vectors; int max_vertex_output_vectors; int max_fragment_input_vectors; int min_program_texel_offset; int max_program_texel_offset; int max_clip_distances; int max_compute_work_group_count_x; int max_compute_work_group_count_y; int max_compute_work_group_count_z; int max_compute_work_group_size_x; int max_compute_work_group_size_y; int max_compute_work_group_size_z; int max_compute_uniform_components; int max_compute_texture_image_units; int max_compute_image_uniforms; int max_compute_atomic_counters; int max_compute_atomic_counter_buffers; int max_varying_components; int max_vertex_output_components; int max_geometry_input_components; int max_geometry_output_components; int max_fragment_input_components; int max_image_units; int max_combined_image_units_and_fragment_outputs; int max_combined_shader_output_resources; int max_image_samples; int max_vertex_image_uniforms; int max_fragment_image_uniforms; int max_combined_image_uniforms; int max_geometry_texture_image_units; int max_geometry_output_vertices; int max_geometry_total_output_components; int max_geometry_uniform_components; int max_geometry_varying_components; int max_tess_control_input_components; int max_tess_control_output_components; int max_tess_control_texture_image_units; int max_tess_control_uniform_components; int max_tess_control_total_output_components; int max_tess_evaluation_input_components; int max_tess_evaluation_output_components; int max_tess_evaluation_texture_image_units; int max_tess_evaluation_uniform_components; int max_tess_patch_components; int max_patch_vertices; int max_tess_gen_level; int max_viewports; int max_vertex_atomic_counters; int max_tess_control_atomic_counters; int max_tess_evaluation_atomic_counters; int max_geometry_atomic_counters; int max_fragment_atomic_counters; int max_combined_atomic_counters; int max_atomic_counter_bindings; int max_vertex_atomic_counter_buffers; int max_tess_control_atomic_counter_buffers; int max_tess_evaluation_atomic_counter_buffers; int max_geometry_atomic_counter_buffers; int max_fragment_atomic_counter_buffers; int max_combined_atomic_counter_buffers; int max_atomic_counter_buffer_size; int max_transform_feedback_buffers; int max_transform_feedback_interleaved_components; int max_cull_distances; int max_combined_clip_and_cull_distances; int max_samples; int pad[128]; } glslang_resource_t;
+typedef struct glslang_limits_s { int non_inductive_for_loops; int while_loops; int do_while_loops; int general_uniform_indexing; int general_attribute_matrix_vector_indexing; int general_varying_indexing; int general_sampler_indexing; int general_variable_indexing; int general_constant_matrix_vector_indexing; } glslang_limits_t;
+typedef struct glslang_resource_s {
+  int max_lights; int max_clip_planes; int max_texture_units; int max_texture_coords; int max_vertex_attribs;
+  int max_vertex_uniform_components; int max_varying_floats; int max_vertex_texture_image_units; int max_combined_texture_image_units;
+  int max_texture_image_units; int max_fragment_uniform_components; int max_draw_buffers; int max_vertex_uniform_vectors;
+  int max_varying_vectors; int max_fragment_uniform_vectors; int max_vertex_output_vectors; int max_fragment_input_vectors;
+  int min_program_texel_offset; int max_program_texel_offset; int max_clip_distances; int max_compute_work_group_count_x;
+  int max_compute_work_group_count_y; int max_compute_work_group_count_z; int max_compute_work_group_size_x; int max_compute_work_group_size_y;
+  int max_compute_work_group_size_z; int max_compute_uniform_components; int max_compute_texture_image_units; int max_compute_image_uniforms;
+  int max_compute_atomic_counters; int max_compute_atomic_counter_buffers; int max_varying_components; int max_vertex_output_components;
+  int max_geometry_input_components; int max_geometry_output_components; int max_fragment_input_components; int max_image_units;
+  int max_combined_image_units_and_fragment_outputs; int max_combined_shader_output_resources; int max_image_samples; int max_vertex_image_uniforms;
+   int max_combined_image_uniforms; int max_geometry_texture_image_units; int max_geometry_output_vertices;
+  int max_geometry_total_output_components; int max_geometry_uniform_components; int max_geometry_varying_components; int max_tess_control_input_components;
+  int max_tess_control_output_components; int max_tess_control_texture_image_units; int max_tess_control_uniform_components; int max_tess_control_total_output_components;
+  int max_tess_evaluation_input_components; int max_tess_evaluation_output_components; int max_tess_evaluation_texture_image_units; int max_tess_evaluation_uniform_components;
+  int max_tess_patch_components; int max_patch_vertices; int max_tess_gen_level; int max_viewports;
+  int max_vertex_atomic_counters; int max_tess_control_atomic_counters; int max_tess_evaluation_atomic_counters; int max_geometry_atomic_counters; int max_fragment_atomic_counters; int max_combined_atomic_counters;
+  int max_atomic_counter_bindings; int max_vertex_atomic_counter_buffers; int max_tess_control_atomic_counter_buffers; int max_tess_evaluation_atomic_counter_buffers; int max_geometry_atomic_counter_buffers; int max_fragment_atomic_counter_buffers; int max_combined_atomic_counter_buffers;
+  int max_atomic_counter_buffer_size; int max_transform_feedback_buffers; int max_transform_feedback_interleaved_components; int max_cull_distances; int max_combined_clip_and_cull_distances; int max_samples;
+  int max_mesh_output_vertices_nv; int max_mesh_output_primitives_nv; int max_mesh_work_group_size_x_nv; int max_mesh_work_group_size_y_nv; int max_mesh_work_group_size_z_nv; int max_task_work_group_size_x_nv; int max_task_work_group_size_y_nv; int max_task_work_group_size_z_nv; int max_mesh_view_count_nv;
+  int max_mesh_output_vertices_ext; int max_mesh_output_primitives_ext; int max_mesh_work_group_size_x_ext; int max_mesh_work_group_size_y_ext; int max_mesh_work_group_size_z_ext; int max_task_work_group_size_x_ext; int max_task_work_group_size_y_ext; int max_task_work_group_size_z_ext; int max_mesh_view_count_ext; int max_dual_source_draw_buffers_ext;
+  glslang_limits_t limits;
+} glslang_resource_t;
 static inline const glslang_resource_t* glslang_default_resource(void){ static glslang_resource_t r; return &r; }
 #endif
 H
