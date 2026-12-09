@@ -63,7 +63,7 @@ cat > "$VCINC/intrin.h" <<'H'
 #endif
 H
 
-WIN_INCLUDE="$(z "$VCINC");$(z "$MSVC14_ROOT/include");$(z "$VS2010_ROOT/sdk7.1/Include")"
+WIN_INCLUDE="$(z "$VCINC");$(z "$VS2010_ROOT/sdk7.1/Include")"
 WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROOT/lib/x64")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
@@ -78,6 +78,54 @@ for p in "$VS2010_ROOT/VC/bin/x86_amd64/cl.exe" "$VS2010_ROOT/VC/bin/x86_amd64/l
 # shim includes (zlib + C99 compat for VS2010)
 ZINC="$TMP/zinc"; mkdir -p "$ZINC"
 for h in zlib.h zconf.h; do [ -f "/usr/include/$h" ] && cp -f "/usr/include/$h" "$ZINC/"; [ -f "$ROOT_DIR/build/pc-linux/release/_deps/zlib-src/$h" ] && cp -f "$ROOT_DIR/build/pc-linux/release/_deps/zlib-src/$h" "$ZINC/"; done
+cat > "$ZINC/inttypes.h" <<'H'
+#ifndef _INTTYPES_H
+#define _INTTYPES_H
+#include <stdint.h>
+#endif
+H
+# glslang stub for MSVC compile probe (link will still need real libs)
+mkdir -p "$ZINC/glslang/Include" "$ZINC/glslang/Public"
+cat > "$ZINC/glslang/Include/glslang_c_interface.h" <<'H'
+#ifndef GLSLANG_C_IFACE_STUB_H
+#define GLSLANG_C_IFACE_STUB_H
+#include <stddef.h>
+#include <stdbool.h>
+typedef struct glslang_shader_s glslang_shader_t;
+typedef struct glslang_program_s glslang_program_t;
+typedef enum { GLSLANG_STAGE_VERTEX=0, GLSLANG_STAGE_FRAGMENT=4 } glslang_stage_t;
+typedef enum { GLSLANG_SOURCE_HLSL=2 } glslang_source_t;
+typedef struct { int dummy; } glslang_input_t;
+typedef struct { int dummy; } glslang_spv_options_t;
+static inline int glslang_initialize_process(void){return 0;}
+static inline void glslang_finalize_process(void){}
+static inline int glslang_get_version(void){return 0;}
+static inline glslang_shader_t* glslang_shader_create(const void* i){(void)i;return (glslang_shader_t*)0;}
+static inline void glslang_shader_delete(glslang_shader_t* s){(void)s;}
+static inline void glslang_shader_set_entry_point(glslang_shader_t* s,const char* p){(void)s;(void)p;}
+static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, glslang_stage_t st, const char* p){(void)s;(void)st;(void)p;}
+static inline int glslang_shader_preprocess(glslang_shader_t* s,const void* i){(void)s;(void)i;return 0;}
+static inline int glslang_shader_parse(glslang_shader_t* s,const void* i){(void)s;(void)i;return 0;}
+static inline const char* glslang_shader_get_info_log(glslang_shader_t* s){(void)s;return "";}
+static inline const char* glslang_shader_get_preprocessed_code(glslang_shader_t* s){(void)s;return "";}
+static inline glslang_program_t* glslang_program_create(void){return (glslang_program_t*)0;}
+static inline void glslang_program_delete(glslang_program_t* p){(void)p;}
+static inline void glslang_program_add_shader(glslang_program_t* p, glslang_shader_t* s){(void)p;(void)s;}
+static inline int glslang_program_link(glslang_program_t* p,int m){(void)p;(void)m;return 0;}
+static inline void glslang_program_SPIRV_generate_with_options(glslang_program_t* p, glslang_stage_t st, void* o){(void)p;(void)st;(void)o;}
+static inline size_t glslang_program_SPIRV_get_size(glslang_program_t* p){(void)p;return 0;}
+static inline void glslang_program_SPIRV_get(glslang_program_t* p, unsigned int* out){(void)p;(void)out;}
+static inline const char* glslang_program_get_info_log(glslang_program_t* p){(void)p;return "";}
+static inline const char* glslang_program_SPIRV_get_messages(glslang_program_t* p){(void)p;return "";}
+#endif
+H
+cat > "$ZINC/glslang/Public/resource_limits_c.h" <<'H'
+#ifndef RESOURCE_LIMITS_C_STUB_H
+#define RESOURCE_LIMITS_C_STUB_H
+typedef struct glslang_resource_s { int dummy; } glslang_resource_t;
+static inline const glslang_resource_t* glslang_default_resource(void){ return (const glslang_resource_t*)0; }
+#endif
+H
 cat > "$ZINC/stdbool.h" <<'H'
 #ifndef _STDBOOL_H
 #define _STDBOOL_H
@@ -93,6 +141,48 @@ cat > "$ZINC/inttypes.h" <<'H'
 #ifndef _INTTYPES_H
 #define _INTTYPES_H
 #include <stdint.h>
+#endif
+H
+# glslang stub for MSVC compile probe (link will still need real libs)
+mkdir -p "$ZINC/glslang/Include" "$ZINC/glslang/Public"
+cat > "$ZINC/glslang/Include/glslang_c_interface.h" <<'H'
+#ifndef GLSLANG_C_IFACE_STUB_H
+#define GLSLANG_C_IFACE_STUB_H
+#include <stddef.h>
+#include <stdbool.h>
+typedef struct glslang_shader_s glslang_shader_t;
+typedef struct glslang_program_s glslang_program_t;
+typedef enum { GLSLANG_STAGE_VERTEX=0, GLSLANG_STAGE_FRAGMENT=4 } glslang_stage_t;
+typedef enum { GLSLANG_SOURCE_HLSL=2 } glslang_source_t;
+typedef struct { int dummy; } glslang_input_t;
+typedef struct { int dummy; } glslang_spv_options_t;
+static inline int glslang_initialize_process(void){return 0;}
+static inline void glslang_finalize_process(void){}
+static inline int glslang_get_version(void){return 0;}
+static inline glslang_shader_t* glslang_shader_create(const void* i){(void)i;return (glslang_shader_t*)0;}
+static inline void glslang_shader_delete(glslang_shader_t* s){(void)s;}
+static inline void glslang_shader_set_entry_point(glslang_shader_t* s,const char* p){(void)s;(void)p;}
+static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, glslang_stage_t st, const char* p){(void)s;(void)st;(void)p;}
+static inline int glslang_shader_preprocess(glslang_shader_t* s,const void* i){(void)s;(void)i;return 0;}
+static inline int glslang_shader_parse(glslang_shader_t* s,const void* i){(void)s;(void)i;return 0;}
+static inline const char* glslang_shader_get_info_log(glslang_shader_t* s){(void)s;return "";}
+static inline const char* glslang_shader_get_preprocessed_code(glslang_shader_t* s){(void)s;return "";}
+static inline glslang_program_t* glslang_program_create(void){return (glslang_program_t*)0;}
+static inline void glslang_program_delete(glslang_program_t* p){(void)p;}
+static inline void glslang_program_add_shader(glslang_program_t* p, glslang_shader_t* s){(void)p;(void)s;}
+static inline int glslang_program_link(glslang_program_t* p,int m){(void)p;(void)m;return 0;}
+static inline void glslang_program_SPIRV_generate_with_options(glslang_program_t* p, glslang_stage_t st, void* o){(void)p;(void)st;(void)o;}
+static inline size_t glslang_program_SPIRV_get_size(glslang_program_t* p){(void)p;return 0;}
+static inline void glslang_program_SPIRV_get(glslang_program_t* p, unsigned int* out){(void)p;(void)out;}
+static inline const char* glslang_program_get_info_log(glslang_program_t* p){(void)p;return "";}
+static inline const char* glslang_program_SPIRV_get_messages(glslang_program_t* p){(void)p;return "";}
+#endif
+H
+cat > "$ZINC/glslang/Public/resource_limits_c.h" <<'H'
+#ifndef RESOURCE_LIMITS_C_STUB_H
+#define RESOURCE_LIMITS_C_STUB_H
+typedef struct glslang_resource_s { int dummy; } glslang_resource_t;
+static inline const glslang_resource_t* glslang_default_resource(void){ return (const glslang_resource_t*)0; }
 #endif
 H
 # some code uses strings.h
