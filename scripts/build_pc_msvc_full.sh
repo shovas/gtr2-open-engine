@@ -147,6 +147,19 @@ fi
 
 if [[ "$MODE" == "quick" ]]; then log "quick mode done"; exit 0; fi
 
+# provide generated build_id.h if missing
+if [ ! -f "$ZINC/build_id.h" ]; then
+  if [ -f "$ROOT_DIR/build/pc-linux/release/gen/build_id.h" ]; then
+    cp "$ROOT_DIR/build/pc-linux/release/gen/build_id.h" "$ZINC/build_id.h"
+  else
+    cat > "$ZINC/build_id.h" <<'H'
+#pragma once
+#define ORF_SOURCE_VERSION "0.8.0"
+#define ORF_BUILD_ID "msvc-probe"
+H
+  fi
+fi
+
 log "== compile rfpc game/platform C sources (MSVC) =="
 # collect sources (same as ninja)
 GAME_SRCS=()
@@ -171,6 +184,22 @@ for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
   if [ $rc -eq 0 ]; then OK=$((OK+1)); else FAIL=$((FAIL+1)); echo "FAIL $src (rc=$rc)" | tee -a "$LOG"; fi
 done
 log "compile objects: ok=$OK fail=$FAIL"
+
+# generate minimal DirectX import libs if missing (x64)
+if [ ! -f "$TMP/lib/dinput8.lib" ]; then
+  cat > "$TMP/dinput8.def" <<'DEF'
+LIBRARY dinput8.dll
+EXPORTS
+DirectInput8Create
+DEF
+  "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dinput8.def")" /out:"$(z "$TMP/lib/dinput8.lib")" /machine:x64 >>"$LOG" 2>&1 || true
+fi
+if [ ! -f "$TMP/lib/dxguid.lib" ]; then
+  # best-effort: create empty lib placeholder (GUID symbols may be unresolved)
+  echo "LIBRARY dxguid.dll" > "$TMP/dxguid.def"
+  echo "EXPORTS" >> "$TMP/dxguid.def"
+  "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/dxguid.def")" /out:"$(z "$TMP/lib/dxguid.lib")" /machine:x64 >>"$LOG" 2>&1 || true
+fi
 
 log "== link attempt =="
 OBJS=()

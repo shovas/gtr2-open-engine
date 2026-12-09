@@ -13,6 +13,16 @@
 #ifndef INFINITY
 #define INFINITY ((float)(1e+300 * 1e+300))
 #endif
+/* GCC/Clang atomic builtins are not available in MSVC C; use simple volatile
+   fallbacks for build-probe portability (x86/x64 loads/stores are atomic). */
+#ifndef __ATOMIC_RELAXED
+#define __ATOMIC_RELAXED 0
+#define __ATOMIC_ACQUIRE 2
+#define __ATOMIC_RELEASE 3
+#define __ATOMIC_SEQ_CST 5
+#define __atomic_load_n(ptr, order) (*(ptr))
+#define __atomic_store_n(ptr, val, order) ((void)(*(ptr) = (val)))
+#endif
 #endif
 
 /* The port's choices (port tool, not in the game; PORTING "Platform layer and the port's choices per platform"): what
