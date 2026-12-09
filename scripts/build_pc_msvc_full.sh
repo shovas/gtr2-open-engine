@@ -126,7 +126,7 @@ typedef enum { GLSLANG_TARGET_VULKAN_1_0 = (1<<22), GLSLANG_TARGET_VULKAN_1_3 = 
 typedef enum { GLSLANG_TARGET_NONE=0, GLSLANG_TARGET_SPV_1_0 = (1<<16), GLSLANG_TARGET_SPV_1_6 = (1<<16)|6 } glslang_target_language_t;
 #define GLSLANG_TARGET_SPV GLSLANG_TARGET_SPV_1_0
 typedef glslang_target_language_t glslang_target_language_version_t;
-typedef enum { GLSLANG_MSG_DEFAULT_BIT=0, GLSLANG_MSG_RELAXED_ERRORS_BIT=(1<<0), GLSLANG_MSG_SUPPRESS_WARNINGS_BIT=(1<<1), GLSLANG_MSG_AST_BIT=(1<<2), GLSLANG_MSG_SPV_RULES_BIT=(1<<3), GLSLANG_MSG_VULKAN_RULES_BIT=(1<<4), GLSLANG_MSG_READ_HLSL_BIT=(1<<8), GLSLANG_MSG_HLSL_DX9_COMPATIBLE_BIT=(1<<16), GLSLANG_MSG_ONLY_PREPROCESSOR_BIT=(1<<20) } glslang_messages_t;
+typedef enum { GLSLANG_MSG_DEFAULT_BIT=0, GLSLANG_MSG_RELAXED_ERRORS_BIT=(1<<0), GLSLANG_MSG_SUPPRESS_WARNINGS_BIT=(1<<1), GLSLANG_MSG_AST_BIT=(1<<2), GLSLANG_MSG_SPV_RULES_BIT=(1<<3), GLSLANG_MSG_VULKAN_RULES_BIT=(1<<4), GLSLANG_MSG_READ_HLSL_BIT=(1<<8), GLSLANG_MSG_HLSL_LEGALIZATION_BIT=(1<<14), GLSLANG_MSG_HLSL_DX9_COMPATIBLE_BIT=(1<<16), GLSLANG_MSG_ONLY_PREPROCESSOR_BIT=(1<<20) } glslang_messages_t;
 typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
 typedef struct {
   glslang_source_t language;
@@ -149,13 +149,14 @@ typedef struct {
 } glslang_input_t;
 typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
 typedef struct { int generate_debug_info; int strip_debug_info; int disable_optimizer; int optimize_size; int disassemble; int validate; int emit_nonsemantic_shader_debug_info; int emit_nonsemantic_shader_debug_source; int compile_only; int optimize_performance; } glslang_spv_options_t;
+typedef struct { int major; int minor; int patch; const char* flavor; } glslang_version_t;
 static inline int glslang_initialize_process(void){return 1;}
 static inline void glslang_finalize_process(void){}
-static inline const char* glslang_get_version(void){return "stub";}
+static inline void glslang_get_version(glslang_version_t* v){ if(v){ v->major=0; v->minor=0; v->patch=0; v->flavor="stub"; } }
 static inline glslang_shader_t* glslang_shader_create(const glslang_input_t* i){(void)i;return (glslang_shader_t*)1;}
 static inline void glslang_shader_delete(glslang_shader_t* s){(void)s;}
 static inline void glslang_shader_set_entry_point(glslang_shader_t* s,const char* p){(void)s;(void)p;}
-static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, const char* e, glslang_stage_t st, const char* p){(void)s;(void)e;(void)st;(void)p;}
+static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, const char* p){(void)s;(void)p;}
 static inline int glslang_shader_preprocess(glslang_shader_t* s,const glslang_input_t* i){(void)s;(void)i;return 1;}
 static inline int glslang_shader_parse(glslang_shader_t* s,const glslang_input_t* i){(void)s;(void)i;return 1;}
 static inline const char* glslang_shader_get_info_log(glslang_shader_t* s){(void)s;return "";}
@@ -236,7 +237,7 @@ typedef enum { GLSLANG_TARGET_VULKAN_1_0 = (1<<22), GLSLANG_TARGET_VULKAN_1_3 = 
 typedef enum { GLSLANG_TARGET_NONE=0, GLSLANG_TARGET_SPV_1_0 = (1<<16), GLSLANG_TARGET_SPV_1_6 = (1<<16)|6 } glslang_target_language_t;
 #define GLSLANG_TARGET_SPV GLSLANG_TARGET_SPV_1_0
 typedef glslang_target_language_t glslang_target_language_version_t;
-typedef enum { GLSLANG_MSG_DEFAULT_BIT=0, GLSLANG_MSG_RELAXED_ERRORS_BIT=(1<<0), GLSLANG_MSG_SUPPRESS_WARNINGS_BIT=(1<<1), GLSLANG_MSG_AST_BIT=(1<<2), GLSLANG_MSG_SPV_RULES_BIT=(1<<3), GLSLANG_MSG_VULKAN_RULES_BIT=(1<<4), GLSLANG_MSG_READ_HLSL_BIT=(1<<8), GLSLANG_MSG_HLSL_DX9_COMPATIBLE_BIT=(1<<16), GLSLANG_MSG_ONLY_PREPROCESSOR_BIT=(1<<20) } glslang_messages_t;
+typedef enum { GLSLANG_MSG_DEFAULT_BIT=0, GLSLANG_MSG_RELAXED_ERRORS_BIT=(1<<0), GLSLANG_MSG_SUPPRESS_WARNINGS_BIT=(1<<1), GLSLANG_MSG_AST_BIT=(1<<2), GLSLANG_MSG_SPV_RULES_BIT=(1<<3), GLSLANG_MSG_VULKAN_RULES_BIT=(1<<4), GLSLANG_MSG_READ_HLSL_BIT=(1<<8), GLSLANG_MSG_HLSL_LEGALIZATION_BIT=(1<<14), GLSLANG_MSG_HLSL_DX9_COMPATIBLE_BIT=(1<<16), GLSLANG_MSG_ONLY_PREPROCESSOR_BIT=(1<<20) } glslang_messages_t;
 typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
 typedef struct {
   glslang_source_t language;
@@ -259,13 +260,14 @@ typedef struct {
 } glslang_input_t;
 typedef enum { GLSLANG_NO_PROFILE=0, GLSLANG_CORE_PROFILE=1, GLSLANG_COMPATIBILITY_PROFILE=2, GLSLANG_ES_PROFILE=3 } glslang_profile_t;
 typedef struct { int generate_debug_info; int strip_debug_info; int disable_optimizer; int optimize_size; int disassemble; int validate; int emit_nonsemantic_shader_debug_info; int emit_nonsemantic_shader_debug_source; int compile_only; int optimize_performance; } glslang_spv_options_t;
+typedef struct { int major; int minor; int patch; const char* flavor; } glslang_version_t;
 static inline int glslang_initialize_process(void){return 1;}
 static inline void glslang_finalize_process(void){}
-static inline const char* glslang_get_version(void){return "stub";}
+static inline void glslang_get_version(glslang_version_t* v){ if(v){ v->major=0; v->minor=0; v->patch=0; v->flavor="stub"; } }
 static inline glslang_shader_t* glslang_shader_create(const glslang_input_t* i){(void)i;return (glslang_shader_t*)1;}
 static inline void glslang_shader_delete(glslang_shader_t* s){(void)s;}
 static inline void glslang_shader_set_entry_point(glslang_shader_t* s,const char* p){(void)s;(void)p;}
-static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, const char* e, glslang_stage_t st, const char* p){(void)s;(void)e;(void)st;(void)p;}
+static inline void glslang_shader_set_source_entry_point(glslang_shader_t* s, const char* p){(void)s;(void)p;}
 static inline int glslang_shader_preprocess(glslang_shader_t* s,const glslang_input_t* i){(void)s;(void)i;return 1;}
 static inline int glslang_shader_parse(glslang_shader_t* s,const glslang_input_t* i){(void)s;(void)i;return 1;}
 static inline const char* glslang_shader_get_info_log(glslang_shader_t* s){(void)s;return "";}
