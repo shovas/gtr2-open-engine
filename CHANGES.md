@@ -4,7 +4,7 @@ Newest-first change log. Entries are timestamped to support release-note generat
 
 ## 2026-12-09 06:00:51 -0500
 
-- Pure-MSVC local build probe (`scripts/build_pc_msvc_full.sh`, MSVC 14.52 + VS2010/SDK7.1 headers/libs under Wine) now compiles all selected game/platform C sources (`ok=185 fail=0`, includes `platforms/pc/shared/orf_*.c`, `RFV_RESIM_COPY`, `bink_none` fallback when no MSVC ffmpeg libs are present) and links a PE32+ x64 console executable in probe TMP (`rfpc_msvc.exe`) after CRT/math/atomic compatibility shims; scripted full run still needs confirmation after x64 import-lib/`/Qvec-` fixes (evidence: `$HOME/tmp/opencode/evidence/msvc_full_normal_20261209-053931.log`).
+- Pure-MSVC local build probe (`scripts/build_pc_msvc_full.sh`, MSVC 14.52 + VS2010/SDK7.1 headers/libs under Wine) now compiles all selected game/platform C sources (`ok=185 fail=0`, includes `platforms/pc/shared/orf_*.c`, `RFV_RESIM_COPY`, `bink_none` fallback when no MSVC ffmpeg libs are present) and links a PE32+ x64 executable in probe/manual relinks (evidence: `$HOME/tmp/opencode/evidence/msvc_full_normal_20261209-065621.log`). A manual relinked exe starts under Wine and reaches RF1 track load (`Toban_Long_24.gdb/.SCN`) but exits before race/perf drive (`rc=8`); zig `rfpc.exe` RF1 quick smoke still passes. Remaining blockers: CRT/runtime mismatch causing early crash, missing MSVC-built ffmpeg/glslang/spirv-tools libs.
 - Added MSVC compatibility guards in `game/common.h` for `va_copy`, `__sync_synchronize`, and `__builtin_popcountll` to support MSVC-built objects.
 
 ## 2026-12-08 11:28:51 -0500

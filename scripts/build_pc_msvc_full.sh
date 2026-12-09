@@ -686,15 +686,15 @@ export LIB="$(z "$TMP/lib");$WIN_LIB"
 
 
 log "== link attempt =="
-# compile stdio/math shim for mixed CRT link
+# compile small compat shim (math/CRT gaps) for probe link.
 cat > "$TMP/stdio_shim.c" <<'C'
 #include <stdarg.h>
-#include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include <float.h>
-#include <stdint.h>
-#include <stdlib.h>
 #pragma function(floor, ceil, floorf, ceilf)
 int __cdecl _vsnprintf(char*, size_t, const char*, va_list);
 int __cdecl snprintf(char *buf, size_t size, const char *fmt, ...) {
@@ -740,34 +740,10 @@ int __cdecl isnan(double x) { volatile double v=x; return v!=v; }
 int __cdecl isfinite(double x) { return _finite(x); }
 int __cdecl signbit(double x) { return (x < 0.0); }
 void __cdecl __report_rangecheckfailure(void) { }
-/* legacy stdio compat */
-typedef struct { void *_ptr; int _cnt; void *_base; int _flag; int _file; int _charbuf; int _bufsiz; void *_tmpfname; } FILE_compat;
-static FILE_compat _iob[3];
-void *__cdecl __iob_func(void) { return _iob; }
-int __cdecl __stdio_common_vsnprintf_s(unsigned __int64 options, char *buffer, size_t sizeOfBuffer, size_t count, const char *format, void *locale, va_list argptr) {
-    (void)options; (void)locale;
-    return _vsnprintf(buffer, sizeOfBuffer, format, argptr);
-}
-int __cdecl __stdio_common_vsprintf_s(unsigned __int64 options, char *buffer, size_t sizeOfBuffer, const char *format, void *locale, va_list argptr) {
-    (void)options; (void)locale;
-    return _vsnprintf(buffer, sizeOfBuffer, format, argptr);
-}
-int _fltused = 0;
-int __cdecl _set_app_type(int t){ (void)t; return 0; }
-int __cdecl _set_new_mode(int m){ (void)m; return 0; }
-int __cdecl _configure_narrow_argv(int m){ (void)m; return 0; }
-int __cdecl _initialize_narrow_environment(void){ return 0; }
-char **__cdecl _get_initial_narrow_environment(void){ return 0; }
-int __cdecl _crt_atexit(void (*f)(void)){ (void)f; return 0; }
-int __cdecl _crt_at_quick_exit(void (*f)(void)){ (void)f; return 0; }
-int __cdecl _execute_onexit_table(void *t){ (void)t; return 0; }
-int __cdecl _register_onexit_function(void *t, void *f){ (void)t; (void)f; return 0; }
-int __cdecl _register_thread_local_exe_atexit_callback(void *f){ (void)f; return 0; }
-int __cdecl _seh_filter_exe(int e, void *p){ (void)e; (void)p; return 1; }
-int __cdecl _seh_filter_dll(int e, void *p){ (void)e; (void)p; return 1; }
-int __cdecl _initialize_onexit_table(void *t){ (void)t; return 0; }
-void __cdecl _cexit(void){}
-void __cdecl terminate(void){ for(;;){} }
+/* compat for objects that referenced old msvcrt __iob_func */
+struct _iobuf_compat { char *_ptr; int _cnt; char *_base; int _flag; int _file; int _charbuf; int _bufsiz; char *_tmpfname; };
+static struct _iobuf_compat _iob_compat[3];
+void *__cdecl __iob_func(void) { return _iob_compat; }
 C
 "$WINE" "$CL" /nologo /c /O2 /Oi- /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/stdio_shim.c")" "/Fo$(z "$TMP/obj/stdio_shim.obj")" >>"$LOG" 2>&1 || true
 
