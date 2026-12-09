@@ -5452,12 +5452,15 @@ static void host_grid(Peer *only) {
    order of the slots, sent when it changes, every STANDINGS_GAP at most; each client shows it (race_net_order). */
 /* only: a joiner, sent the order as it stands (the others got it at its last change). */
 static void host_standings(double now, Peer *only) {
-    RaceStanding st[race_field_n() > 0 ? race_field_n() : 1];
+    RaceStanding st[260];
     NetStandings o;
     NetEvent e;
-    int n, k;
+    int n, k, cap;
     if (!race_active() || (!only && now - g_stand_t < STANDINGS_GAP)) return;
-    n = race_standings(st, race_field_n());
+    cap = race_field_n();
+    if (cap > 260) cap = 260;
+    if (cap < 0) cap = 0;
+    n = race_standings(st, cap);
     memset(&o, 0, sizeof(o));
     for (k = 0; k < n && o.count < NET_SLOTS; k++) {
         int sl = st[k].ai < 0 ? 0 : slot_of_ai(st[k].ai), j, dup = 0;

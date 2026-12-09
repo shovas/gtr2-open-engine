@@ -1626,9 +1626,10 @@ static void rp_cross(int vslot, int point, double et, float into, int lap) {
 /* The standings of the field while recording (class 3, 5; spec_replay 10.5): written when the order changes. */
 static void rp_standings(void) {
     int cap = race_field_n(), n, r, k = 0, same;
-    RaceStanding st[cap > 0 ? cap : 1];
+    RaceStanding st[260];
     uint8_t order[GAME_SLOTS];
     if (!replay_recording() || g_rp_replay_mode || cap <= 0) return;
+    if (cap > 260) cap = 260;
     n = race_standings(st, cap);
     for (r = 0; r < n && k < GAME_SLOTS; r++) {
         int s = st[r].ai < 0 ? rp_rec_slot(0) : st[r].ai < RP_CARS ? rp_rec_slot(1 + st[r].ai) : -1;

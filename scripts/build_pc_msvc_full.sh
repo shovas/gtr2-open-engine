@@ -105,7 +105,31 @@ cat > "$ZINC/msvc_compat.h" <<'H'
 #ifndef NAN
 #define NAN (-(float)(((float)(1e+300 * 1e+300)) * 0.0F))
 #endif
+#ifndef INFINITY
+#define INFINITY ((float)(1e+300 * 1e+300))
 #endif
+#ifndef __ATOMIC_RELAXED
+#define __ATOMIC_RELAXED 0
+#define __ATOMIC_ACQUIRE 2
+#define __ATOMIC_RELEASE 3
+#define __ATOMIC_SEQ_CST 5
+#define __atomic_load_n(ptr, order) (*(ptr))
+#define __atomic_store_n(ptr, val, order) ((void)(*(ptr) = (val)))
+#endif
+#endif
+#endif
+H
+cat > "$ZINC/fenv.h" <<'H'
+#ifndef _FENV_H
+#define _FENV_H
+#define FE_INVALID 0
+#define FE_DIVBYZERO 0
+#define FE_OVERFLOW 0
+#define FE_UNDERFLOW 0
+#define FE_INEXACT 0
+#define FE_ALL_EXCEPT 0
+static inline int feclearexcept(int e){(void)e;return 0;}
+static inline int fetestexcept(int e){(void)e;return 0;}
 #endif
 H
 
