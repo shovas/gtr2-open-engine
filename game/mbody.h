@@ -23,11 +23,11 @@ typedef float mbreal;
 #define MB_FLOAT 1
 #endif
 
-#ifndef MB_ALIGN16
+#ifndef MB_ALIGNED16
 #ifdef _MSC_VER
-#define MB_ALIGN16 __declspec(align(16))
+#define MB_ALIGNED16(type, decl) __declspec(align(16)) type decl
 #else
-#define MB_ALIGN16 __attribute__((aligned(16)))
+#define MB_ALIGNED16(type, decl) type decl __attribute__((aligned(16)))
 #endif
 #endif
 
@@ -131,13 +131,13 @@ struct MbSys {
     unsigned short vseg[MB_VSEG][5];      /* assembly: K's cell, J's first cell, first cell of A, groups of 4, body */
     unsigned short vz[MB_ROWS][2];        /* per column: first cell and length of the stored rows to clear */
     unsigned char vbz[MB_ROWS][2];        /* per group column: first stored bar row and bars to clear */
-    mbreal vm[MB_VCELLS] MB_ALIGN16;   /* A, then L D (lower, by columns) */
-    mbreal vl[MB_VCELLS] MB_ALIGN16;   /* L */
-    mbreal vy[MB_VMAX * 2 + 8] MB_ALIGN16;   /* right-hand side, y, lambda (stored rows) */
+    MB_ALIGNED16(mbreal, vm[MB_VCELLS]);   /* A, then L D (lower, by columns) */
+    MB_ALIGNED16(mbreal, vl[MB_VCELLS]);   /* L */
+    MB_ALIGNED16(mbreal, vy[MB_VMAX * 2 + 8]);   /* right-hand side, y, lambda (stored rows) */
     mbreal vid[MB_VMAX];                  /* 1 / D per column */
-    mbreal vids[MB_VMAX * 2 + 8] MB_ALIGN16;  /* the same by stored rows, 0 in the gaps */
-    mbreal vj[6][MB_VSOA] MB_ALIGN16;  /* J by component, SoA (runs of each body, zeros between) */
-    mbreal vk[6][MB_VSOA] MB_ALIGN16;  /* M^-1 J likewise */
+    MB_ALIGNED16(mbreal, vids[MB_VMAX * 2 + 8]);  /* the same by stored rows, 0 in the gaps */
+    MB_ALIGNED16(mbreal, vj[6][MB_VSOA]);  /* J by component, SoA (runs of each body, zeros between) */
+    MB_ALIGNED16(mbreal, vk[6][MB_VSOA]);  /* M^-1 J likewise */
     /* The rows (vec_rows): the links' points (bars' P side in row order, their N side from vpn, then the balls' P and N
        sides), worked out per run of one body four at a time; then the bars four at a time. */
     int npt, nprun, nbar, nball, vpn, vpb;            /* points, runs, bars, balls, first N point of a bar, of a ball */
@@ -145,12 +145,12 @@ struct MbSys {
     unsigned char vprun[MB_VPT][3];                   /* runs of one body: body, first point, points */
     unsigned char vbar[MB_CONS], vball[MB_CONS];      /* bars in row order, balls */
     unsigned char vbq[MB_CONS];                       /* per quad of bars: 1 J's P cells, 2 N cells, 4 rows consecutive */
-    mbreal vpc[3][MB_VPT] MB_ALIGN16;   /* local point */
-    mbreal vpr[3][MB_VPT] MB_ALIGN16;   /* arm in world */
-    mbreal vpv[3][MB_VPT] MB_ALIGN16;   /* velocity */
-    mbreal vpq[3][MB_VPT] MB_ALIGN16;   /* free acceleration */
-    mbreal vpx[3][MB_VPT] MB_ALIGN16;   /* the body's CG */
-    mbreal vbl[MB_CONS + 4] MB_ALIGN16;  /* bars' lengths */
+    MB_ALIGNED16(mbreal, vpc[3][MB_VPT]);   /* local point */
+    MB_ALIGNED16(mbreal, vpr[3][MB_VPT]);   /* arm in world */
+    MB_ALIGNED16(mbreal, vpv[3][MB_VPT]);   /* velocity */
+    MB_ALIGNED16(mbreal, vpq[3][MB_VPT]);   /* free acceleration */
+    MB_ALIGNED16(mbreal, vpx[3][MB_VPT]);   /* the body's CG */
+    MB_ALIGNED16(mbreal, vbl[MB_CONS + 4]);  /* bars' lengths */
 };
 
 /* Bodies and links are added with their data, then mb_build orders the rows and prepares the programs. */
