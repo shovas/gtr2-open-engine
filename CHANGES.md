@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-10 15:46:00 -0500
+
+- **GTR2 cars race again**: the engine and tyre files were never loading — GTR2 names them `*.eng`/`*.tyr` where rFactor uses `.ini`/`.tbc`, so every GTR2 car ran with 0 kW / 0 N m and the whole field sat stationary after the green until Vehicle Removal retired it (the new movement assertions caught it). Both extensions now load (identical file formats); RF1 is unaffected (regression PASS). Evidence: GTR2 quick smoke `ai_path=3361 m, player_path=67 m` (was 1161 m/1 m).
+- Known issue tracked as mission task K11 (P0): at race pace GTR2's ground throws cars — Donington/Barcelona show 32-46 AI `without ground` relocations (some flung 100-500 m skyward) and Dubai one 4.76 m player hop, where RF1 shows `crash-track=0`; the GTR2 normal smoke fails on this until the ground quality is fixed.
+
 ## 2026-12-10 15:09:39 -0500
 
 - The race smokes now prove the race actually happens, not just that it started: `carlog` trajectories feed assertions for a green flag, an AI that completes laps/circulates (>= 2 km of path) and a player car that moves under the `fxdrive` auto-driver, plus a new `green: <session> at <t> s` log line. RF1 passes (`ai_path=4593 m`, AI lap 1); **known issue found by it: GTR2 cars never move after the green on any track tried** (they launch with full throttle, then sit until Vehicle Removal retires them) — tracked as mission task K12, release-blocking; the GTR2 quick smoke now fails by design until it is fixed.

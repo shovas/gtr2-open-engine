@@ -1,5 +1,9 @@
 # Knowledge Changelog
 
+## 2026-12-10 16:20:00 -0500
+
+- Added topic `gtr2-car-physics-files.md`: the `.car`->`.hdc` chain, the per-game extensions (GTR2 `.eng`/`.tyr` vs rFactor `.ini`/`.tbc`, `.grb` gears), the K12 no-torque/no-movement symptoms and fix (`c7e5f2c`), and GTR2's no-rFm layout. Evidence: `evidence/k12_*`.
+
 ## 2026-12-10 14:05:00 -0500
 
 - Extended `gtr2-menu-profile-flow.md` with the H4 click-through (`gtr2nav`), the two port fixes it drove (mode buttons set the game mode; `nav_open("MONITORPAGE")` resolves to GTR2's monitor pages) and the first-start `Log_Dedicated` copy skip. Evidence: `evidence/h4_ui_smoke_full3.txt`, `gtr2_ui_full_steps/step_01..24.png`.
