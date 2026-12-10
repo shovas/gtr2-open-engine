@@ -1376,7 +1376,9 @@ static int g_geo_n;
    the first half of its segment. */
 static float tab_read(const float *t, float scale, float x) {
     float s = scale * x;
-    int k = (int)lrintf(s - 0.5f);
+    int k;
+    if (!isfinite(s)) return t[0];
+    k = (int)floorf(s - 0.5f + 1e-6f);
     if (k < 0) return t[0];
     if (k >= 14) k = 13;
     return t[k] + (s - (float)k) * (t[k + 1] - t[k]);
@@ -1400,8 +1402,9 @@ static void env_now(WalkEnv *e);
 static float e_dec_read(const WalkEnv *E, float v) {
     float s = v / 3.0f;
     int k;
-    if (!(s > 0)) return E->pt->dec[0];
-    k = (int)s;
+    if (!(s > 0) || !isfinite(s)) return E->pt->dec[0];
+    k = (int)floorf(s);
+    if (k < 0) return E->pt->dec[0];
     if (k >= 31) return E->pt->dec[31];
     return E->pt->dec[k] + (s - (float)k) * (E->pt->dec[k + 1] - E->pt->dec[k]);
 }
@@ -2096,13 +2099,15 @@ static void brake_back(float *v_wp, int n) {
             if (!wp_line(prev, &q) || q.next != cur) break;
             v = v_wp[cur];
             ds = g_len3[prev];
-            if (!(v > 0.1f) || !(ds > 0.01f)) break;
+            if (!(v > 0.1f) || !(ds > 0.01f) || !isfinite(v) || !isfinite(ds)) break;
             d0 = decel_at(v, g_kap[0][prev], prev);
+            if (!isfinite(d0)) break;
             vm = v + 0.5f * d0 * ds / v;
-            if (!(vm > 0.1f)) break;
+            if (!(vm > 0.1f) || !isfinite(vm)) break;
             d1 = decel_at(vm, g_kap[0][prev], prev);
+            if (!isfinite(d1)) break;
             vn = v + d1 * ds / vm;
-            if (!(vn > 0) || vn > v_wp[prev]) break;
+            if (!(vn > 0) || !isfinite(vn) || vn > v_wp[prev]) break;
             v_wp[prev] = vn;
             cur = prev;
         }
@@ -2166,13 +2171,15 @@ static void bake_profile(void) {
             if (!wp_line(nxt, &q) || q.prev != cur) break;
             v = AV->lim[cur];
             ds = g_len3[cur];
-            if (!(v > 0.1f) || !(ds > 0.01f)) break;
+            if (!(v > 0.1f) || !(ds > 0.01f) || !isfinite(v) || !isfinite(ds)) break;
             a0 = accel_at(v, g_kap[0][cur], cur);
+            if (!isfinite(a0)) break;
             vm = v + 0.5f * a0 * ds / v;
-            if (!(vm > 0.1f)) break;
+            if (!(vm > 0.1f) || !isfinite(vm)) break;
             a1 = accel_at(vm, g_kap[0][cur], cur);
+            if (!isfinite(a1)) break;
             vn = v + a1 * ds / vm;
-            if (!(vn > 0) || vn >= AV->lim[nxt]) break;
+            if (!(vn > 0) || !isfinite(vn) || vn >= AV->lim[nxt]) break;
             AV->lim[nxt] = vn;
             cur = nxt;
         }

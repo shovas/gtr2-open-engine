@@ -374,12 +374,23 @@ int particles_parse(const char *text, PartReaction *out) {
             for (w = val; *w && !out->keep_detail; w++) out->keep_detail = strncasecmp(w, "NoReduceDetail", 14) == 0;
         } else if (strcasecmp(key, "Particle") == 0) {
             static const char *const words[8] = {"Plane", "Box", "Cross", "GMTFile", "Stamps", "Billboards", "Deformable", "SingleSided"};
-            char *t, *save = 0;
+            char *pcur = val;
             out->particle = 0;
-            for (t = strtok_r(val, "+", &save); t; t = strtok_r(0, "+", &save)) {
+            while (*pcur) {
+                char *start = pcur;
+                char *endp;
+                char saved;
+                while (*start == '+') start++;
+                if (!*start) break;
+                endp = start;
+                while (*endp && *endp != '+') endp++;
+                saved = *endp;
+                *endp = 0;
                 for (i = 0; i < 8; i++) {
-                    if (strcasecmp(t, words[i]) == 0) out->particle |= 1u << i;
+                    if (strcasecmp(start, words[i]) == 0) out->particle |= 1u << i;
                 }
+                *endp = saved;
+                pcur = saved ? endp + 1 : endp;
             }
         }
         /* TopSpeed (a key of the block), DistBetweenParticles, ASDDEnvelope, Mat, GMT, EMap: no reader in 1.255. */
@@ -427,15 +438,17 @@ void particles_declare(const char *text, int block) {
     while (p && *p) {
         PartReaction rx;
         const char *at = p;
-        while (*at && strncasecmp(at, "Reaction=", 9) != 0) at++;
-        if (!*at) break;
-        if (particles_parse(at, &rx)) {
+while (*at && strncasecmp(at, "Reaction=", 9) != 0) at++;
+        if (!*at) {
+break; }
+if (particles_parse(at, &rx)) {
             int id;
-            rx.block = block;
+rx.block = block;
             id = particles_add(&rx);
             if (id >= 0) g_rx[id].own = g_declare_own;
             if (id >= 0 && block >= 0 && block < BLOCKS_MAX && g_block_n[block] < BLOCK_RX) g_block_rx[block][(int)g_block_n[block]++] = (unsigned char)id;
-        }
+} else {
+}
         p = at + 9;
     }
 }

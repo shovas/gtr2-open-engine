@@ -1195,12 +1195,40 @@ static const char *gal_vehicle_classes(void) {
     if (!car) return out;
     refresh_upgrades();
     str_copy(list, sizeof(list), car->classes ? car->classes : "");
-    for (tok = strtok_r(list, " ,\t\n", &save); tok; tok = strtok_r(0, " ,\t\n", &save)) {
-        int k, upgrade_class = 0;
-        for (k = 0; k < g_upgrades.class_count; k++) {
-            if (strcasecmp(tok, g_upgrades.classes[k].name) == 0) upgrade_class = 1;
+    {
+        char *pcur = list;
+        while (*pcur) {
+            char *start, *endp; char saved;
+            while (*pcur == ' ' || *pcur == ',' || *pcur == '\t' || *pcur == '\n' || *pcur == '\r') pcur++;
+            if (!*pcur) break;
+            start = pcur; endp = pcur;
+            while (*endp && *endp != ' ' && *endp != ',' && *endp != '\t' && *endp != '\n' && *endp != '\r') endp++;
+            saved = *endp; *endp = 0;
+            tok = start;
+            {
+                int k, upgrade_class = 0;
+                for (k = 0; k < g_upgrades.class_count; k++) {
+                    const char *an = g_upgrades.classes[k].name;
+                    const char *bn = tok;
+                    int eq = 1;
+                    if (!an) { eq = 0; }
+                    else {
+                        while (*an && *bn) {
+                            char ca = *an, cb = *bn;
+                            if (ca >= 'A' && ca <= 'Z') ca = (char)(ca - 'A' + 'a');
+                            if (cb >= 'A' && cb <= 'Z') cb = (char)(cb - 'A' + 'a');
+                            if (ca != cb) { eq = 0; break; }
+                            an++; bn++;
+                        }
+                        if (eq && (*an || *bn)) eq = 0;
+                    }
+                    if (eq) { upgrade_class = 1; break; }
+                }
+                if (!upgrade_class && n + strlen(tok) + 2 < sizeof(out)) n += (size_t)snprintf(out + n, sizeof(out) - n, "%s ", tok);
+            }
+            *endp = saved;
+            pcur = saved ? endp + 1 : endp;
         }
-        if (!upgrade_class && n + strlen(tok) + 2 < sizeof(out)) n += (size_t)snprintf(out + n, sizeof(out) - n, "%s ", tok);
     }
     snprintf(out + n, sizeof(out) - n, "%s", upgrades_score_class(&g_upgrades, career_owned(&g_career, car->path)));
     n = strlen(out);

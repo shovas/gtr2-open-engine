@@ -3345,12 +3345,22 @@ if (g_ter_count >= TER_MAX) return;
     if (has_coll && !has_sound) t.sound = TERRAIN_SOUND_OWN_COLL;
     t.hit_sound = has_coll ? TERRAIN_SOUND_OWN_COLL : t.sound;
     g_ter[g_ter_count] = t;
-    for (tok = strtok_r(mats, ",", &save); tok && g_ter_match_count < TER_MATCH_MAX; tok = strtok_r(0, ",", &save)) {
-        char *m = str_trim(tok);
-        if (!*m) continue;
-        str_copy(g_ter_match[g_ter_match_count].prefix, sizeof(g_ter_match[0].prefix), m);
-        g_ter_match[g_ter_match_count].ter = (uint8_t)g_ter_count;
-        g_ter_match_count++;
+    {
+        char *pcur = mats;
+        while (*pcur && g_ter_match_count < TER_MATCH_MAX) {
+            char *start = pcur;
+            char *comma = strchr(pcur, ',');
+            char *m;
+            if (comma) *comma = 0;
+            m = str_trim(start);
+            if (*m) {
+                str_copy(g_ter_match[g_ter_match_count].prefix, sizeof(g_ter_match[0].prefix), m);
+                g_ter_match[g_ter_match_count].ter = (uint8_t)g_ter_count;
+                g_ter_match_count++;
+            }
+            if (!comma) break;
+            pcur = comma + 1;
+        }
     }
     g_ter_count++;
 }
@@ -11339,30 +11349,46 @@ int track_nearest_wp(const float p[3], int hint, int road) {
         dx = p[0] - g_wp[hint].cx;
         dz = p[2] - g_wp[hint].cz;
         dh = dx * dx + dz * dz;
-        for (cur = g_wp[hint].next; cur >= 0 && cur < n;) {
-            int nx = g_wp[cur].next;
-            float d;
-            if (nx < 0 || nx == cur) break;
-            dx = p[0] - g_wp[cur].cx;
-            dz = p[2] - g_wp[cur].cz;
-            d = dx * dx + dz * dz;
-            if (d >= dh) break;
-            best = cur;
-            dh = d;
-            cur = nx;
+        {
+            int steps = 0;
+            for (cur = g_wp[hint].next; cur >= 0 && cur < n && steps < n; cur = g_wp[cur].next) {
+                int nx = g_wp[cur].next;
+                float d;
+                steps++;
+                if (nx < 0 || nx == cur) {
+                    /* allow evaluating cur then stop */
+                }
+                dx = p[0] - g_wp[cur].cx;
+                dz = p[2] - g_wp[cur].cz;
+                d = dx * dx + dz * dz;
+                if (!(d < dh)) break; /* also breaks on NaN */
+                best = cur;
+                dh = d;
+                if (nx < 0 || nx == cur) break;
+            }
         }
-        for (cur = g_wp[hint].prev; cur >= 0 && cur < n;) {
-            int pv = g_wp[cur].prev, nearer;
-            float d;
-            if (pv < 0 || pv == cur) break;
-            dx = p[0] - g_wp[cur].cx;
-            dz = p[2] - g_wp[cur].cz;
-            d = dx * dx + dz * dz;
-            nearer = d < dh;
-            dh = d;
-            if (!nearer) break;
-            best = cur;
-            cur = pv;
+        {
+            int steps = 0;
+            for (cur = g_wp[hint].prev; cur >= 0 && cur < n && steps < n;) {
+                int pv = g_wp[cur].prev, nearer;
+                float d;
+                steps++;
+                if (pv < 0 || pv == cur) { /* evaluate cur then stop */
+                    dx = p[0] - g_wp[cur].cx;
+                    dz = p[2] - g_wp[cur].cz;
+                    d = dx * dx + dz * dz;
+                    if (d < dh) { best = cur; dh = d; }
+                    break;
+                }
+                dx = p[0] - g_wp[cur].cx;
+                dz = p[2] - g_wp[cur].cz;
+                d = dx * dx + dz * dz;
+                nearer = d < dh;
+                dh = d;
+                if (!nearer) break;
+                best = cur;
+                cur = pv;
+            }
         }
         ebest = wp_box_out(best, p, road);
         if (ebest < 0) return best;
@@ -11383,7 +11409,7 @@ int track_nearest_wp(const float p[3], int hint, int road) {
         }
         if (ebest > 0 && d < lim) {
             float e = wp_box_out(k, p, road);
-            if (ebest >= e && ok) {
+            if (!(e > ebest) && ok) { /* e <= ebest, also rejects NaN ebest */
                 boxbest = k;
                 ebest = e;
                 lim = (e + 30.0f) * (e + 30.0f);
