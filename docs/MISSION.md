@@ -130,10 +130,10 @@ This file is the **source of truth** for the current mission status and the deta
   - Either implement `--jobs` (each case gets its own `--portdir`/`run` dir) or remove the dead option; move Xvfb logs from `/tmp/agent-xvfb.log` to the approved tmp/evidence area; ensure Xvfb is killed on exit.
   - Acceptance: `--jobs=3` produces the same results as serial; no `/tmp` log; no orphan Xvfb.
   - Evidence: `evidence/j4_smoke_parallel.txt`.
-- **J5 [ ] P1 — Fix `tools/simtest/build.sh`.**
-  - Remove `| head`/`true` masking; fail nonzero when compilation fails; detect the zig/clang 21.1.0 `mbody.c` frontend crash and fall back to host `gcc`/`cc` with `orf_ffbcal.c` + `orf_ffbtune.c`; print the exact command; add `--cc` override.
-  - Acceptance: harness executable builds and runs here; failure exits nonzero; `WINDOWS_RELEASE.md` note updated.
-  - Evidence: `evidence/j5_simtest.log`, `evidence/simtest_gcc.exe`.
+- **J5 [x] P1 — Fix `tools/simtest/build.sh`.**
+  - Done: the `| grep error; true` masking is gone; the compiler's output is kept and printed on failure and the script exits with its status. zig/clang 21.1.0's frontend crash on `mbody.c` (exit 139) is detected and the same build retried with the host `cc` (gcc builds it, with `-lm` for `orf_ffbcal.c`/`orf_ffbtune.c`). `--cc CMD` / `SIMTEST_CC` override the compiler; the default is `zig cc` (a `zig` on PATH, else `python3 -m ziglang cc`).
+  - Acceptance: `tools/simtest/build.sh game build/simtest_zig.exe` falls back and produces a runnable harness; `--cc gcc` builds directly; `--cc false` exits 1.
+  - Evidence: `$HOME/tmp/opencode/evidence/j5_simtest.log`; `build/simtest_zig.exe`, `build/simtest_gcc.exe` (1,318,280 bytes).
 - **J6 [ ] P1 — Add `scripts/make_release.sh` orchestrator.**
   - Chain: dirty guard -> zig build -> MSVC build -> stage -> package both -> verify -> print hashes; support `--mode quick|normal|full`, `--jobs`, `--nice`, `--ionice`, `--skip-build`, `--out-name`.
   - Acceptance: one command from a clean tree produces both verified zips; `--mode quick` <=60 s when skipping builds; full build benchmark recorded.
