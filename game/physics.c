@@ -1948,10 +1948,14 @@ static char *engine_text(const char *hdv_text, const char *hdv_dir, int plate, i
             char name[264], path[PATH_CAP];
             uint8_t *text = 0;
             size_t size = 0;
-            /* A line whose file is not found is passed over: the engine read last stays (spec_shared 1.1.2). */
+            /* A line whose file is not found is passed over: the engine read last stays (spec_shared 1.1.2).
+               The engine file's extension is per game: rFactor's ".INI" (Form06_Engine.ini), GTR2's ".eng"
+               (Viper_V10_655.eng — the same RPMTorque lines; without the fallback GTR2 loads no engine, no
+               torque, and no car ever moves after the green — task K12). */
             vref_with_ext(val, ".INI", name, sizeof(name));
             named = 1;
-            if (!find_from_hdv(hdv_dir, val, ".INI", path, sizeof(path)) || !read_file(path, &text, &size)) {
+            if ((!find_from_hdv(hdv_dir, val, ".INI", path, sizeof(path)) || !read_file(path, &text, &size)) &&
+                (!find_from_hdv(hdv_dir, val, ".eng", path, sizeof(path)) || !read_file(path, &text, &size))) {
                 if (notes) load_note("engine not found (%s)", name);
             } else {
                 const char *q = (const char *)text, *e = q + size;

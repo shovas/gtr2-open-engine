@@ -731,7 +731,10 @@ static void visit_vehicles(void *ctx, const char *path, const char *name, const 
     texcache_scan_file(path, name, st);
     if (ends_with(name, ".veh") || ends_with(name, ".car")) {
         add_vehicle(path, name, st);
-    } else if (ends_with(name, ".tbc")) {
+    } else if (ends_with(name, ".tbc") || ends_with(name, ".tyr")) {
+        /* GTR2's tyre files are "*.tyr" (Dunlop_NGT.tyr: "Tire brand found in *.hdc files refer to file
+           name"), the same slip-curve format as rFactor's "*.tbc"; without them GTR2 runs on the port's
+           default compound (task K12). */
         if (g_tbc_count >= g_tbc_cap) {
             g_tbc_cap = g_tbc_cap ? g_tbc_cap * 2 : 256;
             g_tbcs = xrealloc(g_tbcs, (size_t)g_tbc_cap * sizeof(*g_tbcs));
