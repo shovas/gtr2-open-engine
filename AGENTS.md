@@ -4,7 +4,7 @@
 - Clean-room **Open-GTR2** project: a port of `../Open-rFactor` targeting GTR2 (ISI/SimBin 2006), not rFactor 1. Engine source, build/package scripts, and Wine-validated artifacts exist; this is no longer a doc-only scaffold.
 - Current state: RF1 and GTR2 race/drive smokes pass on the MSVC build; active work is GTR2 UI assets/profile flow, release provenance, tooling hardening, broader verification, docs, and the external native-Windows GUI check.
 - Read first: `README.md`, `docs/OPEN_RFACTOR.md`, `docs/AGENTSHARE.md`, `docs/ISIMOTOR.md`, then `knowledge/INDEX.md` for topic lookup.
-- Current mission/plan (source of truth): `docs/MISSION.md` — active objective, acceptance gates, evidenced state, and the detailed task plan. Completed workstreams A–G are history; active workstreams H–O cover GTR2 UI, provenance, tooling, verification, packaging, docs, external Windows validation, and closeout. Read it at session start; choose the highest-priority pending task whose dependencies are met, execute/track it there, and keep each task's status/evidence current. Do not mark the mission complete until every acceptance gate is met or recorded as an external/manual blocker.
+- Current mission/plan (source of truth): `docs/MISSION.md` — active objective, acceptance gates, evidenced state, and the detailed task plan. Completed workstreams A–G are history; active workstreams H–O cover GTR2 UI, provenance, tooling, verification, packaging, docs, external Windows validation, and closeout. Read it at session start, execute the highest-priority pending task whose dependencies are met, and keep its status/evidence current; do not mark the mission complete until every gate is met or recorded as an external/manual blocker.
 
 ## Non-negotiable constraints
 - **Clean-room only.** Do not copy original game code/assets or decompiled original-binary output into this repo (including from `/home/agentshare/gtr2.1`). Behavior must be justified by observable evidence/formats from legally owned copies.
@@ -58,7 +58,7 @@
 ## Git policy
 - Commit after each user prompt that changes files (when Git exists). Do not create an empty commit when a prompt changes no files.
 - History is for auditing/recovery: do not defer a commit over possible mistakes; fix with a follow-up commit or `git revert`.
-- Do not push automatically. **Push only when the user explicitly requests it in the current prompt.** Previous prompts do not grant future approval.
-- No interactive approval required after an explicit push request; `.githooks/pre-push` is the policy gate. Hooks path is configured via `git config core.hooksPath .githooks`.
+- Do not push automatically. **Push only when the user explicitly requests it in the current prompt.** Previous prompts do not grant future approval. After a push, report the number of commits pushed (`git rev-list --count <old-upstream>..<new-upstream>`).
+- No interactive approval required after an explicit push request; `.githooks/pre-push` is the policy gate (it prints the commit count). Hooks path is configured via `git config core.hooksPath .githooks`.
 - Rewrite history only when the user explicitly asks.
 - Never commit game assets, binaries from proprietary installs, or secrets.

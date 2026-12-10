@@ -5,7 +5,21 @@
 # - Previous prompts do not grant future approval.
 # - No interactive approval is required after an explicit push request; this hook is the gate.
 # - Commits are local; do not push automatically after commits.
+# - Report the number of commits pushed (this hook prints it; the agent repeats it).
 set -eu
 
-echo "pre-push: policy gate OK (push requires an explicit user request in the current prompt)." >&2
+# git hands the refs being pushed on stdin: <local ref> <local sha> <remote ref> <remote sha>.
+total=0
+refs=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  refs=$((refs + 1))
+  case "$remote_sha" in
+    0000000000000000000000000000000000000000) n=$(git rev-list --count "$local_sha");;
+    *) n=$(git rev-list --count "$remote_sha..$local_sha");;
+  esac
+  total=$((total + n))
+  echo "pre-push: $remote_ref: $n commit(s) ($(git log -1 --format='%h %s' "$local_sha"))" >&2
+done
+echo "pre-push: policy gate OK (push requires an explicit user request in the current prompt); pushing $total commit(s) over $refs ref(s)." >&2
 exit 0
