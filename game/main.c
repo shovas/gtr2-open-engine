@@ -7731,7 +7731,8 @@ static const NavStep k_gtr2nav[] = {
     {NT_LOG, "race weekend setup", 0, 0, 0, 0},
     {NT_PRESS, "APP_BUTTON_CIRCUITSELECT", 0, 0, 0, 0},
     {NT_LOG, "load requested", 0, 0, 0, 0},
-    /* The load takes 5-9 s here: state lines every step show the page through it, before the monitor's buttons. */
+    /* The load (5-9 s here): eight state lines (12 s at 60 fps, more at the monitor's slower cadence)
+       show the page through it before the monitor's buttons. */
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
@@ -7740,8 +7741,6 @@ static const NavStep k_gtr2nav[] = {
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
-    {NT_LOG, "monitor?", 0, 0, 0, 0},
-    {NT_LOG, "monitor?", 0, 0, 0, 0},
     /* The weekend's sessions walked to the race: GTR2's monitor has Next Session (no Finish Session button in its
        menu), Practice -> ... -> Race; an extra press at the race only says "No more sessions". */
     {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},
@@ -7752,7 +7751,6 @@ static const NavStep k_gtr2nav[] = {
     {NT_LOG, "next session 3", 0, 0, 0, 0},
     {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},
     {NT_LOG, "race? (an extra press only says No more sessions)", 0, 0, 0, 0},
-    {NT_LOG, "done", 0, 0, 0, 0},
 };
 
 /* "careertest" (with "noime"): LOAD CIRCUIT with a car the rFm does not let the player drive (refused), the
