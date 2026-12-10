@@ -25,8 +25,17 @@ Lower-level, technically possible actions/workflows this repository currently su
 - `rfpc.exe` (PE32+ x64) cross-builds via `scripts/build_pc_linux.sh` (zig/ninja/cmake) and runs under Wine.
 - GTR2Steam: detects root and loads `UIData/gtr2ui.mnu` when present (fallback to stub when menu load fails). Autotest/bootstrap can start race+drive; `menustart` autotest command evidences menu-loaded race start (`session: Race begins`, `perf drive`).
 - RF1Vanilla: race+drive smoke passes (Toban_Long).
-- Smoke scripts: `scripts/smoke_gtr2_wine.sh`, `scripts/smoke_rf1_wine.sh` (`--mode quick|normal|full`).
+- Smoke scripts: `scripts/smoke_gtr2_wine.sh`, `scripts/smoke_rf1_wine.sh` (`--mode quick|normal|full`; `--dist DIR` selects `dist/rfpc` or `dist/rfpc_msvc`; fail on player crash-track, crash-track loop, or NaN pose, not just missing markers).
 - No automated GUI click-through menu selection (manual on Windows required); native Windows 10/11 x64 validation not performed on this host.
+
+## GTR2 ground collision without a TDF
+- Tracks that ship no `.tdf`/TerrainDataFile (e.g. GTR2 Donington) get a default road-like terrain so the ground (HAT) builds from the scene's HATTarget meshes instead of degenerating to one triangle. Donington builds 29447 kept / 40458 triangles; the car has ground under its wheels. RF1 (has a TDF) is unaffected. See `knowledge/topics/gtr2-ground-hat.md`.
+
+## Pure-MSVC local build (MSVC 14.52 + VS2010/SDK7.1 headers/libs under Wine)
+- `scripts/build_pc_msvc_full.sh --mode normal --jobs N` compiles the same C sources with real MSVC `cl/link` and produces a runnable Win64 `rfpc.exe`.
+- `scripts/package_msvc_release.sh` packages it as `dist/open-gtr2-win64-msvc.zip` (+ `.SHA256SUMS.txt`) with runtime DLLs, content packs, licenses/docs, `BUILD_INFO.txt` and `rfpc.ini` (no game assets, no stale probe binaries, no runtime state).
+- Validated under Wine: RF1 and GTR2 quick smokes reach `Race begins` + `perf drive` with `crash-track=0` (player) and `nan-pose=0`.
+- Limits: probe uses `bink_none` (no MSVC-built FFmpeg), dynamic glslang, no MSVC-built SPIRV-Tools; native Windows run not performed. See `knowledge/topics/msvc-probe-build.md`.
 
 ## Planned capabilities
 

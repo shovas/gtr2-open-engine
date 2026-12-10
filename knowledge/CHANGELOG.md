@@ -1,3 +1,8 @@
+## 2026-12-09 20:05:00 -0500
+
+- Added topics `gtr2-ground-hat.md` (GTR2 no-TDF degenerate ground root cause + fix) and `msvc-probe-build.md` (pure-MSVC build under Wine: shims, parity defines, packaging, reproducibility).
+- Evidence: GTR2 Donington HAT now 29447 kept / 40458 triangles (was 1); RF1+GTR2 Wine smokes `Race begins`+`perf drive`, player-crash=0, nan-pose=0 on the clean-parity MSVC build.
+
 # Knowledge Changelog
 
 ## 2026-12-08 12:45:00 -0500

@@ -22,6 +22,10 @@ These apply when Open-GTR2 adopts Open-rFactor's PC build:
 - **Git for Windows** (`sh`) for FFmpeg configure during first build.
 - A **legally owned GTR2 installation** (future runtime target). Open-rFactor requires a user-owned rFactor 1 install and reads it without modifying it; Open-GTR2 will follow the same read-only model.
 
+## For the pure-MSVC probe build (local, optional)
+
+- **MSVC 14.52** (Hostx64/x64 `cl/link/lib`), **VS2010 VC** and **Windows SDK 7.1** headers/libs, the SDK's x64 import libs, and **Wine**. Used by `scripts/build_pc_msvc_full.sh`; paths are overridable with `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`. See `knowledge/topics/msvc-probe-build.md`.
+
 ## Optional / useful local references
 
 - GTR2 install/corpus (e.g. `/home/agentshare/gtr2` currently empty; other GTR2 corpora may exist elsewhere on the system) — for format/behavior verification.

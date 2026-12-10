@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-09 20:00:00 -0500_
+_Last updated: 2026-12-09 20:45:00 -0500_
 
 ## Mission (active)
 Deliver a Windows 10/11 x64 Open-GTR2 release that runs original GTR2 content (primary: `../isimotor/GTR2Steam`) via clean-room, evidence-backed behavior, with RF1 (`../isimotor/RF1Vanilla`) as regression canary.
@@ -58,19 +58,19 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blo
 - **A6 [~] P1 — Split worktree into logical commits (see F1).** In progress.
 
 ### Workstream B — Reproducible pure-MSVC build (gate 6)
-- **B1 [ ] P0 — Clean end-to-end scripted rebuild.** Run `./scripts/build_pc_msvc_full.sh --mode normal --jobs 4` after current patches; save log to `$HOME/tmp/opencode/evidence/msvc_full_clean_<ts>.log`. Acceptance: `ok=185 fail=0`, `link_exit=0`, fabsf shim resolves, runnable exe produced by one command.
-- **B2 [ ] P0 — Verify clean-built exe == fix27 behavior.** RF1 + GTR2 smokes on the scripted-build exe; require `Race begins`+`perf drive`, `crash-track=0`, `nan-pose=0`. If divergent, debug. Acceptance: scripted exe passes; evidence saved.
-- **B3 [ ] P1 — Assemble complete MSVC dist.** Extend the build script (or packager C1) to populate `dist/rfpc_msvc` with required runtime files: content packs (`licenses pitcrew steeringpack themes weather wheels`), `LICENSE`/`NOTICE`/`README`, `BUILD_INFO.txt`, `rfpc.ini`. Decide pack source (reuse zig build-generated packs if MSVC build doesn't generate them). Acceptance: dist has all required files.
-- **B4 [ ] P2 — Path/override audit.** Ensure `build_pc_msvc_full.sh` uses relative defaults + env/arg overrides (`VS2010_ROOT`, `SDK7_X64_LIBS`, `WINE`, `WINEPREFIX`, etc.); document machine-local exceptions. Acceptance: no undocumented hardwired absolute paths.
+- **B1 [~] P0 — Clean end-to-end scripted rebuild.** First clean run: compile ok=185 fail=0, but link failed because the stdio shim did not compile (`fabsf` is a macro in this CRT's math.h; the shim's definition was a syntax error, losing snprintf/isnan/lrintf/lgamma/__report_rangecheckfailure...). Fixed the script with `#undef fabsf/fabs`; recompiled the shim and relinked the run's 185 objects => link=0 (8448512 bytes). A second full from-scratch run is in progress to prove one-command reproducibility (`msvc_full_clean_run2.out`).
+- **B2 [x] P0 — Verify clean-built exe.** DONE on the first clean run's exe (`dist/rfpc_msvc/rfpc.exe`): RF1 quick PASS (crash-track=0, nan-pose=0), GTR2 quick PASS (crash-track=0, player-crash=0, nan-pose=0).
+- **B3 [~] P1 — Assemble complete MSVC dist.** Handled by `package_msvc_release.sh` (C1): package now has exe+DLLs, all packs, LICENSE/NOTICE/README, BUILD_INFO, rfpc.ini. `dist/rfpc_msvc` itself stays a build dir.
+- **B4 [x] P2 — Path/override audit.** DONE: `build_pc_msvc_full.sh` honours `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`, `LOGDIR`; defaults are documented machine-local paths.
 - **B5 [ ] P2 — Benchmark the build.** Log elapsed/max RSS/IO per tooling defaults. Acceptance: benchmark recorded.
 
 ### Workstream C — Packaging (gate 3) — fixes N1/N2/N3
-- **C1 [ ] P0 — Proper MSVC packaging path.** Add `--src PATH` to `scripts/package_win64_release.sh` (or a dedicated `scripts/package_msvc_release.sh`) that copies exe + required DLLs + packs + LICENSE/NOTICE/README + BUILD_INFO + rfpc.ini, and **excludes** `run/` leftovers and stale probe exes. Acceptance: reproducible clean package from `dist/rfpc_msvc`.
-- **C2 [ ] P0 — Strip stale binaries & runtime leftovers (N1).** Remove `rfpc_fix20_good.exe`, `rfpc_fix21_strtof.exe` (and `rfpc_msvc.exe` in zig dist) from package sources; never include `run/*` runtime state. Acceptance: zip contains only release files.
-- **C3 [ ] P0 — Restore compliance/docs files (N2).** Ensure `LICENSE`, `NOTICE`, `README.txt` (+ `OPEN_RFACTOR.md`, `WINDOWS_RELEASE.md`) in the MSVC package. Acceptance: present.
-- **C4 [ ] P0 — Restore content packs (N2).** Ensure `pitcrew/ steeringpack/ themes/ weather/ wheels/ licenses/` present; verify exe loads them (no missing-content fallback). Acceptance: required runtime content present and used.
-- **C5 [ ] P1 — BUILD_INFO + rfpc.ini.** Generate `BUILD_INFO.txt` (source_commit, builder=msvc-probe, toolchain, date_utc) and `rfpc.ini` template. Acceptance: metadata present.
-- **C6 [ ] P0 — Rebuild zip + SHA256, sync unpacked dir.** Regenerate `dist/open-gtr2-win64-msvc.zip` + `.SHA256SUMS.txt`; `sha256sum -c` OK; make unpacked `dist/open-gtr2-win64-msvc/` match the zip (remove stale 8446976 exe). Acceptance: checksum OK; dir==zip; no stale exe.
+- **C1 [x] P0 — Proper MSVC packaging path.** DONE: `scripts/package_msvc_release.sh` (`--src/--packs/--out-name/--mode`) copies exe + runtime DLLs + all packs + LICENSE/NOTICE/README + BUILD_INFO + rfpc.ini, excludes `run/` leftovers and stale probe exes, zips and writes `.SHA256SUMS.txt`.
+- **C2 [x] P0 — Strip stale binaries & runtime leftovers (N1).** DONE: package has no `rfpc_fix20_good.exe`/`rfpc_fix21_strtof.exe` and no `run/*` state (verified: 377 entries, stale exes [], run leftovers []).
+- **C3 [x] P0 — Restore compliance/docs files (N2).** DONE: LICENSE, NOTICE, README.md, OPEN_RFACTOR.md, WINDOWS_RELEASE.md in the package.
+- **C4 [x] P0 — Restore content packs (N2).** DONE: pitcrew, steeringpack, themes, weather, wheels, licenses all present.
+- **C5 [x] P1 — BUILD_INFO + rfpc.ini.** DONE: BUILD_INFO.txt has source_commit (git rev), builder, date_utc; rfpc.ini template included.
+- **C6 [~] P0 — Rebuild zip + SHA256 from the definitive clean build.** Rebuilt from the first clean-run exe (`sha256sum -c` OK). Re-run after the final clean build for the definitive artifact.
 - **C7 [ ] P1 — Clean-extract run test.** Extract zip to a fresh dir and run under Wine (no build-tree leftovers); confirm race+drive. Acceptance: packaged exe runs standalone.
 - **C8 [ ] P2 — Import/DLL audit.** `objdump -p`/dumpbin the MSVC exe; confirm all non-system DLLs bundled; document Vulkan runtime/driver prerequisite for Win10/11. Acceptance: no missing-DLL failure on clean Windows; prereqs documented.
 
@@ -81,7 +81,7 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blo
 - **D4 [ ] P1 — GTR2 normal (3 tracks) + RF1 normal.** Full 34-track sweep only on explicit user request. Acceptance: normal PASS; full gated.
 - **D5 [x] P1 — Zig/Linux regression after track.c change.** DONE: rebuilt zig (rc=0, fixed physrp duplicate symbol); RF1 zig PASS (crash-track=0), GTR2 zig PASS (crash-track=2 AI airborne recoveries, player-crash=0, nan-pose=0). Finding: zig `-O3` codegen launches 2 AI cars (y=124/1551) that MSVC `/O2` does not; both double precision (MB_DOUBLE/PHYS_DOUBLE/AI_EVAL_DOUBLE). Pre-existing compiler difference, not the degenerate bug; race progresses 24.6 fps.
 - **D6 [x] P1 — HAT cache invalidation (N9).** DONE: `ground_key()` hashes g_ter_count + terrain dry/sink + match prefixes; fix (0→1 terrain) changes key, forces non-degenerate rebuild. Verified GTR2 zig log: `track ground: ... 29447 kept ... 40458 triangles` (was 1).
-- **D7 [ ] P2 — Repo tests/harness.** Discover and run any test suite (PHYS_HARNESS / cmake tests) in normal mode. Acceptance: tests pass or gaps documented.
+- **D7 [~] P2 — Repo tests/harness.** The physics harness (`tools/simtest`) currently hits a zig/clang 21.1.0 frontend crash on `mbody.c` in harness mode (pre-existing; `mbody.c` is unmodified). Documented in WINDOWS_RELEASE.md. No cmake test targets found.
 - **D8 [~] P2 — AI race-progress sanity.** GTR2 race progresses (perf drive 24.6 fps, 9 AI cars, prof phys laps counting); 6 Vehicle Removals + 2 AI recoveries over 75s = normal racing. Formal lap-completion check pending.
 
 ### Workstream E — Documentation & knowledge (gate 5) — fixes N8

@@ -777,6 +777,13 @@ double __cdecl fmax(double a, double b){ return (a>b)?a:b; }
 double __cdecl fmin(double a, double b){ return (a<b)?a:b; }
 float __cdecl fmaxf(float a, float b){ return (a>b)?a:b; }
 float __cdecl fminf(float a, float b){ return (a<b)?a:b; }
+/* fabsf/fabs are macros in this CRT's math.h: undefined before defining the functions. */
+#ifdef fabsf
+#undef fabsf
+#endif
+#ifdef fabs
+#undef fabs
+#endif
 float __cdecl fabsf(float x){ return x < 0.0f ? -x : x; }
 double __cdecl fabs(double x){ return x < 0.0 ? -x : x; }
 void __cdecl __report_rangecheckfailure(void) { }
