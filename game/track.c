@@ -3439,7 +3439,23 @@ track_gdb_text("TerrainDataFile", name, sizeof(name));
     }
     n_gdb = nv;
 if (!(name[0] && walk_find(dir, name, path, sizeof(path))) && !walk_find(dir, "terrain.tdf", path, sizeof(path))) {
-return; }
+    /* Some GTR2 installs/tracks ship no TDF. Provide a minimal default terrain so HATTarget ground can be built
+       (otherwise all materials map to TER_NONE and hat_build discards everything, a degenerate 1-triangle ground). */
+    TrackTerrain t;
+    memset(&t, 0, sizeof(t));
+    t.wear = 1.0f;
+    t.fx_block = -1;
+    t.bump_len = 0.1f;
+    t.top_speed = 1.0f / 104.0f;
+    t.dry = 1.0f;
+    t.wet = 1.0f;
+    t.legal = 1;
+    ter_sound(&t, TERRAIN_SOUND_DRY);
+    g_ter[0] = t;
+    g_ter_count = 1;
+    glview_log("tdf: no TerrainDataFile found; using default terrain for ground");
+    return;
+}
 if (!read_file(path, &text, &size)) {
 return; }
 text = xrealloc(text, size + 1);
@@ -3521,6 +3537,9 @@ static uint8_t terrain_for(const char *material) {
         size_t n = strlen(g_ter_match[i].prefix);
         if (n && strncasecmp(material, g_ter_match[i].prefix, n) == 0) return g_ter_match[i].ter;
     }
+    /* No TDF terrain definitions (e.g. some GTR2 installs ship no .tdf): fall back to a single default
+       road-like terrain so HATTarget ground can still be built. */
+    if (g_ter_count > 0 && g_ter_match_count == 0) return 0;
     return TER_NONE;
 }
 
