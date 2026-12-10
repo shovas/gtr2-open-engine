@@ -4377,6 +4377,12 @@ static void go_green(void) {
     g_green = 1;
     g_green_time = g_clock;
     g_lights_t0 = -1.0f;
+    {
+        /* The log line every run can assert on (K5): a standing start's green is silent otherwise. */
+        char gline[96];
+        snprintf(gline, sizeof(gline), "green: %s at %.2f s", race_session_name(), (double)g_clock);
+        glview_log(gline);
+    }
     if (!race_session_is_race()) return;
     g_lap_start = g_clock;
     g_s1_seen = 0;

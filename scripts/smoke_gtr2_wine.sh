@@ -161,6 +161,8 @@ track=$track
 veh=$veh
 race
 drive
+fxdrive
+carlog
 TXT
   local t0 rc begin perf crash pcrash nan notfound meshes dt status
   t0=$(date +%s)
@@ -182,13 +184,26 @@ TXT
   nan=$(grep -c "why=nan-pose" "$logfile" 2>/dev/null || true)
   notfound=$(grep "Track not loaded\|autotest:.*not found" "$logfile" 2>/dev/null | head -1 || true)
   meshes=$(grep "track: .*meshes" "$logfile" 2>/dev/null | tail -1 || true)
+  # carlog (K5): every quarter second each AI car's speed and lap; the player's own line has speed only.
+  ai_lap=$(grep -oE 'carlog: .* lap [0-9]+' "$logfile" 2>/dev/null | grep -oE 'lap [0-9]+$' | grep -oE '[0-9]+' | sort -n | tail -1 || true)
+  ai_lap=${ai_lap:-0}
+  # K5: the race must actually start and the field must circulate. Calibrated on RF1 Toban (this host):
+  # green at ~11 s, AI lap max 1, AI paths 3.4-4.8 km, player (fxdrive) 282 m; a stationary field gives
+  # green only with paths ~0-1.1 km (teleport artifacts) — GTR2's current no-race state, task K12.
+  green=$(grep -c '^green:' "$logfile" 2>/dev/null || true)
+  ai_path=$(awk '/carlog: .* car [0-9]/ { id=$5; if (id in px) { dx=$9-px[id]; dz=$11-pz[id]; d[id]+=sqrt(dx*dx+dz*dz) } px[id]=$9; pz[id]=$11 } END { m=0; for (i in d) if (d[i]>m) m=d[i]; printf "%d", m+0 }' "$logfile" 2>/dev/null || echo 0)
+  player_path=$(awk '/carlog: .* car -1 / { if (have) { dx=$9-px; dz=$11-pz; d+=sqrt(dx*dx+dz*dz) } px=$9; pz=$11; have=1 } END { printf "%d", d+0 }' "$logfile" 2>/dev/null || echo 0)
+  player_v=$(grep -oE 'carlog: .* car -1 [0-9.]+' "$logfile" 2>/dev/null | grep -oE 'car -1 [0-9.]+$' | grep -oE '[0-9.]+$' | sort -g | tail -1 || true)
+  player_v=${player_v:-0}
   dt=$(( $(date +%s) - t0 ))
   status=PASS
   if [[ "$begin" -lt 1 || "$perf" -lt 1 || "$pcrash" -gt 0 || "$crash" -ge "$CRASH_LOOP" || "$nan" -gt 0 || -n "$notfound" ]]; then status=FAIL; fi
+  # K5 movement: no green, a field that never circulates, or a player fxdrive that never moves = FAIL.
+  if [[ "$green" -lt 1 || "$ai_path" -lt 2000 || "$player_path" -lt 20 ]]; then status=FAIL; fi
   {
     printf '%s\n' "$status"
-    printf '[%s] %s track=%s rc=%s begin=%s perf=%s crash-track=%s player-crash=%s nan-pose=%s dt=%ss\n' \
-      "$status" "$name" "$track" "$rc" "$begin" "$perf" "$crash" "$pcrash" "$nan" "$dt"
+    printf '[%s] %s track=%s rc=%s begin=%s perf=%s crash-track=%s player-crash=%s nan-pose=%s green=%s ai_lap_max=%s ai_path=%s player_path=%s dt=%ss\n' \
+      "$status" "$name" "$track" "$rc" "$begin" "$perf" "$crash" "$pcrash" "$nan" "$green" "$ai_lap" "$ai_path" "$player_path" "$dt"
     printf '%s\n' "$notfound"
     printf '%s\n' "$meshes"
   } > "$RESULTS_DIR/$idx"
