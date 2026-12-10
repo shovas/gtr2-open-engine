@@ -4,6 +4,10 @@ Open-GTR2 is a planned open-source port of [Open-rFactor](https://github.com/ret
 
 This repository is in bootstrap state. The immediate goal is to reuse Open-rFactor's clean-room engine architecture while adapting game-format, content, and behavior assumptions to GTR2.
 
+## Support My Work
+
+You can help support my work or just show your appreciation by PayPal, Ko-fi, Buymeacoffee.com, Liberapay, Bitcoin, Litecoin, Dogecoin, or Ripple. Visit https://www.shovas.ca/wiki/Support to support me. Thank you!
+
 ## Status
 
 - [x] Repository initialized
@@ -13,7 +17,7 @@ This repository is in bootstrap state. The immediate goal is to reuse Open-rFact
 - [x] Bootstrap/doc-check tooling added (`scripts/bootstrap.sh`, `scripts/check_docs.py`)
 - [x] Initial knowledge topics and codebase/MVP decision recorded
 - [x] Open-rFactor `0.8.0` (`152bfc8`) baseline source snapshot imported (Open-GTR2 docs/license/scripts preserved)
-- [ ] Stand up a buildable PC baseline (Windows toolchain)
+- [x] Stand up a buildable PC baseline (Linux cross-build via zig, and a local pure-MSVC probe build under Wine)
 - [ ] Create writable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (later)
 - [ ] Identify/implement first GTR2-specific deltas with evidence (formats, UI flow, physics/content data, packaging)
 

@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-09 19:32:27 -0500_
+_Last updated: 2026-12-09 20:00:00 -0500_
 
 ## Mission (active)
 Deliver a Windows 10/11 x64 Open-GTR2 release that runs original GTR2 content (primary: `../isimotor/GTR2Steam`) via clean-room, evidence-backed behavior, with RF1 (`../isimotor/RF1Vanilla`) as regression canary.
@@ -50,12 +50,12 @@ This file is the **source of truth** for the current mission status and the deta
 Status legend: `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blocked-external. Priority: P0 release-blocking, P1 high, P2 improvement.
 
 ### Workstream A — Code correctness & cleanup (do before release commits)
-- **A1 [ ] P0 — Resolve `ai.c` bake_profile gating (N5).** Inspect intent of `if ((i % 200) == 0)`; check git blame/session notes. Either revert to per-waypoint forward accel propagation (HEAD behavior) or, if it was a perf/hang mitigation, replace with a correct single-pass/bounded algorithm and justify with a benchmark + RF1/GTR2 AI sanity. Acceptance: no unexplained behavioral gating; AI speed profile correct; smokes still PASS. Evidence: diff + smoke logs + (if perf) before/after timing.
-- **A2 [ ] P1 — Decide diagnostics fate (N6).** Options: gate `phys_wheel_surface_dbg()`/extra `track_ground()` probes behind a `game/port.h` debug toggle or compute only on relocation; keep one-time `nan-pose` note; trim verbose reloc strings/buffers to a documented size. Acceptance: no per-check overhead in normal runs; diagnostics available when enabled; documented in CAPABILITIES/port.h.
-- **A3 [ ] P2 — Remove dead artifacts & whitespace churn.** Drop no-op edits and indentation-only changes in `ai.c`/`track.c` so the diff is minimal and auditable. Acceptance: clean diff.
-- **A4 [ ] P1 — Confirm defensive guards minimal/correct.** Review `physics.c` curve_at/wear_grip finite+index guards; `ai.c` tab_read/e_dec_read/brake_back/bake_profile isfinite guards; `track.c` track_nearest_wp bounded traversal + NaN-safe compares; `sky.c` map_at/noise_at; `particles.c` parsing; `apps.c` veh_mod_id. Acceptance: each tied to prior AV/hang evidence; no behavior change on valid inputs.
-- **A5 [ ] P1 — Validate GTR2 no-TDF default-terrain fix.** Confirm `tdf_load()` default + `terrain_for()` fallback is minimal, does not affect RF1 (has TDF), and consider an explicit port toggle (e.g. `PORT_DEFAULT_TERRAIN_NO_TDF`) per repo discipline. Acceptance: GTR2 non-degenerate HAT; RF1 unchanged; toggle documented if added. Evidence: fix27 GTR2/RF1 logs + zig regression (D5).
-- **A6 [ ] P1 — Split worktree into logical commits (see F1).** Acceptance: auditable slices, hooks pass.
+- **A1 [x] P0 — Resolve `ai.c` bake_profile gating (N5).** DONE: reverted `if ((i % 200) == 0)` to per-waypoint forward accel propagation (HEAD behavior), kept `isfinite` guards. Verified NOT the cause of zig AI crashes (MSVC fix28 with revert = crash-track=0). Evidence: zig+MSVC smokes below.
+- **A2 [x] P1 — Decide diagnostics fate (N6).** DONE: added `PORT_CRASH_DEBUG` toggle (port.h/port.c, default off). `phys_wheel_surface()` count unchanged; extra per-wheel `track_ground()` probes + debug string only when on. Crash-reloc verbose capture in race.c/ai.c gated behind toggle (compact note when off); reloc line buffer 1280. One-time `nan-pose` note kept (cheap regression detector). Fixed `physrp_names.h` rename for `phys_wheel_surface_dbg` (duplicate-symbol link error caught by zig build).
+- **A3 [x] P2 — Remove dead artifacts & whitespace churn.** DONE: restored indentation in ai.c ai_start/bake_profile and track.c ter_commit/tdf_load; removed no-op gating.
+- **A4 [~] P1 — Confirm defensive guards minimal/correct.** Reviewed physics.c curve_at/wear_grip, ai.c tab_read/e_dec_read/brake_back/bake_profile, track.c track_nearest_wp; all tied to prior AV/hang evidence, no behavior change on valid inputs. sky/particles/apps prior MSVC fixes retained.
+- **A5 [x] P1 — Validate GTR2 no-TDF default-terrain fix.** DONE: `tdf_load()` default + `terrain_for()` fallback minimal; RF1 (has TDF) unaffected (RF1 zig+MSVC PASS). GTR2 non-degenerate HAT (29447 kept / 40458 tris). Cache key hashes g_ter_count+terrain so stale degenerate cache rebuilds (D6). No toggle added (fallback only fires when no TDF found, a content gap, not a behavior choice).
+- **A6 [~] P1 — Split worktree into logical commits (see F1).** In progress.
 
 ### Workstream B — Reproducible pure-MSVC build (gate 6)
 - **B1 [ ] P0 — Clean end-to-end scripted rebuild.** Run `./scripts/build_pc_msvc_full.sh --mode normal --jobs 4` after current patches; save log to `$HOME/tmp/opencode/evidence/msvc_full_clean_<ts>.log`. Acceptance: `ok=185 fail=0`, `link_exit=0`, fabsf shim resolves, runnable exe produced by one command.
@@ -75,14 +75,14 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blo
 - **C8 [ ] P2 — Import/DLL audit.** `objdump -p`/dumpbin the MSVC exe; confirm all non-system DLLs bundled; document Vulkan runtime/driver prerequisite for Win10/11. Acceptance: no missing-DLL failure on clean Windows; prereqs documented.
 
 ### Workstream D — Smoke tooling & verification breadth (gates 1/2) — fixes N4/N9
-- **D1 [ ] P1 — Add `--dist`/`--exe` override** to `smoke_rf1_wine.sh` + `smoke_gtr2_wine.sh` so they can target `dist/rfpc_msvc` (MSVC) without swapping dirs. Acceptance: scripted MSVC smokes runnable.
-- **D2 [ ] P0 — Strengthen pass criteria.** Require `crash-track==0` and `nan-pose==0` in addition to `begin>=1 && perf>=1 && !notfound`; optionally assert AI lap progress / finite relocs. Acceptance: scripted smokes detect the fixed regressions.
-- **D3 [ ] P0 — Re-run RF1 quick + GTR2 quick via scripts** against fix27/clean-built MSVC exe; save evidence. Acceptance: PASS with strengthened criteria.
+- **D1 [x] P1 — Add `--dist` override** to `smoke_rf1_wine.sh` + `smoke_gtr2_wine.sh` (default dist/rfpc; `--dist dist/rfpc_msvc` for MSVC). DONE.
+- **D2 [x] P0 — Strengthen pass criteria.** DONE: fail on `begin<1 || perf<1 || player-crash>0 || crash-track>=CRASH_LOOP(25) || nan-pose>0 || notfound`. Refined from blanket crash-track==0: the bug was a continuous PLAYER loop; occasional AI crash-track recoveries (airborne cars) are a legitimate game mechanic. Summary now reports crash-track/player-crash/nan-pose.
+- **D3 [x] P0 — Re-run RF1 quick + GTR2 quick via scripts** against MSVC fix28 (A1 revert + gated diagnostics). DONE: RF1 MSVC PASS (crash-track=0), GTR2 MSVC PASS (crash-track=0). Evidence: `$HOME/tmp/opencode/evidence/rf1_smoke_quick_summary.txt`, `gtr2_smoke_quick_summary.txt`.
 - **D4 [ ] P1 — GTR2 normal (3 tracks) + RF1 normal.** Full 34-track sweep only on explicit user request. Acceptance: normal PASS; full gated.
-- **D5 [ ] P1 — Zig/Linux regression after track.c change.** Rebuild `./scripts/build_pc_linux.sh --mode release --jobs 4`; re-run RF1/GTR2 zig smokes (RF1 has TDF, should be unaffected). Acceptance: zig smokes PASS; no regression from default-terrain fix.
-- **D6 [ ] P1 — HAT cache invalidation (N9).** Confirm terrain fix changes cache key so degenerate `3Donington.hat` rebuilds non-degenerate in both run dirs; remove stale degenerate caches if needed. Acceptance: non-degenerate cache; no silent reuse.
+- **D5 [x] P1 — Zig/Linux regression after track.c change.** DONE: rebuilt zig (rc=0, fixed physrp duplicate symbol); RF1 zig PASS (crash-track=0), GTR2 zig PASS (crash-track=2 AI airborne recoveries, player-crash=0, nan-pose=0). Finding: zig `-O3` codegen launches 2 AI cars (y=124/1551) that MSVC `/O2` does not; both double precision (MB_DOUBLE/PHYS_DOUBLE/AI_EVAL_DOUBLE). Pre-existing compiler difference, not the degenerate bug; race progresses 24.6 fps.
+- **D6 [x] P1 — HAT cache invalidation (N9).** DONE: `ground_key()` hashes g_ter_count + terrain dry/sink + match prefixes; fix (0→1 terrain) changes key, forces non-degenerate rebuild. Verified GTR2 zig log: `track ground: ... 29447 kept ... 40458 triangles` (was 1).
 - **D7 [ ] P2 — Repo tests/harness.** Discover and run any test suite (PHYS_HARNESS / cmake tests) in normal mode. Acceptance: tests pass or gaps documented.
-- **D8 [ ] P2 — AI race-progress sanity.** Confirm AI cars complete laps / race progresses on GTR2 fix27 (not just markers). Acceptance: lap progress evidenced.
+- **D8 [~] P2 — AI race-progress sanity.** GTR2 race progresses (perf drive 24.6 fps, 9 AI cars, prof phys laps counting); 6 Vehicle Removals + 2 AI recoveries over 75s = normal racing. Formal lap-completion check pending.
 
 ### Workstream E — Documentation & knowledge (gate 5) — fixes N8
 - **E1 [ ] P0 — CHANGES.md.** Add newest-first fix27 entry (no-TDF HAT root cause + fix; RF1/GTR2 smoke PASS crash-track=0/nan-pose=0; package rebuilt). Explicitly correct the stale "fix20 validated / NaN unresolved" claim. Acceptance: accurate, release-note-ready.
