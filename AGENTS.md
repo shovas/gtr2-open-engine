@@ -1,10 +1,10 @@
 # AGENTS.md (Open-GTR2)
 
 ## What this repo is
-- Bootstrap repo for **Open-GTR2**: a planned clean-room port of `../Open-rFactor` targeting GTR2 (ISI/SimBin 2006), not rFactor 1.
-- Current state: documentation/scaffold only. No engine source/build scripts here yet.
+- Clean-room **Open-GTR2** project: a port of `../Open-rFactor` targeting GTR2 (ISI/SimBin 2006), not rFactor 1. Engine source, build/package scripts, and Wine-validated artifacts exist; this is no longer a doc-only scaffold.
+- Current state: RF1 and GTR2 race/drive smokes pass on the MSVC build; active work is GTR2 UI assets/profile flow, release provenance, tooling hardening, broader verification, docs, and the external native-Windows GUI check.
 - Read first: `README.md`, `docs/OPEN_RFACTOR.md`, `docs/AGENTSHARE.md`, `docs/ISIMOTOR.md`, then `knowledge/INDEX.md` for topic lookup.
-- Current mission/plan (source of truth): `docs/MISSION.md` — active objective, acceptance gates, evidenced state, and the detailed next-steps task plan (workstreams A–G with task IDs, priority, status, concrete commands, and evidence paths). Read it at session start; execute/track tasks there and keep each task's status/evidence current. Do not mark the mission complete until every acceptance gate is met or recorded as an external/manual blocker.
+- Current mission/plan (source of truth): `docs/MISSION.md` — active objective, acceptance gates, evidenced state, and the detailed task plan. Completed workstreams A–G are history; active workstreams H–O cover GTR2 UI, provenance, tooling, verification, packaging, docs, external Windows validation, and closeout. Read it at session start; choose the highest-priority pending task whose dependencies are met, execute/track it there, and keep each task's status/evidence current. Do not mark the mission complete until every acceptance gate is met or recorded as an external/manual blocker.
 
 ## Non-negotiable constraints
 - **Clean-room only.** Do not copy original game code/assets or decompiled original-binary output into this repo (including from `/home/agentshare/gtr2.1`). Behavior must be justified by observable evidence/formats from legally owned copies.
@@ -22,6 +22,9 @@
 - Bootstrap local hooks: `./scripts/bootstrap.sh`
 - Doc checks: `python3 scripts/check_docs.py --mode quick|normal|full` (default `normal`; applies `nice`/`ionice` defaults, reports elapsed/max RSS).
 - For Open-rFactor build/check commands (Windows/PC): see `docs/OPEN_RFACTOR.md` (source of truth: `../Open-rFactor/README.md`, `platforms/pc/build_pc.ps1`, `tools/ci_pc.py`).
+- MSVC build: `./scripts/build_pc_msvc_full.sh --mode normal --jobs 4` (currently outputs under `$HOME/tmp/opencode/msvc-full-*`; task J3 adds staging).
+- Wine smokes: `./scripts/smoke_rf1_wine.sh --mode quick --dist dist/rfpc_msvc --timeout 75` and the GTR2 equivalent.
+- Package/verify: `./scripts/package_msvc_release.sh` or `./scripts/package_win64_release.sh`; then `sha256sum -c dist/*.SHA256SUMS.txt`.
 - Quick sanity after edits: `git status` and `python3 scripts/check_docs.py --mode quick`.
 
 ## When adding tooling/code (apply from day 1)
