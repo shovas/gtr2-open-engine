@@ -83,26 +83,23 @@ This file is the **source of truth** for the current mission status and the deta
   - Evidence: `evidence/h7_assets.log`.
 
 ### Workstream I — Release provenance and artifact integrity
-- **I1 [ ] P0 — Add truthful provenance generation.**
-  - Extend both package scripts (or a shared helper) to emit `BUILD_INFO.txt` with: full and short commit, branch, `dirty` flag, build start/end UTC, compiler/linker versions, build mode/flags, host, builder label, exe SHA-256, and package SHA-256 (after zip).
-  - Use `git rev-parse HEAD`, `git status --porcelain`, `git describe --always --dirty`; do not claim a commit that was not built.
-  - Acceptance: extracted `BUILD_INFO.txt` matches `git rev-parse HEAD`, `dirty=false`, and the packaged exe hash.
-  - Evidence: `evidence/i1_build_info.txt`.
-- **I2 [ ] P0 — Add a dirty-tree release guard.**
-  - Packaging/build orchestrator refuses to build a release from a dirty tree unless an explicit `--allow-dirty`/`ALLOW_DIRTY=1` is passed; when allowed, `BUILD_INFO` records `dirty=true` and the dirty paths hash.
-  - Acceptance: dirty tree fails cleanly; `--allow-dirty` still labels the artifact honestly.
-  - Evidence: negative-test log.
+- **I1 [x] P0 — Add truthful provenance generation.**
+  - Done: `scripts/release_provenance.sh` writes `BUILD_INFO.txt` for both package scripts: full/short commit, branch, `git describe`, `dirty` (+ `dirty_paths_sha256`), build start/end UTC, mode, toolchain text, host, builder label, `exe_version`, `exe_build_commit` (read from the exe's embedded `0.8.0 (<rev>)`), `exe_matches_head` (with a warning when false), `exe_sha256`, `exe_bytes`. The zip's own hash stays in `dist/*.SHA256SUMS.txt` (a file cannot contain its own hash).
+  - Acceptance: a clean package of the current zig build shows `source_commit_short=970838b`, `dirty=false`, `exe_build_commit=970838b`, `exe_matches_head=true`.
+  - Evidence: `dist/open-gtr2-win64/BUILD_INFO.txt` (zig package of HEAD `970838b`).
+- **I2 [x] P0 — Add a dirty-tree release guard.**
+  - Done: the package scripts refuse a dirty tree (exit 3) unless `--allow-dirty`; then `dirty=true` and the hash of the status list and changed file contents are recorded. `git status --porcelain --untracked-files=all` is used (this repository hides untracked files by default, and an untracked file is still part of what the package could miss).
+  - Acceptance: dirty tree fails cleanly; `--allow-dirty` labels the artifact honestly (`dirty=true`, hash present); both tested.
 - **I3 [ ] P0 — Rebuild both artifacts from a clean committed HEAD.**
   - After H/J/I changes land and are committed: clean zig build (`scripts/build_pc_linux.sh`), clean MSVC build (`scripts/build_pc_msvc_full.sh`), stage both dists, package both zips, regenerate checksums.
   - Do not reuse pre-fix binaries; verify the MSVC exe hash/size and the zig exe hash/size are new.
   - Acceptance: clean build logs; both zips' BUILD_INFO matches HEAD; checksums verify.
   - Evidence: `evidence/i3_msvc_build.log`, `evidence/i3_zig_build.log`, `dist/*.SHA256SUMS.txt`.
   - Dependencies: H1–H5, J1–J6, I1/I2/I4.
-- **I4 [ ] P0 — Add `scripts/verify_release_artifact.sh`.**
-  - Verify: zip exists; `.SHA256SUMS.txt` checks; expected top-level folder; required files (exe, runtime DLLs, packs, LICENSE/NOTICE/README, BUILD_INFO, rfpc.ini, SPIR-V cache); no probe exes; no `run/` runtime state; no game assets/secrets; BUILD_INFO commit equals current HEAD; dirty=false; exe hash matches staged exe.
-  - Support `--mode quick|normal|full`, `--jobs`, `--nice`, `--ionice`; `quick` checks metadata/contents, `normal` adds clean-extract Wine smoke.
-  - Acceptance: PASS on final zips; a deliberately injected stale exe/run file fails.
-  - Evidence: `evidence/i4_verify.txt`.
+- **I4 [x] P0 — Add `scripts/verify_release_artifact.sh`.**
+  - Done: checks the zip and its `.SHA256SUMS.txt`, the single top-level folder, the required files (exe, SDL3, BUILD_INFO, rfpc.ini, LICENSE/NOTICE/README, `run/cache/spirv`), no extra exes, no runtime state outside the shader cache, no game assets (`.GTR/.gtr/.SCN/.HDV/.VEH/.CAS/.GDB/.MAS/.PLR/.BIK/.DDS`), and BUILD_INFO's commit against HEAD (`--allow-head-diff` for auditing an older package), `dirty=false`, the exe hash and the exe's embedded build commit. `--mode quick` stops at metadata/contents; `normal` (default) also extracts cleanly and, with `--root GTR2_ROOT`, runs the Wine UI smoke on the extracted package.
+  - Acceptance: PASS on the current zig package; the stale MSVC package fails on its checksum/provenance (as it should before I3).
+  - Evidence: run output; `evidence/i4_verify.txt` to be recorded with the final packages.
 - **I5 [ ] P1 — Clean the MSVC staging directory.**
   - Remove `dist/rfpc_msvc/rfpc_fix20_good.exe`, `dist/rfpc_msvc/rfpc_fix21_strtof.exe`, and runtime state; keep only the current exe + runtime DLLs (or move stale probes to an evidence archive).
   - Acceptance: `find dist/rfpc_msvc -maxdepth 1 -name 'rfpc_fix*.exe'` empty; package verifier still PASS.

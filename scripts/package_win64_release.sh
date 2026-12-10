@@ -109,6 +109,10 @@ with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6
 print(out)
 PY
 
+if command -v sha256sum >/dev/null 2>&1; then
+  ( cd dist && sha256sum "$OUT_NAME.zip" > "$OUT_NAME.SHA256SUMS.txt" && sha256sum -c "$OUT_NAME.SHA256SUMS.txt" )
+fi
+
 ELAPSED=$(( $(date +%s) - START ))
 SIZE=$(du -sb "$DEST" 2>/dev/null | awk '{print $1}')
 ZSIZE=$(du -sb "$ZIP" 2>/dev/null | awk '{print $1}')
