@@ -11,6 +11,7 @@ typedef struct MasFile {
     size_t size;
     const uint8_t *packed;
     uint32_t packed_size;
+    uint8_t raw; /* packed points at an uncompressed member (GMOTORMAS10): do not free or inflate it */
     struct MasFile *next;
 } MasFile;
 

@@ -32,15 +32,16 @@ static unsigned bucket_for(const char *name) {
     return bucket_hash(name) % 1024;
 }
 
-static void store(MasLibrary *lib, const char *name, const uint8_t *packed, uint32_t packed_size) {
+static void store(MasLibrary *lib, const char *name, const uint8_t *packed, uint32_t packed_size, int raw) {
     unsigned bucket = bucket_for(name);
     for (MasFile *file = lib->buckets[bucket]; file; file = file->next) {
         if (str_eq(file->name, name)) {
-            free(file->data);
+            if (!file->raw) free(file->data);
             file->data = 0;
             file->size = 0;
             file->packed = packed;
             file->packed_size = packed_size;
+            file->raw = (uint8_t)(raw != 0);
             return;
         }
     }
@@ -50,6 +51,7 @@ static void store(MasLibrary *lib, const char *name, const uint8_t *packed, uint
     file->size = 0;
     file->packed = packed;
     file->packed_size = packed_size;
+    file->raw = (uint8_t)(raw != 0);
     file->next = lib->buckets[bucket];
     lib->buckets[bucket] = file;
     lib->count++;
@@ -562,15 +564,15 @@ void mas_index_free(MasIndex *index) {
     memset(index, 0, sizeof(*index));
 }
 
-int mas_load(MasLibrary *lib, uint8_t *data, size_t size) {
+static int mas_load_classic(MasLibrary *lib, uint8_t *data, size_t size) {
     uint32_t count;
     size_t directory_end;
     size_t cursor;
     uint32_t index;
-    if (size < 0x120 || lib->blob_count >= MAS_BLOBS) {
+    if (size < 0x120) {
         return 0;
     }
-    count = (uint32_t)data[20] | ((uint32_t)data[21] << 8) | ((uint32_t)data[22] << 16) | ((uint32_t)data[23] << 24);
+    count = rd32le(data + 20);
     directory_end = 0x20 + (size_t)count * 0x100;
     if (count == 0 || directory_end > size) {
         return 0;
@@ -584,16 +586,68 @@ int mas_load(MasLibrary *lib, uint8_t *data, size_t size) {
         const uint8_t *record = data + 0x20 + index * 0x100;
         char name[120];
         size_t n = mas_member_name(record, name, sizeof(name), 1);
-        uint32_t compressed;
-        compressed = (uint32_t)record[0xF4] | ((uint32_t)record[0xF5] << 8) | ((uint32_t)record[0xF6] << 16) | ((uint32_t)record[0xF7] << 24);
+        uint32_t compressed = rd32le(record + 0xF4);
         if (n == 0 || cursor + compressed > size) {
             break;
         }
-        store(lib, name, data + cursor, compressed);
+        store(lib, name, data + cursor, compressed, 0);
         cursor += compressed;
     }
     lib->archives++;
     return 1;
+}
+
+/* GMOTORMAS10 (GTR2 etc.): count at 16, 256-byte directory at 24, members at 24 + count*0x100.
+   A record is dummy(4), offset(4), unpacked(4), stored(4), name(240 bytes); stored == 0 or stored == unpacked
+   means the member is not compressed. Offsets are relative to the end of the directory. */
+static int mas_load_type0(MasLibrary *lib, uint8_t *data, size_t size) {
+    uint32_t count = rd32le(data + 16);
+    size_t data_start;
+    uint32_t index;
+    uint32_t loaded = 0;
+    if (count == 0 || count > 65536) {
+        return 0;
+    }
+    data_start = 24 + (size_t)count * 0x100;
+    if (data_start > size) {
+        return 0;
+    }
+    lib->blobs[lib->blob_count++] = data;
+    for (index = 0; index < count; index++) {
+        const uint8_t *record = data + 24 + (size_t)index * 0x100;
+        uint32_t offset = rd32le(record + 4);
+        uint32_t unpacked = rd32le(record + 8);
+        uint32_t stored = rd32le(record + 12);
+        uint32_t packed_size;
+        char name[120];
+        size_t n = mas_member_name(record + 16, name, sizeof(name), 1);
+        int raw = stored == 0 || stored == unpacked;
+        if (n == 0) {
+            continue;
+        }
+        packed_size = raw ? unpacked : stored;
+        if (packed_size == 0 || (uint64_t)data_start + offset + packed_size > size) {
+            continue;
+        }
+        store(lib, name, data + data_start + offset, packed_size, raw);
+        loaded++;
+    }
+    if (loaded == 0) {
+        lib->blob_count--;
+        return 0;
+    }
+    lib->archives++;
+    return 1;
+}
+
+int mas_load(MasLibrary *lib, uint8_t *data, size_t size) {
+    if (size < 0x18 || lib->blob_count >= MAS_BLOBS) {
+        return 0;
+    }
+    if (size >= 11 && memcmp(data, "GMOTORMAS10", 11) == 0) {
+        return mas_load_type0(lib, data, size);
+    }
+    return mas_load_classic(lib, data, size);
 }
 
 static const MasFile *find_entry(const MasLibrary *lib, const char *name) {
@@ -623,10 +677,16 @@ static const MasFile *find_entry(const MasLibrary *lib, const char *name) {
 const MasFile *mas_find(const MasLibrary *lib, const char *name) {
     MasFile *file = (MasFile *)find_entry(lib, name);
     if (file && !file->data) {
-        file->data = inflate_member(file->packed, file->packed_size, 0, &file->size);
-        if (!file->data) {
-            file->size = 0;
-            return 0;
+        if (file->raw) {
+            /* GMOTORMAS10 may store a member literally; it lives in the archive blob owned by MasLibrary. */
+            file->data = (uint8_t *)file->packed;
+            file->size = file->packed_size;
+        } else {
+            file->data = inflate_member(file->packed, file->packed_size, 0, &file->size);
+            if (!file->data) {
+                file->size = 0;
+                return 0;
+            }
         }
     }
     return file;
@@ -635,7 +695,7 @@ const MasFile *mas_find(const MasLibrary *lib, const char *name) {
 void mas_release(const MasFile *file) {
     MasFile *f = (MasFile *)file;
     if (f) {
-        free(f->data);
+        if (!f->raw) free(f->data);
         f->data = 0;
         f->size = 0;
     }
@@ -648,7 +708,7 @@ void mas_free(MasLibrary *lib) {
         while (file) {
             MasFile *next = file->next;
             free(file->name);
-            free(file->data);
+            if (!file->raw) free(file->data);
             free(file);
             file = next;
         }
