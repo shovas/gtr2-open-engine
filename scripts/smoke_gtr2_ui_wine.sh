@@ -24,7 +24,7 @@ export WINEPREFIX="${WINEPREFIX:-$WINEPREFIX_DEFAULT}"
 DISPLAY_NUM=":77"
 TIMEOUT_S=45
 SHOT_DELAY=18
-LOGDIR="$HOME/tmp/opencode/evidence"
+LOGDIR="${LOGDIR:-$HOME/tmp/opencode/evidence}"
 DIST_OVERRIDE=""
 # A rendered GTR2 menu has many colours and a bright background picture; the old text-only menu had ~255 colours
 # on black (mean 0.001). The thresholds leave room for a different menu page.
@@ -37,7 +37,10 @@ usage() {
 Usage: $0 [--mode quick|normal|full] [--root PATH] [--dist DIR] [--wine PATH] [--display :N]
           [--jobs N] [--nice N] [--ionice N] [--timeout S]
   --dist DIR  copy and run the rfpc.exe in DIR (default dist/rfpc; dist/rfpc_msvc for the MSVC build)
+  --jobs N    accepted for interface parity with the race smokes; this smoke is a single game
+              run holding pages in one process, so there is nothing to parallelize.
   The menu run holds the menus for --timeout seconds; a timeout (rc 124) is the expected end.
+  Logs go to \$LOGDIR (env-overridable).
 EOF
 }
 
@@ -86,8 +89,11 @@ mkdir -p "$LOGDIR"
 SUMMARY="$LOGDIR/gtr2_ui_smoke_${MODE}_summary.txt"
 : > "$SUMMARY"
 WORK=$(mktemp -d "${TMPDIR:-$HOME/tmp/opencode}/gtr2-ui-smoke.XXXXXX")
+XVFB_PID=""
 cleanup() {
   rm -rf "$WORK"
+  # Kill only the Xvfb this script started (never a shared one).
+  if [ -n "$XVFB_PID" ]; then kill "$XVFB_PID" 2>/dev/null || true; fi
 }
 trap cleanup EXIT
 
@@ -99,10 +105,12 @@ if ! command -v import >/dev/null 2>&1; then echo "ImageMagick import not found 
 # Ensure Xvfb is up (best-effort, shared with the other smokes).
 if ! xdpyinfo -display "$DISPLAY_NUM" >/dev/null 2>&1; then
   Xvfb "$DISPLAY_NUM" -screen 0 1280x1024x24 >"$LOGDIR/xvfb_gtr2_ui.log" 2>&1 &
+  XVFB_PID=$!
   sleep 1
 fi
 export DISPLAY="$DISPLAY_NUM"
-export PATH="$(dirname "$WINE_BIN"):$PATH"
+PATH="$(dirname "$WINE_BIN"):$PATH"
+export PATH
 
 # A private copy of the distribution: the real dist's run/ state (profiles, logs) stays untouched.
 cp -a "$DIST_DIR/." "$WORK/"

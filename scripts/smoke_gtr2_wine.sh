@@ -17,21 +17,29 @@ WINEPREFIX_DEFAULT="$HOME/tmp/opencode/wineprefix-gtr2"
 export WINEPREFIX="${WINEPREFIX:-$WINEPREFIX_DEFAULT}"
 DISPLAY_NUM=":77"
 TIMEOUT_S=90
-LOGDIR="$HOME/tmp/opencode/evidence"
+LOGDIR="${LOGDIR:-$HOME/tmp/opencode/evidence}"
 DIST_OVERRIDE=""
+TRACKS=""
 # A crash-track relocation count at/above this is treated as a degenerate loop (the no-ground bug), not racing.
 CRASH_LOOP=25
 
 usage() {
   cat <<EOF
-Usage: $0 [--mode quick|normal|full] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S]
-  --dist DIR  run the rfpc.exe in DIR (default dist/rfpc; use dist/rfpc_msvc for the MSVC probe build)
+Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S]
+  --dist DIR   run the rfpc.exe in DIR (default dist/rfpc; use dist/rfpc_msvc for the MSVC probe build)
+  --tracks     comma-separated track names to run from the mode's case list (e.g.
+               --tracks 3Anderstorp,3Spa with --mode full runs only those; a name not in the
+               list is an error). This is how targeted coverage runs avoid a full 34-track sweep.
+  --jobs N     run up to N cases concurrently; each case then gets its own run dir (run/<name>,
+               via --run) seeded with the SPIR-V cache, so autotest.txt/log.txt never clobber.
+               N=1 keeps the shared warm run dir. Logs go to \$LOGDIR (env-overridable).
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --mode) MODE="$2"; shift 2;;
+    --tracks) TRACKS="$2"; shift 2;;
     --root) ROOT="$2"; shift 2;;
     --dist) DIST_OVERRIDE="$2"; shift 2;;
     --wine) WINE_BIN="$2"; shift 2;;
@@ -67,69 +75,156 @@ case "$MODE" in
   *) echo "invalid --mode: $MODE" >&2; exit 2;;
 esac
 
+# --tracks: keep only the named tracks of this mode's case pool; an unknown name is an error
+# (it usually means the track is only in the full pool: use --mode full --tracks ...).
+if [ -n "$TRACKS" ]; then
+  IFS=',' read -ra wants <<< "$TRACKS"
+  FILTERED=(); MISSING=()
+  for want in "${wants[@]}"; do
+    found=0
+    for case in "${CASES[@]}"; do
+      IFS='|' read -r t _ _ <<< "$case"
+      if [ "$t" = "$want" ]; then FILTERED+=("$case"); found=1; fi
+    done
+    if [ "$found" -eq 0 ]; then MISSING+=("$want"); fi
+  done
+  if [ ${#MISSING[@]} -gt 0 ]; then
+    echo "unknown --tracks value(s) not in the $MODE case list: ${MISSING[*]}" >&2
+    echo "(the 34-track pool is --mode full; run e.g. --mode full --tracks <names> for targeted coverage)" >&2
+    exit 2
+  fi
+  CASES=("${FILTERED[@]}")
+fi
+
+case "$JOBS" in ''|*[!0-9]*) echo "invalid --jobs: $JOBS" >&2; exit 2;; esac
+[ "$JOBS" -ge 1 ] || { echo "invalid --jobs: $JOBS (need >= 1)" >&2; exit 2; }
+# Concurrent per-case run dirs only pay off (and are only safe against clobbering) with >1 case:
+# a single case keeps the shared warm run dir whatever --jobs says.
+PARALLEL=0; [ "$JOBS" -gt 1 ] && [ ${#CASES[@]} -gt 1 ] && PARALLEL=1
+
 mkdir -p "$LOGDIR"
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 DIST_DIR="${DIST_OVERRIDE:-$REPO_DIR/dist/rfpc}"
 RUN_DIR="$DIST_DIR/run"
 mkdir -p "$RUN_DIR"
-LOG_FILE="$RUN_DIR/log.txt"
 SUMMARY="$LOGDIR/gtr2_smoke_${MODE}_summary.txt"
 : > "$SUMMARY"
+RESULTS_DIR=$(mktemp -d "${TMPDIR:-$HOME/tmp/opencode}/smoke-gtr2.XXXXXX")
+XVFB_PID=""
+cleanup() {
+  # Kill only the Xvfb this script started (never a shared one), and drop scratch results.
+  if [ -n "$XVFB_PID" ]; then kill "$XVFB_PID" 2>/dev/null || true; fi
+  if [ -n "$RESULTS_DIR" ]; then rm -rf "$RESULTS_DIR"; fi
+}
+trap cleanup EXIT
 
 if [[ ! -x "$WINE_BIN" ]]; then echo "wine not found: $WINE_BIN" >&2; exit 2; fi
 if [[ ! -d "$ROOT" ]]; then echo "root not found: $ROOT" >&2; exit 2; fi
 if [[ ! -d "$DIST_DIR" ]]; then echo "dist not found: $DIST_DIR (build first)" >&2; exit 2; fi
 
-# Ensure Xvfb is up (best-effort).
+# Ensure Xvfb is up (best-effort, shared with the other smokes).
 if ! xdpyinfo -display "$DISPLAY_NUM" >/dev/null 2>&1; then
-  Xvfb "$DISPLAY_NUM" -screen 0 1280x1024x24 >/tmp/agent-xvfb.log 2>&1 &
+  Xvfb "$DISPLAY_NUM" -screen 0 1280x1024x24 >"$LOGDIR/xvfb_gtr2.log" 2>&1 &
+  XVFB_PID=$!
   sleep 1
 fi
 
 export DISPLAY="$DISPLAY_NUM"
-export PATH="$(dirname "$WINE_BIN"):$PATH"
+PATH="$(dirname "$WINE_BIN"):$PATH"
+export PATH
 
 start_ts=$(date +%s)
-pass=0; fail=0; total=0
-echo "mode=$MODE jobs=$JOBS nice=$NICE_N ionice=$IONICE_C cases=${#CASES[@]} root=$ROOT" | tee -a "$SUMMARY"
+pass=0; fail=0; total=${#CASES[@]}
+echo "mode=$MODE jobs=$JOBS nice=$NICE_N ionice=$IONICE_C cases=$total root=$ROOT" | tee -a "$SUMMARY"
 
-for case in "${CASES[@]}"; do
-  IFS='|' read -r track veh name <<< "$case"
-  total=$((total+1))
-  cat > "$RUN_DIR/autotest.txt" <<TXT
+# run_case <idx> <track> <veh> <name>: one wine race run; writes $RESULTS_DIR/<idx>
+# (status, detail line, optional notfound line, optional meshes line) and keylines/stdout.
+run_case() {
+  local idx="$1" track="$2" veh="$3" name="$4"
+  local rundir="$RUN_DIR" extra=()
+  if [ "$PARALLEL" -eq 1 ]; then
+    # Each concurrent case needs its own run dir: autotest.txt and log.txt are per run.
+    rundir="$RUN_DIR/$name"
+    mkdir -p "$rundir"
+    extra=(--run "run/$name")
+    # Wine cannot compile shaders at runtime (dynamic glslang yields no code): seed the
+    # generic SPIR-V cache the dist ships, or a fresh run dir would render nothing.
+    if [ -d "$RUN_DIR/cache/spirv" ] && [ ! -d "$rundir/cache/spirv" ]; then
+      mkdir -p "$rundir/cache"
+      cp -r "$RUN_DIR/cache/spirv" "$rundir/cache/spirv"
+    fi
+  fi
+  local logfile="$rundir/log.txt"
+  cat > "$rundir/autotest.txt" <<TXT
 track=$track
 veh=$veh
 race
 drive
 TXT
+  local t0 rc begin perf crash pcrash nan notfound meshes dt status
   t0=$(date +%s)
-  : > "$LOG_FILE"
-  cmd_prefix=()
+  : > "$logfile"
+  local cmd_prefix=()
   if command -v nice >/dev/null 2>&1; then cmd_prefix+=(nice -n "$NICE_N"); fi
   if command -v ionice >/dev/null 2>&1; then cmd_prefix+=(ionice -c "$IONICE_C"); fi
   set +e
-  (cd "$DIST_DIR" && "${cmd_prefix[@]}" timeout "$TIMEOUT_S" "$WINE_BIN" rfpc.exe --root "$ROOT" --loglevel 2 > "$LOGDIR/rfpc_gtr2_${name}.stdout" 2>&1)
+  (cd "$DIST_DIR" && "${cmd_prefix[@]}" timeout "$TIMEOUT_S" "$WINE_BIN" rfpc.exe --root "$ROOT" ${extra[@]+"${extra[@]}"} --loglevel 2 > "$LOGDIR/rfpc_gtr2_${name}.stdout" 2>&1)
   rc=$?
   set -e
-  begin=$(grep -c "session: Race begins" "$LOG_FILE" 2>/dev/null || true)
-  perf=$(grep -c "perf drive" "$LOG_FILE" 2>/dev/null || true)
-  crash=$(grep -c "why=crash-track" "$LOG_FILE" 2>/dev/null || true)
+  begin=$(grep -c "session: Race begins" "$logfile" 2>/dev/null || true)
+  perf=$(grep -c "perf drive" "$logfile" 2>/dev/null || true)
+  crash=$(grep -c "why=crash-track" "$logfile" 2>/dev/null || true)
   # The degenerate-HAT bug was a continuous PLAYER crash-track relocation loop (car stuck at the start).
   # Occasional AI crash-track recoveries (airborne cars) are a legitimate game mechanic; fail on any player
   # crash-track, or a relocation loop (>= CRASH_LOOP threshold), or any NaN pose.
-  pcrash=$(grep "why=crash-track" "$LOG_FILE" 2>/dev/null | grep -c " player " || true)
-  nan=$(grep -c "why=nan-pose" "$LOG_FILE" 2>/dev/null || true)
-  notfound=$(grep "Track not loaded\|autotest:.*not found" "$LOG_FILE" 2>/dev/null | head -1 || true)
+  pcrash=$(grep "why=crash-track" "$logfile" 2>/dev/null | grep -c " player " || true)
+  nan=$(grep -c "why=nan-pose" "$logfile" 2>/dev/null || true)
+  notfound=$(grep "Track not loaded\|autotest:.*not found" "$logfile" 2>/dev/null | head -1 || true)
+  meshes=$(grep "track: .*meshes" "$logfile" 2>/dev/null | tail -1 || true)
   dt=$(( $(date +%s) - t0 ))
   status=PASS
-  if [[ "$begin" -lt 1 || "$perf" -lt 1 || "$pcrash" -gt 0 || "$crash" -ge "$CRASH_LOOP" || "$nan" -gt 0 || -n "$notfound" ]]; then status=FAIL; fail=$((fail+1)); else pass=$((pass+1)); fi
-  echo "[$status] $name track=$track rc=$rc begin=$begin perf=$perf crash-track=$crash player-crash=$pcrash nan-pose=$nan dt=${dt}s" | tee -a "$SUMMARY"
-  if [[ -n "$notfound" ]]; then echo "  $notfound" | tee -a "$SUMMARY"; fi
-  grep "track: .*meshes" "$LOG_FILE" | tail -1 >> "$SUMMARY" || true
-  (echo "# $name $track $veh rc=$rc begin=$begin perf=$perf crash-track=$crash nan-pose=$nan"; grep -n "Track not loaded\|autotest:.*not found\|session: Race begins\|perf drive\|track: .*meshes\|why=crash-track\|why=nan-pose" "$LOG_FILE" | head -8) > "$LOGDIR/gtr2_${name}_keylines.txt" || true
-  sleep 0.2
- done
+  if [[ "$begin" -lt 1 || "$perf" -lt 1 || "$pcrash" -gt 0 || "$crash" -ge "$CRASH_LOOP" || "$nan" -gt 0 || -n "$notfound" ]]; then status=FAIL; fi
+  {
+    printf '%s\n' "$status"
+    printf '[%s] %s track=%s rc=%s begin=%s perf=%s crash-track=%s player-crash=%s nan-pose=%s dt=%ss\n' \
+      "$status" "$name" "$track" "$rc" "$begin" "$perf" "$crash" "$pcrash" "$nan" "$dt"
+    printf '%s\n' "$notfound"
+    printf '%s\n' "$meshes"
+  } > "$RESULTS_DIR/$idx"
+  (echo "# $name $track $veh rc=$rc begin=$begin perf=$perf crash-track=$crash nan-pose=$nan"; grep -n "Track not loaded\|autotest:.*not found\|session: Race begins\|perf drive\|track: .*meshes\|why=crash-track\|why=nan-pose" "$logfile" | head -8) > "$LOGDIR/gtr2_${name}_keylines.txt" || true
+}
+
+# emit_result <idx>: print the case's lines in case order and count it.
+emit_result() {
+  local f="$RESULTS_DIR/$1" st detail nf meshes
+  st=$(sed -n 1p "$f"); detail=$(sed -n 2p "$f"); nf=$(sed -n 3p "$f"); meshes=$(sed -n 4p "$f")
+  echo "$detail" | tee -a "$SUMMARY"
+  if [ -n "$nf" ]; then echo "  $nf" | tee -a "$SUMMARY"; fi
+  if [ -n "$meshes" ]; then echo "$meshes" | tee -a "$SUMMARY"; fi
+  if [ "$st" = PASS ]; then pass=$((pass+1)); else fail=$((fail+1)); fi
+}
+
+idx=0
+if [ "$PARALLEL" -eq 1 ]; then
+  for case in "${CASES[@]}"; do
+    IFS='|' read -r track veh name <<< "$case"
+    idx=$((idx+1))
+    while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n || true; done
+    run_case "$idx" "$track" "$veh" "$name" &
+  done
+  wait || true
+  idx=1
+  while [ "$idx" -le "$total" ]; do emit_result "$idx"; idx=$((idx+1)); done
+else
+  for case in "${CASES[@]}"; do
+    IFS='|' read -r track veh name <<< "$case"
+    idx=$((idx+1))
+    run_case "$idx" "$track" "$veh" "$name"
+    emit_result "$idx"
+    sleep 0.2
+  done
+fi
 
 elapsed=$(( $(date +%s) - start_ts ))
 echo "result pass=$pass fail=$fail total=$total elapsed_s=$elapsed" | tee -a "$SUMMARY"
