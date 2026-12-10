@@ -10453,10 +10453,16 @@ int track_grid_count(void) {
     return g_grid_count <= 0 ? 0 : n < GRID_SLOTS ? n : GRID_SLOTS;
 }
 
-/* K11 diagnostic: where track_grid really put a car — the index asked for, the slot it read, which branch answered. */
+/* K11 diagnostic: where track_grid really put a car — the index asked for, the slot it read, which branch answered.
+   Consecutive repeats (race.c asks for the player's slot on every placement pass) are logged once. */
 static void grid_note(const char *how, int given, int used, const float pos[3], float yaw) {
+    static char last[64];
     char line[224];
+    char key[64];
     if (given >= 20) return;
+    snprintf(key, sizeof(key), "%s %d %d %.2f %.2f %.2f", how, given, used, pos[0], pos[1], pos[2]);
+    if (strcmp(key, last) == 0) return;
+    str_copy(last, sizeof(last), key);
     snprintf(line, sizeof(line),
              "track_grid: %s given=%d used=%d on=%d count=%d size=%d start_loc=%d pos=(%.3f %.3f %.3f) yaw=%.3f",
              how, given, used, used >= 0 && used < GRID_SLOTS ? g_grid_on[used] : 0, g_grid_count, g_grid_size,

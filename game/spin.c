@@ -458,6 +458,10 @@ typedef struct GenCtx {
     int def_count;
     int mode;
     int dash_high;
+    /* 1 for a race model (VARIANT_RACE): the showroom-only <EXPO> lines (its floor, its Reflect=True variants) are
+       cut, like <SPIN>'s already are. Left in, an *_EXPO_FLOOR plane that sits in the root SLOT instance becomes the
+       model's placement front (spin.c measure) and body feeler box, posing the car metres off its grid slot. */
+    int race;
     char vehdir[96];
     char teamdir[256];
 } GenCtx;
@@ -2636,6 +2640,10 @@ static void expand_gen_line(const char *line, const GenCtx *ctx, char *out, size
             cut = ctx->mode == GEN_SPIN;
         } else if (strcasecmp(name, "SPIN") == 0) {
             cut = ctx->mode != GEN_SPIN;
+        } else if (strcasecmp(name, "EXPO") == 0) {
+            /* The exhibition's meshes (spec: the showroom's floor and its Reflect=True copies of the body, wheels,
+               seat): only a race model's own detail level runs here, so cut them outside the showroom. */
+            cut = ctx->race;
         } else if (level) {
             cut = ctx->mode != level;
         } else if (strcasecmp(name, "DASHLOW") == 0) {
@@ -5095,6 +5103,8 @@ static void measure(void) {
     float minx = 1e9f, miny = 1e9f, minz = 1e9f;
     float maxx = -1e9f, maxy = -1e9f, maxz = -1e9f;
     float dx, dy, dz;
+    float box_z = 0.0f;
+    int minz_at = -1;
     for (i = 0; i < g_part_count; i++) {
         /* Glow quads reach out past the body. */
         if (g_parts[i].scene || g_parts[i].light || g_parts[i].disc ||
@@ -5105,7 +5115,10 @@ static void measure(void) {
             const float *s = g_parts[i].verts + (size_t)v * 8;
             if (s[0] < minx) minx = s[0];
             if (s[1] < miny) miny = s[1];
-            if (s[2] < minz) minz = s[2];
+            if (s[2] < minz) {
+                minz = s[2];
+                minz_at = i;
+            }
             if (s[0] > maxx) maxx = s[0];
             if (s[1] > maxy) maxy = s[1];
             if (s[2] > maxz) maxz = s[2];
@@ -5123,6 +5136,7 @@ static void measure(void) {
     }
     g_floor_lift = -miny;
     g_front_z = minz < 1e8f ? minz : -2.0f;
+    box_z = g_front_z;
     if (g_variant == VARIANT_RACE && g_m->feel.ok) {
         /* The placement's front (spec_placement 3.3; sub_590CB0, sub_5893A0, sub_589540): the smallest z of the box of the
            root's meshes of the best mark (sub_589310: LODIn 0, then not a shadow object made, then not CollTarget: the
@@ -5142,6 +5156,52 @@ static void measure(void) {
             }
         }
         if (z < 1e8f) g_front_z = z;
+    }
+    if (g_variant == VARIANT_RACE) {
+        char line[512];
+        const char *in = "-";
+        float mc0 = 0, mc1 = 0, mc2 = 0, mr = 0, li = 0;
+        int corner = 0, scene = 0;
+        if (minz_at >= 0 && minz_at < g_part_count) {
+            const SpinPart *p = &g_parts[minz_at];
+            if (p->instance >= 0 && p->instance < g_inst_count) in = g_inst[p->instance].name;
+            mc0 = p->mesh_c[0];
+            mc1 = p->mesh_c[1];
+            mc2 = p->mesh_c[2];
+            mr = p->mesh_r;
+            li = p->lod_in;
+            corner = p->corner;
+            scene = p->scene;
+        }
+        snprintf(line, sizeof(line),
+                 "front_z: veh=%s gen=%s variant=%d feel_ok=%d box_z=%.3f feel_lo_z=%.3f -> %.3f parts=%d "
+                 "| boxminz part=%d inst=%s mesh_c=(%.2f %.2f %.2f) r=%.2f lod_in=%.2f corner=%d scene=%d",
+                 g_veh_path, g_m->graphics, g_variant, g_m->feel.ok, box_z, g_m->feel.lo[2], g_front_z, g_part_count,
+                 minz_at, in, mc0, mc1, mc2, mr, li, corner, scene);
+        glview_log(line);
+        /* A bad placement front: name every part reaching past z = -4 so the offender is visible. */
+        if (g_front_z < -4.0f) {
+            int shown = 0;
+            for (i = 0; i < g_part_count && shown < 12; i++) {
+                const SpinPart *p = &g_parts[i];
+                float lo = 1e9f;
+                int v;
+                if (p->scene || !p->vcount) continue;
+                for (v = 0; v < p->vcount; v++) {
+                    const float *s = p->verts + (size_t)v * 8;
+                    if (s[2] < lo) lo = s[2];
+                }
+                if (lo >= -4.0f) continue;
+                snprintf(line, sizeof(line), "front_z_bad: part=%d inst=%s parent=%s lo_z=%.3f lod_in=%.2f dent=%d corner=%d scene=%d",
+                         i,
+                         (p->instance >= 0 && p->instance < g_inst_count) ? g_inst[p->instance].name : "-",
+                         (p->instance >= 0 && p->instance < g_inst_count && g_inst[p->instance].parent >= 0 &&
+                          g_inst[p->instance].parent < g_inst_count) ? g_inst[g_inst[p->instance].parent].name : "-",
+                         lo, p->lod_in, p->dent, p->corner, p->scene);
+                glview_log(line);
+                shown++;
+            }
+        }
     }
     /* The showroom turns the car about the mean x/z of its tyre instances, or about its origin with fewer than two. */
     if (g_variant == VARIANT_SPINNER) {
@@ -13744,6 +13804,7 @@ static int load_vehicle_run(const char *veh_path, const SpinUpgradePick *picks, 
     find_root();
     shaders_init(g_root);
     memset(&ctx, 0, sizeof(ctx));
+    ctx.race = variant == VARIANT_RACE;
     vehicles_dir(ctx.vehdir, sizeof(ctx.vehdir));
     team_dir(ctx.teamdir, sizeof(ctx.teamdir));
     g_genstring[0] = 0;
