@@ -94,7 +94,7 @@ WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROO
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
 run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; return ${PIPESTATUS[0]}; }
-cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /DRFV_RESIM_COPY /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
+cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /DRFV_RESIM_COPY /DPHYS_DOUBLE /DMB_DOUBLE /DAI_EVAL_DOUBLE /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
 log "mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE"
 log "VS2010_ROOT=$VS2010_ROOT"
 log "SDK7_X64_LIBS=$SDK7_X64_LIBS"
@@ -373,6 +373,21 @@ static __inline int __builtin_popcountll(unsigned __int64 x) {
 #include <math.h>
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
+#endif
+/* MSVC+old-SDK/msvcrt link mode: strtof may resolve incorrectly in this probe.
+   Default on (evidence: strtof("166.0") returned 0 in this link mode, causing bad
+   physics parse/NaN state). Disable with OPENGTR2_MSVC_NO_STRTOD_SHIM=1 for A/B. */
+#ifndef OPENGTR2_MSVC_NO_STRTOD_SHIM
+#ifndef strtof
+#define strtof(nptr,endptr) ((float)strtod((nptr),(endptr)))
+#endif
+#endif
+/* MSVC C compat: some code uses _Static_assert; provide fallback for probe toolchain. */
+#ifndef static_assert
+#define static_assert _Static_assert
+#endif
+#ifndef _Static_assert
+#define _Static_assert(expr, msg) typedef char _static_assert_##__COUNTER__[(expr)?1:-1]
 #endif
 
 #endif
@@ -701,13 +716,11 @@ int __cdecl _vscprintf(const char*, va_list);
 int __cdecl vsnprintf(char *buf, size_t size, const char *fmt, va_list ap) {
     va_list ap2;
     int n;
-    va_copy(ap2, ap);
+    ap2 = ap;
     n = _vsnprintf(buf, size, fmt, ap2);
-    va_end(ap2);
     if (n < 0) {
-        va_copy(ap2, ap);
+        ap2 = ap;
         n = _vscprintf(fmt, ap2);
-        va_end(ap2);
     }
     if (buf && size > 0 && n >= (int)size) buf[size - 1] = '\0';
     return n;
@@ -732,7 +745,7 @@ char *strtok_r(char *str, const char *delim, char **saveptr) {
     *saveptr = p;
     return start;
 }
-float strtof(const char *nptr, char **endptr) { return (float)strtod(nptr, endptr); }
+float __cdecl strtof(const char *nptr, char **endptr) { return (float)strtod(nptr, endptr); }
 long lrint(double x) { return (long)((x >= 0.0) ? floor(x + 0.5) : ceil(x - 0.5)); }
 long lrintf(float x) { return (long)((x >= 0.0f) ? floorf(x + 0.5f) : ceilf(x - 0.5f)); }
 float rintf(float x) { return (float)((x >= 0.0f) ? floorf(x + 0.5f) : ceilf(x - 0.5f)); }
@@ -764,6 +777,8 @@ double __cdecl fmax(double a, double b){ return (a>b)?a:b; }
 double __cdecl fmin(double a, double b){ return (a<b)?a:b; }
 float __cdecl fmaxf(float a, float b){ return (a>b)?a:b; }
 float __cdecl fminf(float a, float b){ return (a<b)?a:b; }
+float __cdecl fabsf(float x){ return x < 0.0f ? -x : x; }
+double __cdecl fabs(double x){ return x < 0.0 ? -x : x; }
 void __cdecl __report_rangecheckfailure(void) { }
 /* For MSVC14-compiled objects using UCRT headers, stdout/stderr/stdin macros
    resolve to __acrt_iob_func(idx). When linking against legacy msvcrt.dll,
@@ -779,6 +794,15 @@ C
 OBJS=()
 while IFS= read -r o; do OBJS+=("$(z "$o")"); done < <(find "$TMP/obj/rfpc" -name '*.obj' -type f | sort)
 [ -f "$TMP/obj/stdio_shim.obj" ] && OBJS+=("$(z "$TMP/obj/stdio_shim.obj")")
+# Also generate a dedicated math shim for symbols absent from msvcrt.dll in this probe mode.
+cat > "$TMP/math_shim.c" <<'C'
+#ifdef fabsf
+#undef fabsf
+#endif
+float __cdecl fabsf(float x){ return x < 0.0f ? -x : x; }
+C
+"$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/math_shim.c")" "/Fo$(z "$TMP/obj/math_shim.obj")" >>"$LOG" 2>&1 || true
+[ -f "$TMP/obj/math_shim.obj" ] && OBJS+=("$(z "$TMP/obj/math_shim.obj")")
 [ -f "$TMP/obj/dxguid_shim.obj" ] && OBJS+=("$(z "$TMP/obj/dxguid_shim.obj")")
 if [ ${#OBJS[@]} -eq 0 ]; then log "BLOCKER: no objects to link"; exit 0; fi
 LIBS=()

@@ -18,10 +18,14 @@ export WINEPREFIX="${WINEPREFIX:-$WINEPREFIX_DEFAULT}"
 DISPLAY_NUM=":77"
 TIMEOUT_S=90
 LOGDIR="$HOME/tmp/opencode/evidence"
+DIST_OVERRIDE=""
+# A crash-track relocation count at/above this is treated as a degenerate loop (the no-ground bug), not racing.
+CRASH_LOOP=25
 
 usage() {
   cat <<EOF
-Usage: $0 [--mode quick|normal|full] [--root PATH] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S]
+Usage: $0 [--mode quick|normal|full] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S]
+  --dist DIR  run the rfpc.exe in DIR (default dist/rfpc; use dist/rfpc_msvc for the MSVC probe build)
 EOF
 }
 
@@ -29,6 +33,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --mode) MODE="$2"; shift 2;;
     --root) ROOT="$2"; shift 2;;
+    --dist) DIST_OVERRIDE="$2"; shift 2;;
     --wine) WINE_BIN="$2"; shift 2;;
     --display) DISPLAY_NUM="$2"; shift 2;;
     --jobs) JOBS="$2"; shift 2;;
@@ -50,8 +55,9 @@ esac
 mkdir -p "$LOGDIR"
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
-DIST_DIR="$REPO_DIR/dist/rfpc"
+DIST_DIR="${DIST_OVERRIDE:-$REPO_DIR/dist/rfpc}"
 RUN_DIR="$DIST_DIR/run"
+mkdir -p "$RUN_DIR"
 LOG_FILE="$RUN_DIR/log.txt"
 SUMMARY="$LOGDIR/rf1_smoke_${MODE}_summary.txt"
 : > "$SUMMARY"
@@ -92,13 +98,19 @@ TXT
   set -e
   begin=$(grep -c "session: Race begins" "$LOG_FILE" 2>/dev/null || true)
   perf=$(grep -c "perf drive" "$LOG_FILE" 2>/dev/null || true)
+  crash=$(grep -c "why=crash-track" "$LOG_FILE" 2>/dev/null || true)
+  # The degenerate-HAT bug was a continuous PLAYER crash-track relocation loop (car stuck at the start).
+  # Occasional AI crash-track recoveries (airborne cars) are a legitimate game mechanic; fail on any player
+  # crash-track, or a relocation loop (>= CRASH_LOOP threshold), or any NaN pose.
+  pcrash=$(grep "why=crash-track" "$LOG_FILE" 2>/dev/null | grep -c " player " || true)
+  nan=$(grep -c "why=nan-pose" "$LOG_FILE" 2>/dev/null || true)
   notfound=$(grep "Track not loaded\|autotest:.*not found" "$LOG_FILE" 2>/dev/null | head -1 || true)
   dt=$(( $(date +%s) - t0 ))
   status=PASS
-  if [[ "$begin" -lt 1 || "$perf" -lt 1 || -n "$notfound" ]]; then status=FAIL; fail=$((fail+1)); else pass=$((pass+1)); fi
-  echo "[$status] $name track=$track rc=$rc begin=$begin perf=$perf dt=${dt}s" | tee -a "$SUMMARY"
+  if [[ "$begin" -lt 1 || "$perf" -lt 1 || "$pcrash" -gt 0 || "$crash" -ge "$CRASH_LOOP" || "$nan" -gt 0 || -n "$notfound" ]]; then status=FAIL; fail=$((fail+1)); else pass=$((pass+1)); fi
+  echo "[$status] $name track=$track rc=$rc begin=$begin perf=$perf crash-track=$crash player-crash=$pcrash nan-pose=$nan dt=${dt}s" | tee -a "$SUMMARY"
   if [[ -n "$notfound" ]]; then echo "  $notfound" | tee -a "$SUMMARY"; fi
-  (echo "# $name $track $veh rc=$rc begin=$begin perf=$perf"; grep -n "Track not loaded\|autotest:.*not found\|session: Race begins\|perf drive" "$LOG_FILE" | head -8) > "$LOGDIR/rf1_${name}_keylines.txt" || true
+  (echo "# $name $track $veh rc=$rc begin=$begin perf=$perf crash-track=$crash nan-pose=$nan"; grep -n "Track not loaded\|autotest:.*not found\|session: Race begins\|perf drive\|why=crash-track\|why=nan-pose" "$LOG_FILE" | head -8) > "$LOGDIR/rf1_${name}_keylines.txt" || true
   sleep 0.2
  done
 
