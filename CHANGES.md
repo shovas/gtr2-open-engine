@@ -2,6 +2,14 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-10 13:59:44 -0500
+
+- The GTR2 main menu's **Race Weekend / Practice / Race Season buttons now start their own mode**: a profile left in multiplayer mode used to send LOAD CIRCUIT to the multiplayer rules page; the buttons set the game mode (and the profile's Settings Type) before their page opens.
+- The session monitor now opens from the menus on GTR2: the menu's buttons Do_Page to `MONITORPAGE`, a name GTR2's menu never defines (the game's code resolves it), which logged `nav: no page "MONITORPAGE"` and left the session buttons unreachable — it now resolves to GTR2's own monitor pages (`MONITOR_SINGLE` / `MONITOR_MPHOST` / `MONITOR_MPCLIENT`); RF1's menu defines `MONITORPAGE` itself and is unaffected.
+- New player-style click-through test: the `gtr2nav` autotest word presses the real menu buttons from MAIN MENU into a loaded race weekend and on to `session: Race begins`, and `scripts/smoke_gtr2_ui_wine.sh --mode full` runs it with a screenshot per step (24-step acceptance run PASS, no navigation misses). This is the Wine-side half of the native-Windows GUI gate.
+- First start no longer copies the install's `Log_Dedicated` (dedicated-server crash minidumps — 4.4 GB in this install): the copy raced smoke timeouts before the log existed; profiles and the client's own logs still copy.
+- The UI smoke retakes its menu screenshot when it lands before a fresh copy has painted the menu (up to three attempts).
+
 ## 2026-12-10 12:24:16 -0500
 
 - Release provenance is verifiable end to end: `scripts/release_provenance.sh` writes an honest `BUILD_INFO.txt` (full commit, branch, dirty state with a content hash, the exe's embedded build commit, SHA-256 and size) into both packages, packaging refuses a dirty tree unless `--allow-dirty`, and the new `scripts/verify_release_artifact.sh` audits a zip (checksums, required/forbidden contents, provenance against HEAD, exe hash and embedded commit; `--mode normal` also extracts it and can run the Wine UI smoke on the clean extract).

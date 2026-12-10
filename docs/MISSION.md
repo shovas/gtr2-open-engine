@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-10 12:34:23 -0500_
+_Last updated: 2026-12-10 13:59:44 -0500_
 
 ## Mission (active)
 Deliver a Windows 10/11 x64 Open-GTR2 release that runs original GTR2 content (primary: `../isimotor/GTR2Steam`) via clean-room, evidence-backed behavior, with RF1 (`../isimotor/RF1Vanilla`) as regression canary.
@@ -37,7 +37,7 @@ This file is the **source of truth** for the current mission status and the deta
 | 1. RF1 smoke | **Met for tested binaries** | Re-confirm on the final artifact + clean extract (K1). |
 | 2. GTR2 smoke | **Met for tested binaries; coverage now 34/34** | Re-confirm final artifact (K2); 3 documented ground-hole failures (K11); AI-lap assertion (K5). |
 | 3. Windows package | **Structurally met; provenance mostly met** | Final rebuild from final HEAD with both exe stamps (I8 done, I9 pending); final audit (L1). |
-| 4. Native Windows GUI | **External blocker** | Wine-side click-through evidence first (H4), then N1 on a Windows host. |
+| 4. Native Windows GUI | **Wine-side click-through evidenced (H4); native run external** | N1 on a Windows host with the final artifact. |
 | 5. Documentation | **Nearly met** | All listed docs updated and `check_docs` quick/normal PASS; `--mode full` run at closeout (M12). |
 | 6. Reproducible MSVC build | **Met except final one-command proof** | `make_release.sh` chain acceptance run = I9 (J6 pending that run). |
 
@@ -48,6 +48,7 @@ This file is the **source of truth** for the current mission status and the deta
 - **Packages:** `dist/open-gtr2-win64-msvc.zip` (550 entries, `source_commit=18bdd1e`) and `dist/open-gtr2-win64.zip` (551 entries, `exe_build_commit=307a336`) — both **behind HEAD** (docs/tooling commits only; zero `game/`/`platforms/` changes since). Verify PASSes only with `--allow-head-diff`; the final rebuild (**I9**, via `make_release.sh`) closes this. Both lack FFmpeg/Bink (documented decision, H6).
 - **Provenance:** `BUILD_INFO.txt` records full commit/branch/dirty(+hash)/toolchain/exe hash+size; **both toolchains now embed the build commit** (I8: MSVC `orf_version.h` added; zig had it via `version.cmake`). Dirty tree refused unless `--allow-dirty`. Verifier (`verify_release_artifact.sh`) PASSes on both zips incl. the extract path (re-tested after J9 edits).
 - **GTR2 menu/profile:** `archives 5 files 394`, `layers 51 attrs 204 fonts 31`; first-profile popup → Accept → `CONTROL_KEYS_SIMMAIN`; player list/LOAD/DELETE; `proftest=H3TEST` creates+deletes. UI smoke re-verified PASS after J4 edits (`colors=47658`).
+- **Click-through (H4, new):** `gtr2nav` presses the real menu buttons — Race Weekend → LOAD CIRCUIT → `MONITOR_SINGLE` → Next Session — and reaches `session: Race begins (type 7, 15 AI)` from MAIN MENU with **no `nav: no page`**; `smoke_gtr2_ui_wine.sh --mode full` asserts it and saves a screenshot per step (24 shots). It drove two port fixes (the mode buttons now set the game mode; `nav_open("MONITORPAGE")` resolves to GTR2's monitor pages) and one first-start fix (skip the install's 4.4 GB `Log_Dedicated` minidumps in the UserData copy).
 - **Tooling (all landed):** `build_pc_msvc_full.sh` has a real bounded compile pool with per-object logs + fail-fast abort (J1), applied `nice`/`ionice` (J2), `--out` staging (J3), and generates `orf_version.h` (I8); race smokes run cases concurrently with per-case `run/<name>` dirs seeded with the SPIR-V cache, support `--tracks`, env-`LOGDIR`, and trap-kill their Xvfb (J4); `make_release.sh` orchestrates the whole release (J6, acceptance run = I9); the entire scripts/hooks/simtest surface is `shellcheck` default-severity clean with strict arg validation (J9).
 - **Docs:** all of README/FEATURES/CAPABILITIES/DEPENDENCIES/WINDOWS_RELEASE/CHANGES/.github templates/knowledge INDEX+SUMMARY+CHANGELOG updated to evidence; 3 new knowledge topics; `check_docs --mode normal` PASS (137 links). `README.md~` removed; `.gitignore` covers build outputs/runtime state/game extensions; 818 tracked files, no assets/secrets.
 - **External blocker:** native Windows 10/11 GUI validation cannot be executed on this Linux host (N1; template exists in `docs/WINDOWS_RELEASE.md`).
@@ -60,7 +61,7 @@ This file is the **source of truth** for the current mission status and the deta
 5. Smoke hygiene (hardcoded LOGDIR, `/tmp` Xvfb, no trap, shared run dir) → **RESOLVED by J4**.
 6. No orchestrator / no staging → **RESOLVED by J3/J6** (`7a5f248`, `87e2a86`); J6 acceptance run = I9.
 7. Docs false/stale claims → **RESOLVED** (M2/M5/M6/M7/M8/M10; `585fe10`, `99db3e0`).
-8. UI smoke thin (full==normal; race-entry path unproven) → **open (H4)**.
+8. UI smoke thin (full==normal; race-entry path unproven) → **RESOLVED by H4** (`8526cfc`, `8e023f3`, `2664e7f`, `aaddd7c`): `--mode full` runs the click-through with per-step screenshots; acceptance PASS (`race_begins=1 nav_nopage=0 shots=24`).
 9. No clean-extract race/UI smoke recorded; `carlog` unused; 6 tracks unevidenced → K3 **done**; K1/K2/L8/K5 **open**.
 10. `SPIRV.dll` discrepancy (zig-only, no importer found) → **open (L4)**.
 11. Minor: shellcheck findings → **RESOLVED (J9, `28e2fb0`)**; `README.md~` → removed; `VS2010_ROOT` odd default → documented (J7 remainder: override test); UI smoke `full`==`normal` → open (H4).
@@ -72,11 +73,12 @@ This file is the **source of truth** for the current mission status and the deta
 - **H1 [x] P0 — Extend `mas_load()` for `GMOTORMAS10` type-0 archives.** Done (`143c1d0`): type-0 loader (count at 16, directory at 24, data at `24 + count*0x100`, record offset/unpacked/stored at `+4/+8/+12`, name at `+16`, names lowered); raw members point into the archive blob (never freed); classic loader unchanged. Evidence: GTR2 `archives 5 files 394`, RF1 `archives 6 files 629`; knowledge topic `gtr2-mas-gmotormas10.md`.
 - **H2 [x] P0 — Validate GTR2 menu art/assets under Wine after H1.** Done: `layers 51 attrs 204 fonts 31` (cap 16→64, `cc8cf02`); screenshots 47k/27k colours. Evidence: `evidence/gtr2_ui_menu_{quick,normal}.png`, `gtr2_ui_*_keylines.txt`.
 - **H3 [x] P0 — Map GTR2 first-start profile flow.** Done: forced popup (`a9967c8`) → Accept → `CONTROL_KEYS_SIMMAIN`; `APP_UNIQUE_PLAYERLIST` + LOAD (`8fa2af6`); DELETE on current profile; `proftest=H3TEST` evidence. Topic: `gtr2-menu-profile-flow.md`.
-- **H4 [ ] P1 — Player-style menu click-through under Wine (and extend UI smoke `full`).**
-  - Current: page-hold smoke opens ~10 pages with no `nav: no page`; the race-entry path (Race Weekend → event/track/car → race) is never opened by any smoke — exactly what gate 4 exercises.
-  - Do: script MAIN MENU → Race Weekend/event → `3Donington` + `03004_GT_VIPER.car` → enter race using the `NavStep` machinery (`NT_KEY`/`NT_PRESS`/`NT_TAP`/`NT_OPEN` in `game/main.c`, alongside `k_navtest`/`k_proftest`); screenshot each step (`menushots=`/`page=`); then extend `smoke_gtr2_ui_wine.sh --mode full` beyond `normal` (mind the 512-char `g_auto.page` buffer).
-  - Acceptance: scripted click-through reaches a race session from the menu with per-step screenshots and no `nav: no page`/crash; `--mode full` exercises more than `normal`.
-  - Evidence: `evidence/h4_clickthrough.log`, `evidence/h4_step_*.png`, updated UI smoke summaries. Dependencies: H1–H3, H5.
+- **H4 [x] P1 — Player-style menu click-through under Wine (and extend UI smoke `full`).** Done (2026-12-10):
+  - New autotest word `gtr2nav` (`k_gtr2nav`, `game/main.c`): seeds a profile on a fresh run (the forced popup's Accept, H3's click), picks track+car, then presses the real buttons — `APP_BUTTON_GAMEMODESELECT_GRANDPRIX` (Race Weekend), `APP_BUTTON_CIRCUITSELECT` (LOAD CIRCUIT), then `APP_BUTTON_NEXTSESSION` to the race — one step per 90 frames with a `navtest` state line each.
+  - **Two port fixes it drove (both evidenced by probes):** (1) the main-menu mode buttons (`GAMEMODESELECT_GRANDPRIX/PRACTICE/CHAMPIONSHIP`) now set the game mode (`apps_click` + `apps_owns`, `game/apps.c`) — a profile left in mode 5 (multiplayer) used to send LOAD CIRCUIT to `MPRULESSETTINGS`; (2) `nav_open("MONITORPAGE")` resolves to GTR2's own monitor page (`MONITOR_SINGLE` / `MONITOR_MPHOST` / `MONITOR_MPCLIENT`, `game/nav.c`) — GTR2's `.mnu` Do_Pages to `MONITORPAGE` but never defines it (0 references name `MONITOR_SINGLE`: only the game's code can reach it), so the session buttons were unreachable and `nav: no page "MONITORPAGE"` logged.
+  - `scripts/smoke_gtr2_ui_wine.sh --mode full` runs the pages check **and** the click-through (fixed 240 s budget), taking a screenshot **per navtest step** (keyed to the step's state line, not a timer). Final acceptance run: `[PASS] ui ... colors=34850` + `[PASS] ui-clickthrough rc=124 race_begins=1 nav_nopage=0 navsteps=24 shots=24`.
+  - Also fixed en route: the first-start UserData copy skipped `Log_Dedicated` (4.4 GB of the install's dedicated-server minidumps — it raced the smoke timeout before the log existed), and the pages-run blank shot got a retake loop.
+  - Evidence: `evidence/h4_ui_smoke_full3.txt`, `evidence/gtr2_ui_full_steps/step_01..24.png`, `evidence/h4_probe{1,3,4}.stdout`-style logs in `h4_zig_build*.log` + `h4_ui_full_click.stdout`; commits `8526cfc`, `8e023f3`, `2664e7f`, `aaddd7c`. Regressions after the fixes: RF1 quick PASS, GTR2 quick PASS, UI quick PASS (`evidence/k_rf1_quick_after_h4.txt`, `k_gtr2_quick_after_h4.txt`, `h5_ui_quick_after_h4.txt`).
 - **H5 [x] P1 — Add GTR2 UI regression smoke.** Done: `scripts/smoke_gtr2_ui_wine.sh --mode quick|normal|full`; private dist copy; fails on archive/layer/font/page/nav/screenshot regressions. Quick PASS (`archives=5 files=394 layers=51 fonts=31 colors=47658` after J4 edits), normal PASS (`colors=27488`). Evidence: `h5_ui_smoke_quick3.txt`, `h5_ui_smoke_normal2.txt`, `j4_ui_smoke_after_edits.txt`.
 - **H6 [x] P2 — Decide Bink/FFmpeg policy.** **Decision (2026-12-10): no video playback is shipped.** GTR2's menu background is a BMP, so the menu is complete without Bink; FFmpeg is not bundled (license/DLL/smoke cost for movies/Car Tool only). Recorded in `docs/WINDOWS_RELEASE.md` known limits, `FEATURES.md`, `CHANGES.md`. If a future need arises for movies, revisit as a new task.
   - Evidence: docs diff (`585fe10`), this decision note.
@@ -176,7 +178,7 @@ These were completed before the previous rewrite; they remain the audit trail fo
 ## Execution phases — progress
 1. **Phase 1 — integrity quick wins (P0):** ~~I8~~ **done**, ~~H6 decision~~ **done**, ~~M1 rewrite~~ **done**.
 2. **Phase 2 — tooling (P0/P1):** ~~J1+J2~~ **done**, ~~J3~~ **done**, ~~J4~~ **done**, ~~J6~~ **implemented (acceptance at I9)**, ~~J9~~ **done**; J7 (override test) and J8 (full matrix) remain as P2 polish.
-3. **Phase 3 — UI evidence (P1):** **H4 next** (click-through script + screenshots + UI-smoke `full`), then H7.
+3. **Phase 3 — UI evidence (P1):** ~~H4~~ **done (acceptance PASS)**; H7 remains.
 4. **Phase 4 — final rebuild + verification (P0):** I9 (dogfood `make_release.sh --mode normal`) → K1/K2 clean-extract smokes + `verify --mode normal --root` → K5 carlog → K11 (as time allows) → I6 hash cross-check → L1/L3/L4 → L8. (K4/K7/K8 P2 slots in here.)
 5. **Phase 5 — docs/knowledge (mostly done):** M12's `--mode full` at closeout; M6 final read-through at M12.
 6. **Phase 6 — closeout (P0):** O1 gate audit → O2 commit slices → O5 hashes → O3 final report → O4 secrets re-scan → push only on explicit request → O6 backlog.
@@ -186,6 +188,8 @@ These were completed before the previous rewrite; they remain the audit trail fo
 Do not run the final rebuild (I9) from a dirty tree. Interim test builds are fine, but final artifacts must come from the committed source and carry matching provenance — including the exe-embedded commit for **both** toolchains.
 
 ## Evidence index (key current paths)
+- H4 click-through: `$HOME/tmp/opencode/evidence/h4_ui_smoke_full3.txt` (acceptance PASS), `gtr2_ui_full_steps/step_01..24.png` (per-step shots), `h4_ui_full_click.stdout`, probe logs `h4_probe*.stdout`/`h4_zig_build*.log`
+- H4 regressions: `evidence/k_rf1_quick_after_h4.txt`, `k_gtr2_quick_after_h4.txt`, `h5_ui_quick_after_h4.txt`
 - MSVC builds (J1): `$HOME/tmp/opencode/evidence/j1_jobs8.log` (4 m 50 s), `j1_jobs1.log` (5 m 50 s), both `ok=185 fail=0 link_exit=0`
 - MSVC stage (J3): `$HOME/tmp/opencode/stage-j1/` + `evidence/j3_stage_smoke_{rf1,rf1_run2,gtr2}.txt`
 - K3 six-track run: `$HOME/tmp/opencode/evidence/k3_missing_tracks/{run.log,summary.txt}`
@@ -200,11 +204,10 @@ Planned evidence paths use the task prefix convention; add the actual path to ea
 
 ## Active blockers and risks
 - **External/manual:** native Windows 10/11 GUI click-through (N1) and optional native build (N2); no Windows host here. Template wired (N3).
-- **Internal, release-blocking:** final rebuild from final HEAD (I9, with J6 acceptance), clean-extract verification (K1/K2/L8), click-through (H4), final package audit (L1), doc-check `--mode full` (M12), closeout (O).
+- **Internal, release-blocking:** final rebuild from final HEAD (I9, with J6 acceptance), clean-extract verification (K1/K2/L8), final package audit (L1), doc-check `--mode full` (M12), closeout (O).
 - **Technical risks:**
   - `mas_load()` raw-member ownership: avoid freeing pointers into the archive blob; regression-test RF1 classic MAS.
-  - UI smoke page lists must respect the 512-char `g_auto.page` buffer when H4 extends `--mode full`.
-  - Fresh (first-start) smoke runs need larger `--timeout` (>75 s) than warm runs — J3 documented; smokes default90 s may need per-case bumps for cold CI-like runs.
+  - Fresh first-start runs copied the install UserData including 4.4 GB of `Log_Dedicated` minidumps (fixed in `2664e7f`: skipped in the copy); first-start timing is now small, but cold-track runs still need generous `--timeout`.
   - Ground holes (K11) may prove to be inherited scene gaps — then the fix is documentation, not code.
   - "Pure MSVC" is only true for the C engine; glslang/SPIRV DLLs are zig-built (L3 documents at I9).
   - Machine-local VS2010/SDK7.1/Wine paths remain (J7 remainder: override test).

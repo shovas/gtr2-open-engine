@@ -34,6 +34,30 @@
 - H4 (player-style menu click-through from MAIN MENU to a race, with per-step screenshots) uses this
   machinery and is still to be written for GTR2's race-entry pages.
 
+## The race-entry click-through (H4, `gtr2nav`)
+- Autotest word **`gtr2nav`** (`k_gtr2nav` in `game/main.c`, script index 14): seeds a profile on a fresh run
+  (the forced popup's Accept — H3's click, via `textinput_set` + `apps_button("APP_BUTTON_ADDPROFILE")`),
+  picks `track=`/`veh=` (`apps_pick_track`/`apps_test_vehicle` — the menus are held while `g_navtest` runs, so
+  nothing auto-loads), then presses real buttons one step per 90 frames: `APP_BUTTON_GAMEMODESELECT_GRANDPRIX`
+  (Race Weekend) → `APP_BUTTON_CIRCUITSELECT` (LOAD CIRCUIT) → `APP_BUTTON_NEXTSESSION` until `session: Race begins`.
+- **Port fix 1 — the mode buttons:** `apps_click` had no handler for `APP_BUTTON_GAMEMODESELECT_*`, so only the
+  generic `Do_Page` ran and the mode stayed whatever the profile last used (5 = multiplayer) → LOAD CIRCUIT took
+  the MP branch (`MPRULESSETTINGS`). `apps_owns` + `apps_click` now set nav+apps mode and persist the profile's
+  Settings Type (`nav_set_game_mode` + `apps_set_game_mode`), return 1 so the Do_Page still runs. Commit `8526cfc`.
+- **Port fix 2 — `MONITORPAGE`:** GTR2's `.mnu` Do_Pages to `MONITORPAGE` everywhere but never defines it, and
+  **nothing** Do_Pages to `MONITOR_SINGLE` (0 references) — the game's code resolves it. `nav_open` now maps
+  `MONITORPAGE` → `MONITOR_SINGLE` (single-player), `MONITOR_MPHOST`/`MONITOR_MPCLIENT` (multiplayer by role)
+  when the menu lacks it (RF1's UI.OSC defines it, so RF1 is untouched). Log line: `nav: MONITORPAGE is not in
+  this menu: opened MONITOR_SINGLE (the mode's monitor page)`. Commit `8526cfc`.
+- GTR2's monitor has **Next Session but no Finish Session** button; extra Next Session presses after the race
+  only log `No more sessions` (or find the button hidden — `navtest: ... hidden or absent` after the race is
+  expected and not a failure).
+- **First-start copy:** `plat_pc_fs.c copy_tree` skips `Log_Dedicated` (the install's dedicated-server minidumps:
+  4.4 GB here) — copying it made first start race smoke timeouts before `log.txt` existed. Commit `2664e7f`.
+- The smoke's `--mode full` runs the click-through as a second game run and screenshots **per navtest step**
+  (keyed to each `navtest N (...)` state line, not a timer); it fails on `session: Race begins` missing or any
+  `nav: no page`. The monitor page runs ~12 fps under Wine with screenshots, so the script stays short (22 steps).
+
 ## Regression smoke
 - `scripts/smoke_gtr2_ui_wine.sh --mode quick|normal|full`: runs on a **private copy** of the dist,
   holds pages with `page=`, fails on `archives<5`, `files<350`, `layers<10`, `fonts<10`, a required

@@ -1,5 +1,9 @@
 # Knowledge Changelog
 
+## 2026-12-10 14:05:00 -0500
+
+- Extended `gtr2-menu-profile-flow.md` with the H4 click-through (`gtr2nav`), the two port fixes it drove (mode buttons set the game mode; `nav_open("MONITORPAGE")` resolves to GTR2's monitor pages) and the first-start `Log_Dedicated` copy skip. Evidence: `evidence/h4_ui_smoke_full3.txt`, `gtr2_ui_full_steps/step_01..24.png`.
+
 ## 2026-12-10 12:30:00 -0500
 
 - Added topics `gtr2-mas-gmotormas10.md` (GTR2 UIData archive layout/raw ownership), `gtr2-menu-profile-flow.md` (51-layer menu, first-start/profile flow, navtest machinery) and `release-provenance-tooling.md` (BUILD_INFO, dirty guard, zip verifier, orchestrator, exe-embedded commit).
