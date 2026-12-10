@@ -6,7 +6,8 @@ body:
     attributes:
       value: |
         Thank you for reporting it. Three things make a bug fixable: the version, the log of the run and your machine.
-        For a behaviour that differs from the real rFactor 1, use "Difference with the real game" instead. A security
+        For a behaviour that differs from the real GTR 2 (or the real rFactor 1, for the RF1 regression canary), use
+        "Difference with the real game" instead. A security
         flaw never goes in an issue: see SECURITY.md. Never attach a file of the game (models, textures, sounds, data
         files) or anything taken from one.
   - type: input
@@ -14,8 +15,7 @@ body:
     attributes:
       label: Version
       description: |
-        The launcher's page About names it, and so does the first line of log.txt (rfpc 0.8.0 ...). Built from the
-        sources: the commit.
+        The first line of log.txt (rfpc 0.8.0 ...) names it; built from the sources, the commit.
       placeholder: 0.8.0
     validations:
       required: true
@@ -33,9 +33,9 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: From the start of the game. Name the series (rFm), the car, the track and the session.
+      description: From the start of the game. Name the series, the car, the track and the session.
       placeholder: |
-        1. Main menu > Race > series OWChallenge06, track Brianza_JR, 12 opponents
+        1. Main menu > Race > series FIA GT 2006, track 3Donington, car 03004_GT_VIPER, 11 opponents
         2. Start the race
         3. ...
     validations:
@@ -51,8 +51,8 @@ body:
     attributes:
       label: log.txt
       description: |
-        Attach the log of the run: the launcher's page Advanced > Debug, "Logs", opens its folder; without the launcher,
-        run\log.txt beside rfpc.exe. It names files of your installation, not their content. Remove personal paths if
+        Attach the log of the run: without a launcher, run\log.txt beside rfpc.exe (with the launcher's Debug page,
+        "Logs", opens the same folder). It names files of your installation, not their content. Remove personal paths if
         you wish.
     validations:
       required: true
@@ -72,4 +72,4 @@ body:
     id: mods
     attributes:
       label: Installation and mods
-      description: rFactor's version (1.255...) and the mods involved (their name and where they come from).
+      description: The game's version (GTR 2 Steam copy, or rFactor 1.255...) and the mods involved (their name and where they come from).

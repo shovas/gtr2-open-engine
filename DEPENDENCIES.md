@@ -1,38 +1,58 @@
 # Dependencies
 
-What is needed to work with this repository, and what is optional. This repo is currently a documentation/bootstrap scaffold (no build scripts yet).
+What is needed to work with this repository, and what is optional. The repo builds and packages real Windows binaries today (Linux zig cross-build + local pure-MSVC build under Wine); see `docs/WINDOWS_RELEASE.md` for the exact commands.
 
 ## Required (current)
 
 - **Git** — repository is versioned with git.
   - After clone, enable repo hooks: `git config core.hooksPath .githooks` (codifies git push policy gate) or run `./scripts/bootstrap.sh`.
-- **Python 3** — runs repo tooling (`scripts/check_docs.py`).
+- **Python 3** — runs repo tooling (`scripts/check_docs.py`, packaging metadata, provenance).
 - **Local reference checkout: `../Open-rFactor`** — primary code/reference base for this port. Expected to be the Open-rFactor git repo (`https://github.com/retromodding90/Open-rFactor`). Documented in `docs/OPEN_RFACTOR.md`.
 - **Local shared resources: `/home/agentshare`** — local read-only reference materials (GTR2 tools/docs/decomp projects). Documented in `docs/AGENTSHARE.md`. Hard-wired local path; if your environment differs, update references/docs accordingly.
 - **Local ISI-motor asset library: `../isimotor`** — symlink to external mount (`/sb4tbusb/agent-assets/isimotor`) containing ISI-family game installs, tools, and modding docs. Documented in `docs/ISIMOTOR.md`. Machine-local/not portable; read-only.
+- A **legally owned GTR2 installation** (primary runtime target; RF1 install for the regression canary). Read-only: the port never modifies it. Writable test copies live under `$HOME/tmp/opencode/game-installs/` (machine-local, never committed).
 
-## Required for future PC engine builds (inherited from Open-rFactor; not yet wired here)
+## PC engine builds (wired here)
 
-These apply when Open-GTR2 adopts Open-rFactor's PC build:
+Two build paths produce the Win64 `rfpc.exe`:
 
-- **Windows 10/11 x64** (Open-rFactor PC build target).
+### Linux cross-build (zig/cmake/ninja) — `scripts/build_pc_linux.sh`
 - **Python 3** with packages: `ziglang==0.16.0`, `ninja`.
 - **CMake >= 3.25**.
-- **Vulkan SDK** (headers + `glslang.dll`); `VULKAN_SDK` env var (Open-rFactor default: `C:\VulkanSDK\1.4.363.1`).
-- **Git for Windows** (`sh`) for FFmpeg configure during first build.
-- A **legally owned GTR2 installation** (future runtime target). Open-rFactor requires a user-owned rFactor 1 install and reads it without modifying it; Open-GTR2 will follow the same read-only model.
+- **Vulkan SDK headers** (minimal set; `glslang`/SPIRV-Tools DLLs are built or fetched by the build).
+- **nasm** (x86 assembly in deps).
 
-## For the pure-MSVC probe build (local, optional)
+### Pure-MSVC build (MSVC under Wine, local) — `scripts/build_pc_msvc_full.sh`
+- **MSVC 14.52** (Hostx64/x64 `cl/link/lib`), **VS2010 VC** and **Windows SDK 7.1** headers/libs, the SDK's x64 import libs, and **Wine**.
+- Path overrides (env): `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`, `LOGDIR` — the defaults are machine-local paths on this host; override them elsewhere.
+- Flags: `--mode quick|normal|full`, `--jobs N` (parallel compile pool), `--nice N` (default 10), `--ionice N` (default 3/idle), `--out DIR` (stages a runnable dist).
+- See `knowledge/topics/msvc-probe-build.md`.
 
-- **MSVC 14.52** (Hostx64/x64 `cl/link/lib`), **VS2010 VC** and **Windows SDK 7.1** headers/libs, the SDK's x64 import libs, and **Wine**. Used by `scripts/build_pc_msvc_full.sh`; paths are overridable with `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`. See `knowledge/topics/msvc-probe-build.md`.
+## Smoke tests (Wine, local)
+
+- **Wine** (prefix `WINEPREFIX`, default machine-local; override via env) and a **Vulkan-capable driver** for the Wine prefix.
+- **Xvfb** (headless display; the smokes start one and log under `LOGDIR`).
+- **ImageMagick `import`** (menu screenshots; `scripts/smoke_gtr2_ui_wine.sh` requires it).
+- Game installs (read-only) or the writable test copies above.
+- All smoke scripts accept `--mode quick|normal|full`, `--root`, `--dist`, `--wine`, `--display`, `--jobs`, `--nice`, `--ionice`, `--timeout`.
+
+## Packaging / release
+
+- **Python 3** (zip creation) and **sha256sum** (checksums) — used by `scripts/package_*_release.sh`, `scripts/release_provenance.sh`, `scripts/verify_release_artifact.sh`.
+- A clean git tree for release packaging (a dirty tree is refused unless `--allow-dirty`).
+
+## End users of the release zip
+
+- **Windows 10/11 x64** with a **Vulkan-capable GPU/driver**. The MSVC build links the CRT statically (no `MSVCR*.dll`); `SDL3.dll` and the glslang/SPIRV-Tools DLLs (zig-built, dynamically loaded) ship in the zip. No FFmpeg/Bink video support (menu art is BMP). Native Windows validation is pending — see `docs/WINDOWS_RELEASE.md`.
 
 ## Optional / useful local references
 
 - GTR2 install/corpus (e.g. `/home/agentshare/gtr2` currently empty; other GTR2 corpora may exist elsewhere on the system) — for format/behavior verification.
 - `/home/agentshare/isimotor` ISI tool/doc repos (rfactortools, ISI-Documentation-Archive, etc.).
 - `/home/agentshare/gtr2.1` (GTR2 decomp/rebuild research) — reference only; **not** a clean-room source to copy code from.
+- **Host gcc/cc** — optional fallback for `tools/simtest/build.sh` (the physics harness): zig/clang 21.1.0's frontend crashes on `mbody.c`, and the script then retries with the host compiler.
 
 ## Environment notes
 
 - Prefer `$HOME/tmp/opencode` for temp/scratch (pre-created, approved). Do not hard-wire `/tmp` assumptions into tooling.
-- Tooling we add should use relative paths by default so the repo is movable/shareable; any unavoidable hard-wired path must be documented.
+- Tooling we add should use relative paths by default so the repo is movable/shareable; any unavoidable hard-wired path must be documented (the machine-local defaults above are the known exceptions).

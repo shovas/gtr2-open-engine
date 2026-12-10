@@ -1,5 +1,5 @@
 name: Difference with the real game
-description: The port does something the real rFactor 1 does differently (physics, AI, rules, menus, image, sound).
+description: The port does something the real GTR 2 (or rFactor 1) does differently (physics, AI, rules, menus, image, sound).
 labels: ["game difference"]
 body:
   - type: markdown

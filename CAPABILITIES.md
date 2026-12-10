@@ -23,10 +23,10 @@ Lower-level, technically possible actions/workflows this repository currently su
 
 ## GTR2/RF1 runtime (proven on Linux/Wine, cross-built Win64)
 - `rfpc.exe` (PE32+ x64) cross-builds via `scripts/build_pc_linux.sh` (zig/ninja/cmake) and runs under Wine.
-- GTR2Steam: detects root and loads `UIData/gtr2ui.mnu` when present (fallback to stub when menu load fails). Autotest/bootstrap can start race+drive; `menustart` autotest command evidences menu-loaded race start (`session: Race begins`, `perf drive`).
+- GTR2Steam: detects root and loads the original menu from `UIData/gtr2ui.mnu` plus its `GMOTORMAS10` UIData archives (5 files / 394 members; all 51 menu layers, 31 fonts); first start opens GTR2's forced profile popup and the profile list/LOAD/DELETE work. With no menu load it falls back to a stub. Autotest/CLI (`--track/--veh/--race --drive`) can start a chosen race+drive; the UI regression smoke (`scripts/smoke_gtr2_ui_wine.sh`) opens the main/options/controls/credits pages and fails on archive/layer/font/page/screenshot regressions.
 - RF1Vanilla: race+drive smoke passes (Toban_Long).
 - Smoke scripts: `scripts/smoke_gtr2_wine.sh`, `scripts/smoke_rf1_wine.sh` (`--mode quick|normal|full`; `--dist DIR` selects `dist/rfpc` or `dist/rfpc_msvc`; fail on player crash-track, crash-track loop, or NaN pose, not just missing markers).
-- No automated GUI click-through menu selection (manual on Windows required); native Windows 10/11 x64 validation not performed on this host.
+- Menu pages open programmatically (`page=`) and the profile flow is scripted (`proftest=`), but a player-style button-click-through from menu to race is not yet scripted; native Windows 10/11 x64 validation not performed on this host.
 
 ## GTR2 ground collision without a TDF
 - Tracks that ship no `.tdf`/TerrainDataFile (e.g. GTR2 Donington) get a default road-like terrain so the ground (HAT) builds from the scene's HATTarget meshes instead of degenerating to one triangle. Donington builds 29447 kept / 40458 triangles; the car has ground under its wheels. RF1 (has a TDF) is unaffected. See `knowledge/topics/gtr2-ground-hat.md`.
@@ -39,7 +39,8 @@ Lower-level, technically possible actions/workflows this repository currently su
 
 ## Planned capabilities
 
-- Build a PC Open-GTR2 binary from source (Windows toolchain, CMake/zig/ninja/Vulkan SDK as per Open-rFactor).
-- Point the engine at a user-owned GTR2 installation (read-only) and load GTR2 content.
-- Run deterministic simulation/smoke checks adapted from Open-rFactor tooling.
-- Convert/validate GTR2 assets or configs using repo tooling (with logging, benchmarking, `--jobs/--nice/--ionice`).
+- Native Windows 10/11 GUI click-through validation of the menu -> race path (external host required).
+- Scripted player-style menu click-through (button presses with per-step screenshots) under Wine.
+- Menu-driven race entry as the evidenced default start path (Race Weekend -> event -> race).
+- Full 34-track sweep, broader car-class coverage, and video playback (Bink/FFmpeg) if ever bundled.
+- A Windows-native build path (PowerShell) validated on a real Windows host.

@@ -80,10 +80,18 @@ Evidence:    screenshot/video path, run/log.txt path
 Notes:       (crash? relocation loop? missing content? input/render issues?)
 ```
 
+## Verify a package
+
+```sh
+python3 scripts/verify_release_artifact.sh --mode quick --zip dist/open-gtr2-win64.zip
+python3 scripts/verify_release_artifact.sh --mode quick --zip dist/open-gtr2-win64-msvc.zip
+sha256sum -c dist/*.SHA256SUMS.txt
+```
+`--mode normal --root <GTR2_ROOT>` additionally extracts the zip into a fresh directory and runs the GTR2 UI smoke on the clean extract. `--allow-head-diff` audits an older package whose BUILD_INFO commit is not the current HEAD (a release artifact itself must match HEAD).
+
 ## Known limits (current)
-- GTR2 support is bootstrap/minimal: text `.trk` (CUBEASF) supported; binary/JCA-encrypted TRK not implemented (no GTR2Steam binary TRK sample found). Minimal GMT 2.10 material/shader fidelity.
-- No original GTR2 UI/rFm flow (GTR2Steam has no UI.OSC/.rfm); use `--list` / `--track=... --veh=... --race --drive`.
+- GTR2 content: text `.trk` (CUBEASF) scenes are the validated GTR2Steam path; JCA container decryption is implemented and evidenced on a Race 07 sample, but no GTR2Steam binary-TRK sample was found to validate that path here. GMT 2.10 material/shader fidelity is minimal.
+- GTR2's own menus, artwork and first-start/profile flow load from its UIData archives; the full menu-driven race entry (Race Weekend -> event -> race) is being scripted as a Wine click-through — until that and native validation land, CLI selection (`--list` / `--track=... --veh=... --race --drive`) is the evidenced way to start a chosen session.
 - Tracks with no `.tdf` (e.g. Donington) use a default road-like terrain for the ground; their materials do not get their real terrain properties (grip/sound/effects).
-- The MSVC probe uses `bink_none` (no MSVC-built FFmpeg) and a dynamic glslang; no MSVC-built SPIRV-Tools.
-- Native Windows 10/11 validation not performed on the Linux dev host; both the Linux cross-build and the MSVC probe build were Wine-smoke-validated only. A Windows host is needed for GUI click-through.
-- A physics harness build (`tools/simtest/build.sh`) currently hits a zig/clang 21.1.0 frontend crash on `mbody.c` in harness mode (pre-existing, unrelated to recent changes).
+- No video playback in either package: no FFmpeg/Bink (`bink_none`; GTR2's menu background is a BMP, intro/Car-Tool Bink movies are not played). The shader stack is mixed: the C engine is MSVC-built in the MSVC package, while the glslang/SPIRV-Tools DLLs are zig-built and dynamically loaded.
+- Native Windows 10/11 validation not performed on the Linux dev host; both the Linux cross-build and the MSVC build were Wine-smoke-validated only. A Windows host is needed for GUI click-through (record template above).
