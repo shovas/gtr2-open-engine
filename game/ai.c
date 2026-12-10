@@ -575,12 +575,12 @@ static float g_removal = 30.0f; /* Vehicle Removal, s (PLR) */
 /* The relocations' journal (port tool, PORTING "Car replacements (the game's rule)"): one line "reloc:" per car
    moved at once during a session (who, why, from, to), kept by the steps' thread and written to log.txt with the steps'
    test lines (race_simlog_take). Never from a worker (stage E): the moves are the controllers' and the race's. */
-static char g_reloc_buf[4096];
+static char g_reloc_buf[8192];
 static size_t g_reloc_len;
 static unsigned g_reloc_count;
 
 void ai_reloc_note(int who, const char *why, const float from[3], const float to[3], const char *detail) {
-    char line[320], name[16];
+    char line[1280], name[16];
     float dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
     size_t n;
     if (who == -1) snprintf(name, sizeof(name), "player");
@@ -10989,9 +10989,16 @@ static void crash_recovery(Bot *b) {
             }
         } else if ((s == r && b->fail_n > 0) || b->fail_n > 24) {
             float from[3];
-            char why[96];
+            char why[512];
             memcpy(from, b->pos, sizeof(from));
-            snprintf(why, sizeof(why), "wheels %d without ground %d checks %d up %.2f v %.1f", r, s, b->fail_n, uy, v);
+            if (port_on(PORT_CRASH_DEBUG)) {
+                float bpos[3], brot[9], vel[3], ang[3];
+                phys_body(bpos, brot, vel);
+                phys_pose_angles(ang);
+                snprintf(why, sizeof(why), "wheels %d without ground %d checks %d up %.2f v %.1f pos=(%.3f %.3f %.3f) vel=(%.3f %.3f %.3f) ang=(%.3f %.3f %.3f) safe=(%.2f %.2f %.2f) %s", r, s, b->fail_n, uy, v, bpos[0], bpos[1], bpos[2], vel[0], vel[1], vel[2], ang[0], ang[1], ang[2], b->safe_pos[0], b->safe_pos[1], b->safe_pos[2], phys_wheel_surface_dbg());
+            } else {
+                snprintf(why, sizeof(why), "wheels %d without ground %d checks %d up %.2f v %.1f", r, s, b->fail_n, uy, v);
+            }
             phys_recover(b->safe_pos, b->safe_ang);
             pull_car(b);
             ai_reloc_note(bot_who(b), "crash-track", from, b->pos, why);

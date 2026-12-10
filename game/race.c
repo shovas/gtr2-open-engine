@@ -1047,9 +1047,25 @@ int race_session_is_race(void) {
 }
 
 static void refresh_pose(void) {
+    float p[3], r9[9];
     /* While the AI drives, the car between its 40 Hz passes, as every AI car is drawn. */
-    if (ai_player_driven()) ai_player_pose(g_pos, g_rot);
-    else phys_pose(g_pos, g_rot);
+    if (ai_player_driven()) ai_player_pose(p, r9);
+    else phys_pose(p, r9);
+    {
+        static int nan_once;
+        int i, bad = 0;
+        for (i = 0; i < 3; i++) if (!isfinite((double)p[i])) bad = 1;
+        if (!nan_once && bad) {
+            char why[256];
+            float bpos[3], brot[9], vel[3];
+            phys_body(bpos, brot, vel);
+            snprintf(why, sizeof(why), "nan-pose pos=(%.3f %.3f %.3f) body=(%.3f %.3f %.3f) vel=(%.3f %.3f %.3f)", p[0], p[1], p[2], bpos[0], bpos[1], bpos[2], vel[0], vel[1], vel[2]);
+            ai_reloc_note(-1, "nan-pose", g_pos, p, why);
+            nan_once = 1;
+        }
+    }
+    memcpy(g_pos, p, sizeof(g_pos));
+    memcpy(g_rot, r9, sizeof(g_rot));
 }
 
 /* The player's car's place at a pose of the model (world): its vehicle's 40 Hz object's position (+0x2898), which the
@@ -1139,9 +1155,16 @@ static int player_crash_recovery(float dt) {
             }
         } else if ((s == r && g_crash.fail_n > 0) || g_crash.fail_n > 24) {
             float from[3];
-            char why[96];
+            char why[512];
             memcpy(from, g_pos, sizeof(from));
-            snprintf(why, sizeof(why), "wheels %d without ground %d checks %d up %.2f v %.1f", r, s, g_crash.fail_n, uy, v);
+            if (port_on(PORT_CRASH_DEBUG)) {
+                float bpos[3], brot[9], vel[3], ang[3];
+                phys_body(bpos, brot, vel);
+                phys_pose_angles(ang);
+                snprintf(why, sizeof(why), "wheels %d without ground %d checks %d up %.2f v %.1f pos=(%.3f %.3f %.3f) vel=(%.3f %.3f %.3f) ang=(%.3f %.3f %.3f) safe=(%.2f %.2f %.2f) %s", r, s, g_crash.fail_n, uy, v, bpos[0], bpos[1], bpos[2], vel[0], vel[1], vel[2], ang[0], ang[1], ang[2], g_crash.safe_pos[0], g_crash.safe_pos[1], g_crash.safe_pos[2], phys_wheel_surface_dbg());
+            } else {
+                snprintf(why, sizeof(why), "wheels %d without ground %d checks %d up %.2f v %.1f", r, s, g_crash.fail_n, uy, v);
+            }
             phys_recover(g_crash.safe_pos, g_crash.safe_ang);
             refresh_pose();
             g_eye_valid = 0;

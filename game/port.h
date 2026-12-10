@@ -1457,6 +1457,10 @@ typedef enum PortChoice {
                                    arrays never stand whole side by side (the same mesh; PORTING "Second loading of
                                    a track in Vita3K: render targets; large-block space"). 0: read
                                    whole, then freed */
+    PORT_CRASH_DEBUG,           /* ~Crash Debug: CrashRecovery's relocation journal carries each wheel's ground probe
+                                   (triangle, height, hub) and the body's pose/velocity, for diagnosing no-ground/NaN
+                                   relocations; the extra per-wheel track_ground probes and string build run only with
+                                   this on. 0 off (the game's count, no per-check overhead) */
     PORT_CHOICES
 } PortChoice;
 

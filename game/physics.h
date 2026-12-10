@@ -474,6 +474,7 @@ void phys_set_objects_tick(void (*advance)(float t_into_call), void (*pass)(floa
    kept. phys_recover_upright: heading kept, pitch and roll 0, turned about the placement point R (front_z: the model's
    front, spin_front_z). phys_vehicle_removed: Vehicle Removal's mark (mechanical state 2, engine smoke out). */
 void phys_wheel_surface(int *attached, int *none);
+const char *phys_wheel_surface_dbg(void);
 void phys_pose_angles(float ang[3]);
 void phys_recover(const float pos[3], const float ang[3]);
 /* The loaded car moving at v (m/s) along its nose, no spin, its wheels rolling (the rolling start's skip). */

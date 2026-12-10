@@ -298,6 +298,7 @@ static const PortDef k_port[PORT_CHOICES] = {
     [PORT_HEAP_RESERVE] = {0, (float)(2u << 20), NAN, 0.0f},
     [PORT_MAS_MEMBER_MAX] = {0, (float)(64u * 1024u * 1024u), NAN, 0.0f},
     [PORT_MESH_FILE_SHRINK] = {"~Mesh File Shrink", 4096.0f, NAN, 0.0f},
+    [PORT_CRASH_DEBUG] = {"~Crash Debug", 0.0f, NAN, 0.0f},
 };
 
 /* Short names for the log line (the keys without '~', and the others: sizes in bytes, written in KiB). */

@@ -352,6 +352,7 @@
 #define phys_wheel_off rp_phys_wheel_off
 #define phys_wheel_spin rp_phys_wheel_spin
 #define phys_wheel_surface rp_phys_wheel_surface
+#define phys_wheel_surface_dbg rp_phys_wheel_surface_dbg
 #define phys_wheel_use rp_phys_wheel_use
 #define phys_wheels rp_phys_wheels
 #define vsub_k rp_vsub_k
