@@ -60,7 +60,7 @@ restore_dlls() {
   tgt="$1"
   [ -d "$tgt" ] || return 0
   if [ -f "$GLANG_BIN/glslang.dll" ]; then cp "$GLANG_BIN/glslang.dll" "$tgt/" 2>/dev/null || true; fi
-  for f in   "$GLANG_DEPS/gcc14/mingw64/bin/libstdc++-6.dll"   "$GLANG_DEPS/gcc14/mingw64/bin/libgcc_s_seh-1.dll"   "$GLANG_DEPS/winp/mingw64/bin/libwinpthread-1.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools-opt.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools-shared.dll"   "$GLANG_DEPS/glslangpkg/mingw64/bin/libglslang-default-resource-limits.dll"   "$GLANG_DEPS/glslangpkg/mingw64/bin/SPIRV.dll"; do
+  for f in   "$GLANG_DEPS/gcc14/mingw64/bin/libstdc++-6.dll"   "$GLANG_DEPS/gcc14/mingw64/bin/libgcc_s_seh-1.dll"   "$GLANG_DEPS/winp/mingw64/bin/libwinpthread-1.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools-opt.dll"   "$GLANG_DEPS/spirv/mingw64/bin/libSPIRV-Tools-shared.dll"   "$GLANG_DEPS/glslangpkg/mingw64/bin/libglslang-default-resource-limits.dll"; do
     if [ -f "$f" ]; then cp "$f" "$tgt/" 2>/dev/null || true; fi
   done
 }

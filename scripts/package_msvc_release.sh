@@ -92,7 +92,7 @@ INI
 ALLOW_DIRTY_ARG=""
 [ "$ALLOW_DIRTY" -eq 1 ] && ALLOW_DIRTY_ARG="--allow-dirty"
 ./scripts/release_provenance.sh --out "$DEST/BUILD_INFO.txt" --name "$OUT_NAME" --mode "$MODE" \
-  --builder "linux-cross-msvc-probe" --toolchain "MSVC 14.52 (msvc-wine) + VS2010/SDK7.1 headers and libs; static CRT" \
+  --builder "linux-cross-msvc-probe" --toolchain "MSVC 14.52 (msvc-wine) + VS2010/SDK7.1 headers and libs; static CRT (C engine); glslang/SPIRV-Tools DLLs are zig-built and dynamically loaded" \
   --exe "$DEST/rfpc.exe" $ALLOW_DIRTY_ARG
 
 # Zip.

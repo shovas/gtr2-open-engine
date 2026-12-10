@@ -99,7 +99,7 @@ INI
 ALLOW_DIRTY_ARG=""
 [ "$ALLOW_DIRTY" -eq 1 ] && ALLOW_DIRTY_ARG="--allow-dirty"
 ./scripts/release_provenance.sh --out "$DEST/BUILD_INFO.txt" --name "$OUT_NAME" --mode "$MODE" \
-  --builder "linux-cross-zig" --toolchain "zig cc cross-compile to Windows x64 (see the build log)" \
+  --builder "linux-cross-zig" --toolchain "zig cc cross-compile to Windows x64 (see the build log); glslang/SPIRV-Tools DLLs are zig-built and dynamically loaded" \
   --exe "$DEST/rfpc.exe" $ALLOW_DIRTY_ARG
 
 # Zip (python fallback)

@@ -35,7 +35,7 @@ Lower-level, technically possible actions/workflows this repository currently su
 - `scripts/build_pc_msvc_full.sh --mode normal --jobs N` compiles the same C sources with real MSVC `cl/link` and produces a runnable Win64 `rfpc.exe`.
 - `scripts/package_msvc_release.sh` packages it as `dist/open-gtr2-win64-msvc.zip` (+ `.SHA256SUMS.txt`) with runtime DLLs, content packs, licenses/docs, `BUILD_INFO.txt` and `rfpc.ini` (no game assets, no stale probe binaries, no runtime state).
 - Validated under Wine: RF1 and GTR2 quick smokes reach `Race begins` + `perf drive` with `crash-track=0` (player) and `nan-pose=0`.
-- Limits: probe uses `bink_none` (no MSVC-built FFmpeg), dynamic glslang, no MSVC-built SPIRV-Tools; native Windows run not performed. See `knowledge/topics/msvc-probe-build.md`.
+- Limits: probe uses `bink_none` (no MSVC-built FFmpeg); the glslang/SPIRV-Tools DLLs shipped in **both** packages are zig-built and dynamically loaded (the C engine is MSVC-built here, zig-built in the other package); native Windows run not performed. See `knowledge/topics/msvc-probe-build.md`.
 
 ## Planned capabilities
 
