@@ -2,6 +2,17 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-10 12:24:16 -0500
+
+- Release provenance is verifiable end to end: `scripts/release_provenance.sh` writes an honest `BUILD_INFO.txt` (full commit, branch, dirty state with a content hash, the exe's embedded build commit, SHA-256 and size) into both packages, packaging refuses a dirty tree unless `--allow-dirty`, and the new `scripts/verify_release_artifact.sh` audits a zip (checksums, required/forbidden contents, provenance against HEAD, exe hash and embedded commit; `--mode normal` also extracts it and can run the Wine UI smoke on the clean extract).
+- The MSVC build embeds its build commit (`orf_version.h`, e.g. `0.8.0 (<sha>)`), so the MSVC package proves which sources produced the exe — previously only the zig build carried that stamp.
+- `scripts/build_pc_msvc_full.sh` compiles in parallel for real (`--jobs`, a bounded pool with per-object logs; about 5 minutes from scratch at 8 jobs), applies `--nice`/`--ionice` to compiler and linker children instead of only logging them, and stages a runnable dist with `--out DIR` (exe + runtime DLLs + shader cache, no probe exes or runtime state).
+- The race smokes (`scripts/smoke_rf1_wine.sh`, `scripts/smoke_gtr2_wine.sh`) run cases concurrently when `--jobs > 1`, giving each case its own run dir seeded with the SPIR-V cache so logs and autotest files never clobber; `--tracks T1,T2,...` runs only the named tracks (targeted coverage without a full 34-track sweep); `LOGDIR` is env-overridable, and the Xvfb a smoke starts is killed on exit (its log lands under `$LOGDIR`, not `/tmp`).
+- New `scripts/make_release.sh`: one command from a clean tree to both verified zips (dirty guard -> zig + MSVC builds -> package -> verify -> hashes; `--skip-build`, `--mode quick|normal|full`, `--out-name`).
+- `tools/simtest/build.sh` no longer masks compiler failures: a failed build exits nonzero, and the zig/clang 21.1.0 `mbody.c` frontend crash falls back to the host compiler (`--cc`/`SIMTEST_CC` to choose).
+- GTR2 track coverage is now 34/34 variants evidenced: `3Anderstorp`, `3Enna` and `GPHockenheim` pass, while `3Monza`, `3Spa` and `4Zhuhai` show local ground holes (the AI loops through relocations on Zhuhai) — a tracked known issue; NaN poses remain zero everywhere.
+- Documentation matches the evidence: `DEPENDENCIES.md` documents the real build/smoke/package dependencies (it no longer claims a build-less scaffold), `docs/WINDOWS_RELEASE.md` known limits reflect the actual GTR2 menu/JCA/video state and add package verification commands, README/FEATURES/CAPABILITIES describe the current menus and packages, and the issue templates target GTR2.
+
 ## 2026-12-09 23:55:00 -0500
 
 - GTR2's menu now loads its own UI: the UIData archives are `GMOTORMAS10` type-0 MAS files, which `mas_load()` now reads (raw or compressed members, classic rFactor MAS unchanged); the whole 51-layer menu definition is kept (the fixed 16-layer cap was silently dropping pages) and the menu renders its artwork and fonts instead of a text-only screen on black.

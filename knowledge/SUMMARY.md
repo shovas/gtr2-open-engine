@@ -1,8 +1,8 @@
 # Knowledge Summary
 
 ## Project state (verified)
-- Open-GTR2 is a bootstrap documentation/scaffold repo; no engine source/build scripts yet.
-- Goal: clean-room port of `../Open-rFactor` targeting GTR2 (ISI/SimBin 2006), reading a user-owned GTR2 install (read-only).
+- Open-GTR2 builds and packages real Windows binaries today: Linux zig cross-build + local pure-MSVC build under Wine, Wine-validated RF1/GTR2 race smokes and a GTR2 UI smoke, two verified release zips with truthful provenance.
+- Goal: clean-room port of `../Open-rFactor` targeting GTR2 (ISI/SimBin 2006), reading a user-owned GTR2 install (read-only). Current plan/status: `../docs/MISSION.md`.
 
 ## Key facts
 - Parent reference: `../Open-rFactor` (Open-rFactor 0.8.0, GPL-3.0-or-later, PC build via Windows/CMake/zig/ninja/Vulkan SDK; common game code in `game/`, PC platform in `platforms/pc/`).

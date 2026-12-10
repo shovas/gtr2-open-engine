@@ -1,9 +1,16 @@
+# Knowledge Changelog
+
+## 2026-12-10 12:30:00 -0500
+
+- Added topics `gtr2-mas-gmotormas10.md` (GTR2 UIData archive layout/raw ownership), `gtr2-menu-profile-flow.md` (51-layer menu, first-start/profile flow, navtest machinery) and `release-provenance-tooling.md` (BUILD_INFO, dirty guard, zip verifier, orchestrator, exe-embedded commit).
+- Extended `gtr2-ground-hat.md` with the K3 ground-hole findings on 3Monza/3Spa/4Zhuhai (7 fall-through points on Zhuhai, AI relocation loop) and the located diagnostic assets (`tools/hatcheck.py` formats, `HAT_Dedicated/*.hat` prebuilt files).
+- Fixed `SUMMARY.md`'s stale "bootstrap scaffold / no build scripts" project state.
+- Evidence: `evidence/k3_missing_tracks/`, `evidence/j1_jobs{1,8}.log`, `evidence/j4_ui_smoke_after_edits.txt`.
+
 ## 2026-12-09 20:05:00 -0500
 
 - Added topics `gtr2-ground-hat.md` (GTR2 no-TDF degenerate ground root cause + fix) and `msvc-probe-build.md` (pure-MSVC build under Wine: shims, parity defines, packaging, reproducibility).
 - Evidence: GTR2 Donington HAT now 29447 kept / 40458 triangles (was 1); RF1+GTR2 Wine smokes `Race begins`+`perf drive`, player-crash=0, nan-pose=0 on the clean-parity MSVC build.
-
-# Knowledge Changelog
 
 ## 2026-12-08 12:45:00 -0500
 

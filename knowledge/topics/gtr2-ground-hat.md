@@ -36,5 +36,29 @@ occasional AI crash-track recoveries (airborne cars) and 6 Vehicle Removals in 7
 `ground_key()` hashes `g_ter_count`, each terrain's `dry`/`sink` and the match prefixes, so the stale
 degenerate `3Donington.hat` cache is invalidated and rebuilt after the fix.
 
+## Ground holes on 3Monza / 3Spa / 4Zhuhai (2026-12-10, K3)
+All three use the default-terrain path (no TDF anywhere in the install) and build non-degenerate HATs
+(Monza 42001 kept, Spa 57925 kept, Zhuhai 45982 of 61715 scene triangles), yet local holes remain:
+- **4Zhuhai**: 7 fall-through points in a ~30x30 m area (x 6..34, z -34..-3, track y ≈ -302..-305).
+  Cars fall ~8.5 m, are relocated back up, and fall again: **1138 crash-track relocations in 180 s,
+  all AI** (ai0/ai1/ai3..ai7 x 162 each, t=9.85..53.2), `player-crash=0`, `nan-pose=0`.
+- **3Monza**: 1 player relocation (t=10.25, v=1.1, "wheels 4 without ground").
+- **3Spa**: 2 player relocations at the same spot (t=52.9/55.0, v≈2, to (-102.4,-13.4,846.4)).
+- Evidence: `$HOME/tmp/opencode/evidence/k3_missing_tracks/` (`run.log`, `summary.txt`).
+
+### Open question (task K11): scene gap vs build/probe bug
+Diagnostic assets already located:
+- `tools/hatcheck.py` compares a `hatdump` run against **the game's runtime cache format**
+  (`UserData/LOG/HAT/<scene>.hat`: gzip, magic string, checksum, grid origin/scale, then
+  counts/vertices/triangle tree). The install has **no** runtime cache (count 0).
+- The install ships `GameData/Locations/HAT_Dedicated/*.hat` for **all 34 tracks** — but in a
+  **different prebuilt format** (gzip; decompressed starts `//[[gMb1.000f (c)2004    ]] [[` + binary
+  header + embedded text `Ver 0.08 This file is...`); `load_game()` as written in `hatcheck.py` does
+  NOT parse it. Parsing it (or the scene directly) would show whether the original ground covers the
+  holes.
+- Our cache format is `hat_write()`/`hat_read()` in `game/hat.c` (`HatFile` header, then triangles,
+  vxz vertices, start/items/kbox arrays, FNV-ish `sum`).
+
 ## Remaining
-Native Windows 10/11 GUI click-through is the last acceptance gate (no Windows host here).
+- K11: root-cause the3-track ground holes above.
+- Native Windows 10/11 GUI click-through (no Windows host here).
