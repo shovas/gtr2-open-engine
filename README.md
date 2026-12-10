@@ -1,8 +1,8 @@
 # Open-GTR2
 
-Open-GTR2 is a planned open-source port of [Open-rFactor](https://github.com/retromodding90/Open-rFactor) targeting **GTR 2 - FIA GT Racing Game** (ISI/SimBin, 2006) instead of rFactor 1.
+Open-GTR2 is an open-source port of [Open-rFactor](https://github.com/retromodding90/Open-rFactor) targeting **GTR 2 - FIA GT Racing Game** (ISI/SimBin, 2006) instead of rFactor 1.
 
-This repository is in bootstrap state. The immediate goal is to reuse Open-rFactor's clean-room engine architecture while adapting game-format, content, and behavior assumptions to GTR2.
+The engine builds and runs on Windows x64 (a local pure-MSVC build under Wine, and a zig cross-build): GTR2 and rFactor 1 both load tracks and run race sessions, and GTR2's own menus now load from its UIData archives. Current work is GTR2 menu/profile fidelity, release provenance and packaging, and broader verification; see [docs/MISSION.md](docs/MISSION.md) for the current plan and evidenced state.
 
 ## Support My Work
 
