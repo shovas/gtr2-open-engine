@@ -11428,7 +11428,7 @@ int track_nearest_wp(const float p[3], int hint, int road) {
         }
         if (ebest > 0 && d < lim) {
             float e = wp_box_out(k, p, road);
-            if (!(e > ebest) && ok) { /* e <= ebest, also rejects NaN ebest */
+            if (e <= ebest && ok) { /* e <= ebest: false for NaN e or ebest */
                 boxbest = k;
                 ebest = e;
                 lim = (e + 30.0f) * (e + 30.0f);

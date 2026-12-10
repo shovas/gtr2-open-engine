@@ -820,7 +820,9 @@ for need in avformat.lib avcodec.lib avutil.lib glslang.lib; do
   [ -f "$TMP/lib/$need" ] || log "BLOCKER missing dep lib: $need (needs MSVC build or prebuilt MSVC import lib)"
 done
 set +e
-SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib vulkan-1.lib bcrypt.lib oldnames.lib msvcrt.lib)
+# Static CRT (libcmt/libcpmt): the objects are compiled /MT (their /DEFAULTLIB is LIBCMT), so the exe needs no
+# MSVCR100.dll on the target. Linking msvcrt.lib instead pulled in the VC++ 2010 DLL CRT.
+SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib vulkan-1.lib bcrypt.lib oldnames.lib libcmt.lib libcpmt.lib)
 run "$WINE" "$LINK" /nologo /FORCE:MULTIPLE /SUBSYSTEM:CONSOLE /ENTRY:mainCRTStartup "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
 LINK_RC=$?
 set -e

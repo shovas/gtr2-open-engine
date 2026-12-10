@@ -52,6 +52,14 @@ for d in licenses pitcrew steeringpack themes weather wheels; do
   fi
 done
 
+# Compiled shader cache: the probe build uses dynamic glslang, which yields no code under
+# Wine, so a fresh run needs run/cache/spirv (generic SPIR-V, not GPU/track specific).
+# Excluded: run/cache/ground (track-derived HAT) and any other runtime state.
+if [ -d "$SRC/run/cache/spirv" ]; then
+  mkdir -p "$DEST/run/cache"
+  cp -r "$SRC/run/cache/spirv" "$DEST/run/cache/spirv"
+fi
+
 # Docs/licenses.
 for f in LICENSE NOTICE README.md; do [ -f "$f" ] && cp "$f" "$DEST/$f"; done
 [ -f "$SRC/README.txt" ] && cp "$SRC/README.txt" "$DEST/README.txt"

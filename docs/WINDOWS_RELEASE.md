@@ -65,6 +65,21 @@ Smoke (Wine, uses `dist/rfpc_msvc`):
 ```
 Check `run/log.txt` for `session: Race begins`, `perf drive`, no player `why=crash-track`, no `why=nan-pose`.
 
+## Native Windows 10/11 GUI validation record (external/manual)
+
+No Windows host is available in the Linux dev environment. When run on a real Windows machine, record:
+
+```
+Artifact:    dist/open-gtr2-win64-msvc.zip   (verify: sha256sum -c dist/open-gtr2-win64-msvc.SHA256SUMS.txt)
+Date/time:   YYYY-MM-DD HH:MM
+Host:        Windows 10|11 x64, build ....  GPU/driver: ....
+Steps:       extract zip; run rfpc.exe; select GTR2 install (read-only); Race Weekend ->
+             3Donington / 03004_GT_VIPER.car -> enter race
+Result:      PASS|FAIL
+Evidence:    screenshot/video path, run/log.txt path
+Notes:       (crash? relocation loop? missing content? input/render issues?)
+```
+
 ## Known limits (current)
 - GTR2 support is bootstrap/minimal: text `.trk` (CUBEASF) supported; binary/JCA-encrypted TRK not implemented (no GTR2Steam binary TRK sample found). Minimal GMT 2.10 material/shader fidelity.
 - No original GTR2 UI/rFm flow (GTR2Steam has no UI.OSC/.rfm); use `--list` / `--track=... --veh=... --race --drive`.

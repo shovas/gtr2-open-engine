@@ -58,7 +58,7 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blo
 - **A6 [~] P1 — Split worktree into logical commits (see F1).** In progress.
 
 ### Workstream B — Reproducible pure-MSVC build (gate 6)
-- **B1 [~] P0 — Clean end-to-end scripted rebuild.** First clean run: compile ok=185 fail=0, but link failed because the stdio shim did not compile (`fabsf` is a macro in this CRT's math.h; the shim's definition was a syntax error, losing snprintf/isnan/lrintf/lgamma/__report_rangecheckfailure...). Fixed the script with `#undef fabsf/fabs`; recompiled the shim and relinked the run's 185 objects => link=0 (8448512 bytes). A second full from-scratch run is in progress to prove one-command reproducibility (`msvc_full_clean_run2.out`).
+- **B1 [x] P0 — Clean end-to-end scripted rebuild.** First clean run: compile ok=185 fail=0, but link failed because the stdio shim did not compile (`fabsf` is a macro in this CRT's math.h; the shim's definition was a syntax error, losing snprintf/isnan/lrintf/lgamma/__report_rangecheckfailure...). Fixed the script with `#undef fabsf/fabs`; recompiled the shim and relinked the run's 185 objects => link=0 (8448512 bytes). A second full from-scratch run PASSED (`link_exit=0`, `PASS: .../rfpc_msvc.exe`; log `msvc_full_normal_20261209-204228.log`), proving one-command reproducibility.
 - **B2 [x] P0 — Verify clean-built exe.** DONE on the first clean run's exe (`dist/rfpc_msvc/rfpc.exe`): RF1 quick PASS (crash-track=0, nan-pose=0), GTR2 quick PASS (crash-track=0, player-crash=0, nan-pose=0).
 - **B3 [~] P1 — Assemble complete MSVC dist.** Handled by `package_msvc_release.sh` (C1): package now has exe+DLLs, all packs, LICENSE/NOTICE/README, BUILD_INFO, rfpc.ini. `dist/rfpc_msvc` itself stays a build dir.
 - **B4 [x] P2 — Path/override audit.** DONE: `build_pc_msvc_full.sh` honours `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`, `LOGDIR`; defaults are documented machine-local paths.
@@ -70,9 +70,9 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blo
 - **C3 [x] P0 — Restore compliance/docs files (N2).** DONE: LICENSE, NOTICE, README.md, OPEN_RFACTOR.md, WINDOWS_RELEASE.md in the package.
 - **C4 [x] P0 — Restore content packs (N2).** DONE: pitcrew, steeringpack, themes, weather, wheels, licenses all present.
 - **C5 [x] P1 — BUILD_INFO + rfpc.ini.** DONE: BUILD_INFO.txt has source_commit (git rev), builder, date_utc; rfpc.ini template included.
-- **C6 [~] P0 — Rebuild zip + SHA256 from the definitive clean build.** Rebuilt from the first clean-run exe (`sha256sum -c` OK). Re-run after the final clean build for the definitive artifact.
-- **C7 [ ] P1 — Clean-extract run test.** Extract zip to a fresh dir and run under Wine (no build-tree leftovers); confirm race+drive. Acceptance: packaged exe runs standalone.
-- **C8 [ ] P2 — Import/DLL audit.** `objdump -p`/dumpbin the MSVC exe; confirm all non-system DLLs bundled; document Vulkan runtime/driver prerequisite for Win10/11. Acceptance: no missing-DLL failure on clean Windows; prereqs documented.
+- **C6 [x] P0 — Rebuild zip + SHA256 from the definitive clean build.** DONE: rebuilt from the final /MT exe (8637952 bytes); `sha256sum -c` OK; zip exe hash == dist exe.
+- **C7 [x] P1 — Clean-extract run test.** DONE: a fresh extract first failed at Vulkan init because dynamic glslang yields no code under Wine and the package had no `run/cache/spirv`. The packaging script now ships the generic SPIR-V cache (not the track-derived HAT cache). Re-test: `begin=1 perf=3 crash-track=0 nan-pose=0 player-crash=0`.
+- **C8 [x] P2 — Import/DLL audit.** DONE: the exe imported MSVCR100.dll (VC++ 2010 CRT, not a Windows system DLL, not bundled) because the link line added msvcrt.lib. The objects are actually /MT (/DEFAULTLIB:LIBCMT), so the script now links libcmt/libcpmt: the exe imports only system DLLs + SDL3 (no MSVCR100). Remaining non-system prerequisite: SDL3.dll (bundled) and a Vulkan-capable driver at runtime.
 
 ### Workstream D — Smoke tooling & verification breadth (gates 1/2) — fixes N4/N9
 - **D1 [x] P1 — Add `--dist` override** to `smoke_rf1_wine.sh` + `smoke_gtr2_wine.sh` (default dist/rfpc; `--dist dist/rfpc_msvc` for MSVC). DONE.
