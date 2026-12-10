@@ -2,9 +2,9 @@
 
 ## What this repo is
 - Clean-room **Open-GTR2** project: a port of `../Open-rFactor` targeting GTR2 (ISI/SimBin 2006), not rFactor 1. Engine source, build/package scripts, and Wine-validated artifacts exist; this is no longer a doc-only scaffold.
-- Current state: RF1 and GTR2 race/drive smokes pass on the MSVC build; active work is GTR2 UI assets/profile flow, release provenance, tooling hardening, broader verification, docs, and the external native-Windows GUI check.
+- Current state: RF1 and GTR2 race/drive smokes pass on the MSVC build; GTR2 menus/profile flow load; both release packages verify. Remaining: MSVC embedded-commit provenance, real build/smoke tooling flags, menu click-through, final rebuild + clean-extract verification, docs truth, external native-Windows GUI check.
 - Read first: `README.md`, `docs/OPEN_RFACTOR.md`, `docs/AGENTSHARE.md`, `docs/ISIMOTOR.md`, then `knowledge/INDEX.md` for topic lookup.
-- Current mission/plan (source of truth): `docs/MISSION.md` — active objective, acceptance gates, evidenced state, and the detailed task plan. Completed workstreams A–G are history; active workstreams H–O cover GTR2 UI, provenance, tooling, verification, packaging, docs, external Windows validation, and closeout. Read it at session start, execute the highest-priority pending task whose dependencies are met, and keep its status/evidence current; do not mark the mission complete until every gate is met or recorded as an external/manual blocker.
+- Current mission/plan (source of truth): `docs/MISSION.md` — active objective, acceptance gates, evidenced state, the detailed task plan (workstreams H–O), and the numbered execution phases. Read it at session start, work the current phase's tasks in priority/dependency order, and keep its status/evidence current; do not mark the mission complete until every gate is met or recorded as an external/manual blocker.
 
 ## Non-negotiable constraints
 - **Clean-room only.** Do not copy original game code/assets or decompiled original-binary output into this repo (including from `/home/agentshare/gtr2.1`). Behavior must be justified by observable evidence/formats from legally owned copies.
