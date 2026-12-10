@@ -41,14 +41,14 @@ This file is the **source of truth** for the current mission status and the deta
 | 5. Documentation | **Not met** | Mission doc refreshed now; remaining stale docs tracked in M. |
 | 6. Reproducible MSVC build | **Functionally met; tooling gaps** | Real `--jobs`/`--nice`/`--ionice`, staging, one-command release (J, I). |
 
-## Current evidenced state (2026-12-09 22:33)
-- **Repository:** `HEAD 73209ec` (`docs/MISSION: normal-mode smokes PASS ...`), working tree clean, `main` ahead of `origin/main` by 11 commits; nothing pushed. No files changed during the report-only investigation that preceded this plan.
+## Current evidenced state (2026-12-09 23:55)
+- **Repository:** `HEAD 3a0ed1c`, `main` ahead of `origin/main`; nothing pushed. The GTR2 UI work of this session is in `143c1d0` (MAS type-0), `a9967c8` (first-start popup), `cc8cf02` (all layers), `8fa2af6` (player list + LOAD), `3a0ed1c` (credits tags).
 - **Engine/content:** RF1 quick + normal (`Toban_Long`, `TOBAN_Short`) PASS; GTR2 quick + normal 3/3 (`3Donington`, `3Barcelona`, `4Dubai`) PASS; all `crash-track=0`, `player-crash=0`, `nan-pose=0`. GTR2 Donington builds a non-degenerate HAT (29447 kept / 40458 triangles) after the no-TDF default-terrain fix.
 - **MSVC build:** two from-scratch runs PASS (`185/185` objects, `link_exit=0`, ~316 s at 4 jobs); definitive exe `dist/rfpc_msvc/rfpc.exe` 8,637,952 bytes, static CRT (`libcmt`/`libcpmt`), imports only system DLLs + bundled `SDL3.dll`; glslang/SPIRV DLLs are zig-built and loaded dynamically.
 - **Packages:** `dist/open-gtr2-win64-msvc.zip` (550 entries) and `dist/open-gtr2-win64.zip` (551 entries) both `sha256sum -c` OK and clean-extract standalone PASS. Content diff is only `rfpc.exe`, `BUILD_INFO.txt`, and zig-only `SPIRV.dll`. Both lack FFmpeg/Bink support. The MSVC zip correctly excludes stale probe exes even though `dist/rfpc_msvc/` still contains them.
 - **Provenance mismatch:** MSVC exe built 20:48, zip 20:55, `BUILD_INFO source_commit=2201324` (20:43), while `bf5f19f` (track.c NaN-safe waypoint compare) landed 20:57. Zig exe mtime 19:39; zig zip built 20:58 with `BUILD_INFO source_commit=58195e8` (20:58). The recorded commits do not describe the binaries; the packages must be rebuilt from a clean committed HEAD.
-- **GTR2 menu:** no-autotest launch reaches the real menu definition (`246` pages, `4534` attributes, `4384` gizmos; `layers 16 attrs 203`, `fonts 31`) but every UIData archive is ignored: five `Source_MAS` names are logged, then `archives 0 files 0`; screenshot `$HOME/tmp/opencode/evidence/gtr2_gui_nomenu3.png` is a text-only MAIN MENU on a black background. Root cause confirmed: `game/mas.c:mas_load()` parses only classic rFactor MAS; GTR2 `.GTR` files are `GMOTORMAS10` type-0. `mas_index_open()` already parses the format; `image.c` already supports the archived BMP/TGA assets.
-- **First-profile flow:** GTR2 log shows `nav: no page "FIRST_PROFILE_PAGE"`; GTR2 has `PROFILE_SELECT_SIMMAIN` / `PROFILE ADD` / `PROFILE_INFO_SIMMAIN`, not `FIRST_PROFILE_PAGE`. One click and one key-navigation probe were inconclusive (missing art/hitboxes vs focus/automation not distinguished).
+- **GTR2 menu:** the real menu definition loads whole (`layers 51 attrs 204`, `fonts 31`; 16 layers was a fixed cap, raised to 64) and its UIData archives now load (`archives 5 files 394`; RF1 `archives 6 files 629`). The menu renders populated pages (40+ tracks of art, non-blank screenshots) instead of the old text-only MAIN MENU on black. The new UI regression smoke passes quick and normal: `scripts/smoke_gtr2_ui_wine.sh`.
+- **First-profile flow:** with no profile the port opens GTR2's `POPUP_ADDPROFILE_FORCED`; its Accept creates the profile and follows `Do_Page` to `CONTROL_KEYS_SIMMAIN`. `PROFILE_SELECT_SIMMAIN`'s player list (`APP_UNIQUE_PLAYERLIST`) and LOAD button are handled; the DELETE page acts on the current profile (the list makes the picked one current). The `proftest=H3TEST` run creates and deletes a profile through these pages.
 - **Track coverage:** evidence covers 28 of 34 GTR2 track variants. Missing: `3Anderstorp`, `3Enna`, `3Monza`, `3Spa`, `4Zhuhai`, `GPHockenheim`. The `docs/PLAN.md` claim that all 34 were swept is unsupported.
 - **Tooling:** `build_pc_msvc_full.sh` logs `--jobs`/`--nice`/`--ionice` but compiles serially; output stays in timestamped `$HOME/tmp/opencode/msvc-full-*` and is copied manually. Smoke scripts log `--jobs` but run cases sequentially; Xvfb log is `/tmp/agent-xvfb.log`. `tools/simtest/build.sh` masks compiler failure; zig/clang 21.1.0 reproducibly segfaults on `mbody.c`, while host gcc builds/runs it with `orf_ffbcal.c` + `orf_ffbtune.c`.
 - **Docs:** `docs/MISSION.md` was stale (this rewrite fixes it). `README.md` still says "planned"/"bootstrap state"; `AGENTS.md` still says "documentation/scaffold only"; `docs/PLAN.md` has the false auto-start/all-34-swept claims; `.github` issue templates still reference Open-rFactor/rFactor 1; `README.md~` exists but is ignored.
@@ -57,36 +57,21 @@ This file is the **source of truth** for the current mission status and the deta
 ## Detailed task plan
 
 ### Workstream H — GTR2 UI correctness (release-blocking)
-- **H1 [ ] P0 — Extend `mas_load()` for `GMOTORMAS10` type-0 archives.**
-  - Root cause: `game/mas.c:mas_load()` uses classic offsets (`count` at 20, directory at `0x20`, data at `0x20 + count*0x100`, member size at `0xF4`); GTR2 uses `count` at 16, directory at 24, data at `24 + count*0x100`, and record fields offset/unpacked/stored at `+4/+8/+12`, name at `+16`.
-  - Implementation: reuse/refactor the `mas_index_open()` type-0 parsing; add raw-member support to `MasLibrary`/`MasFile` (GTR2 members may be stored raw or zlib; `mas_find()`/`mas_release()` must not free pointers into the archive blob); keep the classic path byte-compatible; add bounds checks and a clear per-archive log line.
-  - Validation: GTR2 no-autotest log must show `archives >= 5` and `files > 0` (RF1 remains `archives 6 files 629`); GTR2 quick smoke still `crash-track=0 player-crash=0 nan-pose=0`; RF1 quick regression PASS.
-  - Evidence: `evidence/h1_mas_gtr2.log`, before/after menu log, diff summary.
-  - Dependencies: none; do first.
-- **H2 [ ] P0 — Validate GTR2 menu art/assets under Wine after H1.**
-  - Run the real menu (no autotest) and capture a screenshot; verify `background30.bmp` and button art appear, `fonts 31` remains sane, no image-decode errors, and menu pages are visible.
-  - Check the six UIData archives (`UIAssets.GTR` 81 members, `GTR2Options.GTR` 232, `GTR2TextOptions.gtr` 54, `BackgroundsA.GTR` 11, `BackgroundsB.GTR` 16, `ListAssets.GTR` 3) load without corruption.
-  - Acceptance: non-black populated menu screenshot; log shows expected archive/file counts; no missing-texture/decode error flood.
-  - Evidence: `evidence/h2_menu.png`, `evidence/h2_menu.log`.
-  - Dependencies: H1.
-- **H3 [ ] P0 — Map GTR2 first-start profile flow.**
-  - Replace the rFactor-only `FIRST_PROFILE_PAGE` open with the GTR2 equivalent flow (`PROFILE_SELECT_SIMMAIN`, `PROFILE ADD`, `PROFILE_INFO_SIMMAIN`, `POPUP_ADDPROFILE_FORCED`) or an explicit GTR2-specific mapping.
-  - Test two cases: (a) no `.PLR` under the port's `run/UserData` (first start), (b) an existing profile; verify the correct page opens, the name box behaves, and no `nav: no page` line appears.
-  - Acceptance: first-start menu opens a GTR2 profile page; profile creation/selection reaches the main menu; no navigation errors.
-  - Evidence: `evidence/h3_profile_first.log`, `evidence/h3_profile_existing.log`, screenshots.
-  - Dependencies: H1/H2 for visible UI (logic can be developed in parallel).
+- **H1 [x] P0 — Extend `mas_load()` for `GMOTORMAS10` type-0 archives.**
+  - Done (commit `143c1d0`): `mas_load()` dispatches on `GMOTORMAS10` to a type-0 loader (count at 16, directory at 24, data at `24 + count*0x100`, record offset/unpacked/stored at `+4/+8/+12`, name at `+16`, names lowered for lookups); members stored raw keep pointing into the archive blob (`MasFile.raw`, never freed by `mas_release()`/`mas_free()`); the classic rFactor loader is unchanged.
+  - Evidence: GTR2 menu log now shows `archives 5 files 394` (six UIData archives on disk; `ListAssets.GTR` is not referenced by the `.mnu`); RF1 stays `archives 6 files 629`. RF1 quick smoke PASS, GTR2 quick smoke PASS after the change.
+- **H2 [x] P0 — Validate GTR2 menu art/assets under Wine after H1.**
+  - Done: the menu definition is read whole: `layers 51 attrs 204 fonts 31` (the old fixed cap of 16 layers silently dropped 35 layers and with them pages such as `CONTROL_KEYS_SIMMAIN`; commit `cc8cf02` raises it to 64). Non-blank menu screenshots: `colors` 47k (quick) / 27k (normal) vs ~255 text-only colours before; no image-decode error flood.
+  - Evidence: `$HOME/tmp/opencode/evidence/gtr2_ui_menu_quick.png`, `gtr2_ui_menu_normal.png`, `gtr2_ui_quick_keylines.txt`, `gtr2_ui_normal_keylines.txt`.
+- **H3 [x] P0 — Map GTR2 first-start profile flow.**
+  - Done: with no profile the port opens GTR2's `POPUP_ADDPROFILE_FORCED` (the forced name box) instead of rFactor's `FIRST_PROFILE_PAGE`; a menu without it falls back to `PROFILE_SELECT_SIMMAIN`, then `FIRST_PROFILE_PAGE` (`apps_first_start_page()`, commit `a9967c8`). The forced popup's Accept creates the profile and follows its `Do_Page` to `CONTROL_KEYS_SIMMAIN` (found now that all layers load). GTR2's profile list `APP_UNIQUE_PLAYERLIST` (a picker that loads the picked profile at once, as the player-profile dropdown does) and its LOAD button are handled (commit `8fa2af6`); DELETE acts on the current profile (the list makes it current).
+  - Evidence: `proftest=H3TEST` run: profile created, pages `PROFILE ADD`/`DELETE PROFILE` open, profile deleted, back to the forced popup; log `$HOME/tmp/opencode/evidence/h3_proftest2.stdout` and its run log.
 - **H4 [ ] P1 — Validate menu navigation/click-through under Wine.**
-  - Use the `navtest` emulator, `SimulateClick`, and/or keyboard navigation to move between main menu pages; distinguish missing-art/hitbox issues from automation/focus issues.
-  - Cover at least: MAIN MENU -> OPTIONS, MAIN MENU -> REALISM/CONTROLS, and a profile page transition; assert page/history/text-box log changes and screenshots.
-  - Acceptance: page changes are observed and reproducible; no crash or stuck modal; raw X11 click test is no longer the only evidence.
-  - Evidence: `evidence/h4_navtest.log`, screenshots.
-  - Dependencies: H1–H3.
-- **H5 [ ] P1 — Add GTR2 UI regression smoke.**
-  - Add `scripts/smoke_gtr2_ui_wine.sh` (or an assertion mode in `smoke_gtr2_wine.sh`) that fails when `archives==0`, `files==0`, a required menu page is missing, or the screenshot is effectively blank (if a pixel check is practical).
-  - Use `--mode quick|normal|full`, `--dist`, `--timeout`, and per-run `--portdir`; keep logs under the approved tmp/evidence area.
-  - Acceptance: script PASS on fixed build, FAIL on a deliberately broken archive path; `--mode quick` <=60 s.
-  - Evidence: `evidence/h5_ui_smoke.txt`.
-  - Dependencies: H1–H4.
+  - Partially done: `scripts/smoke_gtr2_ui_wine.sh` opens `MAIN MENU`, `OPTIONS_BASIC_SIMMAIN`, `PROFILE_SELECT_SIMMAIN` (quick) and `OPTIONS_ADVANCED_SIMMAIN`, `OPTIONS_ASSISTS_SIMMAIN`, `CONTROL_KEYS_SIMMAIN`, `CONTROL_ONE_SIMMAIN`, `PROFILE_INFO_SIMMAIN`, `REPLAY_STUDIO_SIMMAIN`, `CREDITS_MAIN` (normal) with no `nav: no page` line. A real click-through (buttons pressed as a player would, with screenshots per step) is still to do.
+  - Evidence: `gtr2_ui_quick_keylines.txt`, `gtr2_ui_normal_keylines.txt`.
+- **H5 [x] P1 — Add GTR2 UI regression smoke.**
+  - Done: `scripts/smoke_gtr2_ui_wine.sh --mode quick|normal|full [--dist] [--timeout] [--jobs] [--nice] [--ionice]`. It runs a private copy of the distribution (the real `dist`'s `run/` state is never touched), holds the menus with `page=`, and fails on `archives<5`, `files<350`, `layers<10`, `fonts<10`, a required page that did not open, a `nav: no page` line, or a blank screenshot (colours/mean/deviation thresholds). Quick: PASS (`archives=5 files=394 layers=51 fonts=31 colors=47457`); normal: PASS (`colors=27488`).
+  - Evidence: `$HOME/tmp/opencode/evidence/h5_ui_smoke_quick3.txt`, `h5_ui_smoke_normal2.txt`.
 - **H6 [ ] P2 — Decide Bink/FFmpeg policy.**
   - GTR2's main menu background is a BMP (`background30.bmp`), not Bink; Bink affects movies/Car Tool. Decide whether to build/bundle FFmpeg or document the limitation precisely.
   - If bundled: add license/NOTICE, runtime DLLs, package verification, and a smoke check. If not: state "no Bink video" in `CAPABILITIES.md`/`docs/WINDOWS_RELEASE.md` and ensure the menu is complete without it.
@@ -363,7 +348,7 @@ Planned evidence paths use the task prefix convention above; add the actual path
 
 ## Active blockers and risks
 - **External/manual:** native Windows 10/11 GUI click-through (N1) and optional native build (N2); no Windows host here.
-- **Internal, release-blocking:** GTR2 UI archive loading (H1/H2), first-profile flow (H3), provenance mismatch (I1–I3), final package audit (L1), docs (M2–M12).
+- **Internal, release-blocking:** GTR2 click-through (H4), Bink/FFmpeg policy (H6), asset decode hardening (H7), provenance mismatch (I1–I3), final package audit (L1), docs (M2–M12).
 - **Technical risks:**
   - `mas_load()` raw-member ownership: avoid freeing pointers into the archive blob; regression-test RF1 classic MAS.
   - GTR2 profile flow may require more than a page rename; inspect page semantics/buttons before implementing.

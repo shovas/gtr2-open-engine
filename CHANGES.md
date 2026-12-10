@@ -2,6 +2,13 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-09 23:55:00 -0500
+
+- GTR2's menu now loads its own UI: the UIData archives are `GMOTORMAS10` type-0 MAS files, which `mas_load()` now reads (raw or compressed members, classic rFactor MAS unchanged); the whole 51-layer menu definition is kept (the fixed 16-layer cap was silently dropping pages) and the menu renders its artwork and fonts instead of a text-only screen on black.
+- GTR2 first start opens its forced profile popup (`POPUP_ADDPROFILE_FORCED`); the profile selection's player list (`APP_UNIQUE_PLAYERLIST`), LOAD and DELETE buttons are handled, and the profile page's Accept reaches the controls page it names.
+- Credits read GTR2's `<LOGO>` and `<HEADER>` tags (its logo pictures and section headers), as rFactor's `<GRAPHIK>`/`<TITEL>`.
+- Added `scripts/smoke_gtr2_ui_wine.sh`: a GTR2 UI regression smoke (quick/normal/full) that fails when the UIData archives, menu layers/fonts, a required menu page or the rendered screenshot regress; it runs on a private copy of the distribution.
+
 ## 2026-12-09 19:50:00 -0500
 
 - Fixed GTR2 ground collision when a track ships no `.tdf`/TerrainDataFile (e.g. Donington): the ground (HAT) was built from zero terrain definitions, discarding every triangle and leaving a degenerate 1-triangle ground, so the car had no ground under its wheels and was relocated in a continuous crash-track loop at the start. A default road-like terrain is now used when no TDF is found. Donington now builds its full ground (29447 kept / 40458 triangles); race begins and drives with no player crash-track relocations and no NaN poses. RF1 (which has a TDF) is unaffected.
