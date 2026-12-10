@@ -1470,6 +1470,7 @@ int apps_owns(const char *kind) {
         "APP_BUTTON_CAREER_SELLUPGRADE", "APP_BUTTON_CAREER_INSTALLUPGRADE", "APP_TOGGLESHOWONLYOWNED",
         "APP_TEXTVALUE_CAREERCREDITS", "APP_TEXTVALUE_CARCLASS", "APP_TEXTVALUE_CURRENTTRACK",
         "APP_TEXTVALUE_GAMEMESSAGE", "APP_TEXTVALUE_PROFILENAME", "APP_BUTTON_CIRCUITSELECT", "APP_BUTTON_TOREALTIME",
+        "APP_BUTTON_GAMEMODESELECT_GRANDPRIX", "APP_BUTTON_GAMEMODESELECT_PRACTICE", "APP_BUTTON_GAMEMODESELECT_CHAMPIONSHIP",
         "APP_TEXTVALUE_SEASONSTATUS",
         "APP_TEXTVALUE_REPLAYCURRENTDRIVER", "APP_TEXTVALUE_CURRENTSESSION", "APP_TEXTVALUE_CURRENTSESSIONTIME",
         "APP_BUTTON_NEXTSESSION", "APP_BUTTON_FINISHSESSION", "APP_PICTURE_TRACKDEPENDENT",
@@ -6926,6 +6927,26 @@ int apps_click(const Gizmo *g, int w, int h, int x, int y) {
         /* The button of a full-screen video (sub_4C1990, spec_pc_video 9.15): MovieDir + its Caption1, played over the
            interface whatever Play Movies; nothing when the file is not there. No installed page has one. */
         if (g->caption[0]) movie_play_dir(g->caption, 0);
+        return 1;
+    }
+    /* The main menu's single-player mode buttons (Race Weekend, Practice, Race Season): the mode the flow runs in,
+       written to the profile as the game's Settings Type (apps_set_game_mode). Without this a profile left in mode 5
+       (multiplayer) sent LOAD CIRCUIT to the multiplayer rules page: pressing Race Weekend starts a single-player
+       race weekend whatever the last mode was (evidenced by gtr2nav's first probe). Return 1: the handler ran and
+       the button's own Do_Page still opens its page. */
+    if (str_eq(k, "APP_BUTTON_GAMEMODESELECT_GRANDPRIX")) {
+        nav_set_game_mode(GAME_MODE_GRANDPRIX);
+        apps_set_game_mode(GAME_MODE_GRANDPRIX);
+        return 1;
+    }
+    if (str_eq(k, "APP_BUTTON_GAMEMODESELECT_PRACTICE")) {
+        nav_set_game_mode(GAME_MODE_PRACTICE);
+        apps_set_game_mode(GAME_MODE_PRACTICE);
+        return 1;
+    }
+    if (str_eq(k, "APP_BUTTON_GAMEMODESELECT_CHAMPIONSHIP")) {
+        nav_set_game_mode(GAME_MODE_CHAMPIONSHIP);
+        apps_set_game_mode(GAME_MODE_CHAMPIONSHIP);
         return 1;
     }
     if (str_eq(k, "APP_BUTTON_CIRCUITSELECT")) {

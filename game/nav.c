@@ -4,6 +4,7 @@
 #include "apps.h"
 #include "garage.h"
 #include "lang.h"
+#include "net.h"
 
 #include <strings.h>
 
@@ -176,16 +177,36 @@ Page *nav_page(void) {
     return layer && g_cur.page < layer->page_count ? &layer->pages[g_cur.page] : 0;
 }
 
+/* The page the exe's "MONITORPAGE" name stands for in this menu: GTR2's .mnu sends every mode's monitor flow to
+   "MONITORPAGE" (its buttons' Do_Page), a page the menu never defines — and nothing names MONITOR_SINGLE either,
+   so the game's code must show the mode's own monitor page (the menu's *_SINGLE / *_SCHOOL / *_MP* pages).
+   RF1's UI.OSC defines MONITORPAGE itself, so this resolution only fires for a menu without it (gtr2nav's probes
+   showed "nav: no page \"MONITORPAGE\"" and the session buttons stayed absent). 0 when the name is not it. */
+static const char *monitor_page_for(const char *name) {
+    if (!name || !str_eq(name, "MONITORPAGE")) return 0;
+    if (nav_game_mode() == GAME_MODE_MULTIPLAYER) return net_role() == NET_ROLE_HOST ? "MONITOR_MPHOST" : "MONITOR_MPCLIENT";
+    return "MONITOR_SINGLE";
+}
+
 int nav_open(const char *name) {
     PageRef to;
     int i;
     if (!g_menu || !name || !menu_find_page(g_menu, name, &to.layer, &to.page)) {
-        if (g_log && name && name[0]) {
-            char line[128];
-            snprintf(line, sizeof(line), "nav: no page \"%s\"", name);
-            g_log(line);
+        const char *alt = g_menu && name ? monitor_page_for(name) : 0;
+        if (alt && menu_find_page(g_menu, alt, &to.layer, &to.page)) {
+            if (g_log) {
+                char line[176];
+                snprintf(line, sizeof(line), "nav: %s is not in this menu: opened %s (the mode's monitor page)", name, alt);
+                g_log(line);
+            }
+        } else {
+            if (g_log && name && name[0]) {
+                char line[128];
+                snprintf(line, sizeof(line), "nav: no page \"%s\"", name);
+                g_log(line);
+            }
+            return 0;
         }
-        return 0;
     }
     if (to.layer == g_cur.layer && to.page == g_cur.page) return 1;
     for (i = g_hist_n - 1; i >= 0; i--) {
