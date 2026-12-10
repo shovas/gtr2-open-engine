@@ -39,7 +39,10 @@ Usage: $0 [--mode quick|normal|full] [--root PATH] [--dist DIR] [--wine PATH] [-
   --dist DIR  copy and run the rfpc.exe in DIR (default dist/rfpc; dist/rfpc_msvc for the MSVC build)
   --jobs N    accepted for interface parity with the race smokes; this smoke is a single game
               run holding pages in one process, so there is nothing to parallelize.
-  The menu run holds the menus for --timeout seconds; a timeout (rc 124) is the expected end.
+  The menu run holds the pages for --timeout seconds; a timeout (rc 124) is the expected end.
+  --mode full runs the pages check AND the player-style click-through (H4): a second run scripted
+  by the "gtr2nav" autotest word (MAIN MENU -> Race Weekend -> LOAD CIRCUIT -> Next Session -> race)
+  with a screenshot every step, a fixed 120 s budget.
   Logs go to \$LOGDIR (env-overridable).
 EOF
 }
@@ -198,4 +201,53 @@ echo "[$status] ui mode=$MODE rc=$rc archives=$archives_n files=$files_n layers=
 } > "$LOGDIR/gtr2_ui_${MODE}_keylines.txt"
 echo "screenshot: $SHOT" | tee -a "$SUMMARY"
 echo "key lines: $LOGDIR/gtr2_ui_${MODE}_keylines.txt" | tee -a "$SUMMARY"
+
+if [[ "$MODE" == "full" ]]; then
+  # H4's player-style click-through: a second run on the same copy whose autotest is only
+  # "gtr2nav" (game/main.c k_gtr2nav): MAIN MENU -> Race Weekend -> LOAD CIRCUIT -> the monitor ->
+  # Next Session -> the race, every transition a real button press, a screenshot every step.
+  CLICK_STEPS="$LOGDIR/gtr2_ui_full_steps"
+  rm -rf "$CLICK_STEPS"
+  mkdir -p "$CLICK_STEPS"
+  mv "$LOG" "$LOGDIR/gtr2_ui_full_pages.log" 2>/dev/null || true
+  cat > "$WORK/run/autotest.txt" <<TXT
+track=3Donington
+veh=03004_GT_VIPER.car
+gtr2nav
+TXT
+  c_start=$(date +%s)
+  (
+    i=0
+    while [ "$i" -lt 45 ]; do
+      i=$((i + 1))
+      sleep 1.5
+      import -window root "$CLICK_STEPS/step_$(printf '%02d' "$i").png" 2>/dev/null || true
+    done
+  ) &
+  CAP_PID=$!
+  set +e
+  (cd "$WORK" && "${cmd_prefix[@]}" timeout 120 "$WINE_BIN" rfpc.exe --root "$ROOT" --loglevel 2 > "$LOGDIR/gtr2_ui_full_click.stdout" 2>&1)
+  crc=$?
+  set -e
+  kill "$CAP_PID" 2>/dev/null || true
+  wait "$CAP_PID" 2>/dev/null || true
+  shots=$(find "$CLICK_STEPS" -name '*.png' 2>/dev/null | wc -l)
+  race=$(grep -c "session: Race begins" "$LOG" 2>/dev/null || true)
+  nopage=$(grep -c '^nav: no page ' "$LOG" 2>/dev/null || true)
+  navsteps=$(grep -c 'navtest ' "$LOG" 2>/dev/null || true)
+  absent=$(grep -c 'hidden or absent' "$LOG" 2>/dev/null || true)
+  cdt=$(( $(date +%s) - c_start ))
+  cstatus=PASS
+  cnote=""
+  # "hidden or absent" after the race began is expected (the monitor hides Next Session at the last
+  # session); only a missing race, a page the menu could not open, a script that did not run, or too
+  # few screenshots fail the click-through.
+  if [[ "$race" -lt 1 ]]; then cstatus=FAIL; cnote="no session: Race begins"; fi
+  if [[ "$nopage" -gt 0 ]]; then cstatus=FAIL; cnote="$cnote; nav: no page x$nopage"; fi
+  if [[ "$navsteps" -lt 10 ]]; then cstatus=FAIL; cnote="$cnote; navtest steps $navsteps < 10"; fi
+  if [[ "$shots" -lt 10 ]]; then cstatus=FAIL; cnote="$cnote; screenshots $shots < 10"; fi
+  if [[ "$cstatus" == FAIL && "$status" == PASS ]]; then status=FAIL; fi
+  echo "[$cstatus] ui-clickthrough rc=$crc race_begins=$race nav_nopage=$nopage navsteps=$navsteps absent=$absent shots=$shots dt=${cdt}s${cnote:+ note=$cnote}" | tee -a "$SUMMARY"
+  echo "clickthrough log: $LOGDIR/gtr2_ui_full_click.stdout + run/log.txt; screenshots: $CLICK_STEPS" | tee -a "$SUMMARY"
+fi
 [[ "$status" == PASS ]]
