@@ -15222,10 +15222,10 @@ int ai_debug_line(int index, char *out, size_t cap) {
         hd = wrap_pi(b->yaw - track_heading(&p));
     }
     snprintf(out, cap,
-             "ai%d st=%d v=%.1f x=%.2f z=%.2f yaw=%.2f wp=%d lap=%d pit=%d box=%d out=%d lv=%d held=0 rec=%d ret=%d fin=%d "
+             "ai%d st=%d v=%.1f x=%.2f y=%.2f z=%.2f yaw=%.2f wp=%d lap=%d pit=%d box=%d out=%d lv=%d held=0 rec=%d ret=%d fin=%d "
              "fuel=%.1f lat=%.2f cl=%.2f hd=%.3f sw=%.3f ln=%d lo=%.1f hi=%.1f A=%.0f B=%.0f thr=%.2f brk=%.2f fm=%d fo=%d fx=%.0f g=%d L0=%.1f H=%.1f f1=%.2f kap=%.4f ys=%d yel=%d yq=%d fl=%d gr=%d rpm=%.0f veh=%d "
              "tw=%.4f wg=%.3f th=%.2f mc=%d dx=%.2f tb=%.2f ts=%d sp=%.0f pf=%d dr=%d wk=%.2f ct=%d cr=%d",
-             index, b->state, b->speed, b->pos[0], b->pos[2], b->yaw, b->wp, b->laps, b->want_pit, b->to_box, b->outbound,
+             index, b->state, b->speed, b->pos[0], b->pos[1], b->pos[2], b->yaw, b->wp, b->laps, b->want_pit, b->to_box, b->outbound,
              b->leaving, b->rec, b->retired, b->finished, b->fuel, b->lat, cl, hd, b->steer, b->line, b->lo_b,
              b->hi_b, b->cap_a, b->cap_b, b->thr_out, b->brake, b->form, b->follow, b->fx, b->grid, b->l0, b->margin_h, b->f1,
              (b->wp >= 0 && b->wp < g_geo_n && g_kap[0]) ? g_kap[0][b->wp] : 0.0f, b->ystat, b->yel, b->yq, b->flaps, b->gear, b->rpm, b->veh,
