@@ -58,7 +58,7 @@
 ## Git policy
 - Commit after each user prompt that changes files (when Git exists). Do not create an empty commit when a prompt changes no files.
 - History is for auditing/recovery: do not defer a commit over possible mistakes; fix with a follow-up commit or `git revert`.
-- Do not push automatically. **Push only when the user explicitly requests it in the current prompt.** Previous prompts do not grant future approval. After a push, report the number of commits pushed (`git rev-list --count <old-upstream>..<new-upstream>`).
+- Do not push automatically. **Push only when the user explicitly requests it in the current prompt.** Previous prompts do not grant future approval. After a push, report the number of commits pushed.
 - No interactive approval required after an explicit push request; `.githooks/pre-push` is the policy gate (it prints the commit count). Hooks path is configured via `git config core.hooksPath .githooks`.
 - Rewrite history only when the user explicitly asks.
 - Never commit game assets, binaries from proprietary installs, or secrets.
