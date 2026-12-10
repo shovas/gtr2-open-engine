@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-09 20:45:00 -0500_
+_Last updated: 2026-12-09 21:05:00 -0500_
 
 ## Mission (active)
 Deliver a Windows 10/11 x64 Open-GTR2 release that runs original GTR2 content (primary: `../isimotor/GTR2Steam`) via clean-room, evidence-backed behavior, with RF1 (`../isimotor/RF1Vanilla`) as regression canary.
@@ -78,11 +78,11 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blo
 - **D1 [x] P1 — Add `--dist` override** to `smoke_rf1_wine.sh` + `smoke_gtr2_wine.sh` (default dist/rfpc; `--dist dist/rfpc_msvc` for MSVC). DONE.
 - **D2 [x] P0 — Strengthen pass criteria.** DONE: fail on `begin<1 || perf<1 || player-crash>0 || crash-track>=CRASH_LOOP(25) || nan-pose>0 || notfound`. Refined from blanket crash-track==0: the bug was a continuous PLAYER loop; occasional AI crash-track recoveries (airborne cars) are a legitimate game mechanic. Summary now reports crash-track/player-crash/nan-pose.
 - **D3 [x] P0 — Re-run RF1 quick + GTR2 quick via scripts** against MSVC fix28 (A1 revert + gated diagnostics). DONE: RF1 MSVC PASS (crash-track=0), GTR2 MSVC PASS (crash-track=0). Evidence: `$HOME/tmp/opencode/evidence/rf1_smoke_quick_summary.txt`, `gtr2_smoke_quick_summary.txt`.
-- **D4 [ ] P1 — GTR2 normal (3 tracks) + RF1 normal.** Full 34-track sweep only on explicit user request. Acceptance: normal PASS; full gated.
+- **D4 [x] P1 — GTR2 normal (3 tracks) + RF1 normal.** DONE (MSVC final): GTR2 3/3 PASS (`3Donington`, `3Barcelona`, `4Dubai`), RF1 2/2 PASS (`Toban_Long`, `TOBAN_Short`), all `crash-track=0 player-crash=0 nan-pose=0`. Evidence: `$HOME/tmp/opencode/evidence/msvc_normal_smokes.out`. Full 34-track sweep remains gated on explicit user request.
 - **D5 [x] P1 — Zig/Linux regression after track.c change.** DONE: rebuilt zig (rc=0, fixed physrp duplicate symbol); RF1 zig PASS (crash-track=0), GTR2 zig PASS (crash-track=2 AI airborne recoveries, player-crash=0, nan-pose=0). Finding: zig `-O3` codegen launches 2 AI cars (y=124/1551) that MSVC `/O2` does not; both double precision (MB_DOUBLE/PHYS_DOUBLE/AI_EVAL_DOUBLE). Pre-existing compiler difference, not the degenerate bug; race progresses 24.6 fps.
 - **D6 [x] P1 — HAT cache invalidation (N9).** DONE: `ground_key()` hashes g_ter_count + terrain dry/sink + match prefixes; fix (0→1 terrain) changes key, forces non-degenerate rebuild. Verified GTR2 zig log: `track ground: ... 29447 kept ... 40458 triangles` (was 1).
 - **D7 [~] P2 — Repo tests/harness.** The physics harness (`tools/simtest`) currently hits a zig/clang 21.1.0 frontend crash on `mbody.c` in harness mode (pre-existing; `mbody.c` is unmodified). Documented in WINDOWS_RELEASE.md. No cmake test targets found.
-- **D8 [~] P2 — AI race-progress sanity.** GTR2 race progresses (perf drive 24.6 fps, 9 AI cars, prof phys laps counting); 6 Vehicle Removals + 2 AI recoveries over 75s = normal racing. Formal lap-completion check pending.
+- **D8 [~] P2 — AI race-progress sanity.** Races run with 9 AI cars and `perf drive` frames advance over several tracks (normal smokes); occasional AI crash-track recoveries/Vehicle Removals are normal racing. A formal lap-completion assertion is not yet automated.
 
 ### Workstream E — Documentation & knowledge (gate 5) — fixes N8
 - **E1 [ ] P0 — CHANGES.md.** Add newest-first fix27 entry (no-TDF HAT root cause + fix; RF1/GTR2 smoke PASS crash-track=0/nan-pose=0; package rebuilt). Explicitly correct the stale "fix20 validated / NaN unresolved" claim. Acceptance: accurate, release-note-ready.
