@@ -42,11 +42,11 @@ This file is the **source of truth** for the current mission status and the deta
 | 6. Reproducible MSVC build | **Functionally met; tooling gaps** | Real `--jobs`/`--nice`/`--ionice`, staging, one-command release (J, I). |
 
 ## Current evidenced state (2026-12-09 23:55)
-- **Repository:** `HEAD 3a0ed1c`, `main` ahead of `origin/main`; nothing pushed. The GTR2 UI work of this session is in `143c1d0` (MAS type-0), `a9967c8` (first-start popup), `cc8cf02` (all layers), `8fa2af6` (player list + LOAD), `3a0ed1c` (credits tags).
+- **Repository:** `HEAD 18bdd1e`, `main` ahead of `origin/main`; nothing pushed. This session's work: `143c1d0` (MAS type-0), `a9967c8` (first-start popup), `cc8cf02` (all layers), `8fa2af6` (player list + LOAD), `3a0ed1c` (credits tags), `970838b` (honest BUILD_INFO + dirty guard), `6ca495c` (verify_release_artifact), `307a336`/`4045a5e`/`18bdd1e` (docs, simtest fix).
 - **Engine/content:** RF1 quick + normal (`Toban_Long`, `TOBAN_Short`) PASS; GTR2 quick + normal 3/3 (`3Donington`, `3Barcelona`, `4Dubai`) PASS; all `crash-track=0`, `player-crash=0`, `nan-pose=0`. GTR2 Donington builds a non-degenerate HAT (29447 kept / 40458 triangles) after the no-TDF default-terrain fix.
-- **MSVC build:** two from-scratch runs PASS (`185/185` objects, `link_exit=0`, ~316 s at 4 jobs); definitive exe `dist/rfpc_msvc/rfpc.exe` 8,637,952 bytes, static CRT (`libcmt`/`libcpmt`), imports only system DLLs + bundled `SDL3.dll`; glslang/SPIRV DLLs are zig-built and loaded dynamically.
-- **Packages:** `dist/open-gtr2-win64-msvc.zip` (550 entries) and `dist/open-gtr2-win64.zip` (551 entries) both `sha256sum -c` OK and clean-extract standalone PASS. Content diff is only `rfpc.exe`, `BUILD_INFO.txt`, and zig-only `SPIRV.dll`. Both lack FFmpeg/Bink support. The MSVC zip correctly excludes stale probe exes even though `dist/rfpc_msvc/` still contains them.
-- **Provenance mismatch:** MSVC exe built 20:48, zip 20:55, `BUILD_INFO source_commit=2201324` (20:43), while `bf5f19f` (track.c NaN-safe waypoint compare) landed 20:57. Zig exe mtime 19:39; zig zip built 20:58 with `BUILD_INFO source_commit=58195e8` (20:58). The recorded commits do not describe the binaries; the packages must be rebuilt from a clean committed HEAD.
+- **MSVC build:** from-scratch run at `18bdd1e` PASS (`link_exit=0`, ~30 min serial); staged exe `dist/rfpc_msvc/rfpc.exe` 8,640,000 bytes (static CRT); log `$HOME/tmp/opencode/evidence/i3_msvc_build.log`.
+- **Packages:** `dist/open-gtr2-win64-msvc.zip` (550 entries, verified at HEAD `18bdd1e`) and `dist/open-gtr2-win64.zip` (551 entries, verified at `307a336` before the last docs-only commits; `--allow-head-diff` after them). Both `sha256sum -c` OK, both PASS `scripts/verify_release_artifact.sh --mode quick`. Both lack FFmpeg/Bink support.
+- **Provenance:** fixed and verified: `BUILD_INFO.txt` now records the full commit, branch, `dirty`, the exe's embedded build commit and hash; the MSVC package says `source_commit=18bdd1e`, `dirty=false`; the zig package says `exe_build_commit=307a336`, `dirty=false`. A dirty tree is refused unless `--allow-dirty`.
 - **GTR2 menu:** the real menu definition loads whole (`layers 51 attrs 204`, `fonts 31`; 16 layers was a fixed cap, raised to 64) and its UIData archives now load (`archives 5 files 394`; RF1 `archives 6 files 629`). The menu renders populated pages (40+ tracks of art, non-blank screenshots) instead of the old text-only MAIN MENU on black. The new UI regression smoke passes quick and normal: `scripts/smoke_gtr2_ui_wine.sh`.
 - **First-profile flow:** with no profile the port opens GTR2's `POPUP_ADDPROFILE_FORCED`; its Accept creates the profile and follows `Do_Page` to `CONTROL_KEYS_SIMMAIN`. `PROFILE_SELECT_SIMMAIN`'s player list (`APP_UNIQUE_PLAYERLIST`) and LOAD button are handled; the DELETE page acts on the current profile (the list makes the picked one current). The `proftest=H3TEST` run creates and deletes a profile through these pages.
 - **Track coverage:** evidence covers 28 of 34 GTR2 track variants. Missing: `3Anderstorp`, `3Enna`, `3Monza`, `3Spa`, `4Zhuhai`, `GPHockenheim`. The `docs/PLAN.md` claim that all 34 were swept is unsupported.
@@ -90,7 +90,8 @@ This file is the **source of truth** for the current mission status and the deta
 - **I2 [x] P0 — Add a dirty-tree release guard.**
   - Done: the package scripts refuse a dirty tree (exit 3) unless `--allow-dirty`; then `dirty=true` and the hash of the status list and changed file contents are recorded. `git status --porcelain --untracked-files=all` is used (this repository hides untracked files by default, and an untracked file is still part of what the package could miss).
   - Acceptance: dirty tree fails cleanly; `--allow-dirty` labels the artifact honestly (`dirty=true`, hash present); both tested.
-- **I3 [ ] P0 — Rebuild both artifacts from a clean committed HEAD.**
+- **I3 [x] P0 — Rebuild both artifacts from a clean committed HEAD.**
+  - Done: zig rebuilt at `307a336` and packaged (`exe_build_commit=307a336`, `dirty=false`); MSVC rebuilt at `18bdd1e` (~30 min serial), staged (`dist/rfpc_msvc/rfpc.exe`, 8,640,000 bytes), packaged and verified (`source_commit=18bdd1e`, `dirty=false`).
   - After H/J/I changes land and are committed: clean zig build (`scripts/build_pc_linux.sh`), clean MSVC build (`scripts/build_pc_msvc_full.sh`), stage both dists, package both zips, regenerate checksums.
   - Do not reuse pre-fix binaries; verify the MSVC exe hash/size and the zig exe hash/size are new.
   - Acceptance: clean build logs; both zips' BUILD_INFO matches HEAD; checksums verify.
@@ -100,10 +101,8 @@ This file is the **source of truth** for the current mission status and the deta
   - Done: checks the zip and its `.SHA256SUMS.txt`, the single top-level folder, the required files (exe, SDL3, BUILD_INFO, rfpc.ini, LICENSE/NOTICE/README, `run/cache/spirv`), no extra exes, no runtime state outside the shader cache, no game assets (`.GTR/.gtr/.SCN/.HDV/.VEH/.CAS/.GDB/.MAS/.PLR/.BIK/.DDS`), and BUILD_INFO's commit against HEAD (`--allow-head-diff` for auditing an older package), `dirty=false`, the exe hash and the exe's embedded build commit. `--mode quick` stops at metadata/contents; `normal` (default) also extracts cleanly and, with `--root GTR2_ROOT`, runs the Wine UI smoke on the extracted package.
   - Acceptance: PASS on the current zig package; the stale MSVC package fails on its checksum/provenance (as it should before I3).
   - Evidence: run output; `evidence/i4_verify.txt` to be recorded with the final packages.
-- **I5 [ ] P1 — Clean the MSVC staging directory.**
-  - Remove `dist/rfpc_msvc/rfpc_fix20_good.exe`, `dist/rfpc_msvc/rfpc_fix21_strtof.exe`, and runtime state; keep only the current exe + runtime DLLs (or move stale probes to an evidence archive).
-  - Acceptance: `find dist/rfpc_msvc -maxdepth 1 -name 'rfpc_fix*.exe'` empty; package verifier still PASS.
-  - Evidence: `evidence/i5_staging.txt`.
+- **I5 [x] P1 — Clean the MSVC staging directory.**
+  - Done: `rfpc_fix20_good.exe`, `rfpc_fix21_strtof.exe` and the old `run/` moved to `$HOME/tmp/opencode/evidence/msvc_probes/`; `dist/rfpc_msvc/` keeps only the current exe, runtime DLLs and `run/cache/spirv`.
 - **I6 [ ] P1 — Manifest/checksum consistency.**
   - Ensure the zip exe hash equals the staged exe hash; add a machine-readable `MANIFEST.txt` or rely on the zip listing + SHA256; record both zip hashes in the mission evidence index and release notes.
   - Acceptance: hashes cross-check; clean-extract exe hash matches.
