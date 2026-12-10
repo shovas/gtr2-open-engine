@@ -1,0 +1,102 @@
+# Autotest runs and log forensics (how to reproduce and read an experiment)
+
+Operational recipe for driving `rfpc.exe` without a human, and a dictionary of the log
+lines worth reading. Learned the hard way on 2026-12-10 while root-causing K11.
+
+## Build
+
+```sh
+./scripts/build_pc_linux.sh --mode release --jobs 8
+```
+
+- CMake `RUNTIME_OUTPUT_DIRECTORY` is `dist/rfpc` (`platforms/pc/CMakeLists.txt:23`), so the
+  exe lands at **`dist/rfpc/rfpc.exe`** directly — there is no copy step.
+- Incremental (2 files + link) is ~30-60 s; a full build is minutes. `--clean` wipes
+  `build/pc-linux/release`. Also restores glslang/mingw DLLs into `dist/rfpc`.
+- Verify a probe actually compiled in: `strings -a dist/rfpc/rfpc.exe | grep -c <marker>`.
+
+## Run (Wine)
+
+```sh
+cd dist/rfpc && DISPLAY=:77 \
+  WINEPREFIX=$HOME/tmp/opencode/wineprefix-gtr2 WINEDEBUG=-all \
+  timeout 60 $HOME/wine/bin/wine rfpc.exe \
+  --root $HOME/tmp/opencode/game-installs/GTR2Steam --loglevel 2
+```
+
+`timeout` returning 124 is normal — the game runs until killed. Output goes to the run's
+`log.txt`; stdout/stderr are worth redirecting to an evidence file because `log_line()`
+echoes every line (`plat_log_echo`).
+
+## `autotest.txt` words (parsed in `game/main.c` ~5716)
+
+| Word | Effect |
+|---|---|
+| `track=<name>` | load that track (`3Barcelona`, `Toban_Long`, ...) |
+| `veh=<file.car>` | the player's car |
+| `race` | start a race session (`session: Race begins`) |
+| `drive` | **start driving — this is what calls `place_on_grid()`** |
+| `fxdrive` | the fx/AI driver takes the car (used by the smokes) |
+| `carlog` | 4 Hz per-car lines (`carlog: t .. car <id> ..`) |
+| `simlog[=N]` | the per-step `sim <n> ai<k> ...` lines (`N` selects the step stride) |
+| `hatdump` | write `run/hatdump.bin` (HAT ground dump, see `gtr2-ground-hat.md`) |
+| `cmd=<...>`, `shots=`, `menushots=` | scripted input / screenshots |
+
+**Critical lesson:** `race` alone leaves every car in the garage (`st=1`, `ST_GARAGE`) and
+`place_on_grid()`/`start_field(1)` never runs. Two diagnostic runs produced *nothing* before
+`drive` was added. Always include `drive` (and `fxdrive`) when probing grid placement.
+
+The real smokes write this recipe — see `scripts/smoke_gtr2_wine.sh:159`.
+
+## Log rotation destroys evidence — copy first
+
+`log_line()` (`main.c:104`) calls `fs_rotate(path, 3)` on first write: `log.txt` ->
+`log_1.txt` -> `log_2.txt` -> `log_3.txt`, **deleting the previous `log_3.txt`**. A 5 MB
+`log_3.txt` holding the only `sim` trace of a launch was silently destroyed by the next
+run. Copy anything you still need into `evidence/` *before* running again.
+
+Also: `log_hold()` buffers lines into `g_log_kept` and `log_release()` **drops them all if
+`g_log < 0`** (log not opened yet). `glview_log()` has no level filter, so if a line you
+expect is missing from both `log.txt` and stdout, the call never happened — check the
+control flow, not the logger.
+
+## Where to put a probe
+
+- `game/ai.c` includes **no** logging header by default; add `#include "glview.h"` and call
+  `glview_log(line)` with a `snprintf`-built buffer (same pattern as `race.c`).
+- `game/track.c` already includes `glview.h`.
+- `glview_set_log()` is swapped to `sv_log` during the survey test word and restored after
+  (`apps.c:8846/8856`), so survey runs send lines elsewhere.
+
+## Log line dictionary
+
+| Line | Meaning |
+|---|---|
+| `session: Race begins (type 7, 9 AI); start standing, start location 0, walkthrough 1` | session start; `start location` = `g_start_loc` |
+| `sim <n> ai<k> st= v= x= y= z= yaw= wp= lap= ... g= ... rpm= ...` | `ai_debug_line()` (`ai.c:15222`) |
+| ↳ `st` | `Bot.state`: **0 ST_GRID, 1 ST_GARAGE, 2 ST_PIT, 3 ST_STOP, 4 ST_TRACK** (`ai.c:44`) |
+| ↳ `g` | `b->grid` = **grid slot + 1** (so `g=1` is slot 0) |
+| ↳ `wp` | waypoint index; `wp=0` for a car the racing line does not cover |
+| `carlog: t <T> car <ID> <V> m/s at <x> <y> <z> [lap <L>]` | 4 Hz; **ID -1 = the player**; the K5 path assertions parse this |
+| `reloc: <n> t=.. <car> why=crash-track\|crash-flip from (..) to (..) moved .. m` | the relocator's journal — absence of a line means the relocator did not act |
+| `incident: <name>(<id>) reported contact (1.00) with Track (t ..)` | logged contacts |
+| `gridplace:` / `gridstage:` / `track_grid:` | placement probes added in `fc466c4` (temporary, K11) |
+| `ord=4:0/0/2/0,...,P:0/0/2/0` (in the `Y=` status line) | running order by place; `P` = player |
+| `slot=9` (in the `Y=` status line) | the player's grid slot (`g_weekend.grid_slot`) |
+| `spin: car kind (<who>): <car>: ... sphere 0.00 0.54 0.10 r 2.58` | **collision sphere radii** — r≈2.5-2.58 m per car |
+| `track: ... ground 43276, walls 88660, ... grid 104, pits 52, collision 115049` | track build totals (`grid 104` = `g_grid_count`-class count, not AIW slots) |
+| `collision check: ... AIW read ...` | collision/AIW load completed |
+| `perf drive:` / `perf monitor:` | 5 s performance summaries for a driving/monitor session |
+
+## Method that worked
+
+1. **Reproduce and pin the exact instant** (`sim` steps around the event).
+2. **Check the obvious suspect first and record the negative result** — HAT heights were
+   dumped and found *correct*, HAT winding found *uniform*, `tris_overlap` found *faithful*.
+   Those negatives are why attention moved to placement.
+3. **Diff the anomaly against a control** — here, 8 correct cars vs 1 wrong one. The
+   uniform `(+2.3, -0.02)` offset across the eight is what made `(+8.97, -2.10)` stand out.
+4. **Instrument stage by stage** (`after_snap` vs `after_plant`) instead of reasoning from
+   the end state; this isolated `plant()` in one rebuild.
+5. **Read the numbers as data**: deriving `q` from the observed displacement and solving
+   back for `front_z` turned a positional symptom into a single wrong scalar.

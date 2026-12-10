@@ -1,5 +1,31 @@
 # Knowledge Changelog
 
+## 2026-12-10 17:32:32 -0500
+
+- Added topic `gtr2-grid-placement.md`: the full starting-pose pipeline (binary AIW `[GRID]`
+  -> `aiw_grid()`/`track_grid()` -> `ai_set_grid()`/`bot_make()` -> `snap()` ->
+  `phys_place_aiw()`), all four `grid_of_slot` builders reconciled against the
+  "index 0 = player, 1+d = entry d, value = place" convention (`ai_slot()` returns `1 + d`),
+  and the proof that **slot assignment is correct**. Records the K11 green-launch root cause:
+  `04004_GT_SALEEN_S7R.car` reports `front_z = -8.750` against `-2.254..-2.515` for the other
+  eight cars, so `phys_aiw_q()`'s `q[1] = front_z + aiw_cgz - go[2]` is ~6.4 m out, the car is
+  posed 3.33 m from its neighbour inside that car's r≈2.5 m collision sphere, and the solver
+  releases the overlap as a ~60 m/s impulse at green. Also explains the uniform "+2.3 m x"
+  offset as the AIW `Pos` being the body's front point R, not the CG. Facts and hypothesis are
+  labelled separately. Commit `fc466c4`.
+- Added topic `autotest-log-forensics.md`: headless run recipe, the `autotest.txt` word table,
+  the **`drive`/`fxdrive` requirement** (with `race` alone cars stay `ST_GARAGE` and grid
+  probes never fire — cost two wasted runs), the `fs_rotate(..., 3)` **log-destruction trap**
+  (a 5 MB sim log was lost), the log-line dictionary (`st`/`g`/`wp`/`carlog` id -1/reloc/
+  incident/sphere radii/`ord=`), where to put a probe (`ai.c` needs `glview.h`), and the
+  stage-by-stage method that isolated `plant()`.
+- Extended `gtr2-ground-hat.md` with the HAT **negative result**: `list_flags()`/`tris_overlap()`
+  semantics, Barcelona 30.0 % vs RF1 17.5 % flagged, RF1's grid flagged too, the 0.32 m²
+  cut-stage slivers that legitimately flag the road, and uniform negative-y winding (sign was a
+  convention). HAT is exonerated as the cause of the launches.
+- Evidence: `evidence/k11_gridplace3.stdout`, `k11_gridstage.stdout`, `k11_frontz.stdout`,
+  `k11_hatdump_barcelona2.stdout`, `k11_hatdump_rf1.stdout`; `dist/rfpc/run/{log.txt,hatdump.bin}`.
+
 ## 2026-12-10 16:20:00 -0500
 
 - Added topic `gtr2-car-physics-files.md`: the `.car`->`.hdc` chain, the per-game extensions (GTR2 `.eng`/`.tyr` vs rFactor `.ini`/`.tbc`, `.grb` gears), the K12 no-torque/no-movement symptoms and fix (`c7e5f2c`), and GTR2's no-rFm layout. Evidence: `evidence/k12_*`.

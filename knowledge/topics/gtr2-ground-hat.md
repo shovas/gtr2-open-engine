@@ -59,6 +59,37 @@ Diagnostic assets already located:
 - Our cache format is `hat_write()`/`hat_read()` in `game/hat.c` (`HatFile` header, then triangles,
   vxz vertices, start/items/kbox arrays, FNV-ish `sum`).
 
+## HAT flags, winding and `tris_overlap` — 2026-12-10, K11 (EXONERATED)
+
+Raised as a candidate cause of the green launches: the AI's wheel probe is
+`hat_surface(..., any = 0)`, which per the comment at `track.c:~10570` *"a triangle that
+lies over or under another (the game's flag) is not kept that way"*. So a wrongly flagged
+road would leave the AI wheels with no ground (burnout -> grab -> catapult). All three
+parts of that theory were checked and **failed to hold**:
+
+- **Flag semantics are as designed.** `hat_query()` (`hat.c:1718`) skips `t->flag`
+  triangles unless `keep_flagged`; the flag comes from `list_flags()` (`hat.c:1163`), which
+  marks both members of any pair whose 2-D boxes overlap and that pass `tris_overlap()` —
+  a vertex strictly inside the other's **1 mm-shrunk** sides, or two sides crossing more
+  than 1 mm from their ends.
+- **Flagging is normal, not a discriminator.** Barcelona: **12889 / 43276 = 30.0 %** flagged.
+  RF1 Toban (same pipeline): **11075 / 63456 = 17.5 %**. RF1's grid slots 0 and 1 are also
+  covered by flagged triangles (slot 0: both, slot 1: one) and RF1 launches nothing.
+- **The flagger is correct.** The two triangles covering the Barcelona pit straight are a
+  clean quad split (shared diagonal, third vertices on opposite sides -> no self-overlap),
+  yet both are flagged because **0.32 m² sliver triangles from the build's cut/piece stage**
+  (pieces cut out of a ~52 m² road triangle) lie inside the road quad and genuinely cross
+  its edges (`sides_cross`, away from the ends).
+- **Winding is uniform, so its sign is a convention.** All 43276 output triangles have
+  negative normal-y; an initial "these face down" reading was simply the wrong sign
+  convention. 0 positive / 0 flat.
+
+Negative results worth keeping: HAT heights were already verified correct by `hatdump`
+(grid y matches the built ground), and the "no triangle covers it" spots at the cars'
+airborne positions are sky. The ground is not what throws the cars — see
+`gtr2-grid-placement.md` for what does.
+
 ## Remaining
-- K11: root-cause the3-track ground holes above.
+- K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) — separate from the
+  green-launch cause, which is now identified in `gtr2-grid-placement.md`.
 - Native Windows 10/11 GUI click-through (no Windows host here).

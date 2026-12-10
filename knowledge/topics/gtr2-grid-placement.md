@@ -1,0 +1,166 @@
+# Grid data, slot assignment, and the K11 green-launch root cause
+
+Scope: how a car gets its starting pose, and why GTR2 cars were ejected at the green
+(K11, release-blocking on gate 2). Read with `gtr2-ground-hat.md` (the HAT was the first
+suspect and is **exonerated** — see that file's "HAT flags" section).
+
+## Where the grid comes from
+
+- The grid is the **binary AIW's `[GRID]` section**: `GridIndex=i`, `Pos=(x,y,z)`,
+  `Ori=(pitch,yaw,roll)`; the port stores yaw as `Ori[1]`. Barcelona `3Barcelona.AIW`
+  `[GRID]` at offset 118, slots 0..34+, e.g. `GridIndex=0 Pos=(190.108,5.951,-180.254)
+  Ori=(-0.003,1.578,0.009)`.
+- The track's `.grd` is **not** the grid — it is the `PreRacePresentation` cinematic script.
+- No `[ALTGRID]` and no `[START]` in Barcelona, so `g_start_loc == 0`.
+- Layout: even slots are the near row (z ≈ -180.3), odd slots the far row (z ≈ -185.7);
+  x advances ~6.9 m per slot, ~13.8 m per row (staggered two-column start).
+- Parser: `aiw_grid()` `game/track.c:8286` — `GridIndex=` sets `g_grid_at`, `Pos=` writes
+  `g_grid[i]` and sets `g_grid_on[i]`, `Ori=` writes the yaw and bumps `g_grid_count`.
+  `track_grid_count()` (`track.c:10450`) = `min(max(g_grid_size, GAME_FIELD_MAX=104),
+  GRID_SLOTS)` = **104** slots even though the file only gives 35.
+
+## `track_grid()` — `game/track.c:10456`
+
+```
+if (g_grid_count <= 0) -> 0
+clamp index into [0, track_grid_count())
+if (!g_grid_on[index])            # a slot the file does not give
+    walk j = index-2, index-4 ... while !g_grid_on[j]
+    if (j >= 2 && g_grid_on[j-2]) # extrapolate down its own column
+        f = (index - j) * 0.5
+        pos = g_grid[j] + (g_grid[j] - g_grid[j-2]) * f ; yaw = g_grid[j]
+    else index = 0
+else if (g_start_loc != 0) pos = g_alt[index]      # [ALTGRID] start location
+pos = g_grid[index]
+```
+
+Extrapolation stays in the same column, so it can never produce a "between the rows" z.
+Diagnostic line `track_grid: <how> given= used= on= count= size= start_loc= pos= yaw=`
+(`how` = `grid` | `clamped` | `extrap` | `alt`) added in `fc466c4`.
+
+## Slot assignment — `game/ai.c`
+
+- `ai_set_grid(grid_of_slot, n)` (`ai.c:3275`): `g_grid_of[d] = grid_of_slot[1 + d]`
+  for `d < n-1`, i.e. **index 0 = the player, index 1+d = entry d, value = 0-based place**.
+- Four builders, all consistent with that convention (verified by reading each):
+  - `apps_champ_grid()` `main.c:6267` — `grid_of_slot[0] = player's cur_grid`.
+  - `apps_season_grid()` `apps.c:6345` — `grid_of_slot[order[i]] = i`.
+  - `grid_from_qualifying()` `race.c:15474` — `map[ai_slot(st[i].ai)] = i`.
+  - `race_grid_set()` `race.c:15482` — `map[ai_slot(id[i])] = i`.
+  - `ai_slot(index)` returns `Bot.slot` = **`1 + d`** (`ai.c:218`, set at `ai.c:3713`),
+    so those two `map[]`s are entry-indexed too, not slot-indexed. No off-by-one.
+- `bot_make()` (`ai.c:3582`) picks the slot:
+  1. `g_grid_set && d < g_wk_room && g_grid_of[d] >= 0` → `grid = g_grid_of[d]`;
+  2. else if `g_grid_set` → first slot nobody else has (marks `g_grid_free[]`);
+  3. else → sequential `*slot`, skipping `g_pl_grid`.
+  Then `track_grid(s, pos, &yaw)`, `b->grid = s + 1`, `b->state = ST_GRID`.
+- `w->grid_slot` (the player's slot, `main.c:6250..6280`): from qualifying/season, else the
+  `Starting Pos` setting — **`Starting Pos = 0` means random** (`game_rand() % field + 1`),
+  so `pl_grid` differs run to run. Never assume a fixed player slot when comparing runs.
+
+**Verified on Barcelona (9 AI + player):** `gridplace:` shows `set=1 room=9 pl_grid=9`,
+nine *distinct* slots 0..8, `gnum` 1..9. Slot assignment is correct; it is not the bug.
+
+## Placement pipeline (what actually moves the car)
+
+`start_field(1)` → `ai_start(grid_slot, 1)` → `bot_make(d, 1, ...)`:
+
+1. `track_grid(s, pos, &yaw)` — the raw AIW point (logged `gridplace:`).
+2. `snap(b, hint)` — `track_height()` probe; `b->pos[1] = ground + spin_ground_lift()`;
+   `sit()` builds the axes. **Only y changes** (logged `gridstage: ... after_snap`).
+3. `b->front_z = spin_front_z(b->body)`.
+4. `plant(b)` (`ai.c:~3695`) → `phys_place_aiw(b->pos, b->yaw, b->front_z)` → `place_core()`
+   → `phys_step_ai(&in, 1/60 s, brake=1)` → `phys_halt()` → `capture(b)`
+   (logged `gridstage: ... after_plant`).
+
+## The "+2.3 m x offset" is not a bug
+
+`phys_place_aiw()` (`physics.c:9549`) poses the car by its **front point R**, not its CG:
+
+```c
+void phys_aiw_q(float front_z, float q[2]) {        /* physics.c:9540 */
+    q[0] = c->aiw_cgx - c->go[0];
+    q[1] = front_z + c->aiw_cgz - c->go[2];         /* go = GraphicalOffset */
+}
+o = P - M*Q      /* M = yaw rotation */
+```
+
+With `front_z ≈ -2.3` this yields `q ≈ (-0.003, -2.32)`, i.e. `Δ = (+2.32, -0.02)` at
+`yaw = 1.578` — exactly the uniform offset measured on all correctly placed cars
+(+2.08 .. +2.78 in x, ±0.02 in z). So the AIW `Pos` is the body's front, and the
+difference between it and `b->pos` is expected.
+
+## K11 root cause (evidenced 2026-12-10, `fc466c4`)
+
+**Fact — the bad pose.** Entry `d=4` is `04004_GT_SALEEN_S7R.car`. Its stage log:
+
+```
+gridplace:  d=4 grid=0 s=0 pos=(190.108 5.951 -180.254)   <- correct slot 0
+gridstage:  d=4 after_snap  pos=(190.108 6.290 -180.254)
+gridstage:  d=4 after_plant pos=(199.079 6.534 -182.356) front_z=-8.750
+```
+
+Every other car moves `(+2.3, -0.02)` from `after_snap` to `after_plant`; d=4 moves
+`(+8.97, -2.10)`.
+
+**Fact — the cause.** `front_z` for the Saleen is **-8.750** against **-2.254 .. -2.515**
+for the other eight cars. Substituting into `phys_aiw_q` gives `q[1] ≈ -8.99` instead of
+`≈ -2.32`, a ~6.4 m error in Q, so `o = P - M*Q` lands the car off its slot.
+
+**Fact — the result.** The car ends at (199.08, 6.53, -182.36): same x as its neighbour
+ai0 (199.30) but **3.33 m away in z**, i.e. between the two grid rows, and `wp=0` while
+every other car has `wp=886..895` (`ahead_of()` finds no waypoint for a car off the line).
+
+**Fact — the impulse.** Car bodies collide as spheres: `spin: car kind ... sphere ...
+r 2.58` (2.50 for others). Two cars 3.33 m apart with r≈2.5 overlap by ~1.7 m. At green
+ai0 goes `v 0.6 -> 25.1 -> 43.5 m/s` and `y 6.33 -> 6.26 -> 8.33 -> 9.41 -> 10.49` across
+six sim steps, with **no `reloc:` line and no `incident:` line** — so it is not the
+relocator and not a logged contact; it is the contact solver releasing the stored overlap.
+
+**Hypothesis (well supported, not yet directly observed):** the sphere overlap between the
+mis-posed Saleen and ai0 is what the solver dumps as the ~60 m/s vertical+lateral
+impulse. What is *proven* is the mis-pose and its magnitude; a logged car-car contact
+event between the two was not captured.
+
+**Not yet explained:** why `front_z` is -8.750 for that model (see below). Fixing that
+fixes the pose, the overlap and the launch.
+
+## `front_z` derivation — `game/spin.c:5095..5130`
+
+```c
+g_front_z = minz < 1e8f ? minz : -2.0f;            /* whole outside box */
+if (g_variant == VARIANT_RACE && g_m->feel.ok) {    /* spec_placement 3.3, sub_589310 */
+    float z = g_m->feel.lo[2];                      /* the feelers' box */
+    /* then min z over LFTIRE RFTIRE LRTIRE RRTIRE
+              LFSPINDLE RFSPINDLE LRSPINDLE RRSPINDLE FWING RWING */
+    if (z < 1e8f) g_front_z = z;
+}
+```
+
+The whole-box pass skips scene/light/disc parts and instances without `SHOW_OUTSIDE`.
+Two candidate explanations for -8.750, both still open:
+
+1. `feel.ok == 0` for the Saleen, so it falls back to the **whole-model box** — and that
+   box contains a vertex ~6.4 m further forward than a GT car should have (a stray
+   damage/debris/attachment vertex, or a mesh whose instance transform is wrong).
+2. `feel.ok` is set but `feel.lo[2]` (or one of the ten named parts) is itself bad.
+
+Discriminating them needs either a `front_z` log at `spin.c:5125`/`5144` or a dump of the
+Saleen's part list and per-part z extents.
+
+## Open / next
+
+- Trace `front_z` for `04004_GT_SALEEN_S7R.car`; fix (clamp, use the feelers' box, or
+  exclude the offending part) and re-run.
+- Then GTR2 `--mode normal` must pass the crash criteria (gate 2) and the remaining K11
+  tracks (3Monza / 3Spa / 4Zhuhai holes) still need their own resolution.
+- Keep the `gridplace:`/`gridstage:`/`track_grid:` probes until K11 is closed; they are
+  cheap and only fire at placement.
+
+## Evidence
+
+- `$HOME/tmp/opencode/evidence/k11_gridplace3.stdout`,
+  `k11_gridstage.stdout`, `k11_frontz.stdout`, `k11_hatdump_barcelona2.stdout`,
+  `k11_hatdump_rf1.stdout`
+- `dist/rfpc/run/log.txt` (stage probes), `dist/rfpc/run/hatdump.bin` (HAT dump)
+- Commit `fc466c4` (probes + this root-cause analysis)
