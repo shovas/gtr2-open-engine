@@ -8,15 +8,17 @@ SRC="dist/rfpc_msvc"      # exe + runtime DLLs (MSVC probe build)
 PACKS="dist/rfpc"         # content packs/licenses (zig build output)
 OUT_NAME="open-gtr2-win64-msvc"
 MODE="release"
+ALLOW_DIRTY=0
 JOBS=$(lscpu -p=CPU,CORE,SOCKET 2>/dev/null | grep -v '^#' | awk -F, '{print $2"-"$3}' | sort -u | wc -l)
 [ "$JOBS" -gt 0 ] 2>/dev/null || JOBS=$(nproc 2>/dev/null || echo 4)
 
 usage() {
   cat <<EOF
-Usage: $0 [--src DIR] [--packs DIR] [--out-name NAME] [--mode release|debug]
+Usage: $0 [--src DIR] [--packs DIR] [--out-name NAME] [--mode release|debug] [--allow-dirty]
 Packages the MSVC probe build into dist/<name>/ and dist/<name>.zip (no game assets).
   --src DIR    exe + DLLs (default $SRC; e.g. the clean scripted build's dist)
   --packs DIR  content packs/licenses source (default $PACKS)
+  --allow-dirty packages a dirty tree (BUILD_INFO then records dirty=true and its hash).
 EOF
 }
 
@@ -26,6 +28,7 @@ while [ $# -gt 0 ]; do
     --packs) PACKS="$2"; shift 2;;
     --out-name) OUT_NAME="$2"; shift 2;;
     --mode) MODE="$2"; shift 2;;
+    --allow-dirty) ALLOW_DIRTY=1; shift;;
     -h|--help) usage; exit 0;;
     *) echo "Unknown arg: $1" >&2; usage; exit 2;;
   esac
@@ -33,6 +36,7 @@ done
 
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT_DIR"
+export BUILD_START_UTC=$(date -u '+%Y-%m-%d %H:%M:%S %z')
 
 [ -f "$SRC/rfpc.exe" ] || { echo "ERROR: $SRC/rfpc.exe not found." >&2; exit 2; }
 
@@ -84,14 +88,11 @@ RunDir=run
 INI
 
 # Build metadata.
-{
-  echo "name=$OUT_NAME"
-  echo "mode=$MODE"
-  echo "date_utc=$(date -u '+%Y-%m-%d %H:%M:%S %z')"
-  echo "source_commit=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
-  echo "platform=windows-x64"
-  echo "builder=linux-cross-msvc-probe"
-} > "$DEST/BUILD_INFO.txt"
+ALLOW_DIRTY_ARG=""
+[ "$ALLOW_DIRTY" -eq 1 ] && ALLOW_DIRTY_ARG="--allow-dirty"
+./scripts/release_provenance.sh --out "$DEST/BUILD_INFO.txt" --name "$OUT_NAME" --mode "$MODE" \
+  --builder "linux-cross-msvc-probe" --toolchain "MSVC 14.52 (msvc-wine) + VS2010/SDK7.1 headers and libs; static CRT" \
+  --exe "$DEST/rfpc.exe" $ALLOW_DIRTY_ARG
 
 # Zip.
 python3 - "$DEST" "$ZIP" <<'PY'

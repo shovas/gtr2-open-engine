@@ -8,13 +8,15 @@ JOBS=$(lscpu -p=CPU,CORE,SOCKET 2>/dev/null | grep -v '^#' | awk -F, '{print $2"
 [ "$JOBS" -gt 0 ] 2>/dev/null || JOBS=$(nproc 2>/dev/null || echo 4)
 BUILD=0
 CLEAN=0
+ALLOW_DIRTY=0
 OUT_NAME="open-gtr2-win64"
 
 usage() {
   cat <<EOF
-Usage: $0 [--mode release|debug] [--build] [--clean] [--jobs N] [--nice N] [--ionice N] [--out-name NAME]
+Usage: $0 [--mode release|debug] [--build] [--clean] [--jobs N] [--nice N] [--ionice N] [--out-name NAME] [--allow-dirty]
 Packages the Win64 dist into dist/<name>/ and dist/<name>.zip (no game assets).
 --build runs scripts/build_pc_linux.sh first (Linux cross-build).
+--allow-dirty packages a dirty tree (BUILD_INFO then records dirty=true and its hash).
 EOF
 }
 
@@ -27,6 +29,7 @@ while [ $# -gt 0 ]; do
     --nice) NICE_VAL="$2"; shift 2;;
     --ionice) IONICE_VAL="$2"; shift 2;;
     --out-name) OUT_NAME="$2"; shift 2;;
+    --allow-dirty) ALLOW_DIRTY=1; shift;;
     -h|--help) usage; exit 0;;
     *) echo "Unknown arg: $1" >&2; usage; exit 2;;
   esac
@@ -35,6 +38,7 @@ done
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT_DIR"
 START=$(date +%s)
+export BUILD_START_UTC=$(date -u '+%Y-%m-%d %H:%M:%S %z')
 
 if [ "$BUILD" -eq 1 ]; then
   echo "[package] building mode=$MODE jobs=$JOBS nice=$NICE_VAL ionice=$IONICE_VAL"
@@ -87,14 +91,11 @@ RunDir=run
 INI
 
 # Build metadata
-{
-  echo "name=$OUT_NAME"
-  echo "mode=$MODE"
-  echo "date_utc=$(date -u '+%Y-%m-%d %H:%M:%S %z')"
-  echo "source_commit=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
-  echo "platform=windows-x64"
-  echo "builder=linux-cross-zig"
-} > "$DEST/BUILD_INFO.txt"
+ALLOW_DIRTY_ARG=""
+[ "$ALLOW_DIRTY" -eq 1 ] && ALLOW_DIRTY_ARG="--allow-dirty"
+./scripts/release_provenance.sh --out "$DEST/BUILD_INFO.txt" --name "$OUT_NAME" --mode "$MODE" \
+  --builder "linux-cross-zig" --toolchain "zig cc cross-compile to Windows x64 (see the build log)" \
+  --exe "$DEST/rfpc.exe" $ALLOW_DIRTY_ARG
 
 # Zip (python fallback)
 python3 - <<'PY' "$DEST" "$ZIP"
