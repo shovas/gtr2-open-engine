@@ -29,7 +29,7 @@ This file is the **source of truth** for the current mission status and the deta
 - **GTR2 MSVC fix27 smoke PASS:** `$HOME/tmp/opencode/evidence/msvc_gtr2_fix27_donington.txt` (`rc=124` timeout wrapper). Log: `tdf: no TerrainDataFile found; using default terrain for ground`; non-degenerate `track ground: ... 29447 kept ... 40458 triangles ... 4507 KiB kept`; `session: Race begins` + `perf drive` (`count=21`), `crash-track=0`, `nan-pose=0`. The 2 reloc lines were AI `crash-flip`/`removal` (normal), not `crash-track`.
 - **RF1 MSVC fix27 smoke PASS (regression):** `$HOME/tmp/opencode/evidence/msvc_rf1_fix27_race.txt` (`rc=124`). `Race begins` + `perf drive` (`count=14`), `crash-track=0`, `nan-pose=0`.
 - fix27 binary: `$HOME/tmp/opencode/msvc-full-20261209-172547/rfpc_msvc_fix27.exe` (8452096 bytes), produced by compiling changed units (`track.c`, `hat.c`) and relinking the existing clean-parity obj set (PHYS_DOUBLE/MB_DOUBLE/AI_EVAL_DOUBLE + strtof/fabsf/stdio shims). `dist/rfpc_msvc/rfpc.exe` matches fix27.
-- Package checksum verified: `dist/open-gtr2-win64-msvc.zip` + `dist/open-gtr2-win64-msvc.SHA256SUMS.txt` (`sha256sum -c` OK). **But package contents are incomplete/regressed — see C-workstream.**
+- Windows packages built and checksum-verified: `dist/open-gtr2-win64-msvc.zip` + `.SHA256SUMS.txt` (complete MSVC package: exe+DLLs, all packs, LICENSE/NOTICE/README, BUILD_INFO, rfpc.ini, SPIR-V shader cache; no stale exes or run state; clean-extract run PASS) and `dist/open-gtr2-win64.zip` + `.SHA256SUMS.txt` (zig cross-build).
 - Earlier MSVC runtime blockers fixed/evidenced (committed through `1d694b4`): CRT stdio shim, `ter_commit()` tokenization hang, particle parsing, AI speed-profile guards, `veh_mod_id()` compare, sky sampling guards, `track_nearest_wp()` bounded traversal. `strtof` bad-parse root cause fixed via shim.
 - `python3 scripts/check_docs.py --mode quick` => `status=OK`.
 
@@ -62,7 +62,7 @@ Status legend: `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blo
 - **B2 [x] P0 — Verify clean-built exe.** DONE on the first clean run's exe (`dist/rfpc_msvc/rfpc.exe`): RF1 quick PASS (crash-track=0, nan-pose=0), GTR2 quick PASS (crash-track=0, player-crash=0, nan-pose=0).
 - **B3 [~] P1 — Assemble complete MSVC dist.** Handled by `package_msvc_release.sh` (C1): package now has exe+DLLs, all packs, LICENSE/NOTICE/README, BUILD_INFO, rfpc.ini. `dist/rfpc_msvc` itself stays a build dir.
 - **B4 [x] P2 — Path/override audit.** DONE: `build_pc_msvc_full.sh` honours `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`, `LOGDIR`; defaults are documented machine-local paths.
-- **B5 [ ] P2 — Benchmark the build.** Log elapsed/max RSS/IO per tooling defaults. Acceptance: benchmark recorded.
+- **B5 [x] P2 — Benchmark the build.** DONE: clean scripted MSVC build ~316 s with 4 jobs (log timestamps 20:42:28 -> 20:47:44), 185/185 objects, 8637952-byte exe. Max RSS not instrumented (noted).
 
 ### Workstream C — Packaging (gate 3) — fixes N1/N2/N3
 - **C1 [x] P0 — Proper MSVC packaging path.** DONE: `scripts/package_msvc_release.sh` (`--src/--packs/--out-name/--mode`) copies exe + runtime DLLs + all packs + LICENSE/NOTICE/README + BUILD_INFO + rfpc.ini, excludes `run/` leftovers and stale probe exes, zips and writes `.SHA256SUMS.txt`.
