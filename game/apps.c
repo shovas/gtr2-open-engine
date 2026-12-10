@@ -1305,6 +1305,23 @@ int apps_first_start(void) {
     return !g_player[0];
 }
 
+/* GTR2's first start forces a profile name box (POPUP_ADDPROFILE_FORCED); without it, its profile selection page
+   has the NEW button. rFactor's UI keeps its own FIRST_PROFILE_PAGE. */
+const char *apps_first_start_page(void) {
+    int layer, page;
+    if (g_menu && menu_find_page(g_menu, "POPUP_ADDPROFILE_FORCED", &layer, &page)) {
+        return "POPUP_ADDPROFILE_FORCED";
+    }
+    if (g_menu && menu_find_page(g_menu, "PROFILE_SELECT_SIMMAIN", &layer, &page)) {
+        return "PROFILE_SELECT_SIMMAIN";
+    }
+    return "FIRST_PROFILE_PAGE";
+}
+
+int apps_first_start_name_box(void) {
+    return !str_eq(apps_first_start_page(), "PROFILE_SELECT_SIMMAIN");
+}
+
 /* Port measure of the start: the catalogue, the profile (PLR, options, career, classes), KnownRFMs.ini, in ms. */
 static unsigned g_init_ms[4];
 
@@ -7118,7 +7135,10 @@ static int profile_button(const char *kind) {
             return 1;
         }
         load_profile("");
-        if (nav_open("FIRST_PROFILE_PAGE")) nav_root();
+        {
+            const char *home = apps_first_start_page();
+            if (nav_open(home) && !str_eq(home, "POPUP_ADDPROFILE_FORCED")) nav_root();
+        }
         return -1;
     }
     return 0;

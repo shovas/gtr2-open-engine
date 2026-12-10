@@ -13,8 +13,12 @@ void apps_init_timing(char *out, size_t cap);
 /* Test only: the first visible car owned (1) or not (0) becomes the menu's car; the career pages' state on one line. */
 void apps_test_pick(int owned);
 void apps_test_line(char *out, size_t cap);
-/* 1 when there is no profile yet (no *.PLR under UserData): the menus open FIRST_PROFILE_PAGE (sub_4EA230). */
+/* 1 when there is no profile yet (no *.PLR under UserData): the menus open the first-start page (sub_4EA230). */
 int apps_first_start(void);
+/* The first-start page the loaded menu provides: GTR2's forced profile popup or profile select; else the rFactor page. */
+const char *apps_first_start_page(void);
+/* 1 when that page has the TEXTINPUT_NEWPROFILENAME box (the rFactor page or GTR2's forced popup). */
+int apps_first_start_name_box(void);
 /* The profile's series at the start (modfs.h modfs_select, before the menus read their files): the full path of the rFm
    the first profile's Game Description names under GamesDir ("" none). */
 void apps_start_series(const char *root, char *out, size_t cap);

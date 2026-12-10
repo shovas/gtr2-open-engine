@@ -7675,11 +7675,15 @@ static const NavStep k_proftest[] = {
     {NT_OPEN, "PROFILE ADD", 0, 0, 0},
     {NT_NAME, "box: the test profile's name", 0, 0, 0},
     {NT_PRESS, "APP_UNIQUE_BUTTON_ADDPROFILE", 0, 0, 0},
+    /* GTR2 names the same button APP_BUTTON_ADDPROFILE (the unique one is rFactor's). */
+    {NT_PRESS, "APP_BUTTON_ADDPROFILE", 0, 0, 0},
     {NT_OPEN, "MAIN MENU", 0, 0, 0},
     {NT_OPEN, "BASICPROFILEPAGE", 0, 0, 0},
     {NT_ADJUST, "APP_DROPDOWNSPINBOX_PLAYERPROFILE", 0, 1, 0},
     {NT_ADJUST, "APP_DROPDOWNSPINBOX_PLAYERPROFILE", 0, -1, 0},
     {NT_OPEN, "R_FACTOR_DELETE_PROFILE", 0, 0, 0},
+    /* GTR2's delete page and button. */
+    {NT_OPEN, "DELETE PROFILE", 0, 0, 0},
     {NT_PRESS, "APP_BUTTON_DELETEPROFILE", 0, 0, 0},
     {NT_LOG, "done", 0, 0, 0},
 };
@@ -9227,11 +9231,15 @@ int main(int argc, char **argv) {
             apps_init_timing(line, sizeof(line));
             log_line(line);
         }
-        /* No profile yet (sub_4EA230): the first start's pages, the name box taking the keyboard (sub_4EF050). */
-        if (apps_first_start() && nav_open("FIRST_PROFILE_PAGE")) {
-            nav_root();
-            apps_page_shown(nav_page());
-            if (!g_auto.on) textinput_open("TEXTINPUT_NEWPROFILENAME");
+        /* No profile yet (sub_4EA230): the menu's first-start page, the name box taking the keyboard (sub_4EF050).
+           GTR2 uses POPUP_ADDPROFILE_FORCED (or its profile selection page); rFactor keeps FIRST_PROFILE_PAGE. */
+        if (apps_first_start()) {
+            const char *first_page = apps_first_start_page();
+            if (nav_open(first_page)) {
+                if (!str_eq(first_page, "POPUP_ADDPROFILE_FORCED")) nav_root();
+                apps_page_shown(nav_page());
+                if (!g_auto.on && apps_first_start_name_box()) textinput_open("TEXTINPUT_NEWPROFILENAME");
+            }
         }
     }
     /* A menu theme (port choice ~Menu Theme, theme.h): none by default, the game's menus. */
