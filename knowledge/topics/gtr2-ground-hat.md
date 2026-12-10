@@ -89,6 +89,51 @@ Negative results worth keeping: HAT heights were already verified correct by `ha
 airborne positions are sky. The ground is not what throws the cars — see
 `gtr2-grid-placement.md` for what does.
 
+## `hatdump.bin` layout (for `tools/hatcheck.py` and ad-hoc parsing)
+
+Produced by the `hatdump` autotest word -> `track_test_hat_dump()` -> `hat_dump()`
+(`game/track.c:2760`), written to `plat_port_dir()/hatdump.bin` = **`dist/rfpc/run/hatdump.bin`**.
+Little-endian throughout; sizes come from `game/hat.h`.
+
+| Offset | Type | Field |
+|---|---|---|
+| 0 | `int32` | magic `0x31544148` = `"HAT1"` |
+| 4 | `int32` | `n_in` — scene triangles fed to the build |
+| 8 | `int32` | `n_ter` — terrain blocks |
+| 12 | `int32` | `n` — ground triangles built |
+| 16 | `HatIn[n_in]` | 40 B each: `float p[9]` (x y z of the three vertices), `u8 ter`, `u8 pit`, 2 pad |
+| 16+40·`n_in` | `float[n_ter]` | `dry[]` |
+| … | `float[n_ter]` | `sink[]` |
+| 16+40·`n_in`+8·`n_ter` | `n` × 124 B | one record per built triangle |
+
+Each 124-byte triangle record = `HatCheck` (72 B) + `HatTri.c` (48 B) + tag (4 B):
+
+- `HatCheck`: `float x[3]`, `float z[3]` (corners), `double h[3]` (corner heights),
+  `double m[3]` (heights of the **side middles**, order 0-1, 1-2, 2-0) — all **before Sink**.
+- `HatTri.c`: `double c[6]` = the side coefficients `a b c d e f` (a side is inside when
+  `A·x + B·z >= C` for each, per `tri_side` in `hat.c`).
+- tag: `u8 ter`, **`u8 flag`**, `u8 pit`, `u8 0`.
+
+`flag` per `HatTri` (`hat.h:33`): *"the game's: it lies over or under another triangle (the
+AI's and the corners' probes then do not keep it as 'the triangle of last time')"* — see the
+exoneration section above.
+
+Python sketch (verified against Barcelona: `n_in=28844, n_ter=1, n=43276`):
+
+```python
+import struct
+d = open('dist/rfpc/run/hatdump.bin','rb').read()
+magic, n_in, n_ter, n = struct.unpack('<iiii', d[:16])
+p = 16 + n_in*40 + 8*n_ter
+for i in range(n):
+    rec = d[p:p+124]; p += 124
+    x   = struct.unpack('<3f', rec[0:12])
+    z   = struct.unpack('<3f', rec[12:24])
+    h   = struct.unpack('<3d', rec[24:48])
+    m   = struct.unpack('<3d', rec[48:72])
+    ter, flag, pit = rec[120], rec[121], rec[122]
+```
+
 ## Remaining
 - K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) — separate from the
   green-launch cause, which is now identified in `gtr2-grid-placement.md`.

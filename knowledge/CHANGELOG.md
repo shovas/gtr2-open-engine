@@ -23,6 +23,10 @@
   semantics, Barcelona 30.0 % vs RF1 17.5 % flagged, RF1's grid flagged too, the 0.32 m²
   cut-stage slivers that legitimately flag the road, and uniform negative-y winding (sign was a
   convention). HAT is exonerated as the cause of the launches.
+- Added the **`hatdump.bin` binary layout** to `gtr2-ground-hat.md` (header `0x31544148`/`n_in`/
+  `n_ter`/`n`, `HatIn` 40 B, `dry[]`/`sink[]`, then 124-byte records = `HatCheck` 72 B +
+  `HatTri.c` 48 B + `ter/flag/pit/0`), cross-checked against `game/hat.h` and a parse of a real
+  Barcelona dump (`n_in=28844, n_ter=1, n=43276`).
 - Evidence: `evidence/k11_gridplace3.stdout`, `k11_gridstage.stdout`, `k11_frontz.stdout`,
   `k11_hatdump_barcelona2.stdout`, `k11_hatdump_rf1.stdout`; `dist/rfpc/run/{log.txt,hatdump.bin}`.
 
