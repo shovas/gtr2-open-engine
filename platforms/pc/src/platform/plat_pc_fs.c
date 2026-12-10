@@ -666,6 +666,14 @@ static int copy_tree(const wchar_t *from, const wchar_t *to, unsigned *files, ui
         swprintf(a, nf + nn + 2, L"%ls\\%ls", from, fd.cFileName);
         swprintf(b, nt + nn + 2, L"%ls\\%ls", to, fd.cFileName);
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            /* The dedicated server's folder: another machine's crash minidumps and probe results — gigabytes the
+               client never reads (4.4 GB in this install's copy) which made the first start race a smoke's
+               timeout before the log even existed. The client's own Log/ is still copied. */
+            if (wcscmp(fd.cFileName, L"Log_Dedicated") == 0) {
+                free(a);
+                free(b);
+                continue;
+            }
             ok = copy_tree(a, b, files, bytes) && ok;
         } else if (CopyFileW(a, b, FALSE)) {
             (*files)++;

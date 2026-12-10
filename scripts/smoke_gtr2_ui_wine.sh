@@ -140,7 +140,14 @@ set +e
 (cd "$WORK" && "${cmd_prefix[@]}" timeout "$TIMEOUT_S" "$WINE_BIN" rfpc.exe --root "$ROOT" --loglevel 2 > "$OUT" 2>&1) &
 run_pid=$!
 sleep "$SHOT_DELAY"
-import -window root "$SHOT" 2>/dev/null || true
+# The shot can land before a fresh copy's first-start copy + boot paint the menu: retake while it
+# is blank (up to three attempts, 7 s apart); the analysis below still fails a blank final shot.
+for attempt in 1 2 3; do
+  import -window root "$SHOT" 2>/dev/null || true
+  colors_now=$(identify -format '%k' "$SHOT" 2>/dev/null || echo 0)
+  if [[ "$colors_now" -ge $MIN_COLORS ]]; then break; fi
+  if [[ "$attempt" -lt 3 ]]; then sleep 7; fi
+done
 wait "$run_pid"
 rc=$?
 set -e
@@ -216,17 +223,25 @@ veh=03004_GT_VIPER.car
 gtr2nav
 TXT
   c_start=$(date +%s)
+  set +e
+  (cd "$WORK" && "${cmd_prefix[@]}" timeout 240 "$WINE_BIN" rfpc.exe --root "$ROOT" --loglevel 2 > "$LOGDIR/gtr2_ui_full_click.stdout" 2>&1) &
+  CLICK_PID=$!
+  # A screenshot per navtest step: shot as each step's state line lands in the stdout (the steps are
+  # frame-cadenced, so an external timer cannot know when they happen).
   (
-    i=0
-    while [ "$i" -lt 45 ]; do
-      i=$((i + 1))
-      sleep 1.5
-      import -window root "$CLICK_STEPS/step_$(printf '%02d' "$i").png" 2>/dev/null || true
+    seen=0
+    while kill -0 "$CLICK_PID" 2>/dev/null; do
+      n=$(grep -c '^navtest [0-9]* (' "$LOGDIR/gtr2_ui_full_click.stdout" 2>/dev/null || true)
+      n=${n:-0}
+      if [[ "$n" -gt "$seen" && "$n" -le 40 ]]; then
+        seen=$n
+        import -window root "$CLICK_STEPS/step_$(printf '%02d' "$n").png" 2>/dev/null || true
+      fi
+      sleep 0.3
     done
   ) &
   CAP_PID=$!
-  set +e
-  (cd "$WORK" && "${cmd_prefix[@]}" timeout 120 "$WINE_BIN" rfpc.exe --root "$ROOT" --loglevel 2 > "$LOGDIR/gtr2_ui_full_click.stdout" 2>&1)
+  wait "$CLICK_PID"
   crc=$?
   set -e
   kill "$CAP_PID" 2>/dev/null || true
@@ -234,7 +249,7 @@ TXT
   shots=$(find "$CLICK_STEPS" -name '*.png' 2>/dev/null | wc -l)
   race=$(grep -c "session: Race begins" "$LOG" 2>/dev/null || true)
   nopage=$(grep -c '^nav: no page ' "$LOG" 2>/dev/null || true)
-  navsteps=$(grep -c 'navtest ' "$LOG" 2>/dev/null || true)
+  navsteps=$(grep -cE '^navtest [0-9]+ \(' "$LOG" 2>/dev/null || true)
   absent=$(grep -c 'hidden or absent' "$LOG" 2>/dev/null || true)
   cdt=$(( $(date +%s) - c_start ))
   cstatus=PASS
