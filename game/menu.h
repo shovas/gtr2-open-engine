@@ -163,7 +163,8 @@ typedef struct Menu {
     Attribute *attributes;
     int attribute_count;
     int attribute_cap;
-    Layer layers[16];
+    /* GTR2's 800x600 menu has 51 Layer blocks (rFactor 1's has a handful): the fixed count covers both. */
+    Layer layers[64];
     int layer_count;
     char start_page[MENU_NAME];
     char source_mas[8][64];

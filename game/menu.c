@@ -411,7 +411,7 @@ static void read_layer(Menu *menu, const OscNode *node) {
     Layer *layer;
     const OscNode *child;
     int p;
-    if (menu->layer_count >= 16) {
+    if (menu->layer_count >= (int)(sizeof(menu->layers) / sizeof(menu->layers[0]))) {
         return;
     }
     layer = &menu->layers[menu->layer_count++];
