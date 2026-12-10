@@ -91,8 +91,7 @@ for f in "$VS2010_ROOT/VC/bin/x86_amd64"/* "$VS2010_ROOT/VC/bin"/mspdb*.dll "$VS
 done
 CL="$BINDIR/cl.exe"
 LINK="$BINDIR/link.exe"
-LIBEXE="$BINDIR/lib.exe"
-echo "BINDIR=$BINDIR" | tee -a "$LOG"
+echo "BINDIR=$BINDIR target=$TARGET" | tee -a "$LOG"
 
 # minimal zlib include for jca.c probe (avoid mixing Linux system headers)
 ZLIB_INC="$TMP/zinc"

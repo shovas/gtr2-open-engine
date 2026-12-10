@@ -35,14 +35,19 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+ROOT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT_DIR"
 START=$(date +%s)
-export BUILD_START_UTC=$(date -u '+%Y-%m-%d %H:%M:%S %z')
+BUILD_START_UTC=$(date -u '+%Y-%m-%d %H:%M:%S %z')
+export BUILD_START_UTC
 
 if [ "$BUILD" -eq 1 ]; then
   echo "[package] building mode=$MODE jobs=$JOBS nice=$NICE_VAL ionice=$IONICE_VAL"
-  ./scripts/build_pc_linux.sh --mode "$MODE" --jobs "$JOBS" --nice "$NICE_VAL" --ionice "$IONICE_VAL" $( [ "$CLEAN" -eq 1 ] && printf '%s' --clean )
+  if [ "$CLEAN" -eq 1 ]; then
+  ./scripts/build_pc_linux.sh --mode "$MODE" --jobs "$JOBS" --nice "$NICE_VAL" --ionice "$IONICE_VAL" --clean
+else
+  ./scripts/build_pc_linux.sh --mode "$MODE" --jobs "$JOBS" --nice "$NICE_VAL" --ionice "$IONICE_VAL"
+fi
 fi
 
 SRC="dist/rfpc"

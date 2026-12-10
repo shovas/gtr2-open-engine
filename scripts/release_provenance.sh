@@ -35,7 +35,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ -n "$OUT" ] && [ -n "$NAME" ] && [ -n "$MODE" ] && [ -n "$EXE" ] || usage
+if [ -z "$OUT" ] || [ -z "$NAME" ] || [ -z "$MODE" ] || [ -z "$EXE" ]; then usage; fi
 [ -f "$EXE" ] || { echo "ERROR: $EXE not found." >&2; exit 2; }
 
 COMMIT=$(git rev-parse HEAD 2>/dev/null || echo unknown)

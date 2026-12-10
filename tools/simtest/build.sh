@@ -24,7 +24,7 @@ fi
 ARGS=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --cc) CC_CMD=($2); shift 2;;
+    --cc) read -r -a CC_CMD <<< "$2"; shift 2;;
     --cc=*) read -r -a CC_CMD <<< "${1#--cc=}"; shift;;
     *) ARGS+=("$1"); shift;;
   esac

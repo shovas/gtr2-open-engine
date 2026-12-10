@@ -11,7 +11,7 @@ set -eu
 # git hands the refs being pushed on stdin: <local ref> <local sha> <remote ref> <remote sha>.
 total=0
 refs=0
-while read -r local_ref local_sha remote_ref remote_sha; do
+while read -r _ local_sha remote_ref remote_sha; do
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
   refs=$((refs + 1))
   case "$remote_sha" in

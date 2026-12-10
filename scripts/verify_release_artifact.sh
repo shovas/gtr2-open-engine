@@ -18,7 +18,6 @@ NICE_N=10
 IONICE_C=3
 JOBS=$(nproc 2>/dev/null || echo 4)
 ALLOW_HEAD_DIFF=0
-LOGDIR="$HOME/tmp/opencode/evidence"
 
 usage() {
   sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
@@ -139,7 +138,7 @@ fi
 if [[ "$MODE" != quick ]]; then
   unzip -q "$ZIP_ABS" -d "$WORK/x"
   EXDIR="$WORK/x/$OUT_NAME"
-  [[ -x "$EXDIR/rfpc.exe" || -f "$EXDIR/rfpc.exe" ]] && ok "extracts to $OUT_NAME/" || bad "rfpc.exe missing after extraction"
+  if [[ -x "$EXDIR/rfpc.exe" || -f "$EXDIR/rfpc.exe" ]]; then ok "extracts to $OUT_NAME/"; else bad "rfpc.exe missing after extraction"; fi
   if [[ -n "$ROOT" ]]; then
     if "$SCRIPT_DIR/smoke_gtr2_ui_wine.sh" --mode quick --dist "$EXDIR" --root "$ROOT" --timeout 40 --jobs "$JOBS" --nice "$NICE_N" --ionice "$IONICE_C" 2>&1 | tail -3; then
       ok "clean-extract Wine UI smoke"
