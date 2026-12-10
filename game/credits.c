@@ -74,11 +74,11 @@ static void load(int mod) {
             memcpy(text, line, len);
             text[len] = 0;
             line = nl ? nl + 1 : 0;
-            if (strcasecmp(str_trim(text), "<GRAPHIK>") == 0) {
+            if (strcasecmp(str_trim(text), "<GRAPHIK>") == 0 || strcasecmp(str_trim(text), "<LOGO>") == 0) {
                 next = LINE_PICTURE;
                 continue;
             }
-            if (strcasecmp(str_trim(text), "<TITEL>") == 0) {
+            if (strcasecmp(str_trim(text), "<TITEL>") == 0 || strcasecmp(str_trim(text), "<HEADER>") == 0) {
                 next = LINE_TITLE;
                 continue;
             }
