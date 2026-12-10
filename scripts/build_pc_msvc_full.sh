@@ -944,7 +944,13 @@ if [ -n "$OUT" ] && [ "$LINK_RC" -eq 0 ]; then
     for cand in "$ROOT_DIR/dist/rfpc_msvc/$d" "$ROOT_DIR/dist/rfpc/$d" "$ROOT_DIR/build/pc-linux/release/$d"; do
       [ -f "$cand" ] && { srcdll="$cand"; break; }
     done
-    if [ -n "$srcdll" ]; then cp -f "$srcdll" "$OUT/$d"; else DLL_MISSING+=("$d"); fi
+    # The first candidate is this very stage when --out dist/rfpc_msvc: copying it onto itself
+    # makes cp fail ("are the same file") and set -e aborts before the packs are staged (I9).
+    if [ -n "$srcdll" ]; then
+      if [ ! "$srcdll" -ef "$OUT/$d" ]; then cp -f "$srcdll" "$OUT/$d"; fi
+    else
+      DLL_MISSING+=("$d")
+    fi
   done
   if [ ${#DLL_MISSING[@]} -gt 0 ]; then log "stage warning: runtime DLLs not found: ${DLL_MISSING[*]}"; fi
   for d in licenses pitcrew steeringpack themes weather wheels; do # packs are data: copy when missing
