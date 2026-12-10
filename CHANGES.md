@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-10 15:09:39 -0500
+
+- The race smokes now prove the race actually happens, not just that it started: `carlog` trajectories feed assertions for a green flag, an AI that completes laps/circulates (>= 2 km of path) and a player car that moves under the `fxdrive` auto-driver, plus a new `green: <session> at <t> s` log line. RF1 passes (`ai_path=4593 m`, AI lap 1); **known issue found by it: GTR2 cars never move after the green on any track tried** (they launch with full throttle, then sit until Vehicle Removal retires them) — tracked as mission task K12, release-blocking; the GTR2 quick smoke now fails by design until it is fixed.
+
 ## 2026-12-10 13:59:44 -0500
 
 - The GTR2 main menu's **Race Weekend / Practice / Race Season buttons now start their own mode**: a profile left in multiplayer mode used to send LOAD CIRCUIT to the multiplayer rules page; the buttons set the game mode (and the profile's Settings Type) before their page opens.
