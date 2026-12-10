@@ -5,14 +5,25 @@
 # when MSVC-built versions are unavailable.
 set -euo pipefail
 usage(){ cat <<'U'
-usage: scripts/build_pc_msvc_full.sh [--mode quick|normal|full] [--jobs N] [--nice N] [--ionice N]
+usage: scripts/build_pc_msvc_full.sh [--mode quick|normal|full] [--jobs N] [--nice N] [--ionice N] [--out DIR]
   quick  : compile zlib+lua+jca probe with MSVC (same as build_pc_msvc.sh quick)
   normal : compile zlib+lua+all rfpc game/platform C objects with MSVC; attempt link (default)
   full   : normal + attempt to build ffmpeg objects if sources present (best effort)
+  --jobs N    bounded parallel compile pool (default: physical cores)
+  --nice N    nice level applied to compiler/linker children (default 10; 0 = default priority)
+  --ionice N  ionice class applied to children (default 3 = idle; 0 = none)
+  --out DIR   after a successful link, stage rfpc.exe + runtime DLLs + run/cache/spirv into DIR
+              (no probe exes, no runtime state) so the dist is runnable without a manual copy
 U
 }
-MODE=normal; JOBS=$(nproc 2>/dev/null||echo 4); NICE=10; IONICE=3
-while [[ $# -gt 0 ]]; do case "$1" in --mode) MODE="$2"; shift 2;; --jobs) JOBS="$2"; shift 2;; --nice) NICE="$2"; shift 2;; --ionice) IONICE="$2"; shift 2;; -h|--help) usage; exit 0;; *) echo "unknown arg: $1">&2; usage; exit 2;; esac; done
+MODE=normal; JOBS=$(nproc 2>/dev/null||echo 4); NICE=10; IONICE=3; OUT=""
+while [[ $# -gt 0 ]]; do case "$1" in --mode) MODE="$2"; shift 2;; --jobs) JOBS="$2"; shift 2;; --nice) NICE="$2"; shift 2;; --ionice) IONICE="$2"; shift 2;; --out) OUT="$2"; shift 2;; -h|--help) usage; exit 0;; *) echo "unknown arg: $1">&2; usage; exit 2;; esac; done
+case "$MODE" in quick|normal|full) ;; *) echo "invalid --mode: $MODE" >&2; exit 2;; esac
+case "$JOBS" in ''|*[!0-9]*) echo "invalid --jobs: $JOBS (need a positive integer)" >&2; exit 2;; esac
+[ "$JOBS" -ge 1 ] || { echo "invalid --jobs: $JOBS (need >= 1)" >&2; exit 2; }
+NICE_CHK="${NICE#[+-]}"
+case "$NICE_CHK" in ''|*[!0-9]*) echo "invalid --nice: $NICE (need an integer, e.g. 10 or -5)" >&2; exit 2;; esac
+case "$IONICE" in ''|*[!0-9]*) echo "invalid --ionice: $IONICE (need a class number, e.g. 3)" >&2; exit 2;; esac
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 VS2010_ROOT=${VS2010_ROOT:-/<host>/home/<account>/tiw-gtr2/gtr2-recompile-deps/vs2010}
 SDK7_X64_LIBS=${SDK7_X64_LIBS:-$HOME/tmp/opencode/sdk7-x64lib-full}
@@ -93,9 +104,13 @@ WIN_INCLUDE="$(z "$VCINC");$(z "$MSVC14_ROOT/include");$(z "$SDKINC");$(z "$VS20
 WIN_LIB="$(z "$VS2010_ROOT/VC/lib/amd64");$(z "$SDK7_X64_LIBS");$(z "$MSVC14_ROOT/lib/x64")"
 export INCLUDE="$WIN_INCLUDE" LIB="$WIN_LIB"
 log(){ echo "$*" | tee -a "$LOG"; }
-run(){ echo "+ $*" | tee -a "$LOG"; "$@" 2>&1 | tee -a "$LOG"; return ${PIPESTATUS[0]}; }
-cc_one(){ local obj="$1"; shift; mkdir -p "$(dirname "$obj")"; run "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105 /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /DRFV_RESIM_COPY /DPHYS_DOUBLE /DMB_DOUBLE /DAI_EVAL_DOUBLE /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE /D__func__=__FUNCTION__ /Dstrcasecmp=_stricmp /Dstrncasecmp=_strnicmp ${EXTRA_CFLAGS:-} "/FI$(z "$ZINC/msvc_compat.h")" "$@" "/Fo$(z "$obj")"; }
-log "mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE"
+# J2: actually apply the requested priority to compiler/linker children (these flags used to be
+# log-only). Unsupported tools are reported once and the build continues at default priority.
+PRIO=()
+if command -v nice >/dev/null 2>&1 && [ "$NICE" -ne 0 ]; then PRIO+=(nice -n "$NICE"); fi
+if command -v ionice >/dev/null 2>&1 && [ "$IONICE" -ne 0 ]; then PRIO+=(ionice -c "$IONICE"); fi
+run(){ echo "+ ${PRIO[*]:+${PRIO[*]} }$*" | tee -a "$LOG"; "${PRIO[@]}" "$@" 2>&1 | tee -a "$LOG"; return "${PIPESTATUS[0]}"; }
+log "mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE prio=${PRIO[*]:-default} out=${OUT:-none} compiler=${COMPILER_NAME:-?} msvc_root=${MSVC_ROOT:-?}"
 log "VS2010_ROOT=$VS2010_ROOT"
 log "SDK7_X64_LIBS=$SDK7_X64_LIBS"
 log "TMP=$TMP"
@@ -428,17 +443,71 @@ cat > "$ZINC/nmmintrin.h" <<'H'
 #endif
 H
 
+# J1: bounded parallel compile pool. Each job writes its compiler output to its own log
+# ($TMP/objlogs/<label>.log) and one tab-separated result line to $POOL_RES (small O_APPEND
+# writes are atomic), so the main log never interleaves and the summary sorts deterministically.
+# The first failure sets $POOL_ABORT: jobs not yet started SKIP, the build fails before linking.
+CL_BASE=(/nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4334 /wd5105
+  /D_CRT_SECURE_NO_WARNINGS /DWIN32 /D_WINDOWS /DWIN64 /DNDEBUG /DRFV_RESIM_COPY /DPHYS_DOUBLE
+  /DMB_DOUBLE /DAI_EVAL_DOUBLE /Dinline=__inline /Drestrict= /D__restrict__= /Dstrdup=_strdup
+  /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE "/D__func__=__FUNCTION__" /Dstrcasecmp=_stricmp
+  /Dstrncasecmp=_strnicmp)
+if [ -n "${EXTRA_CFLAGS:-}" ]; then read -r -a _ecf <<< "$EXTRA_CFLAGS"; CL_BASE+=("${_ecf[@]}"); fi
+CL_BASE+=("/FI$(z "$ZINC/msvc_compat.h")")
+cl_invoke(){ local obj="$1"; shift; "${PRIO[@]}" "$WINE" "$CL" "${CL_BASE[@]}" "$@" "/Fo$(z "$obj")"; }
+POOL_RES="$TMP/pool_results.txt"; POOL_ABORT="$TMP/pool_abort"; POOL_TOTAL=0; POOL_NEXT_LOG=0
+pool_begin(){ : > "$POOL_RES"; rm -f "$POOL_ABORT"; POOL_TOTAL="$1"; POOL_NEXT_LOG=0; }
+pool_job(){ # <label> <obj> <cl args...>: schedule one compile under the --jobs cap
+  local label="$1" obj="$2"; shift 2
+  if [ -f "$POOL_ABORT" ]; then printf 'SKIP\t%s\n' "$label" >> "$POOL_RES"; return 0; fi
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n || true; done
+  mkdir -p "$(dirname "$obj")" "$TMP/objlogs/$(dirname "$label")"
+  if [ "$SECONDS" -ge "$POOL_NEXT_LOG" ]; then
+    log "progress: running=$(jobs -rp | wc -l) scheduled=$(( $(wc -l < "$POOL_RES") ))/$POOL_TOTAL"
+    POOL_NEXT_LOG=$((SECONDS + 1))
+  fi
+  (
+    if cl_invoke "$obj" "$@" > "$TMP/objlogs/$label.log" 2>&1; then
+      printf 'OK\t%s\n' "$label" >> "$POOL_RES"
+    else
+      rc=$?
+      printf 'FAIL\t%s\trc=%s\n' "$label" "$rc" >> "$POOL_RES"
+      : > "$POOL_ABORT"
+    fi
+  ) &
+}
+pool_finish(){ # <stage>: drain, print a deterministic summary, fail the build on any FAIL
+  wait || true
+  local ok fail skip
+  ok=$(grep -c '^OK' "$POOL_RES" || true); fail=$(grep -c '^FAIL' "$POOL_RES" || true); skip=$(grep -c '^SKIP' "$POOL_RES" || true)
+  if [ "${skip:-0}" -gt 0 ]; then log "compile objects ($1): ok=$ok fail=$fail skip=$skip"
+  else log "compile objects ($1): ok=$ok fail=$fail"; fi
+  if [ "${fail:-0}" -gt 0 ]; then
+    while IFS=$'\t' read -r _ lbl rcmsg; do
+      log "FAIL $lbl ($rcmsg)"
+      tail -n 25 "$TMP/objlogs/$lbl.log" 2>/dev/null | sed 's/^/    /' | tee -a "$LOG" || true
+    done < <(grep '^FAIL' "$POOL_RES" | sort)
+    log "build failed: object(s) did not compile (per-object logs under $TMP/objlogs/); not linking"
+    exit 1
+  fi
+}
+
 log "== build zlib (MSVC) =="
 ZLIB_SRC="$ROOT_DIR/build/pc-linux/release/_deps/zlib-src"
 ZLIB_OBJS=()
 if [ -d "$ZLIB_SRC" ]; then
+  ZLIB_LIST=()
   for src in adler32.c compress.c crc32.c deflate.c gzclose.c gzlib.c gzread.c gzwrite.c infback.c inffast.c inflate.c inftrees.c trees.c uncompr.c zutil.c; do
     if [ -f "$ZLIB_SRC/$src" ]; then
-      obj="$TMP/obj/zlib/${src%.c}.obj"
-      cc_one "$obj" "/I$(z "$ZLIB_SRC")" "/I$(z "$ZINC")" "$(z "$ZLIB_SRC/$src")"
-      ZLIB_OBJS+=("$(z "$obj")")
+      ZLIB_LIST+=("$src")
+      ZLIB_OBJS+=("$(z "$TMP/obj/zlib/${src%.c}.obj")")
     fi
   done
+  pool_begin "${#ZLIB_LIST[@]}"
+  for src in "${ZLIB_LIST[@]}"; do
+    pool_job "zlib/$src" "$TMP/obj/zlib/${src%.c}.obj" "/I$(z "$ZLIB_SRC")" "/I$(z "$ZINC")" "$(z "$ZLIB_SRC/$src")"
+  done
+  pool_finish "zlib"
   run "$WINE" "$LIBEXE" /nologo "/OUT:$(z "$TMP/lib/zlib.lib")" "${ZLIB_OBJS[@]}"
   log "PASS zlib.lib"
 else
@@ -449,13 +518,18 @@ log "== build lua (MSVC) =="
 LUA_SRC="$ROOT_DIR/build/pc-linux/release/_deps/lua-src/src"
 LUA_OBJS=()
 if [ -d "$LUA_SRC" ]; then
+  LUA_LIST=()
   for src in lapi.c lcode.c lctype.c ldebug.c ldo.c ldump.c lfunc.c lgc.c llex.c lmem.c lobject.c lopcodes.c lparser.c lstate.c lstring.c ltable.c ltm.c lundump.c lvm.c lzio.c lauxlib.c lbaselib.c lcorolib.c ldblib.c liolib.c lmathlib.c loadlib.c loslib.c lstrlib.c ltablib.c lutf8lib.c linit.c; do
     if [ -f "$LUA_SRC/$src" ]; then
-      obj="$TMP/obj/lua/${src%.c}.obj"
-      cc_one "$obj" "/I$(z "$LUA_SRC")" "$(z "$LUA_SRC/$src")" || { log "WARN lua $src failed"; }
-      [ -f "$obj" ] && LUA_OBJS+=("$(z "$obj")")
+      LUA_LIST+=("$src")
+      LUA_OBJS+=("$(z "$TMP/obj/lua/${src%.c}.obj")")
     fi
   done
+  pool_begin "${#LUA_LIST[@]}"
+  for src in "${LUA_LIST[@]}"; do
+    pool_job "lua/$src" "$TMP/obj/lua/${src%.c}.obj" "/I$(z "$LUA_SRC")" "$(z "$LUA_SRC/$src")"
+  done
+  pool_finish "lua"
   if [ ${#LUA_OBJS[@]} -gt 0 ]; then
     run "$WINE" "$LIBEXE" /nologo "/OUT:$(z "$TMP/lib/lua.lib")" "${LUA_OBJS[@]}"
     log "PASS lua.lib (${#LUA_OBJS[@]} objs)"
@@ -478,6 +552,27 @@ if [ ! -f "$ZINC/build_id.h" ]; then
 H
   fi
 fi
+
+# I8: generate orf_version.h (the same three defines platforms/pc/cmake/version.cmake writes for
+# the zig/cmake build) so the MSVC exe embeds "0.8.0 (<short-sha>)" and release provenance can
+# prove which sources it was built from instead of recording a vacuous exe_matches_head.
+VER_NUM="0.0.0"
+if [ -f "$ROOT_DIR/VERSION" ]; then
+  _v=$(head -n 1 "$ROOT_DIR/VERSION" | tr -d '\r')
+  case "$_v" in [0-9]*.[0-9]*.[0-9]*) VER_NUM="$_v";; esac
+fi
+VER_REV=""
+if [ -d "$ROOT_DIR/.git" ] && command -v git >/dev/null 2>&1; then
+  VER_REV=$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || true)
+fi
+VER_TEXT="$VER_NUM"
+[ -n "$VER_REV" ] && VER_TEXT="$VER_NUM ($VER_REV)"
+cat > "$ZINC/orf_version.h" <<H
+#define ORF_VERSION_NUMBER "$VER_NUM"
+#define ORF_VERSION_TAG "v$VER_NUM"
+#define ORF_VERSION_TEXT "$VER_TEXT"
+H
+log "orf_version.h: ORF_VERSION_TEXT=\"$VER_TEXT\""
 
 log "== compile rfpc game/platform C sources (MSVC) =="
 # collect sources (same as ninja)
@@ -519,11 +614,13 @@ PLAT_SRCS=(
   platforms/pc/src/vulkan/vk_glass.c
 )
 # excludes? keep same set roughly
-FAIL=0; OK=0
+RFPC_LIST=()
 for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
-  [ -f "$ROOT_DIR/$src" ] || continue
+  [ -f "$ROOT_DIR/$src" ] && RFPC_LIST+=("$src")
+done
+pool_begin "${#RFPC_LIST[@]}"
+for src in "${RFPC_LIST[@]}"; do
   obj="$TMP/obj/rfpc/${src%.c}.obj"
-  mkdir -p "$(dirname "$obj")"
   # per-source includes
   INC=( "/I$(z "$ROOT_DIR/game")" "/I$(z "$ROOT_DIR/platforms/pc/src")" "/I$(z "$ROOT_DIR/platforms/pc/src/platform")" "/I$(z "$ROOT_DIR/platforms/pc/src/gfx")" "/I$(z "$ROOT_DIR/platforms/pc/src/vulkan")" "/I$(z "$ROOT_DIR/platforms/pc/shared")" "/I$(z "$ROOT_DIR/shared")" "/I$(z "$ROOT_DIR/game/third_party")" "/I$(z "$ROOT_DIR/game/third_party/monocypher")" "/I$(z "$ROOT_DIR/game/third_party/lzma")" "/I$(z "$ZINC")" "/I$(z "$LUA_SRC")" )
   # SDL3/ffmpeg/glslang includes if present
@@ -540,13 +637,9 @@ for src in "${GAME_SRCS[@]}" "${PLAT_SRCS[@]}"; do
     # Avoid MSVC x64 vector-call helpers (__vdecl_floorf4/__vdecl_fmod2) in probe link.
     game/rainfx_glass.c|game/sky.c) EXTRA+=(/Od) ;;
   esac
-  set +e
-  cc_one "$obj" "${EXTRA[@]}" "${INC[@]}" "$(z "$ROOT_DIR/$src")" >>"$LOG" 2>&1
-  rc=$?
-  set -e
-  if [ $rc -eq 0 ]; then OK=$((OK+1)); else FAIL=$((FAIL+1)); echo "FAIL $src (rc=$rc)" | tee -a "$LOG"; fi
+  pool_job "$src" "$obj" "${EXTRA[@]}" "${INC[@]}" "$(z "$ROOT_DIR/$src")"
 done
-log "compile objects: ok=$OK fail=$FAIL"
+pool_finish "rfpc"
 
 # generate minimal DirectX import libs if missing (x64)
 mkdir -p "$TMP/lib"
@@ -581,7 +674,7 @@ const DIDATAFORMAT c_dfDIKeyboard = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAF
 const DIDATAFORMAT c_dfDIJoystick = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, 80, 0, g_joy_fmt };
 const DIDATAFORMAT c_dfDIJoystick2 = { sizeof(DIDATAFORMAT), sizeof(DIOBJECTDATAFORMAT), DIDF_ABSAXIS, 80, 0, g_joy_fmt };
 C
-  "$WINE" "$CL" /nologo /c /O2 /W2 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/dxguid_shim.c")" "/Fo$(z "$TMP/obj/dxguid_shim.obj")" >>"$LOG" 2>&1 || true
+  "${PRIO[@]}" "$WINE" "$CL" /nologo /c /O2 /W2 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/dxguid_shim.c")" "/Fo$(z "$TMP/obj/dxguid_shim.obj")" >>"$LOG" 2>&1 || true
   if [ -f "$TMP/obj/dxguid_shim.obj" ]; then
     "$WINE" "$LIBEXE" /nologo "/OUT:$(z "$TMP/lib/dxguid.lib")" "$(z "$TMP/obj/dxguid_shim.obj")" >>"$LOG" 2>&1 || true
   fi
@@ -697,7 +790,8 @@ for stub in ucrt libucrt; do
     cp "$VS2010_ROOT/VC/lib/amd64/msvcrt.lib" "$TMP/lib/${stub}.lib"
   fi
 done
-export LIB="$(z "$TMP/lib");$WIN_LIB" 
+LIB="$(z "$TMP/lib");$WIN_LIB"
+export LIB
 
 
 log "== link attempt =="
@@ -796,7 +890,7 @@ struct _msvcrt_iobuf { char *_ptr; int _cnt; char *_base; int _flag; int _file; 
 void *__cdecl __iob_func(void);
 void *__cdecl __acrt_iob_func(unsigned idx) { return ((struct _msvcrt_iobuf *)__iob_func()) + idx; }
 C
-"$WINE" "$CL" /nologo /c /O2 /Oi- /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/stdio_shim.c")" "/Fo$(z "$TMP/obj/stdio_shim.obj")" >>"$LOG" 2>&1 || true
+"${PRIO[@]}" "$WINE" "$CL" /nologo /c /O2 /Oi- /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/stdio_shim.c")" "/Fo$(z "$TMP/obj/stdio_shim.obj")" >>"$LOG" 2>&1 || true
 
 OBJS=()
 while IFS= read -r o; do OBJS+=("$(z "$o")"); done < <(find "$TMP/obj/rfpc" -name '*.obj' -type f | sort)
@@ -808,7 +902,7 @@ cat > "$TMP/math_shim.c" <<'C'
 #endif
 float __cdecl fabsf(float x){ return x < 0.0f ? -x : x; }
 C
-"$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/math_shim.c")" "/Fo$(z "$TMP/obj/math_shim.obj")" >>"$LOG" 2>&1 || true
+"${PRIO[@]}" "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/math_shim.c")" "/Fo$(z "$TMP/obj/math_shim.obj")" >>"$LOG" 2>&1 || true
 [ -f "$TMP/obj/math_shim.obj" ] && OBJS+=("$(z "$TMP/obj/math_shim.obj")")
 [ -f "$TMP/obj/dxguid_shim.obj" ] && OBJS+=("$(z "$TMP/obj/dxguid_shim.obj")")
 if [ ${#OBJS[@]} -eq 0 ]; then log "BLOCKER: no objects to link"; exit 0; fi
@@ -828,4 +922,44 @@ LINK_RC=$?
 set -e
 log "link_exit=$LINK_RC"
 if [ $LINK_RC -eq 0 ]; then log "PASS: $TMP/rfpc_msvc.exe"; else log "BLOCKER: link failed (see log). Likely missing MSVC-built SDL3/ffmpeg/glslang/spirv-tools libs."; fi
+
+# J3: --out stages a runnable dist from the timestamped build dir (no manual cp): the exe,
+# the runtime DLLs (explicit allowlist — keeps zig-only stragglers such as SPIRV.dll, task L4,
+# out of this dist), the content packs, and the generic shader cache; never runtime state or
+# stale probe exes.
+if [ -n "$OUT" ] && [ "$LINK_RC" -eq 0 ]; then
+  mkdir -p "$OUT"
+  cp "$TMP/rfpc_msvc.exe" "$OUT/rfpc.exe"
+  rm -f "$OUT"/rfpc_fix*.exe
+  if [ -d "$OUT/run" ]; then # runtime state never belongs in a stage: keep only the shader cache
+    SPIRV_KEEP="$TMP/stage_spirv_keep"; rm -rf "$SPIRV_KEEP"
+    [ -d "$OUT/run/cache/spirv" ] && cp -r "$OUT/run/cache/spirv" "$SPIRV_KEEP"
+    rm -rf "$OUT/run"
+    if [ -d "$SPIRV_KEEP" ]; then mkdir -p "$OUT/run/cache"; cp -r "$SPIRV_KEEP" "$OUT/run/cache/spirv"; fi
+  fi
+  DLLS=(SDL3.dll glslang.dll libglslang-default-resource-limits.dll libSPIRV-Tools.dll libSPIRV-Tools-opt.dll libSPIRV-Tools-shared.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll)
+  DLL_MISSING=()
+  for d in "${DLLS[@]}"; do
+    srcdll=""
+    for cand in "$ROOT_DIR/dist/rfpc_msvc/$d" "$ROOT_DIR/dist/rfpc/$d" "$ROOT_DIR/build/pc-linux/release/$d"; do
+      [ -f "$cand" ] && { srcdll="$cand"; break; }
+    done
+    if [ -n "$srcdll" ]; then cp -f "$srcdll" "$OUT/$d"; else DLL_MISSING+=("$d"); fi
+  done
+  if [ ${#DLL_MISSING[@]} -gt 0 ]; then log "stage warning: runtime DLLs not found: ${DLL_MISSING[*]}"; fi
+  for d in licenses pitcrew steeringpack themes weather wheels; do # packs are data: copy when missing
+    if [ ! -d "$OUT/$d" ]; then
+      for cand in "$ROOT_DIR/dist/rfpc_msvc/$d" "$ROOT_DIR/dist/rfpc/$d"; do
+        [ -d "$cand" ] && { cp -r "$cand" "$OUT/$d"; break; }
+      done
+    fi
+  done
+  if [ ! -d "$OUT/run/cache/spirv" ]; then # generic compiled-shader cache (Wine needs it to run)
+    for cand in "$ROOT_DIR/dist/rfpc_msvc/run/cache/spirv" "$ROOT_DIR/dist/rfpc/run/cache/spirv"; do
+      if [ -d "$cand" ]; then mkdir -p "$OUT/run/cache"; cp -r "$cand" "$OUT/run/cache/spirv"; break; fi
+    done
+  fi
+  if [ ! -d "$OUT/run/cache/spirv" ]; then log "stage warning: run/cache/spirv missing (package_msvc_release.sh needs it)"; fi
+  log "staged: $OUT/rfpc.exe ($(wc -c < "$OUT/rfpc.exe" | tr -d ' ') bytes); smoke with: scripts/smoke_{rf1,gtr2}_wine.sh --dist $OUT"
+fi
 log "log=$LOG"
