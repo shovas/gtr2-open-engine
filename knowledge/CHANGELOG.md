@@ -1,5 +1,24 @@
 # Knowledge Changelog
 
+## 2026-12-10 18:34:38 -0500
+
+- **K11 mechanism 1 fixed and recorded** in `topics/gtr2-grid-placement.md` (new "Fix" section):
+  `expand_gen_line()` did not know the `<EXPO>` GEN condition, so all 874 exhibition lines in 56
+  car definitions loaded into race models; an `*_EXPO_FLOOR` plane listed under the root
+  `Instance=SLOT<ID>` became the model's placement front (`front_z` -8.750/-8.800 vs -2.25..-2.68),
+  the car was posed 3.33 m from its neighbour inside a r≈2.5 m collision sphere, and the solver
+  released that overlap at the green. Discriminator per model recorded (Porsche's floor is under
+  `Instance=DEBRIS6` and stays clean), plus the safety check that all 73 EXPO-only mesh names are
+  showroom variants. Fix `89e87d0` (`GenCtx.race` cuts `<EXPO>` for `VARIANT_RACE`).
+- Recorded the **verification matrix**: GTR2 normal `pass=3 fail=0` (Donington 32→8, Barcelona
+  46→23, Dubai player-crash 1→0), GTR2 quick PASS ×4 (10/3/11 + one 30 outlier vs 13 before),
+  RF1 normal 2/2 PASS (`crash-track=0`), UI smoke PASS — and the residual mechanism-2 defects
+  that keep the count variable (Donington hole at (721.4, 83.4) with 0 HAT triangles; field jam
+  at (675, z≈3); `ai_lap_max=0`).
+- Added the `hatdump`/probe **operational lesson** already in `topics/autotest-log-forensics.md`:
+  the smoke's default `--timeout 90` is too short (baseline runs use 150), which produced a
+  misleading all-zero result (`begin=0 green=0`) on the first verification attempt.
+
 ## 2026-12-10 17:32:32 -0500
 
 - Added topic `gtr2-grid-placement.md`: the full starting-pose pipeline (binary AIW `[GRID]`

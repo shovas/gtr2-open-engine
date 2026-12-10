@@ -35,6 +35,7 @@ Lower-level, technically possible actions/workflows this repository currently su
 - `scripts/build_pc_msvc_full.sh --mode normal --jobs N` compiles the same C sources with real MSVC `cl/link` and produces a runnable Win64 `rfpc.exe`.
 - `scripts/package_msvc_release.sh` packages it as `dist/open-gtr2-win64-msvc.zip` (+ `.SHA256SUMS.txt`) with runtime DLLs, content packs, licenses/docs, `BUILD_INFO.txt` and `rfpc.ini` (no game assets, no stale probe binaries, no runtime state).
 - Validated under Wine: RF1 and GTR2 quick smokes reach `Race begins` + `perf drive` with `crash-track=0` (player) and `nan-pose=0`.
+- Limit (K11 mechanism 2): on some GTR2 tracks AI cars are still teleported by missing surface patches — Zhuhai (7 holes), Monza/Spa/Dubai hops and a Donington hole at (721.4, 83.4); the smokes pass because the count stays under the loop threshold and the player is unaffected, but the race is not yet clean everywhere. The green-start ejection that used to affect every GTR2 race is fixed.
 - Limits: probe uses `bink_none` (no MSVC-built FFmpeg); the glslang/SPIRV-Tools DLLs shipped in **both** packages are zig-built and dynamically loaded (the C engine is MSVC-built here, zig-built in the other package); native Windows run not performed. See `knowledge/topics/msvc-probe-build.md`.
 
 ## Planned capabilities

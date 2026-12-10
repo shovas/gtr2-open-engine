@@ -148,19 +148,51 @@ Two candidate explanations for -8.750, both still open:
 Discriminating them needs either a `front_z` log at `spin.c:5125`/`5144` or a dump of the
 Saleen's part list and per-part z extents.
 
+## Fix (2026-12-10, `89e87d0`): `<EXPO>` is a showroom condition
+
+`expand_gen_line()` (`game/spin.c:2608`) implements the GEN line's condition tokens: one that
+does not apply writes `//` and the rest of the line becomes a comment. It handled `ID`, `VEHDIR`,
+`TEAMDIR`, `NOTSPIN`, `SPIN`, the four detail levels, `DASHLOW/DASHHIGH`, `STARTUPGRADES`,
+`STOPUPGRADES`, `UPNUMBER` and GEN-string chars — **but not `EXPO`**, which fell through to
+`unknown_token_EXPO` and left the line alive. So every exhibition mesh loaded into a race model:
+**56 car definitions, 874 `<EXPO>` lines**.
+
+The model then measured the showroom floor as its own body:
+
+- `box_z` (whole-model box) was **-8.750 / -8.800 for every car** — the `*_EXPO_FLOOR` plane,
+  which for most cars sits in a `DEBRIS6`/`DEBRIS7` instance and for Saleen/BMW in the root `SLOT`.
+- `feel.lo[2]` (root instance, `spec_placement 3.3`) is what `front_z` uses, so only the cars whose
+  floor is under `SLOT` broke: **Saleen -8.750, BMW M3GTR -8.800**; Porsche 996 stayed clean at
+  -2.216 because its `EXPO_FLOOR` belongs to `Instance=DEBRIS6` (line 399).
+- Cutting `<EXPO>` in race models fixed every car at once: `box_z` -2.212..-2.680,
+  `front_z` -2.14..-2.68, `front_z_bad` probes 0.
+
+Safety was checked before cutting: all **73 EXPO-only mesh names** are `_EXPO` / `EXPO_FLOOR` /
+`WHEELS_EXPO` / `SEAT_EXPO` variants, and where a race part shares the name it exists under
+`<LOW>/<MED>/<HIGH>/<MAX>` too (GILLET's `HOOD_A/_B/_C/_D`). `GenCtx.race` is set only for
+`VARIANT_RACE`, so the showroom keeps its meshes.
+
+**Result:** GTR2 normal `pass=3 fail=0` (was 0/3), RF1 normal 2/2 PASS, UI smoke PASS.
+
 ## Open / next
 
-- Trace `front_z` for `04004_GT_SALEEN_S7R.car`; fix (clamp, use the feelers' box, or
-  exclude the offending part) and re-run.
-- Then GTR2 `--mode normal` must pass the crash criteria (gate 2) and the remaining K11
-  tracks (3Monza / 3Spa / 4Zhuhai holes) still need their own resolution.
-- Keep the `gridplace:`/`gridstage:`/`track_grid:` probes until K11 is closed; they are
-  cheap and only fire at placement.
+- **Mechanism 2 only** (mechanism 1 above is fixed): the Zhuhai/Monza/Spa/Dubai surface holes,
+  plus two Donington defects found while verifying — a real hole at **(721.4, 83.4) with 0 HAT
+  triangles** (ai6 falls in and is relocated 23×, a loop) and a **field jam at (675, z≈3)** where
+  cars 0,1,2,5,6,7,8 brake to a standstill and are then launched (car8 reached y=535). Ground in
+  the launch region is present and sane (heights -1.5..-0.6), so it is not a hole.
+- Donington `crash-track` stays variable (3..30 across four runs) and `ai_lap_max=0`, so gate 2
+  passes but the ground quality is not yet clean.
+- Keep the `gridplace:`/`gridstage:`/`track_grid:`/`front_z:` probes: bounded (9/90/10/10 lines
+  a run, `front_z_bad` only on a defect) and they are what localized this.
 
 ## Evidence
 
-- `$HOME/tmp/opencode/evidence/k11_gridplace3.stdout`,
-  `k11_gridstage.stdout`, `k11_frontz.stdout`, `k11_hatdump_barcelona2.stdout`,
-  `k11_hatdump_rf1.stdout`
-- `dist/rfpc/run/log.txt` (stage probes), `dist/rfpc/run/hatdump.bin` (HAT dump)
-- Commit `fc466c4` (probes + this root-cause analysis)
+- `$HOME/tmp/opencode/evidence/k11_gridplace3.stdout`, `k11_gridstage.stdout`,
+  `k11_frontz.stdout`, `k11_frontz_probe.stdout`, `k11_frontz_who.stdout`,
+  `k11_frontz_badparts.stdout`, `k11_frontz_fixed.stdout`, `k11_donington_hatdump.stdout`,
+  `k11_hatdump_barcelona2.stdout`, `k11_hatdump_rf1.stdout`
+- Smoke summaries: `evidence/gtr2_smoke_normal_summary.txt`, `k11_expo_fix_quick_run{1,2}.txt`,
+  `rf1_smoke_normal_summary.txt`, `k12_gtr2_normal.txt` (pre-fix)
+- `dist/rfpc/run/log*.txt` (stage probes), `dist/rfpc/run/hatdump.bin` (HAT dump)
+- Commits `fc466c4` (probes + root-cause analysis), `89e87d0` (fix)

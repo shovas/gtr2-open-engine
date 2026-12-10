@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-10 18:34:38 -0500
+
+- **GTR2 cars no longer explode off the grid at the start.** The exhibition/showroom `<EXPO>` meshes of a car definition (its floor plane, its `Reflect=True` body/wheel/seat copies) were being loaded into race models — the GEN token expander knew `<SPIN>`, `<NOTSPIN>` and the `<LOW>/<MED>/<HIGH>/<MAX>` detail levels but not `<EXPO>`, so those lines were never cut. Where a car lists its `*_EXPO_FLOOR` under the root `SLOT` instance the model's placement front became the showroom floor's extent (`front_z` -8.75/-8.80 m instead of -2.2..-2.7 m), the car was posed metres off its grid slot inside its neighbour's collision sphere, and the solver threw both skyward the moment the green flag fell. **GTR2 normal smoke now passes 3/3** (Donington `crash-track` 32 → 8, Barcelona 46 → 23, Dubai player crash 1 → 0; every case `player-crash=0`, `nan-pose=0`); RF1 and the UI smoke are unaffected (regression PASS). Corrects the 15:46 note above: the grid-launch half of K11 is fixed.
+- Known issue remaining under K11 (mechanism 2): track-level ground holes still cost relocations — Zhuhai's 7 holes, Monza/Spa/Dubai hops, plus a Donington hole at (721.4, 83.4) with no ground triangles and a spot where the field jams at (675, z≈3) and gets launched. Because of these the GTR2 crash count varies run to run (Donington quick 3–30), so the normal smoke passes but the ground quality is not yet clean.
+
 ## 2026-12-10 15:46:00 -0500
 
 - **GTR2 cars race again**: the engine and tyre files were never loading — GTR2 names them `*.eng`/`*.tyr` where rFactor uses `.ini`/`.tbc`, so every GTR2 car ran with 0 kW / 0 N m and the whole field sat stationary after the green until Vehicle Removal retired it (the new movement assertions caught it). Both extensions now load (identical file formats); RF1 is unaffected (regression PASS). Evidence: GTR2 quick smoke `ai_path=3361 m, player_path=67 m` (was 1161 m/1 m).
