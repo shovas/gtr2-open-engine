@@ -69,6 +69,7 @@ typedef enum ListKind {
     LIST_SEASON_VEHICLES,
     LIST_HELMETS,
     LIST_NATIONS,
+    LIST_PROFILES,
     LIST_DESC_RFM,
     LIST_DESC_VEHICLE,
     LIST_DESC_TRACK,
@@ -1380,6 +1381,8 @@ static ListKind list_kind(const char *kind) {
         {"APP_SELBOX_SEASONVEHICLELIST", LIST_SEASON_VEHICLES},
         {"APP_SELBOX_HELMETLIST", LIST_HELMETS},
         {"APP_SELBOX_NATIONALITYLIST", LIST_NATIONS},
+        /* GTR2's profile selection (PROFILE_SELECT_SIMMAIN). */
+        {"APP_UNIQUE_PLAYERLIST", LIST_PROFILES},
         {"APP_UNIQUE_DISPLAY_TRACKSTATS", LIST_TRACKSTATS},
         {"APP_TEXTVALUE_DRIVERSTATS", LIST_DRIVER_STATS},
         {"APP_SELBOX_TEAMLIST", LIST_TEAMS},
@@ -3705,6 +3708,16 @@ static void build_rows(ListKind kind, int all, const char *font, int width) {
         }
         break;
     }
+    case LIST_PROFILES: {
+        /* GTR2's player list: every profile of UserData, the current one marked (the dropdown's list, loaded at once
+           when picked). */
+        int n = profile_scan(g_root);
+        for (i = 0; i < n; i++) {
+            Row *row = push_row(profile_name(i), ROW_LEAF, 0, i);
+            if (row) row->selected = (char)(strcasecmp(profile_name(i), g_player) == 0);
+        }
+        break;
+    }
     case LIST_TRACKSTATS: {
         const char *p = stats_text();
         while (p && *p) {
@@ -4297,6 +4310,12 @@ static void activate_row(ListKind kind, const Row *row) {
         if (row->id >= 0 && row->id < names_count(which)) settings_set_string(names_key(which), names_at(which, row->id));
         break;
     }
+    case LIST_PROFILES:
+        /* The profile picked becomes the current one at once, as the player profile dropdown does (sub_4DE7C0). */
+        if (row->id >= 0 && row->id < profile_count() && strcasecmp(profile_name(row->id), g_player) != 0) {
+            load_profile(profile_name(row->id));
+        }
+        break;
     case LIST_SKINS:
         skin_pick(row->id);
         break;
@@ -7120,6 +7139,12 @@ static int profile_button(const char *kind) {
             if (helmet[0]) settings_set_string("Helmet", helmet);
             if (nat[0]) settings_set_string("Nationality", nat);
         }
+        return 1;
+    }
+    if (str_eq(kind, "APP_BUTTON_LOADPROFILE")) {
+        /* GTR2's LOAD (PROFILE_SELECT_SIMMAIN): the profile picked in the player list is already the current one; the
+           main menu then, as its root. */
+        if (g_player[0] && nav_open("MAIN MENU")) nav_root();
         return 1;
     }
     if (str_eq(kind, "APP_BUTTON_DELETEPROFILE")) {
