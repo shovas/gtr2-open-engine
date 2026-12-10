@@ -57,6 +57,13 @@ for f in "$SRC"/*.dll; do [ -f "$f" ] && cp "$f" "$DEST"/; done
 for d in licenses pitcrew steeringpack themes weather wheels; do
   [ -d "$SRC/$d" ] && cp -r "$SRC/$d" "$DEST/$d"
 done
+# Compiled shader cache (generic SPIR-V): a fresh run under Wine needs it because the
+# dynamically loaded glslang yields no code there. Excludes track-derived caches (ground) and runtime state.
+if [ -d "$SRC/run/cache/spirv" ]; then
+  mkdir -p "$DEST/run/cache"
+  cp -r "$SRC/run/cache/spirv" "$DEST/run/cache/spirv"
+fi
+
 # Docs/licenses
 for f in LICENSE NOTICE README.md; do [ -f "$f" ] && cp "$f" "$DEST/$f"; done
 cp docs/OPEN_RFACTOR.md "$DEST/OPEN_RFACTOR.md" 2>/dev/null || true
