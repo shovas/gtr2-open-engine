@@ -5,6 +5,7 @@
 #include "common.h"
 #include "fsutil.h"
 #include "gamerand.h"
+#include "glview.h"
 #include "garage.h"
 #include "loadbar.h"
 #include "objects.h"
@@ -3651,6 +3652,15 @@ static int bot_make(int d, int on_grid, int *slot, int *place, int at) {
         } else {
             b->state = ST_GARAGE;
         }
+        {
+            char note[256];
+            snprintf(note, sizeof(note),
+                     "gridplace: d=%d at=%d grid=%d s=%d slots=%d set=%d room=%d pl_grid=%d gnum=%d "
+                     "pos=(%.3f %.3f %.3f) yaw=%.3f state=%d",
+                     d, at, grid, s, g_slots, g_grid_set, g_wk_room, g_pl_grid, b->gnum,
+                     pos[0], pos[1], pos[2], yaw, b->state);
+            glview_log(note);
+        }
     } else if (!placed) {
         if (!track_pit(team >= 0 ? team : 0, pos, &yaw)) return 0;
         b->state = ST_GARAGE;
@@ -3682,6 +3692,11 @@ static int bot_make(int d, int on_grid, int *slot, int *place, int at) {
     spin_use_body(b->body);
     snap(b, hint);
     if (b->pos[1] == hint) b->pos[1] = hint + spin_ground_lift();
+    {
+        char note[192];
+        snprintf(note, sizeof(note), "gridstage: d=%d after_snap pos=(%.3f %.3f %.3f)", d, b->pos[0], b->pos[1], b->pos[2]);
+        glview_log(note);
+    }
     /* Home is the AIW garage position; every pose converts it the same way. */
     b->home[0] = garage[0];
     b->home[1] = garage[1];
@@ -3708,6 +3723,12 @@ static int bot_make(int d, int on_grid, int *slot, int *place, int at) {
     b->lr_armed = 1;
     b->lr_due = 3.4028235e38f;
     plant(b);
+    {
+        char note[192];
+        snprintf(note, sizeof(note), "gridstage: d=%d after_plant pos=(%.3f %.3f %.3f) front_z=%.3f",
+                 d, b->pos[0], b->pos[1], b->pos[2], b->front_z);
+        glview_log(note);
+    }
     b->lap_fuel = b->fuel;
     b->place = grid;
     b->slot = 1 + d;
