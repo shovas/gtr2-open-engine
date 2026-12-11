@@ -589,6 +589,7 @@ while IFS= read -r f; do
 done < <(cd "$ROOT_DIR" && ls game/*.c game/third_party/*.c game/third_party/monocypher/*.c game/third_party/lzma/*.c 2>/dev/null)
 PLAT_SRCS=(
   platforms/pc/src/platform/plat_pc.c
+  platforms/pc/src/platform/plat_pc_fatal.c
   platforms/pc/src/platform/plat_pc_fs.c
   platforms/pc/src/platform/plat_pc_input.c
   platforms/pc/src/platform/plat_pc_dinput.c
