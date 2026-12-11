@@ -44,6 +44,7 @@ Two build paths produce the Win64 `rfpc.exe`:
 ## End users of the release zip
 
 - **Windows 10/11 x64** with a **Vulkan-capable GPU/driver**. The MSVC build links the CRT statically (no `MSVCR*.dll`); `SDL3.dll` and the glslang/SPIRV-Tools DLLs (zig-built, dynamically loaded) ship in the zip. No FFmpeg/Bink video support (menu art is BMP). Native Windows validation is pending — see `docs/WINDOWS_RELEASE.md`.
+- **Install path:** the package runs from any directory, **including paths with spaces and non-ASCII characters** — verified 2026-12-11 by extracting `open-gtr2-win64-msvc.zip` to `…/extract/l5 pätch/ünïcode-测试` and running the RF1 and GTR2 quick smokes from there (both PASS: `crash-track=0` / `4`, `player-crash=0`, `green=1`). The one path that must stay relative to `rfpc.exe` is `run/cache/spirv`, the shipped shader cache — the MSVC-built exe cannot compile shaders at runtime, so moving or deleting it leaves a blank window (`CAPABILITIES.md`).
 
 ## Optional / useful local references
 
