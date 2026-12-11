@@ -224,6 +224,51 @@ follow-up is to locate which mesh should provide those floors and why `ground_me
 (or to read `HAT_Dedicated/<scene>.hat` directly, which the port never does: the only `.hat` it
 reads is its own cache, `ground_cache_read()` at `track.c:3687`).
 
+## The game reads `HAT_Dedicated`; the port builds (2026-12-11) — and the fix
+
+**What GTR2 itself does** — from `GTR2.exe`'s own strings (read-only, `strings -a`):
+
+```
+.hat
+HAT\
+Always Rebuild HAT
+Build HAT database everytime tracks are loaded (for development purposes)
+0 = normal, 1 = extra HAT samples (...)
+HATTARGET
+Gaussian elimination for HAT poly failed twice
+```
+
+So by default the game **reads** `GameData/Locations/HAT_Dedicated/<scene>.hat` and only rebuilds it
+when the PLR option `Always Rebuild HAT` is set (that option's help text says rebuilding "for
+development purposes"). `game/track.c`'s own comment on `ground_load` already recorded the same
+thing: *"Always Rebuild HAT (PLR, sub_5572A0): the game builds its ground again at every load of a
+track without reading its file"* — the port chose to build from the scene and keep its own cache,
+which is why the two disagree at the holes.
+
+**Record layout, settled:** `<fIff>` = **(x, polygon_field, height, z)** — word2 is the *height*
+(the converter's generator writes `pack("<fIff", x, polygon_field, height, z)`). That is why
+Zhuhai's heights span only −2.51…2.75: they are in the scene's frame (our scene spans
+−8.47…22.07), and the AI-grid triangle sits at **0.752** where the cars start (0.83).
+
+**Node stream** (recovered from GTL.exe's loader, `parse_hat_node_stream`'s docstring): each group is
+`[u32, u32, i8 control]`; control `-1`/`-2` = one/two 34-byte leaves, `0`/`1`/`2` = one extra byte
+then two recursive child groups. A leaf's three record indices live in its u32s at 24/28:
+`a = u24 & 0x1FFFFF`, `b = ((u24 >> 21) & 0x7FF) | ((u28 & 0x3FF) << 11)`, `c = u28 >> 10`.
+**One leaf = one triangle.**
+
+**The fix (port code, `ground_load` in `game/track.c`):** load the shipped file as a **second**
+ground (`ship_hat_load`) and consult it **only where the port's own ground has none at a point**
+(`hat_surface`/`ground_probe` fall back to `g_hat_ship`). The port's ground stays primary everywhere
+it answers, a track without the file (RF1) is untouched, and `Always Rebuild HAT` turns the fallback
+off exactly as it turns the game's read off. The fallback's triangle numbers are never handed back
+as the next call's hint (`*tri = 0` when the shipped hat answered), so indices from the two arrays
+are never mixed.
+
+**Validated before building** (the C walk replayed line-for-line in Python against
+`media_tool.py`'s parser, `4Zhuhai.hat`): the walk consumes the body **exactly** to EOF, `bad=0`,
+**59100 triangles — identical, in order and values, to the reference parser**, and every AI-grid
+point comes back with 1 triangle at height **0.750–0.752**.
+
 ## `HAT_Dedicated/*.hat` — format mapped, and the coverage verdict (2026-12-10)
 
 The install ships 34 prebuilt ground files at `GameData/Locations/HAT_Dedicated/*.hat`

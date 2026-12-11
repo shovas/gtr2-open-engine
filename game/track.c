@@ -12,6 +12,7 @@
 #include "glview.h"
 #include "gmt.h"
 #include "hat.h"
+#include <zlib.h>   /* the shipped HAT_Dedicated file is a gzip stream (ship_hat_load) */
 #include "lights.h"
 #include "loadbar.h"
 #include "mas.h"
@@ -3709,6 +3710,160 @@ static void ground_cache_write(const char *scn, uint64_t key) {
     if (!ok) plat_remove(tmp);
 }
 
+/* ---- the shipped HAT_Dedicated/<scn>.hat (K11 follow-up; knowledge/topics/gtr2-ground-hat.md) ----
+   GTR2 reads GameData/Locations/HAT_Dedicated/<scene>.hat at every track load and rebuilds it only with the PLR's
+   "Always Rebuild HAT" - the exe's own words: "Build HAT database everytime tracks are loaded (for development
+   purposes)". The port builds its ground from the scene instead, and the two disagree where it costs: at every spot
+   where cars fall (Zhuhai's whole AI grid, Spa's two spots, Barcelona's (-492,-117)) the port's build has 0 triangles
+   and the shipped file has 1. So the shipped file is loaded as a SECOND ground and consulted only where the port's own
+   has none at a point: the port's ground stays primary wherever it answers, a track without the file (RF1) is
+   untouched, and "Always Rebuild HAT" turns the whole thing off, as it does for the game. */
+static Hat g_hat_ship;
+static int g_hat_ship_ok;
+static unsigned g_hat_ship_hits;
+
+/* The file is a plain gzip stream; its payload carries "generated\0" before the three counts. */
+static uint8_t *ship_inflate(const uint8_t *src, size_t n, size_t *out_n) {
+    z_stream st;
+    uint8_t *out;
+    size_t cap = n * 8 + 65536;
+    int rc;
+    memset(&st, 0, sizeof(st));
+    out = (uint8_t *)malloc(cap);
+    if (!out) return 0;
+    st.next_in = (Bytef *)src;
+    st.avail_in = (uInt)n;
+    st.next_out = out;
+    st.avail_out = (uInt)cap;
+    if (inflateInit2(&st, 16 + MAX_WBITS) != Z_OK) { free(out); return 0; }
+    for (;;) {
+        rc = inflate(&st, Z_NO_FLUSH);
+        if (rc == Z_STREAM_END) break;
+        if (rc != Z_OK) { inflateEnd(&st); free(out); return 0; }
+        if (st.avail_out) continue;
+        {
+            size_t used = (size_t)st.total_out;
+            uint8_t *bigger = (uint8_t *)realloc(out, cap * 2);
+            if (!bigger) { inflateEnd(&st); free(out); return 0; }
+            out = bigger;
+            cap *= 2;
+            st.next_out = out + used;
+            st.avail_out = (uInt)(cap - used);
+        }
+    }
+    *out_n = (size_t)st.total_out;
+    inflateEnd(&st);
+    return out;
+}
+
+typedef struct ShipWalk {
+    const uint8_t *body;
+    size_t bytes;
+    const uint8_t *rec;
+    uint32_t n_rec;
+    HatIn *in;
+    int in_n, in_cap;
+    int bad;
+} ShipWalk;
+
+/* One leaf is one triangle: three record indices in the leaf's u32s at 24/28, and a record is (x, height, z) -
+   <fIff>, the layout the converter's generator writes (media_tool.py: records.extend(pack("<fIff", x, f, h, z))). */
+static void ship_leaf(ShipWalk *w, const uint8_t *leaf) {
+    uint32_t u24, u28, idx[3];
+    int k;
+    memcpy(&u24, leaf + 24, 4);
+    memcpy(&u28, leaf + 28, 4);
+    idx[0] = u24 & 0x1FFFFFu;
+    idx[1] = ((u24 >> 21) & 0x7FFu) | ((u28 & 0x3FFu) << 11);
+    idx[2] = u28 >> 10;
+    if (w->in_n >= w->in_cap) return;
+    for (k = 0; k < 3; k++) {
+        const uint8_t *r;
+        if (idx[k] >= w->n_rec) return; /* a broken file: no triangle from this leaf */
+        r = w->rec + 16 * (size_t)idx[k];
+        memcpy(&w->in[w->in_n].p[3 * k + 0], r, 4);       /* x      */
+        memcpy(&w->in[w->in_n].p[3 * k + 1], r + 8, 4);   /* height */
+        memcpy(&w->in[w->in_n].p[3 * k + 2], r + 12, 4);  /* z      */
+    }
+    w->in[w->in_n].ter = 0;
+    w->in[w->in_n].pit = 0;
+    w->in_n++;
+}
+
+/* The node stream: [u32, u32, i8 control]; -1/-2 = one/two 34-byte leaves, 0/1/2 = one extra byte and two child
+   groups - the grammar GTL.exe's loader uses (recovered there; the port never needed it before). */
+static void ship_walk(ShipWalk *w, uint32_t *pos, int depth) {
+    int8_t ctl;
+    uint32_t count, i;
+    if (w->bad || depth > 256 || *pos + 9 > w->bytes) { w->bad = 1; return; }
+    ctl = (int8_t)w->body[*pos + 8];
+    *pos += 9;
+    if (ctl < 0) {
+        count = ctl == -1 ? 1u : 2u;
+        if (*pos + 34u * count > w->bytes) { w->bad = 1; return; }
+        for (i = 0; i < count; i++) ship_leaf(w, w->body + *pos + 34u * i);
+        *pos += 34u * count;
+        return;
+    }
+    if (ctl > 2 || *pos + 1 > w->bytes) { w->bad = 1; return; }
+    *pos += 1;
+    ship_walk(w, pos, depth + 1);
+    ship_walk(w, pos, depth + 1);
+}
+
+static void ship_hat_load(const char *scn, const float *dry, const float *sink) {
+    char path[PATH_CAP], line[320];
+    uint8_t *gz = 0, *body = 0;
+    size_t gzn = 0, bodyn = 0, marker;
+    uint32_t n_poly, n_rec, pos;
+
+    if (g_hat_ship_ok) { hat_free(&g_hat_ship); g_hat_ship_ok = 0; }
+    g_hat_ship_hits = 0;
+    snprintf(path, sizeof(path), "%s/GameData/Locations/HAT_Dedicated/%s.hat", plat_game_root(0), scn);
+    if (!read_file(path, &gz, &gzn) || !gz) { free(gz); return; }
+    body = ship_inflate(gz, gzn, &bodyn);
+    free(gz);
+    if (!body) return;
+    for (marker = 0; marker + 10 <= bodyn; marker++)
+        if (memcmp(body + marker, "generated\0", 10) == 0) break;
+    if (marker + 10 + 48 > bodyn) { free(body); return; }
+    {
+        const uint8_t *b = body + marker + 10;
+        size_t bytes = bodyn - marker - 10;
+        ShipWalk w;
+        memcpy(&n_poly, b + 36, 4);
+        memcpy(&n_rec, b + 44, 4);
+        if (!n_poly || !n_rec || n_poly > 4000000u || n_rec > 4000000u ||
+            48 + 16 * (size_t)n_rec + 9 > bytes) {
+            free(body);
+            return;
+        }
+        memset(&w, 0, sizeof(w));
+        w.body = b;
+        w.bytes = bytes;
+        w.rec = b + 48;
+        w.n_rec = n_rec;
+        w.in = (HatIn *)malloc(sizeof(HatIn) * ((size_t)n_poly + 1));
+        if (!w.in) { free(body); return; }
+        w.in_cap = (int)n_poly + 1;
+        pos = (uint32_t)(48 + 16 * (size_t)n_rec);
+        ship_walk(&w, &pos, 0);
+        if (!w.bad && pos == (uint32_t)bytes && w.in_n > 0 &&
+            hat_build(&g_hat_ship, w.in, w.in_n, dry, sink, g_ter_count, 0, 0, hat_alloc) && g_hat_ship.count > 0) {
+            g_hat_ship_ok = 1;
+            snprintf(line, sizeof(line),
+                     "ship HAT: HAT_Dedicated/%s.hat, %d of %d triangles kept, %u KiB - used only where the port's "
+                     "ground has none", scn, g_hat_ship.count, w.in_n, (unsigned)(hat_bytes(&g_hat_ship) / 1024u));
+        } else {
+            snprintf(line, sizeof(line), "ship HAT: HAT_Dedicated/%s.hat not usable (%d triangles parsed%s)",
+                     scn, w.in_n, w.bad ? ", framing broken" : ")");
+        }
+        glview_log(line);
+        free(w.in);
+    }
+    free(body);
+}
+
 /* The game's ground (hat.h), before the scene's meshes are loaded (the heap is at its emptiest): from the port's cache
    when the track's sources are the ones it was built from, else built from the triangles of the HATTarget meshes
    (their files are read here for their triangles alone, and again by the load) and kept.
@@ -3772,6 +3927,8 @@ static void ground_load(const char *scn, const MeshReq *reqs, int count, GmtMesh
     free(g_hat_in);
     g_hat_in = 0;
     g_hat_in_n = g_hat_in_cap = 0;
+    /* The shipped file, unless the PLR asks for the game's own rebuild-every-load behaviour (which skips the file). */
+    if (!rebuild) ship_hat_load(scn, dry, sink);
 }
 
 /* ---- ~Standing Water (port.h; water.h; PORTING "Standing water, puddles and aquaplaning (port choices)") ----
@@ -8986,6 +9143,14 @@ void track_unload(void) {
     grid_free(&g_walls);
     grid_free(&g_trig);
     sg_free();
+    if (g_hat_ship_hits) {
+        char line[200];
+        snprintf(line, sizeof(line), "ship HAT: %u ground queries answered from HAT_Dedicated (the port's ground had none there)", g_hat_ship_hits);
+        glview_log(line);
+    }
+    if (g_hat_ship_ok) hat_free(&g_hat_ship);
+    g_hat_ship_ok = 0;
+    g_hat_ship_hits = 0;
     hat_free(&g_hat);
     water_free();
     water_gpu_free();
@@ -10549,12 +10714,18 @@ static unsigned g_trig_hits; /* track_triggers answered from its cache */
 static int hat_surface(float x, float z, float y_hint, float *y, float normal[3], const TrackTerrain **terrain, unsigned *tests) {
     double h = 0;
     int t;
+    const Hat *hat = &g_hat;
     if (terrain) *terrain = &k_default_terrain;
-    t = hat_query(&g_hat, (double)x, (double)y_hint, (double)z, 0.0, 0, 1, g_pit_on, &h, tests);
+    t = hat_query(hat, (double)x, (double)y_hint, (double)z, 0.0, 0, 1, g_pit_on, &h, tests);
+    if (!t && g_hat_ship_ok) { /* the shipped file's ground where the port's build has none (K11) */
+        hat = &g_hat_ship;
+        t = hat_query(hat, (double)x, (double)y_hint, (double)z, 0.0, 0, 1, 0, &h, tests);
+        if (t) g_hat_ship_hits++;
+    }
     if (!t) return 0;
     *y = (float)h;
-    if (terrain) *terrain = terrain_of(g_hat.tri[t - 1].ter);
-    if (normal) hat_normal(&g_hat.tri[t - 1], (double)x, (double)z, normal);
+    if (terrain) *terrain = terrain_of(hat->tri[t - 1].ter);
+    if (normal) hat_normal(&hat->tri[t - 1], (double)x, (double)z, normal);
     return 1;
 }
 
@@ -10586,14 +10757,21 @@ static int ground_probe(float x, float y, float z, float up, int any, int *tri, 
                         unsigned *tests) {
     double h = 0;
     int t, last = tri ? *tri : 0;
+    const Hat *hat = &g_hat;
     if (terrain) *terrain = 0;
     if (tri) *tri = 0;
-    t = hat_query(&g_hat, (double)x, (double)y, (double)z, (double)up, last, any, g_pit_on, &h, tests);
+    t = hat_query(hat, (double)x, (double)y, (double)z, (double)up, last, any, g_pit_on, &h, tests);
+    if (!t && g_hat_ship_ok) { /* the shipped file's ground where the port's build has none (K11) */
+        hat = &g_hat_ship;
+        t = hat_query(hat, (double)x, (double)y, (double)z, (double)up, 0, any, 0, &h, tests);
+        if (t) g_hat_ship_hits++;
+    }
     if (!t) return 0;
-    if (tri) *tri = t;
+    /* the shipped file's triangle numbers are not ours: never hand one back as the next call's hint */
+    if (tri) *tri = hat == &g_hat ? t : 0;
     *gy = (float)h;
-    if (terrain) *terrain = terrain_of(g_hat.tri[t - 1].ter);
-    if (normal) hat_normal(&g_hat.tri[t - 1], (double)x, (double)z, normal);
+    if (terrain) *terrain = terrain_of(hat->tri[t - 1].ter);
+    if (normal) hat_normal(&hat->tri[t - 1], (double)x, (double)z, normal);
     return 1;
 }
 
