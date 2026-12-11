@@ -51,6 +51,13 @@ Thumbs.db
 *.jpg
 *.jpeg
 
+# ...but the project's OWN assets stay tracked: the menu themes' art (themes/) and the packs
+# (weather sounds, pit-crew models, previews). The rules above stop game-install assets; these
+# directories hold Open-rFactor's and this project's files, which a fresh clone must be able to
+# build and package from (found 2026-12-11: the releases shipped them from untracked copies).
+!themes/**
+!packs/**
+
 # Local scratch
 *.deleteme/
 *.tmp
