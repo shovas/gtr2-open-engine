@@ -923,6 +923,40 @@ set -e
 log "link_exit=$LINK_RC"
 if [ $LINK_RC -eq 0 ]; then log "PASS: $TMP/rfpc_msvc.exe"; else log "BLOCKER: link failed (see log). Likely missing MSVC-built SDL3/ffmpeg/glslang/spirv-tools libs."; fi
 
+# I7: VS2010's link.exe stamps the image with the wall clock - the PE header's TimeDateStamp and
+# the same u32 once more inside .rdata - so two builds of identical sources differ by exactly
+# those bytes (measured: 4 bytes, 2 occurrences, 843 s apart). Windows never reads the field, so
+# zero every 4-byte-aligned copy of the value: the exe, and with it the package, becomes
+# byte-reproducible. The zig cross-build needs no such step: its stamp is a fixed constant.
+if [ "$LINK_RC" -eq 0 ]; then
+  python3 - "$TMP/rfpc_msvc.exe" <<'PYEOF'
+import struct, sys
+p = sys.argv[1]
+d = bytearray(open(p, 'rb').read())
+e = struct.unpack_from('<I', d, 0x3c)[0]
+if bytes(d[e:e + 4]) != b'PE\0\0':
+    sys.exit('not a PE file: %s' % p)
+off = e + 8
+stamp = bytes(d[off:off + 4])
+if stamp == b'\0\0\0\0':
+    print('  pe_stamp: already zero')
+    sys.exit(0)
+hits, i = [], 0
+while True:
+    i = d.find(stamp, i)
+    if i < 0:
+        break
+    if i % 4 == 0:                      # only aligned copies: a stray match in code would not be this field
+        hits.append(i)
+    i += 4
+for i in hits:
+    d[i:i + 4] = b'\0\0\0\0'
+open(p, 'wb').write(d)
+print('  pe_stamp: %d -> 0, zeroed %d aligned occurrence(s) (%s)' % (
+    struct.unpack('<I', stamp)[0], len(hits), ', '.join(str(h) for h in hits)))
+PYEOF
+fi
+
 # J3: --out stages a runnable dist from the timestamped build dir (no manual cp): the exe,
 # the runtime DLLs (explicit allowlist — keeps zig-only stragglers such as SPIRV.dll, task L4,
 # out of this dist), the content packs, and the generic shader cache; never runtime state or
