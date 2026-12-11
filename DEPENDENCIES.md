@@ -20,11 +20,12 @@ Two build paths produce the Win64 `rfpc.exe`:
 - **Python 3** with packages: `ziglang==0.16.0`, `ninja`.
 - **CMake >= 3.25**.
 - **Vulkan SDK headers** (minimal set; `glslang`/SPIRV-Tools DLLs are built or fetched by the build).
+- Path overrides (env): `VULKAN_SDK`, `GLANG_BIN` (the SDK's `Bin`, the source of the restored `glslang.dll`), `GLANG_DEPS` (the tree holding the MinGW-w64 packages that supply `libstdc++-6`, `libgcc_s_seh-1`, `libwinpthread-1` and `libSPIRV-Tools*`). The defaults are machine-local on this host; a missing file only warns.
 - **nasm** (x86 assembly in deps).
 
 ### Pure-MSVC build (MSVC under Wine, local) — `scripts/build_pc_msvc_full.sh`
 - **MSVC 14.52** (Hostx64/x64 `cl/link/lib`), **VS2010 VC** and **Windows SDK 7.1** headers/libs, the SDK's x64 import libs, and **Wine**.
-- Path overrides (env): `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`, `LOGDIR` — the defaults are machine-local paths on this host; override them elsewhere.
+- Path overrides (env): `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`, `LOGDIR`, `WINE_ROOT` (the Wine tree `ucrtbase.dll` is read from; derived from `WINE` when unset), `UCRT_SEARCH_ROOT` (where the fallback search looks) — the defaults are machine-local paths on this host; override them elsewhere.
 - Flags: `--mode quick|normal|full`, `--jobs N` (parallel compile pool), `--nice N` (default 10), `--ionice N` (default 3/idle), `--out DIR` (stages a runnable dist).
 - See `knowledge/topics/msvc-probe-build.md`.
 
@@ -34,7 +35,7 @@ Two build paths produce the Win64 `rfpc.exe`:
 - **Xvfb** (headless display; the smokes start one and log under `LOGDIR`).
 - **ImageMagick `import`** (menu screenshots; `scripts/smoke_gtr2_ui_wine.sh` requires it).
 - Game installs (read-only) or the writable test copies above.
-- All smoke scripts accept `--mode quick|normal|full`, `--root`, `--dist`, `--wine`, `--display`, `--jobs`, `--nice`, `--ionice`, `--timeout`.
+- All smoke scripts accept `--mode quick|normal|full`, `--root`, `--dist`, `--wine`, `--display`, `--jobs`, `--nice`, `--ionice`, `--timeout`. The game root also comes from the `ROOT` environment variable and the logs from `LOGDIR`; `--root`/`--wine` win over their defaults, and a `--wine` path that does not exist fails immediately (`wine not found: …`).
 
 ## Packaging / release
 

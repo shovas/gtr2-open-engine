@@ -21,10 +21,11 @@ ALLOW_HEAD_DIFF=0
 
 usage() {
   sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
-  exit 2
+  exit "${1:-2}"          # --help exits 0, a bad argument exits 2 (J7)
 }
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --help|-h) usage 0;;
     --zip) ZIP="$2"; shift 2;;
     --mode) MODE="$2"; shift 2;;
     --root) ROOT="$2"; shift 2;;
@@ -32,7 +33,6 @@ while [[ $# -gt 0 ]]; do
     --nice) NICE_N="$2"; shift 2;;
     --ionice) IONICE_C="$2"; shift 2;;
     --allow-head-diff) ALLOW_HEAD_DIFF=1; shift;;
-    -h|--help) usage;;
     *) echo "unknown arg: $1" >&2; usage;;
   esac
 done
