@@ -1,25 +1,40 @@
-Open-GTR2 (bootstrap repository)
-https://github.com/retromodding90/Open-rFactor (upstream reference: Open-rFactor, by retromodding90)
+Open-GTR2
+https://github.com/shovas/gtr2-open-engine
 
-Open-GTR2 is intended as a clean-room port/adaptation of Open-rFactor targeting GTR 2 (ISI/SimBin 2006).
-This repository currently contains documentation/scaffolding and does not yet import Open-rFactor source code.
+Open-GTR2 is an open-source port of Open-rFactor (by retromodding90) targeting GTR 2 - FIA GT
+Racing Game (ISI/SimBin, 2006). It holds Open-rFactor's engine source, imported from the 0.8.0
+baseline (152bfc8), and adapts it; this is no longer a documentation-only repository. It builds
+and packages Windows x64 releases; README.md and docs/MISSION.md record the verified state.
 
 License (for original Open-GTR2 materials in this repository, unless a file states otherwise):
   GNU General Public License, version 3 or (at your option) any later version (see LICENSE).
 
-Upstream attribution / derivative obligations (must be preserved when Open-rFactor-derived code/material is imported or adapted):
+The code and the files of third parties that this repository holds or the builds fetch keep their
+own licences (THIRD_PARTY_NOTICES.md; the texts ship in licenses/ beside rfpc.exe): the terms
+below are not added to them.
+
+Upstream attribution / derivative obligations (from Open-rFactor's NOTICE; they apply to the
+Open-rFactor-derived material this repository holds):
   Open-rFactor, by retromodding90
   https://github.com/retromodding90/Open-rFactor
 
   Open-rFactor's engine code is licensed under GPL-3.0-or-later with additional terms (section 7):
   (b) Attribution: keep the mention "Open-rFactor, by retromodding90" and the upstream repository URL
       in Appropriate Legal Notices (About/log/start screen) and accompanying documentation.
-  (c) Modified versions: mark modified versions as different (name/notices/docs identify it as modified
-      and by whom) and do not present it as a release of Open-rFactor. May add own name beside (b), not remove it.
+  (c) Modified versions: mark modified versions as different (name/notices/docs identify it as a modified
+      version and by whom) and do not present it as a release of Open-rFactor. May add own name beside (b), not remove it.
 
-  Upstream source of these terms: ../Open-rFactor/NOTICE (review before any code import).
+  Upstream source of these terms: Open-rFactor's NOTICE,
+  https://github.com/retromodding90/Open-rFactor (the local reference checkout is ../Open-rFactor).
+
+How this repository meets them:
+  7(b): every run's log names "Open-rFactor, by retromodding90" and the URL above
+  (game/project.h, game/main.c), and the documentation keeps the mention.
+  7(c): game/project.h's PROJECT_MODIFIED carries "Open-GTR2", so the log opens
+  "Open-GTR2, modified from Open-rFactor, ..."; the project presents itself as
+  Open-GTR2 only and never as a release of Open-rFactor.
 
 Project identity / non-affiliation:
-  Open-GTR2 is not Open-rFactor and is not a release of Open-rFactor.
+  Open-GTR2 is a modified version of Open-rFactor, not Open-rFactor itself and not a release of it.
   Open-GTR2 is not affiliated with or endorsed by Image Space Incorporated, Studio 397, SimBin, or 10tacle.
   This project must not ship GTR2/rFactor proprietary game assets. Users must supply their own legally obtained installs.

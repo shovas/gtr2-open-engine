@@ -10,5 +10,6 @@
 #define PROJECT_MENTION PROJECT_NAME ", by " PROJECT_AUTHOR
 #define PROJECT_URL "https://github.com/retromodding90/Open-rFactor"
 #define PROJECT_LICENCE "GPL-3.0-or-later, with the additional terms of its NOTICE"
-/* Empty: the original. */
-#define PROJECT_MODIFIED ""
+/* Open-GTR2: a modified version of Open-rFactor, marked as such for NOTICE section 7(c) - the log then opens
+   "Open-GTR2, modified from Open-rFactor, by retromodding90 ..." (main.c). The original was "". */
+#define PROJECT_MODIFIED "Open-GTR2"
