@@ -47,6 +47,7 @@ See [docs/MISSION.md](docs/MISSION.md) for the current plan and evidenced state;
 |---|---|
 | `README.md` | Project overview and status |
 | `AGENTS.md` | High-signal instructions for coding agents working in this repo |
+| `docs/AGENT_EXECUTION_DISCIPLINE.md` | Working discipline for those agents (strategy, review triggers, evidence, escalation) |
 | `scripts/` | Bootstrap/check tooling (`bootstrap.sh`, `check_docs.py`) |
 | `docs/OPEN_RFACTOR.md` | Open-rFactor reference notes |
 | `docs/AGENTSHARE.md` | `/home/agentshare` resource map |
