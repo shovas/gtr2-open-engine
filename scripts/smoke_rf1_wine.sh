@@ -105,6 +105,14 @@ run_case() {
     rundir="$RUN_DIR/$name"
     mkdir -p "$rundir"
     extra=(--run "run/$name")
+    # Wine cannot compile shaders at runtime (dynamic glslang yields no code): seed the
+    # generic SPIR-V cache the dist ships, or a fresh run dir would render nothing
+    # (`shaders: basic program ... does not compile` -> Vulkan not initialised, begin=0).
+    # Same rule as smoke_gtr2_wine.sh (J4); without it a clean-extract RF1 run fails.
+    if [ -d "$RUN_DIR/cache/spirv" ] && [ ! -d "$rundir/cache/spirv" ]; then
+      mkdir -p "$rundir/cache"
+      cp -r "$RUN_DIR/cache/spirv" "$rundir/cache/spirv"
+    fi
   fi
   local logfile="$rundir/log.txt"
   cat > "$rundir/autotest.txt" <<TXT

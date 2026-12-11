@@ -117,8 +117,16 @@ export PATH
 
 # A private copy of the distribution: the real dist's run/ state (profiles, logs) stays untouched.
 cp -a "$DIST_DIR/." "$WORK/"
+# Keep the generic SPIR-V cache across the run/ reset: the package ships it (the verifier checks
+# it) and Wine cannot rely on runtime shader compilation — the MSVC-built exe loads glslang but
+# yields no code, so an empty run/ renders a blank menu (470 colours, needs >=1000). The race
+# smokes seed it the same way (J4).
+SPIRV_KEEP="$WORK/.spirv-keep"
+if [ -d "$WORK/run/cache/spirv" ]; then cp -r "$WORK/run/cache/spirv" "$SPIRV_KEEP"; fi
 rm -rf "$WORK/run"
 mkdir -p "$WORK/run"
+if [ -d "$SPIRV_KEEP" ]; then mkdir -p "$WORK/run/cache"; cp -r "$SPIRV_KEEP" "$WORK/run/cache/spirv"; fi
+rm -rf "$SPIRV_KEEP"
 page_arg=""
 for p in "${PAGES[@]}"; do
   page_arg+="${page_arg:+,}${p// /+}"
