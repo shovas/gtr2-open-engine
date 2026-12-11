@@ -264,6 +264,22 @@ off exactly as it turns the game's read off. The fallback's triangle numbers are
 as the next call's hint (`*tri = 0` when the shipped hat answered), so indices from the two arrays
 are never mixed.
 
+**Why `ground_mesh()` gathers no floor (the whole chain, each step measured):**
+
+1. `ground_mesh(q)` = `(q->flags & MESH_HAT) && !q->moveable` — the scene has **789 instances:
+   79 `HATTarget=True`, 199 collision-only, 511 decoration** (`4Zhuhai.trk`).
+2. `ground_gather()` adds **every triangle of those meshes** to `n_in` — the only per-triangle
+   decision is the material→terrain map (`TER_NONE` = 255 is *added too* and rejected inside
+   `hat_build`), so **nothing is filtered out before `n_in`**.
+3. At each AI-grid point `n_in` holds **47–48 triangles and all of them are perfectly vertical**
+   (`|n_y| = 0.00000`), which `hat_build` rejects as steep — the game's own rule. The only
+   horizontal input covering two of the points sits at y = 0/0.2, i.e. ~0.8 m below the grid, not
+   the surface.
+4. So the **scene's HATTarget data itself has a hole** roughly 8–12 m across there (our nearest
+   built triangle centroid is 3.6–6.75 m away; the shipped file bridges it with one ~10 m triangle).
+   The scene loads completely (`784/784 meshes`, `files not found 0`, `collision check: complete`),
+   so nothing failed to load — the floor simply is not in the HATTarget set.
+
 **Why the shipped height is the right one for the grid:** the AI cars are *planted* at y = 0.83
 (`carlog: t 0.48 car 0 at 24.8 0.83 -18.0`), which comes from the AIW, and the shipped HAT's triangle
 there is at **0.752** — the two agree to **8 cm**. The port's own scene has no floor at those points
