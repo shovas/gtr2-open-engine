@@ -134,6 +134,35 @@ for i in range(n):
     ter, flag, pit = rec[120], rec[121], rec[122]
 ```
 
+## Mechanism 2 — the surface holes (2026-12-10, K11)
+
+**Method (learned the hard way):** locating a hole needs a *point-in-triangle* test, not bbox
+containment. A bbox test reported `INPUT=1, OUTPUT=0` at Donington (721.4, 83.4) — "our build
+dropped it" — but the point is not inside that triangle; the same test on the control grid point
+(190.1, -180.3) does return `inside=1`, which validates the predicate. Rounded cluster centroids
+also shift the tested point by up to ~0.5 m.
+
+Results (Barcelona `hatdump`, `evidence/k11_barcelona_hole_inherit.bin`):
+
+| relocation hot spot | relocs | scene input covering the point | verdict |
+|---|---|---|---|
+| Barcelona (-474, -195) | 53 | **none — no input triangle even in the bbox** | scene gap |
+| Barcelona (-567, -29) | 118 (one car) | none (ground exists ~1 m away, y 0.84–1.88) | scene gap at the exact spot |
+| Barcelona (-492, -117) | 11 | none (two sliver triangles nearby) | scene gap at the exact spot |
+| Donington (721.4, 83.4) | 23 (one car, a loop) | none (neighbouring triangle's bbox only) | scene gap |
+| control: Barcelona grid (190.1, -180.3) | — | 1 triangle, y 5.87/5.94 | covered |
+
+All input triangles are `ter=0` and both tracks report `tdf: no TerrainDataFile` (default-terrain
+path), so nothing is being dropped on terrain grounds — the geometry simply is not there. That is
+a **scene HATTarget gap the build faithfully reproduces**, i.e. documented-as-inherited rather
+than a port bug. The remaining way to prove it outright is to parse the install's prebuilt
+`GameData/Locations/HAT_Dedicated/*.hat` and compare coverage — that format is still unmapped
+(see the K11 note above).
+
+**Not a hole:** the field jam at Barcelona (675, z≈3), where cars 0,1,2,5,6,7,8 brake to a
+standstill and are then launched (one reached y=535). Ground there is present and sane
+(heights −1.03…−0.60), so it is an AI/routing question, still unexplained.
+
 ## Remaining
 - K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) — separate from the
   green-launch cause, which is now identified in `gtr2-grid-placement.md`.
