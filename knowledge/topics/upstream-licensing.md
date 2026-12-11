@@ -2,6 +2,11 @@
 
 _Audited 2026-12-11. Evidence-based project analysis, not legal advice._
 
+**Decision (2026-12-11): Option B — rebase onto 0.8.1 so the codebase becomes MPL-2.0 — plus CC BY-SA 4.0
+for documentation/knowledge/art.** Tracked as `docs/MISSION.md` workstream P (P1 measurement done, P2 asset
+tracking fixed in `8874de2`, P3 merge → P4 relicense → P5 gates → P6 closeout). Until P3–P5 complete, the
+tree is mid-transition: the inherited files remain GPL-3.0-or-later and no MPL claim may be made.
+
 ## Summary
 
 - Upstream `retromodding90/Open-rFactor` **0.8.1 (`ec971ca`, tag `v0.8.1`)** relicensed the engine to
