@@ -3812,14 +3812,23 @@ static void ship_walk(ShipWalk *w, uint32_t *pos, int depth) {
 }
 
 static void ship_hat_load(const char *scn, const float *dry, const float *sink) {
-    char path[PATH_CAP], line[320];
+    char path[PATH_CAP], line[320], stem[80];
     uint8_t *gz = 0, *body = 0;
     size_t gzn = 0, bodyn = 0, marker;
     uint32_t n_poly, n_rec, pos;
 
     if (g_hat_ship_ok) { hat_free(&g_hat_ship); g_hat_ship_ok = 0; }
     g_hat_ship_hits = 0;
-    snprintf(path, sizeof(path), "%s/GameData/Locations/HAT_Dedicated/%s.hat", plat_game_root(0), scn);
+    /* scn is the scene's whole .trk path (the cache names its files the same way): the shipped file is named after
+       the scene's stem, exactly as ground_cache_path() works it out - last component, up to the first dot. */
+    {
+        const char *base = scn, *q;
+        size_t k = 0;
+        for (q = scn; *q; q++) if (*q == '/' || *q == '\\') base = q + 1;
+        for (q = base; *q && *q != '.' && k + 1 < sizeof(stem); q++) stem[k++] = *q;
+        stem[k] = 0;
+    }
+    snprintf(path, sizeof(path), "%s/GameData/Locations/HAT_Dedicated/%s.hat", plat_game_root(0), stem);
     if (!read_file(path, &gz, &gzn) || !gz) { free(gz); return; }
     body = ship_inflate(gz, gzn, &bodyn);
     free(gz);
@@ -3853,7 +3862,7 @@ static void ship_hat_load(const char *scn, const float *dry, const float *sink) 
             g_hat_ship_ok = 1;
             snprintf(line, sizeof(line),
                      "ship HAT: HAT_Dedicated/%s.hat, %d of %d triangles kept, %u KiB - used only where the port's "
-                     "ground has none", scn, g_hat_ship.count, w.in_n, (unsigned)(hat_bytes(&g_hat_ship) / 1024u));
+                     "ground has none", stem, g_hat_ship.count, w.in_n, (unsigned)(hat_bytes(&g_hat_ship) / 1024u));
         } else {
             snprintf(line, sizeof(line), "ship HAT: HAT_Dedicated/%s.hat not usable (%d triangles parsed%s)",
                      scn, w.in_n, w.bad ? ", framing broken" : ")");
@@ -10716,19 +10725,24 @@ static unsigned g_trig_hits; /* track_triggers answered from its cache */
    objects' switches only. */
 static int hat_surface(float x, float z, float y_hint, float *y, float normal[3], const TrackTerrain **terrain, unsigned *tests) {
     double h = 0;
-    int t;
+    int t, idx;
     const Hat *hat = &g_hat;
     if (terrain) *terrain = &k_default_terrain;
     t = hat_query(hat, (double)x, (double)y_hint, (double)z, 0.0, 0, 1, g_pit_on, &h, tests);
-    if (!t && g_hat_ship_ok) { /* the shipped file's ground where the port's build has none (K11) */
+    if (t) {
+        idx = t - 1;
+    } else if (g_hat_ship_ok) { /* the shipped file's ground where the port's build has none (K11) */
         hat = &g_hat_ship;
         t = hat_query(hat, (double)x, (double)y_hint, (double)z, 0.0, 0, 1, 0, &h, tests);
-        if (t) __atomic_fetch_add(&g_hat_ship_hits, 1u, __ATOMIC_RELAXED);   /* track_surface_mt runs on workers */
+        if (t) {
+            __atomic_fetch_add(&g_hat_ship_hits, 1u, __ATOMIC_RELAXED);   /* track_surface_mt runs on workers */
+            idx = t - 1;
+        }
     }
     if (!t) return 0;
     *y = (float)h;
-    if (terrain) *terrain = terrain_of(hat->tri[t - 1].ter);
-    if (normal) hat_normal(&hat->tri[t - 1], (double)x, (double)z, normal);
+    if (terrain) *terrain = terrain_of(hat->tri[idx].ter);
+    if (normal) hat_normal(&hat->tri[idx], (double)x, (double)z, normal);
     return 1;
 }
 
@@ -10759,22 +10773,32 @@ int track_surface_mt(float x, float z, float y_hint, float *y, float normal[3], 
 static int ground_probe(float x, float y, float z, float up, int any, int *tri, float *gy, float normal[3], const TrackTerrain **terrain,
                         unsigned *tests) {
     double h = 0;
-    int t, last = tri ? *tri : 0;
+    int t, last = tri ? *tri : 0, idx;
     const Hat *hat = &g_hat;
     if (terrain) *terrain = 0;
     if (tri) *tri = 0;
     t = hat_query(hat, (double)x, (double)y, (double)z, (double)up, last, any, g_pit_on, &h, tests);
-    if (!t && g_hat_ship_ok) { /* the shipped file's ground where the port's build has none (K11) */
+    if (t) {
+        idx = t - 1;
+    } else if (g_hat_ship_ok) {
+        /* The shipped file's ground where the port's build has none (K11). Its triangle numbers are not ours, so the
+           answer goes back OFFSET by our count: our own query ignores a hint above its count, nothing can index
+           g_hat.tri with it, and the AI's wheels - which read ground_tri != 0 as "has ground" - see a non-zero id
+           (returning 0 there kept CrashRecovery relocating the car for ever). */
+        int hint = last > g_hat.count ? last - g_hat.count : 0;
         hat = &g_hat_ship;
-        t = hat_query(hat, (double)x, (double)y, (double)z, (double)up, 0, any, 0, &h, tests);
-        if (t) __atomic_fetch_add(&g_hat_ship_hits, 1u, __ATOMIC_RELAXED);   /* track_ground_mt runs on workers */
+        t = hat_query(hat, (double)x, (double)y, (double)z, (double)up, hint, any, 0, &h, tests);
+        if (t) {
+            __atomic_fetch_add(&g_hat_ship_hits, 1u, __ATOMIC_RELAXED);   /* track_ground_mt runs on workers */
+            idx = t - 1;
+            t += g_hat.count;
+        }
     }
     if (!t) return 0;
-    /* the shipped file's triangle numbers are not ours: never hand one back as the next call's hint */
-    if (tri) *tri = hat == &g_hat ? t : 0;
+    if (tri) *tri = t;
     *gy = (float)h;
-    if (terrain) *terrain = terrain_of(hat->tri[t - 1].ter);
-    if (normal) hat_normal(&hat->tri[t - 1], (double)x, (double)z, normal);
+    if (terrain) *terrain = terrain_of(hat->tri[idx].ter);
+    if (normal) hat_normal(&hat->tri[idx], (double)x, (double)z, normal);
     return 1;
 }
 
