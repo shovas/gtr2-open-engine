@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-11 17:45:00 -0500_
+_Last updated: 2026-12-11 18:10:31 -0500_
 
 ## Mission (active)
 Deliver a Windows 10/11 x64 Open-GTR2 release that runs original GTR2 content (primary: `../isimotor/GTR2Steam`) via clean-room, evidence-backed behavior, with RF1 (`../isimotor/RF1Vanilla`) as regression canary.
@@ -251,7 +251,22 @@ Measured sizing (2026-12-11): upstream `152bfc8..ec971ca` = 263 added / 506 modi
 
 - **P1 [x] Decision recorded + measurements** (this commit; audit topic `upstream-licensing.md`).
 - **P2 [x] Project-asset tracking fix** (`8874de2`): `.gitignore` negations for `themes/**`/`packs/**` + 44 assets tracked — a fresh clone can now build a complete package (found during the audit: releases had shipped theme art and weather sounds from untracked local copies).
-- **P3 [ ] Merge `upstream/main` into our tree** (base `152bfc8`, theirs `ec971ca`): scripted 3-way per file (`git merge-file --diff3`), take all 263 additions, follow upstream's 18 deletions except the keep-list (f1/stock pit-crew sets + our vendored `packs/licenses/*` + anything our tooling references), resolve the two-sided conflicts; verify `cmake/sources.cmake` carries both file sets (our `jca*`/`plat_pc_fatal.c` **and** upstream's new files) and that the MSVC build's source list picks the new files up.
+- **P3 [~] Merge `upstream/main` into our tree — applied, re-homing in progress.** Method (all reproducible from
+  `$HOME/tmp/opencode/`): `rebase_081.py` (scripted 3-way per file, base `152bfc8`, theirs `ec971ca` —
+  `evidence/rebase081_merge_report.txt`: 267 added, 464 taken, 306 both-clean, 61 own files untouched, 10 upstream
+  deletions followed, 8 kept [f1/stock pit-crew], 25 conflicts) → `resolve_p.py` + `resolve_p2.py` (our GTR2 logic
+  re-expressed with upstream's renamed helpers `str_ends_ci`/`read_le32`, dynamic menu layers adopted, **upstream's
+  `plat_pc_crash.c` adopted and our N5 `plat_pc_fatal.c` dropped as superseded** — it does everything ours did plus
+  minidumps and start-step watching, NOTICE rewritten to the MPL text + our identity) → for the 10 files upstream
+  restructured wholesale: their version taken + our patch re-applied with `git apply -3` (`ourdiffs/*.diff`), the 37
+  residual hunks resolved to upstream's structure. **No conflict markers remain anywhere.**
+  **Remaining in P3:** re-home the **833 displaced lines** of ours (`evidence/rebase081_displaced_lines.txt`, header
+  lists the 14 intentional false positives) into upstream's split files — categories: GTR2 features (gtr2nav,
+  LIST_PROFILES, the `<EXPO>` cut, the K12 `.eng`/`.tyr` fallbacks, the K5 `green:` marker, the reloc journal),
+  K9 `isfinite` guards, N5(b) first-frame line, the track terrain tokenizer; **plus the VLA→fixed-`[260]` sweep**
+  upstream's restructured code needs again for the MSVC build; then verify `cmake/sources.cmake` and the MSVC source
+  list carry both file sets (our `jca*` **and** upstream's new files) and build. **The tree is mid-merge and
+  UNCOMMITTED — do not `git reset`/`checkout` it.**
 - **P4 [ ] Relicense the result:** `LICENSE` = MPL-2.0 (upstream's text), `NOTICE` = upstream's 0.8.1 name rules + our identity/import provenance + the CC BY-SA 4.0 documentation statement, `THIRD_PARTY_NOTICES.md` = upstream's MPL rewrite + our build deltas (no FFmpeg/Bink, glslang DLLs, vendored `packs/licenses/*`); our own code files gain `SPDX-License-Identifier: MPL-2.0`; `game/jca_tables_gpl2.c` re-based on its true provenance (Schneier's reference code via di-mgt, "may be freely distributed" — verify the constants against a permissive reference; optional rename); `PROJECT_MODIFIED "Open-GTR2"` stays (the MPL NOTICE's name rule); docs/knowledge marked CC BY-SA 4.0.
 - **P5 [ ] Full gate re-verification:** zig + MSVC builds, RF1 quick+normal, GTR2 quick+normal, UI smoke incl. click-through, `make_release.sh --mode normal` + `verify_release_artifact.sh --mode normal --root`, `check_docs` quick/normal/full — all six gates re-evidenced on the MPL tree.
 - **P6 [ ] Closeout:** CHANGES/README/FEATURES/CAPABILITIES/DEPENDENCIES/WINDOWS_RELEASE + knowledge (topic update, INDEX, CHANGELOG), gate table updated.
