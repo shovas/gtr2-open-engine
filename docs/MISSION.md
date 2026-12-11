@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-10 15:43:37 -0500_
+_Last updated: 2026-12-11 17:02:34 -0500_
 
 ## Mission (active)
 Deliver a Windows 10/11 x64 Open-GTR2 release that runs original GTR2 content (primary: `../isimotor/GTR2Steam`) via clean-room, evidence-backed behavior, with RF1 (`../isimotor/RF1Vanilla`) as regression canary.
@@ -36,7 +36,7 @@ This file is the **source of truth** for the current mission status and the deta
 |---|---|---|
 | 1. RF1 smoke | **Met, re-confirmed on the final artifact (2026-12-11)** | RF1 quick PASS at HEAD `31701ea`: `begin=1 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_lap_max=1 ai_path=6579 player_path=868` (`evidence/final_gates.txt`); the clean-extract UI smoke also PASSes inside `verify_release_artifact.sh --mode normal --root`. |
 | 2. GTR2 smoke | **STABLE — PASS 3/3 twice (2026-12-11)** | Two `--mode normal --timeout 150` runs after `32b8546`: `donington_viper player-crash=0 player_path=4825/4866`, `barcelona_bmw player-crash=0 player_path=1777/1765` (**was 22/43**), `dubai_porsche player-crash=0`, `green=1`, `ai_path=5088–5603` both runs — `result pass=3 fail=0` each. Earlier failures were the harness: `fxdrive` is a fixed effects script ("4 s of full throttle on full lock") that slides the player past the road edge where the shipped ground stops; the autotest now presses **`Toggle_AI_Control@20`** instead, so the AI drives the player along the line. Criteria unchanged (`player-crash=0`, `crash-track<25`, `green`, `ai_path≥2000`, `player_path≥20`). RF1 unchanged (`crash-track=0`). **Re-confirmed at the final HEAD `31701ea` after the UB fixes: `result pass=3 fail=0` again** (Donington `crash-track=4`, Barcelona `15`, Dubai `0`, all `player-crash=0 green=1`, `evidence/final_gates.txt`). Beyond quick+normal: Monza **PASS** serially; Spa/Zhuhai still fail on **AI** relocations — see K11/knowledge. |
-| 3. Windows package | **Structurally met; provenance met (I9); final audit pending** | I9 done: both zips rebuilt from `137d8ea`, `dirty=false`, both exe stamps present, verify PASS. Final content audit (L1) remains. |
+| 3. Windows package | **Met on the final artifacts at `31701ea`; a rebuild is owed for post-gate changes** | Both zips `verify: PASS`, `dirty=false`, exe-embedded commits for both toolchains; L1 audit done. After the gate, `NOTICE`/`PROJECT_MODIFIED` (2026-12-11) and N5's `plat_pc_fatal.c` changed `game/`/`platforms/` — rerun `make_release.sh --mode normal` before the N1 Windows run so the shipped `NOTICE` and log line are current. |
 | 4. Native Windows GUI | **First native run 2026-12-11 (`evidence/native_windows_26121101/`): Vulkan on a real GTX 1080 (1.4.312, swapchain up), install detected, first-start copy, input all OK — it stopped at the shader stack because `glslang.dll` would not load and the log could not say why. Fixed this pass: the log now names the cause, and the shipped SPIR-V cache is used without the DLL; gate 2 re-run 3/3 twice after the fix** | N1 rest: run the **rebuilt** package on Windows and fill in the record in `docs/WINDOWS_RELEASE.md`. |
 | 5. Documentation | **Nearly met** | All listed docs updated and `check_docs` quick/normal PASS; `--mode full` run at closeout (M12). |
 | 6. Reproducible MSVC build | **Met — one-command chain proven (I9)** | `make_release.sh --mode normal` ran end to end (`MAKE_RC=0`, 227 s) building, packaging and verifying both artifacts; the staging bug it exposed is fixed (`137d8ea`). |
@@ -68,6 +68,35 @@ This file is the **source of truth** for the current mission status and the deta
   the fallback was enabled. **Patch written, not applied.** Next: apply, rebuild, re-run the 14 K10
   tracks, re-verify gate 2. Detail and evidence paths:
   `knowledge/topics/gtr2-ground-hat.md` → "The record's height is an `f64` at byte 4".
+
+## Post-closeout maintenance (2026-12-11, pre-publication fixes)
+
+- **`NOTICE` rewritten and the build marked as a modified version.** The engine source is imported, so
+  Open-rFactor's NOTICE section 7(b)/(c) now apply: `game/project.h`'s `PROJECT_MODIFIED` was still empty, so
+  every log opened with the unmodified upstream mention (presenting the build as the original). It now carries
+  `Open-GTR2` and the line reads `Open-GTR2, modified from Open-rFactor, by retromodding90, ...` with the
+  mention and URL kept. `NOTICE` itself still described a documentation-only bootstrap that "does not yet
+  import Open-rFactor source code"; it now records the imported 0.8.0 baseline (`152bfc8`), the third-party
+  licences pointer, and how the terms are met. **Verified:** zig rebuild `BUILD_RC=0`; RF1 quick smoke PASS
+  (`begin=1 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_path=3238 player_path=300`), mention at
+  `run/log.txt:2`; `check_docs --mode quick` PASS. Evidence: `evidence/public_preflight_smoke.txt`.
+- **Publication pre-flight scans (clean):** 833 tracked files with 0 binary/game-asset files and 0
+  secret-pattern matches at HEAD **and across every blob of all 176 commits**; one anonymized author identity
+  (`OpenGTR2 Agent <agent@localhost>`); LICENSE/NOTICE/THIRD_PARTY_NOTICES present; repository confirmed
+  private (unauthenticated GitHub API 404).
+- **`build-check.yml` dry-run of its steps locally (fuzzers excluded):** `compileall` OK, `doc_refs.py` OK
+  (1142 references, 0 broken; needs Python >=3.11 — host default 3.9 raises on its possessive quantifier,
+  the workflow pins 3.12), `tools/check_build.py --target x86_64-linux-gnu` OK (169 common sources, 0 failed;
+  `bink.c` skipped without FFmpeg headers by design). Evidence: `evidence/public_preflight_buildcheck.txt`.
+- **Decision — keep the documented machine-local paths** (`/home/agentshare` in 17 tracked files,
+  `$HOME` in 23): they are AGENTS.md's documented local exceptions and every script default is
+  overridable (J7); scrubbing would trade truthful docs for cosmetic privacy. Not a publication blocker.
+- **Open before the repository goes public:** (1) `build-pc.yml`'s guard (`workflow_dispatch || !private`)
+  starts 90-minute Windows builds on the first public push/PR touching `game/**`, `platforms/pc/**`, `cmake/**`,
+  `LICENSE`… and has never run against this fork — dispatch it from the Actions tab while still private (the
+  guard allows manual runs) or supply a token; **no `gh`/token exists on this host** (external/manual).
+  (2) GitHub-side metadata (description, topics, licence detection) likewise needs `gh` or a token.
+  (3) The rebuild noted under gate 3.
 
 ## Current evidenced state (2026-12-10 12:34)
 - **Repository:** pushed through `fc466c4` (23 commits); local and unpushed: `89e87d0` (K11 fix), `487da58` (docs), `137d8ea` (I9 staging fix) and this doc update. Push only on an explicit current-prompt request; the pre-push hook prints the commit count.
@@ -253,11 +282,13 @@ Do not run the final rebuild (I9) from a dirty tree. Interim test builds are fin
 - Packages: `dist/open-gtr2-win64{,-msvc}.zip` + `.SHA256SUMS.txt` (**built from the final HEAD `31701ea`, `dirty=false`, both `verify: PASS`**, `sha256sum -c` OK)
 - GTR2 menu definition (read-only): `$HOME/tmp/opencode/game-installs/GTR2Steam/UIData/gtr2ui.mnu`
 - HAT diagnostics: `knowledge/topics/gtr2-ground-hat.md` (**the `HAT_Dedicated` format is mapped** — gzip, `[[gMb1.000f`, three u32 counts, `<fIff>` records, bisection node grammar); `tools/hatcheck.py` (RF1 layout only); `GameData/Locations/HAT_Dedicated/*.hat` (34 prebuilt, read-only)
+- Publication pre-flight (2026-12-11): `evidence/public_preflight_smoke.txt` (RF1 quick PASS + the new mention line), `evidence/public_preflight_buildcheck.txt` (compileall/doc_refs/check_build dry-run), history-wide blob secret scan in this session's report
 
 Planned evidence paths use the task prefix convention; add the actual path to each task when it completes.
 
 ## Active blockers and risks
 - **External/manual:** native Windows 10/11 GUI click-through (N1) and optional native build (N2); no Windows host here. Template wired (N3).
+- **Publication pre-flight (external/manual):** dispatching `build-pc.yml` (`workflow_dispatch` needs `gh`/a token — none on this host) and setting GitHub-side metadata; details in "Post-closeout maintenance (2026-12-11)".
 - **Internal, release-blocking: none open.** K11 closed (2026-11-11 → 2026-12-11), gate 2 stable `pass=3 fail=0`, final rebuild from the final HEAD done (`MAKE_RC=0`, both zips `verify: PASS` at `31701ea`), clean-extract verification PASS (`verify_release_artifact.sh --mode normal --root`, K1/K2/L8), final package audit (L1), doc-check `--mode full` (M12), closeout (O).
 - **Technical risks:**
   - `mas_load()` raw-member ownership: avoid freeing pointers into the archive blob; regression-test RF1 classic MAS.

@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-11 17:02:34 -0500
+
+- **The program now identifies itself as a modified version of Open-rFactor, as the upstream licence requires.** Every run's log opened with the unmodified upstream mention — which presented the build as the original Open-rFactor — because `game/project.h`'s `PROJECT_MODIFIED` was still empty. It now carries `Open-GTR2`, so the line reads `Open-GTR2, modified from Open-rFactor, by retromodding90, https://github.com/retromodding90/Open-rFactor (GPL-3.0-or-later, ...)`: the upstream attribution and URL stay in place (Open-rFactor's NOTICE, section 7(b)) and the modified-version marking (7(c)) is made. No behaviour change; verified by a rebuild and a passing RF1 quick smoke.
+- **`NOTICE` now describes the repository truthfully.** It still claimed a documentation-only bootstrap that "does not yet import Open-rFactor source code". It now records the imported Open-rFactor 0.8.0 baseline (`152bfc8`), points at `THIRD_PARTY_NOTICES.md` and `licenses/`, and states exactly how the repository meets the upstream attribution and modified-version terms. Both changes prepare the repository for publication.
+
 ## 2026-12-10 21:15:00 -0500
 
 - **Cars no longer stop dead on the racing line and hold up the whole field.** On tracks whose AIW has no `[AUX]` point (all 34 GTR2 tracks), the session's safety car was parked at a fallback waypoint **on the track itself** and, with `Safety Car Collidable` on by default, it was an immovable body: the leader smashed into it at full speed, lost all of its speed in one physics call while still at full throttle, and every car behind queued up and crept along at walking pace for the rest of the race. The parked safety car is now only solid when it is actually leading or parked at a real `[AUX]` point (in the pits); a safety car that is out on caution is still collidable everywhere. RF1 tracks define `[AUX]`, so their behaviour is unchanged. On Donington the affected stretch now runs at 27–38 m/s instead of 0–4 m/s, its crash count fell from 32 to 12, and Dubai's went to 0.

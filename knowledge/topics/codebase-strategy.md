@@ -15,7 +15,7 @@ Use **Option B+: import a clean Open-rFactor baseline snapshot into this repo, t
 ## Compliance requirements (must do during import)
 - Keep GPL-3.0-or-later licensing and preserve Open-rFactor NOTICE section-7 terms.
 - Preserve "Open-rFactor, by retromodding90" attribution and upstream URL in notices/docs/about.
-- Mark Open-GTR2 as modified/different (name/notices/docs); do not present as Open-rFactor release.
+- Mark Open-GTR2 as modified/different (name/notices/docs); do not present as Open-rFactor release. **Done 2026-12-11:** `game/project.h`'s `PROJECT_MODIFIED` is `Open-GTR2` — the log opens `Open-GTR2, modified from Open-rFactor, ...` (NOTICE 7(b)/(c); verified by rebuild + RF1 quick smoke).
 - Record imported upstream version/commit in `CHANGES.md` and knowledge.
 
 ## MVP (proposed)

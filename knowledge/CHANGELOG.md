@@ -1,5 +1,20 @@
 # Knowledge Changelog
 
+## 2026-12-11 17:02:34 -0500
+
+- **Modified-version marking applied; `NOTICE` rewritten (pre-publication fixes).**
+  1. `game/project.h`'s `PROJECT_MODIFIED` was still empty, so every run's log opened with the unmodified
+     upstream mention — presenting the build as the original Open-rFactor. It now carries `Open-GTR2`, and
+     the line reads `Open-GTR2, modified from Open-rFactor, by retromodding90, https://... (GPL-3.0-or-later, ...)`,
+     satisfying upstream Open-rFactor's NOTICE section 7(b) (mention + URL kept) and 7(c) (marked modified,
+     not presented as a release) now that the engine source is imported. Mechanism: `main.c` prefixes the
+     mention with `PROJECT_MODIFIED` + ", modified from "; upstream documents it in `docs/PORTING_PC.md`
+     §69.2. Verified: zig rebuild + RF1 quick smoke PASS, mention at `run/log.txt:2`.
+  2. `NOTICE` still described the repository as a documentation-only bootstrap that "does not yet import
+     Open-rFactor source code"; rewritten to the imported 0.8.0 baseline (`152bfc8`), the third-party
+     licences pointer (`THIRD_PARTY_NOTICES.md`, `licenses/`), the upstream section-7 terms, and how the
+     repository meets them. `topics/codebase-strategy.md`'s compliance item marked done.
+
 ## 2026-12-11 16:15:00 -0500
 
 - **`topics/gtr2-ground-hat.md` — two recorded findings corrected, one root cause found.**
