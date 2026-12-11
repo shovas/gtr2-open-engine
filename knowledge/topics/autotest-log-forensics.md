@@ -100,3 +100,33 @@ control flow, not the logger.
    the end state; this isolated `plant()` in one rebuild.
 5. **Read the numbers as data**: deriving `q` from the observed displacement and solving
    back for `front_z` turned a positional symptom into a single wrong scalar.
+
+## Running a smoke against a package extract (learned the hard way, 2026-12-10)
+
+- **The `DIST_OVERRIDE` env var does not work.** Both race smokes and the UI smoke start with
+  `DIST_OVERRIDE=""`, which wipes anything exported by the caller; only the **`--dist DIR` flag**
+  (parsed later) survives. Passing `DIST_OVERRIDE=... ./scripts/smoke_...` silently runs against
+  `dist/rfpc` instead — two "clean extract" tasks (K1/K2) were nearly recorded on wrong evidence
+  because of it. Symptom: the extract's `run/` stays empty while `dist/rfpc/run/` gains case dirs.
+- **A cold extract needs more wall time than a warm dist.** Each fresh case dir re-copies
+  `UserData` (59 files) and warms texture/shader caches, so only ~30 s of driving happened inside
+  a 150 s budget (`perf=6`, `ai_path=416` -> K5 movement FAIL). The same runs PASS at
+  `--timeout 300` (`perf=55`, `ai_path=5611`). Rule: use ~2x the warm timeout for a first run in
+  a new dist/extract.
+- **The SPIR-V cache must be present in every run dir.** Wine cannot rely on runtime shader
+  compilation: a run dir without `run/cache/spirv` logs
+  `shaders: basic program … does not compile` (empty error) then
+  `vulkan: the basic program cannot be made … nothing could be drawn` and exits with
+  `Vulkan could not be initialised` — the smoke then reports `begin=0 perf=0`, which looks like a
+  game failure but is a missing cache. `smoke_gtr2_wine.sh` seeds it (J4); `smoke_rf1_wine.sh`
+  did not and now does; the UI smoke keeps it across its deliberate `run/` reset.
+- **The zig exe can compile shaders at runtime, the MSVC exe cannot** (it logs
+  `glslang 16.7.0 loaded` yet yields no code). So the same blank-screen symptom appears only on
+  the MSVC artifact: the UI smoke passed on `dist/rfpc` (`colors=35049`) and rendered 470 colours
+  on the extract. Both packages ship `run/cache/spirv` and the verifier checks it, so end users are
+  unaffected — but never assume runtime compilation works when validating a package.
+- **Field size is part of the test's identity.** `mode_opponents()` reads the profile's
+  `APP_SPINBOX_GAMEOPT_OPPONENTS` (options live in `rfvita_options.ini`; absent -> default), and
+  runs were observed with **9 AI and 15 AI** on the same track. A crash count is only comparable
+  between runs with the same field: Barcelona gave `crash-track` 23 / 63 / 207 across runs.
+  Record the `session: Race begins (type 7, N AI)` line with any crash number.

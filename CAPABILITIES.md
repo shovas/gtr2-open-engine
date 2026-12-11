@@ -37,6 +37,8 @@ Lower-level, technically possible actions/workflows this repository currently su
 - Validated under Wine: RF1 and GTR2 quick smokes reach `Race begins` + `perf drive` with `crash-track=0` (player) and `nan-pose=0`.
 - Limit (K11 mechanism 2): on some GTR2 tracks AI cars are still teleported by missing surface patches — Zhuhai (7 holes), Monza/Spa/Dubai hops and a Donington hole at (721.4, 83.4); the smokes pass because the count stays under the loop threshold and the player is unaffected, but the race is not yet clean everywhere. The green-start ejection that used to affect every GTR2 race is fixed.
 - Limits: probe uses `bink_none` (no MSVC-built FFmpeg); the glslang/SPIRV-Tools DLLs shipped in **both** packages are zig-built and dynamically loaded (the C engine is MSVC-built here, zig-built in the other package); native Windows run not performed. See `knowledge/topics/msvc-probe-build.md`.
+- Shader-cache prerequisite: **the MSVC-built `rfpc.exe` cannot compile shaders at runtime** (it loads `glslang 16.7.0` but produces no code), so it needs the shipped `run/cache/spirv` (173 entries, checked by the verifier). Delete it and the window stays blank (`shaders: basic program … does not compile` → `Vulkan could not be initialised`). The zig-built exe can compile at runtime. Both packages ship the cache, so a normal extract runs; a *fresh* run dir (smoke per-case dirs, a stripped copy) must be seeded — the race and UI smokes all do this.
+- Smoke prerequisites: `--dist DIR` (flag, not the `DIST_OVERRIDE` env var, which the scripts clear) selects the dist or a package extract; a **cold** extract needs roughly twice the warm `--timeout` because each fresh case dir re-copies `UserData` and warms caches.
 
 ## Planned capabilities
 

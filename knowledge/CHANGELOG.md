@@ -1,5 +1,21 @@
 # Knowledge Changelog
 
+## 2026-12-10 19:55:07 -0500
+
+- Extended `topics/autotest-log-forensics.md` with a **"Running a smoke against a package
+  extract"** section carrying five traps found while closing I9/K1/K2: `DIST_OVERRIDE` is wiped by
+  the scripts (only the `--dist` flag works — two tasks nearly recorded evidence from the wrong
+  dist); a cold extract needs ~2x the warm `--timeout` (150 s gave `perf=6 ai_path=416` FAIL,
+  300 s gave `perf=55 ai_path=5611` PASS); a run dir without `run/cache/spirv` dies at
+  `Vulkan could not be initialised` and reports `begin=0` as if the game failed; the **zig exe can
+  compile shaders at runtime but the MSVC exe cannot**, so the UI smoke rendered a blank menu on
+  the package while passing on `dist/rfpc`; and field size (9 vs 15 AI, from the profile's
+  `APP_SPINBOX_GAMEOPT_OPPONENTS`) makes crash counts non-comparable — always record the
+  `Race begins (type 7, N AI)` line next to a crash number.
+- Recorded the three **smoke/packaging tooling fixes** these traps produced (staging self-copy
+  abort, missing RF1 cache seeding, UI smoke discarding the cache) as I9/K1/K2 evidence in
+  `docs/MISSION.md`, plus the I9 result (both zips verify PASS from `137d8ea`, `dirty=false`).
+
 ## 2026-12-10 18:34:38 -0500
 
 - **K11 mechanism 1 fixed and recorded** in `topics/gtr2-grid-placement.md` (new "Fix" section):
