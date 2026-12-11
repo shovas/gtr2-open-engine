@@ -953,6 +953,15 @@ if [ -n "$OUT" ] && [ "$LINK_RC" -eq 0 ]; then
     fi
   done
   if [ ${#DLL_MISSING[@]} -gt 0 ]; then log "stage warning: runtime DLLs not found: ${DLL_MISSING[*]}"; fi
+  # L6: the licences of those DLLs, kept in the repository (packs/licenses) so a standalone MSVC
+  # build ships them too. Missing files only: the pack loop below skips licenses/ as a whole.
+  if [ -d "$ROOT_DIR/packs/licenses" ]; then
+    mkdir -p "$OUT/licenses"
+    for f in "$ROOT_DIR"/packs/licenses/*; do
+      [ -f "$f" ] || continue
+      [ -f "$OUT/licenses/$(basename "$f")" ] || cp "$f" "$OUT/licenses/" || true
+    done
+  fi
   for d in licenses pitcrew steeringpack themes weather wheels; do # packs are data: copy when missing
     if [ ! -d "$OUT/$d" ]; then
       for cand in "$ROOT_DIR/dist/rfpc_msvc/$d" "$ROOT_DIR/dist/rfpc/$d"; do

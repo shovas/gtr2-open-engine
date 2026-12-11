@@ -44,7 +44,7 @@ developer's machine only.
 
 | Component | Used by | Licence (verified at) | With GPL-3.0 |
 |---|---|---|---|
-| SDL 3.4.18 | fetched by `platforms/pc/CMakeLists.txt` (release archive, SHA-256 checked), linked statically into `rfpc.exe`: window, keyboard, mouse, menu pad, XInput pads, sound output, Vulkan loader opening | zlib licence (the release's `LICENSE.txt`) | compatible |
+| SDL 3.4.18 | fetched by `platforms/pc/CMakeLists.txt` (release archive, SHA-256 checked): window, keyboard, mouse, menu pad, XInput pads, sound output, Vulkan loader opening. **Linked statically into the zig build's `rfpc.exe`; the MSVC build links it dynamically and ships `SDL3.dll` beside the program** (both packages carry `licenses/SDL3-LICENSE.txt`) | zlib licence (the release's `LICENSE.txt`) | compatible |
 | zlib 1.3.2 | fetched by `platforms/pc/CMakeLists.txt` (SHA-256 checked), compiled into `rfpc.exe` | zlib licence (the release's `LICENSE`) | compatible |
 | Lua 5.4.8, Lua.org, PUC-Rio (the menu themes' scripts, `game/theme.c`; port choice `~Menu Theme`) | fetched by `cmake/lua.cmake` (lua.org's `lua-5.4.8.tar.gz`, SHA-256 checked: lua.org's own sum), its core and its base, string, table, math and utf8 libraries compiled into `rfpc.exe` and the VPK (no io, os, package, debug) | MIT (the notice at the end of `lua.h`) | compatible; the VPK and the PC folder carry `licenses/Lua-LICENSE.txt` (the notice, written by the build) |
 | Barlow, Barlow Condensed (Jeremy Tribby) and JetBrains Mono (JetBrains): the fonts of the menu theme Pit Wall | fetched by `cmake/themes.cmake` from `themes/pitwall/FONTS.txt` (google/fonts at commit `6cdf01867df0813c2390f90dff7dc66c87f14cf7`, JetBrains Mono's tag `v2.304`; each file's SHA-256 checked), shipped beside the program and in the VPK in `themes/pitwall/fonts/` with their licences (`Barlow-OFL.txt`, `BarlowCondensed-OFL.txt`, `JetBrainsMono-OFL.txt`) | SIL Open Font License 1.1 (each family's `OFL.txt`) | compatible: fonts shipped beside the program, not linked into it |
@@ -60,6 +60,9 @@ developer's machine only.
 | Vulkan loader (`vulkan-1.dll`) | the system's (installed with the GPU driver), opened by SDL at run time | not distributed | system library |
 | DirectInput 8 (`dinput8.dll`), XInput, Win32 (`user32`, `gdi32`, `shell32`, `winmm`) and the UCRT | the system's, linked through the import libraries of mingw-w64 that zig provides (`dinput8`, `dxguid`...) | Windows system components, not distributed (GPL-3.0's System Libraries); mingw-w64's headers and import libraries: ZPL 2.1, public domain and some LGPL (Wine) headers (zig's `lib/libc/mingw/COPYING`, the headers' notices) | compatible |
 | mingw-w64 CRT start-up code, zig's compiler_rt and LLVM's libunwind | linked by zig cc into `rfpc.exe` and `Open-rFactor.exe` | mingw-w64: ZPL 2.1 / public domain (zig's `lib/libc/mingw/COPYING`); compiler_rt: MIT (zig's `LICENSE`); libunwind: Apache-2.0 WITH LLVM-exception (zig's `lib/libunwind/LICENSE.TXT`) | compatible |
+| SPIRV-Tools (`libSPIRV-Tools.dll`, `libSPIRV-Tools-opt.dll`, `libSPIRV-Tools-shared.dll`) | copied beside `rfpc.exe` by `scripts/build_pc_linux.sh` from the MinGW-w64 toolchain; `glslang.dll` loads them at run time to optimize the SPIR-V it writes | Apache-2.0 (the toolchain's `share/licenses/spirv-tools/LICENSE`; apache.org/licenses/LICENSE-2.0) | compatible; `licenses/SPIRV-Tools-LICENSE.txt` |
+| `libstdc++-6.dll`, `libgcc_s_seh-1.dll` | copied beside `rfpc.exe` by `scripts/build_pc_linux.sh` from the MinGW-w64 GCC toolchain, loaded at run time by the C++ parts of `glslang.dll` and the program | GPL-3.0 **with** the GCC Runtime Library Exception (the toolchain's `COPYING3` and `COPYING.RUNTIME`; gcc.org/runtime-exception.html) — the exception permits redistribution of the runtime without releasing the rest under the GPL | compatible; `licenses/GPL-3.0.txt`, `licenses/GCC-Runtime-Exception.txt` |
+| `libwinpthread-1.dll` | copied beside `rfpc.exe` by `scripts/build_pc_linux.sh` from the MinGW-w64 toolchain, loaded at run time (POSIX threads for the C++ parts) | MIT, the mingw-w64 project (the toolchain's `share/licenses/libwinpthread/COPYING`) | compatible; `licenses/libwinpthread-COPYING.txt` |
 
 ## Shipped with the program: `licenses/`
 
@@ -77,6 +80,7 @@ files (`cmake/notices.cmake`, `cmake/notices.py`):
 | `SDL3-LICENSE.txt`, `zlib-LICENSE.txt` | from their fetched sources | PC |
 | `mingw-w64-COPYING.txt`, `zig-LICENSE.txt`, `libunwind-LICENSE.txt` | zig's runtime pieces, from zig's own files | PC |
 | `glslang-NOTICES.txt` | glslang.dll: its licences named, the notices of the Vulkan SDK's glslang headers | PC |
+| `SPIRV-Tools-LICENSE.txt`, `GCC-Runtime-Exception.txt`, `GPL-3.0.txt`, `libwinpthread-COPYING.txt` | the licences of the runtime DLLs copied beside the program (SPIRV-Tools, `libstdc++-6`/`libgcc_s_seh-1`, `libwinpthread-1`), kept in `packs/licenses/` so a rebuild on another machine ships them too | PC |
 
 The packs go with their own licence files: the pit crew pack (`packs/pitcrew/`: a mechanic made of MakeHuman assets
 CC0 1.0 and CC-BY) as `pitcrew/`, with `pitcrew/LICENSE.md` and each set's `CREDITS.txt`; the weather's sounds as

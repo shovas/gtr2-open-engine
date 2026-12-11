@@ -244,6 +244,15 @@ rfv_license(Lua-LICENSE.txt "${RFV_LUA_LICENSE}")
 rfv_license(mingw-w64-COPYING.txt "${_rfpc_zig_dir}/lib/libc/mingw/COPYING")
 rfv_license(zig-LICENSE.txt "${_rfpc_zig_dir}/LICENSE")
 rfv_license(libunwind-LICENSE.txt "${_rfpc_zig_dir}/lib/libunwind/LICENSE.TXT")
+# L6: the runtime DLLs scripts/build_pc_linux.sh restores beside rfpc.exe (glslang's and the
+# MinGW-w64 toolchain's own licence texts). Kept in the repository rather than read from the
+# toolchain so a rebuild on another machine ships them too. SPIRV-Tools is Apache-2.0;
+# libstdc++-6 and libgcc_s_seh-1 are GPL-3.0 with the GCC Runtime Library Exception;
+# libwinpthread-1 is MIT (the mingw-w64 project).
+rfv_license(SPIRV-Tools-LICENSE.txt "${RFPC_REPO_DIR}/packs/licenses/SPIRV-Tools-LICENSE.txt")
+rfv_license(GCC-Runtime-Exception.txt "${RFPC_REPO_DIR}/packs/licenses/GCC-Runtime-Exception.txt")
+rfv_license(GPL-3.0.txt "${RFPC_REPO_DIR}/packs/licenses/GPL-3.0.txt")
+rfv_license(libwinpthread-COPYING.txt "${RFPC_REPO_DIR}/packs/licenses/libwinpthread-COPYING.txt")
 # GT7's tone curve in vk_tone.c (port choice ~Tone Mapping): Polyphony Digital's sample, MIT.
 rfv_license(GT7-tone-mapping-LICENSE.txt "${CMAKE_SOURCE_DIR}/src/vulkan/GT7-tone-mapping-LICENSE.txt")
 file(GLOB_RECURSE RFPC_GLSLANG_HEADERS "${RFPC_VULKAN_SDK}/Include/glslang/*.h")
