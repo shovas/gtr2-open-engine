@@ -169,6 +169,61 @@ at (676.4, 3.7), solid because `Safety Car Collidable` defaults to 1 and no GTR2
 Barcelona's own crashes remain mechanism 2: 19 relocations with the player looping at a **new
 scene gap (−390, −196)** — `hatdump` gives 0 input and 0 output triangles there.
 
+## Spa and Zhuhai: our ground has holes the game's HAT does not (2026-12-11, K11)
+
+Both tracks were run with the new autotest (AI-driven player) and both fail on **AI** relocations
+(`player-crash=0` throughout):
+
+| track | mode | result | relocations |
+|---|---|---|---|
+| `3Monza` | `--tracks` serial, 300 s | **PASS** | 12 (all `crash-flip`, normal) |
+| `3Spa` | serial 300 s | FAIL | **117 `crash-track` + 71 `crash-flip`**, concentrated at 2 spots: (−174.27, 399.16) ×23, (−212.19, 480.52) ×9 |
+| `4Zhuhai` | serial 300 s | FAIL | **2022 `crash-track`**, at 8 spots forming the AI grid (x 6..34, z −34..−1), each hit exactly 243× |
+
+**Monza first failed with `green=0` in a 3-way parallel run** — that was starvation, not a bug:
+5.7/5.2 fps under `--jobs 8` vs 13 fps alone, and the green needs ~10.8 s of *frame* time
+(`green: Race at 10.77 s`), so the big tracks never got there inside `--timeout 150`. Serial with
+`--timeout 300` they do (`perf=57`, `ai_path=14195`). **Rule: run big tracks with `--jobs 1` and a
+longer timeout.**
+
+### The comparison (our `hatdump` vs the game's `HAT_Dedicated`)
+
+```
+3Spa    (-174.27, 399.16)  ours=0  game=1     4Zhuhai ( 24.78, -18.03)  ours=0  game=1
+        (-212.19, 480.52)  ours=0  game=1             (  6.57,  -2.97)  ours=0  game=1
+        (-214.59, 480.74)  ours=0  game=1             ( 15.62, -18.25)  ours=0  game=1
+```
+
+**Every relocation spot: our built ground has 0 triangles, the game's shipped HAT has 1.** So these
+are **port differences, not inherited gaps** (unlike 4 of the 5 Barcelona/Donington holes).
+
+### What it looks like in the run
+
+- **Zhuhai — the AI grid has no floor.** Cars start *on* the grid (`carlog: t 0.48 car 0 at 24.8
+  **0.83** -18.0`) and immediately fall: `t 5.33 → y −69.25`, `t 22.05 → y −382.57`, i.e. ~9 s of
+  free fall, which is why the first relocations all land at t=10.98 at y≈−391 and each "moves
+  9.29 m" back up. The player's own slot (`gridstage: d=0 after_plant pos=(−72.798 0.400 18.245)`)
+  *does* have ground — hence `player-crash=0` while every AI car loops.
+- **Spa — no falling**, y stays in range (`car 0` y −14.7 → 5.0 → −12.7): the cars lose ground at
+  two spots at speed (`up −0.35`, `v 34.6`) and flip — the "air ejection" pattern.
+
+### Why our build has no triangle there
+
+At each Zhuhai point our **input** has 47–48 triangles, but **all of them are perfectly vertical**
+(`|n_y| = 0.00000`), which `hat_build` rejects as steep (the game's own rule), so none survives; the
+only horizontal input covering two of the points is at **y = 0** while the cars are at y ≈ 0.4–0.8,
+i.e. unrelated geometry. The scene loads completely (`784/784 meshes`, `files not found 0`,
+`collision check: complete`, `111024 triangles kept`), so nothing failed to load — **the floor
+triangles for those areas are simply not in the ground set our `ground_mesh()` gathers** (nearest
+built triangle centroid 3.6–6.75 m away, so the hole is ~8–12 m across, matching the game's single
+covering triangle, whose sides are ~10 m).
+
+The game's record table carries no height (`<fIff>` = x, unassigned, unassigned, z; word2 spans only
+−2.51..2.75 while our scene spans −8.47..22.07), so the comparison above is in **x/z only** — the
+follow-up is to locate which mesh should provide those floors and why `ground_mesh()` leaves it out
+(or to read `HAT_Dedicated/<scene>.hat` directly, which the port never does: the only `.hat` it
+reads is its own cache, `ground_cache_read()` at `track.c:3687`).
+
 ## `HAT_Dedicated/*.hat` — format mapped, and the coverage verdict (2026-12-10)
 
 The install ships 34 prebuilt ground files at `GameData/Locations/HAT_Dedicated/*.hat`
