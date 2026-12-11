@@ -1,5 +1,27 @@
 # Knowledge Changelog
 
+## 2026-12-10 21:15:00 -0500
+
+- Added topic **`gtr2-safety-car-and-traffic.md`**: root cause and fix for the last piece of K11's
+  air ejections — a **stationary safety car (`PhysRival.id == -2`) parked on the racing line** at
+  Donington (676.4, 3.7). **No GTR2 AIW defines `[AUX]` (34/34)**, so `g_lead.park_ok` is never
+  true and `sc_park_home()` falls back to `lead_park_wp()`, leaving the body on the line where
+  `Safety Car Collidable` (default 1) makes it immovable. The collision pass then applied
+  `c->vel += q·e/m40` and the lead car went **35.3 → 2.5 m/s in one `coll_pass`** with
+  `thr=1.00 brk=0.00`; the field queued behind it via `keep_gap()` lowering `cap_b` (the
+  "traffic ceiling of the target speed") to 5/9/11 m. Fix `ae01e44` restricts the rival to
+  `g_lead.on || g_lead.park_ok`. RF1 defines `[AUX]`, so it is unaffected.
+- Recorded the **diagnostic lesson** that mattered most: `impact_damage()` is a no-op for AI while
+  `g_ai_spared` (spec_contact 11.1, phases 1/3), so `incident:`/`colbox` showed *nothing* while
+  `coll_recs` still ticked — "no contact logged" proves nothing until you know which gate ate the
+  log. Also: an AI's speed is applied in `ai_call_end → coll_pass`, not in `ai_call_passes`, so a
+  probe placed after the passes alone never sees a collapse.
+- Corrected a **factual error**: the field jam was at **(675, z≈3) on Donington, not Barcelona**
+  (that log is `686/686 meshes`). `gtr2-ground-hat.md` now says so and points at the new topic
+  instead of calling it an open AI/routing question.
+- Recorded that Barcelona's remaining failures are still mechanism 2, including a **new scene gap
+  at (−390, −196)** where the player loops (0 input and 0 output HAT triangles).
+
 ## 2026-12-10 19:55:07 -0500
 
 - Extended `topics/autotest-log-forensics.md` with a **"Running a smoke against a package

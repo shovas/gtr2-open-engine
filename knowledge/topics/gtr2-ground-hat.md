@@ -159,9 +159,15 @@ than a port bug. The remaining way to prove it outright is to parse the install'
 `GameData/Locations/HAT_Dedicated/*.hat` and compare coverage — that format is still unmapped
 (see the K11 note above).
 
-**Not a hole:** the field jam at Barcelona (675, z≈3), where cars 0,1,2,5,6,7,8 brake to a
-standstill and are then launched (one reached y=535). Ground there is present and sane
-(heights −1.03…−0.60), so it is an AI/routing question, still unexplained.
+**Not a hole — now explained (see `gtr2-safety-car-and-traffic.md`):** the field jam was at
+**(675, z≈3) on Donington, not Barcelona** (an earlier note mislabelled it — the log in question
+is `686/686 meshes`, Donington). Ground there is present and sane (heights −1.03…−0.60), and the
+cause turned out to be a **stationary safety car (`PhysRival.id == -2`) parked on the racing line**
+at (676.4, 3.7), solid because `Safety Car Collidable` defaults to 1 and no GTR2 AIW defines
+`[AUX]`. Fixed in `ae01e44`. Do not re-open this as a ground question.
+
+Barcelona's own crashes remain mechanism 2: 19 relocations with the player looping at a **new
+scene gap (−390, −196)** — `hatdump` gives 0 input and 0 output triangles there.
 
 ## Remaining
 - K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) — separate from the
