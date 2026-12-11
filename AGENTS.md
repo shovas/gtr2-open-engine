@@ -17,11 +17,11 @@
 - `../Open-rFactor` — parent engine (GPL-3.0-or-later, see its `LICENSE`/`NOTICE`). Use as implementation reference.
 - `/home/agentshare` — local GTR2/ISI material (docs, tools, decomp/research). See `docs/AGENTSHARE.md`.
 - `../isimotor` — local ISI-motor asset library (game installs/tools/docs; external mount symlink). See `docs/ISIMOTOR.md`.
-- **Most pertinent game folders:** `../isimotor/GTR2Steam` (primary GTR2 target) and `../isimotor/RF1Vanilla` (rFactor 1 reference). Keep originals read-only and never commit game assets.
+- **Most pertinent game folders:** `../isimotor/GTR2Steam` (primary GTR2 target) and `../isimotor/RF1Vanilla` (rFactor 1 reference). Future work will need local runnable copies for testing; keep originals read-only and never commit game assets.
 
 ## Commands / verification (current)
 - Bootstrap local hooks: `./scripts/bootstrap.sh`
-- Doc checks: `python3 scripts/check_docs.py --mode quick|normal|full` (default `normal`; reports elapsed/max RSS).
+- Doc checks: `python3 scripts/check_docs.py --mode quick|normal|full` (default `normal`; applies `nice`/`ionice` defaults, reports elapsed/max RSS).
 - For Open-rFactor build/check commands (Windows/PC): see `docs/OPEN_RFACTOR.md` (source of truth: `../Open-rFactor/README.md`, `platforms/pc/build_pc.ps1`, `tools/ci_pc.py`).
 - MSVC build: `./scripts/build_pc_msvc_full.sh --mode normal --jobs 4` (currently outputs under `$HOME/tmp/opencode/msvc-full-*`; task J3 adds staging).
 - Wine smokes: `./scripts/smoke_rf1_wine.sh --mode quick --dist dist/rfpc_msvc --timeout 75` and the GTR2 equivalent.
@@ -45,12 +45,12 @@
 ## Reference knowledge (`knowledge/`)
 - Maintain persistent memory for fresh sessions: `knowledge/INDEX.md` (discovery by topic/keyword/alias/use-case), `SUMMARY.md`, `SOURCES.md`, `topics/` (details + exact source locations), `CHANGELOG.md`.
 - At substantive task start, consult `knowledge/INDEX.md`; read relevant topic docs then original sources for authoritative detail. Use targeted search/partial reads; never rely only on memory/summaries when originals exist.
-- Record findings, exact retrieval context (paths/sections/symbols/offsets), contradictions/unknowns; distinguish source facts vs interpretation/hypotheses/experiments. Reindex only affected material. Keep AGENTS <=8 KiB, master indexes <=16 KiB.
+- Record findings, exact retrieval context (paths/sections/symbols/offsets), contradictions/unknowns; distinguish source facts vs interpretation/hypotheses/experiments. Reindex only affected material. Keep AGENTS <=12 KiB, master indexes <=16 KiB.
 
 ## Problem solving / tooling defaults
 - Own problems end-to-end (investigate -> implement -> verify). Prefer correct, measurable, simple/robust solutions; verify with tests/measurements/evidence.
 - Throttle routine progress logs to <=1/sec (errors/state changes immediate). Parallelize independent work.
-- Default `nice` 10 and `ionice` class 3 (idle); expose `--nice=N`/`--ionice=N` overrides where applicable. Report unsupported platform cases.
+- Expose `--jobs=N` where useful (default physical CPU cores; no arbitrary max). Default `nice` 10 and `ionice` class 3 (idle); expose `--nice=N`/`--ionice=N` overrides where applicable. Report unsupported platform cases.
 - Benchmark material tools (elapsed time; for material jobs peak memory + storage I/O) without disproportionate overhead.
 - Recurring automation/tests must support `--mode quick|normal|full` (default normal): quick <=60s (prefer <=10s) targeted smoke/changed-path checks; normal <=5min broader regression/integration; full comprehensive only on explicit user request (never hooks/commits/pre-push/fallback). Report coverage/duration/results; never auto-escalate.
 - Optimize by evidence: architecture -> algorithms -> data structures/layout -> implementation -> micro-optimizations; measure before/after, keep only proven net wins.

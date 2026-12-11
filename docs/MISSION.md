@@ -178,7 +178,7 @@ This file is the **source of truth** for the current mission status and the deta
 ### Workstream M — Documentation and knowledge
 - **M1 [~] P0 — Keep this mission doc current.** Rewritten twice today (plan + status); keep updating as tasks close. Acceptance: no completed task remains `[ ]`; no stale blocker remains.
 - **M2 [x] P0 — Update `README.md` status.** Done: both stale unchecked items resolved with evidence (writable test copies; GTR2 deltas), added smoke/package/native-check status lines, points at `docs/MISSION.md`.
-- **M3 [x] P0 — `AGENTS.md` points at the current mission doc.** Done (session-start pointer, execution protocol, <=8 KiB).
+- **M3 [x] P0 — `AGENTS.md` points at the current mission doc.** Done (session-start pointer, execution protocol, <=12 KiB; cap raised from 8 KiB).
 - **M4 [x] P1 — Reconcile `docs/PLAN.md`.** Done: false auto-start and "all 34 swept" claims corrected (`307a336`); coverage statements link here; historical phases marked.
 - **M5 [x] P1 — Update `CHANGES.md`.** Done (`99db3e0`): newest-first entry covering provenance/verifier, MSVC embed/pool/priority/staging, smoke parallelism/`--tracks`, orchestrator, simtest fix, 34/34 coverage + ground-hole known issue, docs truth.
 - **M6 [x] P1 — Update `FEATURES.md` and `CAPABILITIES.md`.** Done (`585fe10`): menus/profile flow current; planned list truthful (no video, click-through in progress, 6-track caveat removed — now 34/34 with K11 caveat); MSVC section will gain pool/staging lines at I9 if not already stated (verify at M12).
