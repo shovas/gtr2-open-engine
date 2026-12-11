@@ -87,8 +87,15 @@ fi
   echo "source_describe=$DESCRIBE"
   echo "dirty=$DIRTY"
   [ "$DIRTY" = true ] && echo "dirty_paths_sha256=$DIRTY_HASH"
-  [ -n "${BUILD_START_UTC:-}" ] && echo "build_start_utc=$BUILD_START_UTC"
-  echo "date_utc=$(date -u '+%Y-%m-%d %H:%M:%S %z')"
+  # Reproducible builds: with SOURCE_DATE_EPOCH set (the packagers set it to the commit's own
+  # time) both stamp lines come from it, so two packages of the same sources are byte-identical.
+  # Without it the wall clock is recorded, as before.
+  _stamp=""
+  if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+    _stamp=$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y-%m-%d %H:%M:%S %z' 2>/dev/null || echo "")
+  fi
+  [ -n "${BUILD_START_UTC:-}" ] && echo "build_start_utc=${_stamp:-$BUILD_START_UTC}"
+  echo "date_utc=${_stamp:-$(date -u '+%Y-%m-%d %H:%M:%S %z')}"
   echo "toolchain=$TOOLCHAIN"
   echo "platform=windows-x64"
   echo "host=$(uname -srm 2>/dev/null || echo unknown)"

@@ -36,7 +36,13 @@ done
 
 ROOT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT_DIR"
-BUILD_START_UTC=$(date -u '+%Y-%m-%d %H:%M:%S %z')
+# Reproducible package: one timestamp for BUILD_INFO and for every zip entry, taken from the
+# commit itself (override with SOURCE_DATE_EPOCH) - see docs/MISSION.md I7.
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+  SOURCE_DATE_EPOCH=$(git log -1 --format=%ct 2>/dev/null || echo 0)
+  export SOURCE_DATE_EPOCH
+fi
+BUILD_START_UTC=$(date -u -d "@$SOURCE_DATE_EPOCH" '+%Y-%m-%d %H:%M:%S %z' 2>/dev/null || date -u '+%Y-%m-%d %H:%M:%S %z')
 export BUILD_START_UTC
 
 [ -f "$SRC/rfpc.exe" ] || { echo "ERROR: $SRC/rfpc.exe not found." >&2; exit 2; }
@@ -97,13 +103,29 @@ ALLOW_DIRTY_ARG=""
 
 # Zip.
 python3 - "$DEST" "$ZIP" <<'PY'
-import os, sys, zipfile
+import os, subprocess, sys, time, zipfile
 root, out = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+# Reproducible archive: every entry carries ONE timestamp, so two packages of the same sources
+# are byte-identical. SOURCE_DATE_EPOCH wins, else the commit's own time, else 0.
+epoch = os.environ.get("SOURCE_DATE_EPOCH")
+if not epoch:
+    try:
+        epoch = subprocess.check_output(["git", "log", "-1", "--format=%ct"], text=True).strip()
+    except Exception:
+        epoch = "0"
+t = time.gmtime(int(epoch))
+date_time = (t.tm_year, t.tm_mon, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec)
+with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     for dp, _, fns in sorted(os.walk(root)):
         for fn in sorted(fns):
             p = os.path.join(dp, fn)
-            z.write(p, os.path.relpath(p, os.path.dirname(root)))
+            st = os.stat(p)
+            zi = zipfile.ZipInfo(os.path.relpath(p, os.path.dirname(root)), date_time=date_time)
+            zi.compress_type = zipfile.ZIP_DEFLATED
+            zi.create_system = 3                 # Unix, fixed whatever the host is
+            zi.external_attr = (st.st_mode & 0xFFFF) << 16
+            with open(p, "rb") as fh:
+                z.writestr(zi, fh.read(), compresslevel=6)
 print(out)
 PY
 
