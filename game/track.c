@@ -10410,7 +10410,13 @@ sky_cloud_maps(gdb_path);
            given to the grids and the objects. A short count is not a session to start: the track is unloaded and the
            load fails with its message (main.c shows track_status and writes it to the log). */
         char line[800];
-        int bad = g_cc.unread || g_cc.short_meshes || g_cc.tri_refused || g_cc.grids_failed || g_cc.objects_lost || g_cc.aiw_unread;
+        /* A scene that declared meshes but could not read a single triangle of them (a corrupt or missing model archive)
+           has neither collision nor ground: every car would fall and be relocated for ever, which is how a broken install
+           looked like a racing failure (K8, evidence/k8_errors). Refuse the track instead, as the memory case does.
+           A partial miss (some files absent, others read) stays tolerated: it loads what it can. */
+        int unreadable = g_cc.meshes > 0 && g_cc.got == 0;
+        int bad = g_cc.unread || g_cc.short_meshes || g_cc.tri_refused || g_cc.grids_failed || g_cc.objects_lost ||
+                  g_cc.aiw_unread || unreadable;
         int tables = g_cc.over_meshes || g_cc.scn_over;
         snprintf(line, sizeof(line),
                  "collision check: %s: %d game meshes (ground, collision, triggers, free objects), %u triangles in their files, %u kept "
@@ -10428,7 +10434,9 @@ sky_cloud_maps(gdb_path);
             glview_log(g_status);
             track_unload();
             /* Short: the menus' message line holds 95 characters (apps.c); the figures are in the log line above. */
-            str_copy(g_status, sizeof(g_status), "Track not loaded: no memory for its collision. Quit and restart the game.");
+            str_copy(g_status, sizeof(g_status), unreadable
+                     ? "Track not loaded: its mesh files could not be read. Quit and restart the game."
+                     : "Track not loaded: no memory for its collision. Quit and restart the game.");
             return 0;
         }
     }

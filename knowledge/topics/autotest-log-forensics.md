@@ -88,6 +88,23 @@ control flow, not the logger.
 | `collision check: ... AIW read ...` | collision/AIW load completed |
 | `perf drive:` / `perf monitor:` | 5 s performance summaries for a driving/monitor session |
 
+## Error-path tests need a shadow root, and directory permissions are not the guard
+
+To break one file of a **read-only game install** without touching it: `cp -rs <install> <shadow>`
+(GNU: real directories, symlinks to every file — 3985 symlinks/226 dirs in ~0.1 s), then omit or
+replace entries *in the shadow*. Before writing anything into a shadow entry, `rm` the symlink
+first, or the write goes through it to the original.
+
+The trap this cost a repair: the install's **directories** are `dr-xr-xr-x`, so `mv` fails with
+`Permission denied` and it looks untouchable — but the **files** are `-rw-r--r--`, so a `dd` or
+`>` redirection writes straight through to the original. `GTR2Steam/.../Donington.gtr` lost its
+first 9 bytes (`GMOTORMAS10` → `CORRUPTED10`) exactly this way; it was repaired by writing the
+9 magic bytes back (`conv=notrunc`, size unchanged) and restoring the mtime from a sibling file.
+
+Always finish a mutation run with an install-wide scan:
+`find <install> -newermt '<session start>' -type f` → must be empty, plus a size/mtime check of
+every file the harness named.
+
 ## `fxdrive` is an effects script, not a driver (why `player-crash` flickers)
 
 `fxdrive_step()` (`game/main.c:941`) drives the player with a **fixed 15 s input loop** — its own
