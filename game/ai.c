@@ -10837,7 +10837,12 @@ static void set_traffic(int self) {
         phys_set_rivals(r, n);
         return;
     }
-    if (self != SC_I && g_lead.shown && sc_bot()->car && settings_value("Safety Car Collidable", 1.0f) >= 1.0f) {
+    if (self != SC_I && g_lead.shown && sc_bot()->car && settings_value("Safety Car Collidable", 1.0f) >= 1.0f &&
+        /* Only solid where it is known to be off the racing line: parked at [AUX] 1 (in the pits), or actually
+           leading. No GTR2 AIW defines [AUX] at all (34/34), so park_ok is false there and the fallback
+           (lead_park_wp) left the parked safety car ON the line — an immovable body cars smashed into at
+           full speed, which queued the whole field behind it (K11, Donington (676.4, 3.7)). */
+        (g_lead.on || g_lead.park_ok)) {
         Bot *o = sc_bot();
         rival_of(&r[n++], o->cur ? o->cur : o->car, -2, 1);
     }
