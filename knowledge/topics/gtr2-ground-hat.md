@@ -260,9 +260,35 @@ then two recursive child groups. A leaf's three record indices live in its u32s 
 ground (`ship_hat_load`) and consult it **only where the port's own ground has none at a point**
 (`hat_surface`/`ground_probe` fall back to `g_hat_ship`). The port's ground stays primary everywhere
 it answers, a track without the file (RF1) is untouched, and `Always Rebuild HAT` turns the fallback
-off exactly as it turns the game's read off. The fallback's triangle numbers are never handed back
-as the next call's hint (`*tri = 0` when the shipped hat answered), so indices from the two arrays
-are never mixed.
+off exactly as it turns the game's read off.
+
+**Two bugs the first version had, both found by running it** (`e9f5bc9`):
+
+1. **`scn` is the scene's whole `.trk` path, not its stem.** The cache names its files the same way
+   and `ground_cache_path()` already works the stem out (last component, up to the first dot); my
+   path came out as `.../HAT_Dedicated/Z:/…/4Zhuhai.trk.hat`, so `read_file` failed and the loader
+   returned silently — the fallback never ran at all.
+2. **`*tri = 0` broke the AI's wheels.** The first version zeroed the hint so the shipped hat's
+   triangle numbers could never index `g_hat.tri` — but `phys_wheel_surface()` reads
+   `w->ground_tri != 0` as *has ground*, so CrashRecovery relocated the car for ever (Zhuhai ran a
+   **34 relocations/second** loop with the cars stationary at the grid). Nothing indexes
+   `g_hat.tri` with that id (`physics.c` uses it as a boolean and for `rp_i` restore; the one flag
+   reader bounds-checks it), so the answer now comes back **offset by `g_hat.count`**: our own query
+   ignores a hint above its count, `g_hat.tri` can never be indexed with it, and the AI sees a
+   non-zero id. A hint above our count is decoded back for the shipped hat's own query.
+
+**Measured on Zhuhai, the worst track of the K10 sweep (300 s):**
+
+| | baseline | with the fallback |
+|---|---|---|
+| `crash-track` | **2029** | **139** |
+| `ai_path` | 590 | **3208** |
+| `player_path` | 309 | **5482** |
+| the cars | stuck at the grid, `v=0.0`, falling | driving (7.3 m/s mid-lap) |
+
+The remaining 139 are **81× at (205.46, −123.79)**, where the game's own HAT has **0** triangles
+too (and so do we) — an inherited hole, not a port gap. Both gates still pass afterwards:
+RF1 quick `crash-track=0`, GTR2 normal `pass=3 fail=0` (`evidence/gates_after_shiphat.txt`).
 
 **Why `ground_mesh()` gathers no floor (the whole chain, each step measured):**
 
