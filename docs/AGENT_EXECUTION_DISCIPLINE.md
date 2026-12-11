@@ -108,9 +108,9 @@ During reassessment:
 
 If necessary, abandon the current approach entirely.
 
-## 6. Conduct Periodic Independent-Style Reviews
+## 6. Conduct Independent-Style Reviews at Checkpoints
 
-At natural checkpoints, approximately every 10–15 minutes where timing is available, or after significant experiments, conduct a strategic review.
+Reviews are triggered by events, not by a clock — there is none to watch in-session, so elapsed time cannot prompt one. Conduct a strategic review at each natural checkpoint you can actually detect: a finished experiment or measurement, a milestone reached or missed, roughly three materially unsuccessful attempts (section 5), a result that contradicts an expectation, or a change of plan, hypothesis or assumption (sections 1 and 7).
 
 Temporarily adopt the perspective of an independent reviewer who has no investment in your previous decisions.
 
