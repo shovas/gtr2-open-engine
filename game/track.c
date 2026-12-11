@@ -9143,10 +9143,13 @@ void track_unload(void) {
     grid_free(&g_walls);
     grid_free(&g_trig);
     sg_free();
-    if (g_hat_ship_hits) {
-        char line[200];
-        snprintf(line, sizeof(line), "ship HAT: %u ground queries answered from HAT_Dedicated (the port's ground had none there)", g_hat_ship_hits);
-        glview_log(line);
+    {
+        unsigned hits = __atomic_load_n(&g_hat_ship_hits, __ATOMIC_ACQUIRE);
+        if (hits) {
+            char line[200];
+            snprintf(line, sizeof(line), "ship HAT: %u ground queries answered from HAT_Dedicated (the port's ground had none there)", hits);
+            glview_log(line);
+        }
     }
     if (g_hat_ship_ok) hat_free(&g_hat_ship);
     g_hat_ship_ok = 0;
@@ -10720,7 +10723,7 @@ static int hat_surface(float x, float z, float y_hint, float *y, float normal[3]
     if (!t && g_hat_ship_ok) { /* the shipped file's ground where the port's build has none (K11) */
         hat = &g_hat_ship;
         t = hat_query(hat, (double)x, (double)y_hint, (double)z, 0.0, 0, 1, 0, &h, tests);
-        if (t) g_hat_ship_hits++;
+        if (t) __atomic_fetch_add(&g_hat_ship_hits, 1u, __ATOMIC_RELAXED);   /* track_surface_mt runs on workers */
     }
     if (!t) return 0;
     *y = (float)h;
@@ -10764,7 +10767,7 @@ static int ground_probe(float x, float y, float z, float up, int any, int *tri, 
     if (!t && g_hat_ship_ok) { /* the shipped file's ground where the port's build has none (K11) */
         hat = &g_hat_ship;
         t = hat_query(hat, (double)x, (double)y, (double)z, (double)up, 0, any, 0, &h, tests);
-        if (t) g_hat_ship_hits++;
+        if (t) __atomic_fetch_add(&g_hat_ship_hits, 1u, __ATOMIC_RELAXED);   /* track_ground_mt runs on workers */
     }
     if (!t) return 0;
     /* the shipped file's triangle numbers are not ours: never hand one back as the next call's hint */
