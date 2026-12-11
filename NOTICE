@@ -2,37 +2,58 @@ Open-GTR2
 https://github.com/shovas/gtr2-open-engine
 
 Open-GTR2 is an open-source port of Open-rFactor (by retromodding90) targeting GTR 2 - FIA GT
-Racing Game (ISI/SimBin, 2006). It holds Open-rFactor's engine source, imported from the 0.8.0
-baseline (152bfc8), and adapts it; this is no longer a documentation-only repository. It builds
-and packages Windows x64 releases; README.md and docs/MISSION.md record the verified state.
+Racing Game (ISI/SimBin, 2006). It holds Open-rFactor's engine source - imported from the 0.8.0
+baseline (152bfc8) and merged with 0.8.1 (ec971ca) - and adapts it. It builds and packages
+Windows x64 releases; README.md and docs/MISSION.md record the verified state.
 
-License (for original Open-GTR2 materials in this repository, unless a file states otherwise):
-  GNU General Public License, version 3 or (at your option) any later version (see LICENSE).
+License: unless a file says otherwise, this repository's materials are under the Mozilla Public
+License, version 2.0 (MPL-2.0, the file LICENSE); its documentation (docs/, knowledge/) is under
+CC BY-SA 4.0. The code and the files of third parties that this repository holds or the builds
+fetch keep their own licences (THIRD_PARTY_NOTICES.md; the texts ship in licenses/ beside
+rfpc.exe): the terms below are not added to them.
 
-The code and the files of third parties that this repository holds or the builds fetch keep their
-own licences (THIRD_PARTY_NOTICES.md; the texts ship in licenses/ beside rfpc.exe): the terms
-below are not added to them.
+Open-rFactor's engine (rfpc and the code it is built from) is subject to the terms of the Mozilla Public License,
+version 2.0 (MPL-2.0, the file LICENSE), from version 0.8.1 on. Each of its files says so by its line
+"SPDX-License-Identifier: MPL-2.0" ("MPL-2.0 AND MIT" where a third party's code is in it), which stands for the
+licence's Exhibit A, here where one looks for it. Right after that line, each file carries its copyright notice,
+"Copyright (c) 2026 retromodding90 and the Open-rFactor contributors" (the closed files of the launcher's programs and
+of the site: "Copyright (c) 2026 retromodding90"); the licence's section 3.4 forbids removing or altering it in the
+sources, so a file taken from Open-rFactor keeps it, and a contributor may add their own beside it. Exhibit B is not
+attached: the engine is not "Incompatible With Secondary Licenses", and its files may be used in a work under the GNU
+licences as the MPL's section 3.3 allows. It is distributed without any warranty (sections 6 and 7 of the licence).
 
-Upstream attribution / derivative obligations (from Open-rFactor's NOTICE; they apply to the
-Open-rFactor-derived material this repository holds):
-  Open-rFactor, by retromodding90
-  https://github.com/retromodding90/Open-rFactor
+The versions up to and including 0.8.0 were released under the GNU General Public License, version 3 or (at your
+option) any later version, with the additional terms of their NOTICE, and stay so. The author of the engine's files,
+retromodding90, changed the licence of the versions that follow.
 
-  Open-rFactor's engine code is licensed under GPL-3.0-or-later with additional terms (section 7):
-  (b) Attribution: keep the mention "Open-rFactor, by retromodding90" and the upstream repository URL
-      in Appropriate Legal Notices (About/log/start screen) and accompanying documentation.
-  (c) Modified versions: mark modified versions as different (name/notices/docs identify it as a modified
-      version and by whom) and do not present it as a release of Open-rFactor. May add own name beside (b), not remove it.
+The code and the files of third parties that the repository holds or the builds fetch keep their own licences
+(THIRD_PARTY_NOTICES.md). The copyright and licence notices the files carry are kept, as the licence's section 3.4
+asks. A release of Open-rFactor may also carry files under other terms beside the engine (THIRD_PARTY_NOTICES.md): the
+launcher's own programs, closed, and models bought for the project, sealed (docs/THIRD_PARTY_CONTENT.md).
 
-  Upstream source of these terms: Open-rFactor's NOTICE,
-  https://github.com/retromodding90/Open-rFactor (the local reference checkout is ../Open-rFactor).
+Open-rFactor is not affiliated with, nor endorsed by, Image Space Incorporated or Studio 397. It holds none of
+rFactor's files: it reads the player's own copy of rFactor 1.
 
-How this repository meets them:
-  7(b): every run's log names "Open-rFactor, by retromodding90" and the URL above
-  (game/project.h, game/main.c), and the documentation keeps the mention.
-  7(c): game/project.h's PROJECT_MODIFIED carries "Open-GTR2", so the log opens
-  "Open-GTR2, modified from Open-rFactor, ..."; the project presents itself as
-  Open-GTR2 only and never as a release of Open-rFactor.
+
+The name "Open-rFactor"
+
+The MPL gives no right to the project's name (its section 2.3). The name "Open-rFactor" and the mention
+"Open-rFactor, by retromodding90" are used so:
+
+- A copy of a version of Open-rFactor, unchanged, may use the name. It keeps the mention and the address of the public
+  repository, https://github.com/retromodding90/Open-rFactor, in the notices it shows (its page or window "About", its
+  log, or its start screen) and in the documentation that goes with it.
+- A modified version does not present itself as a version of Open-rFactor, nor as made or endorsed by its author: its
+  name, or its notices and its documentation, say that it is a modified version and who modified it. It may say what
+  it was made from ("modified from Open-rFactor, by retromodding90", with the address above).
+
+In the sources, game/project.h holds the mention the program displays: a modified version sets PROJECT_MODIFIED there
+to its own name, so that its log says that it is a modified version.
+
+How this repository meets the name rule:
+  game/project.h's PROJECT_MODIFIED carries "Open-GTR2", so every run's log opens
+  "Open-GTR2, modified from Open-rFactor, by retromodding90, ..."; this project presents
+  itself as Open-GTR2 only and never as a release of Open-rFactor.
 
 Project identity / non-affiliation:
   Open-GTR2 is a modified version of Open-rFactor, not Open-rFactor itself and not a release of it.
