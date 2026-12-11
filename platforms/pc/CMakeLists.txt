@@ -170,6 +170,7 @@ add_custom_target(orf_version
 # The platform layer and the renderers (rfpc.exe's, and cartool.exe's and dedicated.exe's where they are built, below).
 add_library(rfpc_platform OBJECT
   src/platform/plat_pc.c
+  src/platform/plat_pc_fatal.c
   src/platform/plat_pc_fs.c
   src/platform/plat_pc_input.c
   src/platform/plat_pc_dinput.c

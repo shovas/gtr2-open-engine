@@ -34,6 +34,9 @@ const char *pc_exe_dir(void);
 void pc_log(const char *fmt, ...);
 /* main.c's writer, given to the renderer (glview_set_log); the lines kept so far are written then. */
 void pc_log_attach(void (*fn)(const char *line));
+/* N5: an unhandled exception appends its code and address to run/log.txt before Windows takes over
+   (plat_pc_fatal.c; installed at the start of plat_start). */
+void pc_fatal_install(void);
 
 /* An error the player must see (no game folder, no Vulkan): a message box, and the log. */
 void pc_fatal(const char *title, const char *text);

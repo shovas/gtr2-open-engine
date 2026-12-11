@@ -444,6 +444,8 @@ static void console_attach(void) {
 void plat_start(void) {
     wchar_t wexe[MAX_PATH * 2];
     DWORD n;
+    /* Before anything of the port runs: a crash must still leave its code and address in log.txt (N5). */
+    pc_fatal_install();
     console_attach();
     SetConsoleOutputCP(CP_UTF8);
     QueryPerformanceFrequency(&g_qpc_freq);

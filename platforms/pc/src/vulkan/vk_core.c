@@ -1057,6 +1057,23 @@ static int core_make(int validation, int fsaa) {
                                             : ", a checkpoint before each draw (diagnostic option Checkpoints)")
                           : "",
            VC.robust ? ", the GPU's accesses bounded (diagnostic option Robustness)" : "");
+    /* N5(a): which driver is behind that device - the name and version the driver reports itself, from
+       VkPhysicalDeviceDriverProperties (core since Vulkan 1.2; every device this port takes is 1.3+). A driver
+       problem is then visible in the same place as the device, without a second tool. */
+    {
+        VkPhysicalDeviceProperties2 p2;
+        VkPhysicalDeviceDriverProperties dp;
+        memset(&dp, 0, sizeof(dp));
+        dp.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES;
+        memset(&p2, 0, sizeof(p2));
+        p2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+        p2.pNext = &dp;
+        vkGetPhysicalDeviceProperties2(VC.gpu, &p2);
+        if (dp.driverInfo[0])
+            pc_log("vulkan: driver %s, %s (VkPhysicalDeviceDriverProperties)", dp.driverName, dp.driverInfo);
+        else
+            pc_log("vulkan: driver %s (VkPhysicalDeviceDriverProperties, no version reported)", dp.driverName);
+    }
     choose_samples(fsaa);
     make_swapchain();
     return 1;
