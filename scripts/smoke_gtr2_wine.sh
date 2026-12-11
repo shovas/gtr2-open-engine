@@ -156,12 +156,21 @@ run_case() {
     fi
   fi
   local logfile="$rundir/log.txt"
+  # The player's car: fxdrive is a fixed 15 s *effects* script whose own comment says "4 s of full
+  # throttle on full lock (a slide: tyre smoke and skids)" (game/main.c). It never reads the racing
+  # line, so it drives the player past the road edge - where GTR2's shipped ground stops (0
+  # triangles in both our build and the game's own HAT_Dedicated) - and the relocator then loops
+  # under gate 2's player-crash=0. Give the player to the AI instead: "Toggle AI Control"
+  # (game/controls.c, pressed once at 20 s, after the green at ~11 s) makes the AI drive it along
+  # the AI's line the way a player would, so player_path still grows for K5 and a player
+  # crash-track now means a real problem rather than the harness steering off the road.
+  # RF1 keeps fxdrive: its run stays on ground there (crash-track=0), so nothing is changed for it.
   cat > "$rundir/autotest.txt" <<TXT
 track=$track
 veh=$veh
 race
 drive
-fxdrive
+cmd=Toggle_AI_Control@20
 carlog
 TXT
   local t0 rc begin perf crash pcrash nan notfound meshes dt status
@@ -188,7 +197,7 @@ TXT
   ai_lap=$(grep -oE 'carlog: .* lap [0-9]+' "$logfile" 2>/dev/null | grep -oE 'lap [0-9]+$' | grep -oE '[0-9]+' | sort -n | tail -1 || true)
   ai_lap=${ai_lap:-0}
   # K5: the race must actually start and the field must circulate. Calibrated on RF1 Toban (this host):
-  # green at ~11 s, AI lap max 1, AI paths 3.4-4.8 km, player (fxdrive) 282 m; a stationary field gives
+  # green at ~11 s, AI lap max 1, AI paths 3.4-4.8 km, player (AI-driven) 282 m; a stationary field gives
   # green only with paths ~0-1.1 km (teleport artifacts) — GTR2's current no-race state, task K12.
   green=$(grep -c '^green:' "$logfile" 2>/dev/null || true)
   ai_path=$(awk '/carlog: .* car [0-9]/ { id=$5; if (id in px) { dx=$9-px[id]; dz=$11-pz[id]; d[id]+=sqrt(dx*dx+dz*dz) } px[id]=$9; pz[id]=$11 } END { m=0; for (i in d) if (d[i]>m) m=d[i]; printf "%d", m+0 }' "$logfile" 2>/dev/null || echo 0)
@@ -198,7 +207,7 @@ TXT
   dt=$(( $(date +%s) - t0 ))
   status=PASS
   if [[ "$begin" -lt 1 || "$perf" -lt 1 || "$pcrash" -gt 0 || "$crash" -ge "$CRASH_LOOP" || "$nan" -gt 0 || -n "$notfound" ]]; then status=FAIL; fi
-  # K5 movement: no green, a field that never circulates, or a player fxdrive that never moves = FAIL.
+  # K5 movement: no green, a field that never circulates, or a player that never moves = FAIL.
   if [[ "$green" -lt 1 || "$ai_path" -lt 2000 || "$player_path" -lt 20 ]]; then status=FAIL; fi
   {
     printf '%s\n' "$status"
