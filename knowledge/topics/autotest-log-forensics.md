@@ -88,6 +88,34 @@ control flow, not the logger.
 | `collision check: ... AIW read ...` | collision/AIW load completed |
 | `perf drive:` / `perf monitor:` | 5 s performance summaries for a driving/monitor session |
 
+## `fxdrive` is an effects script, not a driver (why `player-crash` flickers)
+
+`fxdrive_step()` (`game/main.c:941`) drives the player with a **fixed 15 s input loop** — its own
+comment says so: *"6 s of full throttle … 4 s of full throttle on **full lock** (a slide: tyre
+smoke and skids)"*. The code sets `in->forced = 1` and `in->steer = 1.0f` for `ph` in `[240,480)`.
+It never reads the racing line, and `race_start_drive()` (what the `drive` word calls) only puts
+the player in the car — it does **not** drive it. So **`fxdrive` is the only thing moving the
+player in a smoke, and it deliberately slides.**
+
+Consequence, measured against the game's own `HAT_Dedicated` ground:
+
+- the player is pushed **past the road edge**: near x=−128 the drivable band ends at **z=−189.5**
+  and the player loops at **z=−192.25** (2.75 m beyond); near x=−390 the band ends at
+  **z=−192.2** and it loops at **z=−196** (3.8 m beyond);
+- the game's HAT has **0 triangles** covering those points (nearest centroid 3.7–5.7 m), and so
+  does ours — so this is *inherited* content behaviour, not a build bug;
+- the relocator's target is always **on** the road (covered in both builds), but the scripted
+  slide drives the car straight back off it → a `why=crash-track` loop, one relocation every
+  ~1.2–1.7 s;
+- AI cars never go there (they follow the AIW line), so `player-crash` moves while the AI counts
+  do not.
+
+So a smoke failure of the form `player-crash=N` with `crash-track` otherwise low is usually the
+**harness steering the car off the road**, not the simulation failing. `fxdrive` exists to make
+tyre smoke and skids appear; it is a poor companion to a crash criterion. Removing it would
+break K5's `player_path >= 20` (nothing else drives the player), so the two assertions are in
+tension wherever the shipped ground stops at the road edge.
+
 ## Method that worked
 
 1. **Reproduce and pin the exact instant** (`sim` steps around the event).
