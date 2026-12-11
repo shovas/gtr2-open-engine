@@ -264,6 +264,12 @@ off exactly as it turns the game's read off. The fallback's triangle numbers are
 as the next call's hint (`*tri = 0` when the shipped hat answered), so indices from the two arrays
 are never mixed.
 
+**Why the shipped height is the right one for the grid:** the AI cars are *planted* at y = 0.83
+(`carlog: t 0.48 car 0 at 24.8 0.83 -18.0`), which comes from the AIW, and the shipped HAT's triangle
+there is at **0.752** — the two agree to **8 cm**. The port's own scene has no floor at those points
+at all (its only horizontal input nearby sits at y = 0/0.2, ~0.8 m below). So the fallback's height
+is the one the AIW and the game's own ground both expect.
+
 **Validated before building** (the C walk replayed line-for-line in Python against
 `media_tool.py`'s parser, `4Zhuhai.hat`): the walk consumes the body **exactly** to EOF, `bad=0`,
 **59100 triangles — identical, in order and values, to the reference parser**, and every AI-grid
