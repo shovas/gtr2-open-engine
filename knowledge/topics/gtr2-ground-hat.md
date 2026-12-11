@@ -209,20 +209,32 @@ are **port differences, not inherited gaps** (unlike 4 of the 5 Barcelona/Doning
 
 ### Why our build has no triangle there
 
-At each Zhuhai point our **input** has 47–48 triangles, but **all of them are perfectly vertical**
+~~At each Zhuhai point our **input** has 47–48 triangles, but **all of them are perfectly vertical**
 (`|n_y| = 0.00000`), which `hat_build` rejects as steep (the game's own rule), so none survives; the
 only horizontal input covering two of the points is at **y = 0** while the cars are at y ≈ 0.4–0.8,
 i.e. unrelated geometry. The scene loads completely (`784/784 meshes`, `files not found 0`,
 `collision check: complete`, `111024 triangles kept`), so nothing failed to load — **the floor
 triangles for those areas are simply not in the ground set our `ground_mesh()` gathers** (nearest
 built triangle centroid 3.6–6.75 m away, so the hole is ~8–12 m across, matching the game's single
-covering triangle, whose sides are ~10 m).
+covering triangle, whose sides are ~10 m).~~
+**CORRECTED 2026-12-11 — both halves wrong.** The "47–48 perfectly vertical" count was an artifact
+of a degenerate-triangle bug in the point-in-triangle probe: of `n_in`'s 61,715 triangles, **3,669
+have zero XZ area**, and a zero-area triangle makes the test return *inside* for **every** point
+while `|n_y|/len` with `len == 0` was recorded as `0.00000` and so counted as "perfectly vertical".
+Re-measured with degenerate triangles excluded: **5 of the 8 points have no covering input triangle
+at all**, and the other **3 are covered by a single floor triangle at y = 0.00** (`ny = 1.000`).
+The floor *is* in the HATTarget set — the box contains **45 floor-like centroids (`ny > 0.7`) and
+41 vertical ones** — so "not in the set `ground_mesh()` gathers" does not hold either. The hole is a
+gap at specific points, not an absent floor.
 
-The game's record table carries no height (`<fIff>` = x, unassigned, unassigned, z; word2 spans only
+~~The game's record table carries no height (`<fIff>` = x, unassigned, unassigned, z; word2 spans only
 −2.51..2.75 while our scene spans −8.47..22.07), so the comparison above is in **x/z only** — the
 follow-up is to locate which mesh should provide those floors and why `ground_mesh()` leaves it out
 (or to read `HAT_Dedicated/<scene>.hat` directly, which the port never does: the only `.hat` it
-reads is its own cache, `ground_cache_read()` at `track.c:3687`).
+reads is its own cache, `ground_cache_read()` at `track.c:3687`).~~
+**CORRECTED 2026-12-11:** the table *does* carry a height — an `f64` at byte 4 — so the comparison
+can be done in full. (The port never used to read `HAT_Dedicated` at all; `ship_hat_load()` now does,
+but reads the wrong field — see below.)
 
 ## The game reads `HAT_Dedicated`; the port builds (2026-12-11) — and the fix
 
@@ -245,10 +257,15 @@ thing: *"Always Rebuild HAT (PLR, sub_5572A0): the game builds its ground again 
 track without reading its file"* — the port chose to build from the scene and keep its own cache,
 which is why the two disagree at the holes.
 
-**Record layout, settled:** `<fIff>` = **(x, polygon_field, height, z)** — word2 is the *height*
+~~**Record layout, settled:** `<fIff>` = **(x, polygon_field, height, z)** — word2 is the *height*
 (the converter's generator writes `pack("<fIff", x, polygon_field, height, z)`). That is why
 Zhuhai's heights span only −2.51…2.75: they are in the scene's frame (our scene spans
-−8.47…22.07), and the AI-grid triangle sits at **0.752** where the cars start (0.83).
+−8.47…22.07), and the AI-grid triangle sits at **0.752** where the cars start (0.83).~~
+**CORRECTED 2026-12-11 — wrong on every point.** The layout is `f32 x` @0, **`f64 y` @4**, `f32 z` @12;
+byte 8 is the *high half of that `f64`*, which is why it spanned only −2.51…2.75 (an artifact of the
+bit pattern, not a frame). The shipped heights in fact span **−8.47…15.95** — the same lower bound as
+our scene — and the AI-grid triangle sits at **0.001**, not 0.752. See "The record's height is an
+`f64` at byte 4" below; `ship_leaf()` still reads byte 8, so the bug is live in the code.
 
 **Node stream** (recovered from GTL.exe's loader, `parse_hat_node_stream`'s docstring): each group is
 `[u32, u32, i8 control]`; control `-1`/`-2` = one/two 34-byte leaves, `0`/`1`/`2` = one extra byte
@@ -297,25 +314,35 @@ RF1 quick `crash-track=0`, GTR2 normal `pass=3 fail=0` (`evidence/gates_after_sh
 2. `ground_gather()` adds **every triangle of those meshes** to `n_in` — the only per-triangle
    decision is the material→terrain map (`TER_NONE` = 255 is *added too* and rejected inside
    `hat_build`), so **nothing is filtered out before `n_in`**.
-3. At each AI-grid point `n_in` holds **47–48 triangles and all of them are perfectly vertical**
+~~3. At each AI-grid point `n_in` holds **47–48 triangles and all of them are perfectly vertical**
    (`|n_y| = 0.00000`), which `hat_build` rejects as steep — the game's own rule. The only
    horizontal input covering two of the points sits at y = 0/0.2, i.e. ~0.8 m below the grid, not
    the surface.
 4. So the **scene's HATTarget data itself has a hole** roughly 8–12 m across there (our nearest
    built triangle centroid is 3.6–6.75 m away; the shipped file bridges it with one ~10 m triangle).
    The scene loads completely (`784/784 meshes`, `files not found 0`, `collision check: complete`),
-   so nothing failed to load — the floor simply is not in the HATTarget set.
+   so nothing failed to load — the floor simply is not in the HATTarget set.~~
+   **CORRECTED 2026-12-11** (degenerate-triangle artifact in the probe; see the correction under
+   "Why our build has no triangle there"): **5 of the 8 points have no covering input triangle**, 3
+   have one floor triangle at y = 0.00, and the box holds **45 floor-like + 41 vertical** input
+   centroids — so the floor *is* in the HATTarget set, and the gap is point-specific.
 
-**Why the shipped height is the right one for the grid:** the AI cars are *planted* at y = 0.83
+~~**Why the shipped height is the right one for the grid:** the AI cars are *planted* at y = 0.83
 (`carlog: t 0.48 car 0 at 24.8 0.83 -18.0`), which comes from the AIW, and the shipped HAT's triangle
 there is at **0.752** — the two agree to **8 cm**. The port's own scene has no floor at those points
 at all (its only horizontal input nearby sits at y = 0/0.2, ~0.8 m below). So the fallback's height
-is the one the AIW and the game's own ground both expect.
+is the one the AIW and the game's own ground both expect.~~
+**CORRECTED 2026-12-11 — the 0.752 was the misread high half of an `f64`.** The shipped HAT's
+triangle there is at **0.001**, which is what *our* ground says too (they agree to ≤3 mm across the
+box), so the fallback's height is not "the one the AIW expects" — the AIW plants at 0.83 while **both**
+grounds say 0.001, a 0.83 m gap that is a separate open question. The buggy byte-8 read happened to
+answer ≈0.752, within 8 cm of the planting height, which is why this looked like agreement.
 
 **Validated before building** (the C walk replayed line-for-line in Python against
 `media_tool.py`'s parser, `4Zhuhai.hat`): the walk consumes the body **exactly** to EOF, `bad=0`,
 **59100 triangles — identical, in order and values, to the reference parser**, and every AI-grid
-point comes back with 1 triangle at height **0.750–0.752**.
+point comes back with 1 triangle at height **0.750–0.752**. *(Framing and counts re-validated
+2026-12-11; the height figure used byte 8 and is superseded — the correct value is 0.000–0.001.)*
 
 ## `HAT_Dedicated/*.hat` — format mapped, and the coverage verdict (2026-12-10)
 
@@ -329,8 +356,10 @@ which `tools/hatcheck.py`'s `load_game()` cannot read — that reader is for the
 - `hat_decompress(path)` → payload; `hat_declared_counts(payload)` → the three u32 counts at
   `body+36/40/44` = (input polygons, bisection nodes, **16-byte records**), body starting after
   `generated\0`.
-- record table at `body + 48`, `records × 16 bytes`, format `<fIff` = **word0 = x, word3 = z**
-  (words 1/2 are unassigned).
+- record table at `body + 48`, `records × 16 bytes`, format **`f32 x` @0, `f64 y` @4, `f32 z` @12**
+  (`<fIff>` only *looks* like four 4-byte fields: bytes 4–12 are one little-endian `f64`).
+  ~~word0 = x, word3 = z, words 1/2 are unassigned~~ — word3 = z is right, but the middle is not
+  unassigned; it is the height (99.4 % match against our built ground, 2026-12-11).
 - `parse_hat_node_stream(payload)` walks the `[u32,u32,i8 control]` node grammar
   (`-1`/`-2` = one/two 34-byte leaves, `0/1/2` = extra byte + two children) and
   `hat_leaf_record_indices()` yields each leaf's three record indices — the triangles.
@@ -373,7 +402,81 @@ a hole in the middle of the track. Whether that is a missing barrier, a runoff t
 not model, or the `fxdrive` line wandering off is **not yet determined** — that is the remaining
 open part of mechanism 2.
 
+## The record's height is an `f64` at byte 4 — the fallback read the wrong half (2026-12-11, session handoff)
+
+**Root cause of the fallback's wrong heights, found while re-checking the Zhuhai grid.** A
+`HAT_Dedicated` record is 16 bytes = **`f32 x` @0, `f64 y` @4, `f32 z` @12** — *not* `<fIff>` =
+x, u32, height, z. `ship_leaf()` (`game/track.c`, the `memcpy(…, r + 8, 4) /* height */` line)
+copies bytes 8–12, which are the **high half of that little-endian `f64`**, and stores it as the
+triangle's height. The comment above the function cites `media_tool.py`'s *generator* layout
+(`pack("<fIff", x, f, h, z)`) as if it were ISI's shipped layout; the two differ.
+
+Measured against the port's own built ground at Zhuhai (49,282 footprint-matched triangles,
+147,846 corners, tolerance 1 cm):
+
+| height source | corners matching ours |
+|---|---|
+| **`f64` @ byte 4** | **146,967 / 147,846 = 99.4 %** |
+| `f32` @ byte 8 — what the code reads | 851 / 147,846 = **0.6 %** |
+| leaf `h0,h1,h2` | 73,319 / 147,846 = 49.6 % |
+
+`x` is at byte 0 and `z` at byte 12 (using byte 8 as `z` matches **0** triangles). The leaf triples
+are the **side-middle heights**: on a file the game itself wrote
+(`RF1Vanilla/UserData/LOG/HAT/TOBAN_LONG.hat`, 63,456 triangles) the leaf equals the side-midpoints
+of the record heights to **99.7 % within 1 cm, 100 % within 5 cm** — which also settles what
+`tools/hatcheck.py`'s `load_game()` is comparing. (Both record layouts are 16 bytes but differ:
+the runtime file is `f64 x, f32 y, f32 z`; `HAT_Dedicated` is `f32 x, f64 y, f32 z`.)
+
+**Re-query with the correct field — the two grounds are the same surface:**
+
+| | our built ground | shipped `4Zhuhai.hat` |
+|---|---|---|
+| y range | −8.469 … 22.068 | **−8.469 … 15.950** |
+| the 8 AI-relocation points | **none** at all 8 | **0.000–0.001** at all 8 |
+| lattice over the grid box (0.5 m) | covers 1163 | covers 3679 |
+| both cover | 1142 cells | **1142 agree within 1 cm, median 0.0000 m, max 0.003 m** |
+
+So the fallback differs from our ground in **coverage only**, not in shape — and every height
+quoted from byte 8 in this document before today is wrong.
+
+**What that explains:**
+
+- **"0.752 m at Zhuhai's AI grid"** is the misread half-double; the true shipped height is
+  **≈0.001 m**. The earlier *"the two agree to 8 cm"* reasoning compared the misread value against
+  the AIW's planting height (0.83) — the shipped file actually agrees with **our** ground (y ≈ 0).
+- **K10's seam step** (median −0.1…−0.3 m, tails −5.9/+12.8 m between our ground and the
+  fallback's) is this bug, not a content difference.
+- The **three tracks that regressed when the fallback was enabled** — `NBarcelona 78→252`,
+  `3Enna 87→163`, `3Estoril 25→53` — are the prime suspects for the same cause.
+
+**Fix (recorded, NOT yet applied):** in `ship_leaf()` read the `f64` and convert —
+
+```c
+double y;
+memcpy(&y, r + 4, 8);                    /* HAT_Dedicated: f32 x, f64 y, f32 z */
+w->in[w->in_n].p[3 * k + 1] = (float)y;
+```
+
+— then correct the comment, rebuild, and re-run the 14 K10 tracks (expect the three regressions to
+reverse) plus Zhuhai, re-verifying gate 2 after the `game/` change.
+
+**Caveat the fix does not answer:** at Zhuhai's grid the AIW plants cars at **y = 0.83** while both
+grounds say **0.001**. With the buggy field the fallback happened to answer ≈0.752, i.e. within
+8 cm of the planting height, so cars barely dropped; with the correct field they will drop 0.83 m —
+which is what the *game* does (it reads the same file correctly), but it must be measured, not
+assumed, because a drop can itself trip crash recovery. Whether a raised grid floor is missing from
+the scene is an **open question**, separate from this bug.
+
+Evidence: `evidence/handoff_shiphat_record_layout.txt`, `evidence/handoff_ground_query_corrected.txt`,
+`evidence/handoff_runtime_hat_semantics.txt`, `evidence/k11_zhuhai_leaf_ordering.txt`,
+`evidence/k11_zhuhai_corner_match.txt`, `evidence/k11_zhuhai_record_fields.txt`,
+`evidence/k11_zhuhai_ground_query.txt`. Scripts (machine-local):
+`$HOME/tmp/opencode/zhuhai_ground_query.py`, `zhuhai_grid_probe.py`.
+
 ## Remaining
+- **The `ship_leaf()` height-field fix above** (root-caused, patch written, not applied) — then
+  re-run the 14 K10 tracks and re-verify gate 2; and decide whether Zhuhai's 0.83 m grid drop is
+  correct-by-content or a missing raised floor.
 - K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) — separate from the
   green-launch cause, which is now identified in `gtr2-grid-placement.md`.
 - Native Windows 10/11 GUI click-through (no Windows host here).

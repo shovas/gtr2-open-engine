@@ -1,5 +1,33 @@
 # Knowledge Changelog
 
+## 2026-12-11 16:15:00 -0500
+
+- **`topics/gtr2-ground-hat.md` — two recorded findings corrected, one root cause found.**
+  1. **The `HAT_Dedicated` record height is an `f64` at byte 4**, not `f32` at byte 8. A record is
+     `f32 x` @0, **`f64 y` @4**, `f32 z` @12; `ship_leaf()` (`game/track.c`) copies byte 8 — the
+     *high half of that `f64`* — as the triangle's height. Measured at Zhuhai against our built
+     ground (147,846 corners, 1 cm): correct field **99.4 %**, byte 8 **0.6 %**. With the correct
+     field our ground and the shipped file agree to **≤3 mm** (median 0.0000 m, max 0.003 m over
+     1142 shared lattice cells), so the fallback differs in **coverage only** — making this the
+     likely cause of K10's seam step and of `NBarcelona`/`3Enna`/`3Estoril` regressing when the
+     fallback was enabled. Patch written, **not applied**.
+  2. **"47–48 perfectly vertical input triangles; the floor is not in the HATTarget set" was wrong** —
+     a degenerate-triangle artifact in the point-in-triangle probe (3,669 of 61,715 input triangles
+     have zero XZ area, so the test returned *inside* for every point while `|n_y|/len == 0` read as
+     "perfectly vertical"). Re-measured: 5 of the 8 grid points have **no** covering input triangle,
+     3 have one floor triangle at y = 0.00, and the box holds **45 floor-like + 41 vertical**
+     centroids.
+  3. **"0.752 m at Zhuhai's AI grid" was the misread byte-8 value**; the true shipped height is
+     **0.001 m**, the same as our ground. The "agrees with the AIW's 0.83 to 8 cm" reasoning was
+     therefore measuring the wrong field.
+  - Also settled the leaf semantics against a file **the game itself wrote**
+    (`RF1Vanilla/UserData/LOG/HAT/TOBAN_LONG.hat`, 63,456 triangles): a leaf's three doubles are the
+    **side-middle heights** (99.7 % within 1 cm, 100 % within 5 cm) — which is what
+    `tools/hatcheck.py`'s `load_game()` compares, now verified rather than assumed.
+  - Evidence: `evidence/handoff_shiphat_record_layout.txt`,
+    `evidence/handoff_ground_query_corrected.txt`, `evidence/handoff_runtime_hat_semantics.txt`,
+    `evidence/k11_zhuhai_leaf_ordering.txt`, `evidence/k11_zhuhai_corner_match.txt`.
+
 ## 2026-12-10 21:15:00 -0500
 
 - Added topic **`gtr2-safety-car-and-traffic.md`**: root cause and fix for the last piece of K11's
