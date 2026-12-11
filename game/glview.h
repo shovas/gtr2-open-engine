@@ -12,7 +12,13 @@
 #include "common.h"
 #include "gfx.h"
 
-#define RGBA8(r, g, b, a) ((((a) & 0xFF) << 24) | (((b) & 0xFF) << 16) | (((g) & 0xFF) << 8) | ((r) & 0xFF))
+/* The channels go through uint32_t: ((a) & 0xFF) << 24 is signed, so an alpha (or blue) at or over
+   128 shifts a set bit into the sign bit - undefined behaviour, which UBSan reports at the first
+   RGBA8 with a high channel (K9: "left shift of 170 by 24 places cannot be represented in type
+   'int'", game/main.c's RGBA8(0, 0, 0, 170)). Two's-complement compilers all did the obvious thing;
+   the unsigned form says so. */
+#define RGBA8(r, g, b, a) ((((uint32_t)(a) & 0xFFu) << 24) | (((uint32_t)(b) & 0xFFu) << 16) | \
+                           (((uint32_t)(g) & 0xFFu) << 8) | ((uint32_t)(r) & 0xFFu))
 
 int glview_init(void);
 unsigned glview_compat_flags(void);

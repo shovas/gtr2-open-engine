@@ -9,6 +9,7 @@ JOBS=$(lscpu -p=CPU,CORE,SOCKET 2>/dev/null | grep -v '^#' | awk -F, '{print $2"
 [ "$JOBS" -gt 0 ] 2>/dev/null || JOBS=$(nproc 2>/dev/null || echo 4)
 MODE=release
 CLEAN=0
+SAN=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --mode) MODE="$2"; shift 2;;
@@ -16,7 +17,12 @@ while [ $# -gt 0 ]; do
     --nice) NICE_VAL="$2"; shift 2;;
     --ionice) IONICE_VAL="$2"; shift 2;;
     --clean) CLEAN=1; shift;;
-    -h|--help) echo "Usage: $0 [--mode release|debug] [--jobs N] [--nice N] [--ionice N] [--clean]"; exit 0;;
+    --sanitize) SAN="$2"; shift 2;;
+    -h|--help) echo "Usage: $0 [--mode release|debug] [--jobs N] [--nice N] [--ionice N] [--clean] [--sanitize undefined]
+  --sanitize VAL  build with -fsanitize=VAL (K9: 'undefined' works for x86_64-windows-gnu with zig;
+                  'address' does not - zig ships no ASan runtime for that target, lld-link fails on
+                  __asan_init). Uses its own build dir (build/pc-linux/<mode>-<val>) and its own
+                  output (dist/rfpc-<mode>-<val>), leaving dist/rfpc untouched."; exit 0;;
     *) echo "Unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -36,10 +42,20 @@ fi
 
 BUILD="build/pc-linux/$MODE"
 DIST="dist/rfpc-linux-$MODE"
+# K9: a sanitizer build keeps its own build dir and its own output so it cannot clobber the
+# release dist. The flags go to the compiler and the link (zig cc accepts both for this target).
+SAN_CFLAGS=""
+SAN_OUT=""
+if [ -n "$SAN" ]; then
+  BUILD="$BUILD-$SAN"
+  DIST="$DIST-$SAN"
+  SAN_CFLAGS="-fsanitize=$SAN -fsanitize-recover=$SAN"
+  SAN_OUT="dist/rfpc-$MODE-$SAN"
+fi
 if [ "$CLEAN" -eq 1 ]; then rm -rf "$BUILD"; fi
 mkdir -p "$BUILD"
 
-echo "[build] mode=$MODE jobs=$JOBS nice=$NICE_VAL ionice=$IONICE_VAL"
+echo "[build] mode=$MODE jobs=$JOBS nice=$NICE_VAL ionice=$IONICE_VAL${SAN:+ sanitize=$SAN}"
 echo "[build] zig=$RFPC_ZIG"
 echo "[build] vulkan_sdk=$VULKAN_SDK"
 
@@ -47,7 +63,9 @@ ionice -c 3 -n "$IONICE_VAL" nice -n "$NICE_VAL" \
   cmake -G Ninja -S platforms/pc -B "$BUILD" \
   -DCMAKE_TOOLCHAIN_FILE="$ROOT_DIR/scripts/zig-toolchain-linux.cmake" \
   -DCMAKE_BUILD_TYPE="$(echo "$MODE" | sed 's/release/Release/;s/debug/Debug/')" \
-  -DRFPC_VULKAN_SDK="$VULKAN_SDK"
+  -DRFPC_VULKAN_SDK="$VULKAN_SDK" \
+  ${SAN_OUT:+-DRFPC_DIST="$ROOT_DIR/$SAN_OUT"} \
+  ${SAN_CFLAGS:+-DCMAKE_C_FLAGS="$SAN_CFLAGS" -DCMAKE_EXE_LINKER_FLAGS="$SAN_CFLAGS"}
 
 ionice -c 3 -n "$IONICE_VAL" nice -n "$NICE_VAL" \
   cmake --build "$BUILD" -j "$JOBS"
@@ -69,5 +87,6 @@ restore_dlls() {
 }
 restore_dlls "$DIST"
 restore_dlls "dist/rfpc"
+[ -n "$SAN_OUT" ] && restore_dlls "$SAN_OUT"
 
 echo "[result] build finished. Check $BUILD and $DIST (glslang runtime DLLs restored if available)."
