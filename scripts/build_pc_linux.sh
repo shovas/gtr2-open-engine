@@ -54,8 +54,11 @@ ionice -c 3 -n "$IONICE_VAL" nice -n "$NICE_VAL" \
 
 # Restore runtime glslang DLLs (build copies dummy glslang.dll from fake SDK) into both the
 # mode dist and dist/rfpc (the directory package_win64_release.sh actually packages).
-GLANG_BIN="$HOME/tmp/opencode/vulkansdk/Bin"
-GLANG_DEPS="$HOME/tmp/opencode"
+# J7: both locations are defaults, not fixed paths - override GLANG_BIN/GLANG_DEPS to build on
+# another machine (they hold the Vulkan SDK's Bin and the MinGW-w64 packages that supply the
+# runtime DLLs; missing files only warn, see restore_dlls).
+GLANG_BIN="${GLANG_BIN:-$HOME/tmp/opencode/vulkansdk/Bin}"
+GLANG_DEPS="${GLANG_DEPS:-$HOME/tmp/opencode}"
 restore_dlls() {
   tgt="$1"
   [ -d "$tgt" ] || return 0

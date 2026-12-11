@@ -744,11 +744,17 @@ DEF
 fi
 # UCRT import lib for mixed MSVC14 toolchain objects (prefer Wine ucrtbase.dll exports).
 if [ ! -f "$TMP/lib/ucrtbase.lib" ]; then
+  # J7: the Wine tree comes from $WINE itself (or WINE_ROOT), not from a machine-local path;
+  # UCRT_SEARCH_ROOT widens the fallback when the tree lives elsewhere.
+  if [ -z "${WINE_ROOT:-}" ]; then
+    WINE_ROOT=$(CDPATH='' cd -- "$(dirname -- "$WINE")/.." 2>/dev/null && pwd) || WINE_ROOT=""
+  fi
+  UCRT_SEARCH_ROOT="${UCRT_SEARCH_ROOT:-${WINE_ROOT:-$HOME}}"
   UCRT_DLL=""
   for cand in \
-    "$HOME/wine/lib/wine/x86_64-windows/ucrtbase.dll" \
+    "$WINE_ROOT/lib/wine/x86_64-windows/ucrtbase.dll" \
     "$(find /usr -name 'ucrtbase.dll' -path '*x86_64*windows*' 2>/dev/null | head -1)" \
-    "$(find $HOME -name 'ucrtbase.dll' -path '*x86_64*windows*' 2>/dev/null | head -1)"; do
+    "$(find "$UCRT_SEARCH_ROOT" -name 'ucrtbase.dll' -path '*x86_64*windows*' 2>/dev/null | head -1)"; do
     [ -n "$cand" ] && [ -f "$cand" ] && UCRT_DLL="$cand" && break
   done
   if [ -n "$UCRT_DLL" ]; then
