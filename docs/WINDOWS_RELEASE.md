@@ -80,6 +80,47 @@ Evidence:    screenshot/video path, run/log.txt path
 Notes:       (crash? relocation loop? missing content? input/render issues?)
 ```
 
+## When it does not start: reading run/log.txt
+
+Everything the port learns about the machine goes to `run/log.txt` beside `rfpc.exe` (the last
+three runs are kept as `log_1.txt` … `log_3.txt`). The first native run (2026-12-11) died at the
+shader stack, and the log then said only `glslang.dll not found beside rfpc.exe` — which cannot
+tell a missing file from a missing dependency. It now says which:
+
+```
+vulkan: glslang.dll: ERROR_MOD_NOT_FOUND 126: the file, or one of the DLLs it needs, is not there (GetLastError 126)
+vulkan: glslang.dll: path D:/Temp/open-gtr2-win64/glslang.dll - the file is ABSENT (re-extract the package: the zip ships it)
+vulkan: glslang.dll: 8 DLLs beside rfpc.exe: libgcc_s_seh-1.dll, …, SDL3.dll
+```
+
+| the log says | what it means | what to do |
+|---|---|---|
+| `the file is ABSENT` | the DLL never made it into the folder | re-extract the **whole** zip (it ships 9 DLLs) |
+| `PRESENT` + `126` | a DLL *it* needs is missing — the third line lists what is there | the zip ships `libstdc++-6`, `libgcc_s_seh-1`, `libwinpthread-1`, `libSPIRV-Tools*`, `libglslang-default-resource-limits`; any of them absent → re-extract |
+| `PRESENT` + `193` | not a 64-bit DLL (a 32-bit file, or mixed builds) | re-extract; never mix files from two packages |
+| `PRESENT` + `5` | Windows refused to open it | unblock the files (file Properties → Unblock) or check folder permissions |
+
+**The game still runs without `glslang.dll`.** The SPIR-V cache shipped in `run/cache/spirv` is
+used when the DLL cannot load (the cache key's glslang-version field is skipped then), so a healthy
+run shows `SPIR-V cache N read, 0 compiled` and draws. `glslang.dll` is only needed to compile
+shaders the cache does not hold — a mod's HLSL. With the DLL present the comparison stays exact.
+
+### One-command check (PowerShell, no rebuild needed)
+
+```powershell
+cd <extracted-package>
+Get-ChildItem *.dll | Select-Object Name,Length          # all 9 must be there
+Add-Type -Namespace W -Name L -MemberDefinition '
+  [DllImport("kernel32",CharSet=CharSet.Unicode,SetLastError=true)]
+  public static extern IntPtr LoadLibraryW(string p);'
+$h = [W.L]::LoadLibraryW("$PWD\glslang.dll")
+if ($h -eq [IntPtr]::Zero) { "load failed: $([Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
+else { "glslang.dll loaded OK" }
+```
+
+`126` = a dependency is missing (compare the DLL list with the table above), `193` = wrong
+architecture, `5` = blocked/refused.
+
 ## Verify a package
 
 ```sh

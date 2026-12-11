@@ -150,14 +150,70 @@ static int glslang_load(void) {
     char path[1024];
     wchar_t *w;
     HMODULE m;
+    DWORD err = 0;
+    int present = 0;
     if (g_glslang >= 0) return g_glslang;
     g_glslang = 0;
     snprintf(path, sizeof(path), "%s/glslang.dll", pc_exe_dir());
     w = pc_wide(path);
-    m = w ? LoadLibraryW(w) : 0;
-    free(w);
+    if (w) {
+        DWORD attr = GetFileAttributesW(w);
+        m = LoadLibraryW(w);
+        err = m ? 0 : GetLastError();
+        free(w);
+        present = attr != INVALID_FILE_ATTRIBUTES;
+    } else {
+        m = 0;
+        err = ERROR_INVALID_PARAMETER;
+    }
     if (!m) {
-        pc_log("vulkan: glslang.dll not found beside rfpc.exe: programs cannot be compiled (only those in run/cache/spirv)");
+        /* "not found" was doing too much work. LoadLibraryW fails for a file that is not there (126), for a
+           DEPENDENCY of the DLL that is not there (also 126), for a 32-bit DLL (193), for files Windows refuses
+           to open (5) - and the answer decides what the user does next (re-extract, unblock, look for the other
+           DLLs). The first native Windows run stopped here (2026-12-11, docs/MISSION.md N1) with no way to tell
+           which it was, so now the path, the file's presence, the code and its meaning, and every DLL beside
+           rfpc.exe go to the log. */
+        const char *why;
+        char peers[320], pattern[1100], wpat[1100];
+        wchar_t *pw;
+        WIN32_FIND_DATAW fd;
+        HANDLE h;
+        int off = 0, count = 0;
+        switch ((int)err) {
+        case 0:                     why = "the path could not be converted"; break;
+        case ERROR_MOD_NOT_FOUND:   why = "ERROR_MOD_NOT_FOUND 126: the file, or one of the DLLs it needs, is not there"; break;
+        case ERROR_BAD_EXE_FORMAT:  why = "ERROR_BAD_EXE_FORMAT 193: not a 64-bit DLL"; break;
+        case ERROR_ACCESS_DENIED:   why = "ERROR_ACCESS_DENIED 5: Windows refused to open it (blocked download? permissions?)"; break;
+        case ERROR_PROC_NOT_FOUND:  why = "ERROR_PROC_NOT_FOUND 127: a function it needs is missing"; break;
+        default:                    why = "the Windows error above decides the fix"; break;
+        }
+        snprintf(pattern, sizeof(pattern), "%s/*.dll", pc_exe_dir());
+        for (off = 0; pattern[off]; off++) wpat[off] = pattern[off] == '/' ? '\\' : pattern[off];
+        wpat[off] = 0;
+        peers[0] = 0;
+        off = 0;
+        pw = pc_wide(wpat);
+        h = pw ? FindFirstFileW(pw, &fd) : INVALID_HANDLE_VALUE;
+        free(pw);
+        if (h != INVALID_HANDLE_VALUE) {
+            do {
+                char one[120];
+                int k = WideCharToMultiByte(CP_ACP, 0, fd.cFileName, -1, one, (int)sizeof(one), 0, 0);
+                if (k > 1 && off + k < (int)sizeof(peers) - 4) {
+                    if (off) { peers[off++] = ','; peers[off++] = ' '; }
+                    memcpy(peers + off, one, (size_t)k - 1);
+                    off += k - 1;
+                    peers[off] = 0;
+                }
+                count++;
+            } while (FindNextFileW(h, &fd) && off < (int)sizeof(peers) - 40);
+            FindClose(h);
+        }
+        pc_log("vulkan: glslang.dll: %s (GetLastError %u)", why, (unsigned)err);
+        pc_log("vulkan: glslang.dll: path %s - the file is %s", path, present ? "PRESENT (so it is a dependency, an architecture or a permission problem)"
+                                                                                : "ABSENT (re-extract the package: the zip ships it)");
+        pc_log("vulkan: glslang.dll: %d DLLs beside rfpc.exe: %s", count, peers[0] ? peers : "(none)");
+        pc_log("vulkan: programs cannot be compiled (only those in run/cache/spirv)");
         return 0;
     }
 #define GL_LOAD(f)                                                   \
@@ -220,7 +276,31 @@ static void spv_key(char **key, size_t *n, const char *text, int stage, int hlsl
     *n += tl;
 }
 
-static uint32_t *spv_read(const char *path, const char *key, size_t key_n, size_t *words) {
+/* The key is "format|version|stage|language|entry|text": the version is which glslang wrote the entry. Without
+   glslang.dll we cannot know ours ("glslang ?"), so the byte-for-byte compare would never match the cache shipped
+   in the zip - which exists for exactly this case - and the game would draw nothing although every program it
+   needs is already in run/cache/spirv. The rest of the key identifies the shader exactly, so when there is no
+   version to compare it is skipped: the entry was written for this same text, stage, language and entry, and the
+   driver validates the SPIR-V regardless. With glslang loaded the comparison stays byte for byte. */
+static size_t key_before_version(const char *k, size_t n, size_t *suffix) {
+    const char *p = (const char *)memchr(k, '|', n), *q;
+    if (!p) { *suffix = n; return 0; }
+    q = (const char *)memchr(p + 1, '|', n - (size_t)(p + 1 - k));
+    if (!q) { *suffix = n; return 0; }
+    *suffix = (size_t)(q - k);
+    return (size_t)(p + 1 - k);
+}
+
+static int key_matches(const char *have, size_t have_n, const char *want, size_t want_n, int skip_version) {
+    size_t vh, sh, vw, sw;
+    if (!skip_version) return have_n == want_n && memcmp(have, want, have_n) == 0;
+    vh = key_before_version(have, have_n, &sh);
+    vw = key_before_version(want, want_n, &sw);
+    if (vh != vw || have_n - sh != want_n - sw) return 0;
+    return memcmp(have, want, vh) == 0 && memcmp(have + sh, want + sw, have_n - sh) == 0;
+}
+
+static uint32_t *spv_read(const char *path, const char *key, size_t key_n, int skip_version, size_t *words) {
     uint8_t *data = 0;
     size_t size = 0;
     uint32_t kn, wn;
@@ -231,7 +311,10 @@ static uint32_t *spv_read(const char *path, const char *key, size_t key_n, size_
         return 0;
     }
     memcpy(&kn, data + 8, 4);
-    if ((size_t)kn != key_n || 12 + (size_t)kn + 4 > size || memcmp(data + 12, key, key_n) != 0) {
+    /* With skip_version the two keys differ by the version field's length, so the lengths cannot be compared
+       first - key_matches does that part (the format tag and the rest must match exactly). */
+    if ((!skip_version && (size_t)kn != key_n) || 12 + (size_t)kn + 4 > size ||
+        !key_matches((const char *)data + 12, kn, key, key_n, skip_version)) {
         free(data);
         return 0;
     }
@@ -281,7 +364,7 @@ uint32_t *vk_spirv(const char *text, int stage, int hlsl, const char *entry, siz
     spv_key(&key, &key_n, text, stage, hlsl, entry);
     if (!key) return 0;
     spv_path(text, stage, hlsl, entry, path, sizeof(path));
-    code = spv_read(path, key, key_n, words);
+    code = spv_read(path, key, key_n, g_glslang != 1, words);   /* no DLL: the shipped cache, version ignored */
     if (code) {
         g_hits++;
         free(key);
