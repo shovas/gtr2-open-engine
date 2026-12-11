@@ -1,5 +1,21 @@
 # Knowledge Changelog
 
+## 2026-12-11 17:25:00 -0500
+
+- **New topic `topics/upstream-licensing.md` — upstream relicensed to MPL-2.0; our baseline did not.**
+  Open-rFactor 0.8.1 (`ec971ca`, tag `v0.8.1`) moved the engine to **MPL-2.0** with per-file
+  `SPDX-License-Identifier: MPL-2.0` + copyright lines, but its NOTICE states versions **≤0.8.0 "stay"
+  GPL-3.0-or-later with §7** — and our imported baseline is exactly 0.8.0 (`152bfc8`), so all
+  **773 inherited files (728 identical + 45 we modified) remain GPL-3.0-or-later**; 60 files are our
+  own, 48 upstream files removed (93 % of the tree is Open-rFactor-derived). The linked exe is
+  therefore a GPL work: CC is apt for docs/knowledge only, and any "our license" for code must be
+  GPL-compatible. **Audit finding:** `game/jca_tables_gpl2.c` (linked) claims plain "GPLv2", but its
+  origin wtcced 0.3.5 is **GPL-2.0-or-later** (verified from the downloaded source headers) and the
+  Blowfish tables come from Schneier's reference ("may be freely distributed") — compatible; header to
+  be corrected. Options A (GPL code + CC docs, recommended) / B (rebase onto 0.8.1 for MPL, major) /
+  C (dual-license our own files) recorded with a pending decision. Sources indexed in `SOURCES.md`
+  (agentshare clone, public clone, wtcced archive).
+
 ## 2026-12-11 17:02:34 -0500
 
 - **Modified-version marking applied; `NOTICE` rewritten (pre-publication fixes).**
