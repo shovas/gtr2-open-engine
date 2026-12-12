@@ -34,11 +34,11 @@ This file is the **source of truth** for the current mission status and the deta
 ### Acceptance-gate status (2026-12-11, final artifacts at `31701ea`)
 | Gate | Status | Remaining work |
 |---|---|---|
-| 1. RF1 smoke | **Met — re-passed on the post-rebase tree (2026-12-12)** | RF1 quick **PASS** and RF1 normal **2/2** at HEAD `a805064` (`evidence/p5_rf1_gates.txt`, `--timeout 150`: `begin=1 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_lap_max=1 ai_path=4614/4234/4251 player_path=1255/392/531`); the clean-extract UI smoke also PASSes inside `verify_release_artifact.sh --mode normal --root`. Earlier at HEAD `31701ea`: `evidence/final_gates.txt`. |
-| 2. GTR2 smoke | **Met — 3/3 on the post-rebase tree (2026-12-12)** | GTR2 quick **PASS** and GTR2 normal **`pass=3 fail=0`** at HEAD `a805064` (`evidence/p5_gtr2_gates.txt`, `--timeout 150`): Donington **`crash-track=7`** (the P3 tail's open number: was 30, gate < 25), Barcelona `10`, Dubai `0`, every case `player-crash=0 nan-pose=0 green=1`, `ai_path=5445–5655 player_path=634–4813`. The Donington drop follows re-homing K11's `set_traffic` `(g_lead.on \|\| g_lead.park_ok)` condition and the `gridplace`/`gridstage`/`grid_note` forensics. Earlier runs at `31701ea`: `evidence/final_gates.txt`; Monza PASS serially; Spa/Zhuhai still fail on **AI** relocations — see K11/knowledge. |
-| 3. Windows package | **Met on the post-rebase artifacts (2026-12-12)** | `make_release.sh --mode normal` → **`MAKE_RC=0` in 228 s** from clean HEAD `a805064`: both zips `verify: PASS`, `dirty=false`, `BUILD_INFO commit a805064… is HEAD`, exe-embedded commits for **both** toolchains (zig `32911256…`, MSVC `7524b91a…`), 554 entries, no stray exes/runtime state/game assets; hashes `68c89158…` / `1c3b3f10…` (`evidence/p5_make_release.log`). `verify_release_artifact.sh --mode normal --root <GTR2>` **PASS** on both zips including the clean-extract Wine UI smoke (`fonts=31 colors=47658`, `evidence/p5_verify_root.txt`). Earlier at `31701ea`: `evidence/final_gates.txt`. |
+| 1. RF1 smoke | **Met — re-passed at HEAD `b98e9ec` (2026-12-12)** | RF1 quick **PASS** (`evidence/p5_final_gates2.txt`: `begin=1 perf=56 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_lap_max=2 ai_path=10296 player_path=670`) and RF1 normal **2/2** (`evidence/p5_rf1normal_ui_at_head.txt`); the clean-extract UI smoke also PASSes inside `verify_release_artifact.sh --mode normal --root` on **both** zips (`p5_final_gates2.txt`). Earlier: `p5_rf1_gates.txt` (quick + normal at `a805064`), `evidence/final_gates.txt` (at `31701ea`). |
+| 2. GTR2 smoke | **Met — 3/3 at HEAD `b98e9ec` (2026-12-12)** | At the calibrated `--mode normal --timeout 150`: GTR2 normal **`pass=3 fail=0`** (Donington `crash-track=18`, Barcelona `8`, Dubai `0`, all `player-crash=0 nan-pose=0 green=1`, `ai_path=5039–5379`) and GTR2 quick **PASS** (`0`) — `evidence/p5_gtr2_gates_calibrated.txt`. The Donington drop from 30 to single/low double digits follows re-homing K11's `set_traffic` `(g_lead.on \|\| g_lead.park_ok)` condition and the `gridplace`/`gridstage`/`grid_note` forensics. **Timeout matters:** the same gate at `--timeout 300` fails (Donington 36, Barcelona 52) only because the sim runs twice as long — see the handoff. Earlier runs: `p5_gtr2_gates.txt` (7/10/0 at `a805064`), `evidence/final_gates.txt` (at `31701ea`); Monza PASS serially, Spa/Zhuhai still fail on **AI** relocations — see K11/knowledge. |
+| 3. Windows package | **Met at HEAD `b98e9ec` (2026-12-12)** | `make_release.sh --mode normal` → **`MAKE_RC=0`** (553 s on a loaded host) from clean HEAD `b98e9ec`: both zips `verify: PASS`, `dirty=false`, `BUILD_INFO commit b98e9ec… is HEAD`, exe-embedded commits for **both** toolchains, 554 entries, no stray exes/runtime state/game assets (`evidence/p5_make_release_final4.log`). `verify_release_artifact.sh --mode normal --root <GTR2>` **PASS on both zips** including the clean-extract Wine UI smoke (`evidence/p5_final_gates2.txt`). Earlier: `p5_verify_root.txt`, `p5_make_release.log` (at `a805064`), `evidence/final_gates.txt` (at `31701ea`). |
 | 4. Native Windows GUI | **First native run 2026-12-11 (`evidence/native_windows_26121101/`): Vulkan on a real GTX 1080 (1.4.312, swapchain up), install detected, first-start copy, input all OK — it stopped at the shader stack because `glslang.dll` would not load and the log could not say why. Fixed this pass: the log now names the cause, and the shipped SPIR-V cache is used without the DLL; gate 2 re-run 3/3 twice after the fix** | N1 rest: run the **rebuilt** package on Windows and fill in the record in `docs/WINDOWS_RELEASE.md`. |
-| 5. Documentation | **Met on the post-rebase tree (2026-12-12)** | P6 closeout: `README`/`PLAN`/`OPEN_RFACTOR`/`PORTING`/`SUMMARY`/`SOURCES`/`INDEX`/knowledge topics now state MPL-2.0 + CC BY-SA 4.0 (the pre-rebase GPL wording is superseded and marked as such); `CHANGES.md` and `knowledge/CHANGELOG.md` carry the rebase entry; `check_docs` **quick/normal/full all `status=OK errors=0`** (`evidence/p5_ui_docs_gates.txt`). |
+| 5. Documentation | **Met at HEAD `b98e9ec` (2026-12-12)** | P6 closeout: `README`/`PLAN`/`OPEN_RFACTOR`/`PORTING`/`SUMMARY`/`SOURCES`/`INDEX`/knowledge topics now state MPL-2.0 + CC BY-SA 4.0 (the pre-rebase GPL wording is superseded and marked as such); `CHANGES.md` and `knowledge/CHANGELOG.md` carry the rebase entry; `check_docs` **quick/normal/full all `status=OK errors=0`** (`evidence/p5_final_gates2.txt`, `p5_ui_docs_gates.txt`). |
 | 6. Reproducible MSVC build | **Met — re-passed after the rebase (2026-12-12)** | `build_pc_msvc_full.sh --mode normal --jobs 4`: **354 objects ok / 0 fail, `link_exit=0`, `PASS: …/rfpc_msvc.exe`** (`evidence/rebase_p3_msvc9.log`) after `PLAT_SRCS` was brought back in line with `platforms/pc/CMakeLists.txt` (the stale list had 160 unresolved externals and — worse — the script used to *log* the failed link and exit 0; it now exits 1). Then the MSVC package's own race smokes: **RF1 quick PASS and GTR2 quick PASS, no `crash.dmp`** (`evidence/p5_msvc_smokes2.txt`, `--timeout 300` because the host was at load 9–12) — after fixing the crash the merge had reintroduced (`strtok_r` used with no prototype, so MSVC truncated the token pointer; details in the P3 line and `topics/msvc-probe-build.md`). `make_release.sh --mode normal` runs that chain end to end (`MAKE_RC=0`). |
 
 ## Current evidenced state (2026-12-11, final)
@@ -119,15 +119,20 @@ artifacts under `$HOME/tmp/opencode/`: evidence `p5_*.txt`, `rebase_p3_msvc*.log
 - **Numbers worth keeping:** GTR2 normal **Donington 30 → 7** (gate < 25) after the safety-car condition
   came back; MSVC link **160 unresolved → 0**; displaced-line audit **833 → 0 lost behaviours**;
   MSVC RF1 **crash → PASS** (undeclared `strtok_r`, `f3e997e`).
-- **Watch the host load:** several other users' jobs were at 9–12 on 8 cores during this session, and the
-  race smokes then need `--timeout 300` instead of 150 to finish their scripted work (`rc=124` with
-  `begin=0` at 150 s is the machine, not the code — check `uptime` before trusting a FAIL).
+- **Watch the host load, and keep the gate at its calibrated timeout:** several other users' jobs were at
+  9–12 on 8 cores during this session. Two traps measured here: at `--timeout 150` on a saturated host a
+  run can end with `begin=0` (it never got to the green — `uptime` first, then re-run); and at
+  `--timeout 300` the same track **accumulates more crash-track relocations simply because the sim runs
+  twice as long** (Donington 18 → 36, Barcelona 8 → 52, `ai_path` 5254 → 11500), which trips
+  `CRASH_LOOP=25`. **The gate is `--mode normal --timeout 150`** (`evidence/p5_gtr2_gates_calibrated.txt`);
+  300 is for diagnosis only, never for a pass/fail.
 - **Nothing is pushed** (12 commits ahead of `origin/main` at `a805064` + closeout): push only on an
   explicit request in the current prompt.
-- **Release/gate consistency:** gates 1–2 were run on the code at `a805064`; the closeout commit that
-  follows changes documentation only, so the release is rebuilt once after it (`make_release.sh --mode
-  normal`) to leave `BUILD_INFO` matching HEAD, and the clean-extract smoke plus RF1 quick and GTR2
-  normal are re-run on that build. Evidence files keep the names above.
+- **Release/gate consistency:** every gate above was re-run at `b98e9ec` (RF1 quick + normal, GTR2 quick
+  + normal at the calibrated timeout, UI full + click-through, MSVC RF1/GTR2 quick, `verify --root` on
+  both zips, `check_docs` full) — evidence `p5_final_gates2.txt`, `p5_gtr2_gates_calibrated.txt`,
+  `p5_rf1normal_ui_at_head.txt`, `p5_msvc_smokes2.txt`, `p5_make_release_final4.log`. This documentation
+  commit follows it, so the release is rebuilt once more afterwards to leave `BUILD_INFO` matching HEAD.
 - **Next, if the goal is publication** (not part of workstream P): the safety review's repo-side fixes —
   `SECURITY.md` / `.github/ISSUE_TEMPLATE/config.yml` → this repo's URLs, `.github/FUNDING.yml` → our own
   funding or none, `docs/CONTRIBUTING.md` rewritten for Open-GTR2, tracked `__pycache__` removed — then
@@ -393,14 +398,17 @@ Measured sizing (2026-12-11): upstream `152bfc8..ec971ca` = 263 added / 506 modi
   CC BY-SA 4.0 in `NOTICE`, and every doc that still claimed GPL-3.0-or-later as the current licence was
   corrected or marked superseded (README, PLAN, OPEN_RFACTOR, PORTING, knowledge SUMMARY/SOURCES/INDEX/
   topics).
-- **P5 [x] Full gate re-verification — done on the post-rebase tree (2026-12-12):** zig build green
-  (`build_pc_linux.sh`, 0 warnings) **and** MSVC build green (`link_exit=0`, 354 objects);
-  RF1 quick **PASS** + RF1 normal **2/2**; GTR2 quick **PASS** + GTR2 normal **3/3** (Donington 7);
-  UI smoke `--mode full` + gtr2nav click-through **PASS** (`race_begins=1 nav_nopage=0`, 24 steps);
-  `make_release.sh --mode normal` **`MAKE_RC=0`** (228 s) + `verify_release_artifact.sh --mode normal
-  --root` **PASS on both zips** (clean-extract Wine UI smoke); `check_docs` **quick/normal/full OK**.
-  Evidence: `evidence/p5_rf1_gates.txt`, `p5_gtr2_gates.txt`, `p5_ui_docs_gates.txt`,
-  `p5_make_release.log`, `p5_verify_root.txt`, `rebase_p3_msvc9.log`.
+- **P5 [x] Full gate re-verification — done on the post-rebase tree (2026-12-12), all re-run at HEAD
+  `b98e9ec`:** zig build green (0 warnings) **and** MSVC build green (`link_exit=0`, 354 objects, 0 ×
+  C4047); RF1 quick **PASS** + RF1 normal **2/2**; GTR2 quick **PASS** + GTR2 normal **3/3** at the
+  calibrated `--timeout 150` (Donington 18, Barcelona 8, Dubai 0); UI smoke `--mode full` + gtr2nav
+  click-through **PASS** (`race_begins=1 nav_nopage=0`, 24 steps); MSVC package's own RF1 quick +
+  GTR2 quick **PASS** (no `crash.dmp`); `make_release.sh --mode normal` **`MAKE_RC=0`** + `verify
+  --mode normal --root` **PASS on both zips**; `check_docs` **quick/normal/full OK**. Evidence:
+  `p5_final_gates2.txt`, `p5_gtr2_gates_calibrated.txt`, `p5_rf1normal_ui_at_head.txt`,
+  `p5_msvc_smokes2.txt`, `p5_make_release_final4.log`, `rebase_p3_msvc10.log`.
+  (Earlier runs: `p5_rf1_gates.txt`, `p5_gtr2_gates.txt`, `p5_ui_docs_gates.txt`, `p5_verify_root.txt`,
+  `p5_make_release.log` at `a805064` — same code, documentation-only commits after.)
 - **P6 [x] Closeout — done (2026-12-12):** `CHANGES.md` (rebase entry, newest-first), `README.md` (status +
   legal section now MPL-2.0/CC BY-SA 4.0), `docs/PLAN.md` (the GPL decision marked superseded),
   `docs/OPEN_RFACTOR.md`, `docs/PORTING.md`, `knowledge/SUMMARY.md`, `knowledge/SOURCES.md`,
