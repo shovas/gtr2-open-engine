@@ -1,5 +1,19 @@
 # Knowledge Changelog
 
+## 2026-12-11 22:00:43 -0500
+
+- **`topics/gtr2-ground-hat.md` — the session-handoff f64 patch was applied and REVERTED; byte 8 stays.**
+  Applying `memcpy(&y, r + 4, 8)` in `ship_leaf()` during the 0.8.1 re-homing made the shipped file answer
+  Barcelona's **stands/roofs** (relocations from y = 44–79 on the z = −195 straight) — geometry our scene
+  ground does not build, which byte 8's near-zero heights had masked. A 3 m plausibility filter was tried
+  and rejected (it cut real holes: Donington 15 → 68). Reverted to the gate-validated byte 8 with a KNOWN
+  ISSUE comment in the code. Recorded honestly: the A/B is incomplete (the f64 run also lacked the
+  safety-car fix and beat byte 8 on Donington 15 vs 48; f64+SC at `--timeout 150` never ran), the sky cars
+  (y up to 474) are **not** byte-8 ship answers, and the open question is a hole-vs-coverage filter
+  (candidate: AIW-corridor proximity) plus the K10 fourteen re-run. Also this session: `veh_ref`'s GTR2
+  fallbacks and the `ae01e44` safety-car fix were the two biggest re-homes (see the MISSION session
+  handoff for the full run matrix).
+
 ## 2026-12-11 17:25:00 -0500
 
 - **New topic `topics/upstream-licensing.md` — upstream relicensed to MPL-2.0; our baseline did not.**

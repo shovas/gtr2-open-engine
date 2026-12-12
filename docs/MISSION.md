@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-11 18:10:31 -0500_
+_Last updated: 2026-12-11 22:00:43 -0500_
 
 ## Mission (active)
 Deliver a Windows 10/11 x64 Open-GTR2 release that runs original GTR2 content (primary: `../isimotor/GTR2Steam`) via clean-room, evidence-backed behavior, with RF1 (`../isimotor/RF1Vanilla`) as regression canary.
@@ -97,6 +97,58 @@ This file is the **source of truth** for the current mission status and the deta
   guard allows manual runs) or supply a token; **no `gh`/token exists on this host** (external/manual).
   (2) GitHub-side metadata (description, topics, licence detection) likewise needs `gh` or a token.
   (3) The rebuild noted under gate 3.
+
+## Session handoff (2026-12-11 22:00) — P3 re-homing: build green, GTR2 normal 2/3
+
+**Resume here.** Everything from this session is committed through **`1ea973e`**; the tree is clean; the zig
+build is green (`./scripts/build_pc_linux.sh --jobs 8`). Session artifacts (all reproducible) live under
+`$HOME/tmp/opencode/`: `rebase_081.py`, `resolve_p.py`, `resolve_p2.py`, `rehome_shiphat.py`,
+`ourdiffs/*.diff`, and evidence `evidence/p3_*.txt`.
+
+- **Gate standing** (gate protocol `--mode normal --timeout 150 --jobs 3`, `evidence/p3_gtr2_normal7.txt`):
+  GTR2 normal **2/3** — Barcelona `crash-track=20` PASS, Dubai `3` PASS, **Donington `30` vs threshold 25**
+  (the one open number). GTR2 quick PASS (Donington `3`), RF1 quick PASS (`begin=1 green=1
+  crash-track=0 nan-pose=0 ai_path=4383`, `evidence/p3_rf1_quick2.txt`). Every run: `player-crash=0
+  nan-pose=0 green=1`. Not yet run post-merge: **UI smoke (`--mode full`, the gtr2nav click-through)**,
+  RF1 **normal**, `check_docs --mode normal`.
+- **Fixed this session** (commits `824db67`, `9b7531c`, `1ea973e`): GTR2 root detection/stub-menu/
+  first-start/bootstrap-CLI; the gtr2nav+menustart autotest chain; LIST_PROFILES player list + pool
+  fallback; K12 `.eng` fallback; K5 `green:` marker; `<EXPO>`/GenCtx + front_z diagnostics; the `.trk`
+  scene fallback + no-TDF default terrain + K8 refusal; the `mas_search_mas_try_open` NULL-write crash
+  (symbolized via a `-g` scratch build, `dist/rfpc-release-sym`); `rd32le→read_le32` + gmt's `rd32/rdf`;
+  **`veh_ref`'s GTR2 fallbacks** (`.cas` extension + GameData/Teams search — without them every race
+  model failed `no race model (spinner: gen not found)` 60×/run: no models, no `measure()`, sky cars);
+  the K11 **safety-car fix** (`ae01e44`) in upstream's refactored `ai_sc_rival`; the isfinite/NaN walk
+  guards (ai_lines, physics curves/wear, ai_perf `tab_read`), `track_nearest_wp` cycle guards; and the
+  shipped-HAT block + consults re-homed.
+- **Run matrix this session** (`crash-track`, Donington/Barcelona/Dubai): grafts-only `195/94/6` →
+  +NaN guards `39/51/9` → +ship(f64, veh_ref broken) `149/139/9` → +veh_ref fix `15/60/0` → +3 m filter
+  `68/62/11` → byte-8 revert `48/55/3` (all @200 s) → **+SC fix `30/20/3` @150 s (current)**.
+- **The shipped-HAT height decision (corrects the morning handoff's "apply the patch"):** the `f64 @ byte 4`
+  patch was applied and that run (`normal4`) showed relocations **from y = 44–79 on Barcelona's z = −195
+  straight** — with true heights the shipped file answers its **stands/roofs**, which our scene ground does
+  not build (byte 8's y ∈ [−2.51, 2.75] masked that by answering near track level). A 3 m plausibility
+  filter was tried and rejected (it cut real holes too: Donington 15 → 68). `ship_leaf` is back on the
+  gate-validated byte 8 with a KNOWN ISSUE comment. **Honest caveat:** the clean A/B is incomplete —
+  `normal4` (f64) also lacked the SC fix and beat byte-8's Donington (15 vs 48); an **f64+SC-fix @150 s
+  run was never made** and is a cheap experiment (one `memcpy` + one smoke) before settling. Detail:
+  `knowledge/topics/gtr2-ground-hat.md` → "The f64 field was applied and regressed gate 2".
+- **P3 tail (remaining displaced lines), in priority order:**
+  1. **Donington 30 → <25.** Read `dist/rfpc/run/donington_viper/log.txt`: known spots —
+     `(-175.16, 2.62, 217.33)` ×4 (ground-level hole) **and sky cars (y 20–139, e.g. ai0 from
+     `(676.54 139.39 -76.70)` at t=27)**. Sky cars are **not** the ship consult (byte-8 answers cannot
+     exceed 2.75) — candidates: collision/launch impulses, placement hints, or whatever the displaced
+     `gridplace`/`gridstage` probes used to reveal. Re-home those probes first: they are the forensics
+     for exactly this.
+  2. Diagnostic/robustness lines still displaced: `grid_note` (track.c), the ai.c journal deltas
+     (8192 buffer, `line[1280]`, gridplace/gridstage), sky.c guards, `fp_add`'s K9 double guard
+     (now in `track_sun.c:133`), the WakeLead malloc check, vk_frame N5(b) first-frame line.
+  3. **MSVC track (P5):** VLA → fixed-`[260]`/malloc sweep (52+ sites: race.c, apps_*, main_*,
+     net_race.c…), the terrain tokenizer (`strtok_r` → manual, MSVC CRT), verify `cmake/sources.cmake` +
+     `build_pc_msvc_full.sh`'s list carry upstream's new files (`ai_tick`, `physics_*`, `track_*`,
+     `mbody_unrolled`…), then the MSVC build + MSVC smokes.
+  4. Then P4 (MPL `LICENSE`/`NOTICE`/`THIRD_PARTY_NOTICES` + SPDX sweep + `jca` provenance + CC BY-SA 4.0
+     docs) → P5 (all six gates incl. `make_release.sh`) → P6 (docs closeout).
 
 ## Current evidenced state (2026-12-10 12:34)
 - **Repository:** pushed through `fc466c4` (23 commits); local and unpushed: `89e87d0` (K11 fix), `487da58` (docs), `137d8ea` (I9 staging fix) and this doc update. Push only on an explicit current-prompt request; the pre-push hook prints the commit count.
@@ -265,8 +317,9 @@ Measured sizing (2026-12-11): upstream `152bfc8..ec971ca` = 263 added / 506 modi
   LIST_PROFILES, the `<EXPO>` cut, the K12 `.eng`/`.tyr` fallbacks, the K5 `green:` marker, the reloc journal),
   K9 `isfinite` guards, N5(b) first-frame line, the track terrain tokenizer; **plus the VLA→fixed-`[260]` sweep**
   upstream's restructured code needs again for the MSVC build; then verify `cmake/sources.cmake` and the MSVC source
-  list carry both file sets (our `jca*` **and** upstream's new files) and build. **The tree is mid-merge and
-  UNCOMMITTED — do not `git reset`/`checkout` it.**
+  list carry both file sets (our `jca*` **and** upstream's new files) and build. **Status at session end
+  (2026-12-11 22:00): build green, RF1 quick PASS, GTR2 quick PASS, GTR2 normal 2/3 — see the
+  “Session handoff (2026-12-11 22:00)” section above; committed through `1ea973e`, tree clean.**
 - **P4 [ ] Relicense the result:** `LICENSE` = MPL-2.0 (upstream's text), `NOTICE` = upstream's 0.8.1 name rules + our identity/import provenance + the CC BY-SA 4.0 documentation statement, `THIRD_PARTY_NOTICES.md` = upstream's MPL rewrite + our build deltas (no FFmpeg/Bink, glslang DLLs, vendored `packs/licenses/*`); our own code files gain `SPDX-License-Identifier: MPL-2.0`; `game/jca_tables_gpl2.c` re-based on its true provenance (Schneier's reference code via di-mgt, "may be freely distributed" — verify the constants against a permissive reference; optional rename); `PROJECT_MODIFIED "Open-GTR2"` stays (the MPL NOTICE's name rule); docs/knowledge marked CC BY-SA 4.0.
 - **P5 [ ] Full gate re-verification:** zig + MSVC builds, RF1 quick+normal, GTR2 quick+normal, UI smoke incl. click-through, `make_release.sh --mode normal` + `verify_release_artifact.sh --mode normal --root`, `check_docs` quick/normal/full — all six gates re-evidenced on the MPL tree.
 - **P6 [ ] Closeout:** CHANGES/README/FEATURES/CAPABILITIES/DEPENDENCIES/WINDOWS_RELEASE + knowledge (topic update, INDEX, CHANGELOG), gate table updated.

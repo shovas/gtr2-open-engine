@@ -473,6 +473,32 @@ Evidence: `evidence/handoff_shiphat_record_layout.txt`, `evidence/handoff_ground
 `evidence/k11_zhuhai_ground_query.txt`. Scripts (machine-local):
 `$HOME/tmp/opencode/zhuhai_ground_query.py`, `zhuhai_grid_probe.py`.
 
+## The f64 field was applied and regressed gate 2 — byte 8 stays (2026-12-11, second session)
+
+Applied the handoff patch in `ship_leaf()` (`memcpy(&y, r + 4, 8)`) during the 0.8.1 re-homing and measured
+it against the gates. **The run with true heights showed relocations from y = 44–79 on Barcelona's z = −195
+straight** (`reloc: ai8 from (-470.41 67.65 -13.07)`, repeated): with true heights the shipped file answers
+its **stands and roofs**, which our scene ground does not build — byte 8's y ∈ [−2.51, 2.75] had masked the
+coverage difference by answering near track level everywhere. A plausibility filter (reject a shipped answer
+more than 3 m above any surface of ours at the same point) could not separate the two classes: it rejected
+real holes too (Donington 15 → 68 in one A/B). **Reverted to byte 8** — the configuration of the
+gate-validated final artifacts (4/15/0) — and `ship_leaf()` now carries a KNOWN ISSUE comment saying all
+of this.
+
+**Honest caveat:** the clean A/B is incomplete. The f64 run also lacked the re-homed safety-car fix and
+still beat byte 8 on Donington (15 vs 48 at 200 s); an **f64 + SC-fix run at the gate protocol
+(`--timeout 150`) was never made** and is a cheap experiment (one `memcpy`, one smoke) before this is
+settled either way. What the runs did prove: the sky cars (y 20–474) are **not** produced by byte-8 ship
+answers (they cannot exceed 2.75), so a second, unidentified launch/placement source exists — the
+displaced `gridplace`/`gridstage` probes are the forensics for it.
+
+**Open design question before the f64 field can return:** how to tell a *hole* (ship answer ≈ our
+surrounding ground — accept) from a *coverage difference* (stand/roof, metres above anything of ours —
+reject). Candidate not yet tried: proximity to the AIW corridor (holes are on the line, stands beside it).
+Then re-run K10's fourteen.
+
+Evidence: `evidence/p3_gtr2_normal{3,4,5,6,7}.txt`; session handoff in `docs/MISSION.md`.
+
 ## Remaining
 - **The `ship_leaf()` height-field fix above** (root-caused, patch written, not applied) — then
   re-run the 14 K10 tracks and re-verify gate 2; and decide whether Zhuhai's 0.83 m grid drop is
