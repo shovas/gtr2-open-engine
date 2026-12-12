@@ -53,6 +53,7 @@ _Gates are unchanged from the pre-rebase mission (discipline: gates change only 
 - **Builds:** zig green with no warnings (`build_pc_linux.sh`); MSVC `link_exit=0`, 354 objects; `make_release.sh --mode normal` `MAKE_RC=0` from the committed tree, both zips `verify: PASS`, `dirty=false`, `BUILD_INFO source_commit == HEAD`.
 - **CI, measured locally and now green (2026-12-12):** `scripts/ci_preflight.sh --mode normal` runs all seven steps of `build-check.yml` and reports **every step green** (`evidence/q5_ci_preflight.txt`). What it took: cherry-picking upstream's two fixes (`4e960fe`, `05e435b` — `code_quality.py` was syntactically broken at `ec971ca`, `filefuzz/whole_ai.c` lacked `ai_formwatch.c`), the three readability figures (headers, `sub_…` comments, four long functions), and a two-interpreter rule on this host (`python3` has `ziglang`; `doc_refs.py` needs ≥3.11 — CI runs 3.12). **Not yet verified:** the real Actions run (Q7, needs an explicit push request).
 - **Readability figures:** at 0 before Q2–Q4 (`long_functions` was 4, `exe_addresses` 2, `missing_headers` 3 — measured with upstream's fixed script; upstream's tree was already 0/0/0, ours matched the pre-merge baseline). `code_quality.py --check --base origin/main` now exits 0 (`evidence/q4_long_functions.txt`).
+- **Publication readiness (2026-12-12):** **R1–R7 and R9 `[x]`** — the account name is gone from the tree (27 files now read `$HOME/...`), `SECURITY.md`/the issue templates/`FUNDING.yml`/`docs/CONTRIBUTING.md` are this repository's, 40 tracked `.pyc` are untracked and ignored, no doc sends a reader to one of upstream's nine absent private tools, and the history-wide scan found **zero secrets and zero game-asset extensions**. **Two publication blockers remain:** **R10** (the account name is still in the git *history* — 1226 occurrences over 53 commits — and removing it needs an explicit request because it rewrites history) and **R8** (GitHub-side settings, external).
 - **Upstream:** `upstream/main` is `18a0db3`, **2 commits ahead of the `ec971ca` we merged** (fetched during the 2026-12-12 investigation; remote-tracking refs only).
 - **Host:** shared machine, load varied 1.6 → 12 during this session; race smokes need `--timeout 150` for a gate and a loaded host can turn that into `begin=0` (see S4).
 
@@ -88,32 +89,35 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
 
 - **R1 [x] P0 — Remove the account name from the repository — done 2026-12-12.** Measured before: **125 occurrences of `$HOME` in 64 files** (the `$HOME` above is what they read now). **27 files changed** (19 in docs/knowledge, 8 scripts), every occurrence in an expandable context (no single quotes), so the scripts keep working with `$HOME/...`: `build_pc_linux.sh` resolves `VULKAN_SDK` correctly and `smoke_rf1_wine.sh` passes on its new defaults. The convention and every override are documented in `DEPENDENCIES.md`.
   - **Decision, recorded (a revision of this task as planned):** `/home/agentshare` (53 in 19 files) and the `gtr2.1` decomp-project name are **kept**. They carry no personal identifier; `/home/agentshare` is one of the local exceptions `AGENTS.md` names and `scripts/check_docs.py --mode normal` *requires* in `AGENTS.md` and `DEPENDENCIES.md`; the `gtr2.1` mention **is** the clean-room constraint ("do not copy from it"), worth more published than hidden; and redacting them here while the checker demands them there would give knowledge two spellings of one path, against discipline §4's exact retrieval context.
-  - **Acceptance:** `git grep -o $HOME | wc -l` → 0; the scripts still run (one build + one smoke); `check_docs --mode full` `status=OK`. **Met.**
+  - **Acceptance:** `git grep -o $HOME | wc -l` → 0 outside this record of the measurement; the scripts still run (one build + one smoke); `check_docs --mode full` `status=OK`. **Met.**
   - **Evidence:** `evidence/r1_paths.txt`, `r1_build_after_path_change.log`, `r1_smoke_after_path_change.txt`. **Depends on:** nothing.
-- **R2 [ ] P0 — `SECURITY.md` → this repository.** It currently points private reports at `retromodding90/Open-rFactor`'s advisory URL and names upstream's supported versions; it must name this repo's own advisory URL (available once public) and its own supported version (`VERSION`).
-  - **Acceptance:** no `retromodding90/Open-rFactor` URL left in `SECURITY.md`; `check_docs` OK.
-  - **Evidence:** `evidence/r2_security.md` diff. **Depends on:** R8 for the final URL (can be written as a relative "Security tab" instruction meanwhile).
-- **R3 [ ] P0 — `.github/ISSUE_TEMPLATE/config.yml` → this repository** (both contact links currently open upstream's README/SECURITY).
-  - **Acceptance:** both URLs resolve inside this repository; `check_docs` OK.
-  - **Evidence:** `evidence/r3_issue_templates.txt`. **Depends on:** R8 for the final URLs.
-- **R4 [ ] P0 — `.github/FUNDING.yml` → ours or removed.** It currently routes the Sponsor button to **upstream's Patreon** (`patreon.com/cw/RetroModding`) — wrong on a fork, and money-moving. Prefer removing it until this project has its own funding address.
-  - **Acceptance:** no upstream funding address in the file (or the file is gone); `check_docs` OK.
+- **R2 [x] P0 — `SECURITY.md` → this repository — done 2026-12-12.** It now names **this** repository's advisory URL (`https://github.com/shovas/gtr2-open-engine/security/advisories/new`), says which version is supported (the newest release of **this** repository, with `VERSION` explained as the *inherited* engine version `0.8.1`, not this project's release number), and scopes the report to `rfpc.exe` + this repository's code + the release packages, with upstream's launcher explicitly **out** of scope. The fallback sentence covers the case where private vulnerability reporting is not yet enabled (R8 pairs with it).
+  - **Acceptance:** no `retromodding90/Open-rFactor` URL left in `SECURITY.md`; `check_docs` OK. **Met** (`git grep -c 'retromodding90/Open-rFactor' -- SECURITY.md` → 0; `status=OK`).
+  - **Evidence:** `evidence/r2_security.md`. **Depends on:** R8 for enabling the button (the text already instructs the fallback).
+- **R3 [x] P0 — `.github/ISSUE_TEMPLATE/config.yml` → this repository — done 2026-12-12.** Both contact links now open `shovas/gtr2-open-engine`'s `SECURITY.md` and `README.md`; all four `.github` YAML files parse.
+  - **Acceptance:** both URLs resolve inside this repository; `check_docs` OK. **Met.**
+  - **Evidence:** `evidence/r3_issue_templates.txt`. **Depends on:** nothing (the slug comes from `git remote get-url origin`).
+- **R4 [x] P0 — `.github/FUNDING.yml` → ours — done 2026-12-12.** **Decision (R4 allowed either):** this project *does* have its own address — README.md's "Support My Work" (`https://www.shovas.ca/wiki/Support`) — so the Sponsor button was **repointed there** rather than the file removed. Upstream's Patreon is gone from the file entirely.
+  - **Acceptance:** no upstream funding address in the file; `check_docs` OK. **Met** (`grep -c patreon.com` → 0; `status=OK`).
   - **Evidence:** `evidence/r4_funding.txt`. **Depends on:** nothing.
-- **R5 [ ] P0 — Rewrite `docs/CONTRIBUTING.md` for Open-GTR2.** It currently speaks as Open-rFactor ("this repository receives one commit for each version", "no pull requests", links to upstream's Releases). Decide and state this project's actual policy (issues welcome / PRs welcome / none), the checks a contributor runs (`ci_preflight.sh` once Q6 exists), and the licence/name rule from `NOTICE`.
-  - **Acceptance:** no upstream-only claims; a contributor can follow it end to end; `check_docs` OK.
-  - **Evidence:** `evidence/r5_contributing.txt`. **Depends on:** Q6 (so it can point at a real command).
-- **R6 [ ] P0 — Repository hygiene: the 38 tracked `__pycache__/*.pyc`.** `.gitignore` has no `pyc`/`__pycache__` rule (that is how two more appeared and were removed in `13174e8`). Add the rules, `git rm -r --cached` the tracked ones, confirm nothing breaks (`check_docs`, `compileall` with a redirected cache).
-  - **Acceptance:** `git ls-files '*.pyc'` → 0; `check_docs --mode full` OK.
+- **R5 [x] P0 — `docs/CONTRIBUTING.md` rewritten for Open-GTR2 — done 2026-12-12.** **Policy decided:** issues welcome, pull requests welcome, behaviour changes discussed in an issue first — upstream's "no pull requests" rule is now stated as *upstream's*, not ours. It carries the sections the code and workflows cite by name (**"Required checks"** ← `build-check.yml`, `tools/check_all.py`, `tools/smoke.py`; **"The checks GitHub runs"** ← `build-pc.yml`, `tools/ci_pc.py`; **"Clean room (non-negotiable)"** ← `docs/specs/exe_map.md`), a real command list (`ci_preflight.sh`, `check_docs`, the three smokes with `--timeout 150`), and the licence/name rule from `NOTICE`. Its old "README, *Build rfpc from source*" pointer was dead — README has no such section — so the build steps now name the scripts that exist. `docs/ROADMAP.md`'s preamble (which claimed "the project takes no pull request") was corrected with it.
+  - **Acceptance:** no upstream-only claims; a contributor can follow it end to end; `check_docs` OK. **Met.**
+  - **Evidence:** `evidence/r5_contributing.txt`. **Depends on:** Q6.
+- **R6 [x] P0 — tracked `__pycache__/*.pyc` — done 2026-12-12** (commit `6bd674d`). `.gitignore` gained `__pycache__/` + `*.pyc`; **40** tracked `.pyc` were untracked while staying on disk; `git check-ignore` confirms the rule, so neither `compileall` nor `git add -A` can bring them back (two had already been swept into `8d70cc0` that way).
+  - **Acceptance:** `git ls-files '*.pyc'` → 0; `check_docs --mode full` OK. **Met.**
   - **Evidence:** `evidence/r6_pyc.txt`. **Depends on:** nothing.
-- **R7 [ ] P1 — Docs that reference tools this repository does not have.** Nine: `make_public_release.py`, `make_release_package.py`, `publish_release.py`, `site_stats.py`, `spin_preview.py`, `matsurvey.py`, `matte_pair.py`, `steer_rec.py`, `texsurvey.py`. Most are inherited from upstream's *private* workflow (`tools/public_release.txt` markers in `code_quality.py` show the pattern). Mark each as "upstream's private repository" or drop the sentence, so a reader is never sent to a missing file.
-  - **Acceptance:** no doc tells a reader to run a file that is absent; `check_docs` OK.
-  - **Evidence:** `evidence/r7_missing_tools.txt`. **Depends on:** nothing.
+- **R7 [x] P1 — docs that reference tools this repository does not have — done 2026-12-12.** All nine confirmed absent, then annotated: `docs/PORTING.md` (11 hits) by one blanket statement in its "In this repository" preamble, `docs/ROADMAP.md` (2) by a preamble that says the roadmap is inherited and names its private tools, and `docs/THIRD_PARTY_CONTENT.md` / `docs/MULTIPLAYER.md` / `docs/specs/spec_materiaux_textures.md` (6) inline with "an Open-rFactor private-repository tool, not published in this checkout". `tools/check_all.py` already *skipped* `site_stats` with its reason (its docstring now says so), `tools/code_quality.py`'s two comments name the export tool as upstream's, `knowledge/topics/upstream-licensing.md`'s diffstat line now says 0.8.0 had `spin_preview.py` and 0.8.1 removed it, and the two `game/*.c` comments say the picture tool is not published here.
+  - **Acceptance:** no doc tells a reader to run a file that is absent; `check_docs` OK. **Met** — a re-scan with a ±5-line window finds **0 unannotated** references; `compileall` rc=0; `code_quality` still green; `status=OK`.
+  - **Evidence:** `evidence/r7_missing_tools.txt`, `evidence/r7_build.log`. **Depends on:** nothing.
 - **R8 [ ] P1 — GitHub-side settings (external/manual, needs the account).** With the repo still private and no `gh`/token on this host: description + topics, **secret scanning + push protection**, **private vulnerability reporting** (pairs with R2), branch protection on `main` (require the "Build check" workflow), and one manual `workflow_dispatch` of `build-pc.yml` while private (its own comment says a private Windows runner costs double minutes — decide with the owner).
   - **Acceptance:** each item ticked with the setting's name and date here.
   - **Evidence:** `evidence/r8_github_settings.txt`. **Depends on:** Q7 (the workflow must be green before it is required).
-- **R9 [ ] P1 — Re-run the publication safety scan at the release commit.** The 2026-12-11 review found **no secrets, no game assets, no PII beyond machine-local paths** — repeat it on the tree as published: history-wide blob scan (keys/tokens), `.gitignore` completeness, tracked-binary census, and the path census from R1.
-  - **Acceptance:** zero secrets/keys, zero game-asset extensions, path counts at the documented exceptions.
+- **R9 [x] P1 — publication safety scan re-run — done 2026-12-12, and it found a blocker.** History-wide (2373 unique blobs): **zero secrets/keys** of any known shape; **zero game-asset extensions** anywhere in the history's paths; every tracked binary is the project's own content with a licence file beside it (`packs/{weather,pitcrew,steering,wheels}`, `themes/**`); `.gitignore` complete; HEAD path census at the documented exceptions. **Finding:** R1 redacted the *tree*, not the *history* — `$HOME` survives in **1226 text-blob occurrences across 53 commits** (plus 42 historical `.pyc`, each embedding the absolute path). Publishing as-is would expose the account name and machine layout. That needs a **history rewrite**, which AGENTS.md permits only on an explicit user request → **R10**.
+  - **Acceptance:** zero secrets/keys, zero game-asset extensions, path counts at the documented exceptions. **Met for the tree and for secrets/assets**; the history leak is recorded as R10 rather than silently accepted.
   - **Evidence:** `evidence/r9_publication_scan.txt`. **Depends on:** R1, R6.
+- **R10 [ ] P0 (new, from R9) — Redact the account name from the git HISTORY before publication.** 1226 occurrences in 260 text blobs over 53 commits (`docs/MISSION.md` 656, `scripts/build_pc_msvc_full.sh` 212, `CHANGES.md` 93, the three smoke scripts ~100, …), plus 42 historical `.pyc`. **Needs an explicit user request**, because it rewrites history (AGENTS.md "Rewrite history only when the user explicitly asks"). Two shapes: (a) `git filter-repo` replacing `$HOME` → `$HOME` across all commits, or (b) publish a **squashed** single-commit history of the current tree (the redacted one) and keep this history private. (b) is cheaper and loses the audit trail; (a) keeps it and rewrites every commit SHA.
+  - **Acceptance:** after the chosen rewrite, `git log --all -S'$HOME'` returns nothing and `evidence/r9_publication_scan.txt` §5 is superseded by a green re-run; the user's choice recorded here.
+  - **Evidence:** `evidence/r10_history_redact.txt`. **Depends on:** the user's go-ahead, then R9.
 
 ### Workstream S — Verification depth and gate robustness (P1)
 
@@ -184,14 +188,19 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 | O — Closeout | Gate audit, commit slices, hashes, final report, secrets re-scan, deferred backlog recorded. | archive |
 | **P — MPL-2.0 rebase on 0.8.1** | **Complete 2026-12-12:** merge applied and re-homed (0 lost behaviours), VLA sweep (MSVC links), `PLAT_SRCS` brought back in line with `CMakeLists.txt`, `strtok_r` prototype crash fixed, relicensed (654 MPL-2.0 files, jca provenance verified), all gates re-run, docs restated. | `evidence/p3_displaced_final.txt`, `p4_jca_pi_verification.txt`, `p5_*.txt` |
 
-## Session handoff (2026-12-12 15:15) — Q1–Q6 done; Q7 (push) and workstream R are next
+## Session handoff (2026-12-12 15:45) — Q1–Q6 and R1–R7, R9 done; workstream S is next
 
-- **Resume here:** **Q1–Q6 are `[x]`** — upstream's two CI fixes are in (`4e960fe`, `05e435b`, cherry-picked
-  because our histories are unrelated), the three readability figures are at 0, `scripts/ci_preflight.sh`
-  runs every `build-check.yml` step green (`--mode normal`, 322 s; `--mode quick`, 32 s), and RF1 quick +
-  GTR2 quick + UI quick PASS after the four function splits. **Next:** **R** (publication readiness —
-  R1 path redaction, R2 `SECURITY.md`, R3 issue templates, R4 `FUNDING.yml`, R5 `CONTRIBUTING.md`, R6
-  tracked `.pyc`, R7 docs pointing at absent tools), then S/T. **Q7 waits for your explicit push request.**
+- **Resume here:** **Q1–Q6 `[x]`** (upstream's two CI fixes cherry-picked as `4e960fe`/`05e435b`, the three
+  readability figures at 0, `scripts/ci_preflight.sh --mode normal` all seven steps green) and **R1–R7, R9 `[x]`**
+  (the account name out of the tree, this repository's `SECURITY.md`/issue templates/`FUNDING.yml`/
+  `CONTRIBUTING.md`, 40 `.pyc` untracked, the nine absent upstream tools annotated away, history-wide scan green
+  for secrets and game assets). **Next:** **S** (S1 `check_all.py`, S2 `make_release --mode full`, S3 `strtof`
+  A/B, S4 gate normalisation), then T. **Blocked on you:** **Q7** (push), **R10** (redact the account name from
+  the git history — rewriting history needs your explicit request), **R8** (GitHub settings), **U1–U3** (a Windows
+  host).
+- **New blocker found by R9, do not rediscover it:** `$HOME` is gone from the *tree* but still in the
+  **history** — 1226 text-blob occurrences over 53 commits (`docs/MISSION.md` 656 of them) plus 42 historical
+  `.pyc`. `evidence/r9_publication_scan.txt` §5 has the by-path table; **R10** has the two fixes.
 - **Two facts not to re-derive:** (1) our git history and upstream's are **unrelated** (`git merge` refuses;
   use `cherry-pick`, and prove "caught up" by `git diff HEAD upstream/main -- <files>`, not by
   `HEAD..upstream/main`, which lists all of upstream); (2) this host needs **two interpreters** —
@@ -199,11 +208,12 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
   is what produced 366 fake compile failures.
 - **Do not re-derive:** the gate is `--mode normal --timeout 150`; `300` doubles `crash-track` and fails the
   gate artificially; a loaded host turns `150` into `begin=0`. Check `uptime` before trusting a FAIL.
-- **State:** HEAD == the commit in `dist/open-gtr2-win64{,-msvc}.zip`'s `BUILD_INFO` (`dirty=false`, both
-  zips `verify: PASS` — rebuilt after every documentation commit so `verify_release_artifact.sh` keeps
-  passing without `--allow-head-diff`), pushed (not by this agent), repository still private. **The release
-  predates Q1–Q6's code changes: rebuild it once those are committed** (the four splits touch `main.c`,
-  `track.c`, `ai_field.c`).
+- **State:** HEAD == the commit in `dist/open-gtr2-win64{,-msvc}.zip`'s `BUILD_INFO` at the time it was built
+  (`dirty=false`, both zips `verify: PASS` — the release is rebuilt after each batch of commits so
+  `verify_release_artifact.sh` keeps passing without `--allow-head-diff`), pushed (not by this agent),
+  repository still private. **The release predates Q1–Q7's and R1–R9's changes** (the four splits touched
+  `main.c`, `track.c`, `ai_field.c`; R7 touched two more `.c` comments): **rebuild it once S/T land** — that is
+  the "final HEAD" the gate wording asks for.
 
 ## Evidence index (key current paths)
 
@@ -211,7 +221,8 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 - Gates at `b98e9ec`: `evidence/p5_final_gates2.txt` (verify ×2, RF1 quick, check_docs full), `p5_gtr2_gates_calibrated.txt` (normal 3/3 + quick), `p5_rf1normal_ui_at_head.txt` (normal 2/2 + UI full/click-through), `p5_msvc_smokes2.txt` (MSVC RF1 + GTR2 quick, no `crash.dmp`)
 - Release: `evidence/p5_make_release_final5.log` (`MAKE_RC=0` at `553d43a`), `p5_make_release_final4.log`, `p5_verify_root.txt`; hashes in `dist/*.SHA256SUMS.txt`
 - The MSVC crash that was found and fixed: `evidence/p5_msvc_smokes.txt` (before: crash at4 s), `rebase_p3_msvc9.log`, the minidump `dist/rfpc_msvc/run/crash.dmp`, and the technique's write-up in `knowledge/topics/msvc-probe-build.md`
-- CI measurement: `evidence/q*.txt` (to be created); the one-off runs of this session were printed to the session log and are reproducible with the commands in Q5
+- CI: `evidence/q5_ci_preflight.txt` (all seven `build-check.yml` steps green, 322 s), `q6_preflight_script.txt` (shellcheck + `--mode quick` 32 s), `q1_upstream_merge.log`, `q2_headers.txt`, `q3_exe_addresses.txt`, `q4_long_functions.txt`, `q4_smokes_after_split.txt`, `q4{a..e}_build.log`
+- Publication readiness (workstream R): `evidence/r1_paths.txt` (125 → 0 at HEAD), `r1_build_after_path_change.log`, `r1_smoke_after_path_change.txt`, `r2_security.md`, `r3_issue_templates.txt`, `r4_funding.txt`, `r5_contributing.txt`, `r6_pyc.txt`, `r7_missing_tools.txt`, `r7_build.log`, **`r9_publication_scan.txt`** (secrets 0, game assets 0, `.gitignore`, path census, **and §5's history finding**)
 - GTR2/RF1 ground truth: `knowledge/topics/gtr2-ground-hat.md` (HAT format + inherited vs port-difference holes), `gtr2-safety-car-and-traffic.md`, `gtr2-grid-placement.md`, `autotest-log-forensics.md`
 - Machine-local roots: `$HOME/tmp/opencode/evidence/` (evidence), `.../game-installs/{GTR2Steam,RF1Vanilla}` (writable copies), `.../extract/` (clean extracts)
 
@@ -219,6 +230,7 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 
 - **External/manual (not on this host):** gate 4 native Windows GUI click-through (**U1**), the PowerShell smoke (**U2**), the first `build-pc.yml` run and GitHub-side settings (**U3**, **R8**) — no `gh`/token here.
 - **Push:** only on an explicit current-prompt request; the pre-push hook prints the commit count. Q7 is written that way on purpose.
+- **Publication blocker R10:** the account name `$HOME` is out of the tree but **still in the git history** (1226 occurrences, 53 commits, 260 text blobs + 42 historical `.pyc`). Removing it rewrites history, which AGENTS.md allows only on an explicit user request; until then the repository must not be made public. Details: `evidence/r9_publication_scan.txt` §5.
 - **CI:** locally **green on all seven steps** (`evidence/q5_ci_preflight.txt`, `PREFLIGHT_RC=0`); the repository **is** pushed, so the Actions run of that push is the remaining unknown — it has not been read from here (no `gh`/token on this host), which is what **Q7** is for. Q7 also stays blocked on the push policy: only an explicit current-prompt request pushes.
 - **Technical risks:** gate 2's raw `crash-track` threshold is timeout/load sensitive (S4); K11 mechanism 2 leaves some tracks unclean (S5, S6); "pure MSVC" is true for the C engine only — glslang/SPIRV DLLs are zig-built; machine-local toolchain defaults (`VS2010_ROOT`, SDK7.1, Wine) remain but are all overridable; `strtof` A/B still open (S3).
 - **Scope discipline:** do not mark the mission complete while any gate is unmet or unrecorded; do not push without an explicit request; never commit game assets, runtime state or secrets.
@@ -228,12 +240,13 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 - [x] **Q1–Q5:** upstream's two commits taken in (`4e960fe`, `05e435b`); `missing_headers`/`exe_addresses`/`long_functions` at 0; one recorded local CI preflight, all seven steps green (`evidence/q5_ci_preflight.txt`).
 - [x] **Q6:** `scripts/ci_preflight.sh` exists, is `--mode`-aware, shellcheck-clean and documented in `AGENTS.md`/`DEPENDENCIES.md` (`evidence/q6_preflight_script.txt`).
 - [ ] **Q7:** pushed on explicit request; GitHub Actions "Build check" green (run URL recorded).
-- [ ] **R1–R7:** machine-local paths genericised to the documented exceptions; `SECURITY.md`, issue templates, `FUNDING.yml`, `CONTRIBUTING.md` are this project's; no tracked `.pyc`; no doc points at a missing tool.
-- [ ] **R8–R9:** GitHub settings recorded; publication safety scan re-run at the release commit, zero findings.
+- [x] **R1–R7, R9:** machine-local paths genericised to the documented exceptions (`$HOME` → `$HOME`, 0 left at HEAD); `SECURITY.md`, issue templates, `FUNDING.yml`, `CONTRIBUTING.md` are this project's; no tracked `.pyc` (40 untracked); no doc points at a missing tool (0 unannotated); publication scan green for secrets, game assets and `.gitignore` (`evidence/r9_publication_scan.txt`).
+- [ ] **R10:** the account name is gone from the **git history** too (R9 found 1226 occurrences over 53 commits) — needs an explicit user request, because it rewrites history.
+- [ ] **R8:** GitHub settings recorded (external/manual).
 - [ ] **S1–S4:** `check_all.py` run once; `make_release --mode full --root` run once; `strtof` A/B verdict written; gate 2 normalised and timeout-documented.
 - [ ] **S5/S6:** K11 follow-ups fixed or documented; the full sweep only on explicit request.
 - [ ] **T1–T5:** `minidump_bt.py` reproduces the recorded stack; upstream-sync policy in `knowledge/SOURCES.md`; mission/knowledge kept current after each workstream; tag decision recorded; independent review done.
 - [ ] **U1–U3** closed or explicitly re-recorded as external blockers with artifact, steps and capture template.
 - [ ] Gates 1, 2, 3, 5, 6 re-evidenced **after** Q/R/S changes land (a green CI tree must still pass them), gate 4 recorded.
 
-**Mission status: gates 1, 2, 3, 5, 6 Met on the rebase; gate 4 blocked externally. The mission is not complete: the repository's own CI must be green (Q) and the publication blockers removed (R) before the release can be published.**
+**Mission status: gates 1, 2, 3, 5, 6 Met on the rebase; gate 4 blocked externally. The mission is not complete: the repository's own CI must be green on Actions (Q7, needs an explicit push request) and the publication blockers removed (R10's history redaction, R8's GitHub settings) before the release can be published.**

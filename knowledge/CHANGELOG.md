@@ -1,5 +1,28 @@
 # Knowledge Changelog
 
+## 2026-12-12 15:45:00 -0500
+
+- **Workstream R (publication readiness) — R1–R7 and R9 `[x]`; R8 external, R10 new.** What is now true and
+  should not be re-derived: (1) **`$HOME` is the only form of the machine-local root in the tree** — 125
+  occurrences of the account name across 64 files became `$HOME/...` in 27 files, every one of them in an
+  expandable context, so the scripts still run (`build_pc_linux.sh` resolves `VULKAN_SDK`, the RF1 smoke passes
+  on its new defaults). `/home/agentshare` (53 in 19 files) and the `gtr2.1` mention are **kept on purpose**: the
+  doc checker *requires* the former in `AGENTS.md`/`DEPENDENCIES.md`, and the latter is the clean-room rule
+  itself. (2) `SECURITY.md`, both issue-template contact links and `FUNDING.yml` now name
+  `shovas/gtr2-open-engine` (the slug is `git remote get-url origin`); `FUNDING.yml` was **repointed** at this
+  project's own address (README's "Support My Work") rather than deleted, because one exists. (3)
+  `docs/CONTRIBUTING.md` was rewritten for Open-GTR2 with an explicit policy — issues and pull requests welcome,
+  behaviour changes discussed in an issue first — keeping the three section headings the code and workflows cite
+  by name (`Required checks`, `The checks GitHub runs`, `Clean room (non-negotiable)`), and `docs/ROADMAP.md`'s
+  preamble (which still claimed "no pull requests") was corrected with it. (4) The nine tools upstream keeps in
+  its **private** repository are named as such everywhere they were cited (a blanket statement in
+  `docs/PORTING.md`'s preamble, inline wording elsewhere), and `tools/check_all.py` already skipped `site_stats`
+  with its reason. (5) **R9's finding, the one thing to remember:** redacting the tree does not redact the
+  history — `$HOME` survives in **1226 occurrences over 53 commits** (plus 42 historical `.pyc`), so
+  publishing as-is would expose the account name and machine layout; fixing it is **R10** and needs an explicit
+  user request because it rewrites history (filter-repo, or publish a squashed history). Secrets: **0** in all
+  2373 reachable blobs; game-asset extensions: **0** anywhere in the history's paths.
+
 ## 2026-12-12 15:15:00 -0500
 
 - **Workstream Q (CI green) done — Q1–Q6 `[x]`, Q7 waits for an explicit push request.** What it took,
