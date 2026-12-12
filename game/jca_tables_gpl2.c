@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-2.0-only */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* JCA (Race 07 / SimBin) Blowfish tables and version keys.
  * Derived from wtcced 0.3.5 by Luigi Auriemma (http://aluigi.altervista.org/papers/wtcced.zip),
@@ -6,12 +6,17 @@
  * are therefore redistributed under GPLv2; see http://www.gnu.org/licenses/gpl-2.0.txt.
  * Mechanical C conversion for Open-GTR2; data kept as-is.
  *
- * Provenance, checked 2026-12-11 (evidence: evidence/p4_jca_pi_verification.txt): jca_p_init is the
- * P-array of Schneier's Blowfish - the hexadecimal digits of pi - reproduced here by computing pi
- * with Machin's formula and comparing word for word (all 18 match), so that array is the
- * algorithm's published initialisation rather than wtcced's own data. jca_s_tables (its three
- * keytables) and the version keys are not pi's digits: they are wtcced's, and the file as a whole
- * keeps GPL-2.0-only.
+ * Provenance, checked 2026-12-11 against the wtcced 0.3.5 sources themselves (evidence:
+ * evidence/p4_jca_pi_verification.txt):
+ *   - jca_p_init: wtcced's `wtcc_bf.h` bfp[] exactly, and independently the P-array of Schneier's
+ *     Blowfish - the hexadecimal digits of pi, reproduced here by computing pi with Machin's formula
+ *     and comparing word for word (all 18 match).
+ *   - jca_s_tables: wtcced's `wtcc_bf.h` wtcc_bf_key[3][4096], its first 1024 words of each table
+ *     (all three match).
+ *   - jca_key_0/2/4/6: wtcced.c's ver01_key, ver23_key, ver45_key and ver67_key, byte for byte.
+ * wtcced's own program headers (wtcced.c, utils.c) are GPL "version 2 ... or (at your option) any
+ * later version", so this file keeps GPL-2.0-or-later; the mechanical C conversion added no new
+ * data.
  */
 #include <stdint.h>
 #include <stddef.h>

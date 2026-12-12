@@ -93,6 +93,26 @@ under `$HOME/tmp/opencode/license-audit/`.
 4. Choose the CC flavor for docs/knowledge (CC-BY-SA-4.0 recommended) and record it.
 5. Option B only if MPL-for-code is a hard requirement — treat as a project-sized task.
 
+**Decided: Option B (2026-12-11) — the rebase onto 0.8.1 was executed (workstream P) and the four
+items above were done under it, with these corrections to what they assumed:**
+
+- The tree is now **MPL-2.0** (654 files carrying `SPDX-License-Identifier: MPL-2.0`), so item 3's
+  "why this repository remains GPL" no longer applies; `README.md`'s legal section and `NOTICE` state
+  the map (code MPL-2.0, docs/knowledge CC BY-SA 4.0, files that say otherwise keep their own terms).
+- Item 1 done, with the provenance verified against the wtcced sources themselves: the S-tables are
+  `wtcc_bf.h`'s `wtcc_bf_key[3][4096]` (first 1024 words of each), the version keys are `wtcced.c`'s
+  `ver01/23/45/67_key` byte for byte, and the P-array is both `wtcc_bf.h`'s `bfp[]` and pi's hex
+  digits (computed with Machin's formula: evidence `p4_jca_pi_verification.txt`). wtcced's headers read
+  "version 2 ... or (at your option) any later version", so the file and the jca tools are
+  **GPL-2.0-or-later** (not the plain "GPLv2" the old header claimed, and not GPL-3.0). The file keeps
+  its name: renaming it would move it in `cmake/sources.cmake` for no gain.
+- Item 2 done as `SPDX-License-Identifier: MPL-2.0` on `game/jca.c` and `game/jca.h` — they are this
+  project's own reader (the wtcced-derived data stays separate in `jca_tables_gpl2.c`), and MPL is what
+  P4 set for our own code files.
+- Item 4 done: CC BY-SA 4.0, recorded in `NOTICE` and `README.md`.
+- New this pass: `THIRD_PARTY_NOTICES.md` had **no JCA row at all** — it has one now (GPL-2.0-or-later
+  beside the engine's MPL files, which MPL 3.3 allows).
+
 ## Sources / retrieval context
 
 - `/home/agentshare/isimotor/Open-rFactor/` — clone of the public upstream; `pull --rebase` moved it

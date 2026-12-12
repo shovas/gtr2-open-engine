@@ -2,6 +2,22 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-12 00:20:00 -0500
+
+- **The codebase is now on Open-rFactor 0.8.1 and licensed MPL-2.0 (documentation: CC BY-SA 4.0).** The
+  merge of upstream `ec971ca` that started on 2026-12-11 is finished: everything our side had changed was
+  re-homed into upstream's restructured files (the safety-car fix and its grid-placement forensics, the
+  NaN/UB guards, the GTR2 menu and profile handlers, the first-frame diagnostic), and the ~60 variable-length
+  arrays upstream's split code had reintroduced are fixed-size again, so the **pure-MSVC build compiles and
+  links the whole tree** (354 objects, 0 failures) — it had been left pointing at a stale source list whose
+  failed link was reported as a success. The JCA container's tables and keys are now documented as
+  **GPL-2.0-or-later** with their provenance verified against the wtcced sources they came from, and every
+  licence claim in the docs matches the new terms. Behaviour is unchanged except where a lost fix came back:
+  on Donington the AI no longer queues behind a safety car parked on the racing line (**crash-track 30 → 7**,
+  gate < 25). Re-verified end to end on this tree: RF1 quick + normal 2/2, GTR2 quick + normal 3/3, the
+  full menu click-through, both release packages built and verified from a clean tree, and the doc checks at
+  quick/normal/full.
+
 ## 2026-12-11 17:02:34 -0500
 
 - **The program now identifies itself as a modified version of Open-rFactor, as the upstream licence requires.** Every run's log opened with the unmodified upstream mention — which presented the build as the original Open-rFactor — because `game/project.h`'s `PROJECT_MODIFIED` was still empty. It now carries `Open-GTR2`, so the line reads `Open-GTR2, modified from Open-rFactor, by retromodding90, https://github.com/retromodding90/Open-rFactor (GPL-3.0-or-later, ...)`: the upstream attribution and URL stay in place (Open-rFactor's NOTICE, section 7(b)) and the modified-version marking (7(c)) is made. No behaviour change; verified by a rebuild and a passing RF1 quick smoke.

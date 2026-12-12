@@ -13,7 +13,7 @@ You can help support my work or just show your appreciation by PayPal, Ko-fi, Bu
 - [x] Repository initialized
 - [x] Open-rFactor reference documented
 - [x] Local `/home/agentshare` and `../isimotor` resource maps documented
-- [x] License/NOTICE baseline established (GPL-3.0-or-later; upstream Open-rFactor attribution obligations recorded)
+- [x] License/NOTICE baseline established (MPL-2.0 for the code since the Open-rFactor 0.8.1 rebase, CC BY-SA 4.0 for docs/knowledge; upstream attribution/modified-version obligations recorded)
 - [x] Bootstrap/doc-check tooling added (`scripts/bootstrap.sh`, `scripts/check_docs.py`)
 - [x] Initial knowledge topics and codebase/MVP decision recorded
 - [x] Open-rFactor `0.8.0` (`152bfc8`) baseline source snapshot imported (Open-GTR2 docs/license/scripts preserved)
@@ -60,4 +60,4 @@ See [docs/MISSION.md](docs/MISSION.md) for the current plan and evidenced state;
 - Do **not** copy proprietary GTR2/rFactor assets, binaries, or decompiled original source into this repository.
 - GTR2 and rFactor content must come from a user's own legally obtained installation.
 - When using reverse-engineering/reference material from `/home/agentshare`, respect each project's license and keep clean-room boundaries clear (see `docs/AGENTSHARE.md`).
-- Repository license: GPL-3.0-or-later (`LICENSE`). See `NOTICE` for Open-GTR2 status and required upstream Open-rFactor attribution/modified-version obligations when Open-rFactor-derived material is imported/adapted.
+- Repository license: MPL-2.0 (`LICENSE`) for the code, CC BY-SA 4.0 for `docs/` and `knowledge/`, since the rebase onto Open-rFactor 0.8.1; a file may say otherwise (`game/jca_tables_gpl2.c` and the wtcced-derived tools are GPL-2.0-or-later, `scripts/make_release.sh` and `scripts/smoke_windows.ps1` are GPL-3.0-or-later) — see `THIRD_PARTY_NOTICES.md`. `NOTICE` carries the Open-rFactor attribution/modified-version obligations.

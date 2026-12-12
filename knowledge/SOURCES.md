@@ -2,7 +2,7 @@
 
 | Source | Type | Description | Authority / notes | Status |
 |---|---|---|---|---|
-| `../Open-rFactor/` | local git repo | Open-rFactor engine source (v0.8.0, `main`) | Primary implementation reference; GPL-3.0-or-later. Read-only. | Indexed (high-level): see `../docs/OPEN_RFACTOR.md` |
+| `../Open-rFactor/` | local git repo | Open-rFactor engine source (v0.8.0, `main`, `152bfc8`) | Primary implementation reference; GPL-3.0-or-later at that commit (upstream's 0.8.1 `ec971ca`, which Open-GTR2 merged, is MPL-2.0). Read-only. | Indexed (high-level): see `../docs/OPEN_RFACTOR.md` |
 | `/home/agentshare/isimotor/Open-rFactor/` | local git repo (public upstream clone) | Open-rFactor at **0.8.1** (`ec971ca`, tag `v0.8.1`): MPL-2.0 `LICENSE`/`NOTICE`, rewritten `THIRD_PARTY_NOTICES.md` | **Primary authority for upstream's relicensing** (0.8.0 stays GPL per its NOTICE); read-only; updated perms 2026-12-11 | Examined (2026-12-11): see `topics/upstream-licensing.md` |
 | `$HOME/tmp/opencode/reference/Open-rFactor/` | local git clone | Same public upstream cloned on this host (`github.com/retromodding90/Open-rFactor`, HEAD `ec971ca`) | Convenience read-only copy for diffs (`152bfc8..ec971ca`) | Examined (2026-12-11) |
 | `$HOME/tmp/opencode/wtcced/` (from `aluigi.altervista.org/papers/wtcced.zip`) | third-party source archive | wtcced 0.3.5 — origin of our JCA Blowfish tables | Authoritative for their licence: GPL-2.0-or-later headers in `wtcced.c`/`utils.c`; Schneier/di-mgt "may be freely distributed" note in `blowfish.c` | Examined (2026-12-11) |

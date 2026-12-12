@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 """SimBin JCA (Race 07 / GTR Evolution / Race Room) file decryption/encryption.
 

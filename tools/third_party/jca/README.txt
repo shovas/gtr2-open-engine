@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 JCA (SimBin/Race 07 / GTR Evolution) decrypt tools.
 

@@ -6,7 +6,7 @@ This documents the local Open-rFactor checkout used as the parent/reference for 
 - **Remote:** `https://github.com/retromodding90/Open-rFactor` (`origin`)
 - **Branch/HEAD at time of doc:** `main` / `152bfc8` ("A PC's gamepad acts in the car only through the player's bindings")
 - **Version file:** `VERSION` = `0.8.0`
-- **License:** GPL-3.0-or-later (`LICENSE`), with additional terms in `NOTICE` (keep "Open-rFactor, by retromodding90" mention and repo address; mark modified versions in `game/project.h`). Third-party notices in `THIRD_PARTY_NOTICES.md`.
+- **License:** GPL-3.0-or-later (`LICENSE`), with additional terms in `NOTICE` (keep "Open-rFactor, by retromodding90" mention and repo address; mark modified versions in `game/project.h`). Third-party notices in `THIRD_PARTY_NOTICES.md`. **Upstream relicensed the engine from 0.8.1 on to MPL-2.0** (the local checkout above is still 0.8.0; Open-GTR2 merged 0.8.1 `ec971ca` and is MPL-2.0 — `knowledge/topics/upstream-licensing.md`).
 - **Status (from README):** PC version playable end-to-end (menus/profiles/career/championships/garage/setups, practice/qual/race vs AI, rules, pit stops, physics/tyre wear/damage, tracks/cars/mods, audio, wheel/FFB, multiplayer, dedicated server). PS Vita and Android in progress.
 
 ## What it is

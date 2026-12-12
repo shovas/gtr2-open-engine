@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-11 22:00:43 -0500_
+_Last updated: 2026-12-12 00:18:35 -0500_
 
 ## Mission (active)
 Deliver a Windows 10/11 x64 Open-GTR2 release that runs original GTR2 content (primary: `../isimotor/GTR2Steam`) via clean-room, evidence-backed behavior, with RF1 (`../isimotor/RF1Vanilla`) as regression canary.
@@ -34,12 +34,12 @@ This file is the **source of truth** for the current mission status and the deta
 ### Acceptance-gate status (2026-12-11, final artifacts at `31701ea`)
 | Gate | Status | Remaining work |
 |---|---|---|
-| 1. RF1 smoke | **Met, re-confirmed on the final artifact (2026-12-11)** | RF1 quick PASS at HEAD `31701ea`: `begin=1 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_lap_max=1 ai_path=6579 player_path=868` (`evidence/final_gates.txt`); the clean-extract UI smoke also PASSes inside `verify_release_artifact.sh --mode normal --root`. |
-| 2. GTR2 smoke | **STABLE — PASS 3/3 twice (2026-12-11)** | Two `--mode normal --timeout 150` runs after `32b8546`: `donington_viper player-crash=0 player_path=4825/4866`, `barcelona_bmw player-crash=0 player_path=1777/1765` (**was 22/43**), `dubai_porsche player-crash=0`, `green=1`, `ai_path=5088–5603` both runs — `result pass=3 fail=0` each. Earlier failures were the harness: `fxdrive` is a fixed effects script ("4 s of full throttle on full lock") that slides the player past the road edge where the shipped ground stops; the autotest now presses **`Toggle_AI_Control@20`** instead, so the AI drives the player along the line. Criteria unchanged (`player-crash=0`, `crash-track<25`, `green`, `ai_path≥2000`, `player_path≥20`). RF1 unchanged (`crash-track=0`). **Re-confirmed at the final HEAD `31701ea` after the UB fixes: `result pass=3 fail=0` again** (Donington `crash-track=4`, Barcelona `15`, Dubai `0`, all `player-crash=0 green=1`, `evidence/final_gates.txt`). Beyond quick+normal: Monza **PASS** serially; Spa/Zhuhai still fail on **AI** relocations — see K11/knowledge. |
-| 3. Windows package | **Met on the final artifacts at `31701ea`; a rebuild is owed for post-gate changes** | Both zips `verify: PASS`, `dirty=false`, exe-embedded commits for both toolchains; L1 audit done. After the gate, `NOTICE`/`PROJECT_MODIFIED` (2026-12-11) and N5's `plat_pc_fatal.c` changed `game/`/`platforms/` — rerun `make_release.sh --mode normal` before the N1 Windows run so the shipped `NOTICE` and log line are current. |
+| 1. RF1 smoke | **Met — re-passed on the post-rebase tree (2026-12-12)** | RF1 quick **PASS** and RF1 normal **2/2** at HEAD `a805064` (`evidence/p5_rf1_gates.txt`, `--timeout 150`: `begin=1 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_lap_max=1 ai_path=4614/4234/4251 player_path=1255/392/531`); the clean-extract UI smoke also PASSes inside `verify_release_artifact.sh --mode normal --root`. Earlier at HEAD `31701ea`: `evidence/final_gates.txt`. |
+| 2. GTR2 smoke | **Met — 3/3 on the post-rebase tree (2026-12-12)** | GTR2 quick **PASS** and GTR2 normal **`pass=3 fail=0`** at HEAD `a805064` (`evidence/p5_gtr2_gates.txt`, `--timeout 150`): Donington **`crash-track=7`** (the P3 tail's open number: was 30, gate < 25), Barcelona `10`, Dubai `0`, every case `player-crash=0 nan-pose=0 green=1`, `ai_path=5445–5655 player_path=634–4813`. The Donington drop follows re-homing K11's `set_traffic` `(g_lead.on \|\| g_lead.park_ok)` condition and the `gridplace`/`gridstage`/`grid_note` forensics. Earlier runs at `31701ea`: `evidence/final_gates.txt`; Monza PASS serially; Spa/Zhuhai still fail on **AI** relocations — see K11/knowledge. |
+| 3. Windows package | **Met on the post-rebase artifacts (2026-12-12)** | `make_release.sh --mode normal` → **`MAKE_RC=0` in 228 s** from clean HEAD `a805064`: both zips `verify: PASS`, `dirty=false`, `BUILD_INFO commit a805064… is HEAD`, exe-embedded commits for **both** toolchains (zig `32911256…`, MSVC `7524b91a…`), 554 entries, no stray exes/runtime state/game assets; hashes `68c89158…` / `1c3b3f10…` (`evidence/p5_make_release.log`). `verify_release_artifact.sh --mode normal --root <GTR2>` **PASS** on both zips including the clean-extract Wine UI smoke (`fonts=31 colors=47658`, `evidence/p5_verify_root.txt`). Earlier at `31701ea`: `evidence/final_gates.txt`. |
 | 4. Native Windows GUI | **First native run 2026-12-11 (`evidence/native_windows_26121101/`): Vulkan on a real GTX 1080 (1.4.312, swapchain up), install detected, first-start copy, input all OK — it stopped at the shader stack because `glslang.dll` would not load and the log could not say why. Fixed this pass: the log now names the cause, and the shipped SPIR-V cache is used without the DLL; gate 2 re-run 3/3 twice after the fix** | N1 rest: run the **rebuilt** package on Windows and fill in the record in `docs/WINDOWS_RELEASE.md`. |
-| 5. Documentation | **Nearly met** | All listed docs updated and `check_docs` quick/normal PASS; `--mode full` run at closeout (M12). |
-| 6. Reproducible MSVC build | **Met — one-command chain proven (I9)** | `make_release.sh --mode normal` ran end to end (`MAKE_RC=0`, 227 s) building, packaging and verifying both artifacts; the staging bug it exposed is fixed (`137d8ea`). |
+| 5. Documentation | **Met on the post-rebase tree (2026-12-12)** | P6 closeout: `README`/`PLAN`/`OPEN_RFACTOR`/`PORTING`/`SUMMARY`/`SOURCES`/`INDEX`/knowledge topics now state MPL-2.0 + CC BY-SA 4.0 (the pre-rebase GPL wording is superseded and marked as such); `CHANGES.md` and `knowledge/CHANGELOG.md` carry the rebase entry; `check_docs` **quick/normal/full all `status=OK errors=0`** (`evidence/p5_ui_docs_gates.txt`). |
+| 6. Reproducible MSVC build | **Met — re-passed after the rebase (2026-12-12)** | `build_pc_msvc_full.sh --mode normal --jobs 4`: **354 objects ok / 0 fail, `link_exit=0`, `PASS: …/rfpc_msvc.exe`** (`evidence/rebase_p3_msvc9.log`) after `PLAT_SRCS` was brought back in line with `platforms/pc/CMakeLists.txt` (the stale list had 160 unresolved externals and — worse — the script used to *log* the failed link and exit 0; it now exits 1). `make_release.sh --mode normal` runs that chain end to end (`MAKE_RC=0`). |
 
 ## Current evidenced state (2026-12-11, final)
 
@@ -98,7 +98,38 @@ This file is the **source of truth** for the current mission status and the deta
   (2) GitHub-side metadata (description, topics, licence detection) likewise needs `gh` or a token.
   (3) The rebuild noted under gate 3.
 
-## Session handoff (2026-12-11 22:00) — P3 re-homing: build green, GTR2 normal 2/3
+## Session handoff (2026-12-12 00:20) — workstream P complete: rebase on 0.8.1 done, all gates re-passed
+
+**Resume here.** Committed through **`a805064`** (plus this doc's closeout commit); the tree is clean; the
+zig build is green with no warnings and the pure-MSVC build links (`link_exit=0`, 354 objects). Session
+artifacts under `$HOME/tmp/opencode/`: evidence `p5_*.txt`, `rebase_p3_msvc*.log`,
+`p3_displaced_final.txt`, `p4_jca_pi_verification.txt`, and the release `p5_make_release.log`.
+
+- **Workstream P (MPL rebase) status:** **P1 ✅ P2 ✅ P3 ✅ P4 ✅ P5 ✅ P6 ✅** — the 0.8.1 merge is
+  complete, the tree is relicensed per P4, and every acceptance gate was re-evidenced at `a805064`
+  (see the gate table above). Nothing in this workstream is open.
+- **What this session did, in order:** (1) audited the 833 displaced lines against the working tree and
+  re-homed the real ones — the K11 `set_traffic` safety-car condition, the `gridplace`/`gridstage`/
+  `grid_note` forensics, the sky/`fp_add`/`e_dec_read` K9 guards, the gamemode-select and LOADPROFILE
+  handlers, the N5(b) first-frame line, `g_reloc_buf[8192]`; (2) swept every VLA out of the restructured
+  tree (60+ sites → fixed `[260]` or malloc); (3) found the MSVC source list had been left at the 0.8.0
+  shape and fixed it — with two SDK 7.1 gaps shimmed in `plat_pc_oldsdk.h` — and made the script fail
+  loudly on a failed link instead of exiting 0; (4) closed P4's SPDX/provenance work, verifying the jca
+  tables against the actual wtcced sources and π; (5) ran the full gate set; (6) closed out the docs.
+- **Numbers worth keeping:** GTR2 normal **Donington 30 → 7** (gate < 25) after the safety-car condition
+  came back; MSVC link **160 unresolved → 0**; displaced-line audit **833 → 0 lost behaviours**.
+- **Nothing is pushed** (12 commits ahead of `origin/main` at `a805064` + closeout): push only on an
+  explicit request in the current prompt.
+- **Release/gate consistency:** gates 1–2 were run on the code at `a805064`; the closeout commit that
+  follows changes documentation only, so the release is rebuilt once after it (`make_release.sh --mode
+  normal`) to leave `BUILD_INFO` matching HEAD, and the clean-extract smoke plus RF1 quick and GTR2
+  normal are re-run on that build. Evidence files keep the names above.
+- **Next, if the goal is publication** (not part of workstream P): the safety review's repo-side fixes —
+  `SECURITY.md` / `.github/ISSUE_TEMPLATE/config.yml` → this repo's URLs, `.github/FUNDING.yml` → our own
+  funding or none, `docs/CONTRIBUTING.md` rewritten for Open-GTR2, tracked `__pycache__` removed — then
+  the GitHub-side settings (secret scanning, private vulnerability reporting, branch protection).
+
+## Session handoff (2026-12-11 22:00) — P3 re-homing: build green, GTR2 normal 2/3 *(superseded by the handoff above)*
 
 **Resume here.** Everything from this session is committed through **`1ea973e`**; the tree is clean; the zig
 build is green (`./scripts/build_pc_linux.sh --jobs 8`). Session artifacts (all reproducible) live under
@@ -303,7 +334,7 @@ Measured sizing (2026-12-11): upstream `152bfc8..ec971ca` = 263 added / 506 modi
 
 - **P1 [x] Decision recorded + measurements** (this commit; audit topic `upstream-licensing.md`).
 - **P2 [x] Project-asset tracking fix** (`8874de2`): `.gitignore` negations for `themes/**`/`packs/**` + 44 assets tracked — a fresh clone can now build a complete package (found during the audit: releases had shipped theme art and weather sounds from untracked local copies).
-- **P3 [~] Merge `upstream/main` into our tree — applied, re-homing in progress.** Method (all reproducible from
+- **P3 [x] Merge `upstream/main` into our tree — complete (2026-12-12).** Method (all reproducible from
   `$HOME/tmp/opencode/`): `rebase_081.py` (scripted 3-way per file, base `152bfc8`, theirs `ec971ca` —
   `evidence/rebase081_merge_report.txt`: 267 added, 464 taken, 306 both-clean, 61 own files untouched, 10 upstream
   deletions followed, 8 kept [f1/stock pit-crew], 25 conflicts) → `resolve_p.py` + `resolve_p2.py` (our GTR2 logic
@@ -312,17 +343,56 @@ Measured sizing (2026-12-11): upstream `152bfc8..ec971ca` = 263 added / 506 modi
   minidumps and start-step watching, NOTICE rewritten to the MPL text + our identity) → for the 10 files upstream
   restructured wholesale: their version taken + our patch re-applied with `git apply -3` (`ourdiffs/*.diff`), the 37
   residual hunks resolved to upstream's structure. **No conflict markers remain anywhere.**
-  **Remaining in P3:** re-home the **833 displaced lines** of ours (`evidence/rebase081_displaced_lines.txt`, header
-  lists the 14 intentional false positives) into upstream's split files — categories: GTR2 features (gtr2nav,
-  LIST_PROFILES, the `<EXPO>` cut, the K12 `.eng`/`.tyr` fallbacks, the K5 `green:` marker, the reloc journal),
-  K9 `isfinite` guards, N5(b) first-frame line, the track terrain tokenizer; **plus the VLA→fixed-`[260]` sweep**
-  upstream's restructured code needs again for the MSVC build; then verify `cmake/sources.cmake` and the MSVC source
-  list carry both file sets (our `jca*` **and** upstream's new files) and build. **Status at session end
-  (2026-12-11 22:00): build green, RF1 quick PASS, GTR2 quick PASS, GTR2 normal 2/3 — see the
-  “Session handoff (2026-12-11 22:00)” section above; committed through `1ea973e`, tree clean.**
-- **P4 [ ] Relicense the result:** `LICENSE` = MPL-2.0 (upstream's text), `NOTICE` = upstream's 0.8.1 name rules + our identity/import provenance + the CC BY-SA 4.0 documentation statement, `THIRD_PARTY_NOTICES.md` = upstream's MPL rewrite + our build deltas (no FFmpeg/Bink, glslang DLLs, vendored `packs/licenses/*`); our own code files gain `SPDX-License-Identifier: MPL-2.0`; `game/jca_tables_gpl2.c` re-based on its true provenance (Schneier's reference code via di-mgt, "may be freely distributed" — verify the constants against a permissive reference; optional rename); `PROJECT_MODIFIED "Open-GTR2"` stays (the MPL NOTICE's name rule); docs/knowledge marked CC BY-SA 4.0.
-- **P5 [ ] Full gate re-verification:** zig + MSVC builds, RF1 quick+normal, GTR2 quick+normal, UI smoke incl. click-through, `make_release.sh --mode normal` + `verify_release_artifact.sh --mode normal --root`, `check_docs` quick/normal/full — all six gates re-evidenced on the MPL tree.
-- **P6 [ ] Closeout:** CHANGES/README/FEATURES/CAPABILITIES/DEPENDENCIES/WINDOWS_RELEASE + knowledge (topic update, INDEX, CHANGELOG), gate table updated.
+  **Re-homed and verified (2026-12-12, commit `a805064`):** the displaced lines were worked group by
+  group — the audit now reports **0 lost behaviours**: what still differs verbatim is names/renames
+  (`g_sky.atlas`, `str_ends_ci`, `read_le32`, dynamic menu layers), upstream's own refactors
+  (`lrintf` for `floorf`, `ebest >= e` for `e <= ebest`, `pc_crash_install` for `pc_fatal_install`) and
+  our malloc→fixed-`[260]` choices — every group checked against the tree and recorded in
+  `evidence/p3_displaced_final.txt`. The VLA→fixed-`[260]`/malloc sweep covers 60+ sites (MSVC
+  C2057/C2133/C2466 gone), `cmake/sources.cmake` and `build_pc_msvc_full.sh`'s `PLAT_SRCS` now carry
+  both file sets (`PLAT_SRCS` had been left at the 0.8.0 shape: 160 unresolved externals, and the
+  script logged the failed link then **exited 0** — it now exits 1). MSVC: **354 objects ok, 0 fail,
+  `link_exit=0`** (`evidence/rebase_p3_msvc9.log`). Gates re-passed: RF1 quick + normal 2/2, GTR2 quick
+  + normal 3/3 (**Donington 30 → 7**, gate < 25), UI smoke full + gtr2nav click-through,
+  `check_docs` quick/normal/full. Evidence: `evidence/p5_rf1_gates.txt`, `p5_gtr2_gates.txt`,
+  `p5_ui_docs_gates.txt`, `p3_displaced_final.txt`.
+- **P4 [x] Relicense the result — done (2026-12-12, commit `a805064`):** `LICENSE` = MPL-2.0 (upstream's text,
+  byte-identical to `ec971ca`); `NOTICE` = upstream's 0.8.1 name rules + our identity/import provenance + the
+  CC BY-SA 4.0 documentation statement (rewritten during the merge); `THIRD_PARTY_NOTICES.md` = upstream's MPL
+  rewrite + our build deltas **plus the JCA row it never had**. SPDX census: **654 `MPL-2.0`**, 9 `MIT`,
+  4 `GPL-3.0-or-later` (upstream's own `make_release.sh`/`smoke_windows.ps1`, which say so), 4
+  `GPL-2.0-or-later` (the wtcced-derived jca tables/tools), 2 `LicenseRef-Open-rFactor-Launcher`; only
+  `game/simmath_trig.c`/`simmath_internal.h` (upstream's musl-derived pair) carry no file-level line.
+  Our own files gained `SPDX-License-Identifier: MPL-2.0` (19: `scripts/*`, `.githooks/pre-push`,
+  `game/jca.c`, `game/jca.h`); `game/jca_tables_gpl2.c`'s provenance is now verified against the wtcced
+  sources themselves — S-tables = `wtcc_bf.h`'s `wtcc_bf_key` (first 1024 of each), keys = `wtcced.c`'s
+  `ver01/23/45/67_key`, P-array = its `bfp[]` **and** π's hex digits (computed with Machin's formula,
+  all 18 words match: `evidence/p4_jca_pi_verification.txt`) — so it and the jca tools are
+  **GPL-2.0-or-later** (wtcced's headers say "version 2 … or any later version"), recorded in its header
+  and in `THIRD_PARTY_NOTICES.md`. `PROJECT_MODIFIED "Open-GTR2"` stays; docs/knowledge are marked
+  CC BY-SA 4.0 in `NOTICE`, and every doc that still claimed GPL-3.0-or-later as the current licence was
+  corrected or marked superseded (README, PLAN, OPEN_RFACTOR, PORTING, knowledge SUMMARY/SOURCES/INDEX/
+  topics).
+- **P5 [x] Full gate re-verification — done on the post-rebase tree (2026-12-12):** zig build green
+  (`build_pc_linux.sh`, 0 warnings) **and** MSVC build green (`link_exit=0`, 354 objects);
+  RF1 quick **PASS** + RF1 normal **2/2**; GTR2 quick **PASS** + GTR2 normal **3/3** (Donington 7);
+  UI smoke `--mode full` + gtr2nav click-through **PASS** (`race_begins=1 nav_nopage=0`, 24 steps);
+  `make_release.sh --mode normal` **`MAKE_RC=0`** (228 s) + `verify_release_artifact.sh --mode normal
+  --root` **PASS on both zips** (clean-extract Wine UI smoke); `check_docs` **quick/normal/full OK**.
+  Evidence: `evidence/p5_rf1_gates.txt`, `p5_gtr2_gates.txt`, `p5_ui_docs_gates.txt`,
+  `p5_make_release.log`, `p5_verify_root.txt`, `rebase_p3_msvc9.log`.
+- **P6 [x] Closeout — done (2026-12-12):** `CHANGES.md` (rebase entry, newest-first), `README.md` (status +
+  legal section now MPL-2.0/CC BY-SA 4.0), `docs/PLAN.md` (the GPL decision marked superseded),
+  `docs/OPEN_RFACTOR.md`, `docs/PORTING.md`, `knowledge/SUMMARY.md`, `knowledge/SOURCES.md`,
+  `knowledge/INDEX.md`, `knowledge/CHANGELOG.md` (new entry) and the `upstream-licensing` topic (the
+  executed Option B + the corrected wtcc findings); the acceptance-gate table above re-evidenced at
+  `a805064`. `FEATURES.md`, `CAPABILITIES.md`, `DEPENDENCIES.md` and `docs/WINDOWS_RELEASE.md` were
+  reviewed: their only licence line (`CAPABILITIES.md`'s jca note) is accurate as written.
+  **Still open, not gated by this workstream:** the publication-only fixes flagged in the repository
+  safety review — `SECURITY.md` and `.github/ISSUE_TEMPLATE/config.yml` still point at upstream's
+  advisory/README URLs and `.github/FUNDING.yml` still routes Sponsor to upstream's Patreon (harmless
+  while private, wrong once public); `docs/CONTRIBUTING.md` still speaks for Open-rFactor; 38
+  `__pycache__/*.pyc` files are tracked.
 
 ## Completed workstreams A–G (history)
 These were completed before the previous rewrite; they remain the audit trail for the current state.

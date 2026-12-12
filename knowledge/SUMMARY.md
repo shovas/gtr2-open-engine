@@ -12,7 +12,7 @@
 - Headless experiments need `drive` in `autotest.txt` or cars never leave the garage, and each run rotates away the oldest `log_3.txt` — copy evidence out before re-running (`topics/autotest-log-forensics.md`).
 
 ## Decisions (2026-12-08)
-- License baseline: GPL-3.0-or-later for Open-GTR2 materials, with preserved upstream Open-rFactor attribution/NOTICE obligations on import/adaptation (`LICENSE`, `NOTICE`).
+- License baseline: **MPL-2.0 for the code and CC BY-SA 4.0 for docs/knowledge** since the 2026-12-11 rebase onto Open-rFactor 0.8.1 (Option B, `topics/upstream-licensing.md`); the original 2026-12-08 decision was GPL-3.0-or-later and applied until then. Upstream attribution/NOTICE obligations preserved either way (`LICENSE`, `NOTICE`).
 - Codebase strategy: import clean Open-rFactor baseline snapshot into this repo, then adapt for GTR2 (see `topics/codebase-strategy.md`).
 - MVP: buildable PC baseline, RF1 regression, then GTR2 install/content-loading slice behind explicit port toggles.
 

@@ -3,7 +3,7 @@
 Plan created from the documentation review; progressed without blocking on decisions (best-judgment decisions recorded).
 
 ## Phase 0 — Compliance & safety
-- [x] License decision: GPL-3.0-or-later for Open-GTR2 materials; preserve Open-rFactor GPL/NOTICE section-7 obligations on import/adaptation. (`LICENSE`, `NOTICE`, `README.md`)
+- [x] License decision: GPL-3.0-or-later for Open-GTR2 materials; preserve Open-rFactor GPL/NOTICE section-7 obligations on import/adaptation. (`LICENSE`, `NOTICE`, `README.md`) **Superseded 2026-12-11:** the user chose Option B — rebase onto Open-rFactor 0.8.1 (`ec971ca`) so the code is MPL-2.0 and docs/knowledge CC BY-SA 4.0 (`docs/MISSION.md` workstream P; `knowledge/topics/upstream-licensing.md`).
 - [x] Safety ignore rules added (`.gitignore`) for common game assets/binaries/build outputs.
 - [ ] Add mechanical pre-commit/CI guard for proprietary/binary patterns when CI/tooling expands.
 

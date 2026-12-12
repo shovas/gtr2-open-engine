@@ -1,5 +1,28 @@
 # Knowledge Changelog
 
+## 2026-12-12 00:20:00 -0500
+
+- **`topics/upstream-licensing.md` — Option B executed: the tree is MPL-2.0, and the jca provenance is now
+  verified against the sources it came from.** The rebase onto Open-rFactor 0.8.1 (`ec971ca`) is complete
+  (workstream P1–P6), so the topic's "To do (pending the A/B/C decision)" is closed out with what actually
+  happened and two corrections to its assumptions: (a) `game/jca.c`/`game/jca.h` are **MPL-2.0**, not
+  GPL-3.0-or-later — they are our own reader, and P4 set MPL for our own code files; (b) the jca tables and
+  tools are **GPL-2.0-or-later**, not plain "GPLv2": wtcced's `wtcced.c`/`utils.c` headers read "version 2 …
+  or (at your option) any later version". Provenance, checked against the wtcced sources in
+  `$HOME/tmp/opencode/wtcced/`: all three S-tables = `wtcc_bf.h`'s `wtcc_bf_key[3][4096]` (first
+  1024 words each), all four version keys = `wtcced.c`'s `ver01/23/45/67_key` byte for byte, and the
+  P-array = `bfp[]` **and** π's hex digits computed independently with Machin's formula (18/18 words match;
+  `evidence/p4_jca_pi_verification.txt`). Also new: `THIRD_PARTY_NOTICES.md` had **no JCA row at all** — it
+  does now. SPDX census after the sweep: 654 MPL-2.0 / 9 MIT / 4 GPL-3.0-or-later (upstream's own scripts) /
+  4 GPL-2.0-or-later / 2 LicenseRef-Open-rFactor-Launcher.
+- **P3's displaced-line audit closed** (`evidence/p3_displaced_final.txt`): of the 833 lines our side had
+  changed before the merge, 0 behaviours are lost — the rest are renames (`g_sky.atlas`, `str_ends_ci`,
+  `read_le32`, dynamic menu layers), upstream's own refactors (`lrintf`, `ebest >= e`,
+  `pc_crash_install`) or our malloc→fixed-`[260]` choices, each group checked against the tree. The two
+  worth remembering: the K11 safety-car condition in `set_traffic` had been dropped by the merge (Donington
+  30 → 7 once re-homed), and `build_pc_msvc_full.sh`'s source list had been left at the 0.8.0 shape while
+  the script **logged a failed link and exited 0** — a gate that could not fail (now exits 1).
+
 ## 2026-12-11 22:00:43 -0500
 
 - **`topics/gtr2-ground-hat.md` — the session-handoff f64 patch was applied and REVERTED; byte 8 stays.**
