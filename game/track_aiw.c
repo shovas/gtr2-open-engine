@@ -851,30 +851,46 @@ int track_nearest_wp(const float p[3], int hint, int road) {
         dx = p[0] - g_wp[hint].cx;
         dz = p[2] - g_wp[hint].cz;
         dh = dx * dx + dz * dz;
-        for (cur = g_wp[hint].next; cur >= 0 && cur < n;) {
-            int nx = g_wp[cur].next;
-            float d;
-            if (nx < 0 || nx == cur) break;
-            dx = p[0] - g_wp[cur].cx;
-            dz = p[2] - g_wp[cur].cz;
-            d = dx * dx + dz * dz;
-            if (d >= dh) break;
-            best = cur;
-            dh = d;
-            cur = nx;
+        {
+            int steps = 0;
+            for (cur = g_wp[hint].next; cur >= 0 && cur < n && steps < n; cur = g_wp[cur].next) {
+                int nx = g_wp[cur].next;
+                float d;
+                steps++;
+                if (nx < 0 || nx == cur) {
+                    /* allow evaluating cur then stop */
+                }
+                dx = p[0] - g_wp[cur].cx;
+                dz = p[2] - g_wp[cur].cz;
+                d = dx * dx + dz * dz;
+                if (!(d < dh)) break; /* also breaks on NaN */
+                best = cur;
+                dh = d;
+                if (nx < 0 || nx == cur) break;
+            }
         }
-        for (cur = g_wp[hint].prev; cur >= 0 && cur < n;) {
-            int pv = g_wp[cur].prev, nearer;
-            float d;
-            if (pv < 0 || pv == cur) break;
-            dx = p[0] - g_wp[cur].cx;
-            dz = p[2] - g_wp[cur].cz;
-            d = dx * dx + dz * dz;
-            nearer = d < dh;
-            dh = d;
-            if (!nearer) break;
-            best = cur;
-            cur = pv;
+        {
+            int steps = 0;
+            for (cur = g_wp[hint].prev; cur >= 0 && cur < n && steps < n;) {
+                int pv = g_wp[cur].prev, nearer;
+                float d;
+                steps++;
+                if (pv < 0 || pv == cur) { /* evaluate cur then stop */
+                    dx = p[0] - g_wp[cur].cx;
+                    dz = p[2] - g_wp[cur].cz;
+                    d = dx * dx + dz * dz;
+                    if (d < dh) { best = cur; dh = d; }
+                    break;
+                }
+                dx = p[0] - g_wp[cur].cx;
+                dz = p[2] - g_wp[cur].cz;
+                d = dx * dx + dz * dz;
+                nearer = d < dh;
+                dh = d;
+                if (!nearer) break;
+                best = cur;
+                cur = pv;
+            }
         }
         ebest = wp_box_out(best, p, road);
         if (ebest < 0) return best;

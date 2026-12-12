@@ -893,4 +893,6 @@ void ground_load(const char *scn, const MeshReq *reqs, int count, GmtMesh *mesh)
     free(g_hat_in);
     g_hat_in = 0;
     g_hat_in_n = g_hat_in_cap = 0;
+    /* The shipped file, unless the PLR asks for the game's own rebuild-every-load behaviour (which skips the file). */
+    if (!rebuild) ship_hat_load(scn, dry, sink);
 }

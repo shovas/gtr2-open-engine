@@ -247,6 +247,7 @@ void tyre_idle(Wheel *w) {
 float wear_grip_at(const Tyre *ty, float wear) {
     float x = 16.0f * (1.0f - (wear < 0 ? 0 : wear > 1.0f ? 1.0f : wear));
     int n = (int)x;
+    if (!isfinite(x) || n < 0) return ty->wear_curve[0];
     if (n >= 16) return ty->wear_curve[16];
     return ty->wear_curve[n] + (x - (float)n) * (ty->wear_curve[n + 1] - ty->wear_curve[n]);
 }
@@ -255,6 +256,7 @@ float wear_grip_at(const Tyre *ty, float wear) {
 static preal wear_grip_pl(const Tyre *ty, preal wear) {
     preal x = PR(16.0) * (PR(1.0) - (wear < 0 ? 0 : wear > PR(1.0) ? PR(1.0) : wear));
     int n = (int)x;
+    if (!isfinite((double)x) || n < 0) return ty->pl_wear_curve[0];
     if (n >= 16) return ty->pl_wear_curve[16];
     return ty->pl_wear_curve[n] + (x - (preal)n) * (ty->pl_wear_curve[n + 1] - ty->pl_wear_curve[n]);
 }

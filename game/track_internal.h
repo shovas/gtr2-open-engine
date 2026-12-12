@@ -4,6 +4,7 @@
    requests, batches, materials and instances, the ground's grid, the lines, the sky's and the time of day's state, and
    the functions one track file calls in another. Included last by each of them. */
 #pragma once
+#include "hat.h"
 
 #define CELL_SIZE 96.0f
 #define HAT_CELL 8.0f
@@ -953,6 +954,12 @@ void hat_in_add(const float *a, const float *b, const float *c, uint8_t ter);
 int pit_off(const TriGrid *g, int tri);
 void grid_free(TriGrid *g);
 void *hat_alloc(size_t bytes);
+
+/* track.c: the shipped HAT_Dedicated/<scene>.hat as a second ground (K10/K11). */
+extern Hat g_hat_ship;
+extern int g_hat_ship_ok;
+extern unsigned g_hat_ship_hits;
+void ship_hat_load(const char *scn, const float *dry, const float *sink);
 void hat_dump(const HatCheck *chk, const float *dry, const float *sink);
 void grid_build(TriGrid *g);
 extern int g_live_on;

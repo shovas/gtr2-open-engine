@@ -568,14 +568,20 @@ float curve_at(int index, float s, float f) {
     float x;
     int i;
     float t;
+    if (!c || c->count <= 0) return 0.0f;
+    if (c->count == 1) return c->data[0];
+    if (!isfinite(s)) s = 0.0f;
+    if (!isfinite(f) || f < 1e-4f) f = 1e-4f;
     if (s <= 1.0f) {
         x = s * (float)c->peak;
     } else {
         x = (float)c->peak + (s - 1.0f) * (float)c->peak * sim_powf(f > 1e-4f ? f : 1e-4f, 1.0f - c->dropoff);
     }
+    if (!isfinite(x) || x <= 0.0f) return c->data[0];
     i = (int)x;
     if (i >= c->count - 1) return c->data[c->count - 1];
     t = x - (float)i;
+    if (t < 0.0f) t = 0.0f;
     {
         float a = 1.0f - t;
         return a * c->data[i] + t * c->data[i + 1] + ((a * a * a - a) * c->d2[i] + (t * t * t - t) * c->d2[i + 1]) / 6.0f;

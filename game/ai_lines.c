@@ -946,13 +946,15 @@ void brake_back(float *v_wp, int n) {
             if (!wp_line(prev, &q) || q.next != cur) break;
             v = v_wp[cur];
             ds = g_len3[prev];
-            if (!(v > 0.1f) || !(ds > 0.01f)) break;
+            if (!(v > 0.1f) || !(ds > 0.01f) || !isfinite(v) || !isfinite(ds)) break;
             d0 = decel_at(v, g_kap[0][prev], prev);
+            if (!isfinite(d0)) break;
             vm = v + 0.5f * d0 * ds / v;
-            if (!(vm > 0.1f)) break;
+            if (!(vm > 0.1f) || !isfinite(vm)) break;
             d1 = decel_at(vm, g_kap[0][prev], prev);
+            if (!isfinite(d1)) break;
             vn = v + d1 * ds / vm;
-            if (!(vn > 0) || vn > v_wp[prev]) break;
+            if (!(vn > 0) || !isfinite(vn) || vn > v_wp[prev]) break;
             v_wp[prev] = vn;
             cur = prev;
         }
@@ -1016,13 +1018,15 @@ static void bake_profile(void) {
             if (!wp_line(nxt, &q) || q.prev != cur) break;
             v = AV->lim[cur];
             ds = g_len3[cur];
-            if (!(v > 0.1f) || !(ds > 0.01f)) break;
+            if (!(v > 0.1f) || !(ds > 0.01f) || !isfinite(v) || !isfinite(ds)) break;
             a0 = accel_at(v, g_kap[0][cur], cur);
+            if (!isfinite(a0)) break;
             vm = v + 0.5f * a0 * ds / v;
-            if (!(vm > 0.1f)) break;
+            if (!(vm > 0.1f) || !isfinite(vm)) break;
             a1 = accel_at(vm, g_kap[0][cur], cur);
+            if (!isfinite(a1)) break;
             vn = v + a1 * ds / vm;
-            if (!(vn > 0) || vn >= AV->lim[nxt]) break;
+            if (!(vn > 0) || !isfinite(vn) || vn >= AV->lim[nxt]) break;
             AV->lim[nxt] = vn;
             cur = nxt;
         }

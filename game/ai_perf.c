@@ -118,7 +118,9 @@ int g_geo_n;
    that is the segment that holds s; at most 13, the last one extrapolating without bound; below 0 the first value. */
 static float tab_read(const float *t, float scale, float x) {
     float s = scale * x;
-    int k = (int)lrintf(s - 0.5f);
+    int k;
+    if (!isfinite(s)) return t[0];
+    k = (int)lrintf(s - 0.5f);
     if (k < 0) return t[0];
     if (k >= 14) k = 13;
     return t[k] + (s - (float)k) * (t[k + 1] - t[k]);
