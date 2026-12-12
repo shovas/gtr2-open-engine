@@ -235,6 +235,7 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 - The MSVC crash that was found and fixed: `evidence/p5_msvc_smokes.txt` (before: crash at4 s), `rebase_p3_msvc9.log`, the minidump `dist/rfpc_msvc/run/crash.dmp`, and the technique's write-up in `knowledge/topics/msvc-probe-build.md`
 - CI: `evidence/q5_ci_preflight.txt` (every step `build-check.yml` runs, green, 322 s; the libFuzzer pair is skipped here — no `clang`), `q6_preflight_script.txt` (shellcheck + `--mode quick` 32 s), `q1_upstream_merge.log`, `q2_headers.txt`, `q3_exe_addresses.txt`, `q4_long_functions.txt`, `q4_smokes_after_split.txt`, `q4{a..e}_build.log`
 - Publication readiness (workstream R): `evidence/r1_paths.txt` (125 → 0 at HEAD), `r1_build_after_path_change.log`, `r1_smoke_after_path_change.txt`, `r2_security.md`, `r3_issue_templates.txt`, `r4_funding.txt`, `r5_contributing.txt`, `r6_pyc.txt`, `r7_missing_tools.txt`, `r7_build.log`, **`r9_publication_scan.txt`** (secrets 0, game assets 0, `.gitignore`, path census, **and §5's history finding**)
+- Verification depth and tooling (workstreams S/T): **`s1_check_all_runD.txt`** (`CHECK_ALL_RC=0`, the run S1 records; `s1_check_all_runA/B/C.txt` are the three that found the defects, `s1_check_build_ci_shape.txt` is 365/0 with CI's arguments), `s4_gate_normalised.txt` (150 s and 300 s, same verdict, plus the historical figures), **`t1_minidump_bt.txt`** (the reproduced `strchr ← ter_commit ← tdf_load ← track_load ← race_load` chain and why the old dump has no matching map), `t5_independent_review.md` (the independent review, F1–F13), `s2_release_full.log` (the full release chain)
 - GTR2/RF1 ground truth: `knowledge/topics/gtr2-ground-hat.md` (HAT format + inherited vs port-difference holes), `gtr2-safety-car-and-traffic.md`, `gtr2-grid-placement.md`, `autotest-log-forensics.md`
 - Machine-local roots: `$HOME/tmp/opencode/evidence/` (evidence), `.../game-installs/{GTR2Steam,RF1Vanilla}` (writable copies), `.../extract/` (clean extracts)
 
@@ -253,11 +254,18 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 - [x] **Q6:** `scripts/ci_preflight.sh` exists, is `--mode`-aware, shellcheck-clean and documented in `AGENTS.md`/`DEPENDENCIES.md` (`evidence/q6_preflight_script.txt`).
 - [ ] **Q7:** pushed on explicit request; GitHub Actions "Build check" green (run URL recorded).
 - [x] **R1–R7, R9:** machine-local paths genericised to the documented exceptions (`/home/<account>` → `$HOME`, 0 left at HEAD); `SECURITY.md`, issue templates, `FUNDING.yml`, `CONTRIBUTING.md` are this project's; no tracked `.pyc` (40 untracked); no doc points at a missing tool (0 unannotated); publication scan green for secrets, game assets and `.gitignore` (`evidence/r9_publication_scan.txt`).
-- [ ] **R10:** the account name is gone from the **git history** too (R9 found 1226 occurrences over 53 commits) — needs an explicit user request, because it rewrites history.
+- [ ] **R10:** the account name is gone from the **git history** too (1226 occurrences in 260 blobs, plus 204 `<account>@localhost` identities and 5 commit messages) — needs an explicit user request, because it rewrites history.
 - [ ] **R8:** GitHub settings recorded (external/manual).
-- [ ] **S1–S4:** `check_all.py` run once; `make_release --mode full --root` run once; `strtof` A/B verdict written; gate 2 normalised and timeout-documented.
+- [x] **S1:** `tools/check_all.py` run to completion, **`CHECK_ALL_RC=0`** — bench compared with a baseline ("32 identical, 0 different" both precisions) and the Wine smoke's verdict equal to the baseline's; every failure it found became a fix (`evidence/s1_check_all_runD.txt`).
+- [x] **S4:** the smoke prints `crash_per_km` and a distance-scaled `crash_gate` that never goes below the raw `CRASH_LOOP=25`; same track PASSes at `--timeout 150` and `--timeout 300`; `--timeout 150` documented in both headers (`evidence/s4_gate_normalised.txt`).
+- [ ] **S2:** `make_release.sh --mode full --root <GTR2>` — running at the time of this edit; it doubles as gate 3's rebuild from the current HEAD.
+- [ ] **S3:** `strtof` A/B verdict written.
 - [ ] **S5/S6:** K11 follow-ups fixed or documented; the full sweep only on explicit request.
-- [ ] **T1–T5:** `minidump_bt.py` reproduces the recorded stack; upstream-sync policy in `knowledge/SOURCES.md`; mission/knowledge kept current after each workstream; tag decision recorded; independent review done.
+- [x] **T1:** `tools/minidump_bt.py` reproduces the recorded stack (`strchr ← ter_commit ← tdf_load ← track_load ← race_load`) from a crash dump, and `build_pc_msvc_full.sh` links with `/MAP` by default (`evidence/t1_minidump_bt.txt`).
+- [x] **T2:** the upstream-sync routine is in `knowledge/SOURCES.md` and indexed.
+- [x] **T3:** mission/knowledge updated with every workstream (this file, `knowledge/CHANGELOG.md`, `knowledge/INDEX.md`), `check_docs --mode full` `status=OK` after each.
+- [x] **T4:** the tag decision is recorded (first tag `v0.9.0`, `VERSION` moves with it, no tag created).
+- [x] **T5:** the independent review is done and its findings are recorded above with what was done about each.
 - [ ] **U1–U3** closed or explicitly re-recorded as external blockers with artifact, steps and capture template.
 - [ ] Gates 1, 2, 3, 5, 6 re-evidenced **after** Q/R/S changes land (a green CI tree must still pass them), gate 4 recorded.
 

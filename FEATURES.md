@@ -11,11 +11,13 @@ Brief, end-user-oriented overview of what this project provides today.
 - **RF1 regression support**: RF1 content keeps working as the regression canary.
 - **Verified release packages**: `dist/open-gtr2-win64.zip` (zig) and `dist/open-gtr2-win64-msvc.zip` (MSVC) with checksums, a content audit script (`scripts/verify_release_artifact.sh`) and truthful `BUILD_INFO.txt` provenance (a dirty tree is refused).
 - **Smoke + packaging tooling**: `scripts/smoke_{rf1,gtr2}_wine.sh` race smokes and `scripts/smoke_gtr2_ui_wine.sh` UI regression smoke (quick/normal/full, any dist), `scripts/package_win64_release.sh`, `scripts/package_msvc_release.sh`.
+- **One command for the checks**: `scripts/ci_preflight.sh --mode quick|normal|full` runs what GitHub's `build-check.yml` runs (plus the docs check), and `tools/check_all.py` runs the whole set — builds, readability figures, manuals' references, the physics bench against a baseline and the race smoke — on Linux as well as Windows.
+- **Crash dumps are readable**: `tools/minidump_bt.py <crash.dmp> <map>` turns a Windows access violation into a named call stack, and the MSVC build now writes the link map it needs.
 - **Open-rFactor reference documentation** and **local GTR2/ISI resource maps** for porting work.
 
 ## Planned / remaining
 
-- Native Windows 10/11 GUI click-through validation (needs a Windows host; Wine-side menu click-through scripting in progress).
-- Menu-driven race entry (Race Weekend -> event -> race) as the default evidenced path; today a chosen session starts via `--list` / `--track=... --veh=... --race --drive`.
+- Native Windows 10/11 GUI click-through validation (needs a Windows host; the scripted click-through itself runs and reaches a race under Wine).
+- The menu-driven race entry (Race Weekend -> event -> race) reproduced on a **native** Windows host; under Wine it already works, and a chosen session can always be started with `--list` / `--track=... --veh=... --race --drive`.
 - Broader GTR2 content coverage (6 of 34 track variants without recorded evidence) and higher-fidelity material/shader support.
 - Video playback (Bink/FFmpeg) — not supported by design decision: the menu background is a BMP; no video is played.
