@@ -2260,8 +2260,8 @@ int main(void) {
         if (fd >= 0) {
             n = plat_read(fd, bp, sizeof(bp) - 1);
             bp[n > 0 ? n : 0] = 0;
-            p = strstr(bp, "track="); if (p) { const char *t = p + 6; int k = 0; while (*t > ' ' && k < (int)sizeof(g_auto.track) - 1) g_auto.track[k++] = *t++; g_auto.track[k] = 0; }
-            p = strstr(bp, "veh="); if (p) { const char *t = p + 4; int k = 0; while (*t > ' ' && k < (int)sizeof(g_auto.veh) - 1) g_auto.veh[k++] = *t++; g_auto.veh[k] = 0; }
+            p = strstr(bp, "track="); if (p) { const char *t = p + 6; int k = 0; while (*t > ' ' && k < (int)sizeof(g_auto.track) - 1) g_auto.track[k++] = *t++; g_auto.track[k] = 0; test_word_name(g_auto.track); }
+            p = strstr(bp, "veh="); if (p) { const char *t = p + 4; int k = 0; while (*t > ' ' && k < (int)sizeof(g_auto.veh) - 1) g_auto.veh[k++] = *t++; g_auto.veh[k] = 0; test_word_name(g_auto.veh); }
             if (strstr(bp, "race")) g_auto.race = 1;
             if (strstr(bp, "drive")) g_auto.drive = 1;
             if (g_auto.track[0] || g_auto.veh[0] || g_auto.race || g_auto.drive) {

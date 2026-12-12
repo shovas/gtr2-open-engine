@@ -356,6 +356,13 @@ Measured sizing (2026-12-11): upstream `152bfc8..ec971ca` = 263 added / 506 modi
   + normal 3/3 (**Donington 30 → 7**, gate < 25), UI smoke full + gtr2nav click-through,
   `check_docs` quick/normal/full. Evidence: `evidence/p5_rf1_gates.txt`, `p5_gtr2_gates.txt`,
   `p5_ui_docs_gates.txt`, `p3_displaced_final.txt`.
+  **Two differences from the pre-merge tree were kept deliberately** (both checked, neither a loss):
+  `ter_commit`'s manual tokenizer was not restored — the MSVC build now gets `strtok_r` from its own
+  stdio shim (`stdio_shim.c` in `build_pc_msvc_full.sh`) and `track_gdb.c` compiles and links there; and
+  the stub menu's "GTR2 UI bootstrap is not implemented yet" message was not restored, because it is no
+  longer true (the stub menu *is* the bootstrap now) — HEAD's `rFactor's UIData not found` path covers
+  only the non-GTR2 install without `UIData`. The `bootstrap.txt` `track=`/`veh=` values do keep
+  `test_word_name` (the '?' → space decode), restored here.
 - **P4 [x] Relicense the result — done (2026-12-12, commit `a805064`):** `LICENSE` = MPL-2.0 (upstream's text,
   byte-identical to `ec971ca`); `NOTICE` = upstream's 0.8.1 name rules + our identity/import provenance + the
   CC BY-SA 4.0 documentation statement (rewritten during the merge); `THIRD_PARTY_NOTICES.md` = upstream's MPL
