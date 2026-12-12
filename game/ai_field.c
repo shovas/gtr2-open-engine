@@ -1031,6 +1031,28 @@ void stall_wp(Bot *b) {
     }
 }
 
+/* The car's model: its upgrade code, its body and vehicle, then its pose at the hint (spec_placement) and
+   where it landed — the `gridstage` forensics K11 reads. */
+static void bot_pose_model(Bot *b, int d, const char *file, float hint) {
+    if (file[0]) {
+        str_copy(b->veh_file, sizeof(b->veh_file), file);
+        /* A replayed car's own levels, its entry's code, for its body and its physics. */
+        b->up_has = (unsigned char)apps_ai_upgrade_code(d, b->up_code);
+        phys_ai_code_begin(b->up_has ? b->up_code : 0);
+        b->body = spin_load_body(file);
+        b->veh = veh_for(file, b->body);
+        phys_ai_code_end();
+    }
+    spin_use_body(b->body);
+    snap(b, hint);
+    if (b->pos[1] == hint) b->pos[1] = hint + spin_ground_lift();
+    {
+        char note[192];
+        snprintf(note, sizeof(note), "gridstage: d=%d after_snap pos=(%.3f %.3f %.3f)", d, b->pos[0], b->pos[1], b->pos[2]);
+        glview_log(note);
+    }
+}
+
 static int bot_make(int d, int on_grid, int *slot, int *place, int at) {
     Bot *b = &g_bot[at];
     float pos[3], yaw = 0, hint, garage_yaw;
@@ -1131,23 +1153,7 @@ static int bot_make(int d, int on_grid, int *slot, int *place, int at) {
     b->body = 0;
     b->veh = 0;
     b->veh_file[0] = 0;
-    if (file[0]) {
-        str_copy(b->veh_file, sizeof(b->veh_file), file);
-        /* A replayed car's own levels, its entry's code, for its body and its physics. */
-        b->up_has = (unsigned char)apps_ai_upgrade_code(d, b->up_code);
-        phys_ai_code_begin(b->up_has ? b->up_code : 0);
-        b->body = spin_load_body(file);
-        b->veh = veh_for(file, b->body);
-        phys_ai_code_end();
-    }
-    spin_use_body(b->body);
-    snap(b, hint);
-    if (b->pos[1] == hint) b->pos[1] = hint + spin_ground_lift();
-    {
-        char note[192];
-        snprintf(note, sizeof(note), "gridstage: d=%d after_snap pos=(%.3f %.3f %.3f)", d, b->pos[0], b->pos[1], b->pos[2]);
-        glview_log(note);
-    }
+    bot_pose_model(b, d, file, hint);
     /* Home is the AIW garage position; every pose converts it the same way. */
     b->home[0] = garage[0];
     b->home[1] = garage[1];

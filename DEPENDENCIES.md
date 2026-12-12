@@ -7,6 +7,11 @@ What is needed to work with this repository, and what is optional. The repo buil
 - **Git** — repository is versioned with git.
   - After clone, enable repo hooks: `git config core.hooksPath .githooks` (codifies git push policy gate) or run `./scripts/bootstrap.sh`.
 - **Python 3** — runs repo tooling (`scripts/check_docs.py`, packaging metadata, provenance).
+  - Two interpreters may be needed on one host, and `scripts/ci_preflight.sh` selects them itself: the
+    build and fuzz steps call `python -m ziglang` (so they need the interpreter `ziglang==0.16.0` was
+    installed into — here `python3`), while `tools/doc_refs.py` needs **Python ≥3.11** for its regular
+    expressions (CI runs 3.12). Using one interpreter for both makes `check_build`/`netfuzz`/`filefuzz`
+    fail with "No module named ziglang" or 366 bogus compile failures.
 - **Local reference checkout: `../Open-rFactor`** — primary code/reference base for this port. Expected to be the Open-rFactor git repo (`https://github.com/retromodding90/Open-rFactor`). Documented in `docs/OPEN_RFACTOR.md`.
 - **Local shared resources: `/home/agentshare`** — local read-only reference materials (GTR2 tools/docs/decomp projects). Documented in `docs/AGENTSHARE.md`. Hard-wired local path; if your environment differs, update references/docs accordingly.
 - **Local ISI-motor asset library: `../isimotor`** — symlink to external mount (`/sb4tbusb/agent-assets/isimotor`) containing ISI-family game installs, tools, and modding docs. Documented in `docs/ISIMOTOR.md`. Machine-local/not portable; read-only.

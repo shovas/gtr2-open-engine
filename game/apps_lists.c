@@ -1523,7 +1523,8 @@ void activate_row(ListKind kind, const Row *row) {
         break;
     }
     case LIST_PROFILES:
-        /* The profile picked becomes the current one at once, as the player profile dropdown does (sub_4DE7C0). */
+        /* The profile picked becomes the current one at once, as the player profile dropdown does (the game's
+           own pick; its landmark is in docs/specs/exe_map.md). */
         if (row->id >= 0 && row->id < profile_count() && strcasecmp(profile_name(row->id), profile_current()) != 0) {
             load_profile(profile_name(row->id));
         }

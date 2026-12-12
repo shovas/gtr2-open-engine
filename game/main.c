@@ -2223,36 +2223,10 @@ static void menus_draw(ProgramState *state, FrameInput *frame) {
     glview_heap_watch("in a menu frame");
 }
 
-int main(void) {
-    ProgramState state;
-
-    memset(&state, 0, sizeof(state));
-    state.cursor_x = 120;
-    state.cursor_y = 240;
-    state.running = 1;
-    g_menu = &state.menu;
-    state.nav.branch = &state.branch;
-    state.nav.running = &state.running;
-    state.nav.status = state.status;
-    state.nav.cap = sizeof(state.status);
-    g_seq.status = state.status;
-    g_seq.status_cap = sizeof(state.status);
-
-    machine_start();
-    start_step("the game's folder and the mods' archives");
-    /* The game folder, then its display keys (Config.ini, read once as the game reads them when it opens the video):
-       the renderer may take them when it opens (display.h). */
-    game_root_find(&state);
-    mods_start(state.root);
-    start_step("the window and the renderer");
-    if (!display_open(state.root)) return 0;
-    start_step("the menus' file, its pictures and fonts");
-    if (!menus_read(&state)) return 0;
-    menus_start(&state);
-    content_start(&state);
-    /* Minimal bootstrap selection (run/bootstrap.txt, then the CLI/env: --track=, --veh=, --race, --drive,
-       --autostart, --list, RFPC_TRACK, RFPC_VEH). Useful for GTR2 installs without a rFactor UI.OSC; skipped when
-       autotest.txt already chose (content_start read it). */
+/* Minimal bootstrap selection (run/bootstrap.txt, then the CLI/env: --track=, --veh=, --race, --drive,
+   --autostart, --list, RFPC_TRACK, RFPC_VEH). Useful for GTR2 installs without a rFactor UI.OSC; skipped when
+   autotest.txt already chose (content_start read it). */
+static void bootstrap_select(void) {
     if (!g_auto.on) {
         char bp[2048]; const char *p; int fd, n;
         port_dir_path(bp, sizeof(bp), "bootstrap.txt");
@@ -2325,6 +2299,36 @@ int main(void) {
             log_line("GTR2 stub bootstrap: no autotest.txt and no default catalog track/vehicle found");
         }
     }
+}
+
+int main(void) {
+    ProgramState state;
+
+    memset(&state, 0, sizeof(state));
+    state.cursor_x = 120;
+    state.cursor_y = 240;
+    state.running = 1;
+    g_menu = &state.menu;
+    state.nav.branch = &state.branch;
+    state.nav.running = &state.running;
+    state.nav.status = state.status;
+    state.nav.cap = sizeof(state.status);
+    g_seq.status = state.status;
+    g_seq.status_cap = sizeof(state.status);
+
+    machine_start();
+    start_step("the game's folder and the mods' archives");
+    /* The game folder, then its display keys (Config.ini, read once as the game reads them when it opens the video):
+       the renderer may take them when it opens (display.h). */
+    game_root_find(&state);
+    mods_start(state.root);
+    start_step("the window and the renderer");
+    if (!display_open(state.root)) return 0;
+    start_step("the menus' file, its pictures and fonts");
+    if (!menus_read(&state)) return 0;
+    menus_start(&state);
+    content_start(&state);
+    bootstrap_select();
     start_step("the start's tests and the series' scan");
     startup_tests_run();
     rfm_scan_log();

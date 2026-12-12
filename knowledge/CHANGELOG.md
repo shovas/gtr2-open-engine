@@ -1,5 +1,27 @@
 # Knowledge Changelog
 
+## 2026-12-12 15:15:00 -0500
+
+- **Workstream Q (CI green) done — Q1–Q6 `[x]`, Q7 waits for an explicit push request.** What it took,
+  recorded so it is not re-derived: (1) **our git history and upstream's are unrelated** — the 0.8.0
+  baseline was imported as a snapshot, so `git merge upstream/main` refuses with *"refusing to merge
+  unrelated histories"*; upstream's two CI fixes were **cherry-picked** (`4e960fe`, `05e435b`, author and
+  message kept), and "caught up" is proven with `git diff HEAD upstream/main -- <files>`, never with
+  `HEAD..upstream/main`, which lists every upstream commit. (2) `ec971ca` shipped a **syntactically broken
+  `tools/code_quality.py`** (`if hidden:` with no body) and `filefuzz/whole_ai.c` without
+  `ai_formwatch.c`; upstream fixed both right after the tag. (3) The three readability figures were ours:
+  `missing_headers` (the SPDX sweep had added a licence line without the copyright/description the tool
+  wants — `game/jca.c`, `game/jca.h`, `game/port.h`), `exe_addresses` (two `sub_…` landmarks in comments
+  that `docs/specs/exe_map.md` already carries), and `long_functions` — fixed by **splitting the four
+  functions the way upstream already had** (`main` 180→106 via `bootstrap_select`, `track_load` 194→138
+  via `track_read_scene_text` + `track_scene_broken`, `track_unload` 161→120 via `track_unload_buffers`,
+  `bot_make` 162→146 via `bot_pose_model`), no `EXCEPTIONS` needed, smokes green after each. (4) This host
+  needs **two interpreters**: `python3` for everything importing `ziglang`, `python3.11`+ for `doc_refs.py`
+  — one for both produced 366 fake compile failures. All of it is wrapped in the new
+  **`scripts/ci_preflight.sh`** (`--mode quick|normal|full`, `--base origin/main`, cache outside the tree),
+  whose `--mode normal` run is green end to end (`evidence/q5_ci_preflight.txt`). A one-line warning fix
+  also landed: `game/mas.c`'s `GameData/*` inside a block comment, so a clean build is **0 warnings**.
+
 ## 2026-12-12 13:55:00 -0500
 
 - **`docs/MISSION.md` rewritten as the current mission document; its history moved to `docs/MISSION_ARCHIVE.md`.**

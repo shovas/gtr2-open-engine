@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* Copyright (c) 2026 retromodding90 and the Open-rFactor contributors */
+/* The port's choices (the port's own, not the game's; PORTING, "Platform layer and the port's choices per
+   platform") and the portability shims the MSVC probe build needs before any project header: what
+   Open-GTR2 changes over the game's behaviour, one column per machine. */
 #pragma once
 
 #include <stddef.h>

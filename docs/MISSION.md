@@ -51,8 +51,8 @@ _Gates are unchanged from the pre-rebase mission (discipline: gates change only 
 - **Repository:** HEAD, tree clean, **pushed to `origin/main`** (the reflog shows `update by push`; the agent did not push). The repository is **still private** (unauthenticated GitHub API → 404). 18 commits sat on top of `8f87c65` before this document's rewrite.
 - **Rebase:** workstream **P1–P6 all `[x]`** — merge applied and re-homed (0 lost behaviours, audited line/function/call/message level), VLA sweep done, relicensed (654 files `SPDX: MPL-2.0`, jca provenance verified against the wtcced sources and π), gates re-run, docs closed out. Full detail in the "Completed workstreams" table below and `docs/MISSION_ARCHIVE.md`.
 - **Builds:** zig green with no warnings (`build_pc_linux.sh`); MSVC `link_exit=0`, 354 objects; `make_release.sh --mode normal` `MAKE_RC=0` from the committed tree, both zips `verify: PASS`, `dirty=false`, `BUILD_INFO source_commit == HEAD`.
-- **CI, measured locally (not yet green):** `tools/code_quality.py` is **syntactically broken** (imported from upstream `ec971ca`; fixed upstream in `63c6c25`/`18a0db3`, which we do not have) and `tools/filefuzz` **does not build** (missing `#include "../../game/ai_formwatch.c"`, same upstream fix). That breaks three CI steps (`check_build`, `code_quality --check`, `compileall`). `netfuzz` builds and runs; `doc_refs.py` passes with python ≥3.11 (host default is 3.9; CI uses 3.12).
-- **Readability figures over the reference** (measured with upstream's fixed script): `long_functions` **4** (`track_load` 194, `main` 180, `bot_make` 162, `track_unload` 161 — upstream holds 147/105/142/150, our GTR2 additions push them over), `exe_addresses` **2** (`game/apps.h`, `game/apps_lists.c` `sub_…` comments), `missing_headers` **3** (`game/jca.c`, `game/jca.h` — added by our own SPDX sweep — and `game/port.h`). Upstream's tree: 0/0/0.
+- **CI, measured locally and now green (2026-12-12):** `scripts/ci_preflight.sh --mode normal` runs all seven steps of `build-check.yml` and reports **every step green** (`evidence/q5_ci_preflight.txt`). What it took: cherry-picking upstream's two fixes (`4e960fe`, `05e435b` — `code_quality.py` was syntactically broken at `ec971ca`, `filefuzz/whole_ai.c` lacked `ai_formwatch.c`), the three readability figures (headers, `sub_…` comments, four long functions), and a two-interpreter rule on this host (`python3` has `ziglang`; `doc_refs.py` needs ≥3.11 — CI runs 3.12). **Not yet verified:** the real Actions run (Q7, needs an explicit push request).
+- **Readability figures:** at 0 before Q2–Q4 (`long_functions` was 4, `exe_addresses` 2, `missing_headers` 3 — measured with upstream's fixed script; upstream's tree was already 0/0/0, ours matched the pre-merge baseline). `code_quality.py --check --base origin/main` now exits 0 (`evidence/q4_long_functions.txt`).
 - **Upstream:** `upstream/main` is `18a0db3`, **2 commits ahead of the `ec971ca` we merged** (fetched during the 2026-12-12 investigation; remote-tracking refs only).
 - **Host:** shared machine, load varied 1.6 → 12 during this session; race smokes need `--timeout 150` for a gate and a loaded host can turn that into `begin=0` (see S4).
 
@@ -62,23 +62,23 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
 
 ### Workstream Q — Make this repository's own CI green (P0)
 
-- **Q1 [ ] P0 — Merge upstream's two commits (`63c6c25`, `18a0db3`).** They fix exactly the two things that break CI here: `tools/code_quality.py` (syntax, `ec971ca` shipped it broken) and `tools/filefuzz/whole_ai.c` (missing `#include "../../game/ai_formwatch.c"` for the file0.8.1 added). Do it as a normal merge (not squash) so the upstream history stays legible; resolve nothing — the two files do not conflict with our changes.
-  - **Acceptance:** `python3 -I tools/code_quality.py --check --base origin/main` no longer raises; `python3 -I tools/filefuzz/build.py --run 10 --out /tmp/ff` builds and runs; `PYTHONPYCACHEPREFIX=/tmp/pyc python3 -m compileall -q tools cmake platforms` exits 0; RF1 quick + GTR2 quick still PASS (the merge touches tools only, but prove it).
+- **Q1 [x] P0 — Take upstream's two commits (`63c6c25`, `18a0db3`) into our tree — done 2026-12-12.** They fix exactly the two things that broke CI here: `tools/code_quality.py` (syntax; `ec971ca` shipped it broken) and `tools/filefuzz/whole_ai.c` (missing `#include "../../game/ai_formwatch.c"` for the file 0.8.1 added). **Correction to this task as written:** `git merge upstream/main` refuses — *our history and upstream's are unrelated* (the 0.8.0 baseline was imported as a snapshot, never merged) — so the two commits were **cherry-picked** with their author and message kept (`4e960fe`, `05e435b`). "Caught up" for an unrelated history is proven by the files matching upstream exactly, not by `HEAD..upstream/main`.
+  - **Acceptance:** `code_quality.py` compiles; `filefuzz --run 10` builds and runs; `compileall` exits 0; RF1 quick + GTR2 quick still PASS. **Met** — all four, plus `git diff HEAD upstream/main -- <the two files>` empty.
   - **Evidence:** `evidence/q1_upstream_merge.log`. **Depends on:** nothing.
-- **Q2 [ ] P0 — `missing_headers` → 0.** Add, after the SPDX line: the copyright line and two lines saying what the file is for, in `game/jca.c` and `game/jca.h` (our reader for the JCA container), and a description in `game/port.h` (the port's named toggles). This is our own debt: the SPDX sweep added the licence line without the header the checker wants.
-  - **Acceptance:** `python3 -I tools/code_quality.py --list missing_headers` prints `missing_headers: 0`.
-  - **Evidence:** `evidence/q2_headers.txt`. **Depends on:** Q1 (the tool must run).
-- **Q3 [ ] P0 — `exe_addresses` → 0.** The two hits are our spec-derived comments: `game/apps.h:19` (`sub_4EA230`) and `game/apps_lists.c:1526` (`sub_4DE7C0`). Move each address into `docs/specs/exe_map.md`'s Port column of its section (which is where the checker says they belong) and leave a name-only comment in the code; only if a comment truly needs the address, add an `ADDRESS_EXCEPTIONS` entry with the reason.
-  - **Acceptance:** `--list exe_addresses` → 0; `python3 -I tools/doc_refs.py` still `0 broken`.
+- **Q2 [x] P0 — `missing_headers` 3 → 0 — done 2026-12-12.** Added the copyright line and a "what the file is for" paragraph after the SPDX line in `game/jca.c` and `game/jca.h` (the SPDX sweep had added only the licence line), and a description in `game/port.h`; `jca.h`'s stale `third_party/jca_tables_gpl2.c` path corrected to `game/`. Also fixed the one `-Wcomment` warning the header change surfaced (`game/mas.c`'s `GameData/*` inside a block comment) so a **clean rebuild is 0 warnings**.
+  - **Acceptance:** `--list missing_headers` → `missing_headers: 0`; clean build with no warnings. **Met.**
+  - **Evidence:** `evidence/q2_headers.txt`, `evidence/q2_clean_build.log`. **Depends on:** Q1.
+- **Q3 [x] P0 — `exe_addresses` 2 → 0 — done 2026-12-12.** Both hits were our spec-derived comments; `docs/specs/exe_map.md` already carried the landmarks (`sub_4EA230`, `sub_4DE7C0`), so the code comments now point at the map instead of repeating the address — which is what the tool's own header asks for ("a new landmark goes here, never into the code").
+  - **Acceptance:** `--list exe_addresses` → 0; `exe_map_names` unchanged (0); `doc_refs` still 0 broken. **Met.**
   - **Evidence:** `evidence/q3_exe_addresses.txt`. **Depends on:** Q1.
-- **Q4 [ ] P0 — `long_functions` → 0.** Four functions are over the 150-line reference: `track_load` (194), `main` (180), `bot_make` (162), `track_unload` (161). **Preferred fix: split them the way upstream already did** (their versions are 147/105/142/150 — e.g. move the GTR2 `.trk`/stub-menu and bootstrap/CLI blocks into the `main_*.c`/`track_*.c` siblings upstream created), because a split is behaviour-neutral and follows the tree's own structure. Alternative: `EXCEPTIONS` entries with a written reason (the tool supports it, and `--check --base` only compares the baseline file, so script-side exceptions do not trip the "loosened" check) — record why in the task if chosen.
-  - **Acceptance:** `python3 -I tools/code_quality.py --check --base origin/main` exits 0 **and** RF1 quick + GTR2 quick + UI quick PASS after each split (a refactor must not change behaviour).
-  - **Evidence:** `evidence/q4_long_functions.txt` (before/after figures + smoke lines). **Depends on:** Q1.
-- **Q5 [ ] P0 — One recorded local CI preflight, all green.** Run the exact steps `build-check.yml` runs, in order, on the tree as it will be pushed: `tools/check_build.py` (with the local zlib/lua under `build/pc-linux/release/_deps/`), `code_quality.py --check --base origin/main`, `compileall`, `doc_refs.py` (python ≥3.11), `netfuzz --run`, `filefuzz --run`.
-  - **Acceptance:** every step exits 0 in a single log; durations recorded.
+- **Q4 [x] P0 — `long_functions` 4 → 0 — done 2026-12-12, by splitting the way upstream already did:** `main` 180→106 (bootstrap selection → `bootstrap_select()`), `track_load` 194→138 (scene text → `track_read_scene_text()`, the IncludeFile/ReflectionMapper stop → `track_scene_broken()`), `track_unload` 161→120 (scene buffers → `track_unload_buffers()`), `bot_make` 162→146 (model + pose + `gridstage` note → `bot_pose_model()`). No `EXCEPTIONS` entry was needed.
+  - **Acceptance:** `--check --base origin/main` exits 0 **and** RF1 quick + GTR2 quick + UI quick PASS after the splits. **Met** (`code quality: no figure above the reference`; the three smokes PASS).
+  - **Evidence:** `evidence/q4_long_functions.txt`, `q4_smokes_after_split.txt`, `q4{a..e}_build.log`. **Depends on:** Q1.
+- **Q5 [x] P0 — One recorded local CI preflight, all green — done 2026-12-12.** `scripts/ci_preflight.sh --mode normal` runs the seven steps `build-check.yml` runs (code_quality, doc_refs, compileall, check_docs, check_build, netfuzz, filefuzz) and reported **every step green, rc=0** (322 s total). It found and fixed a real trap on the way: this host needs **two interpreters** — `python3` has `ziglang` (the build/fuzz tools) while `doc_refs.py` needs ≥3.11 (CI has 3.12) — running everything under 3.11 produced 366 bogus compile failures.
+  - **Acceptance:** every step exits 0 in a single log. **Met.**
   - **Evidence:** `evidence/q5_ci_preflight.txt`. **Depends on:** Q1–Q4.
-- **Q6 [ ] P1 — Make that preflight a script.** `scripts/ci_preflight.sh [--mode quick|normal|full]` wrapping Q5 with the project's `--jobs/--nice/--ionice` defaults and `PYTHONPYCACHEPREFIX` pointed outside the tree (so `compileall` never dirties tracked `.pyc`). Reference it from `AGENTS.md` "Commands / verification".
-  - **Acceptance:** `scripts/ci_preflight.sh --mode quick` ≤60 s and exits 0; `shellcheck` clean; documented in `AGENTS.md` and `DEPENDENCIES.md`.
+- **Q6 [x] P1 — `scripts/ci_preflight.sh` exists and is documented — done 2026-12-12.** `--mode quick|normal|full`, `--jobs/--nice/--ionice`, `--base` (defaults to `origin/main`, what CI passes), `PYTHONPYCACHEPREFIX` outside the tree so a preflight never dirties tracked `.pyc`; shellcheck-clean.
+  - **Acceptance:** `--mode quick` ≤60 s and exits 0; shellcheck clean; documented in `AGENTS.md` and `DEPENDENCIES.md`. **Met** for the script, its run and shellcheck (32 s, rc=0); the two doc lines are recorded with this commit.
   - **Evidence:** `evidence/q6_preflight_script.txt`. **Depends on:** Q5.
 - **Q7 [ ] P0 — Push and watch Actions (needs an explicit user request in the prompt).** The pre-push hook prints the commit count; after pushing, read the "Build check" run.
   - **Acceptance:** Actions **green** on the push; run URL recorded here. If a step fails, it becomes a new Q-task rather than a silent red.
@@ -183,12 +183,26 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 | O — Closeout | Gate audit, commit slices, hashes, final report, secrets re-scan, deferred backlog recorded. | archive |
 | **P — MPL-2.0 rebase on 0.8.1** | **Complete 2026-12-12:** merge applied and re-homed (0 lost behaviours), VLA sweep (MSVC links), `PLAT_SRCS` brought back in line with `CMakeLists.txt`, `strtok_r` prototype crash fixed, relicensed (654 MPL-2.0 files, jca provenance verified), all gates re-run, docs restated. | `evidence/p3_displaced_final.txt`, `p4_jca_pi_verification.txt`, `p5_*.txt` |
 
-## Session handoff (2026-12-12 13:55) — next steps planned; workstreams Q–U are live
+## Session handoff (2026-12-12 15:15) — Q1–Q6 done; Q7 (push) and workstream R are next
 
-- **Resume here:** the plan above is the work. Order of attack: **Q1 (merge upstream's 2 commits)** → Q2–Q4 (the three readability figures) → Q5/Q6 (one green preflight, then a script) → Q7 (push, needs your explicit request). R can start in parallel with Q (R1/R4/R6/R7 touch only docs and `.gitignore`).
-- **Measured facts to trust:** CI's three failing steps all trace to `tools/code_quality.py` (broken at `ec971ca`) and `tools/filefuzz/whole_ai.c` (missing `ai_formwatch.c`); upstream fixed both in `63c6c25`/`18a0db3`. The remaining failures are ours: 4 long functions, 2 `sub_…` comments, 3 headers.
-- **Do not re-derive:** the gate is `--mode normal --timeout 150`; `300` doubles `crash-track` and fails the gate artificially; a loaded host turns `150` into `begin=0`. Check `uptime` before trusting a FAIL.
-- **State:** HEAD == the commit in `dist/open-gtr2-win64{,-msvc}.zip`'s `BUILD_INFO` (`dirty=false`, both zips `verify: PASS` — rebuilt after every documentation commit so `verify_release_artifact.sh` keeps passing without `--allow-head-diff`), pushed (not by this agent), repository still private.
+- **Resume here:** **Q1–Q6 are `[x]`** — upstream's two CI fixes are in (`4e960fe`, `05e435b`, cherry-picked
+  because our histories are unrelated), the three readability figures are at 0, `scripts/ci_preflight.sh`
+  runs every `build-check.yml` step green (`--mode normal`, 322 s; `--mode quick`, 32 s), and RF1 quick +
+  GTR2 quick + UI quick PASS after the four function splits. **Next:** **R** (publication readiness —
+  R1 path redaction, R2 `SECURITY.md`, R3 issue templates, R4 `FUNDING.yml`, R5 `CONTRIBUTING.md`, R6
+  tracked `.pyc`, R7 docs pointing at absent tools), then S/T. **Q7 waits for your explicit push request.**
+- **Two facts not to re-derive:** (1) our git history and upstream's are **unrelated** (`git merge` refuses;
+  use `cherry-pick`, and prove "caught up" by `git diff HEAD upstream/main -- <files>`, not by
+  `HEAD..upstream/main`, which lists all of upstream); (2) this host needs **two interpreters** —
+  `python3` for anything that imports `ziglang`, `python3.11`+ for `doc_refs.py` — one interpreter for both
+  is what produced 366 fake compile failures.
+- **Do not re-derive:** the gate is `--mode normal --timeout 150`; `300` doubles `crash-track` and fails the
+  gate artificially; a loaded host turns `150` into `begin=0`. Check `uptime` before trusting a FAIL.
+- **State:** HEAD == the commit in `dist/open-gtr2-win64{,-msvc}.zip`'s `BUILD_INFO` (`dirty=false`, both
+  zips `verify: PASS` — rebuilt after every documentation commit so `verify_release_artifact.sh` keeps
+  passing without `--allow-head-diff`), pushed (not by this agent), repository still private. **The release
+  predates Q1–Q6's code changes: rebuild it once those are committed** (the four splits touch `main.c`,
+  `track.c`, `ai_field.c`).
 
 ## Evidence index (key current paths)
 
@@ -204,14 +218,14 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 
 - **External/manual (not on this host):** gate 4 native Windows GUI click-through (**U1**), the PowerShell smoke (**U2**), the first `build-pc.yml` run and GitHub-side settings (**U3**, **R8**) — no `gh`/token here.
 - **Push:** only on an explicit current-prompt request; the pre-push hook prints the commit count. Q7 is written that way on purpose.
-- **CI is red until Q1–Q4 land** — this is the one release-blocking internal item. Measured locally step by step (Q5 records the commands); the repository **is** pushed, so the Actions run on that push is expected to show the same three failures — it has not been read from here (no `gh`/token on this host), which is why Q7 exists.
+- **CI:** locally **green on all seven steps** (`evidence/q5_ci_preflight.txt`, `PREFLIGHT_RC=0`); the repository **is** pushed, so the Actions run of that push is the remaining unknown — it has not been read from here (no `gh`/token on this host), which is what **Q7** is for. Q7 also stays blocked on the push policy: only an explicit current-prompt request pushes.
 - **Technical risks:** gate 2's raw `crash-track` threshold is timeout/load sensitive (S4); K11 mechanism 2 leaves some tracks unclean (S5, S6); "pure MSVC" is true for the C engine only — glslang/SPIRV DLLs are zig-built; machine-local toolchain defaults (`VS2010_ROOT`, SDK7.1, Wine) remain but are all overridable; `strtof` A/B still open (S3).
 - **Scope discipline:** do not mark the mission complete while any gate is unmet or unrecorded; do not push without an explicit request; never commit game assets, runtime state or secrets.
 
 ## Definition of done (closeout checklist for this mission)
 
-- [ ] **Q1–Q5:** upstream's two commits merged; `missing_headers`/`exe_addresses`/`long_functions` at 0; one recorded local CI preflight, all steps green.
-- [ ] **Q6:** `scripts/ci_preflight.sh` exists, is `--mode`-aware, shellcheck-clean and documented in `AGENTS.md`.
+- [x] **Q1–Q5:** upstream's two commits taken in (`4e960fe`, `05e435b`); `missing_headers`/`exe_addresses`/`long_functions` at 0; one recorded local CI preflight, all seven steps green (`evidence/q5_ci_preflight.txt`).
+- [x] **Q6:** `scripts/ci_preflight.sh` exists, is `--mode`-aware, shellcheck-clean and documented in `AGENTS.md`/`DEPENDENCIES.md` (`evidence/q6_preflight_script.txt`).
 - [ ] **Q7:** pushed on explicit request; GitHub Actions "Build check" green (run URL recorded).
 - [ ] **R1–R7:** machine-local paths genericised to the documented exceptions; `SECURITY.md`, issue templates, `FUNDING.yml`, `CONTRIBUTING.md` are this project's; no tracked `.pyc`; no doc points at a missing tool.
 - [ ] **R8–R9:** GitHub settings recorded; publication safety scan re-run at the release commit, zero findings.

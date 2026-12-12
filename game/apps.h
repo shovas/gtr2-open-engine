@@ -16,7 +16,8 @@ void apps_init_timing(char *out, size_t cap);
 /* Test only: the first visible car owned (1) or not (0) becomes the menu's car; the career pages' state on one line. */
 void apps_test_pick(int owned);
 void apps_test_line(char *out, size_t cap);
-/* 1 when there is no profile yet (no *.PLR under UserData): the menus open the first-start page (sub_4EA230). */
+/* 1 when there is no profile yet (no *.PLR under UserData): the menus open the first-start page (the game's
+   first-launch path; its landmark is in docs/specs/exe_map.md). */
 int apps_first_start(void);
 /* The first-start page the loaded menu provides: GTR2's forced profile popup or profile select; else the rFactor page. */
 const char *apps_first_start_page(void);

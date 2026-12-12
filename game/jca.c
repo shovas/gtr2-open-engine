@@ -1,4 +1,8 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+/* Copyright (c) 2026 retromodding90 and the Open-rFactor contributors */
+/* The JCA (SimBin / Race 07 / GTR Evolution) container's reader (jca.h): whether a file is encrypted
+   and how to read it. The Blowfish tables and the version keys it uses are in jca_tables_gpl2.c,
+   which keeps wtcced's GPL-2.0-or-later (THIRD_PARTY_NOTICES.md). */
 
 #include "jca.h"
 #include <stdint.h>

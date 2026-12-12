@@ -23,8 +23,9 @@
 - Bootstrap local hooks: `./scripts/bootstrap.sh`
 - Doc checks: `python3 scripts/check_docs.py --mode quick|normal|full` (default `normal`; applies `nice`/`ionice` defaults, reports elapsed/max RSS).
 - For Open-rFactor build/check commands (Windows/PC): see `docs/OPEN_RFACTOR.md` (source of truth: `../Open-rFactor/README.md`, `platforms/pc/build_pc.ps1`, `tools/ci_pc.py`).
-- MSVC build: `./scripts/build_pc_msvc_full.sh --mode normal --jobs 4` (currently outputs under `$HOME/tmp/opencode/msvc-full-*`; task J3 adds staging).
-- Wine smokes: `./scripts/smoke_rf1_wine.sh --mode quick --dist dist/rfpc_msvc --timeout 75` and the GTR2 equivalent.
+- CI preflight (the steps GitHub runs): `./scripts/ci_preflight.sh --mode quick|normal|full` (default `quick` ≤60 s; run `normal` before a release-impacting change). Needs `python3` **with `ziglang`** for the build/fuzz steps and **Python ≥3.11** for `doc_refs.py` (CI uses 3.12) — on a host where those are different interpreters the script picks each one itself.
+- MSVC build: `./scripts/build_pc_msvc_full.sh --mode normal --jobs 4 --out dist/rfpc_msvc` (stages a runnable dist; per-object logs under `$HOME/tmp/opencode/msvc-full-*`).
+- Wine smokes: `./scripts/smoke_rf1_wine.sh --mode quick --dist dist/rfpc --timeout 150` and the GTR2 equivalent; **the GTR2 gate is `--mode normal --timeout 150`** (`CRASH_LOOP=25` is calibrated for it).
 - Package/verify: `./scripts/package_msvc_release.sh` or `./scripts/package_win64_release.sh`; then `sha256sum -c dist/*.SHA256SUMS.txt`.
 - Quick sanity after edits: `git status` and `python3 scripts/check_docs.py --mode quick`.
 

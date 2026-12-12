@@ -826,7 +826,7 @@ int mas_search_mas(MasSearch *s, const char *name) {
     }
     /* GTR2 fallback: some .gtr MAS files (e.g. STEX.GTR) are referenced without a path
        that resolves from the CAS/SCN search dirs; try common GTR2 locations relative to
-       the install root (derived from a GameData/* dir when possible). */
+       the install root (derived from a GameData subdirectory when possible). */
     if (s->dir_count > 0 && s->dirs[0].path[0]) {
         static const char *const prefixes[] = {
             "GameData/Teams/", "GameData/Locations/", "GameData/Shared/", "GameData/Sounds/", ""

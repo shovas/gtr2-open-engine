@@ -609,25 +609,10 @@ const char *next_line_uncommented(const char *cursor, char *line, size_t cap) {
     return cursor + n;
 }
 
-void track_unload(void) {
-    /* The track's hold on the registry of materials goes (the cars' stay with their models). */
-    matreg_release(&g_matreg);
+/* The scene's own buffers: the draw lists and the shadow casters' textures, the batches' lots and
+   chunks, the receivers' bitmaps and the movie textures. Freed before the arrays that held them. */
+static void track_unload_buffers(void) {
     int i;
-    /* ~Wet Mirror View's target */
-    glview_target_free(&g_wv.t);
-    g_wv.on = 0;
-    g_exit_have = 0;
-    memset(g_actor, 0, sizeof(g_actor));
-    crew_unload();
-    /* spec_circuits 11: the animated maps, the steward's lamps, the number pylon. */
-    free(g_banim);
-    g_banim = 0;
-    g_banim_n = g_banim_cap = 0;
-    g_lamp_n = 0;
-    g_lamp_want[0] = g_lamp_want[1] = 0;
-    g_score_shown = 0;
-    pylon_unload();
-    shadows_scene_end();
     for (i = 0; i < g_cdraw_n; i++) {
         gfx_buf_free(&g_cdraw[i].vbo);
         gfx_buf_free(&g_cdraw[i].ibo);
@@ -670,6 +655,28 @@ void track_unload(void) {
     g_piece = 0;
     g_piece_count = g_piece_cap = 0;
     g_chunk_count = 0;
+}
+
+void track_unload(void) {
+    /* The track's hold on the registry of materials goes (the cars' stay with their models). */
+    matreg_release(&g_matreg);
+    int i;
+    /* ~Wet Mirror View's target */
+    glview_target_free(&g_wv.t);
+    g_wv.on = 0;
+    g_exit_have = 0;
+    memset(g_actor, 0, sizeof(g_actor));
+    crew_unload();
+    /* spec_circuits 11: the animated maps, the steward's lamps, the number pylon. */
+    free(g_banim);
+    g_banim = 0;
+    g_banim_n = g_banim_cap = 0;
+    g_lamp_n = 0;
+    g_lamp_want[0] = g_lamp_want[1] = 0;
+    g_score_shown = 0;
+    pylon_unload();
+    shadows_scene_end();
+    track_unload_buffers();
     free(g_mats);
     g_mats = 0;
     g_mat_count = 0;
@@ -1430,6 +1437,79 @@ void ship_hat_load(const char *scn, const float *dry, const float *sink) {
     free(body);
 }
 
+/* The scene's text for a GDB: its .SCN beside it, else GTR2's .trk scene (read directly when it is text,
+   answered with an empty stub scene when it is binary or absent), else no scene at all. 1 on a scene the
+   caller may parse, 0 with g_status said and mem_need(0) already done. scn/text/size/gtr2_trk_stub are
+   the caller's (split out of track_load so the pipeline below reads top to bottom). */
+static int track_read_scene_text(const char *gdb_path, char *scn, size_t scn_cap, uint8_t **text,
+                                 size_t *size, int *gtr2_trk_stub) {
+    if (sibling(gdb_path, ".scn", scn, scn_cap) && read_file(scn, text, size)) return 1;
+    /* GTR2 commonly ships .trk scenes (text CUBEASF/SCN-like). Prefer the real .trk scene;
+       fall back to an empty stub only if .trk is missing or unreadable as a scene file. */
+    {
+        char trk[PATH_CAP];
+        PlatStat st;
+        *text = 0; *size = 0;
+        if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && read_file(trk, text, size) && *size > 0) {
+            /* Text scene (CUBEASF/Instance/SearchPath) -> use directly. */
+            int looks_text = ((*text)[0] == 'C' || (*text)[0] == 'S' || (*text)[0] == 's' || (*text)[0] == '/' || (*text)[0] == '\r' || (*text)[0] == '\n' || (*text)[0] == 'M' || (*text)[0] == 'I'
+                              || (*text)[0] == 'L' || (*text)[0] == 'V');
+            if (!looks_text) {
+                /* Binary TRK not supported yet: keep empty stub bootstrap. */
+                free(*text); *text = 0; *size = 0;
+                glview_log("track: binary .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
+                str_copy(scn, scn_cap, trk);
+                {
+                    const char *stub = "SearchPath=.\n";
+                    *size = strlen(stub);
+                    *text = (uint8_t *)malloc(*size + 1);
+                    if (!*text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
+                    memcpy(*text, stub, *size + 1);
+                }
+                *gtr2_trk_stub = 1;
+            } else {
+                glview_log("track: using GTR2 .trk scene text");
+                str_copy(scn, scn_cap, trk);
+            }
+        } else if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && plat_stat(trk, &st) == 0) {
+            glview_log("track: GTR2 .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
+            str_copy(scn, scn_cap, trk);
+            {
+                const char *stub = "SearchPath=.\n";
+                *size = strlen(stub);
+                *text = (uint8_t *)malloc(*size + 1);
+                if (!*text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
+                memcpy(*text, stub, *size + 1);
+            }
+            *gtr2_trk_stub = 1;
+        } else {
+            mem_need(0);
+            snprintf(g_status, sizeof(g_status), "SCN not found for %s", gdb_path);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* An IncludeFile the scene's window has not (or one more than 16 deep), or a reflection mapper's map that
+   cannot be made: the game's scene load stops in error there. 1 when the caller must stop (the scene is
+   unloaded and g_status says why). */
+static int track_scene_broken(const char *scn) {
+    if (g_scn.include_fail) {
+        fs_cache_end();
+        track_unload();
+        snprintf(g_status, sizeof(g_status), "IncludeFile not found in %s", scn);
+        return 1;
+    }
+    if (g_scn.rmap_fail) {
+        fs_cache_end();
+        track_unload();
+        snprintf(g_status, sizeof(g_status), "Error initializing scene file %s (ReflectionMapper)", scn);
+        return 1;
+    }
+    return 0;
+}
+
 int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     MeshReq *reqs;
     static GmtMesh mesh;
@@ -1454,50 +1534,7 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     scene_defaults();
     /* The scene's texts (SCN, TDF, GDB) are game data: asked like game geometry (mem_need) until the meshes begin. */
     mem_need(1);
-    if (!sibling(gdb_path, ".scn", scn, sizeof(scn)) || !read_file(scn, &text, &size)) {
-        /* GTR2 commonly ships .trk scenes (text CUBEASF/SCN-like). Prefer the real .trk scene;
-           fall back to an empty stub only if .trk is missing or unreadable as a scene file. */
-        char trk[PATH_CAP];
-        PlatStat st;
-        text = 0; size = 0;
-        if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && read_file(trk, &text, &size) && size > 0) {
-            /* Text scene (CUBEASF/Instance/SearchPath) -> use directly. */
-            int looks_text = (text[0] == 'C' || text[0] == 'S' || text[0] == 's' || text[0] == '/' || text[0] == '\r' || text[0] == '\n' || text[0] == 'M' || text[0] == 'I'
-                              || text[0] == 'L' || text[0] == 'V');
-            if (!looks_text) {
-                /* Binary TRK not supported yet: keep empty stub bootstrap. */
-                free(text); text = 0; size = 0;
-                glview_log("track: binary .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
-                str_copy(scn, sizeof(scn), trk);
-                {
-                    const char *stub = "SearchPath=.\n";
-                    size = strlen(stub);
-                    text = (uint8_t *)malloc(size + 1);
-                    if (!text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
-                    memcpy(text, stub, size + 1);
-                }
-                gtr2_trk_stub = 1;
-            } else {
-                glview_log("track: using GTR2 .trk scene text");
-                str_copy(scn, sizeof(scn), trk);
-            }
-        } else if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && plat_stat(trk, &st) == 0) {
-            glview_log("track: GTR2 .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
-            str_copy(scn, sizeof(scn), trk);
-            {
-                const char *stub = "SearchPath=.\n";
-                size = strlen(stub);
-                text = (uint8_t *)malloc(size + 1);
-                if (!text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
-                memcpy(text, stub, size + 1);
-            }
-            gtr2_trk_stub = 1;
-        } else {
-            mem_need(0);
-            snprintf(g_status, sizeof(g_status), "SCN not found for %s", gdb_path);
-            return 0;
-        }
-    }
+    if (!track_read_scene_text(gdb_path, scn, sizeof(scn), &text, &size, &gtr2_trk_stub)) return 0;
     if (!scene_tables_alloc()) {
         mem_need(0);
         free(text);
@@ -1536,20 +1573,7 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     mem_need(0);
     free(text);
     text = 0;
-    if (g_scn.include_fail) {
-        /* An IncludeFile the scene's window has not (or one more than 16 deep): the game's load stops there. */
-        fs_cache_end();
-        track_unload();
-        snprintf(g_status, sizeof(g_status), "IncludeFile not found in %s", scn);
-        return 0;
-    }
-    if (g_scn.rmap_fail) {
-        /* A reflection mapper's map that cannot be made: the game's scene load stops in error. */
-        fs_cache_end();
-        track_unload();
-        snprintf(g_status, sizeof(g_status), "Error initializing scene file %s (ReflectionMapper)", scn);
-        return 0;
-    }
+    if (track_scene_broken(scn)) return 0;
     ground_load(scn, reqs, count, &mesh);
     clk.t_scn = prof_now() - clk.t_scn - clk.t_screen;
     /* The SCN's fog is the dry state of the weather's (spec_meteo 3.4). */
