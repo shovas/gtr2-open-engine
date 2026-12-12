@@ -57,6 +57,7 @@
    port's occlusion culling, occl.h: 0 off, else on with the tests of sum N).
    Without the file nothing changes. */
 int g_navtest; /* the script of k_scripts run, 0 none: see navtest_frame */
+int g_menustart; /* "menustart": the race through the menu/catalog flow once the menu is loaded */
 char g_proftest_name[48]; /* "proftest=NAME" */
 char g_champ_season[64];  /* "champtest season=NAME" */
 int g_sessiontest; /* "sessiontest": see sessiontest_frame */

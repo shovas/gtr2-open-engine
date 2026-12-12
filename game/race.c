@@ -506,6 +506,7 @@ int race_session_is_race(void) {
 }
 
 void refresh_pose(void) {
+    float p[3], r9[9];
     /* While the AI drives, the car between its 40 Hz passes, as every AI car is drawn. */
     if (ai_player_driven()) ai_player_pose(p, r9);
     else phys_pose(p, r9);

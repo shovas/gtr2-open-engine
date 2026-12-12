@@ -270,10 +270,19 @@ void pool_make(const char *classes, int champ) {
         g_pool_cap = g_cat->vehicle_count + 1;
         g_pool = xrealloc(g_pool, (size_t)g_pool_cap * sizeof(int));
     }
-    snprintf(filter, sizeof(filter), "%s !NO_AI", classes);
+    snprintf(filter, sizeof(filter), "%s !NO_AI", (classes && classes[0]) ? classes : "*");
     g_pool_count = 0;
     for (i = 0; i < g_cat->vehicle_count; i++) {
         if (car_in_pool(&g_cat->vehicles[i], filter)) g_pool[g_pool_count++] = i;
+    }
+    /* GTR2/bootstrap: no rFm filter context can leave pool empty; fall back to all accepted cars. */
+    if (g_pool_count == 0 && !current_rfm()) {
+        for (i = 0; i < g_cat->vehicle_count; i++) {
+            if (content_vehicle_accepted(&g_cat->vehicles[i])) g_pool[g_pool_count++] = i;
+        }
+        if (g_pool_count == 0) {
+            for (i = 0; i < g_cat->vehicle_count; i++) g_pool[g_pool_count++] = i;
+        }
     }
     str_copy(g_pool_filter, sizeof(g_pool_filter), classes);
     g_pool_valid = 1;

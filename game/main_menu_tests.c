@@ -110,11 +110,15 @@ static const NavStep k_proftest[] = {
     {NT_OPEN, "PROFILE ADD", 0, 0, 0},
     {NT_NAME, "box: the test profile's name", 0, 0, 0},
     {NT_PRESS, "APP_UNIQUE_BUTTON_ADDPROFILE", 0, 0, 0},
+    /* GTR2 names the same button APP_BUTTON_ADDPROFILE (the unique one is rFactor's). */
+    {NT_PRESS, "APP_BUTTON_ADDPROFILE", 0, 0, 0},
     {NT_OPEN, "MAIN MENU", 0, 0, 0},
     {NT_OPEN, "BASICPROFILEPAGE", 0, 0, 0},
     {NT_ADJUST, "APP_DROPDOWNSPINBOX_PLAYERPROFILE", 0, 1, 0},
     {NT_ADJUST, "APP_DROPDOWNSPINBOX_PLAYERPROFILE", 0, -1, 0},
     {NT_OPEN, "R_FACTOR_DELETE_PROFILE", 0, 0, 0},
+    /* GTR2's delete page and button. */
+    {NT_OPEN, "DELETE PROFILE", 0, 0, 0},
     {NT_PRESS, "APP_BUTTON_DELETEPROFILE", 0, 0, 0},
     {NT_LOG, "done", 0, 0, 0},
 };
@@ -711,6 +715,56 @@ static void rptest_line(char *out, size_t cap) {
                              race_replay_mode_on(), g_bare_page != 0, apps_message());
 }
 
+/* "gtr2nav" (autotest.txt, with track=NAME and veh=FILE): GTR2's race-entry click-through (H4): the buttons a
+   player presses from the main menu into a loaded race weekend — Race Weekend, then LOAD CIRCUIT — and the
+   monitor's session buttons on to the race, one step every 90 frames with a navtest state line each. While
+   g_navtest runs the menus are held and the autotest stage machine loads nothing, so the track only loads when
+   the script's own button press requests it. On a fresh run (no profile) the forced popup's Accept is invoked
+   first — the click H3 proved — so a clean extract works too; on a warm run that step does nothing. */
+static void gtr2_seed_profile(void) {
+    if (profile_count() > 0) return;
+    textinput_set("TEXTINPUT_NEWPROFILENAME", "H4PLAYER");
+    apps_button("APP_BUTTON_ADDPROFILE");
+    log_line("gtr2nav: no profile yet: the forced popup's Accept (H3's click)");
+}
+static void gtr2_pick(void) {
+    char line[192];
+    if (g_auto.track[0] && !apps_pick_track(g_auto.track)) log_line("gtr2nav: track not found");
+    if (g_auto.veh[0] && !apps_test_vehicle(g_auto.veh)) log_line("gtr2nav: veh not found in the series");
+    snprintf(line, sizeof(line), "gtr2nav: picked track=%s veh=%s", g_auto.track, g_auto.veh);
+    log_line(line);
+}
+static const NavStep k_gtr2nav[] = {
+    {NT_LOG, "start", 0, 0, 0, 0},
+    {NT_FN, "profile if fresh", 0, 0, 0, gtr2_seed_profile},
+    {NT_FN, "pick track and car", 0, 0, 0, gtr2_pick},
+    {NT_OPEN, "MAIN MENU", 0, 0, 0, 0},
+    {NT_PRESS, "APP_BUTTON_GAMEMODESELECT_GRANDPRIX", 0, 0, 0, 0},
+    {NT_LOG, "race weekend setup", 0, 0, 0, 0},
+    {NT_PRESS, "APP_BUTTON_CIRCUITSELECT", 0, 0, 0, 0},
+    {NT_LOG, "load requested", 0, 0, 0, 0},
+    /* The load (5-9 s here): eight state lines (12 s at 60 fps, more at the monitor's slower cadence)
+       show the page through it before the monitor's buttons. */
+    {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    /* The weekend's sessions walked to the race: GTR2's monitor has Next Session (no Finish Session button in its
+       menu), Practice -> ... -> Race; an extra press at the race only says "No more sessions". */
+    {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},
+    {NT_LOG, "next session 1", 0, 0, 0, 0},
+    {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},
+    {NT_LOG, "next session 2", 0, 0, 0, 0},
+    {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},
+    {NT_LOG, "next session 3", 0, 0, 0, 0},
+    {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},
+    {NT_LOG, "race? (an extra press only says No more sessions)", 0, 0, 0, 0},
+};
+
 /* The test scripts: word of autotest.txt (g_navtest is its index + 1), steps, extra state for the log line. */
 static const struct {
     const NavStep *steps;
@@ -730,6 +784,7 @@ static const struct {
     {k_mpjointest, (int)(sizeof(k_mpjointest) / sizeof(k_mpjointest[0])), 0},
     {k_mpselfjoin, (int)(sizeof(k_mpselfjoin) / sizeof(k_mpselfjoin[0])), 0},
     {k_mpownlist, (int)(sizeof(k_mpownlist) / sizeof(k_mpownlist[0])), 0},
+    {k_gtr2nav, (int)(sizeof(k_gtr2nav) / sizeof(k_gtr2nav[0])), profile_line},
 };
 
 /* The gizmo of that kind on the current page or its layer, 0 when absent or hidden. */

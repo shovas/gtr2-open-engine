@@ -97,6 +97,17 @@ static uint8_t *decrypt_copy(const uint8_t *data, size_t size) {
     return plain;
 }
 
+static uint32_t rd32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static float rdf(const uint8_t *p) {
+    uint32_t u = rd32(p);
+    float f;
+    memcpy(&f, &u, sizeof(f));
+    return f;
+}
+
 static void read_cstr(const uint8_t *data, size_t size, size_t off, size_t cap_in_file, char *out, size_t cap) {
     size_t n = 0;
     out[0] = 0;

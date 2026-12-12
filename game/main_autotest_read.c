@@ -125,6 +125,8 @@ static void autotest_read_pit_crew_ai_words(const char *text) {
     g_auto.seasontest = strstr(text, "seasontest") != 0;
     g_auto.cchsave = strstr(text, "cchsave") != 0;
     g_auto.gaintest = strstr(text, "gaintest") != 0;
+    g_menustart = strstr(text, "menustart") != 0;
+    if (g_menustart) { g_auto.race = 1; g_auto.drive = 1; }
     /* (crashtest=render is the PC renderer's own, at its start: vk_core.c) */
     g_auto.crashtest = strstr(text, "crashtest=stack")    ? 2
                        : strstr(text, "crashtest=render") ? 0
@@ -204,6 +206,8 @@ static void autotest_read_menu_test_words(const char *text) {
     }
     if (strstr(text, "careertest")) g_navtest = 6;
     if (strstr(text, "basictest")) g_navtest = 8;
+    /* "gtr2nav": GTR2's race-entry click-through (k_gtr2nav). */
+    if (strstr(text, "gtr2nav")) g_navtest = 14;
     if (strstr(text, "mpcreatetest")) g_navtest = 10;
     /* "mprules" (with "mpcreatetest"): the rules page's server options stepped (mp_rules); "mpeditgrid=T": the host's
        Edit Grid page in the warm-up at its clock T (mp_editgrid_frame). */

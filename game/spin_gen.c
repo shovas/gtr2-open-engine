@@ -228,6 +228,10 @@ static void expand_gen_line(const char *line, const GenCtx *ctx, char *out, size
             cut = ctx->mode == GEN_SPIN;
         } else if (strcasecmp(name, "SPIN") == 0) {
             cut = ctx->mode != GEN_SPIN;
+        } else if (strcasecmp(name, "EXPO") == 0) {
+            /* The exhibition's meshes (spec: the showroom's floor and its Reflect=True copies of the body, wheels,
+               seat): only a race model's own detail level runs here, so cut them outside the showroom. */
+            cut = ctx->race;
         } else if (level) {
             cut = ctx->mode != level;
         } else if (strcasecmp(name, "DASHLOW") == 0) {

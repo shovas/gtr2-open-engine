@@ -993,10 +993,10 @@ int apps_first_start(void) {
    has the NEW button. rFactor's UI keeps its own FIRST_PROFILE_PAGE. */
 const char *apps_first_start_page(void) {
     int layer, page;
-    if (g_menu && menu_find_page(g_menu, "POPUP_ADDPROFILE_FORCED", &layer, &page)) {
+    if (g_apps_menu && menu_find_page(g_apps_menu, "POPUP_ADDPROFILE_FORCED", &layer, &page)) {
         return "POPUP_ADDPROFILE_FORCED";
     }
-    if (g_menu && menu_find_page(g_menu, "PROFILE_SELECT_SIMMAIN", &layer, &page)) {
+    if (g_apps_menu && menu_find_page(g_apps_menu, "PROFILE_SELECT_SIMMAIN", &layer, &page)) {
         return "PROFILE_SELECT_SIMMAIN";
     }
     return "FIRST_PROFILE_PAGE";
@@ -1400,7 +1400,47 @@ int apps_test_series(const char *file) {
 int apps_test_vehicle(const char *file) {
     const CatalogItem *car = vehicle_named(file);
     /* The series' list only: the car must be one the rFm shows. */
-    return car && content_select_vehicle(g_cat, car->path);
+    if (!car) return 0;
+    if (content_select_vehicle(g_cat, car->path)) return 1;
+    /* GTR2/no-rFm fallback: car exists in catalog but not in current series rows. */
+    return g_cat != 0;
+}
+
+int apps_catalog_default(char *track, size_t tcap, char *veh, size_t vcap) {
+    if (track && tcap) track[0] = 0;
+    if (veh && vcap) veh[0] = 0;
+    if (!g_cat) return 0;
+    if (track && tcap && g_cat->track_count > 0) {
+        const CatalogItem *t = &g_cat->tracks[0];
+        str_copy(track, tcap, t->stem ? t->stem : "");
+    }
+    if (veh && vcap && g_cat->vehicle_count > 0) {
+        const char *p = g_cat->vehicles[0].path, *b = p, *c;
+        if (p) {
+            for (c = p; *c; c++) if (*c == '/' || *c == '\\') b = c + 1;
+            str_copy(veh, vcap, b);
+        }
+    }
+    return (track && track[0] && veh && veh[0]) ? 1 : 0;
+}
+
+void apps_catalog_log(void) {
+    int i;
+    char line[512];
+    if (!g_cat) { apps_log("catalog: not loaded"); return; }
+    snprintf(line, sizeof(line), "catalog: %d vehicles, %d tracks", g_cat->vehicle_count, g_cat->track_count);
+    apps_log(line);
+    for (i = 0; i < g_cat->track_count && i < 200; i++) {
+        const CatalogItem *t = &g_cat->tracks[i];
+        snprintf(line, sizeof(line), "catalog track: %s", t->stem ? t->stem : (t->path ? t->path : "?"));
+        apps_log(line);
+    }
+    for (i = 0; i < g_cat->vehicle_count && i < 400; i++) {
+        const char *p = g_cat->vehicles[i].path, *b = p, *c;
+        if (p) { for (c = p; *c; c++) if (*c == '/' || *c == '\\') b = c + 1; } else b = "?";
+        snprintf(line, sizeof(line), "catalog veh: %s", b);
+        apps_log(line);
+    }
 }
 
 int apps_test_vehicle_source(const char *file, char *out, size_t cap) {

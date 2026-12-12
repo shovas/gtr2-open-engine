@@ -145,7 +145,7 @@ typedef struct AutotestState {
     float plpart2_at[5];
     int plpart2, plpart2_t0, piecelog;
     int catalog; /* "catalog": every rFm's cars in the log */
-    char page[160]; /* "page=A,B": show these menu pages instead of loading a track (see autotest_open_pages) */
+    char page[512]; /* "page=A,B": show these menu pages instead of loading a track (see autotest_open_pages) */
     char rfm[64];  /* "rfm=FILE.rfm": this series for the run, the profile's choice left as it is */
     char veh[64];  /* "veh=FILE.veh": the player's car for the run, among the series' cars, the profile's choice left as it is */
     uint64_t cam_t0, pit_t0, ai_t0;
@@ -454,6 +454,7 @@ int mpjoin_frame(int frame);
 
 /* main_autotest.c: the test words' sequences */
 extern int g_navtest;
+extern int g_menustart;
 extern char g_proftest_name[48];
 extern char g_champ_season[64];
 extern int g_sessiontest;

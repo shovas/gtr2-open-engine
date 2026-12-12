@@ -560,7 +560,7 @@ static int mas_load_classic(MasLibrary *lib, uint8_t *data, size_t size) {
     if (size < 0x120) {
         return 0;
     }
-    count = rd32le(data + 20);
+    count = read_le32(data + 20);
     directory_end = 0x20 + (size_t)count * 0x100;
     if (count == 0 || directory_end > size) {
         return 0;
@@ -574,7 +574,7 @@ static int mas_load_classic(MasLibrary *lib, uint8_t *data, size_t size) {
         const uint8_t *record = data + 0x20 + index * 0x100;
         char name[120];
         size_t n = mas_member_name(record, name, sizeof(name), 1);
-        uint32_t compressed = rd32le(record + 0xF4);
+        uint32_t compressed = read_le32(record + 0xF4);
         if (n == 0 || cursor + compressed > size) {
             break;
         }
@@ -589,7 +589,7 @@ static int mas_load_classic(MasLibrary *lib, uint8_t *data, size_t size) {
    A record is dummy(4), offset(4), unpacked(4), stored(4), name(240 bytes); stored == 0 or stored == unpacked
    means the member is not compressed. Offsets are relative to the end of the directory. */
 static int mas_load_type0(MasLibrary *lib, uint8_t *data, size_t size) {
-    uint32_t count = rd32le(data + 16);
+    uint32_t count = read_le32(data + 16);
     size_t data_start;
     uint32_t index;
     uint32_t loaded = 0;
@@ -603,9 +603,9 @@ static int mas_load_type0(MasLibrary *lib, uint8_t *data, size_t size) {
     lib->blobs[lib->blob_count++] = data;
     for (index = 0; index < count; index++) {
         const uint8_t *record = data + 24 + (size_t)index * 0x100;
-        uint32_t offset = rd32le(record + 4);
-        uint32_t unpacked = rd32le(record + 8);
-        uint32_t stored = rd32le(record + 12);
+        uint32_t offset = read_le32(record + 4);
+        uint32_t unpacked = read_le32(record + 8);
+        uint32_t stored = read_le32(record + 12);
         uint32_t packed_size;
         char name[120];
         size_t n = mas_member_name(record + 16, name, sizeof(name), 1);
@@ -795,6 +795,9 @@ static int mas_search_mas_try_open(MasSearch *s, const char *path) {
     for (i = 0; i < s->mas_count; i++) {
         if (strcmp(s->mas[i].path, path) == 0) return 1;
     }
+    /* Room for the new entry first: upstream's refactor keeps the growth in mas_search_archive, and the first
+       open of a search writes through s->mas (NULL until the first list_grow). */
+    if (!LIST_ROOM(s->mas, s->mas_cap, s->mas_count + 1)) return 0;
     if (mas_index_open(&s->mas[s->mas_count], path)) {
         s->mas_count++;
         return 1;

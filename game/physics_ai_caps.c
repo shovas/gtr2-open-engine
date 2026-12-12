@@ -205,25 +205,45 @@ static int mb_surface_under(Car *c, int i) {
    its last ground probe (a triangle under its hub, at most 1.2 m above it, with no lower limit: spec_ia_pneus 3.8),
    kept in the wheel by the game and read here as it is. A wheel lifted off the ground, however high, keeps the triangle
    under it: only a car beyond the map's edge or under the map counts. */
+static char g_wsurf_dbg[512];
+const char *phys_wheel_surface_dbg(void) { return g_wsurf_dbg; }
 void phys_wheel_surface(int *attached, int *none) {
     Car *c = &g_car;
     int i, r = 0, s = 0;
+    /* ~Crash Debug: the per-wheel ground probe detail (extra track_ground probes + string) is built only when the
+       toggle is on; the count itself is the game's, with no per-check overhead otherwise. */
+    int dbg = port_on(PORT_CRASH_DEBUG);
+    char *p = g_wsurf_dbg;
+    int n = (int)sizeof(g_wsurf_dbg);
+    int off = 0;
+    g_wsurf_dbg[0] = 0;
     for (i = 0; i < 4; i++) {
         const Wheel *w = &c->w[i];
         if (c->dmg.wheel_off[i]) continue;
         r++;
         if (mb_player(c)) {
             if (!w->ground && !mb_surface_under(c, i)) s++;
+            if (dbg) {
+                const MbBody *wb = &g_mb.s.b[g_mb.wheel[i]];
+                float hubw[3] = {0, 0, 0}, gy2 = -9999.0f;
+                int tri2 = 0, gnd;
+                if (wb->on) mbr3(wb->x, hubw);
+                gnd = track_ground(hubw[0], hubw[1], hubw[2], GROUND_UP, &tri2, &gy2, 0, 0);
+                off += snprintf(p + off, (size_t)(n - off > 0 ? n - off : 0), "%s%d:g=%d tg=%d tri=%d gy=%.2f x=%.3f h=(%.2f %.2f %.2f)", off ? "," : " ws=", i, w->ground ? 1 : 0, gnd, tri2, gy2, w->x, hubw[0], hubw[1], hubw[2]);
+            }
         } else if (c->ai_body) {
             if (!w->ground_tri) s++;
+            if (dbg) off += snprintf(p + off, (size_t)(n - off > 0 ? n - off : 0), "%s%d:tri=%d", off ? "," : " ws=", i, w->ground_tri);
         } else {
             /* A car on the player's solver without the multibody (not an AI body): its own probe from the hub. */
-            float hub[3], gy;
+            float hub[3], gy = -9999.0f;
             int k, tri = 0;
             sim_to_world(c->rot, w->hub, hub);
             for (k = 0; k < 3; k++) hub[k] += c->pos[k];
             if (!track_ground(hub[0], hub[1], hub[2], GROUND_UP, &tri, &gy, 0, 0)) s++;
+            if (dbg) off += snprintf(p + off, (size_t)(n - off > 0 ? n - off : 0), "%s%d:tri=%d gy=%.2f", off ? "," : " ws=", i, tri, gy);
         }
+        if (dbg && off >= n - 1) break;
     }
     if (attached) *attached = r;
     if (none) *none = s;

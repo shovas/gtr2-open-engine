@@ -18,6 +18,7 @@
 #include "net.h"
 #include "physics.h"
 #include "plat.h"
+#include "profile.h"
 #include "port.h"
 #include "race.h"
 #include "replay.h"
@@ -968,6 +969,16 @@ static void build_rows(ListKind kind, int all, const char *font, int width) {
     case LIST_NATIONS:
         rows_names(kind);
         break;
+    case LIST_PROFILES: {
+        /* GTR2's player list: every profile of UserData, the current one marked (the dropdown's list, loaded at once
+           when picked). */
+        int n = profile_scan(apps_root());
+        for (i = 0; i < n; i++) {
+            Row *row = push_row(profile_name(i), ROW_LEAF, 0, i);
+            if (row) row->selected = (char)(strcasecmp(profile_name(i), profile_current()) == 0);
+        }
+        break;
+    }
     case LIST_TRACKSTATS:
         rows_track_stats(text, sizeof(text));
         break;
@@ -1499,6 +1510,12 @@ void activate_row(ListKind kind, const Row *row) {
         if (row->id >= 0 && row->id < names_count(which)) settings_set_string(names_key(which), names_at(which, row->id));
         break;
     }
+    case LIST_PROFILES:
+        /* The profile picked becomes the current one at once, as the player profile dropdown does (sub_4DE7C0). */
+        if (row->id >= 0 && row->id < profile_count() && strcasecmp(profile_name(row->id), profile_current()) != 0) {
+            load_profile(profile_name(row->id));
+        }
+        break;
     case LIST_SKINS:
         skin_pick(row->id);
         break;

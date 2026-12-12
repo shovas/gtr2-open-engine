@@ -365,6 +365,10 @@ typedef struct GenCtx {
     int def_count;
     int mode;
     int dash_high;
+    /* 1 for a race model (VARIANT_RACE): the showroom-only <EXPO> lines (its floor, its Reflect=True variants) are
+       cut, like <SPIN>'s already are. Left in, an *_EXPO_FLOOR plane that sits in the root SLOT instance becomes the
+       model's placement front (spin.c measure) and body feeler box, posing the car metres off its grid slot. */
+    int race;
     char vehdir[96];
     char teamdir[256];
 } GenCtx;

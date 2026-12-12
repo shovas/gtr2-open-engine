@@ -1768,6 +1768,7 @@ static int load_vehicle_run(const char *veh_path, const SpinUpgradePick *picks, 
     find_root();
     shaders_init(g_root);
     memset(&ctx, 0, sizeof(ctx));
+    ctx.race = variant == VARIANT_RACE;
     vehicles_dir(ctx.vehdir, sizeof(ctx.vehdir));
     team_dir(ctx.teamdir, sizeof(ctx.teamdir));
     g_genstring[0] = 0;

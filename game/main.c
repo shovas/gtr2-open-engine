@@ -273,6 +273,14 @@ static void machine_start(void) {
 }
 
 /* The game folder: the first of the platform's roots that holds UIData/UI.OSC (its path kept for the menus' file). */
+/* GTR2's install detected by game_root_find (UIData/gtr2ui.mnu, or GTR2.exe alone): its content is loose under
+   GameData, never under Mods, so PORT_MODS_FOLDER_ONLY must not restrict it (mods_start), and menus_read falls
+   back to the minimal stub menu when its file will not parse. */
+static int g_gtr2_install;
+/* 1 when menus_read fell back to the minimal stub menu (no parseable UI.OSC/gtr2ui.mnu): the bootstrap selection
+   then starts a default race when nothing else asked for one. */
+static int g_gtr2_stub;
+
 static void game_root_find(ProgramState *state) {
     int i;
     for (i = 0; plat_game_root(i) && !state->root[0]; i++) {
@@ -281,6 +289,36 @@ static void game_root_find(ProgramState *state) {
         if (find_ci(test, "UI.OSC", state->osc_path, sizeof(state->osc_path))) {
             str_copy(state->root, sizeof(state->root), plat_game_root(i));
         }
+    }
+    /* GTR2/Open-GTR2: accept a GTR2 install root even without UI.OSC (GTR2 uses gtr2ui.mnu). */
+    if (!state->root[0]) {
+        for (i = 0; plat_game_root(i) && !state->root[0]; i++) {
+            char test[PATH_CAP];
+            char gtr2_mnu[PATH_CAP];
+            char gtr2_exe[PATH_CAP];
+            PlatStat st;
+            snprintf(test, sizeof(test), "%s/UIData", plat_game_root(i));
+            snprintf(gtr2_exe, sizeof(gtr2_exe), "%s/GTR2.exe", plat_game_root(i));
+            if (find_ci(test, "gtr2ui.mnu", gtr2_mnu, sizeof(gtr2_mnu))) {
+                str_copy(state->root, sizeof(state->root), plat_game_root(i));
+                str_copy(state->osc_path, sizeof(state->osc_path), gtr2_mnu);
+                g_gtr2_install = 1;
+                log_line("GTR2 install detected (using UIData/gtr2ui.mnu)");
+            } else if (plat_stat(gtr2_exe, &st) == 0) {
+                str_copy(state->root, sizeof(state->root), plat_game_root(i));
+                state->osc_path[0] = 0;
+                g_gtr2_install = 1;
+                log_line("GTR2 install detected (no rFactor UI.OSC/gtr2ui.mnu); Open-GTR2 bootstrap mode");
+            }
+        }
+    }
+    /* Root was found by UI.OSC; still detect GTR2 marker for loose-content handling. */
+    if (state->root[0]) {
+        char test[PATH_CAP], gtr2_mnu[PATH_CAP], gtr2_exe[PATH_CAP];
+        PlatStat st;
+        snprintf(test, sizeof(test), "%s/UIData", state->root);
+        snprintf(gtr2_exe, sizeof(gtr2_exe), "%s/GTR2.exe", state->root);
+        if (find_ci(test, "gtr2ui.mnu", gtr2_mnu, sizeof(gtr2_mnu)) || plat_stat(gtr2_exe, &st) == 0) g_gtr2_install = 1;
     }
 }
 
@@ -305,7 +343,7 @@ static void mods_start(const char *root) {
        game is read: read at the start, the machine's value or rfpc.ini's line (no profile is loaded yet). Before them,
        Mods folder only (port.h, no key): the mods installed loose outside Mods left out (the game's own content
        stays). */
-    if (root[0]) modfs_only_mods(root, port_on(PORT_MODS_FOLDER_ONLY), log_line);
+    if (root[0]) modfs_only_mods(root, g_gtr2_install ? 0 : port_on(PORT_MODS_FOLDER_ONLY), log_line);
     /* The folders of Mods read as mods offline only (~Mod Folders, modfs.h modfs_set_folders): the dedicated server
        reads the archives alone, the player's game takes them away in the multiplayer (mods_online). */
     modfs_set_folders(!port_on(PORT_MOD_FOLDERS) ? -1 : ded_on() ? 0 : 1);
@@ -366,11 +404,45 @@ static int menus_read(ProgramState *state) {
     TRACE(2, "Entered menu_load()");
     if (!state->root[0] || !read_file(state->osc_path, &osc_data, &osc_size) || !menu_load(&state->menu,
             (char *)osc_data)) {
+        if (state->root[0] && (g_gtr2_install || !osc_data || !state->osc_path[0])) {
+            /* GTR2 menu may not be fully compatible with the rFactor UI.OSC loader yet;
+               fall back to a minimal stub menu so CLI/bootstrap/autotest still work. */
+            if (osc_data && state->osc_path[0]) log_line("GTR2 UI menu load failed; falling back to minimal stub menu");
+            else log_line("No UI.OSC found; using minimal stub menu (GTR2/bootstrap mode)");
+            g_gtr2_stub = 1;
+            memset(&state->menu, 0, sizeof(state->menu));
+            str_copy(state->menu.start_page, sizeof(state->menu.start_page), "MAIN MENU");
+            if (!LIST_ROOM(state->menu.layers, state->menu.layer_cap, 1)) {
+                log_line("stub menu alloc failed");
+                free(osc_data);
+                glview_shutdown();
+                plat_exit();
+                return 0;
+            }
+            state->menu.layer_count = 1;
+            memset(&state->menu.layers[0], 0, sizeof(state->menu.layers[0]));
+            str_copy(state->menu.layers[0].name, sizeof(state->menu.layers[0].name), "Main");
+            state->menu.layers[0].page_count = 1;
+            state->menu.layers[0].pages = (Page *)calloc(1, sizeof(Page));
+            if (!state->menu.layers[0].pages) {
+                log_line("stub menu alloc failed");
+                free(osc_data);
+                glview_shutdown();
+                plat_exit();
+                return 0;
+            }
+            str_copy(state->menu.layers[0].pages[0].name, sizeof(state->menu.layers[0].pages[0].name), "MAIN MENU");
+            free(osc_data);
+            log_pair("layers %d attrs %d", state->menu.layer_count, state->menu.attribute_count);
+            log_pair("fonts %d", state->menu.font_count, 0);
+            return 1;
+        }
         log_line("UI.OSC not found");
         TRACE(1, "UIData/UI.OSC not found");
         char where[128];
         snprintf(where, sizeof(where), "Copy UIData to %s/UIData", plat_game_root(0));
         show_message("rFactor's UIData not found", where);
+        free(osc_data);
         glview_shutdown();
         plat_exit();
         return 0;
@@ -602,11 +674,15 @@ static void controls_and_sound_start(ProgramState *state) {
         apps_init_timing(line, sizeof(line));
         log_line(line);
     }
-    /* No profile yet: the first start's pages, the name box taking the keyboard. */
-    if (apps_first_start() && nav_open("FIRST_PROFILE_PAGE")) {
-        nav_root();
-        apps_page_shown(nav_page());
-        if (!g_auto.on) textinput_open("TEXTINPUT_NEWPROFILENAME");
+    /* No profile yet: the first start's pages, the name box taking the keyboard. GTR2 uses
+       POPUP_ADDPROFILE_FORCED (or its profile selection page); rFactor keeps FIRST_PROFILE_PAGE. */
+    if (apps_first_start()) {
+        const char *first_page = apps_first_start_page();
+        if (nav_open(first_page)) {
+            if (!str_eq(first_page, "POPUP_ADDPROFILE_FORCED")) nav_root();
+            apps_page_shown(nav_page());
+        }
+        if (!g_auto.on && apps_first_start_name_box()) textinput_open("TEXTINPUT_NEWPROFILENAME");
     }
 }
 
@@ -1705,6 +1781,11 @@ static int autotest_frame(ProgramState *state, int req) {
         log_line(line);
         g_auto.stage = 4;
     } else if (g_auto.stage == 0 && g_auto.frame > 30) {
+        if (g_menustart) {
+            char line[256];
+            snprintf(line, sizeof(line), "autotest: menustart (menu-loaded flow) track=%s veh=%s", g_auto.track, g_auto.veh);
+            log_line(line);
+        }
         req = autotest_start(req);
     } else if (g_auto.stage == 1 && race_active()) {
         autotest_loaded();
@@ -2161,6 +2242,81 @@ int main(void) {
     if (!menus_read(&state)) return 0;
     menus_start(&state);
     content_start(&state);
+    /* Minimal bootstrap selection (run/bootstrap.txt, then the CLI/env: --track=, --veh=, --race, --drive,
+       --autostart, --list, RFPC_TRACK, RFPC_VEH). Useful for GTR2 installs without a rFactor UI.OSC; skipped when
+       autotest.txt already chose (content_start read it). */
+    if (!g_auto.on) {
+        char bp[2048]; const char *p; int fd, n;
+        port_dir_path(bp, sizeof(bp), "bootstrap.txt");
+        fd = plat_open(bp, PLAT_O_READ);
+        if (fd >= 0) {
+            n = plat_read(fd, bp, sizeof(bp) - 1);
+            bp[n > 0 ? n : 0] = 0;
+            p = strstr(bp, "track="); if (p) { const char *t = p + 6; int k = 0; while (*t > ' ' && k < (int)sizeof(g_auto.track) - 1) g_auto.track[k++] = *t++; g_auto.track[k] = 0; }
+            p = strstr(bp, "veh="); if (p) { const char *t = p + 4; int k = 0; while (*t > ' ' && k < (int)sizeof(g_auto.veh) - 1) g_auto.veh[k++] = *t++; g_auto.veh[k] = 0; }
+            if (strstr(bp, "race")) g_auto.race = 1;
+            if (strstr(bp, "drive")) g_auto.drive = 1;
+            if (g_auto.track[0] || g_auto.veh[0] || g_auto.race || g_auto.drive) {
+                g_auto.on = 1;
+                if (!g_auto.race && !g_auto.drive) { g_auto.race = 1; g_auto.drive = 1; }
+                { char line[256]; snprintf(line, sizeof(line), "bootstrap: bootstrap.txt track=%s veh=%s", g_auto.track, g_auto.veh); log_line(line); }
+            }
+            plat_close(fd);
+        }
+        /* Minimal non-autotest bootstrap selection (CLI/env). Useful for GTR2 installs without UI.OSC. */
+        {
+            const char *cmd = plat_command_line();
+            const char *env_track = getenv("RFPC_TRACK");
+            const char *env_veh = getenv("RFPC_VEH");
+            const char *t;
+            int cli_auto = 0;
+            t = cmd ? strstr(cmd, "--track=") : 0;
+            if (t && t[8] && t[8] != ' ' && t[8] != '"') {
+                int k = 0; const char *v = t + 8;
+                while (*v && *v != ' ' && *v != '"' && k < (int)sizeof(g_auto.track) - 1) g_auto.track[k++] = *v++;
+                g_auto.track[k] = 0; cli_auto = 1;
+            }
+            t = cmd ? strstr(cmd, "--veh=") : 0;
+            if (t && t[6] && t[6] != ' ' && t[6] != '"') {
+                int k = 0; const char *v = t + 6;
+                while (*v && *v != ' ' && *v != '"' && k < (int)sizeof(g_auto.veh) - 1) g_auto.veh[k++] = *v++;
+                g_auto.veh[k] = 0; cli_auto = 1;
+            }
+            t = cmd ? strstr(cmd, "--race") : 0;
+            if (t && (t[6] == 0 || t[6] == ' ' || t[6] == '"')) { g_auto.race = 1; cli_auto = 1; }
+            t = cmd ? strstr(cmd, "--drive") : 0;
+            if (t && (t[7] == 0 || t[7] == ' ' || t[7] == '"')) { g_auto.drive = 1; cli_auto = 1; }
+            t = cmd ? strstr(cmd, "--autostart") : 0;
+            if (t && (t[11] == 0 || t[11] == ' ' || t[11] == '"')) cli_auto = 1;
+            t = cmd ? strstr(cmd, "--list") : 0;
+            if (t && (t[6] == 0 || t[6] == ' ' || t[6] == '"')) {
+                apps_catalog_log();
+                log_line("bootstrap: --list requested; exiting");
+                plat_exit();
+            }
+            if (env_track && env_track[0]) { str_copy(g_auto.track, sizeof(g_auto.track), env_track); cli_auto = 1; }
+            if (env_veh && env_veh[0]) { str_copy(g_auto.veh, sizeof(g_auto.veh), env_veh); cli_auto = 1; }
+            if (cli_auto) {
+                g_auto.on = 1;
+                if (!g_auto.race && !g_auto.drive) { g_auto.race = 1; g_auto.drive = 1; }
+                { char line[256]; snprintf(line, sizeof(line), "bootstrap: cli/env selection track=%s veh=%s", g_auto.track, g_auto.veh); log_line(line); }
+            }
+        }
+    }
+    if (!g_auto.on && g_gtr2_stub) {
+        char t[64], v[96];
+        if (apps_catalog_default(t, sizeof(t), v, sizeof(v))) {
+            g_auto.on = 1;
+            g_auto.race = 1;
+            g_auto.drive = 1;
+            str_copy(g_auto.track, sizeof(g_auto.track), t);
+            str_copy(g_auto.veh, sizeof(g_auto.veh), v);
+            log_line("GTR2 stub bootstrap: no autotest.txt; auto-starting default race session");
+            { char line[256]; snprintf(line, sizeof(line), "GTR2 stub bootstrap: track=%s veh=%s", t, v); log_line(line); }
+        } else {
+            log_line("GTR2 stub bootstrap: no autotest.txt and no default catalog track/vehicle found");
+        }
+    }
     start_step("the start's tests and the series' scan");
     startup_tests_run();
     rfm_scan_log();
