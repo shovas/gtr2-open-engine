@@ -16,6 +16,13 @@ What is needed to work with this repository, and what is optional. The repo buil
 - **Local shared resources: `/home/agentshare`** — local read-only reference materials (GTR2 tools/docs/decomp projects). Documented in `docs/AGENTSHARE.md`. Hard-wired local path; if your environment differs, update references/docs accordingly.
 - **Local ISI-motor asset library: `../isimotor`** — symlink to external mount (`/sb4tbusb/agent-assets/isimotor`) containing ISI-family game installs, tools, and modding docs. Documented in `docs/ISIMOTOR.md`. Machine-local/not portable; read-only.
 - A **legally owned GTR2 installation** (primary runtime target; RF1 install for the regression canary). Read-only: the port never modifies it. Writable test copies live under `$HOME/tmp/opencode/game-installs/` (machine-local, never committed).
+  - **How machine-local paths are written here (R1, 2026-12-12):** as `$HOME/...`, never with an account
+    name — the scratch root is `$HOME/tmp/opencode/` (evidence, writable game copies, clean extracts, the
+    Wine prefix, the Vulkan SDK and SDK7.1 x64 libs), the Wine binary `$HOME/wine/bin/wine`. Every one is an
+    **environment default with an override** (`--root`, `--dist`, `--out`, `WINE`, `VULKAN_SDK`,
+    `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`), so a different machine only sets variables.
+    `/home/agentshare` and `../isimotor` keep their absolute form: they are the documented local
+    exceptions `AGENTS.md` names and `scripts/check_docs.py --mode normal` checks for.
 
 ## PC engine builds (wired here)
 
