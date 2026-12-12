@@ -18,6 +18,10 @@ Thumbs.db
 *.swo
 *~
 
+# Python bytecode (R6, 2026-12-12): the tools' caches, never source - 40 were tracked before this rule
+__pycache__/
+*.pyc
+
 # Never commit game assets/binaries from proprietary installs
 *.exe
 *.dll
