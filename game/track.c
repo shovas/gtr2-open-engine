@@ -1185,7 +1185,13 @@ static int collision_check(void) {
        given to the grids and the objects. A short count is not a session to start: the track is unloaded and the
        load fails with its message (main.c shows track_status and writes it to the log). */
     char line[800];
-    int bad = g_cc.unread || g_cc.short_meshes || g_cc.tri_refused || g_cc.grids_failed || g_cc.objects_lost || g_cc.aiw_unread;
+    /* A scene that declared meshes but could not read a single triangle of them (a corrupt or missing model archive)
+       has neither collision nor ground: every car would fall and be relocated for ever, which is how a broken install
+       looked like a racing failure (K8, evidence/k8_errors). Refuse the track instead, as the memory case does.
+       A partial miss (some files absent, others read) stays tolerated: it loads what it can. */
+    int unreadable = g_cc.meshes > 0 && g_cc.got == 0;
+    int bad = g_cc.unread || g_cc.short_meshes || g_cc.tri_refused || g_cc.grids_failed || g_cc.objects_lost ||
+              g_cc.aiw_unread || unreadable;
     int tables = g_cc.over_meshes || g_cc.scn_over;
     snprintf(line, sizeof(line),
              "collision check: %s: %d game meshes (ground, collision, triggers, free objects), %u triangles in their files, %u kept "
@@ -1244,6 +1250,7 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     char scn_dir[PATH_CAP];
     uint8_t *text = 0;
     size_t size = 0;
+    int gtr2_trk_stub = 0;
     int count = 0;
     int loaded;
     LoadClocks clk;
@@ -1261,9 +1268,48 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     /* The scene's texts (SCN, TDF, GDB) are game data: asked like game geometry (mem_need) until the meshes begin. */
     mem_need(1);
     if (!sibling(gdb_path, ".scn", scn, sizeof(scn)) || !read_file(scn, &text, &size)) {
-        mem_need(0);
-        snprintf(g_status, sizeof(g_status), "SCN not found for %s", gdb_path);
-        return 0;
+        /* GTR2 commonly ships .trk scenes (text CUBEASF/SCN-like). Prefer the real .trk scene;
+           fall back to an empty stub only if .trk is missing or unreadable as a scene file. */
+        char trk[PATH_CAP];
+        PlatStat st;
+        text = 0; size = 0;
+        if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && read_file(trk, &text, &size) && size > 0) {
+            /* Text scene (CUBEASF/Instance/SearchPath) -> use directly. */
+            int looks_text = (text[0] == 'C' || text[0] == 'S' || text[0] == 's' || text[0] == '/' || text[0] == '\r' || text[0] == '\n' || text[0] == 'M' || text[0] == 'I'
+                              || text[0] == 'L' || text[0] == 'V');
+            if (!looks_text) {
+                /* Binary TRK not supported yet: keep empty stub bootstrap. */
+                free(text); text = 0; size = 0;
+                glview_log("track: binary .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
+                str_copy(scn, sizeof(scn), trk);
+                {
+                    const char *stub = "SearchPath=.\n";
+                    size = strlen(stub);
+                    text = (uint8_t *)malloc(size + 1);
+                    if (!text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
+                    memcpy(text, stub, size + 1);
+                }
+                gtr2_trk_stub = 1;
+            } else {
+                glview_log("track: using GTR2 .trk scene text");
+                str_copy(scn, sizeof(scn), trk);
+            }
+        } else if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && plat_stat(trk, &st) == 0) {
+            glview_log("track: GTR2 .trk scene detected (no .scn); loading minimal empty scene (TRK geometry not yet supported)");
+            str_copy(scn, sizeof(scn), trk);
+            {
+                const char *stub = "SearchPath=.\n";
+                size = strlen(stub);
+                text = (uint8_t *)malloc(size + 1);
+                if (!text) { mem_need(0); str_copy(g_status, sizeof(g_status), "not enough memory"); return 0; }
+                memcpy(text, stub, size + 1);
+            }
+            gtr2_trk_stub = 1;
+        } else {
+            mem_need(0);
+            snprintf(g_status, sizeof(g_status), "SCN not found for %s", gdb_path);
+            return 0;
+        }
     }
     if (!scene_tables_alloc()) {
         mem_need(0);
@@ -1371,13 +1417,20 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     track_surface_ready();
     log_scene(&clk, loaded, count);
     if (!collision_check()) {
+        int unreadable = g_cc.meshes > 0 && g_cc.got == 0;
         glview_log(g_status);
         track_unload();
-        /* Short: the menus' message line holds 95 characters (apps.c); the figures are in the log line above. */
-        str_copy(g_status, sizeof(g_status), "Track not loaded: no memory for its collision. Quit and restart the game.");
+        /* Short: the menus' message line holds 95 characters (apps.c); the figures are in the log line above.
+           A scene that declared meshes but could not read a single triangle of them (a corrupt or missing model
+           archive) has neither collision nor ground: every car would fall and be relocated for ever, which is how a
+           broken install looked like a racing failure (K8, evidence/k8_errors). Refuse the track instead, as the
+           memory case does. A partial miss stays tolerated: it loads what it can. */
+        str_copy(g_status, sizeof(g_status), unreadable
+                 ? "Track not loaded: its mesh files could not be read. Quit and restart the game."
+                 : "Track not loaded: no memory for its collision. Quit and restart the game.");
         return 0;
     }
-    g_scene_loaded = loaded > 0;
+    g_scene_loaded = loaded > 0 || (gtr2_trk_stub && g_grid_count > 0);
     /* The sky's end of the load (spec_ciel 4.1): its keys, its clouds' draws, its line. */
     if (g_scene_loaded) sky_loaded();
     /* The port's animated pit crew (crew.h), where the game makes its crew (STARTBOX.GMT loaded). */
