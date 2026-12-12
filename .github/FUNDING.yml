@@ -1,3 +1,4 @@
-# GitHub's "Sponsor" button. The address is filled by tools/make_public_release.py from data-patreon of
-# site/index.html (the one place it is written); while that is empty, the part below is left out of the public repository.
-custom: ["https://www.patreon.com/cw/RetroModding"]
+# GitHub's "Sponsor" button.
+# This project's own support address (the one README.md, "Support My Work", points at). Upstream Open-rFactor's
+# Patreon belongs to that project's author and is deliberately not routed from this repository's Sponsor button.
+custom: ["https://www.shovas.ca/wiki/Support"]

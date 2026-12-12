@@ -1,7 +1,11 @@
 # Roadmap
 
-What remains to do, grouped by area: each `###` item is one task of the project's author. The project takes no pull
-request for now ([CONTRIBUTING.md](CONTRIBUTING.md)); a problem or a difference with the real game goes to the issues.
+What remains to do, grouped by area: each `###` item is one task of the project's author. This roadmap is inherited
+from Open-rFactor and still describes that project's own tasks (its launcher, the PS Vita and Android versions) and
+its own private tools (`publish_release.py`, `site_stats.py`, `spin_preview.py` — none of them published here); what
+Open-GTR2 has taken on and evidenced is in [MISSION.md](MISSION.md). Contribution policy for **this** repository —
+issues and pull requests — is in [CONTRIBUTING.md](CONTRIBUTING.md); a problem or a difference with the real game goes
+to the issues.
 
 Evidence from the real
 game decides: when a task says "the game does X", the source is cited (a specification in `docs/specs/`, a section of
