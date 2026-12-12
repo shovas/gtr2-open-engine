@@ -246,13 +246,20 @@ emit_result() {
 
 idx=0
 if [ "$PARALLEL" -eq 1 ]; then
+  case_pids=()
   for case in "${CASES[@]}"; do
     IFS='|' read -r track veh name <<< "$case"
     idx=$((idx+1))
     while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n || true; done
     run_case "$idx" "$track" "$veh" "$name" &
+    case_pids+=($!)
   done
-  wait || true
+  # Wait for the CASES only. A bare `wait` waits for every background job of this shell, and the Xvfb
+  # started above is one of them - it runs until the EXIT trap kills it, so a run whose Xvfb started
+  # cleanly never returned (found 2026-12-12: --mode normal hung with both cases finished and only Xvfb
+  # alive; it had looked healthy before only because a leftover Xvfb on the display made the new one exit
+  # at once). The throttle above counts that Xvfb too, so it throttles one case early - harmless.
+  for pid in "${case_pids[@]}"; do wait "$pid" || true; done
   idx=1
   while [ "$idx" -le "$total" ]; do emit_result "$idx"; idx=$((idx+1)); done
 else

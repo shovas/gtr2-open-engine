@@ -2,6 +2,24 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-12 17:45:00 -0500
+
+- **The release chain's full mode has now actually run.** `scripts/make_release.sh --mode full --root <GTR2>`
+  builds both toolchains, packages both zips, verifies them, **and runs the menu smoke on a clean extract of
+  each package** — it completed in 380 s with `MAKE_RC=0`, both zips `verify: PASS`, `BUILD_INFO` naming the
+  commit they were built from with `dirty=false`. The chain also **refused to package a tree that had been
+  edited during the run** (`MAKE_RC=3`, "commit first or pass --allow-dirty"), which is the provenance guard
+  behaving as intended.
+- **The race smokes no longer hang on a multi-case run.** `scripts/smoke_rf1_wine.sh --mode normal` and the
+  GTR2 equivalent launch their cases in parallel when `--jobs > 1`, and that branch ended in a bare `wait` —
+  which also waits for the **Xvfb the script starts itself**, so a run whose display server started cleanly
+  never returned. It had gone unnoticed because a leftover Xvfb on the display made the new one exit at once.
+  The branch now waits for the case processes only: RF1 `--mode normal` went from *never returning* to
+  `result pass=2 fail=0 total=2 elapsed_s=151`.
+- **The MSVC build now writes a link map with every build** (`/MAP` by default, path logged), so a crash's
+  stack can be read back with the new `tools/minidump_bt.py <crash.dmp> <map>` instead of being reconstructed
+  by hand — which is how the `strtok_r` crash was diagnosed.
+
 ## 2026-12-12 16:50:00 -0500
 
 - **There is now one command for "does this tree pass the checks GitHub runs": `scripts/ci_preflight.sh
