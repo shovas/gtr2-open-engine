@@ -2,6 +2,20 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-12 01:50:15 -0500
+
+- **The pure-MSVC build now runs the race smokes; the crash the 0.8.1 merge had introduced in it is fixed.**
+  Merging upstream's terrain tokenizer brought back calls to `strtok_r`, and no header in the project or in
+  MSVC's SDK declares it — the compiler therefore assumed it returns `int`, the token pointer came back
+  truncated and sign-extended, and the tokenizer read through a bogus address: the MSVC package's RF1 smoke
+  died four seconds in with an access violation inside `strchr` (its stack, read out of the crash minidump
+  the build writes: `strchr` ← `ter_commit` ← `tdf_load` ← `track_load` ← `race_load`). The MSVC build now
+  declares `strtok_r` in its compatibility header, and **RF1 quick and GTR2 quick both PASS on the MSVC
+  package** with no crash file written. The warning that gave it away was in the build log all along
+  (`warning C4047: 'char *' differs in levels of indirection from 'int'`), and it is now gone — the whole
+  build has no implicit declarations left. The zig build was never affected (its headers declare the
+  function), which is why every other gate had been green while this one crashed.
+
 ## 2026-12-12 00:20:00 -0500
 
 - **The codebase is now on Open-rFactor 0.8.1 and licensed MPL-2.0 (documentation: CC BY-SA 4.0).** The

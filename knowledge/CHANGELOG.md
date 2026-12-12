@@ -1,5 +1,21 @@
 # Knowledge Changelog
 
+## 2026-12-12 01:50:00 -0500
+
+- **`topics/msvc-probe-build.md` — the merge re-opened the strtok_r trap, and it crashed the MSVC RF1
+  smoke.** The topic's old entry said the fix was "manual in-place tokenization in `game/track.c` + a
+  portable `strtok_r` shim"; taking upstream's `ter_commit` brought the calls back, and **no header
+  declares `strtok_r`** (MSVC's `<string.h>` has `strtok_s` only) → implicit `int` return → truncated,
+  sign-extended token pointer → `strchr(tok, '=')` faulted at `0xffffffffbcc3b481`. Found from the
+  minidump the build writes (`run/crash.dmp`: exception address → module base, thread stack, addresses
+  mapped through a `/MAP` link — **the script's object order matters**: a naive `find | sort` links in a
+  different order, shifts every address and makes the symbols useless). Corroborated by the per-object
+  log's `C4047` at `track_gdb.c:438/498` and `theme.c:266` — the only implicit declarations in 354
+  objects. Fixed in `msvc_compat.h`; RF1 quick + GTR2 quick PASS on the MSVC package after. Also new in
+  this topic's area: `PLAT_SRCS` must mirror `platforms/pc/CMakeLists.txt` (it had been left at the 0.8.0
+  shape: 160 unresolved externals) and `build_pc_msvc_full.sh` now exits 1 on a failed link instead of
+  logging `BLOCKER` and returning 0.
+
 ## 2026-12-12 00:20:00 -0500
 
 - **`topics/upstream-licensing.md` — Option B executed: the tree is MPL-2.0, and the jca provenance is now

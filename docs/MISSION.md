@@ -39,7 +39,7 @@ This file is the **source of truth** for the current mission status and the deta
 | 3. Windows package | **Met on the post-rebase artifacts (2026-12-12)** | `make_release.sh --mode normal` → **`MAKE_RC=0` in 228 s** from clean HEAD `a805064`: both zips `verify: PASS`, `dirty=false`, `BUILD_INFO commit a805064… is HEAD`, exe-embedded commits for **both** toolchains (zig `32911256…`, MSVC `7524b91a…`), 554 entries, no stray exes/runtime state/game assets; hashes `68c89158…` / `1c3b3f10…` (`evidence/p5_make_release.log`). `verify_release_artifact.sh --mode normal --root <GTR2>` **PASS** on both zips including the clean-extract Wine UI smoke (`fonts=31 colors=47658`, `evidence/p5_verify_root.txt`). Earlier at `31701ea`: `evidence/final_gates.txt`. |
 | 4. Native Windows GUI | **First native run 2026-12-11 (`evidence/native_windows_26121101/`): Vulkan on a real GTX 1080 (1.4.312, swapchain up), install detected, first-start copy, input all OK — it stopped at the shader stack because `glslang.dll` would not load and the log could not say why. Fixed this pass: the log now names the cause, and the shipped SPIR-V cache is used without the DLL; gate 2 re-run 3/3 twice after the fix** | N1 rest: run the **rebuilt** package on Windows and fill in the record in `docs/WINDOWS_RELEASE.md`. |
 | 5. Documentation | **Met on the post-rebase tree (2026-12-12)** | P6 closeout: `README`/`PLAN`/`OPEN_RFACTOR`/`PORTING`/`SUMMARY`/`SOURCES`/`INDEX`/knowledge topics now state MPL-2.0 + CC BY-SA 4.0 (the pre-rebase GPL wording is superseded and marked as such); `CHANGES.md` and `knowledge/CHANGELOG.md` carry the rebase entry; `check_docs` **quick/normal/full all `status=OK errors=0`** (`evidence/p5_ui_docs_gates.txt`). |
-| 6. Reproducible MSVC build | **Met — re-passed after the rebase (2026-12-12)** | `build_pc_msvc_full.sh --mode normal --jobs 4`: **354 objects ok / 0 fail, `link_exit=0`, `PASS: …/rfpc_msvc.exe`** (`evidence/rebase_p3_msvc9.log`) after `PLAT_SRCS` was brought back in line with `platforms/pc/CMakeLists.txt` (the stale list had 160 unresolved externals and — worse — the script used to *log* the failed link and exit 0; it now exits 1). `make_release.sh --mode normal` runs that chain end to end (`MAKE_RC=0`). |
+| 6. Reproducible MSVC build | **Met — re-passed after the rebase (2026-12-12)** | `build_pc_msvc_full.sh --mode normal --jobs 4`: **354 objects ok / 0 fail, `link_exit=0`, `PASS: …/rfpc_msvc.exe`** (`evidence/rebase_p3_msvc9.log`) after `PLAT_SRCS` was brought back in line with `platforms/pc/CMakeLists.txt` (the stale list had 160 unresolved externals and — worse — the script used to *log* the failed link and exit 0; it now exits 1). Then the MSVC package's own race smokes: **RF1 quick PASS and GTR2 quick PASS, no `crash.dmp`** (`evidence/p5_msvc_smokes2.txt`, `--timeout 300` because the host was at load 9–12) — after fixing the crash the merge had reintroduced (`strtok_r` used with no prototype, so MSVC truncated the token pointer; details in the P3 line and `topics/msvc-probe-build.md`). `make_release.sh --mode normal` runs that chain end to end (`MAKE_RC=0`). |
 
 ## Current evidenced state (2026-12-11, final)
 
@@ -117,7 +117,11 @@ artifacts under `$HOME/tmp/opencode/`: evidence `p5_*.txt`, `rebase_p3_msvc*.log
   loudly on a failed link instead of exiting 0; (4) closed P4's SPDX/provenance work, verifying the jca
   tables against the actual wtcced sources and π; (5) ran the full gate set; (6) closed out the docs.
 - **Numbers worth keeping:** GTR2 normal **Donington 30 → 7** (gate < 25) after the safety-car condition
-  came back; MSVC link **160 unresolved → 0**; displaced-line audit **833 → 0 lost behaviours**.
+  came back; MSVC link **160 unresolved → 0**; displaced-line audit **833 → 0 lost behaviours**;
+  MSVC RF1 **crash → PASS** (undeclared `strtok_r`, `f3e997e`).
+- **Watch the host load:** several other users' jobs were at 9–12 on 8 cores during this session, and the
+  race smokes then need `--timeout 300` instead of 150 to finish their scripted work (`rc=124` with
+  `begin=0` at 150 s is the machine, not the code — check `uptime` before trusting a FAIL).
 - **Nothing is pushed** (12 commits ahead of `origin/main` at `a805064` + closeout): push only on an
   explicit request in the current prompt.
 - **Release/gate consistency:** gates 1–2 were run on the code at `a805064`; the closeout commit that
@@ -358,7 +362,16 @@ Measured sizing (2026-12-11): upstream `152bfc8..ec971ca` = 263 added / 506 modi
   `p5_ui_docs_gates.txt`, `p3_displaced_final.txt`.
   **Two differences from the pre-merge tree were kept deliberately** (both checked, neither a loss):
   `ter_commit`'s manual tokenizer was not restored — the MSVC build now gets `strtok_r` from its own
-  stdio shim (`stdio_shim.c` in `build_pc_msvc_full.sh`) and `track_gdb.c` compiles and links there; and
+  stdio shim (`stdio_shim.c` in `build_pc_msvc_full.sh`) and `track_gdb.c` compiles and links there.
+  **That call site then crashed the MSVC RF1 smoke (found and fixed 2026-12-12):** nothing declared
+  `strtok_r`, so MSVC took its return as `int`, truncated the token pointer and `strchr(tok, '=')` in
+  `ter_commit` faulted on `0xffffffffbcc3b481`. The minidump (`run/crash.dmp`) + a `/MAP` link of the
+  same objects in the script's order gave the stack (`strchr` ← `ter_commit` ← `tdf_load` ← `track_load`
+  ← `race_load`), the per-object log had `warning C4047: 'char *' differs … from 'int'` at
+  `track_gdb.c:438/498` and `theme.c:266` (the only implicit declarations in the build), and
+  `msvc_compat.h` now declares it — **RF1 quick + GTR2 quick PASS on the MSVC package afterwards**
+  (`evidence/p5_msvc_smokes2.txt`). Evidence: `evidence/p5_msvc_smokes.txt` (before: crash, no
+  `begin`), `rebase_p3_msvc10.log` (`link_exit=0`, 0 × C4047). and
   the stub menu's "GTR2 UI bootstrap is not implemented yet" message was not restored, because it is no
   longer true (the stub menu *is* the bootstrap now) — HEAD's `rFactor's UIData not found` path covers
   only the non-GTR2 install without `UIData`. The `bootstrap.txt` `track=`/`veh=` values do keep

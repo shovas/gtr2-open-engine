@@ -18,6 +18,18 @@ Microsoft compiler/linker (no clang/zig), which is what a native Windows build w
 - **stdio deadlock**: UCRT `__acrt_iob_func` mapped to msvcrt `__iob_func()`; msvcrt-safe `vsnprintf/snprintf`.
 - **strtok_r/strtok_s mismatch**: the shim delegated to MSVC `strtok_s` (different context arg) -> infinite
   loop in `ter_commit()`. Fix: manual in-place tokenization in `game/track.c` + a portable `strtok_r` shim.
+  **The 0.8.1 merge re-opened this (found 2026-12-12):** taking upstream's `ter_commit` brought the
+  `strtok_r` calls back, and **nothing in the tree declares `strtok_r`** - MSVC's `<string.h>` has
+  `strtok_s` only - so C assumed `int strtok_r(...)`, the token pointer was truncated and sign-extended,
+  and `strchr(tok, '=')` walked a bogus address: the MSVC package's RF1 smoke died 4 s in with an access
+  violation inside `strchr` (`ter_commit` <- `tdf_load` <- `track_load` <- `race_load`). Evidence: the
+  per-object log's `track_gdb.c(438): warning C4047: '=': 'char *' differs in levels of indirection from
+  'int'` (3 sites, 6 warnings - the only implicit declarations in the whole build) and the crash minidump
+  the build writes (`run/crash.dmp`, fault address `0xffffffffbcc3b481` = a heap pointer cut to 32 bits).
+  Fix now: `msvc_compat.h` (force-included, `#ifdef _MSC_VER`) declares `strtok_r`; the shim's
+  implementation was already correct and mingw's `<string.h>` already declares it for the zig build.
+  Symbolising the minidump needed a `/MAP` link of the **same objects in the script's order** - a naive
+  `find | sort` gives a different object order, a different layout and useless symbols.
 - **_strnicmp AV under Wine**: `apps.c veh_mod_id()` uses a local case-insensitive compare.
 - **va_copy/static_assert**: compat macros in the shim header.
 
