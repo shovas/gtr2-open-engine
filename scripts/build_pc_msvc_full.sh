@@ -373,6 +373,13 @@ static __inline int __msvc_atomic_exchange_n_i(volatile int *p, int v){ int o=*p
 #ifndef va_copy
 #define va_copy(dest, src) ((dest) = (src))
 #endif
+/* strtok_r is POSIX and no header of this toolchain declares it (MSVC's <string.h> has strtok_s only),
+   so C would assume it returns int: the token pointer is then truncated and sign-extended, and
+   ter_commit()'s strchr(tok, '=') walks a bogus address (RF1 smoke: access violation inside strchr,
+   found from the crash minidump, 2026-12-12). The implementation is the stdio shim's; this is only
+   the prototype. This whole header is force-included and inside #ifdef _MSC_VER, so a toolchain that
+   does declare strtok_r never sees it. */
+char *strtok_r(char *str, const char *delim, char **saveptr);
 #ifndef __sync_synchronize
 #define __sync_synchronize() _ReadWriteBarrier()
 #endif
