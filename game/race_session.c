@@ -1076,9 +1076,10 @@ void time_remaining(void) {
 
 /* The AI form drift reads each car's place in the same order as the monitor. */
 static void push_field_order(void) {
-    RaceStanding st[race_field_n()];
-    int cars = ai_count(), place[cars > 0 ? cars : 1];
-    int n = race_standings(st, race_field_n()), i;
+    RaceStanding st[260];
+    int cars = ai_count(), place[260];
+    int n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n()), i;
+    if (cars > 260) cars = 260;
     memset(place, 0, sizeof(place));
     for (i = 0; i < n; i++) {
         if (st[i].ai >= 0 && st[i].ai < cars) place[st[i].ai] = i + 1;

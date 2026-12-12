@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+
 # Verifies a release package before it is published: the zip and its checksum, the expected top-level
 # folder, the files a runnable release needs, no stale probe binaries or runtime state, no game assets,
 # and a BUILD_INFO that describes the sources really built (commit, dirty state, exe hash).

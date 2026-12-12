@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: MPL-2.0
+
 # Writes the BUILD_INFO.txt of a release package, honestly: the commit really at HEAD when the
 # package is made, whether the tree was dirty (and a hash of what was dirty), the times, the
 # toolchain the caller names and the hash of the exe packaged. Never claims a commit that was

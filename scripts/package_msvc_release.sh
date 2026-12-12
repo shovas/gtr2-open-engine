@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: MPL-2.0
+
 # Package the pure-MSVC probe build (MSVC 14.52 under Wine) as a Win64 release zip.
 # The MSVC build produces the exe/DLLs; content packs and licenses come from the zig
 # cross-build output (they are data, not code). No game assets are included.

@@ -498,7 +498,7 @@ static void push_impulse(int index, const float imp[3], const float pt[3], const
 }
 
 void route_reactions(void) {
-    PhysReaction r[g_count + 2];
+    PhysReaction r[260];
     int n = phys_take_reactions(r, g_count + 2), i, k;
     for (i = 0; i < n; i++) {
         if (r[i].id < 0) {

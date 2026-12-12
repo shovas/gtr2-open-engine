@@ -1669,7 +1669,7 @@ static int l_standings(lua_State *L) {
     cap = race_field_n();
     if (cap <= 0) return 1;
     st = (RaceStanding *)xmalloc((size_t)cap * sizeof(*st));
-    n = race_standings(st, cap);
+    n = race_standings(st, cap > 260 ? 260 : cap);
     for (i = 0; i < n; i++) {
         RaceHud h;
         memset(&h, 0, sizeof(h));
@@ -1999,7 +1999,7 @@ static int slot_of_pos(int pos, int *ai_out) {
     RaceStanding *st;
     if (!race_active() || cap <= 0 || pos < 1) return -1;
     st = (RaceStanding *)xmalloc((size_t)cap * sizeof(*st));
-    n = race_standings(st, cap);
+    n = race_standings(st, cap > 260 ? 260 : cap);
     if (pos <= n) {
         slot = st[pos - 1].ai < 0 ? 0 : ai_slot(st[pos - 1].ai);
         if (ai_out) *ai_out = st[pos - 1].ai;
@@ -2195,7 +2195,7 @@ static int l_map(lua_State *L) {
     if (race_active()) {
         int cap = race_field_n(), n, i;
         RaceStanding *st = cap > 0 ? (RaceStanding *)xmalloc((size_t)cap * sizeof(*st)) : 0;
-        n = st ? race_standings(st, cap) : 0;
+        n = st ? race_standings(st, cap > 260 ? 260 : cap) : 0;
         for (i = 0; i < n; i++) {
             float pos[3], rot[9], mx, my;
             RaceHud h;

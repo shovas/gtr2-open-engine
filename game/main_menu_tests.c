@@ -1275,8 +1275,12 @@ static void sestest_log(int step, const char *what) {
     }
     {
         /* The garages (spec_nombre_adversaires 3.3): kept from session to session, Add AI searches, Boot frees. */
-        char gar[200 + 48 * ai_count()];
-        if (ai_garage_line(gar, sizeof(gar))) log_line(gar);
+        size_t gar_cap = (size_t)(200 + 48 * ai_count());
+        char *gar = (char *)malloc(gar_cap);
+        if (gar) {
+            if (ai_garage_line(gar, gar_cap)) log_line(gar);
+            free(gar);
+        }
     }
 }
 
@@ -1322,8 +1326,11 @@ unsigned sessiontest_frame(int *cursor_x, int *cursor_y, int *tap) {
         if (++green_wait < 4) return 0;
         if (g_st_laps > 0) {
             /* The AI's own laps first (to set against the simulated ones). */
-            RaceStanding st[race_field_n()];
-            if (race_standings(st, race_field_n()) < 1 || st[0].laps < g_st_laps) return 0;
+            int nst = race_field_n();
+            RaceStanding *st = (RaceStanding *)malloc((size_t)(nst > 0 ? nst : 1) * sizeof(*st));
+            int ok = st && race_standings(st, nst) >= 1 && st[0].laps >= g_st_laps;
+            if (st) free(st);
+            if (!ok) return 0;
         }
         break;
     default:

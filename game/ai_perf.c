@@ -131,8 +131,9 @@ static void env_now(WalkEnv *e);
 static float e_dec_read(const WalkEnv *E, float v) {
     float s = v / 3.0f;
     int k;
-    if (!(s > 0)) return E->pt->dec[0];
-    k = (int)s;
+    if (!(s > 0) || !isfinite(s)) return E->pt->dec[0];
+    k = (int)floorf(s);
+    if (k < 0) return E->pt->dec[0];
     if (k >= 31) return E->pt->dec[31];
     return E->pt->dec[k] + (s - (float)k) * (E->pt->dec[k + 1] - E->pt->dec[k]);
 }

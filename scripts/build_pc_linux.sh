@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: MPL-2.0
+
 set -eu
 # Linux-hosted cross-build of Open-rFactor PC target (produces Windows rfpc.exe).
 # Best-effort: requires cmake, ninja, python3+ziglang, and a Vulkan SDK headers dir.

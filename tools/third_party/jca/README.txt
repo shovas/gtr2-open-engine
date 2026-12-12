@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
 JCA (SimBin/Race 07 / GTR Evolution) decrypt tools.
 
 Provenance: copied as-is from gtr2-agent-conv (user-owned repo). The implementation/tables

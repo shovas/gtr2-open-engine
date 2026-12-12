@@ -144,8 +144,8 @@ int pits_closed_now(void) {
 }
 
 int leader_laps(void) {
-    RaceStanding st[race_field_n()];
-    return race_standings(st, race_field_n()) > 0 ? st[0].laps : 0;
+    RaceStanding st[260];
+    return race_standings(st, race_field_n() > 260 ? 260 : race_field_n()) > 0 ? st[0].laps : 0;
 }
 
 /* One car's weight at this look; *slow is set when it is under its threshold (a local yellow where it is). */
@@ -251,11 +251,11 @@ static void incidents(int race, int oval) {
 /* Lucky dog (LuckyDog, or "Lucky Dog Override"; bit 1 ovals, bit 2 road courses), with at least LuckyDogLapsLeft
    laps to go: the first car one lap down is let past the safety car at the last caution lap. */
 static void lucky_dog(int oval) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int rule = (int)settings_value("Lucky Dog Override", -1.0f), n, k, left;
     if (rule < 0) rule = (int)scoring("LuckyDog", 0);
     if (!(rule & (oval ? 1 : 2))) return;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     if (n < 2) return;
     left = laps_total() > 0 ? laps_total() - st[0].laps : 1000;
     if (left < (int)scoring("LuckyDogLapsLeft", 10)) return;
@@ -1093,9 +1093,9 @@ int race_flag_debug(char *out, size_t cap) {
         float gy = 0;
         int ground = track_height(g_pos[0], g_pos[2], g_pos[1] + 2.0f, &gy, 0);
         /* The order as placed: per row the car (P the player), laps / timing sector / lap-open mark / scoring distance. */
-        char ord[24 * race_field_n()];
-        RaceStanding st[race_field_n()];
-        int n = race_standings(st, race_field_n()), used = 0;
+        char ord[24 * 260];
+        RaceStanding st[260];
+        int n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n()), used = 0;
         ord[0] = 0;
         for (k = 0; k < n && used < (int)sizeof(ord) - 24; k++) {
             AiScore c;

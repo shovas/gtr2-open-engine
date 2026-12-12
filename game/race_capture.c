@@ -99,7 +99,8 @@ static float vis_dist(const float p[3], const float cam_dir[3], int was, int par
 void select_visible(void) {
     float mx = settings_value("Max Visible Vehicles", 20.0f), ex = settings_value("Extra Visible Vehicles", 105.0f);
     int n = ai_count(), N0, N, total, i, j;
-    float d[n + 1], sorted[n + 1], cam_dir[3], thr;
+    float d[260], sorted[260], cam_dir[3], thr;
+    if (n > 259) n = 259;
     if (mx < 6.0f) mx = 6.0f;
     if (mx > 105.0f) mx = 105.0f;
     if (ex < 0) ex = 0;
@@ -1303,7 +1304,7 @@ void director_frame(void) {
             int cap = race_field_n(), n, i;
             RaceStanding *st = malloc((size_t)(cap > 0 ? cap : 1) * sizeof(RaceStanding));
             if (st) {
-                n = race_standings(st, cap);
+                n = race_standings(st, cap > 260 ? 260 : cap);
                 for (i = 0; i < n; i++) {
                     if (st[i].ai == (g_watch >= 0 ? g_watch : -1)) {
                         g_watch = st[(i - 1 + n) % n].ai;
@@ -1330,7 +1331,7 @@ void pylon_frame(void) {
         RaceStanding *st = malloc((size_t)cap * sizeof(RaceStanding));
         const char **nums = malloc((size_t)cap * sizeof(const char *));
         if (st && nums) {
-            n = race_standings(st, cap);
+            n = race_standings(st, cap > 260 ? 260 : cap);
             for (i = 0; i < n; i++) nums[i] = pylon_car_number(st[i].ai);
             pylon_draw(nums, n);
         }

@@ -97,12 +97,12 @@ float g_removal = 30.0f; /* Vehicle Removal, s (PLR) */
 /* The relocations' journal (port tool, PORTING "Car replacements (the game's rule)"): one line "reloc:" per car
    moved at once during a session (who, why, from, to), kept by the steps' thread and written to log.txt with the steps'
    test lines (race_simlog_take). Never from a worker (stage E): the moves are the controllers' and the race's. */
-char g_reloc_buf[4096];
+char g_reloc_buf[8192];
 size_t g_reloc_len;
 static unsigned g_reloc_count;
 
 void ai_reloc_note(int who, const char *why, const float from[3], const float to[3], const char *detail) {
-    char line[320], name[16];
+    char line[1280], name[16];
     float dx = to[0] - from[0], dy = to[1] - from[1], dz = to[2] - from[2];
     size_t n;
     if (who == -1) snprintf(name, sizeof(name), "player");

@@ -539,8 +539,11 @@ static void monitor_row(const RaceStanding *stand, int r, char *line, size_t cap
 }
 
 int apps_monitor_line(int r, char *line, size_t cap) {
-    RaceStanding stand[race_field_n()];
-    int n = race_standings(stand, race_field_n());
+    RaceStanding stand[260];
+    int capn = race_field_n();
+    int n;
+    if (capn > 260) capn = 260;
+    n = race_standings(stand, capn);
     if (!line || cap < 1 || r < 0 || r >= n) return 0;
     monitor_row(stand, r, line, cap);
     return 1;
@@ -557,8 +560,11 @@ void apps_grid_press(int r) {
 
 int apps_grid_line(int r, char *line, size_t cap) {
     if (g_lap_slot >= 0) {
-        RaceStanding stand[race_field_n()];
-        int n = race_standings(stand, race_field_n()), me = lap_driver(stand, n), best;
+        RaceStanding stand[260];
+        int capn = race_field_n(), n, me, best;
+        if (capn > 260) capn = 260;
+        n = race_standings(stand, capn);
+        me = lap_driver(stand, n);
         if (me >= 0) return lap_row(stand, n, me, r, line, cap, &best);
         g_lap_slot = -1;
     }
@@ -630,8 +636,11 @@ static void rows_opponent_filter(void) {
 
 /* The rows of the race's monitor: a car's laps when one is picked (g_lap_slot), else the standings. */
 static void rows_race_grid(void) {
-    RaceStanding stand[race_field_n()];
-    int n = race_standings(stand, race_field_n()), r, race = race_session_is_race();
+    RaceStanding stand[260];
+    int capn = race_field_n();
+    int n, r, race = race_session_is_race();
+    if (capn > 260) capn = 260;
+    n = race_standings(stand, capn);
     if (g_lap_slot >= 0) {
         int me = lap_driver(stand, n), k, best;
         char line[192];
@@ -1427,8 +1436,11 @@ static void pick_race_grid_row(const Row *row) {
     if (g_lap_slot >= 0 || row->id >= 1000) {
         g_lap_slot = -1;
     } else {
-        RaceStanding stand[race_field_n()];
-        int n = race_standings(stand, race_field_n()), who = row->id < n ? stand[row->id].ai : -2;
+        RaceStanding stand[260];
+        int capn = race_field_n(), n, who;
+        if (capn > 260) capn = 260;
+        n = race_standings(stand, capn);
+        who = row->id < n ? stand[row->id].ai : -2;
         if (who == g_grid_pick && who != -2) {
             g_lap_slot = who < 0 ? 0 : ai_slot(who);
         } else {
@@ -1622,8 +1634,11 @@ int apps_right_press(const Gizmo *g, int w, int h, int x, int y) {
     if (point_in_rect(x, y, geom.tx, geom.ty, geom.tw, geom.th)) {
         int index = (g_scroll[kind] * geom.row_h + g_scroll_u[kind] + y - geom.ty) / geom.row_h;
         if (index >= 0 && index < g_row_count && g_rows[index].id >= 0 && g_rows[index].id < 1000) {
-            RaceStanding stand[race_field_n()];
-            int n = race_standings(stand, race_field_n()), who = g_rows[index].id < n ? stand[g_rows[index].id].ai : -2;
+            RaceStanding stand[260];
+            int capn = race_field_n(), n, who;
+            if (capn > 260) capn = 260;
+            n = race_standings(stand, capn);
+            who = g_rows[index].id < n ? stand[g_rows[index].id].ai : -2;
             if (who != -2) g_lap_slot = who < 0 ? 0 : ai_slot(who);
         }
     }

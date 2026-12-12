@@ -104,12 +104,12 @@ void say_pit_speed_limit(void) {
    2; in state 3 open to a car at most a lap down, and with exactly one lap down not behind the leader on the lap
    distance. */
 int pits_open_player(void) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, d;
     if (!race_session_is_race() || !g_yel_close) return 1;
     if (g_yel == YEL_PENDING || g_yel == YEL_CLOSED) return 0;
     if (g_yel != YEL_LEAD) return 1;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     if (n < 1) return 1;
     d = st[0].laps - g_lap;
     if (d > 1) return 0;

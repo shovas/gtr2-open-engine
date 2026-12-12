@@ -1634,8 +1634,26 @@ int track_grid_count(void) {
     return g_grid_count <= 0 ? 0 : n < GRID_SLOTS ? n : GRID_SLOTS;
 }
 
+/* K11 diagnostic: where track_grid really put a car — the index asked for, the slot it read, which branch answered.
+   Consecutive repeats (race.c asks for the player's slot on every placement pass) are logged once. */
+static void grid_note(const char *how, int given, int used, const float pos[3], float yaw) {
+    static char last[64];
+    char line[224];
+    char key[64];
+    if (given >= 20) return;
+    snprintf(key, sizeof(key), "%s %d %d %.2f %.2f %.2f", how, given, used, pos[0], pos[1], pos[2]);
+    if (strcmp(key, last) == 0) return;
+    str_copy(last, sizeof(last), key);
+    snprintf(line, sizeof(line),
+             "track_grid: %s given=%d used=%d on=%d count=%d size=%d start_loc=%d pos=(%.3f %.3f %.3f) yaw=%.3f",
+             how, given, used, used >= 0 && used < GRID_SLOTS ? g_grid_on[used] : 0, g_grid_count, g_grid_size,
+             g_start_loc, pos[0], pos[1], pos[2], yaw);
+    glview_log(line);
+}
+
 int track_grid(int index, float pos[3], float *yaw) {
     int j, k;
+    int given = index;
     if (g_grid_count <= 0) {
         pos[0] = pos[1] = pos[2] = 0;
         *yaw = 0;
@@ -1653,6 +1671,7 @@ int track_grid(int index, float pos[3], float *yaw) {
             float f = (float)(index - j) * 0.5f;
             for (k = 0; k < 3; k++) pos[k] = g_grid[j][k] + (g_grid[j][k] - g_grid[j - 2][k]) * f;
             *yaw = g_grid[j][3];
+            grid_note("extrap", given, j, pos, *yaw);
             return 1;
         }
         index = 0;
@@ -1661,11 +1680,13 @@ int track_grid(int index, float pos[3], float *yaw) {
         pos[1] = g_alt[index][1];
         pos[2] = g_alt[index][2];
         *yaw = g_alt[index][3];
+        grid_note("alt", given, index, pos, *yaw);
         return 1;
     }
     pos[0] = g_grid[index][0];
     pos[1] = g_grid[index][1];
     pos[2] = g_grid[index][2];
     *yaw = g_grid[index][3];
+    grid_note(given == index ? "grid" : "clamped", given, index, pos, *yaw);
     return 1;
 }

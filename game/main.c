@@ -1682,23 +1682,31 @@ static void autotest_loaded(void) {
         if (race_pitbox_note()[0]) log_line(race_pitbox_note());
         {
             /* Each AI car's pit (PitGroup, spec_placement 3.9) as its PITBOXnn. */
-            char pits[700 + 40 * ai_count()];
-            size_t pn = (size_t)snprintf(pits, sizeof(pits), "pits:");
-            int k;
-            for (k = 0; k < ai_count() && pn < sizeof(pits); k++) {
-                AiDash d;
-                int pit = -1, place = 0;
-                const char *stem;
-                if (!ai_dash(k, &d) || !ai_pit_info(k, &pit, &place)) continue;
-                stem = strrchr(d.veh_file, '/');
-                pn += (size_t)snprintf(pits + pn, sizeof(pits) - pn, " %s->PITBOX%02d", stem ? stem + 1 : d.veh_file, pit + 1);
+            size_t pits_cap = (size_t)(700 + 40 * ai_count());
+            char *pits = (char *)malloc(pits_cap);
+            if (pits) {
+                size_t pn = (size_t)snprintf(pits, pits_cap, "pits:");
+                int k;
+                for (k = 0; k < ai_count() && pn < pits_cap; k++) {
+                    AiDash d;
+                    int pit = -1, place = 0;
+                    const char *stem;
+                    if (!ai_dash(k, &d) || !ai_pit_info(k, &pit, &place)) continue;
+                    stem = strrchr(d.veh_file, '/');
+                    pn += (size_t)snprintf(pits + pn, pits_cap - pn, " %s->PITBOX%02d", stem ? stem + 1 : d.veh_file, pit + 1);
+                }
+                log_line(pits);
+                free(pits);
             }
-            log_line(pits);
         }
         {
             /* The garage of the player and of each car (spec_nombre_adversaires 3.3). */
-            char gar[200 + 48 * ai_count()];
-            if (ai_garage_line(gar, sizeof(gar))) log_line(gar);
+            size_t gar_cap = (size_t)(200 + 48 * ai_count());
+            char *gar = (char *)malloc(gar_cap);
+            if (gar) {
+                if (ai_garage_line(gar, gar_cap)) log_line(gar);
+                free(gar);
+            }
         }
     }
     g_auto.stage = 2;

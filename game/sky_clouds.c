@@ -162,21 +162,33 @@ unsigned sky_noise_tex(void) {
 static void noise_at(float x, float y, float z, float out[4]) {
     float q[3] = {x, y, z}, fz;
     int k, z0, z1, c;
-    for (k = 0; k < 3; k++) q[k] -= floorf(q[k] / NV) * NV;
-    z0 = (int)floorf(q[2]);
-    fz = q[2] - (float)z0;
-    z1 = z0 + 1 >= NV ? 0 : z0 + 1;
     for (c = 0; c < 4; c++) out[c] = 0;
+    if (!g_sky.atlas) return;
+    for (k = 0; k < 3; k++) {
+        if (!isfinite(q[k])) q[k] = 0.0f;
+        q[k] -= floorf(q[k] / NV) * NV;
+        if (q[k] < 0.0f) q[k] += NV;
+    }
+    z0 = (int)floorf(q[2]);
+    if (z0 < 0) z0 = 0;
+    if (z0 >= NV) z0 = NV - 1;
+    fz = q[2] - (float)z0;
+    if (fz < 0.0f) fz = 0.0f; if (fz > 1.0f) fz = 1.0f;
+    z1 = z0 + 1 >= NV ? 0 : z0 + 1;
     for (k = 0; k < 2; k++) {
         int zz = k ? z1 : z0, tx = (zz % 8) * TILE, ty = (zz / 8) * TILE;
         float u = q[0] + 1.0f, v = q[1] + 1.0f, w = k ? fz : 1.0f - fz;
         int iu = (int)floorf(u), iv = (int)floorf(v);
         float fu = u - (float)iu, fv = v - (float)iv;
+        if (iu < 0) iu = 0;
+        if (iv < 0) iv = 0;
         if (iu > TILE - 2) iu = TILE - 2;
         if (iv > TILE - 2) iv = TILE - 2;
         for (c = 0; c < 4; c++) {
-            const uint8_t *p = g_sky.atlas + 4 * ((size_t)(tx + iu) + (size_t)ATLAS * (size_t)(ty + iv)) + c;
-            float a = lerpf((float)p[0], (float)p[4], fu), b = lerpf((float)p[4 * ATLAS], (float)p[4 * ATLAS + 4], fu);
+            size_t idx = 4 * ((size_t)(tx + iu) + (size_t)ATLAS * (size_t)(ty + iv)) + (size_t)c;
+            const uint8_t *p = g_sky.atlas + idx;
+            float a = lerpf((float)p[0], (float)p[4], fu);
+            float b = lerpf((float)p[4 * ATLAS], (float)p[4 * ATLAS + 4], fu);
             out[c] += w * lerpf(a, b, fv) * (1.0f / 255.0f);
         }
     }
@@ -270,14 +282,21 @@ unsigned sky_cloud_map_tex(void) {
 static void map_at(float x, float z, float out[4]) {
     float u = x / MAP_SPAN * MAP_N - 0.5f, v = z / MAP_SPAN * MAP_N - 0.5f, fu, fv;
     int iu, iv, c, k;
+    if (!g_map) { for (c = 0; c < 4; c++) out[c] = (c == 1) ? 0.5f : 0.0f; return; }
+    if (!isfinite(u) || !isfinite(v)) u = v = 0.0f;
     u -= floorf(u / MAP_N) * MAP_N;
     v -= floorf(v / MAP_N) * MAP_N;
-    iu = (int)floorf(u), iv = (int)floorf(v);
-    fu = u - (float)iu, fv = v - (float)iv;
+    iu = (int)floorf(u); iv = (int)floorf(v);
+    fu = u - (float)iu; fv = v - (float)iv;
+    if (fu < 0.0f) fu = 0.0f; if (fu > 1.0f) fu = 1.0f;
+    if (fv < 0.0f) fv = 0.0f; if (fv > 1.0f) fv = 1.0f;
     for (c = 0; c < 4; c++) {
         float t[4];
         for (k = 0; k < 4; k++) {
-            int a = (iu + (k & 1)) % MAP_N, b = (iv + (k >> 1)) % MAP_N;
+            int a = (iu + (k & 1)) % MAP_N;
+            int b = (iv + (k >> 1)) % MAP_N;
+            if (a < 0) a += MAP_N;
+            if (b < 0) b += MAP_N;
             t[k] = (float)g_map[4 * (b * MAP_N + a) + c] * (1.0f / 255.0f);
         }
         out[c] = lerpf(lerpf(t[0], t[1], fu), lerpf(t[2], t[3], fu), fv);

@@ -476,9 +476,10 @@ void sc_control(Bot *b, float clock) {
 void form_follow(double clock) {
     int f, k, j;
     for (f = 0; f < 2; f++) {
-        int n = g_file_n[f], intact[n + 1], passed[n + 1];
+        int n = g_file_n[f], intact[260], passed[260];
         float prev_x = g_lead.on ? sc_bot()->fx : 0;
         int chain = 1;
+        if (n > 259) n = 259;
         for (k = 0; k < n; k++) {
             int e = g_file[f][k], fol;
             float x = ent_ok(e) ? ent_x(e) : -1.0e9f, gap;
@@ -915,7 +916,7 @@ int ai_sc_rival(PhysRival *r) {
    pole's. */
 static int files_make(int player_grid, int garage_too, int *ents, int *pole_side) {
     float g0[3], g1[3], g2[3], g3[3], yaw;
-    int odd_a = 1, i, f, grids[g_count + 1], all[g_count + 1], n = 0, m = 0;
+    int odd_a = 1, i, f, grids[260], all[260], n = 0, m = 0;
     TrackPoint p;
     *pole_side = 0;
     g_file_n[0] = g_file_n[1] = 0;
@@ -986,7 +987,7 @@ static int files_make(int player_grid, int garage_too, int *ents, int *pole_side
    branch, the timing sector's cut). The formation's start makes the files again from the grid (ai_form_begin); the
    game keeps those of the loading, which hold the same cars in the same order. */
 void ai_files_load(int type, float vf, float vp, int player_grid) {
-    int ents[g_count + 1], n, i, ps;
+    int ents[260], n, i, ps;
     g_files_load = 0;
     g_file_n[0] = g_file_n[1] = 0;
     if (type != 1 && type != 2) return;
@@ -1011,7 +1012,7 @@ void ai_files_load(int type, float vf, float vp, int player_grid) {
 
 void ai_form_begin(int type, float vf, float vp, int rolling_loc, int player_grid, double clock) {
     float L = lap_len();
-    int pole_side = 0, i, ents[g_count + 1], n;
+    int pole_side = 0, i, ents[260], n;
     /* Without the local player's car (the kiosk) the files are the field's alone. */
     if (g_ai_no_player) player_grid = -1;
     g_form = type == 1 || type == 2 ? type : 0;

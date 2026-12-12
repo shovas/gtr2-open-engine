@@ -249,8 +249,9 @@ static int wake_sample(const WakeLead *l, const float s[3], float *q, float *phi
    and some horizontal speed leaves a wake; each car samples the others' (never its own) at its CG minus and plus its z
    axis. A sample is the sum of q (cos phi, 0, -sin phi), scaled by sqrt(sum q^2) / sum |q|. */
 void phys_wake(PhysWakeCar *cars, int n) {
-    WakeLead lead[n > 0 ? n : 1];
+    WakeLead *lead = (WakeLead *)malloc((size_t)(n > 0 ? n : 1) * sizeof(WakeLead));
     int i, j, s, k;
+    if (!lead) return;
     for (i = 0; i < n; i++) {
         const PhysWakeCar *v = &cars[i];
         WakeLead *l = &lead[i];
@@ -289,6 +290,7 @@ void phys_wake(PhysWakeCar *cars, int n) {
             for (k = 0; k < 3; k++) f->wake[s][k] = sa > 0 ? sum[k] * sqrtf(s2) / sa : 0;
         }
     }
+    free(lead);
 }
 
 /* The loaded car's samples A (1 m ahead) and B (1 m behind), world air speed: the player's aero reads them. */

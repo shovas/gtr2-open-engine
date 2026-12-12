@@ -194,6 +194,26 @@ int apps_click(const Gizmo *g, int w, int h, int x, int y) {
         if (g->caption[0]) movie_play_dir(g->caption, 0);
         return 1;
     }
+    /* The main menu's single-player mode buttons (Race Weekend, Practice, Race Season): the mode the flow runs in,
+       written to the profile as the game's Settings Type (apps_set_game_mode). Without this a profile left in mode 5
+       (multiplayer) sent LOAD CIRCUIT to the multiplayer rules page: pressing Race Weekend starts a single-player
+       race weekend whatever the last mode was (evidenced by gtr2nav's first probe). Return 1: the handler ran and
+       the button's own Do_Page still opens its page. */
+    if (str_eq(k, "APP_BUTTON_GAMEMODESELECT_GRANDPRIX")) {
+        nav_set_game_mode(GAME_MODE_GRANDPRIX);
+        apps_set_game_mode(GAME_MODE_GRANDPRIX);
+        return 1;
+    }
+    if (str_eq(k, "APP_BUTTON_GAMEMODESELECT_PRACTICE")) {
+        nav_set_game_mode(GAME_MODE_PRACTICE);
+        apps_set_game_mode(GAME_MODE_PRACTICE);
+        return 1;
+    }
+    if (str_eq(k, "APP_BUTTON_GAMEMODESELECT_CHAMPIONSHIP")) {
+        nav_set_game_mode(GAME_MODE_CHAMPIONSHIP);
+        apps_set_game_mode(GAME_MODE_CHAMPIONSHIP);
+        return 1;
+    }
     if (str_eq(k, "APP_BUTTON_CIRCUITSELECT")) return circuit_select_click(car);
     if (str_eq(k, "APP_BUTTON_TOREALTIME")) {
         apps_test_drive();
@@ -272,6 +292,12 @@ static int profile_button(const char *kind) {
         }
         return 1;
     }
+    if (str_eq(kind, "APP_BUTTON_LOADPROFILE")) {
+        /* GTR2's LOAD (PROFILE_SELECT_SIMMAIN): the profile picked in the player list is already the current one; the
+           main menu then, as its root. */
+        if (g_player_name[0] && nav_open("MAIN MENU")) nav_root();
+        return 1;
+    }
     if (str_eq(kind, "APP_BUTTON_DELETEPROFILE")) {
         char name[64];
         str_copy(name, sizeof(name), g_player_name);
@@ -285,7 +311,11 @@ static int profile_button(const char *kind) {
             return 1;
         }
         load_profile("");
-        if (nav_open("FIRST_PROFILE_PAGE")) nav_root();
+        {
+            /* GTR2's first start forces a profile name box (POPUP_ADDPROFILE_FORCED); rFactor keeps FIRST_PROFILE_PAGE. */
+            const char *home = apps_first_start_page();
+            if (nav_open(home) && !str_eq(home, "POPUP_ADDPROFILE_FORCED")) nav_root();
+        }
         return -1;
     }
     return 0;

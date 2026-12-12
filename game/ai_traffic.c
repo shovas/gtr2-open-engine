@@ -73,7 +73,7 @@ void grid_place(int key, const void *state) {
    AI cars (the safety car and the player's car under the AI are AI cars) only on the ticks of AI to AI Collision Rate;
    the safety car only with Safety Car Collidable. */
 void set_traffic(int self) {
-    PhysRival r[g_count + 3];
+    PhysRival r[260];
     int n = 0, j, self_ai = self != PL_HUMAN, aiai = !self_ai || g_aiai_due;
     if (g_coll_player && self != PL_HUMAN && g_hold) rival_of(&r[n++], g_hold, -1, 0);
     if (g_pl_ai && self != PL_ID && aiai && g_bot[PL_ID].state != ST_GARAGE && g_bot[PL_ID].car) {
@@ -94,7 +94,12 @@ void set_traffic(int self) {
         phys_set_rivals(r, n);
         return;
     }
-    if (self != SC_I && g_lead.shown && sc_bot()->car && settings_value("Safety Car Collidable", 1.0f) >= 1.0f) {
+    if (self != SC_I && g_lead.shown && sc_bot()->car && settings_value("Safety Car Collidable", 1.0f) >= 1.0f &&
+        /* Only solid where it is known to be off the racing line: parked at [AUX] 1 (in the pits), or actually
+           leading. No GTR2 AIW defines [AUX] at all (34/34), so park_ok is false there and the fallback
+           (lead_park_wp) left the parked safety car ON the line — an immovable body cars smashed into at
+           full speed, which queued the whole field behind it (K11, Donington (676.4, 3.7)). */
+        (g_lead.on || g_lead.park_ok)) {
         Bot *o = sc_bot();
         rival_of(&r[n++], o->cur ? o->cur : o->car, -2, 1);
     }
@@ -636,7 +641,7 @@ float ro_wp_s(int w) {
    waypoint step (step_marks) and before the controllers. The safety car is not in the ring; its place is kept for its
    own walk from the car nearest to it on the lap. */
 void order_step(const float *player) {
-    int ids[g_count + 1], n = 0, i, j;
+    int ids[260], n = 0, i, j;
     if (!g_ai_no_player) ids[n++] = PL_ID;
     for (i = 0; i < g_count; i++) {
         if (g_bot[i].booted) continue;

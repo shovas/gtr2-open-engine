@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+
 # GTR2 menu regression smoke: the menu definition and its UIData archives must load, the listed pages must open,
 # and the rendered menu must not be a blank/text-only screen.
 #

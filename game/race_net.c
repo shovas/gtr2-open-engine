@@ -761,8 +761,9 @@ int race_grid_order(int *id, int cap) {
 }
 
 void race_grid_set(const int *id, int n) {
-    int slots = 1 + ai_entries(), map[slots + 1], i;
+    int slots = 1 + ai_entries(), map[260], i;
     if (!g_active || n <= 0) return;
+    if (slots > 259) slots = 259;
     for (i = 0; i <= slots; i++) map[i] = -1;
     for (i = 0; i < n; i++) {
         if (id[i] < 0) {

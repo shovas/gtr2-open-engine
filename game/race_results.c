@@ -690,9 +690,10 @@ int race_field_n(void) {
 static int g_norder[GAME_SLOTS], g_norder_n;
 
 static void net_order_apply(Field *field, int n) {
-    Field tmp[n > 0 ? n : 1];
-    unsigned char used[n > 0 ? n : 1];
+    Field tmp[260];
+    unsigned char used[260];
     int m = 0, k, i;
+    if (n > 260) n = 260;
     memset(used, 0, sizeof(used));
     for (k = 0; k < g_norder_n; k++) {
         for (i = 0; i < n; i++) {
@@ -716,7 +717,7 @@ void race_net_order(const int *id, int n) {
 }
 
 int race_standings(RaceStanding *out, int cap) {
-    Field field[race_field_n()];
+    Field field[260];
     /* Without the local player's car: the kiosk; a multiplayer client without a car of its own (a spectator, a
        passenger: no slot, spec_multijoueur 6.1, so no vehicle of its own in the standings). */
     int none = g_no_player || (g_net_mode && net_spectating());
@@ -945,12 +946,12 @@ static void player_aids(char *out, size_t cap) {
 /* The session ends: the results' block is closed in the session's order, then written (results.c), and the replay is
    closed by the next start_session. */
 void session_close(void) {
-    RaceStanding st[race_field_n()];
-    ResultsDriver d[race_field_n()];
+    RaceStanding st[260];
+    ResultsDriver d[260];
     int n, i, k, m = 0, race = race_session_is_race();
     if (!g_active || g_rp_replay_mode || !g_session_count) return;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     for (i = 0; i < n; i++) {
         ResultsDriver *r = &d[m++];
         memset(r, 0, sizeof(*r));
@@ -981,8 +982,8 @@ void session_close(void) {
     {
         /* <Points> and <ClassPoints>: the points of the car with its place, then with its class place (spec_championnat
            3.5, 13 No. 8). */
-        SeasonCar cars[race_field_n() + 1];
-        int ai_of[race_field_n() + 1], nc = race_season_cars(cars, ai_of, race_field_n() + 1), c;
+        SeasonCar cars[260];
+        int ai_of[260], nc = race_season_cars(cars, ai_of, race_field_n() + 1), c;
         for (i = 0; i < m && i < n; i++) {
             for (c = 0; c < nc && ai_of[c] != st[i].ai; c++) {
             }
@@ -1009,11 +1010,12 @@ void session_close(void) {
    weekend's race. A car without a time is behind those with one (the player in a championship without one starts
    last). */
 static void grid_from_qualifying(void) {
-    RaceStanding st[race_field_n()];
-    int slots = 1 + ai_entries(), map[slots], n, i;
+    RaceStanding st[260];
+    int slots = 1 + ai_entries(), map[260], n, i;
+    if (slots > 260) slots = 260;
     for (i = 0; i < slots; i++) map[i] = -1;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     for (i = 0; i < n; i++) {
         int slot = st[i].ai < 0 ? 0 : ai_slot(st[i].ai);
         if (slot >= 0 && slot < slots) map[slot] = i;
@@ -1074,10 +1076,10 @@ static int sim_reason(int r) {
    never simulated. */
 void race_finish_session(void) {
     const Session *s;
-    int n = ai_count(), cars = n > 0 ? n : 1, i, race, place[cars], touched[cars], rate, failures, guard, go = 1;
-    float k = 0, limit, tlim, sim, start, base[cars], lap[cars], acc[cars];
-    AiSim a[cars];
-    RaceStanding st[race_field_n()];
+    int n = ai_count(), cars = n > 0 ? n : 1, i, race, place[260], touched[260], rate, failures, guard, go = 1;
+    float k = 0, limit, tlim, sim, start, base[260], lap[260], acc[260];
+    AiSim a[260];
+    RaceStanding st[260];
     if (!g_active || g_rp_replay_mode || !g_session_count || g_sim_done) return;
     s = session();
     race = s->kind == SES_RACE;
@@ -1096,7 +1098,7 @@ void race_finish_session(void) {
     for (i = 0; i < cars; i++) place[i] = touched[i] = 0;
     g_rank_at = -1.0f;
     {
-        int m = race_standings(st, race_field_n()), r;
+        int m = race_standings(st, race_field_n() > 260 ? 260 : race_field_n()), r;
         for (r = 0; r < m; r++) {
             if (st[r].ai >= 0 && st[r].ai < n) place[st[r].ai] = r + 1;
         }
@@ -1234,11 +1236,11 @@ int race_session_kind(void) {
 }
 
 int race_season_cars(SeasonCar *cars, int *ai_of_car, int cap) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, k, m = 0, champ = settings_is_champ();
     if (!g_active || !g_session_count) return 0;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     /* The order of the vehicle slots: the player is slot 0, or slot N after the AI entries in a championship. */
     for (k = -1; k <= ai_count(); k++) {
         int want = champ ? (k == ai_count() ? -1 : k) : k;
@@ -1272,7 +1274,7 @@ int race_season_cars(SeasonCar *cars, int *ai_of_car, int cap) {
 
 int race_mid_session(void) {
     const Session *s;
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, limit, half;
     if (!g_active || !g_session_count) return 0;
     if (g_sim_done || g_over) return 1;
@@ -1287,7 +1289,7 @@ int race_mid_session(void) {
     /* (limit + 1) >> 1 laps at the line; without a limit, the first crossing. */
     half = limit > 0 ? (limit + 1) >> 1 : 0;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     for (i = 0; i < n; i++) {
         const ResultsLap *laps = 0;
         if (half > 0 ? st[i].laps >= half : results_laps(st[i].ai < 0 ? 0 : ai_slot(st[i].ai), &laps) > 0) return 1;
@@ -1296,11 +1298,11 @@ int race_mid_session(void) {
 }
 
 void race_leave_simulate(void) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, running = 0;
     if (!g_active || g_rp_replay_mode || !g_session_count || !race_session_is_race()) return;
     g_rank_at = -1.0f;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     for (i = 0; i < n; i++) running |= st[i].status == 0;
     if (!running) return;
     if (!g_sim_done) race_finish_session();

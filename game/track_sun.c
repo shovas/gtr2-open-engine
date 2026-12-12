@@ -136,10 +136,20 @@ void fp_add(const float c[3], float radius) {
     /* its radius in texels: the map's x row is the sun's right over the map's span (2 Rm) */
     double rt = (double)radius * (double)g_fp_side * sqrt(w[0] * w[0] + w[4] * w[4] + w[8] * w[8]);
     int x0, y0, x1, y1;
-    x0 = (int)floor(x - rt) - 2;
-    x1 = (int)ceil(x + rt) + 2;
-    y0 = (int)floor(y - rt) - 2;
-    y1 = (int)ceil(y + rt) + 2;
+    /* The outside-the-map test is done in double before anything is cast: a caster whose sphere is
+       absurdly far out or wide (a stale sphere, a blown bounding box) makes floor()/ceil() leave
+       int's range, and that cast is undefined behaviour - UBSan stopped the first RF1 run on it
+       (K9: "-443405052100 is outside the range of representable values of type 'int'", from
+       track_sphere_visible -> fp_add). Anything that survives both tests is within a couple of
+       texels of the map, so the four casts are exact. */
+    double x0d = floor(x - rt) - 2.0, x1d = ceil(x + rt) + 2.0;
+    double y0d = floor(y - rt) - 2.0, y1d = ceil(y + rt) + 2.0;
+    if (x1d <= 0.0 || y1d <= 0.0 || x0d >= (double)g_fp_side || y0d >= (double)g_fp_side) return;
+    if (x0d < -2147483000.0 || x1d > 2147483000.0 || y0d < -2147483000.0 || y1d > 2147483000.0) return;
+    x0 = (int)x0d;
+    x1 = (int)x1d;
+    y0 = (int)y0d;
+    y1 = (int)y1d;
     if (x1 <= 0 || y1 <= 0 || x0 >= g_fp_side || y0 >= g_fp_side) return;
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;

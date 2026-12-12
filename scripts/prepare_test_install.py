@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
+
 """Prepare a writable local test copy of a game install (outside git).
 
 Safety defaults:

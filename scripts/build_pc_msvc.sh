@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+
 # Attempt a Windows x64 MSVC build using a local VS2010+SDK7.1 toolchain under Wine.
 # This is a host-local proof/wiring script: it documents blockers; it does not require sudo.
 # Env overrides:

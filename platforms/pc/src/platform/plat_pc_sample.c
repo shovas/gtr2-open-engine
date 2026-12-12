@@ -18,6 +18,8 @@
 
 #include <dbghelp.h>
 
+#include "plat_pc_oldsdk.h"
+
 #define SAMPLE_THREADS 96   /* the threads watched */
 #define SAMPLE_DEPTH 64     /* the calls read on a stack */
 #define SAMPLE_SPANS 16     /* the perf spans (PSPAN_MAX) */
@@ -82,7 +84,7 @@ void pc_sample_thread_self(const char *name) {
         if (DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &t->h,
                             THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0)) {
             t->tid = GetCurrentThreadId();
-            GetCurrentThreadStackLimits(&t->stack_lo, &t->stack_hi);
+            orf_thread_stack_limits(&t->stack_lo, &t->stack_hi);
             t->group = group_of(name ? name : "thread");
             if (i == S.threads) S.threads++;
         }

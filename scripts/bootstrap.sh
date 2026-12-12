@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: MPL-2.0
+
 set -eu
 
 # Bootstrap local repo settings. Safe to rerun.

@@ -252,7 +252,7 @@ static void kiosk_log_field(const char *when) {
     char line[1200];
     size_t len;
     if (!st) return;
-    n = race_standings(st, cap);
+    n = race_standings(st, cap > 260 ? 260 : cap);
     len = (size_t)snprintf(line, sizeof(line), "kiosk: %s, %s, no player %d, %d cars, watched AI %d, director %d:", when, race_session_name(),
                            race_no_player(), n, race_follow_ai(), camera_director_armed());
     for (i = 0; i < n && len < sizeof(line); i++)

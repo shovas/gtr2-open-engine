@@ -46,8 +46,8 @@
    taken only inside 3 m of the car and on the road, else the car keeps its own latitude. The lanes of
    a row are the references of the next. The offset holds 100 m, then fades (see ai_update). */
 void start_lanes(const float *player, float clock) {
-    int idx[g_count + 1], grid[g_count + 1];
-    float lat[g_count + 1], lo[g_count + 1], hi[g_count + 1], lane[g_count + 1], dry[g_count + 1];
+    int idx[260], grid[260];
+    float lat[260], lo[260], hi[260], lane[260], dry[260];
     float refs[2];
     int n = 0, nref = 0, i, j;
     for (i = -1; i < g_count && n < g_count + 1; i++) {
@@ -690,8 +690,8 @@ void approach_stall(Bot *b) {
 float g_player_wake[3];
 
 void draft_update(void) {
-    PhysWakeCar w[g_count + 2];
-    Bot *who[g_count + 2];
+    PhysWakeCar w[260];
+    Bot *who[260];
     int n = 0, i, k;
     if (g_player_on && g_hold && !g_pl_ai) {
         memset(&w[n], 0, sizeof(w[n]));

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+
 # Full-ish pure-MSVC (VS2010 cl.exe/link.exe/lib.exe under Wine) build attempt for rfpc.
 # Builds C deps (zlib,lua) + all rfpc game/platform C sources with MSVC, then attempts link.
 # Third-party C++ deps (glslang/spirv-tools) and prebuilt SDL3/ffmpeg are reported as blockers
@@ -588,8 +590,13 @@ while IFS= read -r f; do
   GAME_SRCS+=("$f")
 done < <(cd "$ROOT_DIR" && ls game/*.c game/third_party/*.c game/third_party/monocypher/*.c game/third_party/lzma/*.c 2>/dev/null)
 PLAT_SRCS=(
+  # Mirrors platforms/pc/CMakeLists.txt's rfpc_platform: the platform layer, the renderers and the
+  # Vulkan frame's split files (P3 of the 0.8.1 rebase re-added upstream's new files here; the list
+  # had been left at the 0.8.0 shape and its link failed with 160 unresolved externals).
   platforms/pc/src/platform/plat_pc.c
-  platforms/pc/src/platform/plat_pc_fatal.c
+  platforms/pc/src/platform/plat_pc_crash.c
+  platforms/pc/src/platform/plat_pc_vklayers.c
+  platforms/pc/src/platform/plat_pc_sample.c
   platforms/pc/src/platform/plat_pc_fs.c
   platforms/pc/src/platform/plat_pc_input.c
   platforms/pc/src/platform/plat_pc_dinput.c
@@ -599,15 +606,23 @@ PLAT_SRCS=(
   platforms/pc/shared/orf_vidmode.c
   platforms/pc/shared/orf_config.c
   platforms/pc/shared/orf_wheels.c
-  platforms/pc/shared/orf_ffbcal.c
-  platforms/pc/shared/orf_ffbtune.c
   platforms/pc/src/gfx/gfx_pc.c
   platforms/pc/src/gfx/gfx_null.c
   platforms/pc/src/vulkan/vk_core.c
+  platforms/pc/src/vulkan/vk_core_start.c
   platforms/pc/src/vulkan/vk_mem.c
   platforms/pc/src/vulkan/vk_frame.c
+  platforms/pc/src/vulkan/vk_frame_checkpoints.c
+  platforms/pc/src/vulkan/vk_frame_copies.c
+  platforms/pc/src/vulkan/vk_frame_draw.c
+  platforms/pc/src/vulkan/vk_frame_prepass.c
+  platforms/pc/src/vulkan/vk_frame_rain.c
+  platforms/pc/src/vulkan/vk_frame_record.c
+  platforms/pc/src/vulkan/vk_frame_shadows.c
+  platforms/pc/src/vulkan/vk_frame_targets.c
   platforms/pc/src/vulkan/vk_tex.c
   platforms/pc/src/vulkan/vk_prog.c
+  platforms/pc/src/vulkan/vk_prog_glsl.c
   platforms/pc/src/vulkan/vk_hlsl.c
   platforms/pc/src/vulkan/vk_tone.c
   platforms/pc/src/vulkan/vk_post.c
@@ -912,7 +927,7 @@ C
 "${PRIO[@]}" "$WINE" "$CL" /nologo /c /O2 /W2 /wd4996 /D_CRT_SECURE_NO_WARNINGS "$(z "$TMP/math_shim.c")" "/Fo$(z "$TMP/obj/math_shim.obj")" >>"$LOG" 2>&1 || true
 [ -f "$TMP/obj/math_shim.obj" ] && OBJS+=("$(z "$TMP/obj/math_shim.obj")")
 [ -f "$TMP/obj/dxguid_shim.obj" ] && OBJS+=("$(z "$TMP/obj/dxguid_shim.obj")")
-if [ ${#OBJS[@]} -eq 0 ]; then log "BLOCKER: no objects to link"; exit 0; fi
+if [ ${#OBJS[@]} -eq 0 ]; then log "BLOCKER: no objects to link"; exit 1; fi
 LIBS=()
 [ -f "$TMP/lib/zlib.lib" ] && LIBS+=("$(z "$TMP/lib/zlib.lib")")
 [ -f "$TMP/lib/lua.lib" ] && LIBS+=("$(z "$TMP/lib/lua.lib")")
@@ -929,7 +944,6 @@ LINK_RC=$?
 set -e
 log "link_exit=$LINK_RC"
 if [ $LINK_RC -eq 0 ]; then log "PASS: $TMP/rfpc_msvc.exe"; else log "BLOCKER: link failed (see log). Likely missing MSVC-built SDL3/ffmpeg/glslang/spirv-tools libs."; fi
-
 # I7: VS2010's link.exe stamps the image with the wall clock - the PE header's TimeDateStamp and
 # the same u32 once more inside .rdata - so two builds of identical sources differ by exactly
 # those bytes (measured: 4 bytes, 2 occurrences, 843 s apart). Windows never reads the field, so
@@ -1019,3 +1033,11 @@ if [ -n "$OUT" ] && [ "$LINK_RC" -eq 0 ]; then
   log "staged: $OUT/rfpc.exe ($(wc -c < "$OUT/rfpc.exe" | tr -d ' ') bytes); smoke with: scripts/smoke_{rf1,gtr2}_wine.sh --dist $OUT"
 fi
 log "log=$LOG"
+# A link that did not produce an executable is a failed build. The script used to end on `log`
+# and so returned 0 whatever LINK_RC was: in the 0.8.1 rebase a link with 160 unresolved
+# externals still read as a green MSVC build (found 2026-12-11).
+if [ -n "${LINK_RC:-}" ] && [ "$LINK_RC" -ne 0 ]; then
+  log "FAILED: the MSVC link produced no executable (link_exit=$LINK_RC)"
+  exit 1
+fi
+exit 0

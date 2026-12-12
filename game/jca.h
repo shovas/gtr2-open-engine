@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+
 #ifndef ORF_JCA_H
 #define ORF_JCA_H
 #include <stddef.h>

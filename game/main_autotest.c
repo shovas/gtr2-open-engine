@@ -257,11 +257,14 @@ static void lcdtest_monitor(void) {
     if (!g_lcdtest || g_lcd_step < 10 || g_lcd_step >= 12 || !race_active() || race_driving()) return;
     lcdtest_watch();
     if (g_lcd_step == 10) {
-        RaceStanding st[race_field_n()];
-        int n = race_standings(st, race_field_n()), r, k;
+        int nst = race_field_n();
+        RaceStanding *st = (RaceStanding *)malloc((size_t)(nst > 0 ? nst : 1) * sizeof(*st));
+        int n = 0, r, k;
+        if (st) n = race_standings(st, nst);
         for (r = 0; r < n && st[r].ai < 0; r++) {
         }
         race_watch_row(r < n ? r : 0);
+        if (st) free(st);
         for (k = 0; k < 4 && strcmp(race_camera_name(), "Cockpit") != 0; k++) race_camera_press(RACE_CAMS_DRIVING);
         g_lcd_step = 11;
         g_lcd_sub = 0;
@@ -403,8 +406,9 @@ static void autotest_cams(void) {
         if (code == -1) race_watch_row(0);
         else if (code == -2) race_watch_row(1);
         else if (code == -3) {
-            RaceStanding st[race_field_n()];
-            race_watch_row(race_standings(st, race_field_n()) - 1);
+            int nst = race_field_n();
+            RaceStanding *st = (RaceStanding *)malloc((size_t)(nst > 0 ? nst : 1) * sizeof(*st));
+            if (st) { race_watch_row(race_standings(st, nst) - 1); free(st); }
         } else {
             race_camera_press(code);
         }

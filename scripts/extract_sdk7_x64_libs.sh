@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+
 set -euo pipefail
 # Extract a minimal mapped set of x64 SDK 7.1 import libs from the official Microsoft ISO.
 # Source ISO: GRMSDKX_EN_DVD.iso (Windows SDK 7.1 x64).

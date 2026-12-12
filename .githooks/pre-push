@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: MPL-2.0
+
 # Git push policy gate (see AGENTS.md).
 # Policy:
 # - Perform `git push` only when the user explicitly requested it in the current prompt.

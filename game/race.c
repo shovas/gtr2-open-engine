@@ -695,8 +695,9 @@ static void take_player_impacts(void) {
    box. */
 static void set_player_rivals(void) {
     int n = 0, ri, rc = ai_count();
-    PhysRival rivals[rc + 1];
+    PhysRival rivals[260];
     memset(rivals, 0, sizeof(rivals));
+    if (rc > 258) rc = 258;
     /* The safety car, solid with Safety Car Collidable: immovable, it takes nothing back. */
     if (ai_sc_rival(&rivals[n])) n++;
     for (ri = 0; ri < rc; ri++) {
@@ -824,8 +825,8 @@ void race_update(const RaceInput *in, float dt) {
     if (phys_take_stall_missed() && g_pit_state == PIT_APPROACH) g_pit_state = PIT_LEAVING;
     {
         /* The car the player struck takes the opposite impulse at its next step. */
-        PhysReaction react[ai_count() + 1];
-        int nr = phys_take_reactions(react, ai_count() + 1), k;
+        PhysReaction react[260];
+        int nr = phys_take_reactions(react, (ai_count() + 1 > 260 ? 260 : ai_count() + 1)), k;
         for (k = 0; k < nr; k++) ai_push_impulse(react[k].id, react[k].impulse, react[k].point);
     }
     if (player_crash_recovery(dt)) player_removal();

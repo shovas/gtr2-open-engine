@@ -169,7 +169,7 @@ static int ent_laps(int e) {
 /* A double-file restart (state 5): the queue is split on laps - queue counter; the cars with the highest value (the
    leader's lap) stay in the second file (outside, 21), the others go to the first (inside, 22). */
 static void yel_split(void) {
-    int all[g_file_n[0] + g_file_n[1] + 1], n = 0, k, best = -1000000;
+    int all[260], n = 0, k, best = -1000000;
     for (k = 0; k < g_file_n[1]; k++) all[n++] = g_file[1][k];
     for (k = 0; k < g_file_n[0]; k++) all[n++] = g_file[0][k];
     for (k = 0; k < n; k++) {
@@ -350,7 +350,7 @@ static int frz_on_track(int e) {
 static void frz_build(void) {
     int n = 0, i, j, lead = leader_e(), start = 0;
     Frozen tmp;
-    float key[g_count + 1];
+    float key[260];
     if (g_frz_cap < g_count + 1) {
         g_frz_cap = g_count + 1;
         g_frz = xrealloc(g_frz, sizeof(Frozen) * (size_t)g_frz_cap);
@@ -400,7 +400,7 @@ static int frz_index(int e) {
 
 /* The single file rebuilt in the frozen order, the counters corrected. */
 static void frz_file(void) {
-    int n = g_file_n[1], old[n + 1], k, i, lead = -1, m = 0;
+    int n = g_file_n[1], old[260], k, i, lead = -1, m = 0;
     double best = -1.0e300;
     float L = lap_len();
     if (g_frz_n <= 0 || n <= 0) return;

@@ -23,6 +23,8 @@
 
 #include <dbghelp.h>
 
+#include "plat_pc_oldsdk.h"
+
 /* ---- the lines ---- */
 
 /* A line appended to log.txt (plat_port_dir) in one write, and echoed to the console and the debugger. Nothing that
@@ -187,7 +189,7 @@ void plat_watch_step(const char *what) {
         InitializeCriticalSection(&g_lock);
         g_lock_made = 1;
         g_main_id = GetCurrentThreadId();
-        GetCurrentThreadStackLimits(&g_main_lo, &g_main_hi);
+        orf_thread_stack_limits(&g_main_lo, &g_main_hi);
         exe_range();
         if (DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main,
                             THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION, FALSE, 0)) {
@@ -357,7 +359,7 @@ static DWORD WINAPI crash_thread(LPVOID arg) {
 static LONG WINAPI crash_filter(EXCEPTION_POINTERS *ep) {
     if (InterlockedExchange(&g_crashed, 1)) return EXCEPTION_CONTINUE_SEARCH;
     g_fault_id = GetCurrentThreadId();
-    GetCurrentThreadStackLimits(&g_fault_lo, &g_fault_hi);
+    orf_thread_stack_limits(&g_fault_lo, &g_fault_hi);
     if (ep->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW) {
         HANDLE t = CreateThread(0, 256 * 1024, crash_thread, ep, 0, 0);
         if (t) {

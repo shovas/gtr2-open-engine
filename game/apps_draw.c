@@ -414,12 +414,13 @@ static void draw_car_class(const Gizmo *g, int w, int h, const CatalogItem *car,
 static void draw_replay_driver(const Gizmo *g, int w, int h, int align) {
     char text[128];
     char name[48], team[32], cls[16];
-    int ai = race_watched_ai(), place = 0, r, n;
-    RaceStanding st[race_field_n()];
+    int ai = race_watched_ai(), place = 0, r, n, capn = race_field_n();
+    RaceStanding st[260];
+    if (capn > 260) capn = 260;
     if (replay_driver(ai, name, sizeof(name))) {
     } else if (ai >= 0) ai_driver(ai, name, sizeof(name), team, sizeof(team), cls, sizeof(cls));
     else apps_driver(name, sizeof(name), team, sizeof(team), cls, sizeof(cls));
-    n = race_active() && !race_replay_mode_on() ? race_standings(st, race_field_n()) : 0;
+    n = race_active() && !race_replay_mode_on() ? race_standings(st, capn) : 0;
     for (r = 0; r < n && !place; r++) {
         if (st[r].ai == ai) place = r + 1;
     }

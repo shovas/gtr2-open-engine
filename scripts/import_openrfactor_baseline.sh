@@ -1,4 +1,6 @@
 #!/usr/bin/env sh
+# SPDX-License-Identifier: MPL-2.0
+
 set -eu
 # Import Open-rFactor source snapshot (no .git) for adaptation.
 # Default is dry-run. Pass --execute to copy.

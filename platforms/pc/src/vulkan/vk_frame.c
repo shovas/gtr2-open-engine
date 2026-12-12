@@ -33,6 +33,9 @@ VkStats vk_stats;
 
 VkFrameState vk_frame;
 
+/* N5(b): 1 once a frame has reached the presentation (vk_frame.c, the first-frame log line). */
+static int g_presented_once;
+
 int vk_frame_slot(void) {
     return vk_frame.slot;
 }
@@ -800,6 +803,14 @@ static void swapchain_present(uint32_t image) {
     pi.pSwapchains = &VC.swapchain;
     pi.pImageIndices = &image;
     r = vkQueuePresentKHR(VC.queue, &pi);
+    if (r == VK_SUCCESS && !g_presented_once) {
+        /* N5(b): one line that says the window actually drew - without it a run that stops before the first
+           present looks exactly like one that stops after it, and a black screen cannot be told from a
+           shader failure. */
+        g_presented_once = 1;
+        pc_log("vulkan: first frame presented (frame %u, %ux%u) - the window is drawing", vk_frame.frame,
+               VC.extent.width, VC.extent.height);
+    }
     if (VC.test_lost && r == VK_SUCCESS) {
         /* test command "devicelost": the presentation answers VK_ERROR_DEVICE_LOST (the frame itself went through),
            and everything follows as after a reset by the driver */

@@ -735,7 +735,7 @@ extern int g_pit_open, g_bytes;
 extern void *g_hold, *g_scratch;
 extern int g_ai_crash;
 extern float g_removal;
-extern char g_reloc_buf[4096];
+extern char g_reloc_buf[8192];
 extern size_t g_reloc_len;
 int bot_who(const Bot *b);
 extern int g_lane_log;

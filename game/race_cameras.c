@@ -1692,14 +1692,14 @@ void race_monitor_camera(void) {
    the monitor's g_watch there). */
 void view_vehicle(int dir, int *watch) {
     int cap = race_field_n(), n, i, me = -1;
-    RaceStanding st[cap > 0 ? cap : 1];
+    RaceStanding st[260];
     /* The drone camera stays: it may come back behind the new car (port choice ~Drone Camera). */
     if (!drone_on()) leave_spectator();
     if (dir == 0) {
         *watch = -1;
         return;
     }
-    n = race_standings(st, cap);
+    n = race_standings(st, cap > 260 ? 260 : cap);
     for (i = 0; i < n; i++) {
         if (st[i].ai == (g_follow_ai >= 0 ? g_follow_ai : -1)) me = i;
     }

@@ -336,8 +336,8 @@ static void instruments(int ai, const AiDash *ad, int inside) {
     v.clock = g_clock;
     v.laps = race_session_is_race() ? laps_total() : 0;
     if (ai >= 0) {
-        RaceStanding st[race_field_n()];
-        int n = race_standings(st, race_field_n()), k;
+        RaceStanding st[260];
+        int n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n()), k;
         kind = 1;
         v.speed = ad->speed;
         v.rpm = ad->rpm;

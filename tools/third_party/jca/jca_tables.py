@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
 """Blowfish constant tables required by JCA (Race 07 / SimBin) decryption.
 
 Derived from wtcced 0.3.5 by Luigi Auriemma (http://aluigi.altervista.org/papers/wtcced.zip),

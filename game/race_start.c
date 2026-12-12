@@ -482,10 +482,10 @@ static void classif_start(void) {
 }
 
 static void classif_step(float dt) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, me = -1, done;
     if (!g_cls_on || !race_session_is_race()) return;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     if (n <= 0) return;
     for (i = 0; i < n; i++) {
         if (st[i].ai < 0) me = i + 1;
@@ -744,7 +744,7 @@ int race_hud_gap(int a, int b, float *secs, int *laps) {
     AiScore sa, sb;
     int la, lb, ta, tb, fb = 0;
     float ra, rb, total_a = 0, total_b = 0;
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i;
     *secs = 0;
     *laps = 0;
@@ -753,7 +753,7 @@ int race_hud_gap(int a, int b, float *secs, int *laps) {
     else ai_score(a, &sa);
     if (b < 0) player_score(&sb);
     else ai_score(b, &sb);
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     la = lb = 0;
     for (i = 0; i < n; i++) {
         if (st[i].ai == a) {
@@ -799,10 +799,10 @@ int race_hud_gap(int a, int b, float *secs, int *laps) {
 
 /* The laps the cars complete (at each one), the session's races. */
 void ov_laps(void) {
-    RaceStanding st[race_field_n()];
+    RaceStanding st[260];
     int n, i, watched = g_follow_ai;
     if (!race_session_is_race()) return;
-    n = race_standings(st, race_field_n());
+    n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
     for (i = 0; i < n; i++) {
         int key = st[i].ai < 0 ? 0 : 1 + st[i].ai;
         if (key >= GAME_FIELD_MAX) continue;
@@ -838,8 +838,8 @@ void ov_step(float dt) {
     g_ov_t -= dt;
     if (g_ov_cur == 16) {
         /* While the watched car is the winner (finished, first). */
-        RaceStanding st[race_field_n()];
-        int n = race_standings(st, race_field_n());
+        RaceStanding st[260];
+        int n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n());
         if (n <= 0 || st[0].ai != g_follow_ai || st[0].status != 1) g_ov_t = -1.0f;
     }
     if (g_ov_t <= 0) {
@@ -1183,8 +1183,8 @@ int walkthrough(void) {
 
 /* The cars in the game's vehicle order (the player's first here) and their places now. */
 static void cin_cars(void) {
-    RaceStanding st[race_field_n()];
-    int n = race_standings(st, race_field_n()), i, a;
+    RaceStanding st[260];
+    int n = race_standings(st, race_field_n() > 260 ? 260 : race_field_n()), i, a;
     g_cin_n = 0;
     g_cin_key[g_cin_n++] = 0;
     for (a = 0; a < ai_count() && g_cin_n < GAME_SLOTS; a++) {

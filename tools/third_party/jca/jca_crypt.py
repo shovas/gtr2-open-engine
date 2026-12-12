@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only
+
 """SimBin JCA (Race 07 / GTR Evolution / Race Room) file decryption/encryption.
 
 Pure-Python port of the algorithm published in wtcced 0.3.5 by Luigi Auriemma

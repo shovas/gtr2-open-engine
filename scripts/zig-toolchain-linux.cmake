@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MPL-2.0
+
 # Linux-hosted cross-build toolchain for Open-rFactor PC target (x86_64-windows-gnu) using zig.
 # Adapted from platforms/pc/cmake/zig-toolchain.cmake for Linux (no .cmd wrappers).
 
