@@ -29,7 +29,8 @@ The checks, in this order, each PASS, FAIL or SKIPPED with its reason:
                   alone
   python tools    every Python file of tools/, cmake/ and platforms/ compiles
   doc_refs        every reference to a manual's heading leads to it (tools/doc_refs.py)
-  site_stats      the site's figures are the repository's (tools/site_stats.py --check, where the site is)
+  site_stats      the site's figures are the repository's (tools/site_stats.py --check, an Open-rFactor private tool,
+                  not published in this checkout: skipped with that reason)
   gen_ui_data     the launcher's translations (gen_ui_data --check, made by the PC build, where the launcher is)
   bench           tools/simtest: the harness in float and with the PC's definitions, 32 outputs each, the wall's line
   smoke           tools/smoke.py with 0 and with 2 workers (identical simulation lines), then once in the rain

@@ -1795,7 +1795,7 @@ void track_draw(float x, float y, float w, float h, const float eye[3], const fl
     sky_picture_view(x, y, w, h, eye, m);
     view_begin(x, y, &w, &h, eye, f, r, u, &fr);
     /* "carsolo" (a test): the main view's cars alone, over black and white in turn (a pair of pictures gives the cars'
-       own colour and coverage: tools/matte_pair.py). */
+       own colour and coverage: matte_pair.py, an Open-rFactor private-repository tool, not published here). */
     solo = g_car_solo && !g_in_mirror && !g_refl_draw && !g_wet_view;
     /* glview_begin_scene has cleared depth already. The colour: a view with Clear=True clears to its Color
        (spec_scene_reflets 8); with Clear=False the game leaves what was there (undefined from one picture to the next),

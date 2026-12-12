@@ -11,12 +11,14 @@ keeps its own licence. This file is the rule every bought content follows, then 
 
 1. **Never in the public sources.** A bought model, in clear or sealed, the key that opens it and the tool that seals
    it are paths of `tools/public_release.txt`: the public repository and the sources' zip of a release never hold them.
-   The export blocks a sealed pack and a file under a closed licence found in the tree (`tools/make_public_release.py`).
+   The export blocks a sealed pack and a file under a closed licence found in the tree (`tools/make_public_release.py`,
+   an Open-rFactor private-repository tool, not published in this checkout).
 2. **Never in clear in a version.** A version carries a bought model only sealed in a pack (`game/crewpack.h`:
    XChaCha20-Poly1305 under the build's key, opened in memory and wiped, nothing of it written to a file, a cache or
    the log), never a readable `.glb`, and always with its credit beside it. The release's package refuses a pack that is
    not sealed, a model in clear other than the crew pack's own (`packs/pitcrew/`, the same bytes), and a bought model
-   without its credit (`tools/make_release_package.py`). The model may not be unsealed, extracted or used apart from
+   without its credit (`tools/make_release_package.py`, likewise an Open-rFactor private-repository tool, not
+   published in this checkout). The model may not be unsealed, extracted or used apart from
    Open-rFactor (the launcher's licence, `platforms/pc/launcher/LICENSE.txt`, carried in the release).
 3. **The PC only, in the versions given to others.** The PS Vita's version links vitaGL, vitaShaRK and FFmpeg
    statically (LGPL), which such a licence does not allow: no bought content goes into a PS Vita version given to

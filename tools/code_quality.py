@@ -62,6 +62,8 @@ long_functions are kept item by item: their sizes, largest first, may only shrin
 than the reference's n-th, and there are never more of them; a file split or a function renamed is fine). The others
 are counts. --tighten writes the reference again from the current code; the lines of the files that stay out of the
 public repository (tools/public_release.txt) are written between the markers tools/make_public_release.py removes.
+Both of those live in Open-rFactor's private repository and are not published in this checkout: the markers they
+would cut are still here, and only their writer/reader's absence keeps --tighten from producing that part.
 """
 import argparse
 import ast
@@ -75,8 +77,9 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE = os.path.join("tools", "code_quality_baseline.txt")
-# The baseline's rows of private files go between the public export's markers (tools/make_public_release.py cuts
-# them out). Each is spelled in two pieces, as the export spells its own: whole, it would cut these lines of code too.
+# The baseline's rows of private files go between the public export's markers (upstream's private
+# tools/make_public_release.py cuts them out; it is not published in this checkout). Each is spelled in two pieces,
+# as the export spells its own: whole, it would cut these lines of code too.
 PRIVATE_PART_START = "# public-" + "release: private"
 PRIVATE_PART_END = "# public-" + "release: end"
 

@@ -954,8 +954,8 @@ static void autotest_read_weather_words(const char *text) {
             if (sscanf(t + 7, "%f,%f,%f,%f,%f,%f", v, v + 1, v + 2, v + 3, v + 4, v + 5) == 6) race_test_view(v);
         }
         /* "carsolo" (port tool, the site's pictures of a car, race_test_car_solo): the watched car drawn alone over black
-           and white in turn; with campath= (a car's key, a long lens) and rec= the pictures, tools/matte_pair.py their
-           cut-out. */
+           and white in turn; with campath= (a car's key, a long lens) and rec= the pictures, matte_pair.py (a picture
+           tool of Open-rFactor's private repository, not published in this checkout) makes their cut-out. */
         if (strstr(text, "carsolo")) {
             race_test_car_solo(1);
             log_line("carsolo: the main view draws the cars alone, over black and white in turn (a test)");

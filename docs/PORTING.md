@@ -8,6 +8,13 @@ This is not a recompilation of rFactor. It is an **original runtime** (vitasdk +
 > `docs/PORTING_PC.md`) are here. The PS Vita's version is in progress and comes soon: its platform layer, its vitaGL
 > renderer and its build are not published yet, and the sections about them describe it ahead of its sources.
 > `Open-rFactor.exe`, the installer and launcher, is a separate program, closed.
+>
+> **Tools this manual names but this repository does not have:** `make_public_release.py`, `make_release_package.py`,
+> `publish_release.py`, `site_stats.py`, `matsurvey.py`, `matte_pair.py`, `steer_rec.py`, `texsurvey.py` are
+> **Open-rFactor's private-repository tools** (they export the public tree, package and publish its releases, and
+> gather the site's and the survey figures); they are not published here, so a check record that names one is a record
+> of that project's run, not a command for this checkout. The checks this repository runs are in
+> [`CONTRIBUTING.md`](CONTRIBUTING.md), "Required checks".
 
 ---
 

@@ -2016,7 +2016,8 @@ it is given as a program, not as sources. The launcher (`Open-rFactor.exe`) and 
   public piece, `rfpc.res`'s icon, the launcher's licence in `licenses\`; the public tree holds none of its files
   (`tools/public_release.txt`) and builds `rfpc.exe` alone ("dedicated.exe: the dedicated server's sources are not in
   this checkout"). `tools/ci_pc.py` requires `dist/rfpc/dedicated.exe` where its sources are, `tools/check_build.py`
-  compiles both lists, the package (`tools/make_release_package.py`) refuses a payload without it; the setup carries it
+  compiles both lists, the package (`tools/make_release_package.py`, an Open-rFactor private-repository tool, not
+  published in this checkout) refuses a payload without it; the setup carries it
   in the whole of `dist\rfpc` (the installation, the repair, the automatic update; signed with `Open-rFactor.exe`).
 
 ### The modern network (4 December 2026)

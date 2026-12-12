@@ -108,7 +108,7 @@ type" exist in the exe without a reference from the code: they are not written (
 - A stage with the flag 0x100 gives the material and its texture a unique suffix at each loading
   (`spec_modeles_voiture` §4.8): such a material is never shared. (H)
 
-### 1.3 Check values (installed files, `tools/matsurvey.py` of the work item)
+### 1.3 Check values (installed files, `tools/matsurvey.py` of the work item — an Open-rFactor private-repository tool, not published in this checkout)
 
 - Within one track, 12 names have two different definitions (Essington `GURDRA`, `GURDRC`, `CMWLC`; Lienz
   `PEDBRIDGE`, `RGVL_TRACKS`, `RMBL_STRIP`; Toban `CMWLALOGOA`, `TREELRGXXX`; Jacksonville `GARAGECEILING`;
@@ -155,7 +155,7 @@ type" exist in the exe without a reference from the code: they are not written (
 
 The track is loaded before the cars and with its own reduction (`Texture Detail`); a car texture with the same
 base name as a texture already created by the track is that of the track, at its size. Installed files
-(`tools/texsurvey.py`): 131 pairs track / vehicle folder share at least one texture name; almost all
+(`tools/texsurvey.py`, an Open-rFactor private-repository tool, not published in this checkout): 131 pairs track / vehicle folder share at least one texture name; almost all
 through **`CAR_CUBE_DX9` and `CAR_CUBE`** (cube maps of the reflections of all the ISI cars, also used by the
 objects of Jacksonville, Orchard Lake, Barcelona, Nürburgring, Lienz…): on these tracks the cars reflect the cube
 map found by the track. RallyWorld also shares `SKY`, `WINDOWS`, `GRAVEL`, `CONE`…; rF3 `LIGHTPOLE`, `MUSCO`.
@@ -207,7 +207,7 @@ map found by the track. RallyWorld also shares `SKY`, `WINDOWS`, `GRAVEL`, `CONE
   has no call in the exe. `Mipmap LOD Bias` of the PLR and `MipmapLODBias` of the `.cam` files have no reader
   (`spec_perf` §3.3). **The bias of a sampler is therefore that of the stage.**
 - Same rule in the projection of the headlights (`sub_600E40`): the bias of the receiver's first stage.
-- Installed values (`tools/matsurvey.py`, stages of all the levels): tracks 0 (61,485), −1 (42,765),
+- Installed values (`tools/matsurvey.py` — an Open-rFactor private-repository tool, not published in this checkout — stages of all the levels): tracks 0 (61,485), −1 (42,765),
   −2 (38,412), −3 (2,638), −0.5, −4 (679), −5, −6, −1.9, −0.8, +2, −2.5, −10; cars 0 (310,920), −2 (40,049),
   −1.2 (15,587), −1, −6 (6,305), −1.3, −1.8, −3, −0.5, −4, −10 (1,022), −5, +1, −1.5…
 - Direct3D 9 adds this bias to the level computed by the hardware before choosing the level or levels read (bounded by the

@@ -60,7 +60,8 @@ tree is mid-transition: the inherited files remain GPL-3.0-or-later and no MPL c
   Wrench" CC BY 4.0, 100STYLE dataset CC BY 4.0, CMU mocap terms, `docs/THIRD_PARTY_CONTENT.md`),
   `.gitattributes` binary rules, workflow edits (`build-check.yml` +15, `build-pc.yml` +1),
   `docs/PORTING.md` +2844, new `docs/specs/exe_map.md`, new `tools/pitcrew/*`, `tools/spin_preview.py`
-  removed, and code split into new files (`game/mbody_unrolled.c` 4347 lines, `game/spin_load.c`,
+  removed (0.8.0 had it, 0.8.1 does not; it is one of upstream's private-repository tools and is absent here too),
+  and code split into new files (`game/mbody_unrolled.c` 4347 lines, `game/spin_load.c`,
   `game/simmath_trig.c`, `game/ai_tick.c`, `game/track_draw.c`,
   `platforms/pc/src/vulkan/vk_prog_glsl.c`).
 
