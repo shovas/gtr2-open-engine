@@ -1,5 +1,25 @@
 # Knowledge Changelog
 
+## 2026-12-12 13:55:00 -0500
+
+- **`docs/MISSION.md` rewritten as the current mission document; its history moved to `docs/MISSION_ARCHIVE.md`.**
+  The live document now carries: the unchanged acceptance gates, the gate table re-evidenced at HEAD
+  `553d43a`, the measured current state (rebase complete; **CI red**, publication blockers listed), and the
+  **new detailed plan — workstreams Q–U**: **Q** make this repository's own CI green (merge upstream's two
+  commits `63c6c25`/`18a0db3` that fix `code_quality.py`'s syntax and `filefuzz`'s missing
+  `ai_formwatch.c` include; then `missing_headers` 3 → 0, `exe_addresses` 2 → 0, `long_functions` 4 → 0;
+  one recorded preflight; a `ci_preflight.sh`; push-and-watch-Actions), **R** publication readiness (redact
+  the 125 machine-local path occurrences in 64 files plus 50 more in 18, repoint `SECURITY.md`/issue
+  templates/`FUNDING.yml`, rewrite `CONTRIBUTING.md`, untrack 38 `.pyc`, fix 9 docs pointing at absent
+  tools, GitHub settings, re-scan), **S** verification depth (`check_all.py`, `make_release --mode full`, the `strtof` A/B,
+  normalising gate 2 against timeout/load, K11 follow-ups), **T** tooling/knowledge (`tools/minidump_bt.py`
+  for the crash-dmp + `/MAP` technique that found the `strtok_r` crash, upstream-sync policy, tag decision,
+  independent review) and **U** the external Windows items (gate 4, PowerShell smoke, first `build-pc.yml`
+  run). Everything from "Post-closeout maintenance (2026-12-11)" downwards — the handoffs, the 2026-12-10
+  state/problems, the full H–P task text, A–G, the phases and the old evidence index — is preserved verbatim
+  in `docs/MISSION_ARCHIVE.md`, so no audit trail is lost (discipline §10). `AGENTS.md` now points at the
+  current mission document by name and describes Q–U.
+
 ## 2026-12-12 01:50:00 -0500
 
 - **`topics/msvc-probe-build.md` — the merge re-opened the strtok_r trap, and it crashed the MSVC RF1
