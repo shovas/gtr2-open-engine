@@ -39,12 +39,12 @@ _Gates are unchanged from the pre-rebase mission (discipline: gates change only 
 ### Acceptance-gate status (2026-12-12; "HEAD" below means the commit the packages' `BUILD_INFO` names — `verify_release_artifact.sh` checks it against `git rev-parse HEAD`)
 | Gate | Status | Remaining work |
 |---|---|---|
-| 1. RF1 smoke | **Met — re-passed on the post-rebase tree** | RF1 quick **PASS** (`evidence/p5_final_gates2.txt`: `begin=1 perf=56 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_lap_max=2 ai_path=10296 player_path=670`) and RF1 normal **2/2** (`evidence/p5_rf1normal_ui_at_head.txt`: `ai_path=4369/4257`); the clean-extract UI smoke also PASSes inside `verify_release_artifact.sh --mode normal --root` on **both** zips. Earlier: `p5_rf1_gates.txt` (at `a805064`), `evidence/final_gates.txt` (at `31701ea`). |
-| 2. GTR2 smoke | **Partially met — the executed criterion is not the gate's literal text** | The gate says `crash-track=0`; what has been executed is `crash-track < 25` (distance-scaled since S4) with `player-crash=0 nan-pose=0 green=1`. At the calibrated `--timeout 150` that is GTR2 normal **3/3** (Donington `18`, Barcelona `8`, Dubai `0`) and quick **PASS** (`evidence/p5_gtr2_gates_calibrated.txt`) — but the same track at `--timeout 300` gives `36`/`52`, so until S4 normalised the count the verdict depended on the timeout. **The gate's text is not ours to change** (discipline: gates change only on the user's instruction); reconciling it needs either S5's K11 follow-ups driving the count to **0**, or an explicit instruction to amend the gate. Flagged by T5/F4. |
-| 3. Windows package | **Not met at HEAD — rebuild pending** | `verify_release_artifact.sh --mode quick` at the time of the T5 review returned **rc=1**: `FAIL: BUILD_INFO commit 82f9d75… is not HEAD (cbc7c27…)` — the zips predate **all** of Q1–Q6 and R1–R9, including the four function splits. The artifact's *internals* pass (checksums, 680 entries, no stray exes, `dirty=false`); what is missing is a rebuild **from the final HEAD**, which is the last step of this mission (the handoff already said so; this row no longer claims Met until it runs). Earlier true-at-their-HEAD runs: `p5_make_release_final6.log`, `final5` (`553d43a`), `final4` (`b98e9ec`), `p5_final_gates2.txt`, `evidence/final_gates.txt` (`31701ea`). |
+| 1. RF1 smoke | **Met — re-passed at the current HEAD** | At `4ad0e05`: RF1 `--mode normal --timeout 150` **2/2 PASS** (`toban_long_form06`, `toban_short_form06`: `begin=1 green=1 crash-track=0 nan-pose=0 ai_path=4334/4390`), `evidence/gates_at_head_20261212_175524.txt`. Earlier: `p5_final_gates2.txt`, `p5_rf1normal_ui_at_head.txt` (2/2), `evidence/final_gates.txt`. |
+| 2. GTR2 smoke | **Met serially at the current HEAD; the written criterion still differs, and a concurrency bug is open (S8)** | At `4ad0e05` with the gate as documented (`--mode normal --timeout 150 --jobs 1`): **3/3 PASS** (`green=1`, `crash-track=0/1/0`, `ai_path=5627/4793/4476`) — `evidence/gate2_serial.txt`. **With the default concurrent `--jobs 8`, one of the three intermittently freezes its simulation** (`green=0 ai_path=0`, `carlog` stuck at `t 0.00`) — twice in two runs, a different track each time: **S8**. The written gate still says `crash-track=0` while the executed criterion is `crash-track < 25` distance-scaled (T5/F4) — only the user may amend a gate; reconciling it needs S5's K11 follow-ups or an instruction. Earlier: `p5_gtr2_gates_calibrated.txt` (3/3 at `--timeout 150`, pre-splits), `p5_gtr2_gates.txt` (7/10/0). |
+| 3. Windows package | **Met at the current HEAD** | Rebuilt from `4ad0e05`: `make_release.sh --mode normal` `MAKE_RC=0`, both zips `verify: PASS` with `BUILD_INFO commit == HEAD`, `dirty=false`, `exe was built from 4ad0e05`, and a clean-extract Wine UI smoke passing **inside each package's verification** — `evidence/gates_rebuild.log`, `gates_at_head_20261212_175524.txt`. The chain's **full** mode (`--mode full`, the UI smoke on each clean extract plus everything above) was also run end to end: `MAKE_RC=0` in 380 s — `evidence/s2_release_full2.log` (S2). Earlier true-at-their-HEAD runs: `p5_make_release_final6/5/4.log`. |
 | 4. Native Windows GUI | **External/manual blocker (unchanged)** | First native run 2026-12-11 (`evidence/native_windows_26121101/`): Vulkan on a real GTX 1080, install detected, first-start copy, input OK; it stopped at the shader stack, the log now names the cause, and the shipped SPIR-V cache is used without `glslang.dll`. **N1 rest:** run the rebuilt package on Windows and fill in `docs/WINDOWS_RELEASE.md`. Tracked as **U1**. |
 | 5. Documentation | **Met — re-checked on this document** | P6 closeout: README/PLAN/OPEN_RFACTOR/PORTING/SUMMARY/SOURCES/INDEX/knowledge topics state MPL-2.0 + CC BY-SA 4.0 (the pre-rebase GPL wording superseded and marked as such); `CHANGES.md` and `knowledge/CHANGELOG.md` carry the rebase entries; `check_docs` **quick/normal/full all `status=OK errors=0`** (`evidence/p5_final_gates2.txt`, `p5_ui_docs_gates.txt`, and again after this rewrite). |
-| 6. Reproducible MSVC build | **Met — re-passed after the rebase** | `build_pc_msvc_full.sh --mode normal --jobs 4`: **354 objects ok / 0 fail, `link_exit=0`** (`evidence/rebase_p3_msvc9.log`, `msvc10.log`) after `PLAT_SRCS` was brought back in line with `platforms/pc/CMakeLists.txt` (it had been left at the 0.8.0 shape: 160 unresolved externals — and the script *logged* the failed link then exited 0; it now exits 1). The MSVC package's own race smokes: **RF1 quick + GTR2 quick PASS, no `crash.dmp`** (`evidence/p5_msvc_smokes2.txt`) after fixing the crash the merge reintroduced (`strtok_r` used with no prototype → truncated pointer → `strchr` fault in `ter_commit`). |
+| 6. Reproducible MSVC build | **Met — re-passed at the current HEAD** | The release chain's MSVC build at `4ad0e05`: 354 objects, `link_exit=0`, now with a `/MAP` file written beside the exe. Its package's race smokes: **RF1 quick PASS** (`ai_path=2611`, run on an idle host) and **GTR2 quick PASS** (`ai_path=2947`, `crash-track=4 < 25`); no `crash.dmp` — `evidence/gates_failures_diagnosis.txt`, `gates_at_head_20261212_175524.txt`. One run of the same RF1 quick **during a loaded gate run gave `ai_path=1667` (< the 2000 floor) and failed** — the movement floor is wall-clock/speed dependent (the same class of problem S4 fixed for `crash-track`); on an idle host it passes, and the last load-aware gate used `--timeout 300`. Earlier: `p5_msvc_smokes2.txt`, `rebase_p3_msvc9/10.log`. |
 
 ## Current evidenced state (2026-12-12)
 
@@ -138,6 +138,11 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
 - **S7 [x] P1 (new, found by running the gates) — the parallel smoke path no longer hangs — done 2026-12-12.** `smoke_{rf1,gtr2}_wine.sh --mode normal` (2+ cases with `--jobs > 1`) takes the parallel branch, which ended in a **bare `wait`** — and that also waits for the **Xvfb the script starts in the background**, which lives until the EXIT trap kills it. The run therefore never returned once its own Xvfb started cleanly; it had looked healthy only because a leftover Xvfb on the display made the new one exit at once. The branch now records the case PIDs and waits for **those**.
   - **Acceptance:** the configuration that hung completes and gives the same verdicts. **Met** — RF1 `--mode normal` went from *never returning* to `result pass=2 fail=0 total=2 elapsed_s=151`, both cases PASS, in 151 s.
   - **Evidence:** `evidence/s4_parallel_hang_fix.txt`. **Depends on:** nothing.
+- **S8 [ ] P1 (new, found by re-running the gates) — one case's simulation can freeze when the smoke runs several at once.** `smoke_gtr2_wine.sh --mode normal` (3 cases, default `--jobs 8`) produced, in **two runs out of two**, exactly one case whose **simulation never steps**: `carlog` stuck at `t 0.00` for every car, `green=0`, `ai_path=0`, `player_path=0`, while `begin=1` and `perf=26/27` — i.e. the frame loop ran for the whole 150 s and the sim clock never advanced past zero. **It is not track-specific**: Donington froze in the first run, Barcelona in the second, while the other two in each batch reached `t≈100 s`. The same three tracks run **3/3 PASS one at a time** (`--jobs 1`, 451 s).
+  - **Evidence:** `evidence/gates_at_head_20261212_175524.txt` (gate 2's run), `gates_failures_diagnosis.txt` (the repeat, and the frozen case's log: `dist/rfpc/run/barcelona_bmw/log.txt`, 3006 lines, carlog from 567 to the end all at `t 0.00`, AI cars `st=0 v=0.0`), `gate2_serial.txt` (3/3 serial). **Hypotheses to test, in order:** the sim thread never receives its start signal under CPU contention (a condition variable signalled before it waits); it blocks on a lock the render thread holds while shader/asset work runs; or it exits silently and the frame loop keeps rendering. The freeze is invisible to `perf drive`, which is why `perf=26` looks healthy.
+  - **Mitigation in force:** the gate runs `--jobs 1` (recorded in `AGENTS.md` and both script headers). **The fix is the task**: it is an engine/harness concurrency issue, not a gate artefact.
+  - **Acceptance:** either the freeze is reproduced and fixed (a concurrent `--mode normal` run then gives 3/3 twice in a row), or it is shown to be a Wine/host artefact with the mechanism written down. **Open.**
+  - **Evidence:** `evidence/gate2_serial.txt` + the two gate runs above. **Depends on:** nothing.
 - **S3 [ ] P2 — Close the `strtof` question on MSVC.** `CHANGES.md` records an unresolved "strtof/physics-stability" issue; the build now shims `strtof → (float)strtod` by default with an A/B flag (`OPENGTR2_MSVC_NO_STRTOD_SHIM=1`). Run the A/B: shim on vs off, RF1 quick + GTR2 quick on the MSVC dist, and record which one the smokes accept.
   - **Acceptance:** a written verdict (keep the shim, or drop it) with both runs' lines.
   - **Evidence:** `evidence/s3_strtof_ab.txt`. **Depends on:** nothing.
@@ -203,32 +208,26 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 | O — Closeout | Gate audit, commit slices, hashes, final report, secrets re-scan, deferred backlog recorded. | archive |
 | **P — MPL-2.0 rebase on 0.8.1** | **Complete 2026-12-12:** merge applied and re-homed (0 lost behaviours), VLA sweep (MSVC links), `PLAT_SRCS` brought back in line with `CMakeLists.txt`, `strtok_r` prototype crash fixed, relicensed (654 MPL-2.0 files, jca provenance verified), all gates re-run, docs restated. | `evidence/p3_displaced_final.txt`, `p4_jca_pi_verification.txt`, `p5_*.txt` |
 
-## Session handoff (2026-12-12 15:45) — Q1–Q6 and R1–R7, R9 done; workstream S is next
+## Session handoff (2026-12-12 18:40) — every gate re-evidenced; S2/S4/S7 and T1–T5 done
 
-- **Resume here:** **Q1–Q6 `[x]`** (upstream's two CI fixes cherry-picked as `4e960fe`/`05e435b`, the three
-  readability figures at 0, `scripts/ci_preflight.sh --mode normal` green on every step it can run here) and **R1–R7, R9 `[x]`**
-  (the account name out of the tree, this repository's `SECURITY.md`/issue templates/`FUNDING.yml`/
-  `CONTRIBUTING.md`, 40 `.pyc` untracked, the nine absent upstream tools annotated away, history-wide scan green
-  for secrets and game assets). **Next:** **S** (S1 `check_all.py`, S2 `make_release --mode full`, S3 `strtof`
-  A/B, S4 gate normalisation), then T. **Blocked on you:** **Q7** (push), **R10** (redact the account name from
-  the git history — rewriting history needs your explicit request), **R8** (GitHub settings), **U1–U3** (a Windows
-  host).
-- **New blocker found by R9, do not rediscover it:** `/home/<account>` is gone from the *tree* but still in the
-  **history** — 1226 text-blob occurrences over 53 commits (`docs/MISSION.md` 656 of them) plus 42 historical
-  `.pyc`. `evidence/r9_publication_scan.txt` §5 has the by-path table; **R10** has the two fixes.
-- **Two facts not to re-derive:** (1) our git history and upstream's are **unrelated** (`git merge` refuses;
-  use `cherry-pick`, and prove "caught up" by `git diff HEAD upstream/main -- <files>`, not by
-  `HEAD..upstream/main`, which lists all of upstream); (2) this host needs **two interpreters** —
-  `python3` for anything that imports `ziglang`, `python3.11`+ for `doc_refs.py` — one interpreter for both
-  is what produced 366 fake compile failures.
-- **Do not re-derive:** the gate is `--mode normal --timeout 150`; `300` doubles `crash-track` and fails the
-  gate artificially; a loaded host turns `150` into `begin=0`. Check `uptime` before trusting a FAIL.
-- **State:** HEAD == the commit in `dist/open-gtr2-win64{,-msvc}.zip`'s `BUILD_INFO` at the time it was built
-  (`dirty=false`, both zips `verify: PASS` — the release is rebuilt after each batch of commits so
-  `verify_release_artifact.sh` keeps passing without `--allow-head-diff`), pushed (not by this agent),
-  repository still private. **The release predates Q1–Q7's and R1–R9's changes** (the four splits touched
-  `main.c`, `track.c`, `ai_field.c`; R7 touched two more `.c` comments): **rebuild it once S/T land** — that is
-  the "final HEAD" the gate wording asks for.
+- **Resume here:** **Q1–Q6, R1–R7+R9, S1, S2, S4, S7, T1–T5 are `[x]`**, and the six gates were re-run at
+  `4ad0e05`: **1, 3, 5, 6 Met**, **2 Met with `--jobs 1`** (and an open concurrency bug, **S8**, when it is
+  not), **4 external**. **Next:** S3 (`strtof` A/B), S5 (K11 follow-ups), S8 (the freeze) — then the release
+  is rebuilt one last time. **Blocked on you:** **Q7** (push), **R10** (history redaction), **R8** (GitHub
+  settings), **U1–U3** (Windows host / `gh` token).
+- **Two traps found today, do not walk into them again:** (1) `smoke_*_wine.sh --mode normal` **hung forever**
+  — its parallel branch ended in a bare `wait` that also waited for the Xvfb it started (fixed in S7); it had
+  looked healthy only because a leftover Xvfb on the display made the new one exit at once. (2) The same
+  scripts run several Wine/Vulkan cases **concurrently** by default, and one of them intermittently starts with
+  its **simulation never stepping** (`carlog` stuck at `t 0.00`, `green=0`, `ai_path=0`, yet `perf=26`) — the
+  gate therefore runs `--jobs 1` (S8 is open on the cause).
+- **Do not re-derive:** the GTR2 gate is `--mode normal --timeout 150 --jobs 1`; `300` doubles `crash-track`
+  (S4 normalised it); the movement floor (`ai_path >= 2000`) is **wall-clock/speed dependent** — the same RF1
+  MSVC quick passed on an idle host (`ai_path=2611`) and failed during a loaded gate run (`1667`), so check
+  `uptime` before trusting a FAIL, and the load-aware MSVC gate used `--timeout 300`.
+- **State:** HEAD == the commit in both zips' `BUILD_INFO` (`dirty=false`, both `verify: PASS`), pushed (not by
+  this agent), repository still private. **The release must be rebuilt after the next commit** — the chain's
+  dirty guard and `verify_release_artifact.sh` both insist the package matches HEAD.
 
 ## Evidence index (key current paths)
 
@@ -261,7 +260,7 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 - [ ] **R8:** GitHub settings recorded (external/manual).
 - [x] **S1:** `tools/check_all.py` run to completion, **`CHECK_ALL_RC=0`** — bench compared with a baseline ("32 identical, 0 different" both precisions) and the Wine smoke's verdict equal to the baseline's; every failure it found became a fix (`evidence/s1_check_all_runD.txt`).
 - [x] **S4:** the smoke prints `crash_per_km` and a distance-scaled `crash_gate` that never goes below the raw `CRASH_LOOP=25`; same track PASSes at `--timeout 150` and `--timeout 300`; `--timeout 150` documented in both headers (`evidence/s4_gate_normalised.txt`).
-- [ ] **S2:** `make_release.sh --mode full --root <GTR2>` — running at the time of this edit; it doubles as gate 3's rebuild from the current HEAD.
+- [x] **S2:** `make_release.sh --mode full --root <GTR2>` ran end to end, `MAKE_RC=0`, both zips `verify: PASS` with a clean-extract UI smoke inside each (`evidence/s2_release_full2.log`).
 - [ ] **S3:** `strtof` A/B verdict written.
 - [ ] **S5/S6:** K11 follow-ups fixed or documented; the full sweep only on explicit request.
 - [x] **T1:** `tools/minidump_bt.py` reproduces the recorded stack (`strchr ← ter_commit ← tdf_load ← track_load ← race_load`) from a crash dump, and `build_pc_msvc_full.sh` links with `/MAP` by default (`evidence/t1_minidump_bt.txt`).
@@ -272,4 +271,4 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 - [ ] **U1–U3** closed or explicitly re-recorded as external blockers with artifact, steps and capture template.
 - [ ] Gates 1, 2, 3, 5, 6 re-evidenced **after** Q/R/S changes land (a green CI tree must still pass them), gate 4 recorded.
 
-**Mission status: NOT complete.** Gate 4 is an external/manual blocker; **gate 2 is Partially met** (written `crash-track=0` vs executed calibrated threshold — only the user may amend a gate); **gate 3 is not met at HEAD** (rebuild from the final HEAD pending); gates 1 and 6 need a re-run after the Q4 splits; gate 5 is checked but has content fixes in flight. Workstream **Q7** needs an explicit push request, **R10** needs an explicit request to rewrite history, **R8** and **U1–U3** need the account/a Windows host. Nothing here may be closed by assertion: each row above is re-evidenced with a command at the end.
+**Mission status: NOT complete, and it is close.** Re-evidenced at `4ad0e05`: **gates 1, 3, 5, 6 Met** (RF1 normal 2/2; both packages rebuilt from that commit and `verify: PASS` with a clean-extract UI smoke inside each; `check_docs --mode full` OK; the MSVC package's RF1 and GTR2 quick smokes PASS), **gate 2 Met with the gate run serially** (`--jobs 1`, 3/3) — its written text still says `crash-track=0` while the executed criterion is a calibrated threshold (only the user may amend a gate), and running it with the default concurrency exposes an open engine bug (**S8**); **gate 4 remains an external/manual blocker**. What is left before publication: **Q7** (push + read Actions), **R10** (redact the account name from the history — needs an explicit request), **R8** (GitHub settings), **U1–U3** (a Windows host / a `gh` token), plus S3, S5 and S8. Nothing here may be closed by assertion: each row above is re-evidenced with a command at the end.

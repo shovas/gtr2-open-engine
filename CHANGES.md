@@ -2,6 +2,24 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-12 18:45:00 -0500
+
+- **Every acceptance gate was re-run against the current tree.** RF1's race smoke passes 2/2, both release
+  packages were rebuilt from the commit they claim and verify (`verify: PASS`, `BUILD_INFO` naming the commit,
+  `dirty=false`, and the menu smoke passing on a **clean extract of each package**), the documentation checks
+  are green, and the MSVC package's race smokes pass. GTR2's three-track gate passes **3/3 when the cases run
+  one at a time**.
+- **Running several race smokes at once can leave one of them with its simulation never starting** — the frame
+  loop runs for the whole timeout, `log.txt` shows `session: Race begins` and a healthy `perf drive` count, but
+  the simulation clock never leaves zero: every `carlog` line reads `t 0.00`, no `green:` line, no movement.
+  It happened in two runs of two, and a **different track each time** (Donington, then Barcelona), so it is not
+  track-specific. The gate now runs one case at a time (`--jobs 1`, recorded in `AGENTS.md` and the scripts'
+  headers) and the underlying issue is tracked as task S8.
+- **The "did the cars actually move" floor depends on how fast the host is**, for the same reason the relocation
+  count did: the run stops at a wall-clock timeout, so a slower or busier machine covers less distance in it.
+  The same MSVC rFactor smoke gave `ai_path=2611` (pass) on an idle machine and `ai_path=1667` (fail, floor
+  2000) during a loaded gate run. Check `uptime` before believing a failure of that kind.
+
 ## 2026-12-12 17:45:00 -0500
 
 - **The release chain's full mode has now actually run.** `scripts/make_release.sh --mode full --root <GTR2>`

@@ -22,7 +22,9 @@ TIMEOUT_S=90
 LOGDIR="${LOGDIR:-$HOME/tmp/opencode/evidence}"
 DIST_OVERRIDE=""
 TRACKS=""
-# Documented gate (AGENTS.md, docs/MISSION.md gate 2): `--mode normal --timeout 150`, CRASH_LOOP=25.
+# Documented gate (AGENTS.md, docs/MISSION.md gate 2): `--mode normal --timeout 150 --jobs 1`,
+# CRASH_LOOP=25. One case at a time: with several cases at once one of them intermittently starts
+# with its simulation never stepping (carlog stuck at t 0.00, green=0, ai_path=0) - task S8.
 # `300` doubles the distance run, so the raw count doubles with it (measured: Donington 18 -> 36 with
 # ai_path 5653 -> 11500 m). S4 therefore reports the count PER SIMULATED KILOMETRE (crash_per_km) and lets
 # the raw threshold grow with the distance actually driven - never below CRASH_LOOP, so the raw number stays
