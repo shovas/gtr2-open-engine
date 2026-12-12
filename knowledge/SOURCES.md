@@ -19,3 +19,33 @@
 | `../isimotor/GTR2Steam/` | game install | Primary GTR2 target reference (stock install layout) | Read-only; proprietary assets | Top-level examined: `knowledge/topics/local-test-installs.md` |
 | `../isimotor/RF1Vanilla/` | game install | rFactor 1 reference install | Read-only; proprietary assets | Top-level examined: `knowledge/topics/local-test-installs.md` |
 | `../isimotor/GTR2Steam/GameData/Locations/*/*.AIW` and `../isimotor/RF1Vanilla/.../Toban_Long_24.AIW` | game data (binary + embedded text) | Track AIW: `[GRID]` start poses (`GridIndex`/`Pos`/`Ori`), `[ALTGRID]`, racing line, AI parameters | Authoritative for grid/layout evidence; used as GTR2-vs-RF1 control; read-only proprietary | Examined: `[GRID]` of `3Barcelona.AIW` (35+ slots, no `[ALTGRID]`) and Toban's 22 slots — `knowledge/topics/gtr2-grid-placement.md` |
+
+## Upstream sync routine (T2, recorded 2026-12-12)
+
+Our history and `retromodding90/Open-rFactor`'s are **unrelated**: the 0.8.0 baseline was imported as a
+snapshot, never merged, so `git merge upstream/main` refuses with *"fatal: refusing to merge unrelated
+histories"*. **A sync is therefore a cherry-pick, not a merge.** (Remote: `upstream` =
+`https://github.com/retromodding90/Open-rFactor.git`.)
+
+1. `git fetch upstream`.
+2. See what is new. **`git log --oneline HEAD..upstream/main` is useless here** — with unrelated histories it
+   lists *every* upstream commit. Instead take the commit we last synced from (recorded in
+   `knowledge/CHANGELOG.md`) and run `git log --oneline <that-sha>..upstream/main`, or diff the files that
+   matter: `git diff --stat <that-sha> upstream/main -- <paths>`.
+3. Take what we want (tools, docs, a fix we need) with `git cherry-pick -x <sha>` so upstream's author, message
+   and the provenance of the pick are kept. Record the shas in `knowledge/CHANGELOG.md`.
+4. Prove the sync landed with the **files**, not the history: `git diff HEAD upstream/main -- <the taken files>`
+   must be empty for each one.
+5. Re-run `./scripts/ci_preflight.sh --mode normal` (Q5's recorded run is the reference); re-run the race
+   gates too if any `game/` file moved.
+6. Never rewrite upstream's commits, and never take a name from their **private** repository as if it were ours
+   (task R7 lists the nine).
+
+**Worked example — the first sync, 2026-12-12:** upstream's `63c6c25` and `18a0db3` fixed the two things that
+broke CI here (`tools/code_quality.py`, which `ec971ca` shipped syntactically broken, and
+`tools/filefuzz/whole_ai.c`'s missing `#include "../../game/ai_formwatch.c"`). Cherry-picked as `4e960fe` and
+`05e435b`; both files then matched `upstream/main` byte for byte; `compileall` and `filefuzz` went from failing
+to green. Evidence: `evidence/q1_upstream_merge.log`.
+
+**Drift check:** `git log --oneline <last-sync-sha>..upstream/main` empty means we are caught up on the
+commits; the file diff above proves it for the files themselves.

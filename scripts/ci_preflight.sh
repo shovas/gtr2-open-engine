@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MPL-2.0
-# The checks GitHub runs (`.github/workflows/build-check.yml`), locally, before a push: the code's
-# readability figures, the manuals' references, the Python tools' syntax, the common-code build, and the
-# two fuzzers. Nothing here needs a file of the game.
+# The checks GitHub runs (`.github/workflows/build-check.yml`), locally, before a push. CI's own steps, in its
+# order: check_build (the common code and the harness), code_quality --check --base, compileall, netfuzz under
+# libFuzzer (120 s) and standalone (60 s), filefuzz under libFuzzer (120 s) and standalone (60 s), doc_refs.
+# This script runs all of those, plus `check_docs` (our own; CI does not run it), and never needs a file of
+# the game.
 #
 #   scripts/ci_preflight.sh [--mode quick|normal|full] [--jobs N] [--nice N] [--ionice N] [--base REV]
 #
 #   quick   <=60s:  code_quality --check, doc_refs, compileall, check_docs quick
-#   normal  <=5min: quick + check_build (the common code and the harness) + a short run of each fuzzer
-#   full           : normal + the fuzzers at the durations CI uses (120 s + 60 s each)
+#   normal  <=5min: quick + check_build + a short run of each fuzzer, libFuzzer and standalone both
+#   full           : normal replaced by CI's own durations: 120 s under libFuzzer + 60 s standalone, each fuzzer
 #   --base REV     the revision code_quality also checks the reference file against (default origin/main:
 #                  the last push, which is what CI passes as github.event.before)
 #
@@ -67,6 +69,7 @@ PYCACHE=$(mktemp -d "${TMPDIR:-/tmp}/pycache.XXXXXX")
 export PYTHONPYCACHEPREFIX="$PYCACHE"
 
 FAIL=()
+SKIP=()
 step() {  # step <name> <command...>
   local name="$1"; shift
   local t0 t1 rc
@@ -101,19 +104,42 @@ if [[ "$MODE" != quick ]]; then
     FAIL+=("check_build-skipped")
   fi
   FUZZ=10
-  [[ "$MODE" == full ]] && FUZZ=0   # 0 = let the fuzzer use its own default durations
-  if [[ "$FUZZ" -gt 0 ]]; then
-    step "netfuzz (short)"  "$PY" -I tools/netfuzz/build.py --run "$FUZZ" --out "$PYCACHE/netfuzz"
-    step "filefuzz (short)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --run "$FUZZ" --out "$PYCACHE/filefuzz"
+  # The libFuzzer configuration (AddressSanitizer + UBSan) is what CI runs, but it needs a `clang` binary:
+  # `zig cc -fsanitize=fuzzer` does not link here (undefined `runner_stop_input_poller` from zig's bundled
+  # fuzzer), and this host has no clang outside LLVM's tooling (clangd/clang-check) and no root to install
+  # one. So those two steps are SKIPPED with that reason rather than failed, and the real run of them is
+  # CI's (Q7) on ubuntu-24.04, which ships clang.
+  HAVE_CLANG=0
+  command -v clang >/dev/null 2>&1 && HAVE_CLANG=1
+  if [[ "$MODE" == full ]]; then
+    # CI's own durations and configurations: 120 s under libFuzzer and 60 s standalone.
+    if [[ "$HAVE_CLANG" -eq 1 ]]; then
+      step "netfuzz (libFuzzer, 120s)"  "$PY" -I tools/netfuzz/build.py --libfuzzer --run 120 --out "$PYCACHE/netfuzz-lf"
+      step "filefuzz (libFuzzer, 120s)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --libfuzzer --run 120 --out "$PYCACHE/filefuzz-lf"
+    else
+      echo "skip netfuzz/filefuzz libFuzzer (no clang on this host; CI's ubuntu-24.04 runner has it - see Q7)"
+      SKIP+=("libfuzzer: no clang")
+    fi
+    step "netfuzz (standalone, 60s)"  "$PY" -I tools/netfuzz/build.py --run 60  --out "$PYCACHE/netfuzz"
+    step "filefuzz (standalone, 60s)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --run 60  --out "$PYCACHE/filefuzz"
   else
-    step "netfuzz (CI durations)"  "$PY" -I tools/netfuzz/build.py --run 120 --out "$PYCACHE/netfuzz"
-    step "netfuzz (standalone)"     "$PY" -I tools/netfuzz/build.py --run 60  --out "$PYCACHE/netfuzz-zig"
-    step "filefuzz (CI durations)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --run 120 --out "$PYCACHE/filefuzz"
-    step "filefuzz (standalone)"    "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --run 60  --out "$PYCACHE/filefuzz-zig"
+    # Short runs: the standalone fuzzer always, the libFuzzer build only where clang exists.
+    if [[ "$HAVE_CLANG" -eq 1 ]]; then
+      step "netfuzz (libFuzzer, short)"  "$PY" -I tools/netfuzz/build.py --libfuzzer --run "$FUZZ" --out "$PYCACHE/netfuzz-lf"
+      step "filefuzz (libFuzzer, short)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --libfuzzer --run "$FUZZ" --out "$PYCACHE/filefuzz-lf"
+    else
+      echo "skip netfuzz/filefuzz libFuzzer (no clang on this host; CI's ubuntu-24.04 runner has it - see Q7)"
+      SKIP+=("libfuzzer: no clang")
+    fi
+    step "netfuzz (standalone, short)"  "$PY" -I tools/netfuzz/build.py --run "$FUZZ" --out "$PYCACHE/netfuzz"
+    step "filefuzz (standalone, short)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --run "$FUZZ" --out "$PYCACHE/filefuzz"
   fi
 fi
 
 rm -rf "$PYCACHE"
+if [[ ${#SKIP[@]} -gt 0 ]]; then
+  echo "skipped (this host, not a failure): ${SKIP[*]}"
+fi
 if [[ ${#FAIL[@]} -gt 0 ]]; then
   echo "FAILED: ${FAIL[*]}"
   exit 1

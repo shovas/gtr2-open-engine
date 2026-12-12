@@ -1,5 +1,40 @@
 # Knowledge Changelog
 
+## 2026-12-12 16:55:00 -0500
+
+- **Workstream T (tooling/knowledge) and S1 — what is now true and should not be re-derived.**
+  (1) **`tools/check_all.py` runs on this host** and its `--mode`-independent run is **green end to end**
+  (`CHECK_ALL_RC=0`: `check_build` 363/0, `code_quality`, `compileall`, `doc_refs`, both bench precisions
+  "32 identical, 0 different" against a baseline, and the RF1 smoke's verdict equal to the baseline's). Three
+  separate defects had to be fixed to get there: it ran `doc_refs.py` under the host's Python 3.9 (which
+  cannot parse that script's possessive-quantifier regex) — it now picks a Python ≥ 3.11; it **skipped the
+  smoke entirely on a non-Windows host** — it now runs it under Wine through `scripts/smoke_rf1_wine.sh` and
+  compares the PASS/FAIL verdict (only the verdict: that script stops at a wall-clock timeout, so the
+  distances depend on the host's speed); and it invoked `check_build` with **no `--target`**, which on this
+  host makes zig 0.16's clang frontend **segfault (exit 139) on the same three files every time**
+  (`mbody_unrolled.c`, `physrp_mb.c`, the harness) while CI's exact command (`--lua` + `--target
+  x86_64-linux-gnu`) compiles 365/0. **Match CI's invocation**; `check_build.py` also retries once on a
+  frontend crash, since that is the compiler dying, not the code.
+  (2) **`tools/minidump_bt.py`** is the crash-symbolisation technique as a command (T1), and
+  `build_pc_msvc_full.sh` links with `/MAP` by default now. The trap it taught: **a map only symbolises
+  dumps from its own link** — the saved dump's build never wrote one, and the only map here is an
+  experimental relink whose `.text` differs in 3.4 MB of 6.4 MB, so it names `memset` where the fault is in
+  `strchr`. Validate a map against the exe's hash before trusting a result.
+  (3) **`scripts/ci_preflight.sh` now says what CI actually runs**: `build-check.yml` has **eight** steps
+  (four fuzzer runs, no `check_docs`) and its two **libFuzzer** runs need a `clang` this host has not got
+  (`zig cc -fsanitize=fuzzer` fails to link: undefined `runner_stop_input_poller`), so those two are
+  **skipped with that reason** here and their first real run is Q7's. Earlier "seven steps of build-check.yml"
+  wording in AGENTS/MISSION was wrong and has been corrected.
+  (4) **T2** the upstream-sync routine is written down (`knowledge/SOURCES.md`, "Upstream sync routine", with
+  Q1 as the worked example) and indexed; **T4** the first Open-GTR2 tag will be `v0.9.0` with `VERSION`
+  moving to `0.9.0` *at that tag*, not before (recorded in `docs/MISSION.md`, no tag created).
+  (5) **T5, the independent review, is the most useful thing in this batch**: a fresh-context reviewer
+  re-ran the claims itself and found that the shipped zips predate HEAD, that R10's acceptance test could not
+  see the 204 `<account>@localhost` identities or the 5 commit messages carrying the path, that the tree had
+  crept back to 9 occurrences of the account name *because the mission recorded the measurement*, and that
+  gate 2's written text (`crash-track=0`) is not the criterion that has been executed. All accepted; the
+  fixes are in the same commits.
+
 ## 2026-12-12 15:45:00 -0500
 
 - **Workstream R (publication readiness) — R1–R7 and R9 `[x]`; R8 external, R10 new.** What is now true and
@@ -18,7 +53,7 @@
   its **private** repository are named as such everywhere they were cited (a blanket statement in
   `docs/PORTING.md`'s preamble, inline wording elsewhere), and `tools/check_all.py` already skipped `site_stats`
   with its reason. (5) **R9's finding, the one thing to remember:** redacting the tree does not redact the
-  history — `$HOME` survives in **1226 occurrences over 53 commits** (plus 42 historical `.pyc`), so
+  history — `/home/<account>` survives in **1226 occurrences over 53 commits** (plus 42 historical `.pyc`), so
   publishing as-is would expose the account name and machine layout; fixing it is **R10** and needs an explicit
   user request because it rewrites history (filter-repo, or publish a squashed history). Secrets: **0** in all
   2373 reachable blobs; game-asset extensions: **0** anywhere in the history's paths.

@@ -22,8 +22,15 @@ TIMEOUT_S=90
 LOGDIR="${LOGDIR:-$HOME/tmp/opencode/evidence}"
 DIST_OVERRIDE=""
 TRACKS=""
-# A crash-track relocation count at/above this is treated as a degenerate loop (the no-ground bug), not racing.
+# Documented gate (AGENTS.md, docs/MISSION.md gate 2): `--mode normal --timeout 150`, CRASH_LOOP=25.
+# `300` doubles the distance run, so the raw count doubles with it (measured: Donington 18 -> 36 with
+# ai_path 5653 -> 11500 m). S4 therefore reports the count PER SIMULATED KILOMETRE (crash_per_km) and lets
+# the raw threshold grow with the distance actually driven - never below CRASH_LOOP, so the raw number stays
+# the gate and a longer --timeout cannot fail a track that passes at the documented one.
 CRASH_LOOP=25
+# The reference distance of the documented 150 s gate: the good tracks cover 3.4-5.6 km in it, and the
+# threshold is CRASH_LOOP exactly at this distance (below it the raw floor applies unchanged).
+KM_REF=5.0
 
 usage() {
   cat <<EOF
@@ -204,17 +211,23 @@ TXT
   green=$(grep -c '^green:' "$logfile" 2>/dev/null || true)
   ai_path=$(awk '/carlog: .* car [0-9]/ { id=$5; if (id in px) { dx=$9-px[id]; dz=$11-pz[id]; d[id]+=sqrt(dx*dx+dz*dz) } px[id]=$9; pz[id]=$11 } END { m=0; for (i in d) if (d[i]>m) m=d[i]; printf "%d", m+0 }' "$logfile" 2>/dev/null || echo 0)
   player_path=$(awk '/carlog: .* car -1 / { if (have) { dx=$9-px; dz=$11-pz; d+=sqrt(dx*dx+dz*dz) } px=$9; pz=$11; have=1 } END { printf "%d", d+0 }' "$logfile" 2>/dev/null || echo 0)
+  # S4: relocations per simulated kilometre. carlog's ai_path is metres (the busiest AI car's path length).
+  km=$(awk -v p="$ai_path" 'BEGIN{ printf "%.3f", p/1000 }')
+  crash_per_km=$(awk -v c="$crash" -v k="$km" 'BEGIN{ if (k+0 <= 0) printf "inf"; else printf "%.2f", c/k }')
+  # The gate: CRASH_LOOP as a floor, scaled up with the distance driven (ceil), so it is exactly CRASH_LOOP
+  # at KM_REF km and never stricter than before.
+  crash_gate=$(awk -v c="$crash" -v k="$km" -v r="$CRASH_LOOP" -v ref="$KM_REF" 'BEGIN{ t=r; s=r*k/ref; if (s>t) t=s; printf "%d", int(t+0.9999) }')
   player_v=$(grep -oE 'carlog: .* car -1 [0-9.]+' "$logfile" 2>/dev/null | grep -oE 'car -1 [0-9.]+$' | grep -oE '[0-9.]+$' | sort -g | tail -1 || true)
   player_v=${player_v:-0}
   dt=$(( $(date +%s) - t0 ))
   status=PASS
-  if [[ "$begin" -lt 1 || "$perf" -lt 1 || "$pcrash" -gt 0 || "$crash" -ge "$CRASH_LOOP" || "$nan" -gt 0 || -n "$notfound" ]]; then status=FAIL; fi
+  if [[ "$begin" -lt 1 || "$perf" -lt 1 || "$pcrash" -gt 0 || "$crash" -ge "$crash_gate" || "$nan" -gt 0 || -n "$notfound" ]]; then status=FAIL; fi
   # K5 movement: no green, a field that never circulates, or a player that never moves = FAIL.
   if [[ "$green" -lt 1 || "$ai_path" -lt 2000 || "$player_path" -lt 20 ]]; then status=FAIL; fi
   {
     printf '%s\n' "$status"
-    printf '[%s] %s track=%s rc=%s begin=%s perf=%s crash-track=%s player-crash=%s nan-pose=%s green=%s ai_lap_max=%s ai_path=%s player_path=%s dt=%ss\n' \
-      "$status" "$name" "$track" "$rc" "$begin" "$perf" "$crash" "$pcrash" "$nan" "$green" "$ai_lap" "$ai_path" "$player_path" "$dt"
+    printf '[%s] %s track=%s rc=%s begin=%s perf=%s crash-track=%s crash_per_km=%s crash_gate=%s player-crash=%s nan-pose=%s green=%s ai_lap_max=%s ai_path=%s player_path=%s dt=%ss\n' \
+      "$status" "$name" "$track" "$rc" "$begin" "$perf" "$crash" "$crash_per_km" "$crash_gate" "$pcrash" "$nan" "$green" "$ai_lap" "$ai_path" "$player_path" "$dt"
     printf '%s\n' "$notfound"
     printf '%s\n' "$meshes"
   } > "$RESULTS_DIR/$idx"

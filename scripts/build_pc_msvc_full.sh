@@ -946,10 +946,17 @@ set +e
 # Static CRT (libcmt/libcpmt): the objects are compiled /MT (their /DEFAULTLIB is LIBCMT), so the exe needs no
 # MSVCR100.dll on the target. Linking msvcrt.lib instead pulled in the VC++ 2010 DLL CRT.
 SYSLIBS=(kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib winmm.lib ws2_32.lib iphlpapi.lib setupapi.lib version.lib imm32.lib dinput8.lib vulkan-1.lib bcrypt.lib oldnames.lib libcmt.lib libcpmt.lib)
-run "$WINE" "$LINK" /nologo /FORCE:MULTIPLE /SUBSYSTEM:CONSOLE /ENTRY:mainCRTStartup "/OUT:$(z "$TMP/rfpc_msvc.exe")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
+# /MAP on by default (T1): a crash's stack can only be read back through the map of **the same objects in this
+# script's order** - a naive `find | sort` relink gives a different layout and useless symbols, and without a
+# map at all the technique lived only as prose (knowledge/topics/msvc-probe-build.md). The map is written next
+# to the build, not staged into --out: it is a build record, not something the package ships, and it does not
+# change the exe (the byte-reproducibility step below still applies).
+LINK_MAP="$TMP/rfpc_msvc.map"
+run "$WINE" "$LINK" /nologo /FORCE:MULTIPLE /SUBSYSTEM:CONSOLE /ENTRY:mainCRTStartup "/OUT:$(z "$TMP/rfpc_msvc.exe")" "/MAP:$(z "$LINK_MAP")" "${OBJS[@]}" "${LIBS[@]}" "${SYSLIBS[@]}" 
 LINK_RC=$?
 set -e
 log "link_exit=$LINK_RC"
+[ -f "$LINK_MAP" ] && log "map=$LINK_MAP ($(wc -c <"$LINK_MAP") bytes; symbolise a crash with tools/minidump_bt.py <crash.dmp> $LINK_MAP)"
 if [ $LINK_RC -eq 0 ]; then log "PASS: $TMP/rfpc_msvc.exe"; else log "BLOCKER: link failed (see log). Likely missing MSVC-built SDL3/ffmpeg/glslang/spirv-tools libs."; fi
 # I7: VS2010's link.exe stamps the image with the wall clock - the PE header's TimeDateStamp and
 # the same u32 once more inside .rdata - so two builds of identical sources differ by exactly

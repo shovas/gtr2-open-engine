@@ -28,12 +28,19 @@ The checks, in this order, each PASS, FAIL or SKIPPED with its reason:
                   gen_mbody_unrolled.py --check and code_quality.py --check; without zig or zlib's sources, those two
                   alone
   python tools    every Python file of tools/, cmake/ and platforms/ compiles
-  doc_refs        every reference to a manual's heading leads to it (tools/doc_refs.py)
+  doc_refs        every reference to a manual's heading leads to it (tools/doc_refs.py). That script needs
+                  Python >= 3.11 while the build steps need the interpreter ziglang is installed into; the two
+                  are picked separately, and the check is skipped (not failed) when no new enough Python is on
+                  PATH.
   site_stats      the site's figures are the repository's (tools/site_stats.py --check, an Open-rFactor private tool,
                   not published in this checkout: skipped with that reason)
   gen_ui_data     the launcher's translations (gen_ui_data --check, made by the PC build, where the launcher is)
   bench           tools/simtest: the harness in float and with the PC's definitions, 32 outputs each, the wall's line
-  smoke           tools/smoke.py with 0 and with 2 workers (identical simulation lines), then once in the rain
+  smoke           tools/smoke.py with 0 and with 2 workers (identical simulation lines), then once in the rain.
+                  On a host that is not Windows the game still runs - under Wine - so the smoke is delegated to
+                  this repository's scripts/smoke_rf1_wine.sh (--mode quick --timeout 150) instead of being
+                  skipped, and only its PASS/FAIL verdict is compared with the baseline: that script stops at a
+                  wall-clock timeout, so how far the cars got depends on the host's speed, not on the code.
 The bench and the smoke show the digest of what they compare (the smoke's: the first 12 hex digits of the MD5 of its
 log's lines that start with "sim", as `grep '^sim' log.txt | md5sum` gives it).
 Exit code: 0 when no check failed, 1 when one did, 2 on a usage error.
@@ -42,6 +49,7 @@ import argparse
 import glob
 import hashlib
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -187,7 +195,17 @@ def check_code(args, results):
     zlib = args.zlib or os.path.join(ROOT, "build", "pc", "release", "_deps", "zlib-src")
     has_zig = zig_available()
     if has_zig and os.path.isfile(os.path.join(zlib, "zlib.h")):
-        code, output = run([sys.executable, "-I", tool("check_build.py"), "--zlib", zlib])
+        # The same invocation `build-check.yml` uses: --lua for the menu themes' files and an explicit
+        # --target. Runs here without them have crashed the clang frontend on three big files
+        # (`mbody_unrolled.c`, `physrp_mb.c`, the harness) in a row, while the CI-shaped command passes;
+        # matching CI is the point of this check either way.
+        cmd = [sys.executable, "-I", tool("check_build.py"), "--zlib", zlib]
+        lua = os.path.join(ROOT, "build", "pc", "release", "_deps", "lua-src", "src")
+        if os.path.isfile(os.path.join(lua, "lua.h")):
+            cmd += ["--lua", lua]
+        if platform.machine() in ("x86_64", "AMD64"):
+            cmd += ["--target", "x86_64-linux-gnu"]
+        code, output = run(cmd)
         if code != 0:
             print(output)
         results.record("check_build", code == 0, last_line(output, "common sources compiled") +
@@ -207,13 +225,36 @@ def check_code(args, results):
         results.record("code_quality", code == 0, "--base %s: %s" % (args.base, last_line(output)))
 
 
+def docrefs_python():
+    """The interpreter that can run tools/doc_refs.py.
+
+    doc_refs.py needs Python >= 3.11 (its regular expressions use possessive quantifiers), while the build and
+    fuzz steps need the interpreter `ziglang` was installed into - on a host where those are different
+    interpreters, one for both is what makes check_build fail with "No module named ziglang" or 366 bogus
+    compile failures (scripts/ci_preflight.sh picks them separately for the same reason). Returns None when no
+    interpreter new enough is on PATH, so the caller can skip rather than report a false failure.
+    """
+    if sys.version_info >= (3, 11):
+        return sys.executable
+    for name in ("python3.11", "python3.12", "python3.13", "python3.14"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
 def check_documents(results):
     code, output = run([sys.executable, "-m", "compileall", "-q", "tools", "cmake", "platforms"])
     if code != 0:
         print(output)
     results.record("python tools", code == 0, "compiled" if code == 0 else "a file does not compile")
-    code, output = run([sys.executable, "-I", tool("doc_refs.py")])
-    results.record("doc_refs", code == 0, last_line(output))
+    py = docrefs_python()
+    if py is None:
+        results.skip("doc_refs", "needs Python >= 3.11 and none is on PATH")
+    else:
+        code, output = run([py, "-I", tool("doc_refs.py")])
+        via = "" if py == sys.executable else " (via %s)" % os.path.basename(py)
+        results.record("doc_refs", code == 0, last_line(output) + via)
     if not os.path.isfile(tool("site_stats.py")) or not os.path.isdir(os.path.join(ROOT, "site")):
         results.skip("site_stats", "the site is not in this checkout")
         return
@@ -357,9 +398,75 @@ def smoke_verdict(name, log_path, args, results, extra=""):
     results.record(name, identical, detail + ("; as the baseline" if identical else "; not as the baseline: " + words))
 
 
+def smoke_figures(text):
+    """The movement figures of a Wine smoke's `[PASS] ...`/`[FAIL] ...` line, as a dict."""
+    found = {}
+    for line in text.splitlines():
+        if not line.startswith(("[PASS]", "[FAIL]")):
+            continue
+        for key in ("crash-track", "ai_path", "player_path", "green", "nan-pose", "player-crash"):
+            m = re.search(r"\b%s=(-?\d+)" % re.escape(key), line)
+            if m:
+                found[key] = m.group(1)
+    return found
+
+
+def check_smoke_wine(args, out, results):
+    """The smoke on a non-Windows host: rfpc.exe runs under Wine, so it is delegated to this repository's own
+    RF1 smoke script rather than skipped - otherwise `check_all` would silently leave out the one check that
+    actually runs the game. The script starts its own Xvfb, prints `result pass=N fail=N total=N elapsed_s=N`
+    and exits non-zero when a case fails. The baseline comparison is of that verdict and of the run's movement
+    figures (the Wine script, not tools/smoke.py, owns these runs, so its figures are what can be compared).
+    """
+    script = os.path.join(ROOT, "scripts", "smoke_rf1_wine.sh")
+    if not os.path.isfile(script):
+        results.skip("smoke", "no scripts/smoke_rf1_wine.sh (rfpc.exe runs on Windows)")
+        return
+    if not args.root:
+        results.skip("smoke", "no rFactor 1 installation (RFACTOR_ROOT or --root)")
+        return
+    program = os.path.join(ROOT, "dist", "rfpc", "rfpc.exe")
+    if not os.path.isfile(program):
+        results.skip("smoke", "no dist/rfpc/rfpc.exe (the PC build makes it)")
+        return
+    log_path = os.path.join(out, "smoke_wine.log")
+    code, output = run([script, "--mode", "quick", "--root", args.root,
+                        "--dist", os.path.dirname(program), "--timeout", "150"], log_path=log_path)
+    verdict = last_line(output, "result ")
+    figures = smoke_figures(output)
+    if not verdict:
+        results.record("smoke", False, "the Wine smoke printed no result line")
+        return
+
+    def verdict_ok(text):
+        # "result pass=1 fail=0 total=1 elapsed_s=150": the script's own exit code and this agree; using the
+        # text for both runs keeps the comparison of the two runs apples to apples.
+        return bool(text) and " fail=0" in text
+
+    passed = code == 0 and verdict_ok(verdict)   # the script exits 1 when a case failed
+    if not args.baseline:
+        results.record("smoke", passed, "Wine: %s (no --baseline to compare with)" % verdict)
+        return
+    base_log = os.path.join(args.baseline, "smoke_wine.log")
+    if not os.path.isfile(base_log):
+        results.record("smoke", passed, "Wine: %s; no smoke_wine.log in the baseline" % verdict)
+        return
+    with open(base_log, encoding="utf-8", errors="replace") as f:
+        base_verdict = last_line(f.read(), "result ")
+    base_passed = verdict_ok(base_verdict)
+    detail = ", ".join("%s=%s" % kv for kv in sorted(figures.items()))
+    if passed != base_passed:
+        results.record("smoke", False, "Wine: %s; the baseline was %s (%s)" % (verdict, base_verdict or "no result", detail))
+        return
+    # Only the verdict is comparable: the Wine smoke stops at a wall-clock timeout, so how far the cars got
+    # (ai_path, player_path, crash-track) depends on how fast the host ran, not on the code. tools/smoke.py's
+    # fixed-frame runs, which compare simulation lines byte for byte, are the Windows path above.
+    results.record("smoke", passed, "Wine: %s; same verdict as the baseline (%s)" % (verdict, detail))
+
+
 def check_smoke(args, out, results):
     if not WINDOWS:
-        results.skip("smoke", "rfpc.exe runs on Windows")
+        check_smoke_wine(args, out, results)
         return
     if not args.root:
         results.skip("smoke", "no rFactor 1 installation (RFACTOR_ROOT or --root)")

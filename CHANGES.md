@@ -2,6 +2,39 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-12 16:50:00 -0500
+
+- **There is now one command for "does this tree pass the checks GitHub runs": `scripts/ci_preflight.sh
+  --mode quick|normal|full`.** It runs every step `build-check.yml` runs — the common-code build, the
+  readability reference, `compileall`, the two fuzzers, the manuals' references — plus `check_docs`, which CI
+  does not. What made that possible: taking upstream's two CI fixes into this tree (cherry-picked, because this
+  repository's history and Open-rFactor's are unrelated and `git merge` refuses), and the three readability
+  figures — the files added by the SPDX sweep gained the copyright/description lines the checker wants, two
+  spec-derived function addresses moved out of code comments into `docs/specs/exe_map.md`, and the four
+  over-long functions were split the way upstream had already split them. **A host detail the command now
+  handles itself:** the build and fuzz steps need the Python `ziglang` was installed into while `doc_refs.py`
+  needs Python ≥ 3.11 — using one interpreter for both produced 366 bogus compile failures.
+- **`tools/check_all.py` ("every check in one command") now works on a Linux host.** It picks a Python ≥ 3.11
+  for `doc_refs.py` instead of failing on the host's default, it runs the rFactor smoke under Wine instead of
+  skipping it (comparing the verdict with a baseline run), and it invokes `check_build` with the same arguments
+  CI uses — without them the clang frontend crashes on this host's auto-detected zig target, on the same three
+  files, every time.
+- **The repository is ready to be made public except for two decisions that are the owner's.** `SECURITY.md`,
+  both issue-template contact links, `.github/FUNDING.yml` and `docs/CONTRIBUTING.md` name this repository
+  instead of Open-rFactor's (the Sponsor button now points at this project's own support page, not upstream's
+  Patreon); the local account name is gone from the tree; 40 tracked `__pycache__`/`.pyc` files are untracked
+  and ignored; no document sends a reader to one of the nine tools upstream keeps in its private repository; and
+  a scan of **every blob in the history** found no key, token or credential and no game-asset file. What is
+  left: the account name still appears in the git **history** (removing it rewrites history and needs an
+  explicit request) and the GitHub-side settings (secret scanning, private vulnerability reporting, branch
+  protection).
+- **An independent reviewer challenged the "rebase complete / CI green / publication clean" claims** and its
+  findings were mostly accepted and fixed the same day: the shipped zips predate the current tree (a rebuild
+  from the final HEAD is the mission's last step), the preflight's description of CI's steps was wrong (CI has
+  eight, and its two libFuzzer runs need a `clang` this host does not have — they are now skipped with that
+  reason rather than silently absent), and the GTR2 gate's written text (`crash-track=0`) is not the criterion
+  that has been executed (a calibrated threshold). The review is kept with the evidence.
+
 ## 2026-12-12 01:50:15 -0500
 
 - **The pure-MSVC build now runs the race smokes; the crash the 0.8.1 merge had introduced in it is fixed.**

@@ -29,6 +29,8 @@ import tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(HERE, "game")
 FLAGS = ["-std=gnu11", "-Wall", "-Wno-format-truncation", "-ffp-contract=off", "-O1"]
+# zig's own death while compiling (SIGSEGV/SIGABRT in the clang frontend), not the code's: see zig().
+CRASHED = re.compile(r"clang frontend command failed with exit code (1[2-9]\d|[2-9]\d\d)")
 
 
 def source_list(name):
@@ -78,10 +80,23 @@ def pc_definitions():
     return m.group(1).split() if m else []
 
 
-def zig(args):
+def zig(args, retries=1):
+    """Compiles with zig cc.
+
+    A clang *frontend* crash (zig prints "clang frontend command failed with exit code 139", a SIGSEGV in the
+    compiler itself) is a toolchain failure, not a code error: it is retried once, and only a second crash on
+    the same file counts as a failure - which is then reported as such, not hidden. Seen on this shared host:
+    `game/mbody_unrolled.c`, `game/physrp_mb.c` and the harness each failed this way inside one `check_build`
+    run and compiled clean on the next (single-file max RSS is only ~180 MB, so it is not the file's size).
+    """
     cmd = [sys.executable, "-m", "ziglang", "cc"] + args
-    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    return r.returncode, r.stdout
+    out = ""
+    for _ in range(retries + 1):
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        out = r.stdout
+        if r.returncode == 0 or not CRASHED.search(out):
+            return r.returncode, out
+    return r.returncode, out
 
 
 def main(argv):

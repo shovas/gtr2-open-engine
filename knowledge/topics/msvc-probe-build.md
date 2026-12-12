@@ -29,7 +29,17 @@ Microsoft compiler/linker (no clang/zig), which is what a native Windows build w
   Fix now: `msvc_compat.h` (force-included, `#ifdef _MSC_VER`) declares `strtok_r`; the shim's
   implementation was already correct and mingw's `<string.h>` already declares it for the zig build.
   Symbolising the minidump needed a `/MAP` link of the **same objects in the script's order** - a naive
-  `find | sort` gives a different object order, a different layout and useless symbols.
+  `find | sort` gives a different object order, a different layout and useless symbols. **This is now a
+  command: `python3 -I tools/minidump_bt.py <crash.dmp> <rfpc_msvc.map>` prints the exception, the module it
+  hit and the stack** (the faulting `Rip`, then every stack slot that points at this program's *code*, each
+  resolved to the nearest public). `scripts/build_pc_msvc_full.sh` links with `/MAP` by default and logs the
+  map's path, so every future build has the pair. Validated on the bug itself: a pre-fix build's crash gives
+  `strchr+0x9 <- ter_commit+0x1cd <- tdf_load+0x72f <- track_load+0x78c <- race_load+0x2c1`, the same chain
+  `log.txt` prints as RVAs (`evidence/t1_minidump_bt.txt`).
+  **A map only symbolises dumps from its own link.** The saved `extract/p5final/.../run/crash.dmp` has no
+  matching map (its build never wrote one; the one experimental map here is from a different object order -
+  its exe's `.text` differs in 3.4 MB of 6.4 MB), and symbolising it with the wrong map returns confident,
+  wrong names - check `exe_sha256`/the link before trusting a result.
 - **_strnicmp AV under Wine**: `apps.c veh_mod_id()` uses a local case-insensitive compare.
 - **va_copy/static_assert**: compat macros in the shim header.
 

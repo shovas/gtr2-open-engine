@@ -187,5 +187,9 @@ tools compiled, `doc_refs.py`, the site's figures and the launcher's translation
 rFactor 1 installation (`--root` or `RFACTOR_ROOT`), the physics bench in both precisions and the smoke run with 0 and
 2 workers and in the rain. Each check says PASS, FAIL, or SKIPPED with its reason (no Windows, no installation, a part
 not in this checkout). Run it on `main` first (`--out` a folder of your own), then on your branch with `--baseline`
-that folder: the bench's outputs and the smoke's simulation lines are compared with it. `--no-build` keeps the
+that folder: the bench's outputs and the smoke's simulation lines are compared with it. On a host that is not
+Windows the smoke is not skipped: `rfpc.exe` runs under Wine through this repository's
+`scripts/smoke_rf1_wine.sh --mode quick --timeout 150`, and its PASS/FAIL **verdict** is what is compared with
+the baseline (that script stops at a wall-clock timeout, so how far the cars got depends on the host's speed;
+the fixed-frame runs above compare simulation lines byte for byte). `--no-build` keeps the
 programs already built. The options are in the script's first lines.
