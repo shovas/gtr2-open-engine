@@ -63,6 +63,13 @@ Two build paths produce the Win64 `rfpc.exe`:
 - **Python 3** (zip creation) and **sha256sum** (checksums) — used by `scripts/package_*_release.sh`, `scripts/release_provenance.sh`, `scripts/verify_release_artifact.sh`.
 - A clean git tree for release packaging (a dirty tree is refused unless `--allow-dirty`).
 
+## Fuzzers and sanitizers (local)
+
+- **The fuzzers always build** with `zig cc` + UndefinedBehaviorSanitizer (`python3 -I tools/{netfuzz,filefuzz}/build.py`); no extra dependency beyond `ziglang` itself.
+- **libFuzzer** (`--libfuzzer`, the configuration `build-check.yml` runs): needs a **clang** binary. This host has no `clang` (only `clangd`/`clang-check` from LLVM's tooling) and no root to install one, so `scripts/ci_preflight.sh` **skips those two steps with that reason** rather than failing; `zig cc -fsanitize=fuzzer` is not a substitute (it links zig's own fuzzer, which fails here on `runner_stop_input_poller`).
+- **AddressSanitizer** (`--asan`): needs **gcc** plus the runtime libraries that `scripts/fetch_sanitizers.sh` fetches **without root** (`dnf download` or `yumdownloader` + `rpm2cpio`) into `build/sanitizers/` (gitignored; package SHA-256s recorded in its `MANIFEST.txt`). Run it **once per host** — it finishes in a few seconds and proves itself with a planted heap overflow that AddressSanitizer must catch. Override the location with `OPENGTR2_SANITIZERS` (a directory holding `libasan.so`/`libubsan.so`). With the runtimes present, `ci_preflight.sh --mode normal|full` runs **both fuzzers under ASan+UBSan**; without them it skips with the script's name as the reason. This is the local half of CI's AddressSanitizer coverage (docs/MISSION.md V5).
+- **valgrind** (where installed) can run the standalone fuzz targets as a third option; it is not wired into the preflight.
+
 ## End users of the release zip
 
 - **Windows 10/11 x64** with a **Vulkan-capable GPU/driver**. The MSVC build links the CRT statically (no `MSVCR*.dll`); `SDL3.dll` and the glslang/SPIRV-Tools DLLs (zig-built, dynamically loaded) ship in the zip. No FFmpeg/Bink video support (menu art is BMP). Native Windows validation is pending — see `docs/WINDOWS_RELEASE.md`.

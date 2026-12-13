@@ -4,11 +4,14 @@
 any file of the game.
 
     python -I tools/filefuzz/build.py --zlib <zlib source folder> [--out DIR] [--run SECONDS] [--seed N] [--libfuzzer]
-                                      [--only N]
+                                      [--only N] [--asan]
 
 Standalone (default): zig cc (python -m ziglang) with UndefinedBehaviorSanitizer, each input at the end of a page whose
 next page is unreadable (a read past it stops the run). On Linux, --libfuzzer builds with clang
--fsanitize=fuzzer,address,undefined and runs libFuzzer for --run seconds. zlib's sources are the ones the builds fetch
+-fsanitize=fuzzer,address,undefined and runs libFuzzer for --run seconds. --asan builds the same standalone target with
+gcc -fsanitize=address,undefined instead - AddressSanitizer and UBSan with no clang needed (the runtimes come from
+scripts/fetch_sanitizers.sh into build/sanitizers, or $OPENGTR2_SANITIZERS; exit 2 when they are absent), which is how
+ASan runs on a host without clang. zlib's sources are the ones the builds fetch
 (the PC build's _deps/zlib-src). Exit code 0: no input faulted.
 
 The readers of whole files of the port (the scene file and the AIW in track.c, the AI's AIW in ai.c, the cockpit
@@ -104,6 +107,8 @@ def main(argv):
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--only", type=int, default=-1, help="one target only (its number in filefuzz.c's order)")
     p.add_argument("--libfuzzer", action="store_true")
+    p.add_argument("--asan", action="store_true",
+                   help="gcc with AddressSanitizer and UBSan (needs the runtimes scripts/fetch_sanitizers.sh fetches)")
     p.add_argument("files", nargs="*", help="the player's own files given as seeds (standalone only; never kept)")
     a = p.parse_args(argv[1:])
     os.makedirs(a.out, exist_ok=True)
@@ -118,6 +123,15 @@ def main(argv):
         cc = [cc]
         exe = os.path.join(a.out, "filefuzz_lf")
         flags += ["-DFILEFUZZ_LIBFUZZER", "-fsanitize=fuzzer,address,undefined", "-fno-sanitize-recover=all"]
+    elif a.asan:
+        san = os.environ.get("OPENGTR2_SANITIZERS") or os.path.join(REPO, "build", "sanitizers", "lib")
+        if not os.path.exists(os.path.join(san, "libasan.so")):
+            print("filefuzz: AddressSanitizer runtimes not found in %s - run scripts/fetch_sanitizers.sh" % san)
+            return 2
+        cc = [os.environ.get("CC", "gcc")]
+        exe = os.path.join(a.out, "filefuzz_asan")
+        flags += ["-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+                  "-L" + san, "-Wl,-rpath," + san, "-lm"]
     else:
         cc = [sys.executable, "-m", "ziglang", "cc"]
         exe = os.path.join(a.out, "filefuzz.exe" if os.name == "nt" else "filefuzz")
@@ -146,7 +160,12 @@ def main(argv):
         # leak check)
         return subprocess.call([exe, corpus, "-max_len=65536", "-max_total_time=%d" % int(a.run), "-seed=%d" % a.seed,
                                 "-detect_leaks=0"])
-    return subprocess.call([exe, "run", str(a.run), str(a.seed), str(a.only)] + a.files)
+    env = None
+    if a.asan:
+        # the whole files keep tables of their own between inputs, as when the port reads a track after another:
+        # the same reason the libFuzzer path passes -detect_leaks=0 (leaks are not what this run is testing)
+        env = dict(os.environ, ASAN_OPTIONS="detect_leaks=0")
+    return subprocess.call([exe, "run", str(a.run), str(a.seed), str(a.only)] + a.files, env=env)
 
 
 if __name__ == "__main__":

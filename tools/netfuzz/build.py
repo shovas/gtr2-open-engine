@@ -2,7 +2,7 @@
 # Copyright (c) 2026 retromodding90 and the Open-rFactor contributors
 """Builds and runs the multiplayer's fuzz targets (tools/netfuzz/netfuzz.c), without any file of the game.
 
-    python -I tools/netfuzz/build.py [--out DIR] [--run SECONDS] [--seed N] [--libfuzzer]
+    python -I tools/netfuzz/build.py [--out DIR] [--run SECONDS] [--seed N] [--libfuzzer] [--asan]
 
 Standalone (default): zig cc (python -m ziglang) with UndefinedBehaviorSanitizer (-fsanitize=undefined: out-of-bounds
 indexing of fixed arrays, overflows, misaligned and null accesses stop the run), the input copied to the end of a page
@@ -10,6 +10,11 @@ whose next page is unreadable (a read past the input stops the run). zig's toolc
 no libFuzzer for Windows; on Linux, --libfuzzer builds with clang -fsanitize=fuzzer,address,undefined and runs libFuzzer
 for --run seconds (the CI's way, .github/workflows/build-check.yml). Exit code 0: the self-test passed and no input
 faulted.
+
+--asan builds the same standalone target with gcc -fsanitize=address,undefined instead: AddressSanitizer *and* UBSan,
+with no clang needed (a host with no clang can still run ASan - see scripts/fetch_sanitizers.sh, which fetches the
+runtimes into build/sanitizers; override with OPENGTR2_SANITIZERS). Exit 2 when they are not fetched. That is the
+local counterpart of CI's ASan coverage; only libFuzzer's driver itself still needs clang (--libfuzzer).
 """
 import argparse
 import os
@@ -31,6 +36,8 @@ def main(argv):
     p.add_argument("--run", type=float, default=0, help="seconds of fuzzing after the self-test (0: the self-test only)")
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--libfuzzer", action="store_true", help="clang with libFuzzer, AddressSanitizer and UBSan (Linux)")
+    p.add_argument("--asan", action="store_true",
+                   help="gcc with AddressSanitizer and UBSan (needs the runtimes scripts/fetch_sanitizers.sh fetches)")
     a = p.parse_args(argv[1:])
     os.makedirs(a.out, exist_ok=True)
     flags = ["-std=gnu11", "-Wall", "-O1", "-g", "-I" + GAME]
@@ -51,8 +58,20 @@ def main(argv):
         if a.seed is not None:
             run.append("-seed=%d" % a.seed)
         return subprocess.call(run)
-    exe = os.path.join(a.out, "netfuzz.exe" if os.name == "nt" else "netfuzz")
-    cmd = [sys.executable, "-m", "ziglang", "cc"] + flags + ["-fsanitize=undefined"] + SOURCES + ["-o", exe]
+    if a.asan:
+        san = os.environ.get("OPENGTR2_SANITIZERS") or os.path.join(REPO, "build", "sanitizers", "lib")
+        if not os.path.exists(os.path.join(san, "libasan.so")):
+            print("netfuzz: AddressSanitizer runtimes not found in %s - run scripts/fetch_sanitizers.sh" % san)
+            return 2
+        cc = [os.environ.get("CC", "gcc")]
+        sflags = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all",
+                  "-L" + san, "-Wl,-rpath," + san, "-lm"]
+        exe = os.path.join(a.out, "netfuzz_asan")
+    else:
+        cc = [sys.executable, "-m", "ziglang", "cc"]
+        sflags = ["-fsanitize=undefined"]
+        exe = os.path.join(a.out, "netfuzz.exe" if os.name == "nt" else "netfuzz")
+    cmd = cc + flags + sflags + SOURCES + ["-o", exe]
     print(" ".join(cmd))
     if subprocess.call(cmd) != 0:
         return 1

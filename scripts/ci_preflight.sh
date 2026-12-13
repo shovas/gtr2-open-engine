@@ -9,8 +9,10 @@
 #   scripts/ci_preflight.sh [--mode quick|normal|full] [--jobs N] [--nice N] [--ionice N] [--base REV]
 #
 #   quick   <=60s:  code_quality --check, doc_refs, compileall, check_docs quick
-#   normal  <=5min: quick + check_build + a short run of each fuzzer, libFuzzer and standalone both
-#   full           : normal replaced by CI's own durations: 120 s under libFuzzer + 60 s standalone, each fuzzer
+#   normal  <=5min: quick + check_build + a short run of each fuzzer (libFuzzer where clang exists,
+#                   standalone always, ASan where scripts/fetch_sanitizers.sh has been run once)
+#   full           : normal replaced by CI's own durations: 120 s under libFuzzer + 60 s standalone, each
+#                   fuzzer (and 60 s under AddressSanitizer)
 #   --base REV     the revision code_quality also checks the reference file against (default origin/main:
 #                  the last push, which is what CI passes as github.event.before)
 #
@@ -104,11 +106,13 @@ if [[ "$MODE" != quick ]]; then
     FAIL+=("check_build-skipped")
   fi
   FUZZ=10
-  # The libFuzzer configuration (AddressSanitizer + UBSan) is what CI runs, but it needs a `clang` binary:
-  # `zig cc -fsanitize=fuzzer` does not link here (undefined `runner_stop_input_poller` from zig's bundled
-  # fuzzer), and this host has no clang outside LLVM's tooling (clangd/clang-check) and no root to install
-  # one. So those two steps are SKIPPED with that reason rather than failed, and the real run of them is
-  # CI's (Q7) on ubuntu-24.04, which ships clang.
+  # The libFuzzer configuration (AddressSanitizer + libFuzzer's own driver) is what CI runs, but it needs a
+  # `clang` binary: `zig cc -fsanitize=fuzzer` does not link here (undefined `runner_stop_input_poller`
+  # from zig's bundled fuzzer), and this host has no clang outside LLVM's tooling (clangd/clang-check) and
+  # no root to install one. So those two steps are SKIPPED with that reason rather than failed (CI's
+  # ubuntu-24.04 runner ships clang; there is no hosted run to read - Q7 was cancelled). AddressSanitizer
+  # itself no longer depends on clang: the step below runs both fuzzers under ASan+UBSan with gcc and the
+  # runtimes `scripts/fetch_sanitizers.sh` fetches once per host (docs/MISSION.md V5).
   HAVE_CLANG=0
   command -v clang >/dev/null 2>&1 && HAVE_CLANG=1
   if [[ "$MODE" == full ]]; then
@@ -122,6 +126,7 @@ if [[ "$MODE" != quick ]]; then
     fi
     step "netfuzz (standalone, 60s)"  "$PY" -I tools/netfuzz/build.py --run 60  --out "$PYCACHE/netfuzz"
     step "filefuzz (standalone, 60s)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --run 60  --out "$PYCACHE/filefuzz"
+    ASAN_S=60
   else
     # Short runs: the standalone fuzzer always, the libFuzzer build only where clang exists.
     if [[ "$HAVE_CLANG" -eq 1 ]]; then
@@ -133,6 +138,19 @@ if [[ "$MODE" != quick ]]; then
     fi
     step "netfuzz (standalone, short)"  "$PY" -I tools/netfuzz/build.py --run "$FUZZ" --out "$PYCACHE/netfuzz"
     step "filefuzz (standalone, short)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --run "$FUZZ" --out "$PYCACHE/filefuzz"
+    ASAN_S=$FUZZ
+  fi
+  # AddressSanitizer: no clang needed - gcc plus the runtimes scripts/fetch_sanitizers.sh fetches once per
+  # host (dnf download + rpm2cpio, no root; the runtimes live in build/sanitizers, gitignored). Present ->
+  # both fuzzers run under ASan+UBSan for the same duration as the standalone step; absent -> skipped with
+  # the command that fetches them, the same pattern as the libFuzzer pair above. This is the local half of
+  # CI's AddressSanitizer coverage (the libFuzzer pair above is the other half and still needs clang).
+  if [[ -f build/sanitizers/lib/libasan.so ]]; then
+    step "netfuzz (ASan+UBSan)"  "$PY" -I tools/netfuzz/build.py --asan --run "$ASAN_S" --out "$PYCACHE/netfuzz-asan"
+    step "filefuzz (ASan+UBSan)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --asan --run "$ASAN_S" --out "$PYCACHE/filefuzz-asan"
+  else
+    echo "skip ASan fuzzers (build/sanitizers absent; run scripts/fetch_sanitizers.sh once)"
+    SKIP+=("asan: not fetched")
   fi
 fi
 
