@@ -453,7 +453,7 @@ quoted from byte 8 in this document before today is wrong.
   the recorded peaks, so the regression no longer reproduces at this HEAD (`evidence/s5_three_tracks.txt`).
   The seam step above is the part that is still open.
 
-**Fix (recorded, NOT yet applied):** in `ship_leaf()` read the `f64` and convert —
+**APPLIED 2026-12-12, and it stayed** — in `ship_leaf()`:
 
 ```c
 double y;
@@ -461,8 +461,33 @@ memcpy(&y, r + 4, 8);                    /* HAT_Dedicated: f32 x, f64 y, f32 z *
 w->in[w->in_n].p[3 * k + 1] = (float)y;
 ```
 
-— then correct the comment, rebuild, and re-run the 14 K10 tracks (expect the three regressions to
-reverse) plus Zhuhai, re-verifying gate 2 after the `game/` change.
+The experiment the section below said had never been made — the true field **with the re-homed safety-car
+fix, at the gate protocol `--timeout 150`** — was made, and it is what settled the question:
+
+| run | byte 8 | **f64** |
+|---|---|---|
+| gate 2 (`--mode normal --timeout 150 --jobs 1`) | Donington 0 / Barcelona 10 / Dubai 0 | **1 / 7 / 0 — 3/3 PASS** |
+| the three tracks above (same protocol) | 15 / 2 / 17 | **16 / 2 / 8 — 3/3 PASS** |
+| K10's fourteen (`--timeout 300`, K10's own protocol) | 0 PASS / 14 FAIL (K10, older build) | **12 PASS / 2 FAIL** |
+
+The isolated control (byte 8 rebuilt at the **same** HEAD, `exe 07043d58…`, the three tracks that matter):
+
+| track | byte 8 | f64 |
+|---|---|---|
+| `4Zhuhai` | **160 FAIL** (46.53/km, `ai_path` 3439) | **0 PASS** (`ai_path` 12289) |
+| `NBarcelona` | 80 FAIL | 89 FAIL |
+| `SHHockenheim` | 145 FAIL | 143 FAIL |
+
+So **Zhuhai is a genuine fix the patch alone accounts for (160 → 0)**, and the two tracks that looked worse
+against K10's numbers fail **either way** at this HEAD (80 → 89 and 145 → 143 are run-to-run noise, not a
+regression). The big K10 reversals — `3Magny 798→5`, `4Magny 782→4`, `NTMagny 842→3`, `3Spa 117→3`,
+`3Barcelona 160→6`, `CDubai 35→0` — are a mix of this patch and the week's other fixes; only the control row
+above is attributable to the patch alone.
+
+**Still open after this:** the *seam step* itself (median −0.1…−0.3 m, tails −5.9/+12.8 m between our ground
+and `HAT_Dedicated`) is a different question from the record's height field, and the coverage difference
+(our scene ground has no stands/roofs) is now the only thing standing between this and a straight
+accept-the-ship-answer rule — the AIW-corridor candidate was not needed for gate 2.
 
 **Caveat the fix does not answer:** at Zhuhai's grid the AIW plants cars at **y = 0.83** while both
 grounds say **0.001**. With the buggy field the fallback happened to answer ≈0.752, i.e. within
@@ -478,6 +503,12 @@ Evidence: `evidence/handoff_shiphat_record_layout.txt`, `evidence/handoff_ground
 `$HOME/tmp/opencode/zhuhai_ground_query.py`, `zhuhai_grid_probe.py`.
 
 ## The f64 field was applied and regressed gate 2 — byte 8 stays (2026-12-11, second session)
+
+**RESOLVED 2026-12-12: the f64 field is back and the regression does not reproduce.** The regression measured
+here was taken *without* the re-homed safety-car fix and at a different protocol; with both the SC fix and
+`--timeout 150 --jobs 1`, gate 2 is 3/3 and the three tracks are 3/3 (table above), while Zhuhai goes
+160 → 0 against a byte-8 control built at the same HEAD. The section below is kept as the record of why it
+was reverted the first time.
 
 Applied the handoff patch in `ship_leaf()` (`memcpy(&y, r + 4, 8)`) during the 0.8.1 re-homing and measured
 it against the gates. **The run with true heights showed relocations from y = 44–79 on Barcelona's z = −195
@@ -504,9 +535,10 @@ Then re-run K10's fourteen.
 Evidence: `evidence/p3_gtr2_normal{3,4,5,6,7}.txt`; session handoff in `docs/MISSION.md`.
 
 ## Remaining
-- **The `ship_leaf()` height-field fix above** (root-caused, patch written, not applied) — then
-  re-run the 14 K10 tracks and re-verify gate 2; and decide whether Zhuhai's 0.83 m grid drop is
-  correct-by-content or a missing raised floor.
+- ~~The `ship_leaf()` height-field fix~~ — **done 2026-12-12**: applied, gate 2 re-verified 3/3, the three
+  tracks 3/3, K10's fourteen re-run (12 PASS / 2 FAIL) and a byte-8 control at the same HEAD isolating
+  Zhuhai's 160 → 0. **Still open from that item:** whether Zhuhai's 0.83 m grid drop is correct-by-content
+  or a missing raised floor (the AIW plants cars at y = 0.83 while both grounds say ≈ 0.001).
 - K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) — separate from the
   green-launch cause, which is now identified in `gtr2-grid-placement.md`.
 - Native Windows 10/11 GUI click-through (no Windows host here).

@@ -1323,15 +1323,19 @@ typedef struct ShipWalk {
     int bad;
 } ShipWalk;
 
-/* One leaf is one triangle: three record indices in the leaf's u32s at 24/28, and a record is (x, height, z) -
-   <fIff>, the layout the converter's generator writes (media_tool.py: records.extend(pack("<fIff", x, f, h, z))).
-   KNOWN ISSUE (session handoff, knowledge/topics/gtr2-ground-hat.md "The record's height is an f64 at byte 4"):
-   the record is really f32 x @0, f64 y @4, f32 z @12, so byte 8 is the HIGH HALF of that f64 - 0.6 % match
-   against our built ground where the true field gives 99.4 %. Reading the true field was tried here and REGRESSED
-   gate 2 (Barcelona 15 -> 62): with true heights the shipped file also answers its stands and roofs, which our
-   scene ground does not build, and a metre-plausibility filter could not separate them from real holes
-   (Donington 15 -> 68). Byte 8 stays until that coverage question has a designed answer (e.g. AIW-corridor
-   proximity) and the K10 fourteen are re-run. */
+/* One leaf is one triangle: three record indices in the leaf's u32s at 24/28, and a record is 16 bytes of
+   HAT_Dedicated: **f32 x @0, f64 y @4, f32 z @12** - NOT the <fIff> = x, u32, height, z that this comment used
+   to cite from media_tool.py's *generator* (knowledge/topics/gtr2-ground-hat.md, "The record's height is an
+   f64 at byte 4"). Measured against the port's own built ground at Zhuhai (147,846 corners, 1 cm tolerance):
+   f64 @4 matches **99.4 %**, the old f32 @8 read matched **0.6 %** - byte 8 is the HIGH HALF of that f64.
+
+   History, so this is not "fixed" twice: reading the true field was first applied during the 0.8.1 re-homing
+   and REGRESSED gate 2 (Barcelona relocations at y = 44-79 on the z = -195 straight), because with true
+   heights the shipped file also answers its stands and roofs, which our scene ground does not build, while
+   byte 8's bounded y in [-2.51, 2.75] accidentally answered near track level everywhere. A metre-plausibility
+   filter could not separate the two classes (Donington 15 -> 68), so byte 8 was restored as the
+   gate-validated configuration. The A/B the handoff called for - the true field **with the re-homed safety-car
+   fix, at the gate protocol `--timeout 150`** - had never been run; it is what settled this (S5). */
 static void ship_leaf(ShipWalk *w, const uint8_t *leaf) {
     uint32_t u24, u28, idx[3];
     int k;
@@ -1343,11 +1347,13 @@ static void ship_leaf(ShipWalk *w, const uint8_t *leaf) {
     if (w->in_n >= w->in_cap) return;
     for (k = 0; k < 3; k++) {
         const uint8_t *r;
+        double y;
         if (idx[k] >= w->n_rec) return; /* a broken file: no triangle from this leaf */
         r = w->rec + 16 * (size_t)idx[k];
-        memcpy(&w->in[w->in_n].p[3 * k + 0], r, 4);       /* x      */
-        memcpy(&w->in[w->in_n].p[3 * k + 1], r + 8, 4);   /* height (byte 8: see the note above) */
-        memcpy(&w->in[w->in_n].p[3 * k + 2], r + 12, 4);  /* z      */
+        memcpy(&w->in[w->in_n].p[3 * k + 0], r, 4);       /* x, f32 @0 */
+        memcpy(&y, r + 4, 8);                             /* y, f64 @4 - the record's real height field */
+        w->in[w->in_n].p[3 * k + 1] = (float)y;
+        memcpy(&w->in[w->in_n].p[3 * k + 2], r + 12, 4);  /* z, f32 @12 */
     }
     w->in[w->in_n].ter = 0;
     w->in[w->in_n].pit = 0;

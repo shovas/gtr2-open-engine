@@ -2,6 +2,23 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-12 23:10:00 -0500
+
+- **The fallback ground now uses the shipped file's real heights.** When a GTR2 track's own ground has no
+  triangle at a point, the port falls back to the game's `HAT_Dedicated/<track>.hat` — but it was reading the
+  wrong four bytes: a record there is `f32 x, f64 y, f32 z`, and the code took the `f32` at byte 8, which is
+  the *high half* of that double (measured 0.6 % agreement with the port's own ground, against 99.4 % for the
+  correct field). It now reads the double. What that changed, measured at the gate protocol and at the
+  protocol the 34-track sweep used:
+  - **gate 2 (three tracks): 3/3 PASS**, Barcelona *better* than before (10 → 7 relocations);
+  - **the three tracks that had regressed: 3/3 PASS** (15/2/17 → 16/2/8);
+  - **the fourteen tracks that failed in the 34-track sweep: 12 PASS / 2 FAIL** (was 0/14), including
+    **`4Zhuhai` 2029 → 0 relocations** with the AI field finally circulating (`ai_path` 590 → 12289);
+  - a control built at the same commit with the old byte-8 read still gives Zhuhai **160 FAIL**, so that one
+    is this change alone; the two tracks that still fail (NBarcelona, SHHockenheim) fail either way.
+  This had been tried once before and reverted because it looked like it regressed the gate; the missing
+  experiment — with the safety-car fix in, at the gate's own timeout — is what this records.
+
 ## 2026-12-12 20:05:00 -0500
 
 - **The `strtof` question on the MSVC build is answered: the shim stays.** The build had been shimming
