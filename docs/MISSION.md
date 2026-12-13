@@ -81,7 +81,7 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
 - **Q6 [x] P1 — `scripts/ci_preflight.sh` exists and is documented — done 2026-12-12.** `--mode quick|normal|full`, `--jobs/--nice/--ionice`, `--base` (defaults to `origin/main`, what CI passes), `PYTHONPYCACHEPREFIX` outside the tree so a preflight never dirties tracked `.pyc`; shellcheck-clean.
   - **Acceptance:** `--mode quick` ≤60 s and exits 0; shellcheck clean; documented in `AGENTS.md` and `DEPENDENCIES.md`. **Met** for the script, its run and shellcheck (32 s, rc=0); the two doc lines are recorded with this commit.
   - **Evidence:** `evidence/q6_preflight_script.txt`. **Depends on:** Q5.
-- **Q7 [ ] P0 — Push and watch Actions (needs an explicit user request in the prompt).** The pre-push hook prints the commit count; after pushing, read the "Build check" run.
+- **Q7 [!] P0 — Push and watch Actions.** The pre-push hook prints the commit count; after pushing, read the "Build check" run. **Blocked twice over: it needs an explicit push request *and* GitHub, which (per the note on R8, 2026-12-13) will not be available in the foreseeable future — do not attempt it.** What can be done without GitHub is already done: `scripts/ci_preflight.sh --mode normal` reproduces every step of `build-check.yml` locally and is green (`PREFLIGHT_RC=0`).
   - **Acceptance:** Actions **green** on the push; run URL recorded here. If a step fails, it becomes a new Q-task rather than a silent red.
   - **Evidence:** `evidence/q7_actions.txt`. **Depends on:** Q5, Q6, and the user's go-ahead to push.
 
@@ -109,7 +109,15 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
 - **R7 [x] P1 — docs that reference tools this repository does not have — done 2026-12-12.** All nine confirmed absent, then annotated: `docs/PORTING.md` (11 hits) by one blanket statement in its "In this repository" preamble, `docs/ROADMAP.md` (2) by a preamble that says the roadmap is inherited and names its private tools, and `docs/THIRD_PARTY_CONTENT.md` / `docs/MULTIPLAYER.md` / `docs/specs/spec_materiaux_textures.md` (6) inline with "an Open-rFactor private-repository tool, not published in this checkout". `tools/check_all.py` already *skipped* `site_stats` with its reason (its docstring now says so), `tools/code_quality.py`'s two comments name the export tool as upstream's, `knowledge/topics/upstream-licensing.md`'s diffstat line now says 0.8.0 had `spin_preview.py` and 0.8.1 removed it, and the two `game/*.c` comments say the picture tool is not published here.
   - **Acceptance:** no doc tells a reader to run a file that is absent; `check_docs` OK. **Met** — a re-scan with a ±5-line window finds **0 unannotated** references; `compileall` rc=0; `code_quality` still green; `status=OK`.
   - **Evidence:** `evidence/r7_missing_tools.txt`, `evidence/r7_build.log`. **Depends on:** nothing.
-- **R8 [ ] P1 — GitHub-side settings (external/manual, needs the account).** With the repo still private and no `gh`/token on this host: description + topics, **secret scanning + push protection**, **private vulnerability reporting** (pairs with R2), branch protection on `main` (require the "Build check" workflow), and one manual `workflow_dispatch` of `build-pc.yml` while private (its own comment says a private Windows runner costs double minutes — decide with the owner).
+- **R8 [!] P1 — GitHub-side settings. NOTE (user, 2026-12-13): GitHub will not be made available in the foreseeable future — do not attempt anything that needs a GitHub account.**
+  > **The note:** GitHub is not available to this project for the foreseeable future, so R8's settings (and any
+  > other task that needs an account, a token or `gh`) are **not to be attempted** — not investigated, not
+  > retried, not "checked quickly". They stay open and externally blocked until the user says otherwise.
+  > Concretely blocked by this: **R8** itself (description + topics, secret scanning + push protection,
+  > private vulnerability reporting, branch protection, the `build-pc.yml` dispatch), **Q7** (push + read the
+  > Actions run), and **U3** (the first `build-pc.yml` run). Everything else in this mission runs locally and
+  > is unaffected.
+- **R8 [!] P1 — GitHub-side settings (external/manual, needs the account).** With the repo still private and no `gh`/token on this host: description + topics, **secret scanning + push protection**, **private vulnerability reporting** (pairs with R2), branch protection on `main` (require the "Build check" workflow), and one manual `workflow_dispatch` of `build-pc.yml` while private (its own comment says a private Windows runner costs double minutes — decide with the owner).
   - **Acceptance:** each item ticked with the setting's name and date here.
   - **Evidence:** `evidence/r8_github_settings.txt`. **Depends on:** Q7 (the workflow must be green before it is required).
 - **R9 [x] P1 — publication safety scan re-run — done 2026-12-12, and it found a blocker.** History-wide (2373 unique blobs): **zero secrets/keys** of any known shape; **zero game-asset extensions** anywhere in the history's paths; every tracked binary is the project's own content with a licence file beside it (`packs/{weather,pitcrew,steering,wheels}`, `themes/**`); `.gitignore` complete; HEAD path census at the documented exceptions. **Finding:** R1 redacted the *tree*, not the *history* — `/home/<account>` survives in **1226 text-blob occurrences across 53 commits** (plus 42 historical `.pyc`, each embedding the absolute path). Publishing as-is would expose the account name and machine layout. That needs a **history rewrite**, which AGENTS.md permits only on an explicit user request → **R10**.
@@ -193,7 +201,7 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
 - **U2 [!] N4 — `scripts/smoke_windows.ps1` on a Windows host** (the PowerShell smoke has never run).
   - **Acceptance:** the script's own summary PASS, recorded here.
   - **Evidence:** `evidence/u2_windows_smoke.txt`.
-- **U3 [!] First real `build-pc.yml` run.** It is `workflow_dispatch`-only while private (a private Windows runner costs double minutes) and has never run against this fork. Run it once, ideally after Q7.
+- **U3 [!] First real `build-pc.yml` run.** It is `workflow_dispatch`-only while private (a private Windows runner costs double minutes) and has never run against this fork. **Blocked by the note on R8 (2026-12-13): GitHub will not be available, so do not attempt it** — and it needs a Windows runner as well.
   - **Acceptance:** the run's result recorded; failures become tasks.
   - **Evidence:** `evidence/u3_build_pc.txt`.
 
@@ -258,7 +266,7 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 
 ## Active blockers and risks
 
-- **External/manual (not on this host):** gate 4 native Windows GUI click-through (**U1**), the PowerShell smoke (**U2**), the first `build-pc.yml` run and GitHub-side settings (**U3**, **R8**) — no `gh`/token here.
+- **External/manual (not on this host):** gate 4 native Windows GUI click-through (**U1**), the PowerShell smoke (**U2**), the first `build-pc.yml` run and GitHub-side settings (**U3**, **R8**) — no `gh`/token here. **NOTE (user, 2026-12-13): GitHub will not be made available in the foreseeable future — do not attempt anything that needs a GitHub account.** That blocks **R8**, **Q7** and **U3** outright; U1 and U2 need a Windows host instead and are unaffected by it.
 - **Push:** only on an explicit current-prompt request; the pre-push hook prints the commit count. Q7 is written that way on purpose.
 - **Publication blocker R10:** the account name `/home/<account>` is out of the tree but **still in the git history** (1226 occurrences, 53 commits, 260 text blobs + 42 historical `.pyc`). Removing it rewrites history, which AGENTS.md allows only on an explicit user request; until then the repository must not be made public. Details: `evidence/r9_publication_scan.txt` §5.
 - **CI:** locally **green on every step this host can run** (`evidence/q5_ci_preflight.txt`, `PREFLIGHT_RC=0`; the libFuzzer pair needs `clang` and is skipped here); the repository **is** pushed (by someone else), so the Actions run of that push is the remaining unknown — it has not been read from here (no `gh`/token on this host), which is what **Q7** is for. Q7 also stays blocked on the push policy: only an explicit current-prompt request pushes.
@@ -269,10 +277,10 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 
 - [x] **Q1–Q5:** upstream's two commits taken in (`4e960fe`, `05e435b`); `missing_headers`/`exe_addresses`/`long_functions` at 0; one recorded local CI preflight, green on every step this host can run (`evidence/q5_ci_preflight.txt`).
 - [x] **Q6:** `scripts/ci_preflight.sh` exists, is `--mode`-aware, shellcheck-clean and documented in `AGENTS.md`/`DEPENDENCIES.md` (`evidence/q6_preflight_script.txt`).
-- [ ] **Q7:** pushed on explicit request; GitHub Actions "Build check" green (run URL recorded).
+- [ ] **Q7 [!]:** needs an explicit push request **and GitHub, which is not available** (note on R8) — do not attempt. Local equivalent already green: `ci_preflight --mode normal`.
 - [x] **R1–R7, R9:** machine-local paths genericised to the documented exceptions (`/home/<account>` → `$HOME`, 0 left at HEAD); `SECURITY.md`, issue templates, `FUNDING.yml`, `CONTRIBUTING.md` are this project's; no tracked `.pyc` (40 untracked); no doc points at a missing tool (0 unannotated); publication scan green for secrets, game assets and `.gitignore` (`evidence/r9_publication_scan.txt`).
 - [ ] **R10:** the account name is gone from the **git history** too (1226 occurrences in 260 blobs, plus 204 `<account>@localhost` identities and 5 commit messages) — needs an explicit user request, because it rewrites history.
-- [ ] **R8:** GitHub settings recorded (external/manual).
+- [ ] **R8 [!]:** GitHub settings — **not to be attempted: GitHub will not be available in the foreseeable future** (note above, user 2026-12-13).
 - [x] **S1:** `tools/check_all.py` run to completion, **`CHECK_ALL_RC=0`** — bench compared with a baseline ("32 identical, 0 different" both precisions) and the Wine smoke's verdict equal to the baseline's; every failure it found became a fix (`evidence/s1_check_all_runD.txt`).
 - [x] **S4:** the smoke prints `crash_per_km` and a distance-scaled `crash_gate` that never goes below the raw `CRASH_LOOP=25`; same track PASSes at `--timeout 150` and `--timeout 300`; `--timeout 150` documented in both headers (`evidence/s4_gate_normalised.txt`).
 - [x] **S2:** `make_release.sh --mode full --root <GTR2>` ran end to end, `MAKE_RC=0`, both zips `verify: PASS` with a clean-extract UI smoke inside each (`evidence/s2_release_full2.log`).
