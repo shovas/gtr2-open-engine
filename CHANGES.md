@@ -2,6 +2,16 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-13 03:10:00 -0500
+
+- **Pushing is now gated, not merely discouraged.** `.githooks/pre-push` still prints how many commits a push
+  would move, but it now **refuses the push** unless `OPENGTR2_PUSH_OK=1` is in the environment — a value only
+  set in response to a *new, explicit* instruction to push. Committing after each change is unaffected and
+  expected. For a contributor that means a plain `git push` stops at the hook with the reason printed; push
+  deliberately with `OPENGTR2_PUSH_OK=1 git push`. The rule itself is unchanged, only enforced: `AGENTS.md`
+  "Git policy", `docs/MISSION.md` and `docs/AGENT_EXECUTION_DISCIPLINE.md` §12 all now say the same thing —
+  a prompt that does not ask for a push does not authorise one, and approval never carries over.
+
 ## 2026-12-12 23:10:00 -0500
 
 - **The fallback ground now uses the shipped file's real heights.** When a GTR2 track's own ground has no

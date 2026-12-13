@@ -251,6 +251,8 @@ When progress is satisfactory, continue efficiently. When progress deteriorates,
 - Never defend an approach solely because you have invested effort in it.
 - Never report an improvement without appropriate supporting evidence.
 - Never knowingly continue an unproductive direction without justification.
+- Never push without a **new, fresh, explicit instruction in the current prompt** — committing after every prompt is expected, pushing is not, and approval never carries over between prompts.
+- Never treat finishing work, a release build, or a green check as permission to push.
 
 Your goal is not to maximize uninterrupted execution, completed tasks, code changes, experiments, or token expenditure.
 

@@ -5,7 +5,10 @@ What is needed to work with this repository, and what is optional. The repo buil
 ## Required (current)
 
 - **Git** — repository is versioned with git.
-  - After clone, enable repo hooks: `git config core.hooksPath .githooks` (codifies git push policy gate) or run `./scripts/bootstrap.sh`.
+  - After clone, enable repo hooks: `git config core.hooksPath .githooks` or run `./scripts/bootstrap.sh`.
+    The `pre-push` hook is the **push policy gate**: it prints the commit count and **refuses the push
+    unless `OPENGTR2_PUSH_OK=1` is in the environment**, which is set only in response to a new, fresh,
+    explicit instruction to push (AGENTS.md, "Git policy"). Committing is never gated.
 - **Python 3** — runs repo tooling (`scripts/check_docs.py`, packaging metadata, provenance).
   - Two interpreters may be needed on one host, and `scripts/ci_preflight.sh` selects them itself: the
     build and fuzz steps call `python -m ziglang` (so they need the interpreter `ziglang==0.16.0` was

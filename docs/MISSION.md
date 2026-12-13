@@ -15,7 +15,7 @@ This file is the **source of truth** for the current mission status and the deta
 - **The plan:** workstreams **Q–U** below are the live plan (Q CI green, R publication readiness, S verification depth, T tooling/knowledge, U external). Workstreams **A–P are complete**; their summary is at the end of this file and their full task-by-task history is in [`docs/MISSION_ARCHIVE.md`](MISSION_ARCHIVE.md).
 - **Evidence convention:** keep commands and raw logs under `$HOME/tmp/opencode/evidence/`; use stable task-prefixed names (`q1_upstream_merge.log`, `p5_final_gates2.txt`, ...). Do not commit evidence logs or game assets.
 - **Task closure:** a task is complete only when its acceptance line is met and its evidence path is recorded here.
-- **Git:** commit meaningful file-changing increments locally in logical slices. Do **not** push unless the current user prompt explicitly asks. Never commit game assets, proprietary binaries, runtime state, or secrets.
+- **Git:** commit meaningful file-changing increments locally in logical slices — **committing after every prompt that changes files is expected**. **Never push**: it needs a new, fresh, explicit instruction *in the current prompt*; a prompt that does not mention pushing does not authorise one, and approval never carries over. `.githooks/pre-push` refuses a push unless `OPENGTR2_PUSH_OK=1` is set. Never commit game assets, proprietary binaries, runtime state, or secrets.
 - **No decision blocking:** when evidence supports a choice, make the smallest correct decision, record it here, and proceed.
 
 ## Constraints (non-negotiable)
@@ -23,7 +23,7 @@ This file is the **source of truth** for the current mission status and the deta
 - Read-only game installs; use writable copies under `$HOME/tmp/opencode/game-installs/` for tests.
 - Prefer relative paths in tooling/scripts; accept explicit path args/env overrides; document unavoidable local absolute paths.
 - Keep port additions explicit (`game/port.h`-style named toggles).
-- No push unless explicitly requested in the current prompt. Commit meaningful increments locally; split into auditable slices.
+- **No push without a new, fresh, explicit instruction in the current prompt** (committing is fine and expected; approval never carries over between prompts — `.githooks/pre-push` enforces it). Commit meaningful increments locally; split into auditable slices.
 - Tooling defaults: `--jobs=N` (physical cores), `--nice` (10), `--ionice` (3/idle); continuous logging <=1 line/sec/channel; benchmark material jobs (elapsed, peak RSS, IO). Recurring checks support `--mode quick|normal|full` (quick <=60 s, normal <=5 min, full only on explicit request).
 
 ## Acceptance gates (mission complete)
@@ -48,7 +48,7 @@ _Gates are unchanged from the pre-rebase mission (discipline: gates change only 
 
 ## Current evidenced state (2026-12-12)
 
-- **Repository:** **private** (unauthenticated GitHub API → 404), `origin/main` is behind (the reflog shows `update by push` — someone else pushed, never this agent), and the working tree is **not** clean while Q/R/S work is in flight. **Corrected after T5/F8:** an earlier version of this line said "tree clean, pushed to `origin/main`", which was true only at the moment of the release build.
+- **Repository:** **private** (unauthenticated GitHub API → 404). After R10's rewrite **this repo holds no record of what is on GitHub** — `git filter-repo` removes the remote and the remote-tracking refs by design, so `refs/remotes/origin/*` is empty until someone fetches; a push would also need `--force`, because every SHA changed. Nothing has been pushed in this session (the reflog shows only `commit:` entries). The working tree is clean at each commit. **Corrected after T5/F8:** an earlier version of this line said "tree clean, pushed to `origin/main`", which was true only at the moment of the release build.
 - **Rebase:** workstream **P1–P6 all `[x]`** — merge applied and re-homed (0 lost behaviours, audited line/function/call/message level), VLA sweep done, relicensed (654 files `SPDX: MPL-2.0`, jca provenance verified against the wtcced sources and π), gates re-run, docs closed out. Full detail in the "Completed workstreams" table below and `docs/MISSION_ARCHIVE.md`.
 - **Builds:** zig green with no warnings (`build_pc_linux.sh`); MSVC `link_exit=0`, 354 objects; `make_release.sh --mode normal` `MAKE_RC=0` from the committed tree, both zips `verify: PASS`, `dirty=false`, `BUILD_INFO source_commit == HEAD`.
 - **CI, measured locally and now green (last re-run at `a5888ae`):** `scripts/ci_preflight.sh --mode normal` runs **every step `build-check.yml` runs** — `check_build`, `code_quality --check --base`, `compileall`, netfuzz and filefuzz, `doc_refs` — **plus `check_docs`, which CI does not run** — and reports them all green, `PREFLIGHT_RC=0` (`evidence/gates16_ci_at_4353407.txt`; the earlier recorded run `evidence/q5_ci_preflight.txt`, 322 s). **Correction after T5/F3:** CI has **eight** steps, not seven (four fuzzer runs, no `check_docs`), and its two **libFuzzer** runs need a `clang` this host does not have — the preflight **skips** them with that reason, so AddressSanitizer/UBSan has never run locally and its first real run is Q7's. What it took to be green: cherry-picking upstream's two fixes (`34fd903`, `504921b`), the three readability figures, and a two-interpreter rule on this host (`python3` has `ziglang`; `doc_refs.py` needs ≥3.11 — CI runs 3.12). **Not yet verified:** the real Actions run (Q7, needs an explicit push request).
@@ -59,7 +59,7 @@ _Gates are unchanged from the pre-rebase mission (discipline: gates change only 
 
 ## Detailed task plan
 
-_Priority order: **Q → R → S → T**, with **U** whenever a Windows host appears. Q is the only P0 that gates a push; R gates publication; S/T are quality and leverage._
+_Priority order: **Q → R → S → T**, with **U** whenever a Windows host appears. **Q7 (the push) was cancelled on 2026-12-13** — GitHub is a git remote only — so nothing here gates a push any more; R gates publication; S/T are quality and leverage._
 
 ### Workstream Q — Make this repository's own CI green (P0)
 
@@ -279,11 +279,11 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 ## Active blockers and risks
 
 - **External/manual (not on this host):** gate 4 native Windows GUI click-through (**U1**), the PowerShell smoke (**U2**), the first `build-pc.yml` run and GitHub-side settings (**U3**, **R8**) — no `gh`/token here. **NOTE (user, 2026-12-13): GitHub will not be made available in the foreseeable future — do not attempt anything that needs a GitHub account.** That closed **Q7** (cancelled: GitHub is a git remote only, no run of anything there is wanted) and blocks **R8** and **U3**. **A second note (user, 2026-12-13): U1–U3 are deferred — no Windows environment will be provided for testing for now.** So the whole external set is closed or deferred; what remains locally is **S6** (the 34-track sweep, which AGENTS.md reserves for an explicit request).
-- **Push:** only on an explicit current-prompt request; the pre-push hook prints the commit count. Q7 is written that way on purpose.
+- **Push:** only on a **new, fresh, explicit instruction in the current prompt** — never automatic, never carried over, never implied by finishing work or by a release build. `.githooks/pre-push` prints the commit count and **refuses** unless `OPENGTR2_PUSH_OK=1` is set. Q7 (the GitHub run) was cancelled separately, so nothing in this mission asks for a push.
 - **Publication blocker R10:** the account name `/home/<account>` is out of the tree but **still in the git history** (1226 occurrences, 53 commits, 260 text blobs + 42 historical `.pyc`). Removing it rewrites history, which AGENTS.md allows only on an explicit user request; until then the repository must not be made public. Details: `evidence/r9_publication_scan.txt` §5.
 - **CI:** locally **green on every step this host can run** (`evidence/q5_ci_preflight.txt`, `PREFLIGHT_RC=0`; the libFuzzer pair needs `clang` and is skipped here); the repository **is** pushed (by someone else), so the Actions run of that push is the remaining unknown — it has not been read from here (no `gh`/token on this host), which is what **Q7** is for. Q7 also stays blocked on the push policy: only an explicit current-prompt request pushes.
 - **Technical risks:** gate 2's raw `crash-track` threshold is timeout/load sensitive (S4); K11 mechanism 2 leaves some tracks unclean (S5, S6); "pure MSVC" is true for the C engine only — glslang/SPIRV DLLs are zig-built; machine-local toolchain defaults (`VS2010_ROOT`, SDK7.1, Wine) remain but are all overridable; `strtof` A/B still open (S3).
-- **Scope discipline:** do not mark the mission complete while any gate is unmet or unrecorded; do not push without an explicit request; never commit game assets, runtime state or secrets.
+- **Scope discipline:** do not mark the mission complete while any gate is unmet or unrecorded; **commit freely, never push without a fresh explicit instruction in the current prompt**; never commit game assets, runtime state or secrets.
 
 ## Definition of done (closeout checklist for this mission)
 

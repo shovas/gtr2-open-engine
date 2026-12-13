@@ -1,12 +1,15 @@
 #!/usr/bin/env sh
 # SPDX-License-Identifier: MPL-2.0
 
-# Git push policy gate (see AGENTS.md).
+# Git push policy gate (see AGENTS.md, "Git policy").
 # Policy:
-# - Perform `git push` only when the user explicitly requested it in the current prompt.
-# - Previous prompts do not grant future approval.
-# - No interactive approval is required after an explicit push request; this hook is the gate.
-# - Commits are local; do not push automatically after commits.
+# - COMMITTING is always allowed: commit after every prompt that changes files.
+# - PUSHING needs a NEW, FRESH, EXPLICIT instruction in the CURRENT prompt. Nothing else counts:
+#   not a previous prompt, not "the work is finished", not a release or packaging step, not a green
+#   check, not an implied intent, not a standing permission. A prompt that does not ask for a push
+#   does not authorise one, and approval never carries over between prompts.
+# - This hook is what makes that mechanical: it refuses the push unless OPENGTR2_PUSH_OK=1 is in the
+#   environment, which only a deliberate act sets after an explicit request.
 # - Report the number of commits pushed (this hook prints it; the agent repeats it).
 set -eu
 
@@ -23,5 +26,16 @@ while read -r _ local_sha remote_ref remote_sha; do
   total=$((total + n))
   echo "pre-push: $remote_ref: $n commit(s) ($(git log -1 --format='%h %s' "$local_sha"))" >&2
 done
-echo "pre-push: policy gate OK (push requires an explicit user request in the current prompt); pushing $total commit(s) over $refs ref(s)." >&2
+if [ "${OPENGTR2_PUSH_OK:-}" != "1" ]; then
+  {
+    echo "pre-push: REFUSED - $total commit(s) over $refs ref(s) were NOT pushed."
+    echo "  A push needs a NEW, FRESH, EXPLICIT instruction from the user in the current prompt"
+    echo "  (AGENTS.md, \"Git policy\"). Previous prompts never carry over, and nothing else counts:"
+    echo "  a finished task, a release build, a green check, an implied intent."
+    echo "  Committing is fine - only pushing is gated."
+    echo "  To push deliberately:   OPENGTR2_PUSH_OK=1 git push"
+  } >&2
+  exit 1
+fi
+echo "pre-push: policy gate OK (OPENGTR2_PUSH_OK=1 set after an explicit user request in this prompt); pushing $total commit(s) over $refs ref(s)." >&2
 exit 0
