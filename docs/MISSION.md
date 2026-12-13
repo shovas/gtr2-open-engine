@@ -103,8 +103,9 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
     in the same place (`DEPENDENCIES.md` says so). **Proven, not assumed:** the release chain rebuilt with
     `MAKE_RC=0` and both zips `verify: PASS`, the build log shows `VS2010_ROOT=$HOME/tmp/opencode/vs2010` and
     `SDL3 import lib generated from $HOME/tmp/opencode/sdl3/SDL3.dll`, gate 6's two smokes PASS
-    (RF1 `crash-track=0 ai_path=2972`, GTR2 `crash-track=7` under a gate of 25), and
-    `git grep -n '<account>|<account>|<host>'` → **nothing**.
+    (RF1 `crash-track=0 ai_path=2972`, GTR2 `crash-track=7` under a gate of 25), and a grep for the two other
+    account names and the lab-host prefix → **nothing** (deliberately not spelled out here: writing them into
+    this file would undo the fix — `evidence/r1_paths_proof.log` holds the exact pattern).
     **Acceptance now genuinely met:** the tree's machine-local paths are only the documented exceptions
     (`/home/agentshare`, `../Open-rFactor`, `../isimotor`).
     **Evidence:** `evidence/r1_paths_proof.log`.
