@@ -1,5 +1,27 @@
 # Knowledge Changelog
 
+## 2026-12-13 15:05:00 -0500
+
+- **Workstream V (the objective-review session): what is now true and should not be re-derived.**
+  (1) **AddressSanitizer runs locally without root and without clang** — `scripts/fetch_sanitizers.sh`
+  (`dnf download` + `rpm2cpio` into gitignored `build/sanitizers`, SHA-256 manifest, a planted-overflow
+  canary AddressSanitizer must catch), `--asan` on `tools/{netfuzz,filefuzz}/build.py`, and a
+  `ci_preflight.sh` step; measured 30 s runs of both fuzzers rc=0 with 34/585 ASan symbols vs **0** in
+  the zig build. The dead ends are now documented instead of retried: **zig ships no ASan runtime**, and
+  `zig cc -fsanitize=fuzzer` links *zig's own* fuzzer (needs `runner_stop_input_poller` from
+  `test_runner.zig`, provides no `LLVMFuzzerRunDriver`) — the exact failure the preflight already
+  recorded. (2) **Concurrent smokes fixed (V6):** the three ways concurrent wine runs collide and their
+  measured fixes are written up in `topics/wine-setup.md` ("Concurrent runs: one X display AND one wine
+  prefix per case") — focus pause (S8), the dead-display cascade, and the shared-prefix `BadWindow` id-
+  space race (1/3 crashed per iteration vs 0/9 with per-case prefixes). (3) **The proprietary/binary
+  guard exists:** `scripts/check_tracked_assets.sh` (R9's game-asset extension list, artifact
+  extensions, binary content outside `packs/`/`themes/`, `__pycache__`) wired into
+  `.githooks/pre-commit` (refusal tested) and the preflight; its negative test caught a real bug in it
+  (`file` pads batched output, so the match had to be `:[[:space:]]+binary$`). (4) **Gates 1/2/5/6 +
+  the preflight were re-evidenced at `a5991fc`** (`evidence/v3_gates_at_final_head.txt`), and the
+  classified stale-SHA scan over this project's docs reports `ours-invalid=0` (the only stale one was
+  `4353407` → the commit now called `a5888ae`).
+
 ## 2026-12-13 01:50:00 -0500
 
 - **R10 done — the git history was rewritten to remove the account name** (on the user's explicit instruction,

@@ -2,6 +2,31 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-13 14:55:00 -0500
+
+- **Concurrent smoke runs no longer freeze or crash.** `scripts/smoke_{rf1,gtr2}_wine.sh --jobs N`
+  (`N>1`) used to put every case on one X display, so the game's default focus pause could freeze a
+  case for its whole timeout (S8: one case in two runs) — and while that was being fixed, two more
+  causes surfaced: a case whose X display was unreachable took the **whole run** down (the other
+  cases failed window creation too), and wine's shared prefix made concurrent cases on different
+  displays abort with an X `BadWindow`. Each concurrent case now gets **its own X display** (claimed
+  and verified after start, skipping numbers another user holds) **and its own wine prefix**, with
+  staggered starts; serial runs — the documented gate protocol — are unchanged. Measured: GTR2
+  `--mode normal --timeout 150 --jobs 3` → **3/3 PASS twice in a row**, RF1 `--jobs 2` → 2/2 PASS;
+  the prefix experiment (shared vs separate) gave 1/3 cases crashing on every iteration vs 0/9.
+
+## 2026-12-13 14:54:00 -0500
+
+- **The local CI preflight gained AddressSanitizer and a proprietary/binary guard.**
+  `scripts/fetch_sanitizers.sh` fetches gcc's ASan/UBSan runtimes **without root** (`dnf download` +
+  `rpm2cpio`, proven by a planted-overflow canary that AddressSanitizer must catch), and
+  `tools/{netfuzz,filefuzz}/build.py --asan` builds both fuzzers with them — AddressSanitizer now
+  runs on a host with no `clang`, where it had never run before (only LLVM's libFuzzer driver still
+  needs clang). `scripts/check_tracked_assets.sh` refuses to track game assets, build artifacts, or
+  any binary outside the project's own `packs/` + `themes/` content roots — wired into
+  `.githooks/pre-commit` (tested: a commit with a stray binary is refused) and into
+  `ci_preflight.sh`, which stays green with both additions (`PREFLIGHT_RC=0`).
+
 ## 2026-12-13 03:10:00 -0500
 
 - **Pushing is now gated, not merely discouraged.** `.githooks/pre-push` still prints how many commits a push
