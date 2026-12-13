@@ -12,8 +12,14 @@ Microsoft compiler/linker (no clang/zig), which is what a native Windows build w
 
 ## Link/runtime quirks in this MSVC + old-SDK/msvcrt mode (all evidenced)
 - **strtof returns 0**: `strtof("166.0")` gave 0 while `strtod` gave 166, so physics parsed mass/engine
-  as 0. Fix: default `strtof` -> `(float)strtod` shim in `msvc_compat.h` (disable with
+  as 0. Fix: default `strtof` -> `(float)strtod` shim in the generated `msvc_compat.h` (disable with
   `OPENGTR2_MSVC_NO_STRTOD_SHIM=1` for A/B); plus an `__cdecl strtof` in the stdio shim.
+  **The A/B was run on 2026-12-12 and the shim is load-bearing — keep it** (`evidence/s3_strtof_ab.txt`):
+  without it RF1 gives `crash-track=7412 player-crash=1961 player_path=0 ai_path=3222922784` and GTR2
+  `crash-track=13097 player-crash=1844 ai_path=2847169402` (both FAIL); with it both PASS. **The flag only
+  works because `build_pc_msvc_full.sh` now passes `/DOPENGTR2_MSVC_NO_STRTOD_SHIM` to `cl.exe`** - the shim
+  is a `#ifndef` in a generated header, and an environment variable reaches the shell but never the C
+  preprocessor: the first A/B built two byte-identical exes and proved nothing.
 - **fabsf unresolved** at link: dedicated `math_shim.c` providing `__cdecl fabsf` (guard `#ifdef fabsf #undef`).
 - **stdio deadlock**: UCRT `__acrt_iob_func` mapped to msvcrt `__iob_func()`; msvcrt-safe `vsnprintf/snprintf`.
 - **strtok_r/strtok_s mismatch**: the shim delegated to MSVC `strtok_s` (different context arg) -> infinite

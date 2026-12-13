@@ -2,6 +2,18 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-12 20:05:00 -0500
+
+- **The `strtof` question on the MSVC build is answered: the shim stays.** The build had been shimming
+  `strtof` → `(float)strtod` by default with an off switch (`OPENGTR2_MSVC_NO_STRTOD_SHIM=1`) and an
+  unresolved note in this file. Racing both variants settled it — **without the shim the simulation does not
+  survive a race**: RF1 `crash-track=7412`, `player-crash=1961`, the player never moves, and the AI's
+  recorded path is 3.2 billion metres; GTR2 behaves the same way. **With the shim both races pass**
+  (RF1 `crash-track=0`, GTR2 `crash-track=35` under its distance-scaled gate). Getting that comparison took a
+  fix: the off switch was an environment variable, but the shim is a `#ifndef` in a generated header, so the
+  variable reached the shell and never the compiler — the first "A/B" produced two byte-identical binaries.
+  The build now passes the macro to `cl.exe` and logs `strtof shim OFF` when it does.
+
 ## 2026-12-12 18:45:00 -0500
 
 - **Every acceptance gate was re-run against the current tree.** RF1's race smoke passes 2/2, both release

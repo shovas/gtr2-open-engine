@@ -462,6 +462,13 @@ CL_BASE=(/nologo /c /O2 /W2 /wd4996 /wd4244 /wd4267 /wd4018 /wd4090 /wd4146 /wd4
   /D_USE_MATH_DEFINES /D_CRT_NONSTDC_NO_DEPRECATE "/D__func__=__FUNCTION__" /Dstrcasecmp=_stricmp
   /Dstrncasecmp=_strnicmp)
 if [ -n "${EXTRA_CFLAGS:-}" ]; then read -r -a _ecf <<< "$EXTRA_CFLAGS"; CL_BASE+=("${_ecf[@]}"); fi
+# S3 (the strtof A/B): the shim is a `#ifndef` in the generated msvc_compat.h, so the C preprocessor has to
+# be TOLD the macro is off. Setting the environment variable alone reaches this shell and never cl.exe -
+# which is why the first A/B produced two byte-identical exes (2026-12-12, evidence/s3_strtof_ab.txt).
+if [ -n "${OPENGTR2_MSVC_NO_STRTOD_SHIM:-}" ]; then
+  CL_BASE+=(/DOPENGTR2_MSVC_NO_STRTOD_SHIM)
+  log "strtof shim OFF (OPENGTR2_MSVC_NO_STRTOD_SHIM=$OPENGTR2_MSVC_NO_STRTOD_SHIM)"
+fi
 CL_BASE+=("/FI$(z "$ZINC/msvc_compat.h")")
 cl_invoke(){ local obj="$1"; shift; "${PRIO[@]}" "$WINE" "$CL" "${CL_BASE[@]}" "$@" "/Fo$(z "$obj")"; }
 POOL_RES="$TMP/pool_results.txt"; POOL_ABORT="$TMP/pool_abort"; POOL_TOTAL=0; POOL_NEXT_LOG=0
