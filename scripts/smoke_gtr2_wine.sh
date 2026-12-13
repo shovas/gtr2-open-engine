@@ -23,8 +23,11 @@ LOGDIR="${LOGDIR:-$HOME/tmp/opencode/evidence}"
 DIST_OVERRIDE=""
 TRACKS=""
 # Documented gate (AGENTS.md, docs/MISSION.md gate 2): `--mode normal --timeout 150 --jobs 1`,
-# CRASH_LOOP=25. One case at a time: with several cases at once one of them intermittently starts
-# with its simulation never stepping (carlog stuck at t 0.00, green=0, ai_path=0) - task S8.
+# CRASH_LOOP=25. The gate stays serial because that is the documented protocol; the reason several
+# cases at once used to freeze one of them (carlog stuck at t 0.00, green=0, ai_path=0 - task S8) was
+# the shared X display and the default focus pause, and V6 fixed it: with --jobs > 1 every slot now
+# gets its own Xvfb and one case at a time on it. To run this script and smoke_rf1_wine.sh AT THE SAME
+# TIME, give them different --display bases (both default to :77).
 # `300` doubles the distance run, so the raw count doubles with it (measured: Donington 18 -> 36 with
 # ai_path 5653 -> 11500 m). S4 therefore reports the count PER SIMULATED KILOMETRE (crash_per_km) and lets
 # the raw threshold grow with the distance actually driven - never below CRASH_LOOP, so the raw number stays
@@ -42,7 +45,9 @@ Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--root PATH] [--dist 
                --tracks 3Anderstorp,3Spa with --mode full runs only those; a name not in the
                list is an error). This is how targeted coverage runs avoid a full 34-track sweep.
   --jobs N     run up to N cases concurrently; each case then gets its own run dir (run/<name>,
-               via --run) seeded with the SPIR-V cache, so autotest.txt/log.txt never clobber.
+               via --run) seeded with the SPIR-V cache, so autotest.txt/log.txt never clobber, and
+               its own X display (one Xvfb per slot, displays --display, --display+1, ...), so
+               concurrent cases cannot pause each other by stealing X focus (S8/V6).
                N=1 keeps the shared warm run dir. Logs go to \$LOGDIR (env-overridable).
 EOF
 }
@@ -122,10 +127,11 @@ mkdir -p "$RUN_DIR"
 SUMMARY="$LOGDIR/gtr2_smoke_${MODE}_summary.txt"
 : > "$SUMMARY"
 RESULTS_DIR=$(mktemp -d "${TMPDIR:-$HOME/tmp/opencode}/smoke-gtr2.XXXXXX")
-XVFB_PID=""
+XVFB_PIDS=()
 cleanup() {
   # Kill only the Xvfb this script started (never a shared one), and drop scratch results.
-  if [ -n "$XVFB_PID" ]; then kill "$XVFB_PID" 2>/dev/null || true; fi
+  local p
+  for p in ${XVFB_PIDS[@]+"${XVFB_PIDS[@]}"}; do kill "$p" 2>/dev/null || true; done
   if [ -n "$RESULTS_DIR" ]; then rm -rf "$RESULTS_DIR"; fi
 }
 trap cleanup EXIT
@@ -134,14 +140,79 @@ if [[ ! -x "$WINE_BIN" ]]; then echo "wine not found: $WINE_BIN" >&2; exit 2; fi
 if [[ ! -d "$ROOT" ]]; then echo "root not found: $ROOT" >&2; exit 2; fi
 if [[ ! -d "$DIST_DIR" ]]; then echo "dist not found: $DIST_DIR (build first)" >&2; exit 2; fi
 
-# Ensure Xvfb is up (best-effort, shared with the other smokes).
-if ! xdpyinfo -display "$DISPLAY_NUM" >/dev/null 2>&1; then
-  Xvfb "$DISPLAY_NUM" -screen 0 1280x1024x24 >"$LOGDIR/xvfb_gtr2.log" 2>&1 &
-  XVFB_PID=$!
-  sleep 1
+# Ensure the display(s) are up BEFORE any wine starts (V6). Concurrent cases get ONE DISPLAY PER SLOT:
+# the game pauses when its window loses X focus (NoFocusPause is off by default, S8), so cases sharing a
+# display can freeze one another - each slot gets its own X server and its case is the only window on it.
+# Two rules this host taught us (evidence/v6_per_case_display.txt, 2026-12-13):
+#  - a slot must never run on a display with no server: a wine that cannot reach its display dies during
+#    bootstrap and takes the OTHERS' window creation down with it (all three died with "Couldn't create
+#    window" whenever one slot's display was dead - :79 here, held by another user's stale lock). So
+#    every display is verified with xdpyinfo AFTER the start, an unstartable number is skipped, and no
+#    wine is launched until every slot's display answers.
+#  - slot 0 may reuse an already-served display (the old shared behaviour, and what the serial path
+#    does); slots > 0 need a server of their own, so a foreign server is skipped.
+SLOTS=1
+if [ "$PARALLEL" -eq 1 ]; then
+  SLOTS=$JOBS
+  [ "$SLOTS" -gt "${#CASES[@]}" ] && SLOTS=${#CASES[@]}
+fi
+SLOT_DISP=()
+USED_DISPS=" "
+claim_display() {  # <number> <slot>: SLOT_DISP[slot]=":<number>" or the next usable number; 1 = none left
+  local n="$1" slot="$2" t pid
+  while [ "$n" -lt $(( ${DISPLAY_NUM#:} + 40 )) ]; do
+    case "$USED_DISPS" in *" $n "*) n=$((n + 1)); continue;; esac
+    if xdpyinfo -display ":$n" >/dev/null 2>&1; then
+      if [ "$slot" -eq 0 ]; then
+        SLOT_DISP[slot]=":$n"; USED_DISPS="$USED_DISPS$n "; return 0
+      fi
+      n=$((n + 1)); continue    # someone else's server: a slot of our own must be ours alone
+    fi
+    Xvfb ":$n" -screen 0 1280x1024x24 >"$LOGDIR/xvfb_gtr2_$n.log" 2>&1 &
+    pid=$!
+    XVFB_PIDS+=("$pid")
+    for ((t = 0; t < 50; t++)); do  # up to ~5 s: xdpyinfo passing means the server really answers
+      if xdpyinfo -display ":$n" >/dev/null 2>&1; then
+        SLOT_DISP[slot]=":$n"; USED_DISPS="$USED_DISPS$n "; return 0
+      fi
+      kill -0 "$pid" 2>/dev/null || break  # Xvfb died (a foreign lock): stop waiting, try the next number
+      sleep 0.1
+    done
+    kill "$pid" 2>/dev/null || true
+    n=$((n + 1))
+  done
+  return 1
+}
+for ((s = 0; s < SLOTS; s++)); do
+  claim_display $(( ${DISPLAY_NUM#:} + s )) "$s" || {
+    echo "smoke: no usable X display for slot $s from :${DISPLAY_NUM#:} (40 numbers tried)" >&2
+    exit 2
+  }
+done
+echo "displays: ${SLOT_DISP[*]}" | tee -a "$SUMMARY"
+
+# V6: a wine prefix PER CASE when running concurrently. Wine's wineserver (one per prefix) stores the
+# desktop's window records, and those hold X window ids - so two processes of ONE prefix on TWO
+# different X servers unmap ids from the wrong server's id space and abort with X BadWindow before
+# the session starts. Measured here (evidence/v6_per_case_display.txt): shared prefix + 3 displays =
+# 1/3 cases crashed on EVERY iteration; separate prefixes = 0/9. Serial runs (the gate protocol) keep
+# the one shared prefix exactly as before - nothing is concurrent there to collide.
+PREFIXES_DIR="${WINEPREFIXES:-${WINEPREFIX:-$WINEPREFIX_DEFAULT}-cases}"
+if [ "$PARALLEL" -eq 1 ]; then
+  mkdir -p "$PREFIXES_DIR"
+  for case in "${CASES[@]}"; do
+    IFS='|' read -r _track _veh pname <<< "$case"
+    if [ ! -d "$PREFIXES_DIR/$pname" ]; then
+      # Warm it HERE, outside the cases' timeouts: the first wine in a fresh prefix runs wineboot
+      # itself, which would otherwise eat into --timeout and shorten the measured distance.
+      echo "wine prefix: $pname first time (wineboot -u)" | tee -a "$SUMMARY"
+      WINEPREFIX="$PREFIXES_DIR/$pname" "$WINE_BIN" wineboot -u >"$LOGDIR/wineboot_${pname}.log" 2>&1 || \
+        echo "warn: wineboot for $pname failed; the case will bootstrap its own prefix" | tee -a "$SUMMARY"
+    fi
+  done
 fi
 
-export DISPLAY="$DISPLAY_NUM"
+export DISPLAY="${SLOT_DISP[0]}"
 PATH="$(dirname "$WINE_BIN"):$PATH"
 export PATH
 
@@ -149,16 +220,19 @@ start_ts=$(date +%s)
 pass=0; fail=0; total=${#CASES[@]}
 echo "mode=$MODE jobs=$JOBS nice=$NICE_N ionice=$IONICE_C cases=$total root=$ROOT" | tee -a "$SUMMARY"
 
-# run_case <idx> <track> <veh> <name>: one wine race run; writes $RESULTS_DIR/<idx>
+# run_case <idx> <track> <veh> <name> [slot]: one wine race run; writes $RESULTS_DIR/<idx>
 # (status, detail line, optional notfound line, optional meshes line) and keylines/stdout.
+# With a slot (parallel runs), the case runs on that slot's own display ":base+slot" (V6) - its Xvfb
+# is the only server there, so no other case can take its focus (S8's focus pause).
 run_case() {
-  local idx="$1" track="$2" veh="$3" name="$4"
-  local rundir="$RUN_DIR" extra=()
+  local idx="$1" track="$2" veh="$3" name="$4" slot="${5:-}"
+  local rundir="$RUN_DIR" extra=() disp="$DISPLAY"
   if [ "$PARALLEL" -eq 1 ]; then
     # Each concurrent case needs its own run dir: autotest.txt and log.txt are per run.
     rundir="$RUN_DIR/$name"
     mkdir -p "$rundir"
     extra=(--run "run/$name")
+    if [ -n "$slot" ]; then disp="${SLOT_DISP[$slot]}"; fi
     # Wine cannot compile shaders at runtime (dynamic glslang yields no code): seed the
     # generic SPIR-V cache the dist ships, or a fresh run dir would render nothing.
     if [ -d "$RUN_DIR/cache/spirv" ] && [ ! -d "$rundir/cache/spirv" ]; then
@@ -190,8 +264,12 @@ TXT
   local cmd_prefix=()
   if command -v nice >/dev/null 2>&1; then cmd_prefix+=(nice -n "$NICE_N"); fi
   if command -v ionice >/dev/null 2>&1; then cmd_prefix+=(ionice -c "$IONICE_C"); fi
+  # Parallel cases each run in their own wine prefix (V6, see the note above the dispatch): `env` sets
+  # it for the whole nice/ionice/timeout/wine chain; serial cases keep the script's shared WINEPREFIX.
+  local wpfx=()
+  if [ -n "$slot" ]; then wpfx+=(WINEPREFIX="$PREFIXES_DIR/$name"); fi
   set +e
-  (cd "$DIST_DIR" && "${cmd_prefix[@]}" timeout "$TIMEOUT_S" "$WINE_BIN" rfpc.exe --root "$ROOT" ${extra[@]+"${extra[@]}"} --loglevel 2 > "$LOGDIR/rfpc_gtr2_${name}.stdout" 2>&1)
+  (cd "$DIST_DIR" && env DISPLAY="$disp" ${wpfx[@]+"${wpfx[@]}"} "${cmd_prefix[@]}" timeout "$TIMEOUT_S" "$WINE_BIN" rfpc.exe --root "$ROOT" ${extra[@]+"${extra[@]}"} --loglevel 2 > "$LOGDIR/rfpc_gtr2_${name}.stdout" 2>&1)
   rc=$?
   set -e
   begin=$(grep -c "session: Race begins" "$logfile" 2>/dev/null || true)
@@ -246,22 +324,37 @@ emit_result() {
   if [ "$st" = PASS ]; then pass=$((pass+1)); else fail=$((fail+1)); fi
 }
 
+# run_slot <slot> <idx...>: the cases of one display, one at a time, each on that slot's own X display.
+run_slot() {
+  local slot="$1" i
+  shift
+  for i in "$@"; do
+    IFS='|' read -r track veh name <<< "${CASES[$((i - 1))]}"
+    run_case "$i" "$track" "$veh" "$name" "$slot"
+  done
+}
+
 idx=0
 if [ "$PARALLEL" -eq 1 ]; then
-  case_pids=()
-  for case in "${CASES[@]}"; do
-    IFS='|' read -r track veh name <<< "$case"
-    idx=$((idx+1))
-    while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n || true; done
-    run_case "$idx" "$track" "$veh" "$name" &
-    case_pids+=($!)
+  # One worker per slot, its cases serial on its own display: at most SLOTS cases run at once and never
+  # two on one display (V6 - S8's candidate fix (a)). Static queues replace the old `jobs -rp` throttle,
+  # which also counted the Xvfb processes (harmless with one display, a deadlock with SLOTS of them).
+  slot_pids=()
+  for ((s=0; s<SLOTS; s++)); do
+    queue=()
+    for ((i=s + 1; i<=total; i+=SLOTS)); do queue+=("$i"); done
+    run_slot "$s" "${queue[@]}" &
+    slot_pids+=($!)
+    # Stagger the starts: wines bootstrapping on the prefix at the same instant race inside wine's own
+    # window code and abort before the session starts (X BadWindow on X_UnmapWindow; reproduced with a
+    # plain 3-way shell loop, no smoke involved - evidence/v6_per_case_display.txt). 1.5 s apart, clean.
+    [ "$s" -lt $((SLOTS - 1)) ] && sleep 1.5
   done
-  # Wait for the CASES only. A bare `wait` waits for every background job of this shell, and the Xvfb
-  # started above is one of them - it runs until the EXIT trap kills it, so a run whose Xvfb started
-  # cleanly never returned (found 2026-12-12: --mode normal hung with both cases finished and only Xvfb
-  # alive; it had looked healthy before only because a leftover Xvfb on the display made the new one exit
-  # at once). The throttle above counts that Xvfb too, so it throttles one case early - harmless.
-  for pid in "${case_pids[@]}"; do wait "$pid" || true; done
+  # Wait for the slot workers only. A bare `wait` waits for every background job of this shell, and the
+  # Xvfb processes started above are among them - they live until the EXIT trap kills them, so a run
+  # whose Xvfb started cleanly never returned (the hang S7 fixed; it had looked healthy only because a
+  # leftover Xvfb on the display made the new one exit at once).
+  for pid in "${slot_pids[@]}"; do wait "$pid" || true; done
   idx=1
   while [ "$idx" -le "$total" ]; do emit_result "$idx"; idx=$((idx+1)); done
 else
