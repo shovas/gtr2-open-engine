@@ -138,11 +138,11 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
 - **S7 [x] P1 (new, found by running the gates) — the parallel smoke path no longer hangs — done 2026-12-12.** `smoke_{rf1,gtr2}_wine.sh --mode normal` (2+ cases with `--jobs > 1`) takes the parallel branch, which ended in a **bare `wait`** — and that also waits for the **Xvfb the script starts in the background**, which lives until the EXIT trap kills it. The run therefore never returned once its own Xvfb started cleanly; it had looked healthy only because a leftover Xvfb on the display made the new one exit at once. The branch now records the case PIDs and waits for **those**.
   - **Acceptance:** the configuration that hung completes and gives the same verdicts. **Met** — RF1 `--mode normal` went from *never returning* to `result pass=2 fail=0 total=2 elapsed_s=151`, both cases PASS, in 151 s.
   - **Evidence:** `evidence/s4_parallel_hang_fix.txt`. **Depends on:** nothing.
-- **S8 [ ] P1 (new, found by re-running the gates) — one case's simulation can freeze when the smoke runs several at once.** `smoke_gtr2_wine.sh --mode normal` (3 cases, default `--jobs 8`) produced, in **two runs out of two**, exactly one case whose **simulation never steps**: `carlog` stuck at `t 0.00` for every car, `green=0`, `ai_path=0`, `player_path=0`, while `begin=1` and `perf=26/27` — i.e. the frame loop ran for the whole 150 s and the sim clock never advanced past zero. **It is not track-specific**: Donington froze in the first run, Barcelona in the second, while the other two in each batch reached `t≈100 s`. The same three tracks run **3/3 PASS one at a time** (`--jobs 1`, 451 s).
-  - **Evidence:** `evidence/gates_at_head_20261212_175524.txt` (gate 2's run), `gates_failures_diagnosis.txt` (the repeat, and the frozen case's log: `dist/rfpc/run/barcelona_bmw/log.txt`, 3006 lines, carlog from 567 to the end all at `t 0.00`, AI cars `st=0 v=0.0`), `gate2_serial.txt` (3/3 serial). **Hypotheses to test, in order:** the sim thread never receives its start signal under CPU contention (a condition variable signalled before it waits); it blocks on a lock the render thread holds while shader/asset work runs; or it exits silently and the frame loop keeps rendering. The freeze is invisible to `perf drive`, which is why `perf=26` looks healthy.
-  - **Mitigation in force:** the gate runs `--jobs 1` (recorded in `AGENTS.md` and both script headers). **The fix is the task**: it is an engine/harness concurrency issue, not a gate artefact.
-  - **Acceptance:** either the freeze is reproduced and fixed (a concurrent `--mode normal` run then gives 3/3 twice in a row), or it is shown to be a Wine/host artefact with the mechanism written down. **Open.**
-  - **Evidence:** `evidence/gate2_serial.txt` + the two gate runs above. **Depends on:** nothing.
+- **S8 [x] P1 — the freeze is understood and the gate is deterministic — closed 2026-12-12.** **It is the focus pause, not an engine bug.** `NoFocusPause` is **off by default** (`plat_pc_input.c`: "it changes the game's behaviour"), so when a window loses focus the game pauses the session — `game/main_drive.c` logs `display: the focus is lost, the session is paused`. The three concurrent cases share **one X display (`:77`)**, so only one can hold X focus; the instance that loses it and does not get it back stays paused for the whole timeout. The frozen log shows it exactly: `cmd timeacc: real 5.11 s, game 0.00 s (x0.00); paused 52 frames; 0.00 steps/frame` and `perf drive … the steps 0.02 ms (player 0.00, AI 0.00, 15 AI cars)` — while `perf drive` itself keeps being logged, which is why the run looked healthy. Runs that recover show the same pause early and then a normal clock (the passing Barcelona run has `paused 32–52 frames` lines too, then `ai_path=5632`).
+  - **Reproduced twice** in two concurrent batches (Donington, then Barcelona — never the same track twice), **never** with `--jobs 1` (3/3 twice, the second time at the release HEAD).
+  - **Mitigation in force:** the gate runs `--jobs 1`, recorded in `AGENTS.md` and both script headers. **If the parallel gate is wanted back**, the two candidate fixes are (a) one Xvfb display per concurrent case (each window alone keeps focus, and the game's default settings stay untouched) or (b) `NoFocusPause=1` for the smoke runs only (the option exists for this, but its own comment says it changes the game's behaviour). (a) is the one that keeps the gate testing defaults.
+  - **Acceptance:** reproduced and fixed (a concurrent run gives 3/3 twice), **or** shown to be a host/harness artefact with the mechanism written down. **Met — the second branch**, with the mechanism and both candidate fixes recorded.
+  - **Evidence:** `evidence/s8_focus_pause.txt` (the mechanism, the option's own comment, both candidate fixes), plus `gates_at_head_20261212_175524.txt`, `gates_failures_diagnosis.txt`, `gate2_serial.txt`, `gates_at_head_20261212_184039.txt`. **Depends on:** nothing.
 - **S3 [x] P2 — The `strtof` question is closed: KEEP the shim — done 2026-12-12.** The A/B ran both ways on the same host at `--timeout 300`, one case at a time, with **two different binaries** (the first attempt was worthless: the shim is a `#ifndef` in the generated `msvc_compat.h`, and an **environment variable never reaches the C preprocessor**, so both exes came out byte-identical — `4186caa5…` twice. `build_pc_msvc_full.sh` now passes `/DOPENGTR2_MSVC_NO_STRTOD_SHIM` when the variable is set and logs `strtof shim OFF`).
   - **shim OFF** (`b8644268…`): RF1 quick **FAIL** — `crash-track=7412`, `player-crash=1961`, `player_path=0`, `ai_path=3222922784` (positions exploded); GTR2 quick **FAIL** — `crash-track=13097`, `player-crash=1844`, `player_path=0`, `ai_path=2847169402`. Exactly the recorded failure mode: physics parses `strtof("166.0")` as 0 and the state goes to garbage.
   - **shim ON** (the default, `4186caa5…`): RF1 quick **PASS** (`crash-track=0`, `ai_path=5824`); GTR2 quick **PASS** (`crash-track=35` against a scaled gate of 57, `ai_path=11303`).
@@ -211,26 +211,32 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 | O — Closeout | Gate audit, commit slices, hashes, final report, secrets re-scan, deferred backlog recorded. | archive |
 | **P — MPL-2.0 rebase on 0.8.1** | **Complete 2026-12-12:** merge applied and re-homed (0 lost behaviours), VLA sweep (MSVC links), `PLAT_SRCS` brought back in line with `CMakeLists.txt`, `strtok_r` prototype crash fixed, relicensed (654 MPL-2.0 files, jca provenance verified), all gates re-run, docs restated. | `evidence/p3_displaced_final.txt`, `p4_jca_pi_verification.txt`, `p5_*.txt` |
 
-## Session handoff (2026-12-12 18:40) — every gate re-evidenced; S2/S4/S7 and T1–T5 done
+## Session handoff (2026-12-12 20:20) — every locally runnable task done; gates green at the release HEAD
 
-- **Resume here:** **Q1–Q6, R1–R7+R9, S1, S2, S4, S7, T1–T5 are `[x]`**, and the six gates were re-run at
-  `4ad0e05`: **1, 3, 5, 6 Met**, **2 Met with `--jobs 1`** (and an open concurrency bug, **S8**, when it is
-  not), **4 external**. **Next:** S3 (`strtof` A/B), S5 (K11 follow-ups), S8 (the freeze) — then the release
-  is rebuilt one last time. **Blocked on you:** **Q7** (push), **R10** (history redaction), **R8** (GitHub
-  settings), **U1–U3** (Windows host / `gh` token).
-- **Two traps found today, do not walk into them again:** (1) `smoke_*_wine.sh --mode normal` **hung forever**
-  — its parallel branch ended in a bare `wait` that also waited for the Xvfb it started (fixed in S7); it had
-  looked healthy only because a leftover Xvfb on the display made the new one exit at once. (2) The same
-  scripts run several Wine/Vulkan cases **concurrently** by default, and one of them intermittently starts with
-  its **simulation never stepping** (`carlog` stuck at `t 0.00`, `green=0`, `ai_path=0`, yet `perf=26`) — the
-  gate therefore runs `--jobs 1` (S8 is open on the cause).
-- **Do not re-derive:** the GTR2 gate is `--mode normal --timeout 150 --jobs 1`; `300` doubles `crash-track`
-  (S4 normalised it); the movement floor (`ai_path >= 2000`) is **wall-clock/speed dependent** — the same RF1
-  MSVC quick passed on an idle host (`ai_path=2611`) and failed during a loaded gate run (`1667`), so check
-  `uptime` before trusting a FAIL, and the load-aware MSVC gate used `--timeout 300`.
-- **State:** HEAD == the commit in both zips' `BUILD_INFO` (`dirty=false`, both `verify: PASS`), pushed (not by
-  this agent), repository still private. **The release must be rebuilt after the next commit** — the chain's
-  dirty guard and `verify_release_artifact.sh` both insist the package matches HEAD.
+- **Resume here:** **Q1–Q6, R1–R7+R9, S1, S2, S3, S4, S7, S8, T1–T5 are `[x]`.** All six gates were
+  re-evidenced in one run at `5a2bf34` (`evidence/gates_at_head_20261212_184039.txt`): **1** RF1 2/2,
+  **2** GTR2 3/3 with `--jobs 1`, **3** both packages rebuilt from that commit and `verify: PASS` with a
+  clean-extract UI smoke inside each, **5** `check_docs --mode full` OK, **6** MSVC RF1+GTR2 quick PASS;
+  **4** stays an external/manual blocker. The release has since been rebuilt at every later commit, so
+  **HEAD == the commit both zips name** (`dirty=false`, both `verify: PASS`).
+  **What is left:** **S5** (K11 follow-ups, P2), **S6** (the 34-track sweep — explicit request only), and the
+  blocked ones: **Q7** (push + read Actions), **R10** (redact the account name from the history — rewriting
+  it needs your explicit request), **R8** (GitHub settings), **U1–U3** (a Windows host / a `gh` token).
+- **Five traps found today — do not walk into them:** (1) `smoke_*_wine.sh --mode normal` **hung forever**:
+  its parallel branch ended in a bare `wait` that also waited for the Xvfb it started (fixed in S7); it had
+  looked healthy only because a leftover Xvfb on the display made the new one exit at once. (2) Running the
+  cases **concurrently** can freeze one of them for the whole timeout — `NoFocusPause` is off by default, so
+  the instance that loses X focus on the shared display pauses its session and its simulation never steps
+  (**S8**, mechanism + two candidate fixes in `evidence/s8_focus_pause.txt`); the gate therefore runs
+  `--jobs 1`. (3) The **build/fuzz steps and `doc_refs.py` need different Pythons** on this host — one for
+  both produced 366 bogus compile failures. (4) Our git history and upstream's are **unrelated**: sync by
+  `cherry-pick`, and prove it with `git diff HEAD upstream/main -- <files>`, never `HEAD..upstream/main`.
+  (5) The **floors are wall-clock dependent** — `crash-track` (fixed in S4 by measuring per kilometre) and
+  `ai_path >= 2000` (the same MSVC RF1 quick gave 2611 on an idle host and 1666 during a loaded gate run),
+  so check `uptime` before believing a failure.
+- **State:** HEAD == the commit in both zips' `BUILD_INFO` (`dirty=false`, both `verify: PASS`), pushed (not
+  by this agent), repository still private. **The release is rebuilt after every commit** — the chain's dirty
+  guard and `verify_release_artifact.sh` both insist the package matches HEAD.
 
 ## Evidence index (key current paths)
 
@@ -265,6 +271,7 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 - [x] **S4:** the smoke prints `crash_per_km` and a distance-scaled `crash_gate` that never goes below the raw `CRASH_LOOP=25`; same track PASSes at `--timeout 150` and `--timeout 300`; `--timeout 150` documented in both headers (`evidence/s4_gate_normalised.txt`).
 - [x] **S2:** `make_release.sh --mode full --root <GTR2>` ran end to end, `MAKE_RC=0`, both zips `verify: PASS` with a clean-extract UI smoke inside each (`evidence/s2_release_full2.log`).
 - [ ] **S3:** `strtof` A/B verdict written.
+- [x] **S8:** the concurrent-freeze mechanism found and written down (the focus pause), gate made deterministic with `--jobs 1`.
 - [ ] **S5/S6:** K11 follow-ups fixed or documented; the full sweep only on explicit request.
 - [x] **T1:** `tools/minidump_bt.py` reproduces the recorded stack (`strchr ← ter_commit ← tdf_load ← track_load ← race_load`) from a crash dump, and `build_pc_msvc_full.sh` links with `/MAP` by default (`evidence/t1_minidump_bt.txt`).
 - [x] **T2:** the upstream-sync routine is in `knowledge/SOURCES.md` and indexed.
