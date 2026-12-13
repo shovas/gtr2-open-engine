@@ -377,7 +377,12 @@ as documented.
 | Barcelona (−567, −29) — 118 relocations | 0 | 0 | **inherited gap** |
 | Barcelona **(−492, −117)** — 11 relocations | **1** | **0** | **port difference** |
 | Donington (721.4, 83.4) — ai6 loop ×23 | 0 | 0 | **inherited gap** |
+| NTHockenheim (−76.6, −169.5) — 74 of the sweep's 91 relocations | 0 | 0 | **inherited gap** (V4) |
+| NTHockenheim (−164, −318), (−319, −466), (−21, −166) — the re-run's other clusters | 0 | 0 | **inherited gaps** (V4) |
+| 4Imol (−258.5, −29.0) — ai2's 3.1 s relocation loop, 57 of 84 | 0 | 0 | **inherited gap** (V4) |
+| 4Imol (203, 79.5) — the re-run's cluster | 0 | 0 | **inherited gap** (V4) |
 | controls: Barcelona grid (190.1,−180.3), Donington grid (386.6,110.7) | 1 | 1 | both cover |
+| controls (V4): NTHockenheim (−611.9,−2.04) −2.531/−2.573; 4Imol (−258.4,−27.2) −4.613/−4.613 | 1 | 1 | both cover, heights agree |
 
 Four of five are **inherited**: the game's own prebuilt ground has no triangle there either, so
 the shipped content has the same hole and the build is not at fault for them.
@@ -392,6 +397,30 @@ vertices**, while it appears in **none** of our 43276 output triangles. Our decl
 **28844 polygons vs the game's 30385**, so the two builds start from different polygon sets and
 subdivide differently (ours cuts into 4/2/1 pieces, the game bisects). This one needs a build
 comparison, not a scene fix.
+
+### V4's two PASS→FAIL flips (2026-12-13): both inherited, and the f64 read is confirmed
+
+The 34-track sweep at this HEAD went **20/34 (K10) → 30/34**: 11 of K10's failures now pass, and
+two tracks flipped the other way — `NTHockenheim` (K10: 8 relocations → 91 in the sweep, 172 in the
+triage re-run) and `4Imol` (S5's f64 run: 19 → 84 → 50). Both were triaged with the method above
+(`evidence/s6_sweep/v4_hole_analysis.txt`, tool `v4_hole_check.py`, self-tested against the
+recorded Barcelona verdicts):
+
+- **Every cluster point is `port=0 / game=0` — an inherited gap.** The shipped
+  `HAT_Dedicated/NTHockenheim.hat` and `4Imol.hat` have no triangle there either, so the game's
+  own ground drops cars the same way; the build is not at fault and there is nothing to fix in
+  the engine. `4Imol (−258.5, −29.0)` shows the mechanism cleanly: one car falls **26 m below the
+  ~21 m surface**, is lifted to `y=20.96`, and falls again every **3.1 s for 175 s**
+  (`t=113..288`) — a loop at a single hole, exactly K11 mechanism 2.
+- **The controls prove the heights are right:** at both control points the port and the shipped
+  file agree (exactly `-4.613/-4.613` at 4Imol; `-2.531/-2.573` at NTHockenheim) — independent
+  confirmation that the `ship_leaf()` f64 read matches the shipped data on these two tracks as
+  well (Zhuhai was the first such check).
+- **Why the verdict moved:** the *old* byte-8 ground was the wrong surface (0.6 % agreement), on
+  which these particular holes did not exist — K10's 8 and S5's 19 were measured on it. Reading
+  the file correctly exposes the shipped content's own holes, so the port got *closer to the game*
+  while two sweep verdicts flipped. Which cars hit the holes depends on the racing line
+  (run-to-run: 91 vs 172, 84 vs 50), which is why `NBarcelona`/`SHHockenheim` wobble too.
 
 ### The player's loop point is *off the road*, not in a mid-road hole
 
