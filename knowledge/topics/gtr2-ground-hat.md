@@ -448,6 +448,10 @@ quoted from byte 8 in this document before today is wrong.
   fallback's) is this bug, not a content difference.
 - The **three tracks that regressed when the fallback was enabled** — `NBarcelona 78→252`,
   `3Enna 87→163`, `3Estoril 25→53` — are the prime suspects for the same cause.
+  **Re-run at `e3745f6` (2026-12-12, `--timeout 150 --jobs 1`): `NBarcelona 15`, `3Enna 2`,
+  `3Estoril 17` — all three PASS** (`green=1 player-crash=0 nan-pose=0`, `ai_path=4854–6039`), far below
+  the recorded peaks, so the regression no longer reproduces at this HEAD (`evidence/s5_three_tracks.txt`).
+  The seam step above is the part that is still open.
 
 **Fix (recorded, NOT yet applied):** in `ship_leaf()` read the `f64` and convert —
 
