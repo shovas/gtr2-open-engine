@@ -27,7 +27,10 @@ NICE_CHK="${NICE#[+-]}"
 case "$NICE_CHK" in ''|*[!0-9]*) echo "invalid --nice: $NICE (need an integer, e.g. 10 or -5)" >&2; exit 2;; esac
 case "$IONICE" in ''|*[!0-9]*) echo "invalid --ionice: $IONICE (need a class number, e.g. 3)" >&2; exit 2;; esac
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-VS2010_ROOT=${VS2010_ROOT:-/<host>/home/<account>/tiw-gtr2/gtr2-recompile-deps/vs2010}
+# R1 (publication): the default used to name ANOTHER account's home directory on this lab host.
+# It now points at $HOME/tmp/opencode/vs2010 - a symlink on this machine to wherever the VS2010 tree
+# really lives; a different machine sets VS2010_ROOT itself (DEPENDENCIES.md).
+VS2010_ROOT=${VS2010_ROOT:-$HOME/tmp/opencode/vs2010}
 SDK7_X64_LIBS=${SDK7_X64_LIBS:-$HOME/tmp/opencode/sdk7-x64lib-full}
 MSVC14_ROOT=${MSVC14_ROOT:-$HOME/opt/msvc/VC/Tools/MSVC/14.52.37025}
 WINE=${WINE:-$HOME/wine/bin/wine}
@@ -722,9 +725,13 @@ fi
 # SDL3 import lib (from known DLL locations) for MSVC link probe
 if [ ! -f "$TMP/lib/SDL3.lib" ]; then
   SDL3_DLL=""
+  # R1 (publication): the middle candidate used to `find` through ANOTHER account's home directory - it named
+  # that account in the repository, and it took over two minutes when the first candidate was missing. It is
+  # now a file under $HOME/tmp/opencode/sdl3/ (copied there from wherever this machine's SDL3.dll lives; a
+  # different machine points its own copy at the same place).
   for cand in \
     "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-build/SDL3.dll" \
-    "$(find /<host>/home/<account> -name 'SDL3.dll' -path '*x86_64*' 2>/dev/null | head -1)" \
+    "$HOME/tmp/opencode/sdl3/SDL3.dll" \
     "$(find /usr -name 'SDL3.dll' 2>/dev/null | head -1)"; do
     [ -n "$cand" ] && [ -f "$cand" ] && SDL3_DLL="$cand" && break
   done

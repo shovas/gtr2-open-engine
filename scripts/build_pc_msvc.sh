@@ -41,7 +41,10 @@ while [[ $# -gt 0 ]]; do
 done
 
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-VS2010_ROOT=${VS2010_ROOT:-/<host>/home/<account>/tiw-gtr2/gtr2-recompile-deps/vs2010}
+# R1 (publication): the default used to name ANOTHER account's home directory on this lab host.
+# It now points at $HOME/tmp/opencode/vs2010 - a symlink on this machine to wherever the VS2010 tree
+# really lives; a different machine sets VS2010_ROOT itself (DEPENDENCIES.md).
+VS2010_ROOT=${VS2010_ROOT:-$HOME/tmp/opencode/vs2010}
 SDK7_X64_LIBS=${SDK7_X64_LIBS:-$HOME/tmp/opencode/sdk7-x64lib-full}
 WINE=${WINE:-$HOME/wine/bin/wine}
 export WINEPREFIX=${WINEPREFIX:-$HOME/tmp/opencode/wineprefix-gtr2}

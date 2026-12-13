@@ -38,6 +38,12 @@ Two build paths produce the Win64 `rfpc.exe`:
 ### Pure-MSVC build (MSVC under Wine, local) — `scripts/build_pc_msvc_full.sh`
 - **MSVC 14.52** (Hostx64/x64 `cl/link/lib`), **VS2010 VC** and **Windows SDK 7.1** headers/libs, the SDK's x64 import libs, and **Wine**.
 - Path overrides (env): `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`, `LOGDIR`, `WINE_ROOT` (the Wine tree `ucrtbase.dll` is read from; derived from `WINE` when unset), `UCRT_SEARCH_ROOT` (where the fallback search looks) — the defaults are machine-local paths on this host; override them elsewhere.
+- **Where this host keeps those trees (R1, 2026-12-13):** the defaults used to name *another account's*
+  home directory on the shared lab host — both the `VS2010_ROOT` fallback and the `SDL3.dll` search.
+  They now point at this account's own scratch: **`$HOME/tmp/opencode/vs2010`** (a symlink to wherever
+  the VS2010 tree really lives here) and **`$HOME/tmp/opencode/sdl3/SDL3.dll`** (copied there). A
+  different machine sets `VS2010_ROOT` and drops its own `SDL3.dll` in the same place — nothing in the
+  repository names a machine or an account any more.
 - Flags: `--mode quick|normal|full`, `--jobs N` (parallel compile pool), `--nice N` (default 10), `--ionice N` (default 3/idle), `--out DIR` (stages a runnable dist).
 - See `knowledge/topics/msvc-probe-build.md`.
 
