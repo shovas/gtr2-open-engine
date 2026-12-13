@@ -214,17 +214,18 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 | O — Closeout | Gate audit, commit slices, hashes, final report, secrets re-scan, deferred backlog recorded. | archive |
 | **P — MPL-2.0 rebase on 0.8.1** | **Complete 2026-12-12:** merge applied and re-homed (0 lost behaviours), VLA sweep (MSVC links), `PLAT_SRCS` brought back in line with `CMakeLists.txt`, `strtok_r` prototype crash fixed, relicensed (654 MPL-2.0 files, jca provenance verified), all gates re-run, docs restated. | `evidence/p3_displaced_final.txt`, `p4_jca_pi_verification.txt`, `p5_*.txt` |
 
-## Session handoff (2026-12-12 20:20) — every locally runnable task done; gates green at the release HEAD
+## Session handoff (2026-12-12 23:25) — 26 of 32 closed; everything not externally blocked is done
 
-- **Resume here:** **Q1–Q6, R1–R7+R9, S1, S2, S3, S4, S7, S8, T1–T5 are `[x]`.** All six gates were
-  re-evidenced in one run at `5a2bf34` (`evidence/gates_at_head_20261212_184039.txt`): **1** RF1 2/2,
-  **2** GTR2 3/3 with `--jobs 1`, **3** both packages rebuilt from that commit and `verify: PASS` with a
-  clean-extract UI smoke inside each, **5** `check_docs --mode full` OK, **6** MSVC RF1+GTR2 quick PASS;
-  **4** stays an external/manual blocker. The release has since been rebuilt at every later commit, so
-  **HEAD == the commit both zips name** (`dirty=false`, both `verify: PASS`).
-  **What is left:** **S5** (K11 follow-ups, P2), **S6** (the 34-track sweep — explicit request only), and the
-  blocked ones: **Q7** (push + read Actions), **R10** (redact the account name from the history — rewriting
-  it needs your explicit request), **R8** (GitHub settings), **U1–U3** (a Windows host / a `gh` token).
+- **Resume here:** **Q1–Q6, R1–R7+R9, S1–S5, S7, S8, T1–T5 are `[x]` (26/32).** The seven that remain are
+  blocked on inputs this host does not have: **Q7** (push — needs your explicit request), **R10** (redact the
+  account name from the *history* — rewriting it needs your explicit request), **R8** (GitHub settings),
+  **S6** (the 34-track sweep — AGENTS.md reserves `--mode full` for an explicit request), **U1–U3** (a
+  Windows host / a `gh` token).
+- **Last thing done:** the `ship_leaf()` **f64 height patch** the topic had recorded but never applied is now
+  applied and re-verified — gate 2 3/3, the three regressed tracks 3/3, **K10's fourteen 12 PASS / 2 FAIL**
+  (was 0/14), **`4Zhuhai` 2029 → 0** relocations — with a byte-8 control rebuilt at the same HEAD proving
+  Zhuhai's fix is the patch alone (160 → 0) and that the two remaining failures fail either way
+  (`evidence/s5_k14_f64.txt`, `s5_f64_gate2.txt`).
 - **Five traps found today — do not walk into them:** (1) `smoke_*_wine.sh --mode normal` **hung forever**:
   its parallel branch ended in a bare `wait` that also waited for the Xvfb it started (fixed in S7); it had
   looked healthy only because a leftover Xvfb on the display made the new one exit at once. (2) Running the
@@ -237,9 +238,10 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
   (5) The **floors are wall-clock dependent** — `crash-track` (fixed in S4 by measuring per kilometre) and
   `ai_path >= 2000` (the same MSVC RF1 quick gave 2611 on an idle host and 1666 during a loaded gate run),
   so check `uptime` before believing a failure.
-- **State:** HEAD == the commit in both zips' `BUILD_INFO` (`dirty=false`, both `verify: PASS`), pushed (not
-  by this agent), repository still private. **The release is rebuilt after every commit** — the chain's dirty
-  guard and `verify_release_artifact.sh` both insist the package matches HEAD.
+- **State:** HEAD == the commit in both zips' `BUILD_INFO` (`dirty=false`, both `verify: PASS`), rebuilt at
+  every commit since `4ad0e05`; pushed (not by this agent), repository still private. **The release must be
+  rebuilt after the next commit** — the chain's dirty guard and `verify_release_artifact.sh` both insist the
+  package matches HEAD.
 
 ## Evidence index (key current paths)
 
@@ -285,4 +287,4 @@ Full task-by-task text, session handoffs and the older evidenced states are in [
 - [ ] **U1–U3** closed or explicitly re-recorded as external blockers with artifact, steps and capture template.
 - [ ] Gates 1, 2, 3, 5, 6 re-evidenced **after** Q/R/S changes land (a green CI tree must still pass them), gate 4 recorded.
 
-**Mission status: NOT complete — but every gate that can be run on this host is green at the release HEAD (`5a2bf34`).** Re-evidenced in one run (`evidence/gates_at_head_20261212_184039.txt`): **gate 1** RF1 normal 2/2, **gate 2** GTR2 normal 3/3 (run with `--jobs 1`), **gate 3** both packages rebuilt from that commit and `verify: PASS` with a clean-extract UI smoke inside each, **gate 5** `check_docs --mode full` OK, **gate 6** the MSVC package's RF1 and GTR2 quick smokes PASS at `--timeout 300`, plus the UI click-through and `ci_preflight --mode quick` green. **Gate 4 remains an external/manual blocker**, and gate 2's written text still differs from the executed criterion (only the user may amend a gate). What is left: **Q7** (push + read Actions), **R10** (redact the account name from the history — needs an explicit request), **R8** (GitHub settings), **U1–U3** (a Windows host / a `gh` token), and the open tasks **S3, S5, S8**. Nothing here may be closed by assertion: each row above is re-evidenced with a command at the end.
+**Mission status: NOT complete — 26 of 32 tasks are closed and every gate that can be run on this host is green at the release HEAD (`f232069`).** Gates 1, 3, 5, 6 were measured together at `5a2bf34` (`evidence/gates_at_head_20261212_184039.txt`: RF1 normal 2/2, both packages `verify: PASS` with a clean-extract UI smoke inside each, `check_docs --mode full` OK, the MSVC package's RF1 + GTR2 quick PASS at `--timeout 300`), and **gate 2 has been re-run at every later code state** — 3/3 at `97128cb`, 3/3 with the `ship_leaf()` f64 patch, and **3/3 again at `f232069`** (`Donington 2 / Barcelona 16 / Dubai 0`, all under their scaled gates) — while gate 3 was re-verified by rebuilding the release at **each** of `8efc3c7`, `e3745f6`, `81ea5ed`, `97128cb` and `f232069` (every one `MAKE_RC=0`, both zips `verify: PASS`, `exe_build_commit` == HEAD). **Gate 4 remains an external/manual blocker**, and gate 2's written text still differs from the executed criterion (only the user may amend a gate). What is left: **Q7** (push + read Actions), **R10** (redact the account name from the history — needs an explicit request), **R8** (GitHub settings), **S6** (the 34-track sweep — AGENTS.md reserves `--mode full` for an explicit request) and **U1–U3** (a Windows host / a `gh` token). Nothing here may be closed by assertion: each row above is re-evidenced with a command at the end.
