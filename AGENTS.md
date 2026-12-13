@@ -27,7 +27,7 @@
 - MSVC build: `./scripts/build_pc_msvc_full.sh --mode normal --jobs 4 --out dist/rfpc_msvc` (stages a runnable dist; per-object logs under `$HOME/tmp/opencode/msvc-full-*`).
 - Wine smokes: `./scripts/smoke_rf1_wine.sh --mode quick --dist dist/rfpc --timeout 150` and the GTR2 equivalent; **the GTR2 gate is `--mode normal --timeout 150 --jobs 1`** (`CRASH_LOOP=25` is calibrated for it). One case at a time stays the documented protocol; concurrent runs used to freeze one case (the shared X display + default focus pause, task S8) and are now safe since **V6** — each case gets its own X display and its own wine prefix (both smoke scripts, validated 3/3 twice at the gate protocol).
 - Package/verify: `./scripts/package_msvc_release.sh` or `./scripts/package_win64_release.sh`; then `sha256sum -c dist/*.SHA256SUMS.txt`.
-- Quick sanity after edits: `git status` and `python3 scripts/check_docs.py --mode quick`.
+- Quick sanity after edits: `git status`, `python3 scripts/check_docs.py --mode quick`, and `scripts/check_tracked_assets.sh` (the proprietary/binary guard — it also runs on every commit via `.githooks/pre-commit` and in `ci_preflight.sh`).
 
 ## When adding tooling/code (apply from day 1)
 - Prefer small, deterministic, evidence-backed changes; keep port additions explicit (Open-rFactor uses `game/port.h`-style named toggles).

@@ -95,6 +95,7 @@ step  "code_quality --check"  "$PY" -I tools/code_quality.py --check --base "$BA
 step  "doc_refs"              "$PY_DOCREFS" -I tools/doc_refs.py
 step  "compileall (tools/cmake/platforms)" python3 -m compileall -q tools cmake platforms
 step  "check_docs --mode quick" python3 scripts/check_docs.py --mode quick
+step  "check_tracked_assets"    bash scripts/check_tracked_assets.sh --mode quick
 
 if [[ "$MODE" != quick ]]; then
   ZLIB=build/pc-linux/release/_deps/zlib-src

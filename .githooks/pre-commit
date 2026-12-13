@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MPL-2.0
+# Pre-commit: refuse a commit that would track a game asset, a build artifact, a .pyc, or a binary
+# outside the two allowlisted content roots. Rules and rationale: scripts/check_tracked_assets.sh
+# (docs/PLAN.md phase 0; the history-wide counterpart is R9's scan, evidence/r9_publication_scan.txt).
+exec "$(git rev-parse --show-toplevel)/scripts/check_tracked_assets.sh" --mode quick
