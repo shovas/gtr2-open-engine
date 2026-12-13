@@ -23,7 +23,7 @@ You can help support my work or just show your appreciation by PayPal, Ko-fi, Bu
 - [x] RF1 and GTR2 race/drive smokes pass under Wine (`session: Race begins`, `perf drive`, `nan-pose=0`; RF1 `crash-track=0`, GTR2 `player-crash=0` with the crash count under the loop threshold — AI cars are still occasionally relocated by known track-surface holes, tracked as K11 in [docs/MISSION.md](docs/MISSION.md))
 - [x] Two Windows release zips (zig cross-build + pure-MSVC) with checksums and truthful `BUILD_INFO` provenance
 - [ ] Native Windows 10/11 GUI click-through (needs a Windows host — template in [docs/WINDOWS_RELEASE.md](docs/WINDOWS_RELEASE.md))
-- [ ] Final release rebuild + verification from the final committed HEAD (tracked in [docs/MISSION.md](docs/MISSION.md))
+- [x] Final release rebuild + verification from the final committed HEAD (tracked in [docs/MISSION.md](docs/MISSION.md) as V8 — rebuilt and verified after the session's last commit, `evidence/v8_closeout.txt`)
 
 See [docs/MISSION.md](docs/MISSION.md) for the current plan and evidenced state; [docs/PLAN.md](docs/PLAN.md) is the historical working plan.
 
