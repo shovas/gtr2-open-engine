@@ -80,7 +80,7 @@ control flow, not the logger.
 | `carlog: t <T> car <ID> <V> m/s at <x> <y> <z> [lap <L>]` | 4 Hz; **ID -1 = the player**; the K5 path assertions parse this |
 | `reloc: <n> t=.. <car> why=crash-track\|crash-flip from (..) to (..) moved .. m` | the relocator's journal — absence of a line means the relocator did not act |
 | `incident: <name>(<id>) reported contact (1.00) with Track (t ..)` | logged contacts |
-| `gridplace:` / `gridstage:` / `track_grid:` | placement probes added in `fc466c4` (temporary, K11) |
+| `gridplace:` / `gridstage:` / `track_grid:` | placement probes added in `38433ff` (temporary, K11) |
 | `ord=4:0/0/2/0,...,P:0/0/2/0` (in the `Y=` status line) | running order by place; `P` = player |
 | `slot=9` (in the `Y=` status line) | the player's grid slot (`g_weekend.grid_slot`) |
 | `spin: car kind (<who>): <car>: ... sphere 0.00 0.54 0.10 r 2.58` | **collision sphere radii** — r≈2.5-2.58 m per car |

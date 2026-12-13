@@ -1,5 +1,26 @@
 # Knowledge Changelog
 
+## 2026-12-13 01:50:00 -0500
+
+- **R10 done — the git history was rewritten to remove the account name** (on the user's explicit instruction,
+  which AGENTS.md requires for any history rewrite). Two `git filter-repo` passes over all 230 commits:
+  `/home/<account>` → `$HOME` in every blob and in commit messages, the identity `<account>@localhost` →
+  `agent@localhost`, **every `*.pyc` dropped from history** (42 blobs; a binary cannot be redacted, so it is
+  removed), then the bare name (`<account>@localhost` in prose, the old `/tmp/<account>-xvfb.log`) → `agent`.
+  **All five acceptance counts are 0**, including the bare name in *every* blob of the history, not just in
+  diffs. Upstream's 14 cherry-picked commits kept their own identity and their own SHAs (nothing in them
+  changed).
+  **Three consequences worth remembering:** (1) **every commit SHA changed** — 211 references across 15
+  tracked files were remapped, and one bytecode-only commit became empty and was dropped (230 → 229), so a
+  push after this needs `--force`; (2) **commit messages written before the rewrite still cite pre-rewrite
+  SHAs** — a message cannot reference its own descendants' final hashes, so there is no fixed point, and the
+  old SHAs live only in the backup; (3) **a full un-redacted mirror sits at
+  `$HOME/tmp/opencode/backup_pre_r10.git`** (119 MB) — it is the rollback path, it must not be published, and
+  it should be deleted once the rewrite is confirmed.
+  Also recorded by user decision the same day: **Q7 cancelled** (GitHub is a git remote only — nothing is to be
+  run there) and **U1–U3 deferred** (no Windows environment for testing for now), so the mission's remaining
+  genuinely-open task is **S6**, the 34-track sweep that AGENTS.md reserves for an explicit request.
+
 ## 2026-12-12 16:55:00 -0500
 
 - **Workstream T (tooling/knowledge) and S1 — what is now true and should not be re-derived.**
@@ -63,7 +84,7 @@
 - **Workstream Q (CI green) done — Q1–Q6 `[x]`, Q7 waits for an explicit push request.** What it took,
   recorded so it is not re-derived: (1) **our git history and upstream's are unrelated** — the 0.8.0
   baseline was imported as a snapshot, so `git merge upstream/main` refuses with *"refusing to merge
-  unrelated histories"*; upstream's two CI fixes were **cherry-picked** (`4e960fe`, `05e435b`, author and
+  unrelated histories"*; upstream's two CI fixes were **cherry-picked** (`34fd903`, `504921b`, author and
   message kept), and "caught up" is proven with `git diff HEAD upstream/main -- <files>`, never with
   `HEAD..upstream/main`, which lists every upstream commit. (2) `ec971ca` shipped a **syntactically broken
   `tools/code_quality.py`** (`if hidden:` with no body) and `filefuzz/whole_ai.c` without
@@ -84,7 +105,7 @@
 
 - **`docs/MISSION.md` rewritten as the current mission document; its history moved to `docs/MISSION_ARCHIVE.md`.**
   The live document now carries: the unchanged acceptance gates, the gate table re-evidenced at HEAD
-  `553d43a`, the measured current state (rebase complete; **CI red**, publication blockers listed), and the
+  `32ae8c7`, the measured current state (rebase complete; **CI red**, publication blockers listed), and the
   **new detailed plan — workstreams Q–U**: **Q** make this repository's own CI green (merge upstream's two
   commits `63c6c25`/`18a0db3` that fix `code_quality.py`'s syntax and `filefuzz`'s missing
   `ai_formwatch.c` include; then `missing_headers` 3 → 0, `exe_addresses` 2 → 0, `long_functions` 4 → 0;
@@ -150,7 +171,7 @@
   safety-car fix and beat byte 8 on Donington 15 vs 48; f64+SC at `--timeout 150` never ran), the sky cars
   (y up to 474) are **not** byte-8 ship answers, and the open question is a hole-vs-coverage filter
   (candidate: AIW-corridor proximity) plus the K10 fourteen re-run. Also this session: `veh_ref`'s GTR2
-  fallbacks and the `ae01e44` safety-car fix were the two biggest re-homes (see the MISSION session
+  fallbacks and the `90b5511` safety-car fix were the two biggest re-homes (see the MISSION session
   handoff for the full run matrix).
 
 ## 2026-12-11 17:25:00 -0500
@@ -221,7 +242,7 @@
   `Safety Car Collidable` (default 1) makes it immovable. The collision pass then applied
   `c->vel += q·e/m40` and the lead car went **35.3 → 2.5 m/s in one `coll_pass`** with
   `thr=1.00 brk=0.00`; the field queued behind it via `keep_gap()` lowering `cap_b` (the
-  "traffic ceiling of the target speed") to 5/9/11 m. Fix `ae01e44` restricts the rival to
+  "traffic ceiling of the target speed") to 5/9/11 m. Fix `90b5511` restricts the rival to
   `g_lead.on || g_lead.park_ok`. RF1 defines `[AUX]`, so it is unaffected.
 - Recorded the **diagnostic lesson** that mattered most: `impact_damage()` is a no-op for AI while
   `g_ai_spared` (spec_contact 11.1, phases 1/3), so `incident:`/`colbox` showed *nothing* while
@@ -248,7 +269,7 @@
   `Race begins (type 7, N AI)` line next to a crash number.
 - Recorded the three **smoke/packaging tooling fixes** these traps produced (staging self-copy
   abort, missing RF1 cache seeding, UI smoke discarding the cache) as I9/K1/K2 evidence in
-  `docs/MISSION.md`, plus the I9 result (both zips verify PASS from `137d8ea`, `dirty=false`).
+  `docs/MISSION.md`, plus the I9 result (both zips verify PASS from `3b23340`, `dirty=false`).
 
 ## 2026-12-10 18:34:38 -0500
 
@@ -259,7 +280,7 @@
   the car was posed 3.33 m from its neighbour inside a r≈2.5 m collision sphere, and the solver
   released that overlap at the green. Discriminator per model recorded (Porsche's floor is under
   `Instance=DEBRIS6` and stays clean), plus the safety check that all 73 EXPO-only mesh names are
-  showroom variants. Fix `89e87d0` (`GenCtx.race` cuts `<EXPO>` for `VARIANT_RACE`).
+  showroom variants. Fix `23f6a2d` (`GenCtx.race` cuts `<EXPO>` for `VARIANT_RACE`).
 - Recorded the **verification matrix**: GTR2 normal `pass=3 fail=0` (Donington 32→8, Barcelona
   46→23, Dubai player-crash 1→0), GTR2 quick PASS ×4 (10/3/11 + one 30 outlier vs 13 before),
   RF1 normal 2/2 PASS (`crash-track=0`), UI smoke PASS — and the residual mechanism-2 defects
@@ -281,7 +302,7 @@
   posed 3.33 m from its neighbour inside that car's r≈2.5 m collision sphere, and the solver
   releases the overlap as a ~60 m/s impulse at green. Also explains the uniform "+2.3 m x"
   offset as the AIW `Pos` being the body's front point R, not the CG. Facts and hypothesis are
-  labelled separately. Commit `fc466c4`.
+  labelled separately. Commit `38433ff`.
 - Added topic `autotest-log-forensics.md`: headless run recipe, the `autotest.txt` word table,
   the **`drive`/`fxdrive` requirement** (with `race` alone cars stay `ST_GARAGE` and grid
   probes never fire — cost two wasted runs), the `fs_rotate(..., 3)` **log-destruction trap**
@@ -301,7 +322,7 @@
 
 ## 2026-12-10 16:20:00 -0500
 
-- Added topic `gtr2-car-physics-files.md`: the `.car`->`.hdc` chain, the per-game extensions (GTR2 `.eng`/`.tyr` vs rFactor `.ini`/`.tbc`, `.grb` gears), the K12 no-torque/no-movement symptoms and fix (`c7e5f2c`), and GTR2's no-rFm layout. Evidence: `evidence/k12_*`.
+- Added topic `gtr2-car-physics-files.md`: the `.car`->`.hdc` chain, the per-game extensions (GTR2 `.eng`/`.tyr` vs rFactor `.ini`/`.tbc`, `.grb` gears), the K12 no-torque/no-movement symptoms and fix (`f3a64fb`), and GTR2's no-rFm layout. Evidence: `evidence/k12_*`.
 
 ## 2026-12-10 14:05:00 -0500
 

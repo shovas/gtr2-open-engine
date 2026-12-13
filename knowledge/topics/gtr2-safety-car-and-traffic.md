@@ -7,7 +7,7 @@ queued behind them. `crash-track` for that track swung between 3 and 30 across r
 code, and `ai_lap_max` stayed 0. Earlier notes blamed a "field jam at Barcelona (675, z≈3)" —
 **that label was wrong**: the log in question (`686/686 meshes`) is Donington's.
 
-## Root cause (evidenced, fixed in `ae01e44`)
+## Root cause (evidenced, fixed in `90b5511`)
 A **stationary, solid safety car parked on the racing line.**
 
 - `PhysRival.id == -2` is the safety car (`game/physics.h`, `PhysImpact.rec_id`). The
@@ -52,7 +52,7 @@ slip) on a **dry** track (`wetness 0.00`) because the car was held by the obstac
 | Traffic cap on the leader | **No** — `A=500 B=999999` (both unlimited) at the moment it stopped |
 | Speed lost in the AI's own passes | **No** — probing after `ai_call_passes` logged nothing; it is `coll_pass` |
 
-## Fix (`ae01e44`)
+## Fix (`90b5511`)
 `set_traffic()` now adds the safety-car rival only when `(g_lead.on || g_lead.park_ok)`:
 actually leading, or parked at a real `[AUX] 1`. A deployed safety car stays collidable
 everywhere; a parked one stays solid only where it is known to be off the line.

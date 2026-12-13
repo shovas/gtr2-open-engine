@@ -36,7 +36,7 @@ pos = g_grid[index]
 
 Extrapolation stays in the same column, so it can never produce a "between the rows" z.
 Diagnostic line `track_grid: <how> given= used= on= count= size= start_loc= pos= yaw=`
-(`how` = `grid` | `clamped` | `extrap` | `alt`) added in `fc466c4`.
+(`how` = `grid` | `clamped` | `extrap` | `alt`) added in `38433ff`.
 
 ## Slot assignment — `game/ai.c`
 
@@ -90,7 +90,7 @@ With `front_z ≈ -2.3` this yields `q ≈ (-0.003, -2.32)`, i.e. `Δ = (+2.32, 
 (+2.08 .. +2.78 in x, ±0.02 in z). So the AIW `Pos` is the body's front, and the
 difference between it and `b->pos` is expected.
 
-## K11 root cause (evidenced 2026-12-10, `fc466c4`)
+## K11 root cause (evidenced 2026-12-10, `38433ff`)
 
 **Fact — the bad pose.** Entry `d=4` is `04004_GT_SALEEN_S7R.car`. Its stage log:
 
@@ -148,7 +148,7 @@ Two candidate explanations for -8.750, both still open:
 Discriminating them needs either a `front_z` log at `spin.c:5125`/`5144` or a dump of the
 Saleen's part list and per-part z extents.
 
-## Fix (2026-12-10, `89e87d0`): `<EXPO>` is a showroom condition
+## Fix (2026-12-10, `23f6a2d`): `<EXPO>` is a showroom condition
 
 `expand_gen_line()` (`game/spin.c:2608`) implements the GEN line's condition tokens: one that
 does not apply writes `//` and the rest of the line becomes a comment. It handled `ID`, `VEHDIR`,
@@ -195,4 +195,4 @@ Safety was checked before cutting: all **73 EXPO-only mesh names** are `_EXPO` /
 - Smoke summaries: `evidence/gtr2_smoke_normal_summary.txt`, `k11_expo_fix_quick_run{1,2}.txt`,
   `rf1_smoke_normal_summary.txt`, `k12_gtr2_normal.txt` (pre-fix)
 - `dist/rfpc/run/log*.txt` (stage probes), `dist/rfpc/run/hatdump.bin` (HAT dump)
-- Commits `fc466c4` (probes + root-cause analysis), `89e87d0` (fix)
+- Commits `38433ff` (probes + root-cause analysis), `23f6a2d` (fix)

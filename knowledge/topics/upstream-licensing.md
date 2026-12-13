@@ -4,7 +4,7 @@ _Audited 2026-12-11. Evidence-based project analysis, not legal advice._
 
 **Decision (2026-12-11): Option B — rebase onto 0.8.1 so the codebase becomes MPL-2.0 — plus CC BY-SA 4.0
 for documentation/knowledge/art.** Tracked as `docs/MISSION.md` workstream P (P1 measurement done, P2 asset
-tracking fixed in `8874de2`, P3 merge → P4 relicense → P5 gates → P6 closeout). Until P3–P5 complete, the
+tracking fixed in `21567f4`, P3 merge → P4 relicense → P5 gates → P6 closeout). Until P3–P5 complete, the
 tree is mid-transition: the inherited files remain GPL-3.0-or-later and no MPL claim may be made.
 
 ## Summary
@@ -47,7 +47,7 @@ tree is mid-transition: the inherited files remain GPL-3.0-or-later and no MPL c
 - Name rule (from the new NOTICE): a modified version does not present itself as a version of
   Open-rFactor; it may say what it was made from ("modified from Open-rFactor, by retromodding90",
   with the URL); `game/project.h`'s `PROJECT_MODIFIED` is the mechanism — **ours is `"Open-GTR2"`**
-  (applied 2026-12-11, commit `777f2bd`; log line verified by smoke).
+  (applied 2026-12-11, commit `53526b8`; log line verified by smoke).
 - MPL-2.0 §3.3 (Larger Work, read from the shipped LICENSE): a combination may be distributed under
   your terms provided the Covered Software also complies with the MPL; when the combination includes
   Secondary Licensed works and the Covered Software is not "Incompatible With Secondary Licenses",

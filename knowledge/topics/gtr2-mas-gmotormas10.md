@@ -3,7 +3,7 @@
 ## What
 GTR2's menu/UI assets live in `UIData/*.mas` archives whose magic is `GMOTORMAS10` with **type 0** —
 a different directory layout from rFactor's classic MAS. `mas_load()` in `game/mas.c` dispatches on the
-magic and reads them with a dedicated type-0 loader (commit `143c1d0`); the classic rFactor loader is
+magic and reads them with a dedicated type-0 loader (commit `1c5b630`); the classic rFactor loader is
 untouched (RF1 regression: `archives 6 files 629` stays as before).
 
 ## Format (as implemented; clean-room, from the files themselves)
@@ -22,7 +22,7 @@ untouched (RF1 regression: `archives 6 files 629` stays as before).
 
 ## Source / evidence
 - Code: `game/mas.c` (`mas_load()` dispatch + type-0 loader).
-- Commits: `143c1d0` (loader), `cc8cf02` (layer cap).
+- Commits: `1c5b630` (loader), `2c0d894` (layer cap).
 - Evidence: `$HOME/tmp/opencode/evidence/` — GTR2 UI smoke logs (`h5_ui_smoke_*.txt`),
   menu screenshots `gtr2_ui_menu_{quick,normal}.png`.
 - Read-only menu definition: `$HOME/tmp/opencode/game-installs/GTR2Steam/UIData/gtr2ui.mnu`.

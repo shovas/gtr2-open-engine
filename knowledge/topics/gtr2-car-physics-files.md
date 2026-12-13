@@ -19,7 +19,7 @@ The formats are the **same families**: `.eng` carries `RPMTorque=(rpm, ...)` lin
 engine `.ini` (64 points in the Viper's); `.tyr` carries `[SLIPCURVE] Name=/Step=/Data:` exactly like
 `.tbc`; `.grb` carries `[GEAR_RATIOS] ratio=(a,b)` which `load_gears()` already parses.
 
-## Symptoms when the extensions don't match (before commit `c7e5f2c`)
+## Symptoms when the extensions don't match (before commit `f3a64fb`)
 - `physics, reading notes: engine not found (X.INI); engine: no RPMTorque point; tyres not found (…);
   tyres: the port's default compound; the port's fallback: EngineInertia`
 - vehicle sheet: `engine …:0.0 kW at0 rpm,0.0 N m at0 rpm` -> **no torque**: after the green the field
@@ -27,7 +27,7 @@ engine `.ini` (64 points in the Viper's); `.tyr` carries `[SLIPCURVE] Name=/Step
   retires them (`ret=2`); the player's `fxdrive` shifts gears but never moves. Catalog shows `0 TBC`.
 - RF1 on the same build races normally (AI paths 3.4-4.8 km, `ai_lap_max=1`) — that contrast isolated it.
 
-## The fix (commit `c7e5f2c`)
+## The fix (commit `f3a64fb`)
 - `game/physics.c` `engine_text()`: the engine lookup tries `.INI` then **`.eng`** (same `find_from_hdv`).
 - `game/content.c` `visit_vehicles()`: the TBC registry collects `*.tbc` **and `*.tyr`** (same
   brand-name match in `vref_tbc_find`, `game/vehrefs.c`).

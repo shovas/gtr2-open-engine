@@ -43,8 +43,8 @@ histories"*. **A sync is therefore a cherry-pick, not a merge.** (Remote: `upstr
 
 **Worked example — the first sync, 2026-12-12:** upstream's `63c6c25` and `18a0db3` fixed the two things that
 broke CI here (`tools/code_quality.py`, which `ec971ca` shipped syntactically broken, and
-`tools/filefuzz/whole_ai.c`'s missing `#include "../../game/ai_formwatch.c"`). Cherry-picked as `4e960fe` and
-`05e435b`; both files then matched `upstream/main` byte for byte; `compileall` and `filefuzz` went from failing
+`tools/filefuzz/whole_ai.c`'s missing `#include "../../game/ai_formwatch.c"`). Cherry-picked as `34fd903` and
+`504921b`; both files then matched `upstream/main` byte for byte; `compileall` and `filefuzz` went from failing
 to green. Evidence: `evidence/q1_upstream_merge.log`.
 
 **Drift check:** `git log --oneline <last-sync-sha>..upstream/main` empty means we are caught up on the

@@ -164,7 +164,7 @@ than a port bug. The remaining way to prove it outright is to parse the install'
 is `686/686 meshes`, Donington). Ground there is present and sane (heights −1.03…−0.60), and the
 cause turned out to be a **stationary safety car (`PhysRival.id == -2`) parked on the racing line**
 at (676.4, 3.7), solid because `Safety Car Collidable` defaults to 1 and no GTR2 AIW defines
-`[AUX]`. Fixed in `ae01e44`. Do not re-open this as a ground question.
+`[AUX]`. Fixed in `90b5511`. Do not re-open this as a ground question.
 
 Barcelona's own crashes remain mechanism 2: 19 relocations with the player looping at a **new
 scene gap (−390, −196)** — `hatdump` gives 0 input and 0 output triangles there.
@@ -279,7 +279,7 @@ ground (`ship_hat_load`) and consult it **only where the port's own ground has n
 it answers, a track without the file (RF1) is untouched, and `Always Rebuild HAT` turns the fallback
 off exactly as it turns the game's read off.
 
-**Two bugs the first version had, both found by running it** (`e9f5bc9`):
+**Two bugs the first version had, both found by running it** (`902c685`):
 
 1. **`scn` is the scene's whole `.trk` path, not its stem.** The cache names its files the same way
    and `ground_cache_path()` already works the stem out (last component, up to the first dot); my
@@ -448,7 +448,7 @@ quoted from byte 8 in this document before today is wrong.
   fallback's) is this bug, not a content difference.
 - The **three tracks that regressed when the fallback was enabled** — `NBarcelona 78→252`,
   `3Enna 87→163`, `3Estoril 25→53` — are the prime suspects for the same cause.
-  **Re-run at `e3745f6` (2026-12-12, `--timeout 150 --jobs 1`): `NBarcelona 15`, `3Enna 2`,
+  **Re-run at `0e22737` (2026-12-12, `--timeout 150 --jobs 1`): `NBarcelona 15`, `3Enna 2`,
   `3Estoril 17` — all three PASS** (`green=1 player-crash=0 nan-pose=0`, `ai_path=4854–6039`), far below
   the recorded peaks, so the regression no longer reproduces at this HEAD (`evidence/s5_three_tracks.txt`).
   The seam step above is the part that is still open.

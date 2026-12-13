@@ -890,7 +890,7 @@ int ai_sc_rival(PhysRival *r) {
     /* Only solid where it is known to be off the racing line: parked at [AUX] 1 (in the pits), or actually
        leading. No GTR2 AIW defines [AUX] at all (34/34), so park_ok is false there and the fallback
        (lead_park_wp) left the parked safety car ON the line - an immovable body cars smashed into at
-       full speed, which queued the whole field behind it (K11, Donington (676.4, 3.7), fix ae01e44). */
+       full speed, which queued the whole field behind it (K11, Donington (676.4, 3.7), fix 90b5511). */
     if (!(g_lead.on || g_lead.park_ok)) return 0;
     memset(r, 0, sizeof(*r));
     memcpy(r->pos, b->pos, sizeof(r->pos));

@@ -44,5 +44,5 @@
 - Scripts: `scripts/release_provenance.sh`, `package_*.sh`, `verify_release_artifact.sh`,
   `make_release.sh`, `build_pc_msvc_full.sh` (I8 header, J1 pool, J2 priority, J3 `--out`).
 - Evidence: `dist/*/BUILD_INFO.txt`, `evidence/j1_jobs{1,8}.log`, `evidence/i3_msvc_build.log`.
-- Commits: `970838b` (provenance + dirty guard), `6ca495c` (verifier), `7a5f248` (MSVC embed/pool),
-  `87e2a86` (orchestrator).
+- Commits: `1bf885a` (provenance + dirty guard), `2a32592` (verifier), `fc938a5` (MSVC embed/pool),
+  `d4e4c58` (orchestrator).
