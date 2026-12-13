@@ -91,6 +91,23 @@ _Priority order: **Q → R → S → T**, with **U** whenever a Windows host app
   - **Decision, recorded (a revision of this task as planned):** `/home/agentshare` (53 in 19 files) and the `gtr2.1` decomp-project name are **kept**. They carry no personal identifier; `/home/agentshare` is one of the local exceptions `AGENTS.md` names and `scripts/check_docs.py --mode normal` *requires* in `AGENTS.md` and `DEPENDENCIES.md`; the `gtr2.1` mention **is** the clean-room constraint ("do not copy from it"), worth more published than hidden; and redacting them here while the checker demands them there would give knowledge two spellings of one path, against discipline §4's exact retrieval context.
   - **Acceptance:** no local account name left: `git grep -oE '/home/[A-Za-z0-9_]+' | sort | uniq -c` lists only `agentshare` (the documented exception) — this record spells the name `<account>` for that reason; the scripts still run (one build + one smoke); `check_docs --mode full` `status=OK`. **Met.** (A later review (T5, F9) found the count had crept back to 9 in these two files *because they recorded the measurement*; redacted 2026-12-12, now 0.)
   - **Evidence:** `evidence/r1_paths.txt`, `r1_build_after_path_change.log`, `r1_smoke_after_path_change.txt`. **Depends on:** nothing.
+  - **Amendment (2026-12-13, found by re-checking the acceptance after R10):** R1 had only removed *this*
+    account's name, so **two machine-local paths naming OTHER people's home directories on the shared lab host
+    survived it** — and the MSVC build was silently depending on both:
+    `VS2010_ROOT`'s default (`build_pc_msvc.sh:44`, `build_pc_msvc_full.sh:30`) and the `SDL3.dll` candidate
+    that actually **wins** in `build_pc_msvc_full.sh:727` (the first candidate, our own `sdl3-build` tree,
+    does not exist — every MSVC link reached into another account's home, through a `find` that also took over
+    two minutes when the first candidate was missing). **Fixed without breaking this host:** both defaults now
+    point at `$HOME/tmp/opencode/vs2010` (a symlink to wherever the tree really lives here) and
+    `$HOME/tmp/opencode/sdl3/SDL3.dll` (copied); a different machine sets `VS2010_ROOT` and drops its own DLL
+    in the same place (`DEPENDENCIES.md` says so). **Proven, not assumed:** the release chain rebuilt with
+    `MAKE_RC=0` and both zips `verify: PASS`, the build log shows `VS2010_ROOT=$HOME/tmp/opencode/vs2010` and
+    `SDL3 import lib generated from $HOME/tmp/opencode/sdl3/SDL3.dll`, gate 6's two smokes PASS
+    (RF1 `crash-track=0 ai_path=2972`, GTR2 `crash-track=7` under a gate of 25), and
+    `git grep -n '<account>|<account>|<host>'` → **nothing**.
+    **Acceptance now genuinely met:** the tree's machine-local paths are only the documented exceptions
+    (`/home/agentshare`, `../Open-rFactor`, `../isimotor`).
+    **Evidence:** `evidence/r1_paths_proof.log`.
 - **R2 [x] P0 — `SECURITY.md` → this repository — done 2026-12-12.** It now names **this** repository's advisory URL (`https://github.com/shovas/gtr2-open-engine/security/advisories/new`), says which version is supported (the newest release of **this** repository, with `VERSION` explained as the *inherited* engine version `0.8.1`, not this project's release number), and scopes the report to `rfpc.exe` + this repository's code + the release packages, with upstream's launcher explicitly **out** of scope. The fallback sentence covers the case where private vulnerability reporting is not yet enabled (R8 pairs with it).
   - **Acceptance:** no `retromodding90/Open-rFactor` URL left in `SECURITY.md`; `check_docs` OK. **Met** (`git grep -c 'retromodding90/Open-rFactor' -- SECURITY.md` → 0; `status=OK`).
   - **Evidence:** `evidence/r2_security.md`. **Depends on:** R8 for enabling the button (the text already instructs the fallback).
