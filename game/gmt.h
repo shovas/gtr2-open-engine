@@ -15,6 +15,8 @@
 #define GMT_STAGE_NO_REDUCE 0x1u   /* exempt from the detail mip skip */
 #define GMT_STAGE_TARGET 0x2u      /* render target (gauges) */
 #define GMT_STAGE_MIPS 0xCu        /* 0x4 / 0x8: mips wanted (with the MIP Mapping option), mip_levels levels */
+#define GMT_STAGE_MIPFILTER1 0x10u /* mip filter 1 (nearest level) when the mips are on */
+#define GMT_STAGE_MIPFILTER2 0x20u /* mip filter 2 (two blended levels) when the mips are on */
 #define GMT_STAGE_KEY 0x80u        /* colour key (key) and alpha test */
 #define GMT_STAGE_ANIM 0x40000u    /* animation parameters without frames */
 

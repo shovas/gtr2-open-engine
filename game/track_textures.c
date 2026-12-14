@@ -78,7 +78,11 @@ int borrowed(unsigned tex) {
 int stage_mip_mode(const GmtStage *g) {
     float tf;
     if (settings_value("MIP Mapping", 1.0f) <= 0.0f || !g || !(g->flags & GMT_STAGE_MIPS) || g->mip_levels == 1) return 0;
-    /* 1 the nearest level, 2 two blended, 3..6 the anisotropic X2..X16 (gfx_tex_file). */
+    /* Y1/A1: the stage's own mip filter wins when set (spec_modeles_voiture 4.4: 0x10 -> 1, 0x20 -> 2, when the
+       mips are on); else 1 the nearest level, 2 two blended, 3..6 the anisotropic X2..X16 (spec_shaders 6.7,
+       gfx_tex_file). */
+    if (g->flags & GMT_STAGE_MIPFILTER1) return 1;
+    if (g->flags & GMT_STAGE_MIPFILTER2) return 2;
     tf = settings_value("Texture Filter", 1.0f);
     return tf >= 1.0f ? 1 + (int)(tf < 5.0f ? tf : 5.0f) : 1;
 }

@@ -2,6 +2,24 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-14 17:05:00 -0500
+
+- **CI parity is complete on a Linux host: all eight `build-check.yml` steps run locally, libFuzzer
+  included.** `scripts/fetch_fuzzclang.sh` (new) fetches clang + its libFuzzer runtime **without
+  root** (`dnf download` → rpm2cpio into `build/clang`, SHA-256 manifest, a canary that must build and
+  run a fuzzer target; re-fetch proof: 10 s), and `ci_preflight.sh` picks it up automatically —
+  measured: netfuzz 348k and filefuzz 847k libFuzzer runs per 61 s, preflight `mode=normal` with
+  **zero skips**.
+- **`tools/check_all.py` gained `--mode quick|normal|full`** (quick = the no-build checks, ≤60 s —
+  measured 25.9 s), so the "everything in one command" tool follows the project's mode rule.
+- **The RF1 smoke can sweep its roster:** `scripts/smoke_rf1_wine.sh --tracks/--cars` (GTR2's flags,
+  RF1's `.veh`/`.gdb` reality — 272 cars enumerated), enabling the RF1 roster sweep.
+- **The GTR2 mod flow works end to end:** a mod zip in `Mods/` is mounted and a car that exists only
+  in the archive races (PASS) — steps and log lines in `knowledge/topics/gtr2-mod-flow.md`.
+- **Track textures follow the spec's lookup order** (`base_file`: `.DDS` first, then the name's own
+  extension — it used to disagree with the spec and with the car path); and a stage's own mip-filter
+  flags (0x10/0x20) now override the texture filter when set (spec 4.4).
+
 ## 2026-12-14 11:30:00 -0500
 
 - **Smoke runs now survive being killed — `--skip-done` and persistent verdicts.**

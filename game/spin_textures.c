@@ -291,11 +291,16 @@ static int stage_mips(const TexUse *use) {
     return settings_value("MIP Mapping", 1.0f) > 0.0f && (use->flags & GMT_STAGE_MIPS) && use->mip_levels != 1;
 }
 
-/* How the levels of a mipped compressed map are sampled (spec_shaders 6.7): Texture Filter "Bilinear" takes the
-   nearest level (1), "Trilinear" blends two (2), the anisotropic ones X2..X16 blend two with that anisotropy (3..6;
-   the Vita's backend has no anisotropy and samples them as 2). */
-static int mip_mode(void) {
-    float tf = settings_value("Texture Filter", 1.0f);
+/* How the levels of a mipped compressed map are sampled. Y1/A1: the stage's own mip filter wins when it is set
+   (spec_modeles_voiture 4.4: 0x10 -> 1 nearest level, 0x20 -> 2 two blended, "when the mips are on"); otherwise
+   spec_shaders 6.7's Texture Filter decides: "Bilinear" takes the nearest level (1), "Trilinear" blends two (2),
+   the anisotropic ones X2..X16 blend two with that anisotropy (3..6; the Vita's backend has no anisotropy and
+   samples them as 2). */
+static int mip_mode(unsigned flags) {
+    float tf;
+    if (flags & GMT_STAGE_MIPFILTER1) return 1;
+    if (flags & GMT_STAGE_MIPFILTER2) return 2;
+    tf = settings_value("Texture Filter", 1.0f);
     return tf >= 1.0f ? 1 + (int)(tf < 5.0f ? tf : 5.0f) : 1;
 }
 
@@ -307,7 +312,7 @@ static GlTex rgba_or_dxt(const char *file, const Image *img, int dxt, const TexU
     size_t n = 0;
     uint8_t *dds = dxt != DDS_NONE ? glview_auto_dxt_rgba(file, img->rgba, img->width, img->height, dxt, use->flags, mips, &n) : 0;
     if (dds) {
-        GlTex t = glview_upload_encoded_mips(file, dds, n, 1, mips ? mip_mode() : 0);
+        GlTex t = glview_upload_encoded_mips(file, dds, n, 1, mips ? mip_mode(use->flags) : 0);
         free(dds);
         *format = dxt;
         return t;
@@ -353,7 +358,7 @@ GlTex make_tex(const char *file, TexSrc *src, const TexUse *use, int skip, int m
         if (compressed && mips && !opaque && (!tiled || glview_dds_has_chain(data, size))) {
             /* The file's own mip chain, kept compressed as the game samples it (spec_modeles_voiture 5.3, spec_shaders
                6.7). A repeated map that cannot have it is decoded below. */
-            tex = glview_upload_encoded_mips(file, data, size, 1, mip_mode());
+            tex = glview_upload_encoded_mips(file, data, size, 1, mip_mode(use->flags));
         }
         if (!tex.tex && (!compressed || (mips && tiled))) {
             /* Decoded on the CPU: its texels must fit the newlib heap beside the file (port; PORTING "The newlib
@@ -941,7 +946,7 @@ static unsigned upload_stage(const GmtStage *st, int file) {
                     src.data = 0; /* freed by image_reduce */
                 }
                 if (dds) {
-                    g = glview_upload_stage(files[t], dds, n, 0, mips ? mip_mode() : 0, 0);
+                    g = glview_upload_stage(files[t], dds, n, 0, mips ? mip_mode(st->flags) : 0, 0);
                     free(dds);
                 } else if (src.data) {
                     if (!glview_stage_keeps_alpha(src.talpha, src.dxt, st->flags, src.w, src.h)) {
@@ -976,7 +981,7 @@ static unsigned upload_stage(const GmtStage *st, int file) {
                         ckey = glview_file_key(files[t], src.data, src.size, st->flags, ckey, skip);
                     }
                 }
-                g = glview_upload_stage(files[t], src.data, src.size, skip, mips ? mip_mode() : 0, ckey);
+                g = glview_upload_stage(files[t], src.data, src.size, skip, mips ? mip_mode(st->flags) : 0, ckey);
             }
             free(src.data);
             peak_watch(files[t], size);

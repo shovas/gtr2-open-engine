@@ -1,5 +1,18 @@
 # Knowledge Changelog
 
+## 2026-12-14 17:05:00 -0500
+
+- **The X–AA plan's first half landed (14 tasks) — what is now true:** CI parity is **complete**
+  (rootless clang via `scripts/fetch_fuzzclang.sh`; preflight normal with zero skips); `check_all.py`
+  has `--mode`; the RF1 smoke has roster flags; the **GTR2 mod flow is proven end to end**
+  (`topics/gtr2-mod-flow.md` — archive-only car raced, with the `brings 0 VEH` counter nuance);
+  the **fidelity gap list exists** (`evidence/y1_fidelity_gaps.md`: A1–A13/B1–B12/C, spec↔code) and
+  its first fixes are in (stale notes struck; the track texture search order corrected to the spec's
+  `.DDS`-first; stage mip-filter flags 0x10/0x20 honoured); the **multiplayer state is recorded**
+  (`topics/multiplayer-state.md` — built and fuzzed, never session-verified here); both ISI archives
+  are indexed (`topics/isi-simwiki-archives.md`); binary-TRK decided **not needed locally** (380
+  `.trk`, 0 binary); tagging stays shelved. Mission `docs/MISSION.md` is the X–AA plan (Q–W archived).
+
 ## 2026-12-14 16:45:00 -0500
 
 - **Workstream W completed and the next plan (X–AA) written — what is now true.** The roster
