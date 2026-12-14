@@ -19,7 +19,7 @@ This file is the **source of truth** for the current mission status and the deta
 ## Constraints (non-negotiable)
 - Clean-room only: no original game code/assets or decompiled original-binary output committed or copied into the repo.
 - Read-only game installs; use writable copies under `$HOME/tmp/opencode/game-installs/` for tests.
-- Prefer relative paths in tooling/scripts; accept explicit path args/env overrides; document unavoidable local absolute paths.
+- Prefer relative paths in tooling/scripts; accept explicit path args/env overrides; document unavoidable local absolute paths. **Never write a machine-absolute path into a tracked file** (history hygiene: two scrubs, R10 + 2026-12-14 — use `$HOME` prose or `<account>` placeholders; discipline §14).
 - Keep port additions explicit (`game/port.h`-style named toggles).
 - **No push without a new, fresh, explicit instruction in the current prompt** (committing is fine and expected; approval never carries over between prompts — `.githooks/pre-push` enforces it). Commit meaningful increments locally; split into auditable slices.
 - Tooling defaults: `--jobs=N` (physical cores), `--nice` (10), `--ionice` (3/idle); continuous logging <=1 line/sec/channel; benchmark material jobs (elapsed, peak RSS, IO). Recurring checks support `--mode quick|normal|full` (quick <=60 s, normal <=5 min, full only on explicit request).

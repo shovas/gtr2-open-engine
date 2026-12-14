@@ -380,6 +380,30 @@ ceiling with current usage and exits 1 when a hard ceiling has <10% headroom (se
   `smoke_gtr2_wine.sh` untouchable for its whole duration; schedule such edits for after the
   completion notification).
 
+## 14. Hardcoded Paths Never Enter a Tracked File
+
+**Rule:** never write a machine-absolute path (`/home/<name>/…`, `C:\…`, a host name inside a path)
+into any file that will be committed. Use, in this order:
+
+1. **Repo-relative** paths for anything inside the repository (`game/`, `scripts/`, `evidence/…`).
+2. **`$HOME`-style prose** for user-level locations in documentation (`$HOME/tmp/opencode/…`), so the
+   text is true for every reader without naming an account.
+3. **Placeholders** (`/home/<account>`, `<host>`) when a historical or example path must be shown.
+
+Absolute paths belong where they cannot leak: the **environment** (env vars, `--root` arguments at
+runtime) and the **evidence directory** (`$HOME/tmp/opencode/evidence/`, which is never committed).
+Tool *output* often contains absolute paths — keep that output in the evidence directory, not in the
+repository.
+
+**Why this is a rule and not a preference (two scrubs):** hardcoded path names end up in git history
+permanently, and removing them means rewriting every commit. R10 (2026-12-12) scrubbed the first
+account name out of all history; a second `git filter-repo` pass was needed on 2026-12-14 because a
+committed test artifact (the quoting-bug incident, §13) and two older scripts/docs had re-introduced
+machine paths that R10 never targeted. Each scrub changes **every commit hash** from the first
+affected commit onward, invalidating every hash cited in missions, evidence and archives. Prevention
+(one relative path) costs nothing; the cure costs a history rewrite.
+
+
 Your goal is not to maximize uninterrupted execution, completed tasks, code changes, experiments, or token expenditure.
 
 **Your goal is to maximize verified, meaningful progress toward the project's objectives.**
