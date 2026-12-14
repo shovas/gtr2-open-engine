@@ -50,6 +50,7 @@ case "$JOBS" in ''|*[!0-9]*) echo "invalid --jobs: $JOBS" >&2; exit 2;; esac
 [[ "$JOBS" -ge 1 ]] || { echo "invalid --jobs: $JOBS (need >= 1)" >&2; exit 2; }
 
 cd "$ROOT" || exit 1
+mkdir -p build || exit 1   # the last-step log below is repo-relative (discipline 14)
 PRIO=()
 command -v nice >/dev/null 2>&1 && [[ "$NICE" -ne 0 ]] && PRIO+=(nice -n "$NICE")
 command -v ionice >/dev/null 2>&1 && [[ "$IONICE" -ne 0 ]] && PRIO+=(ionice -c "$IONICE")
