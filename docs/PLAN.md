@@ -16,7 +16,7 @@ Plan created from the documentation review; progressed without blocking on decis
 ## Phase 2 — Reference knowledge
 - [x] Knowledge skeleton + topics created: `open-rfactor-porting.md`, `local-test-installs.md`, `authoritative-copies.md`, `codebase-strategy.md`.
 - [x] Knowledge index/sources/summary/changelog updated.
-- [ ] Deep index ISI docs archive / simwiki PDFs / conversion tool internals into topic files (ongoing).
+- [ ] Deep index ISI docs archive / simwiki PDFs / conversion tool internals into topic files (ongoing; **first bounded pass 2026-12-14** — both archives mapped with exact paths in `knowledge/topics/isi-simwiki-archives.md`).
 
 ## Phase 3 — Test-install workflow
 - [x] `scripts/prepare_test_install.py` validates source and plans/copies writable test installs outside repo (dry-run default; `--execute` required for copy). Evidence: dry-run against `../isimotor/GTR2Steam` resolved source and found `GameData`.

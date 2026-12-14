@@ -29,6 +29,8 @@ Master discovery index. Keep <=16 KiB. Update when new sources/topics are examin
 
 | Multiplayer state (this checkout) | multiplayer, netplay, netcode, two-instance, LAN, direct IP, DHT, rendezvous, hole punching, internet list, dedicated server, host migration, netsim, natsim, netgap, netdht, netfuzz, protocol, spec_multijoueur, untested, session | What the inherited record claims, what CI fuzzes, what has never run here (no two-instance race), the trial tools and what stays external | [topics/multiplayer-state.md](topics/multiplayer-state.md) |
 
+| ISI & simwiki archives | isi documentation archive, simwiki, HDV, engine INI, GEN file, Bristow, Niels Heusinkveld, tyres pdf, gtr2 manual, engineers handbook, AI guide, setup guide, RFE manuals, conversion tutorial, sfx, upgrades.ini, third-party mods | First bounded index of the two `/home/agentshare` archives with exact paths: format docs (GEN/HDV/engine/SFX), the manuals, and the mod zips (local only) | [topics/isi-simwiki-archives.md](topics/isi-simwiki-archives.md) |
+
 ## Repository documentation (`docs/`, root)
 
 The map of everything else that is written down — `AGENTS.md` sends an agent here for discovery, so
