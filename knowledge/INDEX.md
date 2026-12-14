@@ -31,6 +31,8 @@ Master discovery index. Keep <=16 KiB. Update when new sources/topics are examin
 
 | ISI & simwiki archives | isi documentation archive, simwiki, HDV, engine INI, GEN file, Bristow, Niels Heusinkveld, tyres pdf, gtr2 manual, engineers handbook, AI guide, setup guide, RFE manuals, conversion tutorial, sfx, upgrades.ini, third-party mods | First bounded index of the two `/home/agentshare` archives with exact paths: format docs (GEN/HDV/engine/SFX), the manuals, and the mod zips (local only) | [topics/isi-simwiki-archives.md](topics/isi-simwiki-archives.md) |
 
+| GTR2 mod flow | mod, mods, archive, zip, mount, packaged car, Teams, launcher absent | Archive-only car loaded and raced end to end: steps, log lines, nuances | [topics/gtr2-mod-flow.md](topics/gtr2-mod-flow.md) |
+
 ## Repository documentation (`docs/`, root)
 
 The map of everything else that is written down — `AGENTS.md` sends an agent here for discovery, so
