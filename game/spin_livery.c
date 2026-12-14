@@ -246,7 +246,8 @@ static int add_livery_file(LiveryFile *out, int n, const char *dir, const char *
    Misc\<name of the DefaultLivery>; then the event's TrackLivery, the PitcrewLivery for the pit crew slots, the
    DefaultLivery. Each is the VEH folder, the prefix, the slot's suffix (ExtraN replaces "extraN") and the prefix's
    extension. Past three the rest are never tried. The game fills a short list with <material>_nnn.dds, which no
-   installed folder holds; those are not tried here (the pit box's are: pitbox_tex). */
+   installed folder holds; livery_files() fills that list below (the pit box fills its own, pitbox_tex) - this
+   comment used to say they were not tried here, which the loop below disproves (Y1/B10, verified 2026-12-14). */
 int livery_files(const LiverySet *ls, int slot, LiveryFile out[3]) {
     const char *suffix = k_generic[slot][1];
     int n = 0;

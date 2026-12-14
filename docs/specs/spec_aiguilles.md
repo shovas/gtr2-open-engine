@@ -255,7 +255,7 @@ The upgrade lines are merged before the reading (`sub_5662B0` → `sub_5641F0`).
 - **Recognition.** The port recognises the face by texture name and the display by material name, like the game. Four differences remain:
   - `same_name` removes the extension on both sides, whereas the game compares the extension when the given name has one;
   - the fallbacks `TACH_01` / `TACH_COCKPIT` / `FUEL_COCKPIT` are tried only if `Background` is absent, whereas the game also tries them after the failure of the given name;
-  - the stage flag 0x2 is not read (`gmt.c` keeps only 0x80), so the port also connects a face that the game would not animate;
+  - ~~the stage flag 0x2 is not read~~ **superseded: `gmt.c` keeps the full stage-flag word (`st->flags = stage_flags`) and `cockpit.c:1614` binds a face only on `GMT_STAGE_TARGET` (0x2)** — the port no longer connects a face the game would not animate (verified 2026-12-14, Y1/A10);
   - the face is capped at 512 px, without effect on the installed cars.
 - **Values.**
   - The speed dial follows "Speed Units", whereas the game stays **always in km/h** on the analogue one (the digital display, for its part, follows the option).
