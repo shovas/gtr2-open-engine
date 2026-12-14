@@ -84,5 +84,6 @@ Two build paths produce the Win64 `rfpc.exe`:
 
 ## Environment notes
 
+- **Resource limits — check before heavy launches:** run `scripts/check_limits.sh` (seconds; exits 1 below 10% headroom) before builds, release chains, sweeps or anything that forks/threads a lot. This session's whole chain runs with **`RLIMIT_NPROC` soft 500 / hard 1000** and Linux charges *threads* against it (one `rfpc.exe` ≈49 threads), so a 3-way Wine sweep plus a thread pool can exhaust it: the signatures are `can't start new thread` and `fork: Resource temporarily unavailable` (measured 424/500 mid-sweep; incident and method in `docs/AGENT_EXECUTION_DISCIPLINE.md` §13).
 - Prefer `$HOME/tmp/opencode` for temp/scratch (pre-created, approved). Do not hard-wire `/tmp` assumptions into tooling.
 - Tooling we add should use relative paths by default so the repo is movable/shareable; any unavoidable hard-wired path must be documented (the machine-local defaults above are the known exceptions).

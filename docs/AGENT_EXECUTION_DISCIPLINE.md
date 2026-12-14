@@ -306,6 +306,30 @@ notification still arrives, so treat the job as **killed, not finished**: inspec
 artifacts (stdout files, logs) to learn how far it got, then relaunch. A killed run that emits its
 results only at the end has produced **no verdicts at all** — partial stdout files are not results.
 
+### Resource limits: check them before creating or running heavy tools
+
+Anything that forks or threads heavily — builds, release chains, N-way parallel smokes, sweeps,
+thread pools — must be launched **after** a limit check: `scripts/check_limits.sh` prints every
+ceiling with current usage and exits 1 when a hard ceiling has <10% headroom (seconds, all
+`--mode`s identical).
+
+- **The binding limit on this host is `ulimit -u` (RLIMIT_NPROC): soft 500 / hard 1000 for the
+  entire harness chain** (`opencode` → `opencode-pty` → `bash` → every tool; read it from
+  `/proc/self/limits`), and **Linux counts THREADS against it** — one `rfpc.exe` carries ~49
+  threads, the pty ~24, so three concurrent Wine cases plus a small thread pool crosses 500 while
+  no single process looks big (measured: 424/500 with one sweep running). Count your usage from
+  `/proc/<pid>/status` (`Threads:` summed over your PIDs) — **`ps -u $USER -eLf` can return the
+  whole system's count and mislead you** (it did, once, in this session).
+- The rest of the checklist: `ulimit -n` (NOFILE), `kernel.threads-max`/`pid_max`, the cgroup's
+  `pids.max`, `MemAvailable` (not `free`'s `free`), and load vs `nproc` (a saturated host
+  additionally fails the smoke movement floors — check `uptime` before believing a run).
+- **The incident this was written for (2026-12-13):** mid-sweep under load 22, three tools died
+  with the same EAGAIN signature — `check_docs.py`: `RuntimeError: can't start new thread`;
+  `check_tracked_assets`: `fork: retry: Resource temporarily unavailable`; the harness itself:
+  `failed to spawn terminal ... Resource temporarily unavailable`. All three were NPROC
+  exhaustion, not code bugs. **Symptom → run the limit check first**, then reduce `--jobs` or
+  wait — do not retry the same launch blindly, and do not keep polling a job that cannot spawn.
+
 Your goal is not to maximize uninterrupted execution, completed tasks, code changes, experiments, or token expenditure.
 
 **Your goal is to maximize verified, meaningful progress toward the project's objectives.**
