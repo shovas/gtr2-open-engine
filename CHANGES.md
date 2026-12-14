@@ -2,6 +2,17 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-14 11:30:00 -0500
+
+- **Smoke runs now survive being killed — `--skip-done` and persistent verdicts.**
+  `scripts/smoke_{gtr2,rf1}_wine.sh` write each case's verdict to `$LOGDIR/results/<idx>` the
+  moment it completes (kept on exit), and **`--skip-done`** re-runs only the cases without one —
+  an interrupted run keeps its results and a relaunch resumes instead of starting over (three
+  roster attempts had lost *every* verdict to a temp-dir cleanup plus emit-at-end before this).
+  The GTR2 smoke also **clamps `--jobs` to the task budget** — `(ulimit −u − 150) ÷ 100`,
+  printed when it bites — because `--jobs` is parallelism against `RLIMIT_NPROC`, which charges
+  *threads*; `--jobs 1` (the gate) is never clamped.
+
 ## 2026-12-14 00:15:00 -0500
 
 - **The doc checks now enforce the project's own size rules, and the preflight shows the

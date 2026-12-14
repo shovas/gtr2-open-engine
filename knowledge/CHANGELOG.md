@@ -1,5 +1,19 @@
 # Knowledge Changelog
 
+## 2026-12-14 11:30:00 -0500
+
+- **The roster robustness work landed (W4/W5/W11/W13/W15) — what is now true:** verdicts
+  **persist** in `$LOGDIR/results/<idx>` in both smokes, `--skip-done` resumes from them, and
+  `--jobs` auto-clamps to the NPROC budget (`(ulimit −u − 150) ÷ 100`); the summarizer reads the
+  durable directory with **INTERRUPTED classified first** (`rc != 124` or `dt < 0.9 × timeout`,
+  so a killed run's `begin=0` is never a car verdict) — its own test caught two bugs (the `inf`
+  regex gap and the `car_` prefix). Discipline §13 gained two traps from real incidents: **one
+  quoting layer per shell** (a double-quoting bug put a quote-named directory inside the repo)
+  and **never name-kill processes you do not own** (the RF1 test's `pgrep -x rfpc.exe` cleanup
+  killed the roster sweep's cases — 25 INTERRUPTED rows). The sweep itself completed:
+  **145/145 parsed, 77 PASS**, with the 68 non-PASS verdicts in W2's re-run batch
+  (`evidence/roster/`).
+
 ## 2026-12-14 00:20:00 -0500
 
 - **What is now true after the release (recorded 2026-12-14):**
