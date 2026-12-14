@@ -1,5 +1,31 @@
 # Knowledge Changelog
 
+## 2026-12-14 00:20:00 -0500
+
+- **What is now true after the release (recorded 2026-12-14):**
+  (1) **Every doc is discoverable through the index.** `knowledge/INDEX.md` gained a
+  "Repository documentation" map — keyworded areas for the whole of `docs/`, the explicit list of
+  all 80 spec filenames, the root files, the hooks and the knowledge core — so the strict chain
+  `AGENTS.md → knowledge/INDEX.md → file` has **zero gaps** (two audits: reachability `f97d4aa`,
+  strict `d16fd3d`). The size rules that protect those files are no longer prose: `check_docs`
+  now fails when AGENTS.md exceeds 12 KiB or a master index exceeds 16 KiB (W6 — AGENTS had sat
+  **one byte** under the limit).
+  (2) **Resource limits are measured, not guessed.** The probe (`evidence/nproc_probe.c`) proved
+  this kernel charges **threads** to `RLIMIT_NPROC`: a single-threaded program died at its 61st
+  thread because the *user total* hit 500, and its `fork()` failed at the same wall — both
+  incident signatures from one ceiling. `scripts/check_limits.sh` derives the safe `--jobs`
+  (`(NPROC−150)÷100`); the smoke scripts **self-raise soft→hard** at startup; the user raised
+  `limits.conf` to 1024/2048 (effective at the **next login** — `pam_limits` runs at session open,
+  so running sessions keep the old values). Discipline **§13** now carries the whole waiting
+  contract: the background-result notification *is* the wait, `state="cancelled"` means
+  killed-not-finished, pause/continue must cover **all** process groups (`ps -g` selects by
+  *name* — use `ps -eo pid,pgid,sid,stat`), keep pauses to seconds, never edit a running script,
+  and never pipe a long producer into `head`/`grep` (SIGPIPE — hit twice).
+  (3) **Roster-sweep tooling and its lesson:** `--cars` on the GTR2 smoke, per-slot wine prefixes,
+  warm-cache seeding (rain-exposure bake ≈6.5 s/car at load 10), and the durable finding that an
+  **emit-at-end run killed mid-way has zero verdicts** (three attempts, three times) — which is
+  why the mission's W4 (persist per-case verdicts + `--skip-done`) exists.
+
 ## 2026-12-13 15:05:00 -0500
 
 - **Workstream V (the objective-review session): what is now true and should not be re-derived.**

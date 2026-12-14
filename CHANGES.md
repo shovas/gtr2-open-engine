@@ -2,6 +2,30 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-13 23:15:00 -0500
+
+- **Resource-limit tooling for heavy runs: `scripts/check_limits.sh`.** Run it before a build,
+  sweep or anything that forks a lot: it prints every ceiling with current usage, **exits 1 below
+  10% headroom**, and prints the **safe `--jobs`** for racing smokes (`(NPROC − 150) ÷ 100`).
+  This host needed it — the whole session runs under `RLIMIT_NPROC` (soft 500 / hard 1000 from
+  `/etc/security/limits.conf`; raised to 1024/2048 on 2026-12-13, effective at the next login)
+  and **Linux charges *threads*** against it, so a 3-way Wine sweep sits near ~450/500 (one racing
+  `rfpc.exe` ≈100 tasks). The smoke scripts now **raise soft → hard themselves** at startup (no
+  root needed), `ci_preflight` shows the numbers as an informational line that never fails it, and
+  the failure signatures it prevents are `can't start new thread` /
+  `fork: Resource temporarily unavailable`.
+
+## 2026-12-13 20:45:00 -0500
+
+- **The GTR2 smoke can sweep the whole car roster: `--cars <csv|all>`** on
+  `scripts/smoke_gtr2_wine.sh` rebuilds the case list as `--tracks` × every `.car` under the game
+  root (exact filename case preserved — 14 files are uppercase `.CAR`), cases named
+  `car_<file stem>`, normal verdicts. Two fixes the validation run forced: fresh run dirs now
+  **seed the whole warm cache** (SPIR-V *and* the rain-exposure maps — baking one costs ~6.5 s per
+  car at load 10 and was blowing fresh dirs' timeouts before the race even began), and concurrent
+  runs use **one wine prefix per slot** instead of per case (a 145-car sweep warms 3 prefixes, not
+  145; the cross-display `BadWindow` argument from V6 is unchanged).
+
 ## 2026-12-13 14:55:00 -0500
 
 - **Concurrent smoke runs no longer freeze or crash.** `scripts/smoke_{rf1,gtr2}_wine.sh --jobs N`

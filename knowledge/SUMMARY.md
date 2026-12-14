@@ -19,4 +19,4 @@
 ## Remaining open questions
 - Exact first GTR2-vs-rF1 deltas (install markers, content/UI flow, formats, physics constants) need evidence from `GTR2Steam`.
 - ~~When/where to create writable local copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (outside git).~~ **Resolved:** they exist under `$HOME/tmp/opencode/game-installs/` (every Wine smoke runs from them; `docs/PLAN.md` Phase 3 ticked, `topics/wine-setup.md` "Writable game copies").
-- Which duplicate local tool repo copies are authoritative for edits (default: read-only; see `topics/authoritative-copies.md`). 
+- ~~Which duplicate local tool repo copies are authoritative for edits.~~ **Resolved as a default:** every duplicate is **read-only** unless a copy is explicitly designated in a recorded decision (`topics/authoritative-copies.md`); nothing is edited in a duplicate by default.
