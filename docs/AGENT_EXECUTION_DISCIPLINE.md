@@ -254,6 +254,53 @@ When progress is satisfactory, continue efficiently. When progress deteriorates,
 - Never push without a **new, fresh, explicit instruction in the current prompt** — committing after every prompt is expected, pushing is not, and approval never carries over between prompts.
 - Never treat finishing work, a release build, or a green check as permission to push.
 
+## 13. Waiting for Long-Running Work (the completion notification IS the wait)
+
+Everything here that outlasts a single tool call — builds, release chains, sweeps, smokes, fetches —
+runs as a **background shell**. The harness contract: a backgrounded command returns immediately with
+a shell ID, and when it finishes the harness delivers a `<background-result>` message **containing the
+full output**, which resumes this session. Waiting therefore means **ending the turn**, not watching
+the clock:
+
+- **Launch → verify the start once → end the turn.** Start long jobs with `background: true` (or a
+  generous `timeout` for jobs that must block). Make **one** immediate read of the job's first log
+  lines to confirm it *started* correctly (`cases=145`, no instant error), then end the turn with a
+  one-line status. The completion message is what brings the result back — that is the design, not an
+  interruption.
+- **Never poll, never foreground-sleep to pass time.** Repeated "is it done yet" checks burn turns and
+  still mislead: they cannot tell *still running* from *finished but prints at the end*. `sleep` is
+  only for a **bounded readiness loop inside one command** (e.g. poll `xdpyinfo` for up to 5 s after
+  starting Xvfb) that has its own timeout.
+- **One mid-run probe at most, and only to make a decision.** Reading a running job's own log or
+  output file is allowed and useful (a start-of-run health check, a decision point mid-run). Do it
+  once, decide *keep waiting* or *stop and fix*, then end the turn or act — never re-check the same
+  thing every turn.
+- **Chain dependents in one command** (`cmd1 && cmd2`, or one script) or write the follow-up script
+  now and run it when the notification arrives. Never split a dependent chain across turns "to check
+  in between".
+- **A silent running job is not a stuck job.** Some tools emit results only at the end — the parallel
+  smoke prints every result line only after *all* workers finish, `make_release` writes its log to a
+  file. Judge progress from per-case artifacts (stdout files, log growth), not from the absence of
+  summary lines.
+
+Traps actually hit in this project while waiting (reproduce none of them):
+
+1. **Bare `wait`** waits for *every* background job of the shell — including the Xvfb the script
+   started — so the run never returns (task S7; the same trap was re-hit in an ad-hoc test on
+   2026-12-13). Wait for specific PIDs.
+2. **A filtering pipe can kill the producer**: piping a long build into `grep`/`head` that exits early
+   SIGPIPEs it — `make_release` "ran" and died at its first `echo`, leaving nothing in the log.
+   Redirect or `tee` to a file first, filter afterwards.
+3. **`pkill -f` / `pgrep -f` self-match**: a pattern that appears in your own command line matches
+   *your* shell (one `pkill -f` killed the very command that ran it). Use `pgrep -x`, `-u "$UID"`,
+   explicit PIDs, or a PID file.
+4. **Foreground timeouts auto-background**: a foreground command that outlives its timeout is moved to
+   the background by the harness and still notifies on completion — same contract; do not assume it
+   died.
+
+If a notification "never arrives", treat it as a **launch bug** (bad pipeline, self-kill, wrong
+pattern) and fix the launch — do not start polling instead.
+
 Your goal is not to maximize uninterrupted execution, completed tasks, code changes, experiments, or token expenditure.
 
 **Your goal is to maximize verified, meaningful progress toward the project's objectives.**

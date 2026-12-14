@@ -51,6 +51,7 @@
 ## Problem solving / tooling defaults
 - Own problems end-to-end (investigate -> implement -> verify). Prefer correct, measurable, simple/robust solutions; verify with tests/measurements/evidence.
 - Throttle routine progress logs to <=1/sec (errors/state changes immediate). Parallelize independent work.
+- **Waiting for long-running work:** start it with `background: true`, confirm **once** from its first log lines that it launched correctly, then **end the turn — the `<background-result>` completion notification is what resumes you with the output**; never `sleep` or poll to wait, and never split a dependent chain across turns. The wait traps actually hit here (bare `wait` hanging on Xvfb, SIGPIPE from filtering pipes, `pgrep -f` self-match, tools that print only at the end) are documented in `docs/AGENT_EXECUTION_DISCIPLINE.md` §13.
 - Expose `--jobs=N` where useful (default physical CPU cores; no arbitrary max). Default `nice` 10 and `ionice` class 3 (idle); expose `--nice=N`/`--ionice=N` overrides where applicable. Report unsupported platform cases.
 - Benchmark material tools (elapsed time; for material jobs peak memory + storage I/O) without disproportionate overhead.
 - Recurring automation/tests must support `--mode quick|normal|full` (default normal): quick <=60s (prefer <=10s) targeted smoke/changed-path checks; normal <=5min broader regression/integration; full comprehensive only on explicit user request (never hooks/commits/pre-push/fallback). Report coverage/duration/results; never auto-escalate.
