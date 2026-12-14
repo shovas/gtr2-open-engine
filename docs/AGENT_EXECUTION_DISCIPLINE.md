@@ -386,9 +386,12 @@ ceiling with current usage and exits 1 when a hard ceiling has <10% headroom (se
 into any file that will be committed. Use, in this order:
 
 1. **Repo-relative** paths for anything inside the repository (`game/`, `scripts/`, `evidence/…`).
-2. **`$HOME`-style prose** for user-level locations in documentation (`$HOME/tmp/opencode/…`), so the
+2. **`$HOME/xxx` — the preferred form for anything under this user's home** (never
+   `/home/<name>/xxx`; R10's convention — even a scrubbed placeholder gives way to `$HOME`), so the
    text is true for every reader without naming an account.
-3. **Placeholders** (`/home/<account>`, `<host>`) when a historical or example path must be shown.
+3. **Placeholders** for *other* machines' and accounts' homes (`<host>/<account>` — never `$HOME`,
+   which would be false there); `/home/agentshare` stays the documented exception (AGENTS'
+   known-local-exceptions line).
 
 Absolute paths belong where they cannot leak: the **environment** (env vars, `--root` arguments at
 runtime) and the **evidence directory** (`$HOME/tmp/opencode/evidence/`, which is never committed).
@@ -401,7 +404,8 @@ account name out of all history; a second `git filter-repo` pass was needed on 2
 committed test artifact (the quoting-bug incident, §13) and two older scripts/docs had re-introduced
 machine paths that R10 never targeted. Each scrub changes **every commit hash** from the first
 affected commit onward, invalidating every hash cited in missions, evidence and archives. Prevention
-(one relative path) costs nothing; the cure costs a history rewrite.
+(one relative path) costs nothing; the cure costs a history rewrite. A fourth pass the same day
+normalized the remaining own-home placeholders to **`$HOME/…`** — the preference is now the rule.
 
 
 Your goal is not to maximize uninterrupted execution, completed tasks, code changes, experiments, or token expenditure.
