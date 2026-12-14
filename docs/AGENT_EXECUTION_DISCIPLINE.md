@@ -329,6 +329,16 @@ ceiling with current usage and exits 1 when a hard ceiling has <10% headroom (se
   `failed to spawn terminal ... Resource temporarily unavailable`. All three were NPROC
   exhaustion, not code bugs. **Symptom → run the limit check first**, then reduce `--jobs` or
   wait — do not retry the same launch blindly, and do not keep polling a job that cannot spawn.
+- **Probed directly, not assumed (2026-12-13):** a single-threaded program that spawns threads
+  until failure hit `pthread_create` EAGAIN after **58–60 new threads — i.e. at the user's total
+  of 500 — and its immediate `fork()` failed at the same point** (source
+  `$HOME/tmp/opencode/nproc_probe.c`, saved as `evidence/nproc_probe.c`, output in
+  `evidence/resource_limits_check.txt`). Two conclusions from one run: the accounting is the
+  **user's total concurrent threads** (the probe owned 1 task and still died at its 61st; only
+  ~54 *processes* were running for this user), so the ceiling is concurrent, never cumulative —
+  batching is the right discipline, but batch against a unit's **thread** cost (a racing wine
+  case ≈50–100 tasks), not its process count; and a `fork` failure and a thread-spawn failure
+  come off the **same wall**, which is exactly why the incident showed both signatures at once.
 
 Your goal is not to maximize uninterrupted execution, completed tasks, code changes, experiments, or token expenditure.
 
