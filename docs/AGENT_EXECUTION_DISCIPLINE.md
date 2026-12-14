@@ -6,7 +6,7 @@ The numbered sections below govern **how** the work is done. **What** must be do
 
 Concretely, in this repository:
 
-- **Where knowledge lives:** objective, gates and evidenced state in `docs/MISSION.md`; topic lookup from `knowledge/INDEX.md` into `knowledge/topics/`; run logs and measurements in the evidence directory named by `docs/MISSION.md` (machine-local, deliberately not committed); prior decisions in the git history. Consult these before investigating (section 4).
+- **Where knowledge lives:** objective, gates and evidenced state in `docs/MISSION.md`; topic *and document* lookup from `knowledge/INDEX.md` into `knowledge/topics/` and (via its repository-documentation map) `docs/` and the root files; run logs and measurements in the evidence directory named by `docs/MISSION.md` (machine-local, deliberately not committed); prior decisions in the git history. Consult these before investigating (section 4).
 - **What counts as evidence:** reproducible command output, test results, or file contents, cited by the command or path that produced them. Facts, hypotheses and assumptions stay labelled as such (sections 6 and 12).
 - **Blockers:** escalate to the user with the evidence and the realistic options rather than working around them. An external/manual blocker is recorded in `docs/MISSION.md`, never silently absorbed (section 11).
 - **Independent review:** a separate agent or session with a fresh context counts as independent (section 9). Brief it with the objective, the current state and raw measurements — not with your conclusions — and let it disagree.
@@ -300,6 +300,11 @@ Traps actually hit in this project while waiting (reproduce none of them):
 
 If a notification "never arrives", treat it as a **launch bug** (bad pipeline, self-kill, wrong
 pattern) and fix the launch — do not start polling instead.
+
+A restart or crash of the harness surfaces as `<background-result ... state="cancelled">` — the
+notification still arrives, so treat the job as **killed, not finished**: inspect its partial
+artifacts (stdout files, logs) to learn how far it got, then relaunch. A killed run that emits its
+results only at the end has produced **no verdicts at all** — partial stdout files are not results.
 
 Your goal is not to maximize uninterrupted execution, completed tasks, code changes, experiments, or token expenditure.
 

@@ -44,7 +44,7 @@
 - After meaningful functionality/requirement/behavior change, review/update only impacted docs. Distinguish implemented/experimental/partial/unsupported/planned; never imply unverified support. Keep terms/claims/versions/limits consistent.
 
 ## Reference knowledge (`knowledge/`)
-- Maintain persistent memory for fresh sessions: `knowledge/INDEX.md` (discovery by topic/keyword/alias/use-case), `SUMMARY.md`, `SOURCES.md`, `topics/` (details + exact source locations), `CHANGELOG.md`.
+- Maintain persistent memory for fresh sessions: `knowledge/INDEX.md` (discovery by topic/keyword/alias/use-case; **includes the `docs/` + root-file map**), `SUMMARY.md`, `SOURCES.md`, `topics/` (details + exact source locations), `CHANGELOG.md`.
 - At substantive task start, consult `knowledge/INDEX.md`; read relevant topic docs then original sources for authoritative detail. Use targeted search/partial reads; never rely only on memory/summaries when originals exist.
 - Record findings, exact retrieval context (paths/sections/symbols/offsets), contradictions/unknowns; distinguish source facts vs interpretation/hypotheses/experiments. Reindex only affected material. Keep AGENTS <=12 KiB, master indexes <=16 KiB.
 
