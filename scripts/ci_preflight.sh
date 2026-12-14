@@ -10,7 +10,8 @@
 #
 #   quick   <=60s:  code_quality --check, doc_refs, compileall, check_docs quick
 #   normal  <=5min: quick + check_build + a short run of each fuzzer (libFuzzer where clang exists,
-#                   standalone always, ASan where scripts/fetch_sanitizers.sh has been run once)
+#                   standalone always, ASan where scripts/fetch_sanitizers.sh has been run once, libFuzzer
+#                   where scripts/fetch_fuzzclang.sh has been run once)
 #   full           : normal replaced by CI's own durations: 120 s under libFuzzer + 60 s standalone, each
 #                   fuzzer (and 60 s under AddressSanitizer)
 #   --base REV     the revision code_quality also checks the reference file against (default origin/main:
@@ -121,6 +122,14 @@ if [[ "$MODE" != quick ]]; then
   # ubuntu-24.04 runner ships clang; there is no hosted run to read - Q7 was cancelled). AddressSanitizer
   # itself no longer depends on clang: the step below runs both fuzzers under ASan+UBSan with gcc and the
   # runtimes `scripts/fetch_sanitizers.sh` fetches once per host (docs/MISSION.md V5).
+  # A rootless clang counts too: scripts/fetch_fuzzclang.sh once puts a working clang (driver +
+  # libFuzzer runtime) into build/clang; use it when the host has none (docs/MISSION.md Z2).
+  if ! command -v clang >/dev/null 2>&1 && [[ -x "$ROOT/build/clang/usr/bin/clang" ]]; then
+    PATH="$ROOT/build/clang/usr/bin:$ROOT/build/clang/usr/lib64/llvm22/bin:$PATH"
+    LD_LIBRARY_PATH="$ROOT/build/clang/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export PATH LD_LIBRARY_PATH
+    echo "clang: using the rootless build/clang (scripts/fetch_fuzzclang.sh)"
+  fi
   HAVE_CLANG=0
   command -v clang >/dev/null 2>&1 && HAVE_CLANG=1
   if [[ "$MODE" == full ]]; then
@@ -129,7 +138,7 @@ if [[ "$MODE" != quick ]]; then
       step "netfuzz (libFuzzer, 120s)"  "$PY" -I tools/netfuzz/build.py --libfuzzer --run 120 --out "$PYCACHE/netfuzz-lf"
       step "filefuzz (libFuzzer, 120s)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --libfuzzer --run 120 --out "$PYCACHE/filefuzz-lf"
     else
-      echo "skip netfuzz/filefuzz libFuzzer (no clang on this host; CI's ubuntu-24.04 runner has it - see Q7)"
+      echo "skip netfuzz/filefuzz libFuzzer (no clang on this host - run scripts/fetch_fuzzclang.sh; CI's ubuntu-24.04 runner has it - see Q7)"
       SKIP+=("libfuzzer: no clang")
     fi
     step "netfuzz (standalone, 60s)"  "$PY" -I tools/netfuzz/build.py --run 60  --out "$PYCACHE/netfuzz"
@@ -141,7 +150,7 @@ if [[ "$MODE" != quick ]]; then
       step "netfuzz (libFuzzer, short)"  "$PY" -I tools/netfuzz/build.py --libfuzzer --run "$FUZZ" --out "$PYCACHE/netfuzz-lf"
       step "filefuzz (libFuzzer, short)" "$PY" -I tools/filefuzz/build.py --zlib "$ZLIB" --libfuzzer --run "$FUZZ" --out "$PYCACHE/filefuzz-lf"
     else
-      echo "skip netfuzz/filefuzz libFuzzer (no clang on this host; CI's ubuntu-24.04 runner has it - see Q7)"
+      echo "skip netfuzz/filefuzz libFuzzer (no clang on this host - run scripts/fetch_fuzzclang.sh; CI's ubuntu-24.04 runner has it - see Q7)"
       SKIP+=("libfuzzer: no clang")
     fi
     step "netfuzz (standalone, short)"  "$PY" -I tools/netfuzz/build.py --run "$FUZZ" --out "$PYCACHE/netfuzz"
