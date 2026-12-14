@@ -109,8 +109,9 @@
   **skipped with that reason** here and their first real run is Q7's. Earlier "seven steps of build-check.yml"
   wording in AGENTS/MISSION was wrong and has been corrected.
   (4) **T2** the upstream-sync routine is written down (`knowledge/SOURCES.md`, "Upstream sync routine", with
-  Q1 as the worked example) and indexed; **T4** the first Open-GTR2 tag will be `v0.9.0` with `VERSION`
-  moving to `0.9.0` *at that tag*, not before (recorded in `docs/MISSION.md`, no tag created).
+  Q1 as the worked example) and indexed; **T4** a version/tag plan (`v0.9.0`, `VERSION` moving only at
+  that tag) — **shelved 2026-12-14 by user decision: no tag, no `VERSION` bump, no pending action**
+  (recorded in `docs/MISSION.md`).
   (5) **T5, the independent review, is the most useful thing in this batch**: a fresh-context reviewer
   re-ran the claims itself and found that the shipped zips predate HEAD, that R10's acceptance test could not
   see the 204 `<account>@localhost` identities or the 5 commit messages carrying the path, that the tree had
