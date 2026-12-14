@@ -117,6 +117,21 @@ read -r l1 _ < /proc/loadavg
 cpus=$(nproc)
 awk -v l="$l1" -v c="$cpus" 'BEGIN{ printf "load average (1m)                            %.2f on %d cpus%s\n", l, c, (l>c*0.9 ? "  <-- saturated" : "") }'
 echo
+echo "-- derived: safe --jobs for racing smokes (measured 2026-12-13) --"
+# A racing case costs ~100 tasks (rfpc 49 + explorer 22 + plugplay 16 + winedevice 11 +
+# services 10 ...); fixed overhead (harness + pty + shells + Xvfb) ~150. --jobs is PARALLELISM
+# (concurrent tasks), not batching: safe_jobs = (NPROC - reserve) / cost_per_case.
+RESERVE=150
+CASE_COST=100
+case "$ul_nproc" in ''|*[!0-9]*) echo "NPROC unlimited - no derived cap needed";;
+  *) safe=$(( (ul_nproc - RESERVE) / CASE_COST )); [ "$safe" -lt 1 ] && safe=0
+     echo "reserve=$RESERVE tasks, cost=$CASE_COST tasks/case -> safe --jobs = $safe (of NPROC $ul_nproc)"
+     echo "  (--jobs > $safe risks EAGAIN: 'can't start new thread' / 'fork: Resource temporarily unavailable')";;
+esac
+if [ "$ul_nproc" != unlimited ] && [ "$(ulimit -H -u)" != unlimited ] && [ "$(ulimit -H -u)" -gt "$ul_nproc" ] 2>/dev/null; then
+  echo "tip: soft is below hard - a launch script can raise it without root:  ulimit -u $(ulimit -H -u)"
+fi
+echo
 if [ ${#FAIL[@]} -gt 0 ]; then
   echo "check_limits: FAIL - do not launch heavy jobs: ${FAIL[*]}"
   [ ${#WARN[@]} -gt 0 ] && echo "  tight: ${WARN[*]}"
