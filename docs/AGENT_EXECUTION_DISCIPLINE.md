@@ -297,6 +297,16 @@ Traps actually hit in this project while waiting (reproduce none of them):
 4. **Foreground timeouts auto-background**: a foreground command that outlives its timeout is moved to
    the background by the harness and still notifies on completion — same contract; do not assume it
    died.
+5. **One quoting layer per shell.** Building a path as `'"$VAR"'` *inside* single quotes keeps the
+   quotes in the value; the path is no longer absolute, the tool treats it as relative, and a smoke
+   run created a quote-named directory tree **inside the repo** that `git add -A` swept into a
+   commit (2026-12-14, `8762080`, removed in `1b3dad3`). One expansion, one shell — do not re-quote
+   a variable when nesting it in `bash -c`.
+6. **Never name-kill processes you do not own.** A cleanup `pgrep -x rfpc.exe` / `Xvfb` matches
+   *every* process of that name under your user — including a **different running job's** (the W13
+   test's kill loops murdered the roster sweep's cases: 25 `INTERRUPTED` verdicts followed). Scope
+   kills to your own job (its PGID, its display numbers, its `WINEPREFIXES`), or do not run a
+   broad cleanup kill while another job of the same kind is alive.
 
 If a notification "never arrives", treat it as a **launch bug** (bad pipeline, self-kill, wrong
 pattern) and fix the launch — do not start polling instead.
