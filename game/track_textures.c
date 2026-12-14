@@ -101,10 +101,14 @@ static int tex_skip(int keep) {
     return keep ? 0 : g_track_tex_skip + g_tex_auto;
 }
 
-/* The files a base map is looked for in, in order: <base>NN.<ext> for a frame, then <base>.<ext>, with the name's
-   own extension first, then .dds, .tga, .bmp. Returns the next one, 0 at the end. */
+/* The files a base map is looked for in, in order: <base>NN.<ext> for a frame, then <base>.<ext>.
+   Y1/B1 (spec_modeles_voiture 5.1 applied to the track side): **.DDS first, then the name's own extension**
+   (the bare name when it has none) - the track path used to try the own extension first, disagreeing with
+   the spec and with the car path (texture_files). The port's two extra fallbacks .tga/.bmp stay after them,
+   the recorded A4 stance of never dropping a file D3DX would read (the game itself stops at the second
+   name). Returns the next one, 0 at the end. */
 int base_file(const char *name, int frame, int step, char *file, size_t cap) {
-    char exts[4][8] = {"", ".dds", ".tga", ".bmp"};
+    char exts[4][8] = {".dds", "", ".tga", ".bmp"};
     char base[64];
     char *dot;
     int first = (frame >= 0 && frame < 100) ? 0 : 1, pass = first + step / 4, t = step % 4;
@@ -112,7 +116,7 @@ int base_file(const char *name, int frame, int step, char *file, size_t cap) {
     str_copy(base, sizeof(base), name);
     dot = strrchr(base, '.');
     if (dot) {
-        str_copy(exts[0], sizeof(exts[0]), dot);
+        str_copy(exts[1], sizeof(exts[1]), dot);
         *dot = 0;
     }
     if (pass == 0) snprintf(file, cap, "%s%02d%s", base, frame, exts[t]);
