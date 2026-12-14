@@ -306,6 +306,20 @@ notification still arrives, so treat the job as **killed, not finished**: inspec
 artifacts (stdout files, logs) to learn how far it got, then relaunch. A killed run that emits its
 results only at the end has produced **no verdicts at all** — partial stdout files are not results.
 
+**Pausing a running job** is `SIGSTOP`/`SIGCONT` on *its* processes — but a job is usually
+**several process groups**, and stopping only the script is a half-pause (demonstrated
+2026-12-13): the script's own PGID (script, workers, Xvfb), **each `timeout` wrapper's own PGID**
+(GNU `timeout` calls `setpgid` so it can kill its child group on expiry — the racing cases are
+*not* in the script's group), and any `setsid`'d daemon (wineserver runs its own session). Find
+them with `ps -eo pid,pgid,sid,stat` — **not `ps -g`**, which selects by session/group *name* and
+silently matches nothing (that verifier reported "0/0 stopped" while the pause had half-worked).
+Then: `kill -STOP -<pgid>` per group (and `kill -STOP <pid>` for the session leaders),
+`kill -CONT` the same set to resume, and verify with `ps -eo stat | grep -c '^T'`.
+**Keep pauses to seconds, not minutes:** `timeout` deadlines count real time (they fire the
+instant you `CONT`), and a frozen Xvfb stalls the racing simulation, so a long pause visibly
+lowers the affected cases' movement floors — such cases come back as floor failures and must be
+re-run (triage decides, not the sweep's verdicts).
+
 ### Resource limits: check them before creating or running heavy tools
 
 Anything that forks or threads heavily — builds, release chains, N-way parallel smokes, sweeps,
