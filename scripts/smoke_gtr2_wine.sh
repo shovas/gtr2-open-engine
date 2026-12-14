@@ -22,6 +22,7 @@ TIMEOUT_S=90
 LOGDIR="${LOGDIR:-$HOME/tmp/opencode/evidence}"
 DIST_OVERRIDE=""
 TRACKS=""
+CARS=""
 # Documented gate (AGENTS.md, docs/MISSION.md gate 2): `--mode normal --timeout 150 --jobs 1`,
 # CRASH_LOOP=25. The gate stays serial because that is the documented protocol; the reason several
 # cases at once used to freeze one of them (carlog stuck at t 0.00, green=0, ai_path=0 - task S8) was
@@ -44,6 +45,11 @@ Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--root PATH] [--dist 
   --tracks     comma-separated track names to run from the mode's case list (e.g.
                --tracks 3Anderstorp,3Spa with --mode full runs only those; a name not in the
                list is an error). This is how targeted coverage runs avoid a full 34-track sweep.
+  --cars       THE CAR ROSTER SWEEP: rebuild the case list as --tracks x cars, ignoring --mode's
+               cases. The value 'all' = every .car file under the game root's GameData (found with
+               find, so exact-name case is preserved: 14 files are uppercase .CAR), or a comma list
+               of file names (e.g. 03004_GT_VIPER.car). Requires --tracks (the reference track(s)).
+               Cases are named car_<file stem>; verdicts/floors are the normal ones.
   --jobs N     run up to N cases concurrently; each case then gets its own run dir (run/<name>,
                via --run) seeded with the SPIR-V cache, so autotest.txt/log.txt never clobber, and
                its own X display (one Xvfb per slot, displays --display, --display+1, ...), so
@@ -56,6 +62,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --mode) MODE="$2"; shift 2;;
     --tracks) TRACKS="$2"; shift 2;;
+    --cars) CARS="$2"; shift 2;;
     --root) ROOT="$2"; shift 2;;
     --dist) DIST_OVERRIDE="$2"; shift 2;;
     --wine) WINE_BIN="$2"; shift 2;;
@@ -91,9 +98,35 @@ case "$MODE" in
   *) echo "invalid --mode: $MODE" >&2; exit 2;;
 esac
 
+# --cars: rebuild the case list as tracks x cars (the roster sweep), skipping the mode's cases
+# and the --tracks filter below. Every .car under the root's GameData is a case when CARS=all;
+# the exact file name is kept (14 files are uppercase .CAR and the game's lookup is case-sensitive).
+if [ -n "$CARS" ]; then
+  if [ -z "$TRACKS" ]; then echo "--cars needs --tracks (the reference track(s), e.g. --tracks 4Dubai)" >&2; exit 2; fi
+  IFS=',' read -ra car_tracks <<< "$TRACKS"
+  for t in "${car_tracks[@]}"; do
+    if ! find "$ROOT/GameData/Locations" -name "$t.gdb" -print -quit 2>/dev/null | grep -q .; then
+      echo "unknown track for --cars: $t (no $t.gdb under GameData/Locations)" >&2; exit 2
+    fi
+  done
+  if [ "$CARS" = all ]; then
+    mapfile -t car_files < <(find "$ROOT/GameData" -iname '*.car' -printf '%f\n' | sort)
+  else
+    IFS=',' read -ra car_files <<< "$CARS"
+  fi
+  [ "${#car_files[@]}" -gt 0 ] || { echo "--cars: no .car files found under $ROOT/GameData" >&2; exit 2; }
+  CASES=()
+  for t in "${car_tracks[@]}"; do
+    for f in "${car_files[@]}"; do
+      stem="${f%.*}"
+      CASES+=("$t|$f|car_$stem")
+    done
+  done
+fi
+
 # --tracks: keep only the named tracks of this mode's case pool; an unknown name is an error
 # (it usually means the track is only in the full pool: use --mode full --tracks ...).
-if [ -n "$TRACKS" ]; then
+if [ -n "$TRACKS" ] && [ -z "$CARS" ]; then
   IFS=',' read -ra wants <<< "$TRACKS"
   FILTERED=(); MISSING=()
   for want in "${wants[@]}"; do
@@ -191,23 +224,25 @@ for ((s = 0; s < SLOTS; s++)); do
 done
 echo "displays: ${SLOT_DISP[*]}" | tee -a "$SUMMARY"
 
-# V6: a wine prefix PER CASE when running concurrently. Wine's wineserver (one per prefix) stores the
-# desktop's window records, and those hold X window ids - so two processes of ONE prefix on TWO
-# different X servers unmap ids from the wrong server's id space and abort with X BadWindow before
-# the session starts. Measured here (evidence/v6_per_case_display.txt): shared prefix + 3 displays =
-# 1/3 cases crashed on EVERY iteration; separate prefixes = 0/9. Serial runs (the gate protocol) keep
-# the one shared prefix exactly as before - nothing is concurrent there to collide.
+# V6: a wine prefix PER SLOT when running concurrently (amended for the roster sweep: per-slot,
+# not per-case - a slot's cases run strictly one after another, so they can share a prefix, and a
+# 145-car sweep then warms 3 prefixes instead of 145). Wine's wineserver (one per prefix) stores
+# the desktop's window records, and those hold X window ids - so two processes of ONE prefix on
+# TWO different X servers unmap ids from the wrong server's id space and abort with X BadWindow
+# before the session starts. Measured (evidence/v6_per_case_display.txt): shared prefix + 3
+# displays = 1/3 cases crashed on every iteration; separate prefixes = 0/9. Serial runs (the gate
+# protocol) keep the one shared prefix exactly as before - nothing is concurrent there to collide.
 PREFIXES_DIR="${WINEPREFIXES:-${WINEPREFIX:-$WINEPREFIX_DEFAULT}-cases}"
 if [ "$PARALLEL" -eq 1 ]; then
   mkdir -p "$PREFIXES_DIR"
-  for case in "${CASES[@]}"; do
-    IFS='|' read -r _track _veh pname <<< "$case"
-    if [ ! -d "$PREFIXES_DIR/$pname" ]; then
+  for ((s = 0; s < SLOTS; s++)); do
+    p="$PREFIXES_DIR/slot$s"
+    if [ ! -d "$p" ]; then
       # Warm it HERE, outside the cases' timeouts: the first wine in a fresh prefix runs wineboot
       # itself, which would otherwise eat into --timeout and shorten the measured distance.
-      echo "wine prefix: $pname first time (wineboot -u)" | tee -a "$SUMMARY"
-      WINEPREFIX="$PREFIXES_DIR/$pname" "$WINE_BIN" wineboot -u >"$LOGDIR/wineboot_${pname}.log" 2>&1 || \
-        echo "warn: wineboot for $pname failed; the case will bootstrap its own prefix" | tee -a "$SUMMARY"
+      echo "wine prefix: slot$s first time (wineboot -u)" | tee -a "$SUMMARY"
+      WINEPREFIX="$p" "$WINE_BIN" wineboot -u >"$LOGDIR/wineboot_slot$s.log" 2>&1 || \
+        echo "warn: wineboot for slot$s failed; the cases will bootstrap their own prefix" | tee -a "$SUMMARY"
     fi
   done
 fi
@@ -233,11 +268,19 @@ run_case() {
     mkdir -p "$rundir"
     extra=(--run "run/$name")
     if [ -n "$slot" ]; then disp="${SLOT_DISP[$slot]}"; fi
-    # Wine cannot compile shaders at runtime (dynamic glslang yields no code): seed the
-    # generic SPIR-V cache the dist ships, or a fresh run dir would render nothing.
-    if [ -d "$RUN_DIR/cache/spirv" ] && [ ! -d "$rundir/cache/spirv" ]; then
+    # Seed the shared caches into a fresh run dir (roster sweep): the SPIR-V shaders (Wine cannot
+    # compile them at runtime - without them a fresh dir renders nothing, J4), the rain-exposure /
+    # rain-glass maps (baking one costs ~6.5 s PER CAR at load 10 - measured in the car-sweep
+    # validation, where two fresh dirs blew their 90 s timeout inside the bake - and would eat
+    # every case's timeout), and the catalog index. All are content-addressed by key, so the copy
+    # is safe: a key this session does not use is simply ignored, a missing key bakes as before.
+    # The ground cache is deliberately NOT copied (863 MB for all 34 tracks; rebuilding the one
+    # track of a case costs ~1-3 s inside the normal track load).
+    if [ -d "$RUN_DIR/cache" ] && [ ! -d "$rundir/cache" ]; then
       mkdir -p "$rundir/cache"
-      cp -r "$RUN_DIR/cache/spirv" "$rundir/cache/spirv"
+      for piece in spirv rainexp rainglass catalog.bin; do
+        [ -e "$RUN_DIR/cache/$piece" ] && cp -r "$RUN_DIR/cache/$piece" "$rundir/cache/$piece"
+      done
     fi
   fi
   local logfile="$rundir/log.txt"
@@ -264,10 +307,11 @@ TXT
   local cmd_prefix=()
   if command -v nice >/dev/null 2>&1; then cmd_prefix+=(nice -n "$NICE_N"); fi
   if command -v ionice >/dev/null 2>&1; then cmd_prefix+=(ionice -c "$IONICE_C"); fi
-  # Parallel cases each run in their own wine prefix (V6, see the note above the dispatch): `env` sets
-  # it for the whole nice/ionice/timeout/wine chain; serial cases keep the script's shared WINEPREFIX.
+  # Parallel cases each run in their own wine prefix (V6, per SLOT - see the note above the dispatch):
+  # `env` sets it for the whole nice/ionice/timeout/wine chain; serial cases keep the script's
+  # shared WINEPREFIX.
   local wpfx=()
-  if [ -n "$slot" ]; then wpfx+=(WINEPREFIX="$PREFIXES_DIR/$name"); fi
+  if [ -n "$slot" ]; then wpfx+=(WINEPREFIX="$PREFIXES_DIR/slot$slot"); fi
   set +e
   (cd "$DIST_DIR" && env DISPLAY="$disp" ${wpfx[@]+"${wpfx[@]}"} "${cmd_prefix[@]}" timeout "$TIMEOUT_S" "$WINE_BIN" rfpc.exe --root "$ROOT" ${extra[@]+"${extra[@]}"} --loglevel 2 > "$LOGDIR/rfpc_gtr2_${name}.stdout" 2>&1)
   rc=$?
