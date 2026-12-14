@@ -31,6 +31,27 @@ REQUIRED = [
 ]
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
+# The knowledge rules in AGENTS.md: "Keep AGENTS <=12 KiB, master indexes <=16 KiB". Enforced
+# here (W6) because AGENTS.md sat one byte under its limit with nothing checking it.
+SIZE_LIMITS = [
+    ("AGENTS.md", 12 * 1024),
+    ("knowledge/INDEX.md", 16 * 1024),
+    ("knowledge/SOURCES.md", 16 * 1024),
+    ("knowledge/SUMMARY.md", 16 * 1024),
+]
+
+
+def check_sizes() -> list[str]:
+    errs = []
+    for rel, limit in SIZE_LIMITS:
+        p = ROOT / rel
+        if p.is_file():
+            n = p.stat().st_size
+            if n > limit:
+                errs.append(f"size limit: {rel} is {n} bytes > {limit} bytes "
+                            f"(the <=12 KiB / <=16 KiB knowledge rule in AGENTS.md)")
+    return errs
+
 
 def physical_cores() -> int:
     # Default to physical cores (no arbitrary max). Fallback to logical count.
@@ -228,6 +249,7 @@ def main() -> int:
     errs: list[str] = []
     errs.extend(check_required())
     logger.log("[check] required files done", force=True)
+    errs.extend(check_sizes())
     errs.extend(check_links(args.jobs, logger))
     if args.mode in ("normal", "full"):
         errs.extend(check_consistency())
