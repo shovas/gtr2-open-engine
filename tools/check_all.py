@@ -44,6 +44,12 @@ The checks, in this order, each PASS, FAIL or SKIPPED with its reason:
 The bench and the smoke show the digest of what they compare (the smoke's: the first 12 hex digits of the MD5 of its
 log's lines that start with "sim", as `grep '^sim' log.txt | md5sum` gives it).
 Exit code: 0 when no check failed, 1 when one did, 2 on a usage error.
+
+--mode quick|normal|full (default normal; AGENTS' recurring-check rule): quick runs only the
+checks that need no file of the game and no build - compileall, doc_refs, site_stats, the two
+script checks and code_quality --base (<=60 s); normal adds the builds, the translations check,
+the physics bench and the Wine smoke at --mode quick (<=5 min); full runs the smoke at
+--mode normal (broader cases).
 """
 import argparse
 import glob
@@ -170,6 +176,10 @@ def build_with(name, script, out, results):
 
 
 def check_builds(args, out, results):
+    if args.mode == "quick":
+        results.skip("vpk build", "--mode quick")
+        results.skip("pc build", "--mode quick")
+        return
     if args.no_build:
         results.skip("vpk build", "--no-build")
         results.skip("pc build", "--no-build")
@@ -191,10 +201,18 @@ def check_builds(args, out, results):
 # ---- the checks without the game ----
 
 def check_code(args, results):
-    """check_build where zig and zlib's sources are (it runs the two scripts' checks too), else those two alone."""
+    """check_build where zig and zlib's sources are (it runs the two scripts' checks too), else those two alone.
+    --mode quick skips check_build and runs the two script checks itself, so the quick budget holds."""
     zlib = args.zlib or os.path.join(ROOT, "build", "pc", "release", "_deps", "zlib-src")
     has_zig = zig_available()
-    if has_zig and os.path.isfile(os.path.join(zlib, "zlib.h")):
+    if args.mode == "quick":
+        results.skip("check_build", "--mode quick")
+        for script in ("gen_mbody_unrolled.py", "code_quality.py"):
+            code, output = run([sys.executable, "-I", tool(script), "--check"])
+            if code != 0:
+                print(output)
+            results.record(script[:-3], code == 0, last_line(output))
+    elif has_zig and os.path.isfile(os.path.join(zlib, "zlib.h")):
         # The same invocation `build-check.yml` uses: --lua for the menu themes' files and an explicit
         # --target. Runs here without them have crashed the clang frontend on three big files
         # (`mbody_unrolled.c`, `physrp_mb.c`, the harness) in a row, while the CI-shaped command passes;
@@ -350,6 +368,9 @@ def bench_one(label, defines, args, out, shell, results):
 
 
 def check_bench(args, out, results):
+    if args.mode == "quick":
+        results.skip("bench", "--mode quick")
+        return
     if not args.root:
         results.skip("bench", "no rFactor 1 installation (RFACTOR_ROOT or --root)")
         return
@@ -430,7 +451,8 @@ def check_smoke_wine(args, out, results):
         results.skip("smoke", "no dist/rfpc/rfpc.exe (the PC build makes it)")
         return
     log_path = os.path.join(out, "smoke_wine.log")
-    code, output = run([script, "--mode", "quick", "--root", args.root,
+    smoke_mode = "normal" if args.mode == "full" else "quick"
+    code, output = run([script, "--mode", smoke_mode, "--root", args.root,
                         "--dist", os.path.dirname(program), "--timeout", "150"], log_path=log_path)
     verdict = last_line(output, "result ")
     figures = smoke_figures(output)
@@ -465,6 +487,9 @@ def check_smoke_wine(args, out, results):
 
 
 def check_smoke(args, out, results):
+    if args.mode == "quick":
+        results.skip("smoke", "--mode quick")
+        return
     if not WINDOWS:
         check_smoke_wine(args, out, results)
         return
@@ -503,6 +528,9 @@ def main(argv):
     parser.add_argument("--zlib", default="")
     parser.add_argument("--base", default="")
     parser.add_argument("--no-build", action="store_true")
+    parser.add_argument("--mode", choices=("quick", "normal", "full"), default="normal",
+                        help="quick: no-build checks only (<=60 s); normal: + builds, bench, "
+                             "smoke --mode quick; full: + smoke --mode normal (default normal)")
     args = parser.parse_args(argv[1:])
     if args.baseline and not os.path.isdir(args.baseline):
         print("check_all: no folder %s (--baseline: the --out folder of a run on main)" % args.baseline)
@@ -513,6 +541,7 @@ def main(argv):
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
     results = Results()
+    print("check_all: mode=%s out=%s" % (args.mode, out), flush=True)
     check_builds(args, out, results)
     check_code(args, results)
     check_documents(results)

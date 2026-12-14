@@ -44,5 +44,5 @@ Lower-level, technically possible actions/workflows this repository currently su
 ## Planned capabilities
 
 - Native Windows 10/11 GUI click-through validation of the menu -> race path (external host required).
-- Full 34-track sweep, broader car-class coverage, and video playback (Bink/FFmpeg) if ever bundled.
+- Higher-fidelity GTR2 material/shader work (the 34-track sweep and the 145-car roster are done — V4/W1/W2 — so only fidelity remains) and video playback (Bink/FFmpeg) if ever bundled.
 - A Windows-native build path (PowerShell) validated on a real Windows host.

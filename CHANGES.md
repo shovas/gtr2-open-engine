@@ -168,9 +168,9 @@ Newest-first change log. Entries are timestamped to support release-note generat
   instead of Open-rFactor's (the Sponsor button now points at this project's own support page, not upstream's
   Patreon); the local account name is gone from the tree; 40 tracked `__pycache__`/`.pyc` files are untracked
   and ignored; no document sends a reader to one of the nine tools upstream keeps in its private repository; and
-  a scan of **every blob in the history** found no key, token or credential and no game-asset file. What is
-  left: the account name still appears in the git **history** (removing it rewrites history and needs an
-  explicit request) and the GitHub-side settings (secret scanning, private vulnerability reporting, branch
+  a scan of **every blob in the history** found no key, token or credential and no game-asset file. What was
+  left at the time: the account name in the git **history** — **since removed by R10's rewrite (2026-12-12,
+  on an explicit request; the name is out of both tree and history)** — and the GitHub-side settings (secret scanning, private vulnerability reporting, branch
   protection).
 - **An independent reviewer challenged the "rebase complete / CI green / publication clean" claims** and its
   findings were mostly accepted and fixed the same day: the shipped zips predate the current tree (a rebuild
