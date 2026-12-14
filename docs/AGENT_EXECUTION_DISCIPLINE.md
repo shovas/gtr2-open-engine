@@ -344,9 +344,13 @@ ceiling with current usage and exits 1 when a hard ceiling has <10% headroom (se
   `safe --jobs = (NPROC − reserve 150) ÷ cost 100 per racing case` (measured: `--jobs 3` =
   446/500 tasks). The only true batch is `--jobs 1` (the gate protocol); waves of N are batching
   only when N comes from that budget. The limits come from `/etc/security/limits.conf`
-  (`@agent soft nproc 500 / hard 1000`); a launch script can raise **soft → hard without root**
-  (`ulimit -u "$(ulimit -H -u)"` at its start), which is the cheap mitigation until an admin
-  changes the file (recommended: soft 1024 / hard 2048 — the numbers fit 150 + 100×jobs).
+  (`@agent … nproc`, **raised by the user from 500/1000 to 1024/2048 on 2026-12-13**) — but
+  `pam_limits` applies them at the *next login session*, so a session started before the edit
+  keeps the old numbers until it restarts; that gap was not theoretical (mid-attempt-2 the sweep
+  hit **485/500** and the harness itself failed to spawn, so the run was stopped and relaunched).
+  The mitigation needs no root and is now built in: **both smoke scripts raise soft → hard at
+  startup** (`ulimit -u "$(ulimit -H -u)"`), giving a pre-edit session the old hard (1000, i.e.
+  safe `--jobs` 8) and a post-edit session the new one (2048).
 - **Never edit a script that is currently executing** — bash reads a running script
   incrementally, so an in-place edit can corrupt the job mid-run (the roster sweep made
   `smoke_gtr2_wine.sh` untouchable for its whole duration; schedule such edits for after the

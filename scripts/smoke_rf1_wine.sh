@@ -3,6 +3,14 @@
 
 set -euo pipefail
 
+# Raise the per-user process ceiling to this session's HARD limit before anything heavy spawns:
+# a racing case costs ~100 THREADS and Linux charges them to RLIMIT_NPROC (measured 485/500
+# mid-sweep on 2026-12-13 - the harness itself then failed to spawn). Raising soft -> hard needs
+# no root. Hard comes from /etc/security/limits.conf (agent group: 1024/2048 since 2026-12-13;
+# sessions started earlier still carry 500/1000 until restarted, which is why this line exists).
+# See docs/AGENT_EXECUTION_DISCIPLINE.md section 13 and scripts/check_limits.sh.
+ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
+
 MODE=normal
 NICE_N=10
 IONICE_C=3
