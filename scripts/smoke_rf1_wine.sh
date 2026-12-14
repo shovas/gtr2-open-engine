@@ -12,6 +12,8 @@ set -euo pipefail
 ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 
 MODE=normal
+TRACKS=""
+CARS=""
 NICE_N=10
 IONICE_C=3
 SKIP_DONE=0
@@ -47,7 +49,12 @@ KM_REF=5.0
 
 usage() {
   cat <<EOF
-Usage: $0 [--mode quick|normal|full] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S] [--skip-done]
+Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--cars csv|all] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S] [--skip-done]
+  --tracks     comma-separated track names to keep from the mode's case list (unknown name = error);
+               with --cars it names the reference track(s) instead (e.g. --tracks Toban_Long).
+  --cars       THE CAR ROSTER SWEEP: rebuild the case list as --tracks x .veh files, ignoring --mode's
+               cases; --cars all takes every .veh under the root's GameData (the file name is kept,
+               the game's lookup is case-sensitive), or pass a comma list of file names.
   --skip-done resume: keep the verdicts already in \$LOGDIR/results/<idx> and run only the cases
                that have none (a fresh run without this flag clears that directory first).
                Verdicts always persist there - a killed run keeps them (W4).
@@ -71,6 +78,8 @@ while [[ $# -gt 0 ]]; do
     --nice) NICE_N="$2"; shift 2;;
     --ionice) IONICE_C="$2"; shift 2;;
     --timeout) TIMEOUT_S="$2"; shift 2;;
+    --tracks) TRACKS="$2"; shift 2;;
+    --cars) CARS="$2"; shift 2;;
     --skip-done) SKIP_DONE=1; shift;;
     -h|--help) usage; exit 0;;
     *) echo "unknown arg: $1" >&2; usage; exit 2;;
@@ -83,6 +92,54 @@ case "$MODE" in
   full) CASES=("Toban_Long|form06_01.veh|toban_long_form06" "TOBAN_Short|form06_02.veh|toban_short_form06" "Toban_Long|NSC06_14.veh|toban_long_nsc") ;;
   *) echo "invalid --mode: $MODE" >&2; exit 2;;
 esac
+
+# --cars: rebuild the case list as tracks x cars (the roster sweep), skipping the mode's cases and
+# the --tracks filter below. Every .veh under the root's GameData is a case when CARS=all (GTR2's
+# --cars semantics, mission Z5; RF1's roster format is .veh and its tracks are named by .gdb
+# (this install holds no .trk at all - measured, Y3's scan).
+if [ -n "$CARS" ]; then
+  if [ -z "$TRACKS" ]; then echo "--cars needs --tracks (the reference track(s), e.g. --tracks Toban_Long)" >&2; exit 2; fi
+  IFS=',' read -ra car_tracks <<< "$TRACKS"
+  for t in "${car_tracks[@]}"; do
+    # -iname: RF1's gdb names are case-inconsistent (TOBAN_LONG.gdb for track Toban_Long) and the
+    # game's own lookup is case-insensitive, so the check must be too.
+    if ! find "$ROOT/GameData/Locations" -iname "$t.gdb" -print -quit 2>/dev/null | grep -q .; then
+      echo "unknown track for --cars: $t (no $t.gdb under GameData/Locations)" >&2; exit 2
+    fi
+  done
+  if [ "$CARS" = all ]; then
+    mapfile -t car_files < <(find "$ROOT/GameData" -iname '*.veh' -printf '%f\n' | sort)
+  else
+    IFS=',' read -ra car_files <<< "$CARS"
+  fi
+  [ "${#car_files[@]}" -gt 0 ] || { echo "--cars: no .veh files found under $ROOT/GameData" >&2; exit 2; }
+  CASES=()
+  for t in "${car_tracks[@]}"; do
+    for f in "${car_files[@]}"; do
+      stem="${f%.*}"
+      CASES+=("$t|$f|car_$stem")
+    done
+  done
+fi
+
+# --tracks: keep only the named tracks of this mode's case pool; an unknown name is an error.
+if [ -n "$TRACKS" ] && [ -z "$CARS" ]; then
+  IFS=',' read -ra wants <<< "$TRACKS"
+  FILTERED=(); MISSING=()
+  for want in "${wants[@]}"; do
+    found=0
+    for case in "${CASES[@]}"; do
+      IFS='|' read -r t _ _ <<< "$case"
+      if [ "$t" = "$want" ]; then FILTERED+=("$case"); found=1; fi
+    done
+    if [ "$found" -eq 0 ]; then MISSING+=("$want"); fi
+  done
+  if [ ${#MISSING[@]} -gt 0 ]; then
+    echo "unknown --tracks value(s) not in the $MODE case list: ${MISSING[*]}" >&2
+    exit 2
+  fi
+  CASES=("${FILTERED[@]}")
+fi
 case "$JOBS" in ''|*[!0-9]*) echo "invalid --jobs: $JOBS" >&2; exit 2;; esac
 [ "$JOBS" -ge 1 ] || { echo "invalid --jobs: $JOBS (need >= 1)" >&2; exit 2; }
 # Concurrent per-case run dirs only pay off (and are only safe against clobbering) with >1 case:
