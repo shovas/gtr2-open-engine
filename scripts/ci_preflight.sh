@@ -91,6 +91,13 @@ step() {  # step <name> <command...>
 }
 
 echo "ci_preflight mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE base=$BASE python=$($PY --version 2>&1)"
+# Informational (W9): the per-user task ceiling and the safe --jobs it allows - printed because
+# the steps below are exactly the heavy work it watches. Never a step and never a failure here:
+# limits are environmental and this preflight's job is CI parity (a FAIL exit from check_limits
+# is swallowed on purpose).
+LIM=$(bash "$ROOT/scripts/check_limits.sh" --mode quick 2>&1 || true)
+echo "=== limits (informational, never fails the preflight) ==="
+echo "$LIM" | grep -E 'RLIMIT_NPROC threads|safe --jobs|check_limits:' || echo "  (no limits output)"
 step  "code_quality --check"  "$PY" -I tools/code_quality.py --check --base "$BASE"
 step  "doc_refs"              "$PY_DOCREFS" -I tools/doc_refs.py
 step  "compileall (tools/cmake/platforms)" python3 -m compileall -q tools cmake platforms
