@@ -14,6 +14,7 @@ ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 MODE=normal
 NICE_N=10
 IONICE_C=3
+SKIP_DONE=0
 JOBS=$(python3 - <<'PY'
 import os
 print(os.cpu_count() or 1)
@@ -46,7 +47,10 @@ KM_REF=5.0
 
 usage() {
   cat <<EOF
-Usage: $0 [--mode quick|normal|full] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S]
+Usage: $0 [--mode quick|normal|full] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S] [--skip-done]
+  --skip-done resume: keep the verdicts already in \$LOGDIR/results/<idx> and run only the cases
+               that have none (a fresh run without this flag clears that directory first).
+               Verdicts always persist there - a killed run keeps them (W4).
   --dist DIR  run the rfpc.exe in DIR (default dist/rfpc; use dist/rfpc_msvc for the MSVC probe build)
   --jobs N    run up to N cases concurrently; each case then gets its own run dir (run/<name>,
               via --run) so autotest.txt/log.txt never clobber, and its own X display (one Xvfb
@@ -67,6 +71,7 @@ while [[ $# -gt 0 ]]; do
     --nice) NICE_N="$2"; shift 2;;
     --ionice) IONICE_C="$2"; shift 2;;
     --timeout) TIMEOUT_S="$2"; shift 2;;
+    --skip-done) SKIP_DONE=1; shift;;
     -h|--help) usage; exit 0;;
     *) echo "unknown arg: $1" >&2; usage; exit 2;;
   esac
@@ -99,13 +104,23 @@ RUN_DIR="$DIST_DIR/run"
 mkdir -p "$RUN_DIR"
 SUMMARY="$LOGDIR/rf1_smoke_${MODE}_summary.txt"
 : > "$SUMMARY"
-RESULTS_DIR=$(mktemp -d "${TMPDIR:-$HOME/tmp/opencode}/smoke-rf1.XXXXXX")
+# W4 (symmetry with the GTR2 smoke): verdicts PERSIST per case in $LOGDIR/results - a killed run
+# keeps them and --skip-done resumes from them (the mktemp+delete design lost every verdict three
+# times before it was fixed in the GTR2 smoke).
+RESULTS_DIR="${LOGDIR}/results"
+mkdir -p "$RESULTS_DIR"
+if [ "$SKIP_DONE" -eq 0 ]; then rm -rf "${RESULTS_DIR:?}"/* 2>/dev/null || true; fi
+if [ "$SKIP_DONE" -eq 1 ]; then
+  done_n=0
+  for ((i = 1; i <= ${#CASES[@]}; i++)); do [ -f "$RESULTS_DIR/$i" ] && done_n=$((done_n + 1)); done
+  echo "skip-done: $done_n of ${#CASES[@]} cases already have verdicts" | tee -a "$SUMMARY"
+fi
 XVFB_PIDS=()
 cleanup() {
-  # Kill only the Xvfb this script started (never a shared one), and drop scratch results.
+  # Kill only the Xvfb this script started (never a shared one). The verdicts in $RESULTS_DIR are
+  # KEPT (W4) - they are both the resume points and the evidence of an interrupted run.
   local p
   for p in ${XVFB_PIDS[@]+"${XVFB_PIDS[@]}"}; do kill "$p" 2>/dev/null || true; done
-  if [ -n "$RESULTS_DIR" ]; then rm -rf "$RESULTS_DIR"; fi
 }
 trap cleanup EXIT
 
@@ -301,7 +316,11 @@ if [ "$PARALLEL" -eq 1 ]; then
   slot_pids=()
   for ((s=0; s<SLOTS; s++)); do
     queue=()
-    for ((i=s + 1; i<=total; i+=SLOTS)); do queue+=("$i"); done
+    for ((i=s + 1; i<=total; i+=SLOTS)); do
+      if [ "$SKIP_DONE" -eq 1 ] && [ -f "$RESULTS_DIR/$i" ]; then continue; fi  # W4: verdict exists
+      queue+=("$i")
+    done
+    if [ ${#queue[@]} -eq 0 ]; then continue; fi  # every case of this slot is done
     run_slot "$s" "${queue[@]}" &
     slot_pids+=($!)
     # Stagger the starts: wines bootstrapping on the prefix at the same instant race inside wine's own
@@ -320,6 +339,10 @@ else
   for case in "${CASES[@]}"; do
     IFS='|' read -r track veh name <<< "$case"
     idx=$((idx+1))
+    if [ "$SKIP_DONE" -eq 1 ] && [ -f "$RESULTS_DIR/$idx" ]; then
+      emit_result "$idx"  # W4: verdict already exists - count it, do not re-run
+      continue
+    fi
     run_case "$idx" "$track" "$veh" "$name"
     emit_result "$idx"
     sleep 0.2
