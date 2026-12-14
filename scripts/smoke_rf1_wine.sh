@@ -82,6 +82,13 @@ case "$JOBS" in ''|*[!0-9]*) echo "invalid --jobs: $JOBS" >&2; exit 2;; esac
 [ "$JOBS" -ge 1 ] || { echo "invalid --jobs: $JOBS (need >= 1)" >&2; exit 2; }
 # Concurrent per-case run dirs only pay off (and are only safe against clobbering) with >1 case:
 # a single case keeps the shared warm run dir whatever --jobs says.
+# W5 (same as the GTR2 smoke): clamp --jobs to the task budget before planning anything parallel.
+SAFE_JOBS=$(( ($(ulimit -u) - 150) / 100 ))
+[ "$SAFE_JOBS" -lt 1 ] && SAFE_JOBS=1
+if [ "$JOBS" -gt "$SAFE_JOBS" ]; then
+  echo "note: --jobs $JOBS clamped to $SAFE_JOBS (RLIMIT_NPROC $(ulimit -u) tasks; a racing case is ~100 threads - see scripts/check_limits.sh)"
+  JOBS=$SAFE_JOBS
+fi
 PARALLEL=0; [ "$JOBS" -gt 1 ] && [ ${#CASES[@]} -gt 1 ] && PARALLEL=1
 
 mkdir -p "$LOGDIR"

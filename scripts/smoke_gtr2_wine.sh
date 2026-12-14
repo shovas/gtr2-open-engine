@@ -31,6 +31,7 @@ LOGDIR="${LOGDIR:-$HOME/tmp/opencode/evidence}"
 DIST_OVERRIDE=""
 TRACKS=""
 CARS=""
+SKIP_DONE=0
 # Documented gate (AGENTS.md, docs/MISSION.md gate 2): `--mode normal --timeout 150 --jobs 1`,
 # CRASH_LOOP=25. The gate stays serial because that is the documented protocol; the reason several
 # cases at once used to freeze one of them (carlog stuck at t 0.00, green=0, ai_path=0 - task S8) was
@@ -48,7 +49,10 @@ KM_REF=5.0
 
 usage() {
   cat <<EOF
-Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S]
+Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--cars csv|all] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S] [--skip-done]
+  --skip-done  resume: keep the verdicts already in \$LOGDIR/results/<idx> and run only the cases
+               that have none (a fresh run without this flag clears that directory first).
+               Verdicts always persist there - a killed run keeps them (W4).
   --dist DIR   run the rfpc.exe in DIR (default dist/rfpc; use dist/rfpc_msvc for the MSVC probe build)
   --tracks     comma-separated track names to run from the mode's case list (e.g.
                --tracks 3Anderstorp,3Spa with --mode full runs only those; a name not in the
@@ -79,6 +83,7 @@ while [[ $# -gt 0 ]]; do
     --nice) NICE_N="$2"; shift 2;;
     --ionice) IONICE_C="$2"; shift 2;;
     --timeout) TIMEOUT_S="$2"; shift 2;;
+    --skip-done) SKIP_DONE=1; shift;;
     -h|--help) usage; exit 0;;
     *) echo "unknown arg: $1" >&2; usage; exit 2;;
   esac
@@ -157,6 +162,15 @@ case "$JOBS" in ''|*[!0-9]*) echo "invalid --jobs: $JOBS" >&2; exit 2;; esac
 [ "$JOBS" -ge 1 ] || { echo "invalid --jobs: $JOBS (need >= 1)" >&2; exit 2; }
 # Concurrent per-case run dirs only pay off (and are only safe against clobbering) with >1 case:
 # a single case keeps the shared warm run dir whatever --jobs says.
+# W5: clamp --jobs to the task budget BEFORE anything parallel is planned: --jobs is PARALLELISM
+# (N cases x ~100 THREADS at once) against RLIMIT_NPROC, so safe = (NPROC - 150) / 100 - the same
+# formula scripts/check_limits.sh prints. --jobs 1 (the gate) is always <= safe (safe >= 1).
+SAFE_JOBS=$(( ($(ulimit -u) - 150) / 100 ))
+[ "$SAFE_JOBS" -lt 1 ] && SAFE_JOBS=1
+if [ "$JOBS" -gt "$SAFE_JOBS" ]; then
+  echo "note: --jobs $JOBS clamped to $SAFE_JOBS (RLIMIT_NPROC $(ulimit -u) tasks; a racing case is ~100 threads - see scripts/check_limits.sh)"
+  JOBS=$SAFE_JOBS
+fi
 PARALLEL=0; [ "$JOBS" -gt 1 ] && [ ${#CASES[@]} -gt 1 ] && PARALLEL=1
 
 mkdir -p "$LOGDIR"
@@ -167,13 +181,24 @@ RUN_DIR="$DIST_DIR/run"
 mkdir -p "$RUN_DIR"
 SUMMARY="$LOGDIR/gtr2_smoke_${MODE}_summary.txt"
 : > "$SUMMARY"
-RESULTS_DIR=$(mktemp -d "${TMPDIR:-$HOME/tmp/opencode}/smoke-gtr2.XXXXXX")
+# W4: verdicts PERSIST per case in $LOGDIR/results (never a mktemp): a killed run keeps them and
+# --skip-done resumes from them. Three roster attempts died before this existed (server restart,
+# the NPROC wall, server restart again) - each lost every verdict, because results lived in a
+# temp dir the EXIT trap deleted and the summary only printed after ALL workers finished.
+RESULTS_DIR="${LOGDIR}/results"
+mkdir -p "$RESULTS_DIR"
+if [ "$SKIP_DONE" -eq 0 ]; then rm -rf "${RESULTS_DIR:?}"/* 2>/dev/null || true; fi
+if [ "$SKIP_DONE" -eq 1 ]; then
+  done_n=0
+  for ((i = 1; i <= ${#CASES[@]}; i++)); do [ -f "$RESULTS_DIR/$i" ] && done_n=$((done_n + 1)); done
+  echo "skip-done: $done_n of ${#CASES[@]} cases already have verdicts" | tee -a "$SUMMARY"
+fi
 XVFB_PIDS=()
 cleanup() {
-  # Kill only the Xvfb this script started (never a shared one), and drop scratch results.
+  # Kill only the Xvfb this script started (never a shared one). The verdicts in $RESULTS_DIR are
+  # KEPT (W4) - they are both the resume points and the evidence of an interrupted run.
   local p
   for p in ${XVFB_PIDS[@]+"${XVFB_PIDS[@]}"}; do kill "$p" 2>/dev/null || true; done
-  if [ -n "$RESULTS_DIR" ]; then rm -rf "$RESULTS_DIR"; fi
 }
 trap cleanup EXIT
 
@@ -394,7 +419,11 @@ if [ "$PARALLEL" -eq 1 ]; then
   slot_pids=()
   for ((s=0; s<SLOTS; s++)); do
     queue=()
-    for ((i=s + 1; i<=total; i+=SLOTS)); do queue+=("$i"); done
+    for ((i=s + 1; i<=total; i+=SLOTS)); do
+      if [ "$SKIP_DONE" -eq 1 ] && [ -f "$RESULTS_DIR/$i" ]; then continue; fi  # W4: already have its verdict
+      queue+=("$i")
+    done
+    if [ ${#queue[@]} -eq 0 ]; then continue; fi  # every case of this slot is done: no worker needed
     run_slot "$s" "${queue[@]}" &
     slot_pids+=($!)
     # Stagger the starts: wines bootstrapping on the prefix at the same instant race inside wine's own
@@ -413,6 +442,10 @@ else
   for case in "${CASES[@]}"; do
     IFS='|' read -r track veh name <<< "$case"
     idx=$((idx+1))
+    if [ "$SKIP_DONE" -eq 1 ] && [ -f "$RESULTS_DIR/$idx" ]; then
+      emit_result "$idx"  # W4: verdict already exists - count it, do not re-run
+      continue
+    fi
     run_case "$idx" "$track" "$veh" "$name"
     emit_result "$idx"
     sleep 0.2
