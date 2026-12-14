@@ -4,8 +4,7 @@ _Audited 2026-12-11. Evidence-based project analysis, not legal advice._
 
 **Decision (2026-12-11): Option B — rebase onto 0.8.1 so the codebase becomes MPL-2.0 — plus CC BY-SA 4.0
 for documentation/knowledge/art.** Tracked as `docs/MISSION.md` workstream P (P1 measurement done, P2 asset
-tracking fixed in `21567f4`, P3 merge → P4 relicense → P5 gates → P6 closeout). Until P3–P5 complete, the
-tree is mid-transition: the inherited files remain GPL-3.0-or-later and no MPL claim may be made.
+tracking fixed in `21567f4`, P3 merge → P4 relicense → P5 gates → P6 closeout). **P3–P5 completed 2026-12-11** (workstream P): the tree is MPL-2.0 and the 0.8.1 rebase is complete — the mid-transition caveat no longer applies.
 
 ## Summary
 
@@ -83,7 +82,7 @@ under `$HOME/tmp/opencode/license-audit/`.
   how the terms are met, `PROJECT_MODIFIED "Open-GTR2"` in the log, third-party map
   `THIRD_PARTY_NOTICES.md`, zero game assets tracked, single anonymized author identity.
 
-## To do (pending the A/B/C decision)
+## The A/B/C decision list (all completed under Option B — see the decision note below)
 
 1. Correct `game/jca_tables_gpl2.c`'s header (wtcced = GPL-2.0-or-later; tables = Schneier's reference
    "freely distributed"); optionally rename the file (it lives in `cmake/sources.cmake:39-40`).

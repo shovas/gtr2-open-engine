@@ -46,7 +46,7 @@ echoes every line (`plat_log_echo`).
 `place_on_grid()`/`start_field(1)` never runs. Two diagnostic runs produced *nothing* before
 `drive` was added. Always include `drive` (and `fxdrive`) when probing grid placement.
 
-The real smokes write this recipe — see `scripts/smoke_gtr2_wine.sh:159`.
+The real smokes write this recipe — `scripts/smoke_gtr2_wine.sh` (search `result pass=`; pin a line number and it drifts).
 
 ## Log rotation destroys evidence — copy first
 

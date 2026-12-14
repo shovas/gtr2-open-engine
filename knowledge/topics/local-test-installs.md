@@ -12,7 +12,7 @@
 - Never commit game assets/binaries to this repo.
 - Open-rFactor-style rule applies: engine reads user-owned install; keep installs read-only.
 
-## Runnable-copy workflow (planned; path-configurable)
+## Runnable-copy workflow (in use; path-configurable)
 When testing needs writable runs, copy to a local path outside repo (example pattern, not hardcoded):
 - Source: `../isimotor/GTR2Steam` or `../isimotor/RF1Vanilla`
 - Destination: user-selected local dir (e.g. under `$HOME` or `$HOME/tmp/opencode` staging area) with enough free space.

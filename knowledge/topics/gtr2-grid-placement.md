@@ -181,8 +181,7 @@ Safety was checked before cutting: all **73 EXPO-only mesh names** are `_EXPO` /
   triangles** (ai6 falls in and is relocated 23×, a loop) and a **field jam at (675, z≈3)** where
   cars 0,1,2,5,6,7,8 brake to a standstill and are then launched (car8 reached y=535). Ground in
   the launch region is present and sane (heights -1.5..-0.6), so it is not a hole.
-- Donington `crash-track` stays variable (3..30 across four runs) and `ai_lap_max=0`, so gate 2
-  passes but the ground quality is not yet clean.
+- **(historical, pre-V4:** V4 later triaged Donington's relocations as an inherited HAT gap and W12's gate runs are green — kept as this investigation's record**)** — Donington `crash-track` stayed variable (3..30 across four runs) and `ai_lap_max=0`, so gate 2 passed but the ground quality was not yet clean.
 - Keep the `gridplace:`/`gridstage:`/`track_grid:`/`front_z:` probes: bounded (9/90/10/10 lines
   a run, `front_z_bad` only on a defect) and they are what localized this.
 

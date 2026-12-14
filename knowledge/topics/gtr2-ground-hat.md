@@ -531,7 +531,7 @@ Evidence: `evidence/handoff_shiphat_record_layout.txt`, `evidence/handoff_ground
 `evidence/k11_zhuhai_ground_query.txt`. Scripts (machine-local):
 `$HOME/tmp/opencode/zhuhai_ground_query.py`, `zhuhai_grid_probe.py`.
 
-## The f64 field was applied and regressed gate 2 — byte 8 stays (2026-12-11, second session)
+## The f64 field was applied and regressed gate 2 — byte 8 stayed (2026-12-11, second session; **superseded 2026-12-12 — the f64 field is back and the regression does not reproduce**, see below)
 
 **RESOLVED 2026-12-12: the f64 field is back and the regression does not reproduce.** The regression measured
 here was taken *without* the re-homed safety-car fix and at a different protocol; with both the SC fix and

@@ -9,6 +9,7 @@
 - Local resource pools: `/home/agentshare` (curated docs/tools/decomp research) and `../isimotor` (large external-mount ISI game/tool corpus including `GTR2Steam`, `RF1Vanilla`, `GTLSteam`, `Race07*`, conversion tools). See `docs/AGENTSHARE.md`, `docs/ISIMOTOR.md`.
 - Hard constraints: clean-room only; no game asset/binary redistribution; relative paths by default; machine-local absolute paths (`../Open-rFactor`, `/home/agentshare`, `../isimotor`) documented as exceptions.
 - Starting poses come from the binary AIW's `[GRID]` (not the `.grd`); slot assignment across all four `grid_of_slot` builders is verified correct. The K11 green-launch impulse was traced to a single scalar: one car model's `front_z = -8.750` vs `-2.25..-2.52` for the rest, which displaces its placement pose ~6.4 m (`topics/gtr2-grid-placement.md`).
+- Evidence paths: any `evidence/…` reference in docs or knowledge resolves under `$HOME/tmp/opencode/evidence/` — machine-local, deliberately uncommitted (discipline §9).
 - Headless experiments need `drive` in `autotest.txt` or cars never leave the garage, and each run rotates away the oldest `log_3.txt` — copy evidence out before re-running (`topics/autotest-log-forensics.md`).
 
 ## Decisions (2026-12-08)
@@ -17,6 +18,6 @@
 - MVP: buildable PC baseline, RF1 regression, then GTR2 install/content-loading slice behind explicit port toggles.
 
 ## Remaining open questions
-- Exact first GTR2-vs-rF1 deltas (install markers, content/UI flow, formats, physics constants) need evidence from `GTR2Steam`.
+- ~~Exact first GTR2-vs-rF1 deltas~~ **Largely answered 2026-12-11..14** by `topics/gtr2-car-physics-files.md`, `topics/gtr2-menu-profile-flow.md`, `topics/gtr2-grid-placement.md`, `topics/gtr2-ground-hat.md` (evidence collected from `GTR2Steam`).
 - ~~When/where to create writable local copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (outside git).~~ **Resolved:** they exist under `$HOME/tmp/opencode/game-installs/` (every Wine smoke runs from them; `docs/PLAN.md` Phase 3 ticked, `topics/wine-setup.md` "Writable game copies").
 - ~~Which duplicate local tool repo copies are authoritative for edits.~~ **Resolved as a default:** every duplicate is **read-only** unless a copy is explicitly designated in a recorded decision (`topics/authoritative-copies.md`); nothing is edited in a duplicate by default.

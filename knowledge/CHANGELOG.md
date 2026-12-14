@@ -1,5 +1,22 @@
 # Knowledge Changelog
 
+## 2026-12-14 16:45:00 -0500
+
+- **Workstream W completed and the next plan (X–AA) written — what is now true.** The roster
+  finished at **145/145 cars PASS** on 4Dubai (two re-run rounds; every non-PASS row explained as
+  load/kill pollution or one transient crash-loop — **zero defects**) plus the **10/10 second-track
+  sample** on 4Zhuhai; `CAPABILITIES.md` carries the roster-coverage statement; the gates were
+  re-based on the final harness (RF1 2/2, GTR2 3/3, `check_docs --mode full` OK) and the release
+  rebuilt at the final commit (`BUILD_INFO == HEAD`). The mission is now the **X–AA** plan (X docs/
+  knowledge/code findings remediation, Y GTR2 fidelity & content, Z verification parity, AA
+  multiplayer), Q–W history moved to `docs/MISSION_ARCHIVE.md`, and three decisions landed:
+  **binary-TRK not needed locally** (380 `.trk` scanned, 0 binary), **tagging shelved** (no tag, no
+  `VERSION` bump), `tools/check_all.py` gained `--mode quick|normal|full` (AGENTS' recurring-check
+  rule). The knowledge fixes in this entry's session: stale INDEX rows (byte-8, NPROC, roster
+  over-promise + the raw `|` that split its cell), the docs map gained the plan/instructions row and
+  the translation/mechanics files, `SUMMARY` records the evidence-path prefix, and the
+  licensing/ground-hat/grid/autotest topics lost their stale markers.
+
 ## 2026-12-14 11:30:00 -0500
 
 - **The roster robustness work landed (W4/W5/W11/W13/W15) — what is now true:** verdicts
@@ -106,7 +123,8 @@
   (3) **`scripts/ci_preflight.sh` now says what CI actually runs**: `build-check.yml` has **eight** steps
   (four fuzzer runs, no `check_docs`) and its two **libFuzzer** runs need a `clang` this host has not got
   (`zig cc -fsanitize=fuzzer` fails to link: undefined `runner_stop_input_poller`), so those two are
-  **skipped with that reason** here and their first real run is Q7's. Earlier "seven steps of build-check.yml"
+  **skipped with that reason** here (Q7 was later cancelled 2026-12-13 — GitHub is a git remote only —
+  so a hosted run never happens; the ASan runs are what run locally). Earlier "seven steps of build-check.yml"
   wording in AGENTS/MISSION was wrong and has been corrected.
   (4) **T2** the upstream-sync routine is written down (`knowledge/SOURCES.md`, "Upstream sync routine", with
   Q1 as the worked example) and indexed; **T4** a version/tag plan (`v0.9.0`, `VERSION` moving only at
@@ -144,7 +162,7 @@
 
 ## 2026-12-12 15:15:00 -0500
 
-- **Workstream Q (CI green) done — Q1–Q6 `[x]`, Q7 waits for an explicit push request.** What it took,
+- **Workstream Q (CI green) done — Q1–Q6 `[x]`; Q7 (Actions on the push) was later CANCELLED by user decision 2026-12-13 — GitHub is a git remote only.** What it took,
   recorded so it is not re-derived: (1) **our git history and upstream's are unrelated** — the 0.8.0
   baseline was imported as a snapshot, so `git merge upstream/main` refuses with *"refusing to merge
   unrelated histories"*; upstream's two CI fixes were **cherry-picked** (`34fd903`, `504921b`, author and
