@@ -7,21 +7,24 @@
 # when MSVC-built versions are unavailable.
 set -euo pipefail
 usage(){ cat <<'U'
-usage: scripts/build_pc_msvc_full.sh [--mode quick|normal|full] [--jobs N] [--nice N] [--ionice N] [--out DIR]
+usage: scripts/build_pc_msvc_full.sh [--mode quick|normal|full] [--jobs N] [--nice N] [--ionice N] [--out DIR] [--keep N]
   quick  : compile zlib+lua+jca probe with MSVC (same as build_pc_msvc.sh quick)
   normal : compile zlib+lua+all rfpc game/platform C objects with MSVC; attempt link (default)
   full   : normal + attempt to build ffmpeg objects if sources present (best effort)
   --jobs N    bounded parallel compile pool (default: physical cores)
+  --keep N    work dirs (msvc-full-*) to keep after a successful build: newest N by mtime
+              (default 2; --keep -1 disables the prune; they had piled to 100 dirs / 14 GB)
   --nice N    nice level applied to compiler/linker children (default 10; 0 = default priority)
   --ionice N  ionice class applied to children (default 3 = idle; 0 = none)
   --out DIR   after a successful link, stage rfpc.exe + runtime DLLs + run/cache/spirv into DIR
               (no probe exes, no runtime state) so the dist is runnable without a manual copy
 U
 }
-MODE=normal; JOBS=$(nproc 2>/dev/null||echo 4); NICE=10; IONICE=3; OUT=""
-while [[ $# -gt 0 ]]; do case "$1" in --mode) MODE="$2"; shift 2;; --jobs) JOBS="$2"; shift 2;; --nice) NICE="$2"; shift 2;; --ionice) IONICE="$2"; shift 2;; --out) OUT="$2"; shift 2;; -h|--help) usage; exit 0;; *) echo "unknown arg: $1">&2; usage; exit 2;; esac; done
+MODE=normal; JOBS=$(nproc 2>/dev/null||echo 4); NICE=10; IONICE=3; OUT=""; KEEP=2
+while [[ $# -gt 0 ]]; do case "$1" in --mode) MODE="$2"; shift 2;; --jobs) JOBS="$2"; shift 2;; --nice) NICE="$2"; shift 2;; --ionice) IONICE="$2"; shift 2;; --out) OUT="$2"; shift 2;; --keep) KEEP="$2"; shift 2;; -h|--help) usage; exit 0;; *) echo "unknown arg: $1">&2; usage; exit 2;; esac; done
 case "$MODE" in quick|normal|full) ;; *) echo "invalid --mode: $MODE" >&2; exit 2;; esac
 case "$JOBS" in ''|*[!0-9]*) echo "invalid --jobs: $JOBS (need a positive integer)" >&2; exit 2;; esac
+case "$KEEP" in ''|*[!0-9-]*) echo "invalid --keep: $KEEP (an integer, -1 disables)" >&2; exit 2;; esac
 [ "$JOBS" -ge 1 ] || { echo "invalid --jobs: $JOBS (need >= 1)" >&2; exit 2; }
 NICE_CHK="${NICE#[+-]}"
 case "$NICE_CHK" in ''|*[!0-9]*) echo "invalid --nice: $NICE (need an integer, e.g. 10 or -5)" >&2; exit 2;; esac
@@ -1067,5 +1070,15 @@ log "log=$LOG"
 if [ -n "${LINK_RC:-}" ] && [ "$LINK_RC" -ne 0 ]; then
   log "FAILED: the MSVC link produced no executable (link_exit=$LINK_RC)"
   exit 1
+fi
+# W14: prune old work dirs on success. They had accumulated to 100 dirs / 14 GB (cleaned
+# manually 2026-12-14); keep the newest KEEP by mtime, --keep -1 disables.
+if [ "$KEEP" -ge 0 ]; then
+  n=0; kept=0; pruned=0
+  while IFS= read -r d; do
+    n=$((n + 1))
+    if [ "$n" -le "$KEEP" ]; then kept=$((kept + 1)); else rm -rf "$d"; pruned=$((pruned + 1)); fi
+  done < <(ls -1dt "$HOME/tmp/opencode"/msvc-full-* 2>/dev/null)
+  log "work dirs: kept $kept, pruned $pruned (keep=$KEEP)"
 fi
 exit 0
