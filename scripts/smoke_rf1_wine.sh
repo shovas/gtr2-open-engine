@@ -244,14 +244,18 @@ echo "displays: ${SLOT_DISP[*]}" | tee -a "$SUMMARY"
 PREFIXES_DIR="${WINEPREFIXES:-${WINEPREFIX:-$WINEPREFIX_DEFAULT}-cases}"
 if [ "$PARALLEL" -eq 1 ]; then
   mkdir -p "$PREFIXES_DIR"
-  for case in "${CASES[@]}"; do
-    IFS='|' read -r _track _veh pname <<< "$case"
-    if [ ! -d "$PREFIXES_DIR/$pname" ]; then
+  # Per-SLOT prefixes, the roster tooling's design for smoke_gtr2_wine.sh (bcd2c62) - RF1's per-case
+  # prefixes were the V6 style this port left behind, and a 272-case roster of them filled 178 GB
+  # (the 2026-12-14 $HOME/tmp hard-limit clean-out). Slots keep the V6 measurement (shared prefix =
+  # 1/3 crashed, separate = 0/9) because no two CONCURRENT cases share; serial keeps the shared one.
+  for ((s = 0; s < SLOTS; s++)); do
+    p="$PREFIXES_DIR/slot$s"
+    if [ ! -d "$p" ]; then
       # Warm it HERE, outside the cases' timeouts: the first wine in a fresh prefix runs wineboot
       # itself, which would otherwise eat into --timeout and shorten the measured distance.
-      echo "wine prefix: $pname first time (wineboot -u)" | tee -a "$SUMMARY"
-      WINEPREFIX="$PREFIXES_DIR/$pname" "$WINE_BIN" wineboot -u >"$LOGDIR/wineboot_${pname}.log" 2>&1 || \
-        echo "warn: wineboot for $pname failed; the case will bootstrap its own prefix" | tee -a "$SUMMARY"
+      echo "wine prefix: slot$s first time (wineboot -u)" | tee -a "$SUMMARY"
+      WINEPREFIX="$p" "$WINE_BIN" wineboot -u >"$LOGDIR/wineboot_slot$s.log" 2>&1 || \
+        echo "warn: wineboot for slot$s failed; the cases will bootstrap their own prefix" | tee -a "$SUMMARY"
     fi
   done
 fi
@@ -301,10 +305,11 @@ TXT
   local cmd_prefix=()
   if command -v nice >/dev/null 2>&1; then cmd_prefix+=(nice -n "$NICE_N"); fi
   if command -v ionice >/dev/null 2>&1; then cmd_prefix+=(ionice -c "$IONICE_C"); fi
-  # Parallel cases each run in their own wine prefix (V6, see the note above the dispatch): `env` sets
+  # Parallel cases each run in their SLOT's wine prefix (V6 displays + bcd2c62 per-slot prefixes; see
+# the note above the dispatch): `env` sets
   # it for the whole nice/ionice/timeout/wine chain; serial cases keep the script's shared WINEPREFIX.
   local wpfx=()
-  if [ -n "$slot" ]; then wpfx+=(WINEPREFIX="$PREFIXES_DIR/$name"); fi
+  if [ -n "$slot" ]; then wpfx+=(WINEPREFIX="$PREFIXES_DIR/slot$slot"); fi
   set +e
   (cd "$DIST_DIR" && env DISPLAY="$disp" ${wpfx[@]+"${wpfx[@]}"} "${cmd_prefix[@]}" timeout "$TIMEOUT_S" "$WINE_BIN" rfpc.exe --root "$ROOT" ${extra[@]+"${extra[@]}"} --loglevel 2 > "$LOGDIR/rfpc_rf1_${name}.stdout" 2>&1)
   rc=$?
