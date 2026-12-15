@@ -7,7 +7,7 @@
 #
 #   scripts/check_tracked_assets.sh [--mode quick|normal|full]
 #
-# Four rules, each from a recorded decision:
+# Five rules, each from a recorded decision:
 #   1. no game-asset extension anywhere in a tracked path. The list is exactly the one R9 scanned
 #      the whole history with (.mas .gmt .gto .gms .tm .car .veh .aiw .tdf .gdb .scn .trk .rfm
 #      .sd .bik .bk2 .wem .hdr .dds .tga .bmp) - docs/MISSION.md R9.
@@ -17,6 +17,10 @@
 #      - the project's own content with a licence file beside it (R9). Widening the allowlist is a
 #      deliberate one-line edit here, recorded in the commit that makes it.
 #   4. no __pycache__ path (R6: the 40 tracked .pyc were untracked and ignored; this keeps them out).
+#   5. no machine-absolute home path (/home/<name>) in a tracked file's CONTENT except the documented
+#      /home/agentshare exception (AGENTS "Known local exceptions"; discipline 14: prefer \$HOME/xxx).
+#      This is the commit-time enforcement of the rule the history scrubs had to cure by rewriting
+#      every commit (R10 + 2026-12-14); forward-looking only, the history-wide scans were R9's.
 #
 # Exit 0: clean. Exit 1: violations, each printed as "FAIL <rule>: <path>". Exit 2: not a checkout.
 # --mode exists because every recurring check in this project accepts one (AGENTS.md); this check
@@ -65,6 +69,14 @@ report "__pycache__ path" "$(grep -E '(^|/)__pycache__/' "$tmp/list" || true)"
 # `file` pads its per-file output to a column when it gets a list ("path:    binary"), hence the [[:space:]]+.
 report "binary content outside packs/, themes/" \
   "$(grep -vE "$ALLOWED_ROOTS" "$tmp/list" | tr '\n' '\0' | xargs -0 -r file --mime-encoding 2>/dev/null | grep -E ':[[:space:]]+binary$' | sed 's/:[[:space:]]*binary$//' || true)"
+
+# Rule 5: contents, per tracked file - a file fails if it has any /home/<name> match that is not
+# the agentshare exception (placeholder forms like /home/<name> or \$HOME do not match the pattern).
+home_viol=$(while IFS= read -r f; do
+  [ -f "$f" ] || continue
+  grep -I -E '/home/[A-Za-z0-9_]+' "$f" 2>/dev/null | grep -v '/home/agentshare' >/dev/null 2>&1 && printf '%s\n' "$f"
+done < "$tmp/list")
+report "machine-absolute home path in content (use \$HOME/xxx; discipline 14)" "$home_viol"
 
 echo "check_tracked_assets: $total tracked files checked (mode=$MODE)"
 if [ "$fail" -gt 0 ]; then
