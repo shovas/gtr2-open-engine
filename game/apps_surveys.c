@@ -3,6 +3,7 @@
 /* The port's survey tools of the catalogue (autotest.txt): the catalogue's report, feelertest, carsurvey,
    soundsurvey, upsurvey, tracksurvey, matsurvey and partsurvey. */
 
+#include "gmt.h"
 #include "apps.h"
 
 #include "apps_internal.h"
@@ -1404,6 +1405,11 @@ int apps_material_survey(void (*log)(const char *line), const char *only) {
     }
     matsurvey_report_showroom(log, rfm);
     matsurvey_report_race(log);
+    if (gmt_survey_lines() > 0) {
+        char gline[96];
+        snprintf(gline, sizeof(gline), "gmtsurvey: %d census lines in gmtsurvey.txt", gmt_survey_lines());
+        log(gline);
+    }
     if (g_survey_fd >= 0) plat_close(g_survey_fd);
     g_survey_fd = -1;
     g_msv.on = 0;

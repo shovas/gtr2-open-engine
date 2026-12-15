@@ -74,6 +74,7 @@ char g_feeltest_only[48]; /* "feeltest=PART": only the VEH whose path holds PART
    windscreen's water); "matrainonly" that alone (the showroom's model not loaded). */
 int g_matsurvey;
 char g_matsurvey_only[64];
+int g_gmtsurvey;
 /* "partsurvey" ("partsurvey=PART"; apps_part_survey): each distinct GEN of the series' cars loaded as the showroom loads
    it, what became of its meshes in <port dir>/partsurvey.txt, one a frame of the menus held by the test, then the run
    ends. */

@@ -463,6 +463,7 @@ extern int g_feeltest;
 extern char g_feeltest_only[48];
 extern int g_matsurvey;
 extern char g_matsurvey_only[64];
+extern int g_gmtsurvey;
 extern int g_partsurvey;
 extern char g_partsurvey_only[64];
 extern int g_parttest;

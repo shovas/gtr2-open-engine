@@ -6,6 +6,7 @@
 #include "ascii.h"
 #include "byteorder.h"
 #include "gmtcrypt.h"
+#include "plat.h"
 #include "port.h"
 #include "shaders.h"
 
@@ -153,6 +154,40 @@ void gmt_mesh_name(GmtMesh *mesh, const char *mesh_file) {
     dot = strrchr(stem, '.');
     if (dot) *dot = 0;
     if (c_icmp(stem, mesh->name) != 0) str_copy(mesh->name, sizeof(mesh->name), stem);
+}
+
+/* gmtsurvey (AC4): the census file. Opened once at the autotest word's read, never closed on purpose
+   (plat_write is unbuffered: every line is on disk as written; the OS closes it at exit). */
+static int g_gmtsurvey_fd = -1;
+static int g_gmtsurvey_n = 0;
+
+void gmt_survey_open(void) {
+    char path[512];
+    if (g_gmtsurvey_fd >= 0) return;
+    snprintf(path, sizeof(path), "%s/gmtsurvey.txt", plat_port_dir());
+    g_gmtsurvey_fd = plat_open(path, PLAT_O_WRITE | PLAT_O_CREATE | PLAT_O_TRUNC);
+}
+
+int gmt_survey_lines(void) { return g_gmtsurvey_n; }
+
+static void gmt_survey_material(const GmtMaterial *m) {
+    char line[512];
+    int i;
+    if (g_gmtsurvey_fd < 0) return;
+    snprintf(line, sizeof(line), "M %s lvl=%d base=%d stages=%d uv=%d shader=%s", m->name, m->level, m->base,
+             m->stage_count, m->uv_set, m->levels[m->level >= 0 && m->level < 3 ? m->level : 0].shader);
+    plat_write(g_gmtsurvey_fd, line, strlen(line));
+    plat_write(g_gmtsurvey_fd, "\n", 1);
+    g_gmtsurvey_n++;
+    for (i = 0; i < m->stage_count && i < 16; i++) {
+        const GmtStage *st = &m->stages[i];
+        snprintf(line, sizeof(line), "S %s#%d tex=%s flags=0x%x w68=%d w112=%d type=%d op=%d key=0x%x aref=%d",
+                 m->name, i, st->texture, st->flags, st->mip_levels, st->index, st->type, st->op, st->key,
+                 st->alpha_ref);
+        plat_write(g_gmtsurvey_fd, line, strlen(line));
+        plat_write(g_gmtsurvey_fd, "\n", 1);
+        g_gmtsurvey_n++;
+    }
 }
 
 static void read_rgba(const uint8_t *p, float out[4]) {
@@ -310,6 +345,7 @@ static int read_materials(const uint8_t *data, size_t size, GmtMesh *mesh) {
                    alpha test discards. */
                 if (st->flags & GMT_STAGE_KEY) mat->chroma = 1;
             }
+            gmt_survey_material(mat);
             mesh->material_count = (int)index + 1;
         }
     }
@@ -944,6 +980,7 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
                 m->stages[0].alpha_ref = 1;
             }
         }
+        gmt_survey_material(m);
     }
     free(starts);
 }

@@ -321,6 +321,15 @@ with them gives the same `carlog` lines as the same race run headless: 19,200 li
   mean exposure); at the end the cars and materials of each cause ("Rain on the cars (the port's own, after a clean-room
   spec)"). `matrainonly`: that alone, the showroom's model not loaded (half the time over a big series); `matfrom=N`:
   the accepted cars before the N-th left out (a survey cut short, taken up again).
+- `gmtsurvey` (15 December 2026, the permanent form of Y1PROBE's stage scan, `docs/MISSION.md` AC4; `main_autotest_read.c`
+  reads the word and opens `gmt.c` `gmt_survey_open`, one M line per material and one S line per stage into
+  `<port dir>/gmtsurvey.txt`): the material/stage census behind A2's `w68` count and B3's `w112`-vs-rank scan — material
+  name, shader level, base stage, stage count, uv set, level shader; per stage its texture, flags (mip/chroma/cube), `w68`
+  (the wanted mip levels, `-1` all), `w112`, type, combine op, key word, alpha ref. The word implies `matsurvey`'s walk, so a
+  bare `gmtsurvey` case counts every car of the series (one a frame, ending after the last); with `track=` the race's own
+  content is counted instead. `tools/gmtsurvey_diff.py` summarises one census (histograms, capped-chain and key counts) and
+  diffs two runs (added/removed/changed materials and stages; `--md`, `--stages`, `--all`). Example: `log nopad gmtsurvey`,
+  or `track=4Zhuhai veh=x.car race drive gmtsurvey` for a track's own content.
 - `partsurvey` and `partsurvey=PART` (5 December 2026, the showroom's cars with a part missing; `apps.c`
   `apps_part_survey`, `spin_draw.c` `spin_parts_begin` / `spin_parts_end`): with `rfm=`, each distinct GEN of the cars the
   series accepts (the VEH's folder and its `Graphics=` value: a car's liveries share it) loaded as the showroom loads

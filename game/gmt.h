@@ -171,3 +171,9 @@ int gmt_edit_repivot(uint8_t *plain, size_t size, const float pivot[3], const fl
 /* The same, its vertices first placed in the car by pre (column-major 4 x 4, car space: the wiper file's piece moved and
    turned, wiperfile.h wiper_blade_matrix); 0 pre is gmt_edit_repivot. */
 int gmt_edit_repivot_placed(uint8_t *plain, size_t size, const float pivot[3], const float rows[9], const float *pre);
+/* The port tool "gmtsurvey" (autotest.txt; docs/PORTING.md): while open, every material parsed appends its
+   census - one M line (name, level, base, stages, uv set, shader) and one S line per stage (texture, flags,
+   w68, w112, type, op, key, alpha ref) - to <port dir>/gmtsurvey.txt. The permanent form of Y1PROBE's stage
+   scan (docs/MISSION.md AC4); the count feeds the survey's report line. */
+void gmt_survey_open(void);
+int gmt_survey_lines(void);

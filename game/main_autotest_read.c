@@ -2,6 +2,7 @@
 /* Copyright (c) 2026 retromodding90 and the Open-rFactor contributors */
 /* The test words read from autotest.txt (the PC's smoke and the port's tools): each word sets its state. */
 
+#include "gmt.h"
 #include "ai.h"
 
 #include "apps.h"
@@ -363,6 +364,14 @@ static void autotest_read_survey_words(const char *text) {
         g_feeltest_only[k] = 0;
     }
     g_matsurvey = strstr(text, "matsurvey") != 0;
+    g_gmtsurvey = strstr(text, "gmtsurvey") != 0;
+    if (g_gmtsurvey) {
+        /* The census opens at the word's read (every GMT parsed from here on is counted: a bare
+           gmtsurvey's menu walk below loads every car's models; with a track= case the race's own
+           content is what gets counted). */
+        gmt_survey_open();
+        g_matsurvey = 1;
+    }
     g_partsurvey = strstr(text, "partsurvey") != 0;
     {
         const char *t = strstr(text, "partsurvey=");
