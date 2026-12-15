@@ -1,5 +1,17 @@
 # Knowledge Changelog
 
+## 2026-12-15 00:40:00 -0500
+
+- **AGENTS.md's 12 KiB cap is a SOFT limit (user, 2026-12-15)** - `check_docs.py` now has two size
+  tiers: `SOFT_SIZE_LIMITS` (AGENTS.md: prints `size warning (soft limit)` and passes) vs `SIZE_LIMITS`
+  (the three knowledge master indexes: still ERROR/FAIL at 16 KiB, re-proven with a planted 17307 B
+  INDEX). Rationale: instruction detail must not compete with a byte cap. A review of the session's
+  byte-fight trims found six losses and **restored every one** (realtime/per-channel/IO-throughput
+  logging, smoke/changed-path + integration + comprehensive + documented + pre-push in the mode rule,
+  data structures/layout + only proven net wins, priority/dependency + acceptance gate + explicitly in
+  the mission bullet, repository settings + fresh in the R8 note, and the full `$HOME/tmp` rule
+  wording) - AGENTS is 12726 B and warning-only.
+
 ## 2026-12-14 17:05:00 -0500
 
 - **The X–AA plan's first half landed (14 tasks) — what is now true:** CI parity is **complete**
