@@ -878,6 +878,64 @@ static void gmt2_scan_tex(const uint8_t *p, size_t n, char *out, size_t cap) {
     }
 }
 
+/* A GTR2 stage record (knowledge/topics/gtr2-gmt-format.md; corpus-verified on ANNOUNCERSOUND01,
+   AMBULANCE00, TREE12): 172 bytes - a texture name at +28 (NUL-terminated printable, possibly empty),
+   the stage flags at +92 (0x80 = the colour key, GMT_STAGE_KEY), the wanted mip levels at +96 (-1 all),
+   the type at +104 (1 diffuse, 2 specular, 5 bump, 9, 15 MATH), the combine op at +108 and the factor
+   at +112. The u32 at +24 is a small count/level (0xcccccccc padding seen). */
+static int gmt2_stage_looks(const uint8_t *r, size_t have) {
+    uint32_t v;
+    int k;
+    if (have < 172) return 0;
+    v = (uint32_t)r[24] | (uint32_t)r[25] << 8 | (uint32_t)r[26] << 16 | (uint32_t)r[27] << 24;
+    if (v > 32 && v != 0xccccccccu) return 0;
+    for (k = 28; k < 28 + 64; k++) {
+        if (r[k] == 0) return 1;
+        if (r[k] < 32 || r[k] > 126) return 0;
+    }
+    return 0;
+}
+
+/* Bytes that look like the start of a material: a non-empty printable name and an L<digit> level block
+   at +152 (what the next material's start must have). */
+static int gmt2_mat_looks(const uint8_t *raw, size_t have) {
+    int k;
+    if (have < 152 + 2) return 0;
+    for (k = 0; k < 64; k++) {
+        if (raw[k] == 0) break;
+        if (raw[k] < 32 || raw[k] > 126) return 0;
+    }
+    if (k == 0 || k == 64) return 0;
+    return raw[152] == 'L' && raw[153] >= '0' && raw[153] <= '9';
+}
+
+/* The material starts when the L0 positions do not give the count: the corpus rule instead of the old
+   equal split - a material is 152 + 3*264 (name/header + level blocks) + N*172 (stage records) + 28
+   (trailer), so the walk steps N until the computed next start looks like the next material (the last
+   ends the tail). The rule fits 1,786 of 1,799 materials over 717 owned GMTs (evidence/ae1/); the
+   equal split stays below only as the last resort for a file with no L<digit> block anywhere. */
+static int gmt2_walk_starts(const uint8_t *tail, size_t tail_size, uint32_t count, uint32_t *starts) {
+    uint32_t at = 8, i;
+    for (i = 0; i < count; i++) {
+        int n, hit = -1;
+        if ((size_t)at + 152 + 3 * 264 + 28 > tail_size) return 0;
+        for (n = 0; ; n++) {
+            uint32_t next = at + 152 + 3 * 264 + 28 + (uint32_t)n * 172;
+            if ((size_t)next > tail_size) return 0;
+            if (i + 1 < count) {
+                if (next < tail_size && gmt2_mat_looks(tail + next, tail_size - next)) { hit = n; break; }
+            } else if (next == tail_size) {
+                hit = n;
+                break;
+            }
+        }
+        if (hit < 0) return 0;
+        starts[i] = at;
+        at += 152 + 3 * 264 + 28 + (uint32_t)hit * 172;
+    }
+    return 1;
+}
+
 static int gmt2_find_mat_starts(const uint8_t *tail, size_t tail_size, uint32_t count, uint32_t *starts) {
     uint32_t found = 0;
     size_t i;
@@ -892,7 +950,8 @@ static int gmt2_find_mat_starts(const uint8_t *tail, size_t tail_size, uint32_t 
         }
     }
     if (found == count && starts[0] == 8) return 1;
-    /* fallback: equal split */
+    if (gmt2_walk_starts(tail, tail_size, count, starts)) return 1;
+    /* last resort (never exercised by the 717-file corpus): an equal split */
     if (tail_size > 8) {
         uint32_t rec = (uint32_t)((tail_size - 8) / count);
         if (rec >= 152 + 264) {
