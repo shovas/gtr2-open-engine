@@ -33,8 +33,12 @@ LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 
 # The knowledge rules in AGENTS.md: "Keep AGENTS <=12 KiB, master indexes <=16 KiB". Enforced
 # here (W6) because AGENTS.md sat one byte under its limit with nothing checking it.
-SIZE_LIMITS = [
+# Two tiers (user, 2026-12-15): AGENTS.md's 12 KiB is a SOFT limit - instruction detail wins over
+# the cap and check_sizes warns instead of failing; the knowledge master indexes keep the HARD rule.
+SOFT_SIZE_LIMITS = [
     ("AGENTS.md", 12 * 1024),
+]
+SIZE_LIMITS = [
     ("knowledge/INDEX.md", 16 * 1024),
     ("knowledge/SOURCES.md", 16 * 1024),
     ("knowledge/SUMMARY.md", 16 * 1024),
@@ -43,13 +47,20 @@ SIZE_LIMITS = [
 
 def check_sizes() -> list[str]:
     errs = []
+    for rel, limit in SOFT_SIZE_LIMITS:
+        p = ROOT / rel
+        if p.is_file():
+            n = p.stat().st_size
+            if n > limit:
+                print(f"size warning (soft limit): {rel} is {n} bytes > {limit} bytes - kept: "
+                      f"instruction detail wins over the cap (2026-12-15)")
     for rel, limit in SIZE_LIMITS:
         p = ROOT / rel
         if p.is_file():
             n = p.stat().st_size
             if n > limit:
                 errs.append(f"size limit: {rel} is {n} bytes > {limit} bytes "
-                            f"(the <=12 KiB / <=16 KiB knowledge rule in AGENTS.md)")
+                            f"(the <=16 KiB knowledge rule in AGENTS.md)")
     return errs
 
 
