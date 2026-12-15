@@ -563,6 +563,29 @@ Then re-run K10's fourteen.
 
 Evidence: `evidence/p3_gtr2_normal{3,4,5,6,7}.txt`; session handoff in `docs/MISSION.md`.
 
+## AC5: the 03099 crash cluster hole-checked (2026-12-15)
+
+Z7's `03099 NGT_Porsche_GT3` FAIL on `4Zhuhai` (85 crash-track relocations, 81 of them at the single
+point (-843.51, -410.05)) was re-checked with V4's method (`evidence/s6_sweep/v4_hole_check.py`) on a
+purpose-made `hatdump` (`dist/rfpc/run/hatdump_4Zhuhai/hatdump.bin`, 9.88 MB, from a `hatdump`
+autotest run) against the shipped `HAT_Dedicated/4Zhuhai.hat`:
+
+- **Shipped file: `game=0` at 7 of the 8 crash points** (and at the (-844.94, -488.85) point) —
+  the game's own ground has **no triangle** there at any height → **inherited content gap CONFIRMED**
+  (V4's Zhuhai hole class); Z7's "not a port defect" classification now carries the hole-check
+  evidence, `evidence/ac5_zhuhai/hole_check.log`.
+- Where both sides have the road surface they agree exactly (port/game both `-6.415` at (-860,-410),
+  both `-6.32` at (-843,-430)) — K11's ≤3 mm cross-check holds at this cluster too.
+- **New observation (recorded, not a cause here):** the port's built ground carries an extra flat
+  surface at **y = 22.068** that projects over the hole region and beyond (-830,-410), (-843,-390),
+  (-844,-410) all read `port=1 [22.068] game=0`) — one large flat plane the shipped `HAT_Dedicated`
+  never contains (it lists only the -6.4 road). 28 m above the road it cannot serve the falling car
+  ("without ground" at y≈-6), but it is a real port-vs-shipped **coverage difference**: worth
+  identifying what builds it (a deck/roof/bank the shipped ground excludes, or a build artifact)
+  before any claim that the port's ground is a subset/superset of the game's.
+- The relocation that started at y=255.43 ((-844.94, -488.85)) is `port=0 game=0` — a plain
+  inherited hole (both lack ground), fling height included.
+
 ## Remaining
 - ~~The `ship_leaf()` height-field fix~~ — **done 2026-12-12**: applied, gate 2 re-verified 3/3, the three
   tracks 3/3, K10's fourteen re-run (12 PASS / 2 FAIL) and a byte-8 control at the same HEAD isolating
