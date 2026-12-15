@@ -298,10 +298,7 @@ static int read_materials(const uint8_t *data, size_t size, GmtMesh *mesh) {
                 const GmtStage *st = &mat->stages[first];
                 mat->base = first;
                 str_copy(mat->texture, sizeof(mat->texture), st->texture);
-                /* spec_shaders_restes 4 (H): the drawing reads pair = the stage's rank in its level, not w112
-                   ("stage n of the level is read with pair n"); the base stage is rank 0 of its level. B3's scan
-                   (evidence/b3_scan) found base w112 = 0 in all 8,368 loaded materials, so this is the same value
-                   today - the rank form is the spec's rule, the w112 read was the gap. */
+                /* spec_shaders_restes 4 (H): pair = the stage's RANK in its level, not w112; the base stage is rank 0 (B3: base w112 = 0 in 8,368 materials, evidence/b3_scan). */
                 mat->uv_set = 0;
                 if (st->frames > 1 && st->seq_count > 0) {
                     mat->frame = st->rest_frame;

@@ -31,6 +31,7 @@ NICE=10
 IONICE=3
 OUT="${SANITY_OUT:-$HOME/tmp/opencode/evidence/sanity}"
 CARS="03004,04142"
+TRACK=4Dubai   # the reference track the original slot test used
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --mode) MODE="$2"; shift 2;;
@@ -39,6 +40,7 @@ while [[ $# -gt 0 ]]; do
     --ionice) IONICE="$2"; shift 2;;
     --out) OUT="$2"; shift 2;;
     --cars) CARS="$2"; shift 2;;
+    --track) TRACK="$2"; shift 2;;
     -h|--help) sed -n '4,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0;;
     *) echo "sanity.sh: unknown argument: $1" >&2; exit 2;;
   esac
@@ -117,7 +119,7 @@ step fuzzclang bash -c '
 
 step build scripts/build_pc_linux.sh --jobs "$JOBS"
 step rf1_serial scripts/smoke_rf1_wine.sh --mode quick --timeout 150 --jobs 1
-step gtr2_slots scripts/smoke_gtr2_wine.sh --mode quick --timeout 150 --jobs 2 --cars "$CARS"
+step gtr2_slots scripts/smoke_gtr2_wine.sh --mode quick --timeout 150 --jobs 2 --tracks "$TRACK" --cars "$CARS"
 step ui scripts/smoke_gtr2_ui_wine.sh --mode quick
 step check_all python3 -I tools/check_all.py --mode quick --out "$OUT/check_all"
 
