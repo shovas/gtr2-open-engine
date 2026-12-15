@@ -371,11 +371,12 @@ void vk_color_image_free(VkColorImage *m);
 void vk_color_image_clear(VkCommandBuffer cb, VkColorImage *m, VkPipelineStageFlags2 before,
                           VkPipelineStageFlags2 after);
 
-GlTex vk_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips);
-GlTex vk_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key);
-GlTex vk_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key);
-GlTex vk_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip);
-unsigned vk_tex_cube(const uint8_t *data, size_t size);
+GlTex vk_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, int max_levels);
+GlTex vk_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key,
+                 int max_levels);
+GlTex vk_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key, int max_levels);
+GlTex vk_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip, int max_levels);
+unsigned vk_tex_cube(const uint8_t *data, size_t size, int max_levels);
 /* A blank cube map of side n (RGBA8, one level, black), written later by copies (a reflection mapper's, gfx.h
    gfx_cube_from_targets). */
 unsigned vk_tex_cube_blank(int n);

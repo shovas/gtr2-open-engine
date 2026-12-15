@@ -920,11 +920,13 @@ void track_cloud_maps_set(const char *s, const char *r) {
         g_tex_keep = c->keep;
         g_tex_sflags = c->sflags;
         g_tex_skey = c->skey;
+        g_tex_mip_levels = 0; /* cloud maps carry no GMT stage: no w68 cap */
         g_mats[c->mat].tex[RS_T0] = texture_for(name, -1);
         g_tex_mips = 0;
         g_tex_keep = 0;
         g_tex_sflags = 0;
         g_tex_skey = 0;
+        g_tex_mip_levels = 0;
     }
 }
 

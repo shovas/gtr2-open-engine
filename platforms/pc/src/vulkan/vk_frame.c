@@ -1372,21 +1372,21 @@ int vkg_prog_cache_hits(void) {
 void vkg_prog_limits(char *out, size_t cap) {
     vk_prog_limits(out, cap);
 }
-GlTex vkg_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips) {
-    return vk_tex_rgba_mips(rgba, w, h, repeat, mips);
+GlTex vkg_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, int max_levels) {
+    return vk_tex_rgba_mips(rgba, w, h, repeat, mips, max_levels);
 }
 GlTex vkg_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain,
-                   uint32_t key) {
-    return vk_tex_file(name, data, size, repeat, mip_mode, skip, plain, key);
+                   uint32_t key, int max_levels) {
+    return vk_tex_file(name, data, size, repeat, mip_mode, skip, plain, key, max_levels);
 }
-GlTex vkg_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key) {
-    return vk_tex_stage(name, data, size, skip, mip_mode, key);
+GlTex vkg_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key, int max_levels) {
+    return vk_tex_stage(name, data, size, skip, mip_mode, key, max_levels);
 }
-GlTex vkg_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip) {
-    return vk_tex_stage_rgba(name, rgba, w, h, skip);
+GlTex vkg_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip, int max_levels) {
+    return vk_tex_stage_rgba(name, rgba, w, h, skip, max_levels);
 }
-unsigned vkg_tex_cube(const uint8_t *data, size_t size) {
-    return vk_tex_cube(data, size);
+unsigned vkg_tex_cube(const uint8_t *data, size_t size, int max_levels) {
+    return vk_tex_cube(data, size, max_levels);
 }
 /* A reflection mapper's cube (gfx.h): the six faces' pictures copied into the cube's layers by the GPU, in the frame's
    order (after the faces were drawn, before the views that read the cube). */

@@ -166,8 +166,8 @@ static void n_depth_bias(int bias) {
 
 /* ---- textures ---- */
 
-static GlTex n_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips) {
-    (void)rgba, (void)repeat, (void)mips;
+static GlTex n_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, int max_levels) {
+    (void)rgba, (void)repeat, (void)mips, (void)max_levels;
     return tex_of(w, h);
 }
 
@@ -185,19 +185,21 @@ static void file_size(const char *name, const uint8_t *data, size_t size, int sk
     image_level_size(name ? name : "x.tga", data, size, skip, 0, w, h);
 }
 
-static GlTex n_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key) {
+static GlTex n_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key,
+                        int max_levels) {
     int w, h;
-    (void)repeat, (void)mip_mode, (void)plain, (void)key;
+    (void)repeat, (void)mip_mode, (void)plain, (void)key, (void)max_levels;
     file_size(name, data, size, skip, &w, &h);
     return tex_of(w, h);
 }
 
-static GlTex n_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key) {
-    return n_tex_file(name, data, size, 1, mip_mode, skip, 1, key);
+static GlTex n_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key, int max_levels) {
+    return n_tex_file(name, data, size, 1, mip_mode, skip, 1, key, max_levels);
 }
 
-static GlTex n_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip) {
+static GlTex n_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip, int max_levels) {
     Image img;
+    (void)max_levels;
     GlTex out = {0, 0, 0};
     (void)name;
     img.width = w;
@@ -211,7 +213,8 @@ static GlTex n_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, in
     return out;
 }
 
-static unsigned n_tex_cube(const uint8_t *data, size_t size) {
+static unsigned n_tex_cube(const uint8_t *data, size_t size, int max_levels) {
+    (void)max_levels;
     /* A DDS whose caps2 say "cube map" (0x200). */
     if (size < 128 || memcmp(data, "DDS ", 4) != 0 || !(data[113] & 0x02)) return 0;
     return new_name();
@@ -223,7 +226,7 @@ static unsigned n_cube_from_targets(unsigned cube, const GlTarget faces[6], int 
 }
 
 static GlTex n_tex_face(const uint8_t *rgba, int w, int h) {
-    return n_tex_rgba_mips(rgba, w, h, 1, 0);
+    return n_tex_rgba_mips(rgba, w, h, 1, 0, 0);
 }
 
 static int n_tex_write_rect(unsigned tex, int w, int h, const uint8_t *rgba, int x0, int y0, int x1, int y1) {

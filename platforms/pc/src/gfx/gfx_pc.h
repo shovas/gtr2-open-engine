@@ -46,13 +46,15 @@
     X(void, front_flip, (int on), (on)) \
     X(void, depth_bias, (int bias), (bias)) \
     X(void, depth_far, (int on), (on)) \
-    X(GlTex, tex_rgba_mips, (const uint8_t *rgba, int w, int h, int repeat, int mips), (rgba, w, h, repeat, mips)) \
-    X(GlTex, tex_file, (const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key), \
-      (name, data, size, repeat, mip_mode, skip, plain, key)) \
-    X(GlTex, tex_stage, (const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key), \
-      (name, data, size, skip, mip_mode, key)) \
-    X(GlTex, tex_stage_rgba, (const char *name, uint8_t **rgba, int w, int h, int skip), (name, rgba, w, h, skip)) \
-    X(unsigned, tex_cube, (const uint8_t *data, size_t size), (data, size)) \
+    X(GlTex, tex_rgba_mips, (const uint8_t *rgba, int w, int h, int repeat, int mips, int max_levels), \
+      (rgba, w, h, repeat, mips, max_levels)) \
+    X(GlTex, tex_file, (const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key, \
+      int max_levels), (name, data, size, repeat, mip_mode, skip, plain, key, max_levels)) \
+    X(GlTex, tex_stage, (const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key, int max_levels), \
+      (name, data, size, skip, mip_mode, key, max_levels)) \
+    X(GlTex, tex_stage_rgba, (const char *name, uint8_t **rgba, int w, int h, int skip, int max_levels), \
+      (name, rgba, w, h, skip, max_levels)) \
+    X(unsigned, tex_cube, (const uint8_t *data, size_t size, int max_levels), (data, size, max_levels)) \
     X(unsigned, cube_from_targets, (unsigned cube, const GlTarget faces[6], int n), (cube, faces, n)) \
     X(GlTex, tex_face, (const uint8_t *rgba, int w, int h), (rgba, w, h)) \
     X(int, tex_write_rect, (unsigned tex, int w, int h, const uint8_t *rgba, int x0, int y0, int x1, int y1), \

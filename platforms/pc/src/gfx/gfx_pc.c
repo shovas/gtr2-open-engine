@@ -124,17 +124,22 @@ void gfx_depth_bias(int bias) { G->depth_bias(bias); }
 void gfx_depth_far(int on) { G->depth_far(on); }
 GlTex gfx_tex_rgba(const uint8_t *rgba, int w, int h, int repeat) {
     /* Wrapping textures belong to 3D scenes and get their mips; 2D art is drawn 1:1 and keeps a single level. */
-    return G->tex_rgba_mips(rgba, w, h, repeat, repeat);
+    return G->tex_rgba_mips(rgba, w, h, repeat, repeat, 0);
 }
-GlTex gfx_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips) { return G->tex_rgba_mips(rgba, w, h, repeat, mips); }
-GlTex gfx_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key) {
-    return G->tex_file(name, data, size, repeat, mip_mode, skip, plain, key);
+GlTex gfx_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, int max_levels) {
+    return G->tex_rgba_mips(rgba, w, h, repeat, mips, max_levels);
 }
-GlTex gfx_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key) {
-    return G->tex_stage(name, data, size, skip, mip_mode, key);
+GlTex gfx_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key,
+                  int max_levels) {
+    return G->tex_file(name, data, size, repeat, mip_mode, skip, plain, key, max_levels);
 }
-GlTex gfx_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip) { return G->tex_stage_rgba(name, rgba, w, h, skip); }
-unsigned gfx_tex_cube(const uint8_t *data, size_t size) { return G->tex_cube(data, size); }
+GlTex gfx_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key, int max_levels) {
+    return G->tex_stage(name, data, size, skip, mip_mode, key, max_levels);
+}
+GlTex gfx_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip, int max_levels) {
+    return G->tex_stage_rgba(name, rgba, w, h, skip, max_levels);
+}
+unsigned gfx_tex_cube(const uint8_t *data, size_t size, int max_levels) { return G->tex_cube(data, size, max_levels); }
 unsigned gfx_cube_from_targets(unsigned cube, const GlTarget faces[6], int n) { return G->cube_from_targets(cube, faces, n); }
 GlTex gfx_tex_face(const uint8_t *rgba, int w, int h) { return G->tex_face(rgba, w, h); }
 int gfx_tex_write_rect(unsigned tex, int w, int h, const uint8_t *rgba, int x0, int y0, int x1, int y1) {
@@ -359,7 +364,8 @@ int gfx_tex_file_has_chain(const uint8_t *data, size_t size) {
     return gfx_pc_dds(data, size, &d) && !d.cube && d.levels >= 2;
 }
 
-unsigned gfx_tex_estimate(const char *name, const uint8_t *head, size_t head_size, size_t file_size, int stage, int mips, int skip, int cap) {
+unsigned gfx_tex_estimate(const char *name, const uint8_t *head, size_t head_size, size_t file_size, int stage, int mips, int skip, int cap,
+                          int max_levels) {
     const char *dot = name ? strrchr(name, '.') : 0;
     int w = 0, h = 0, levels = 1, block = 0, k;
     uint64_t sum = 0;
@@ -379,6 +385,7 @@ unsigned gfx_tex_estimate(const char *name, const uint8_t *head, size_t head_siz
             w /= 2;
             h /= 2;
         }
+        if (max_levels > 0 && levels > max_levels) levels = max_levels; /* spec_modeles 5.3: w68 caps the chain */
         if (read_le32(head + 112) & 0x200u) {
             for (k = 0; k < levels; k++) sum += 6u * gfx_pc_level_bytes(w >> k ? w >> k : 1, h >> k ? h >> k : 1, block ? block : 0, 32);
             return (unsigned)sum;
@@ -405,7 +412,8 @@ unsigned gfx_tex_estimate(const char *name, const uint8_t *head, size_t head_siz
     }
     if (w <= 0 || h <= 0 || w > 16384 || h > 16384) return (unsigned)file_size;
     sum = (uint64_t)w * (uint64_t)h * 4u;
-    return (unsigned)((mips & 2) ? sum * 4u / 3u : sum);
+    /* a capped chain of one level has no mips to estimate */
+    return (unsigned)((mips & 2) && max_levels != 1 ? sum * 4u / 3u : sum);
 }
 
 const void *gfx_tex_data(unsigned tex) {

@@ -783,7 +783,7 @@ unsigned image_make(const cgltf_data *d, const cgltf_texture *t) {
             crew_say("pitcrew: set %s: a PNG image cannot be read (%s): left white", g_set.name, im->name ? im->name : "?");
         }
     } else if ((size >= 4 && memcmp(bytes, "DDS ", 4) == 0) || (size >= 2 && bytes[0] == 0xFF && bytes[1] == 0xD8)) {
-        tex = gfx_tex_file(name, bytes, size, 1, 2, 0, 1, 0); /* a map of the crew set, never colour-keyed */
+        tex = gfx_tex_file(name, bytes, size, 1, 2, 0, 1, 0, 0); /* a map of the crew set, never colour-keyed */
     } else {
         crew_say("pitcrew: set %s: an image is neither DDS, PNG nor JPEG (%s): left white", g_set.name, im->mime_type ? im->mime_type : "?");
     }

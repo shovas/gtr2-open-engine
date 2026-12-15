@@ -485,7 +485,7 @@ void vk_color_image_clear(VkCommandBuffer cb, VkColorImage *m, VkPipelineStageFl
 }
 
 /* RGBA8 with its levels made by halving (all of them down to 1 x 1) or one level. */
-static unsigned rgba_make(const uint8_t *rgba, int w, int h, int with_mips, int repeat, int mode) {
+static unsigned rgba_make(const uint8_t *rgba, int w, int h, int with_mips, int repeat, int mode, int max_levels) {
     Level lv[16];
     uint8_t *own[16];
     int n = 0, cw = w, ch = h, k;
@@ -499,7 +499,7 @@ static unsigned rgba_make(const uint8_t *rgba, int w, int h, int with_mips, int 
     lv[0].layer = 0;
     lv[0].level = 0;
     n = 1;
-    while (with_mips && (cw > 1 || ch > 1) && n < 16) {
+    while (with_mips && (cw > 1 || ch > 1) && n < 16 && (max_levels <= 0 || n < max_levels)) {
         int nw, nh;
         uint8_t *half = image_halved(lv[n - 1].data, cw, ch, &nw, &nh);
         if (!half) break;
@@ -519,10 +519,10 @@ static unsigned rgba_make(const uint8_t *rgba, int w, int h, int with_mips, int 
     return tex;
 }
 
-GlTex vk_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips) {
+GlTex vk_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, int max_levels) {
     GlTex out = {0, w, h};
     /* As OpenGL's glGenerateMipmap on the console: the levels of a power-of-two picture, read trilinear. */
-    out.tex = rgba_make(rgba, w, h, mips && is_pow2(w) && is_pow2(h) && (w > 1 || h > 1), repeat, 2);
+    out.tex = rgba_make(rgba, w, h, mips && is_pow2(w) && is_pow2(h) && (w > 1 || h > 1), repeat, 2, max_levels);
     return out;
 }
 
@@ -557,7 +557,7 @@ static uint8_t *raw_level(const uint8_t *file, const uint8_t *level, int w, int 
 
 /* A DDS (2D, or cube with all six faces) as the game keeps it: its blocks, its stored levels (keep_levels 0: the first
    only), RGBA8 for an uncompressed one. */
-static unsigned dds_make(const uint8_t *data, size_t size, int want_cube, int keep_levels, int repeat, int mode) {
+static unsigned dds_make(const uint8_t *data, size_t size, int want_cube, int keep_levels, int repeat, int mode, int max_levels) {
     GfxDds d;
     Level lv[16 * 6];
     uint8_t *own[16 * 6];
@@ -594,6 +594,7 @@ static unsigned dds_make(const uint8_t *data, size_t size, int want_cube, int ke
     if (nlevels < 1) return 0;
     if (faces == 6 && face_bytes * 6 > d.size) return 0;
     if (!keep_levels) nlevels = 1;
+    if (max_levels > 0 && nlevels > max_levels) nlevels = max_levels; /* spec_modeles 5.3: w68 caps the chain */
     memset(own, 0, sizeof(own));
     for (f = 0; f < layers; f++) {
         int cw = d.w, ch = d.h;
@@ -630,7 +631,8 @@ static unsigned dds_make(const uint8_t *data, size_t size, int want_cube, int ke
 
 /* A picture file of the game at `skip` levels down; a picture decoded by glview_decode_fit with plain and key (plain 0
    image_decode's magenta, plain 1 a material stage's map with the game's colour keys `key`, image.h). */
-static GlTex file_make(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key) {
+static GlTex file_make(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key,
+                       int max_levels) {
     GlTex out = {0, 0, 0};
     const char *was = glview_upload_name_get();
     if (name) glview_upload_name(name);
@@ -641,7 +643,7 @@ static GlTex file_make(const char *name, const uint8_t *data, size_t size, int r
         size_t use_size = cut ? cut_size : size;
         GfxDds d;
         if (gfx_pc_dds(use, use_size, &d)) {
-            out.tex = dds_make(use, use_size, 0, mip_mode > 0, repeat, mip_mode);
+            out.tex = dds_make(use, use_size, 0, mip_mode > 0, repeat, mip_mode, max_levels);
             out.w = d.w;
             out.h = d.h;
         }
@@ -649,7 +651,8 @@ static GlTex file_make(const char *name, const uint8_t *data, size_t size, int r
     } else {
         Image img;
         if (glview_decode_fit(name ? name : "x.tga", data, size, plain, key, skip, 0, &img)) {
-            out.tex = rgba_make(img.rgba, img.width, img.height, mip_mode > 0 && (img.width > 1 || img.height > 1), repeat, mip_mode);
+            out.tex = rgba_make(img.rgba, img.width, img.height, mip_mode > 0 && (img.width > 1 || img.height > 1), repeat,
+                               mip_mode, max_levels);
             out.w = img.width;
             out.h = img.height;
             image_free(&img);
@@ -660,16 +663,17 @@ static GlTex file_make(const char *name, const uint8_t *data, size_t size, int r
     return out;
 }
 
-GlTex vk_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key) {
-    return file_make(name, data, size, repeat, mip_mode, skip, plain, key);
+GlTex vk_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key,
+                 int max_levels) {
+    return file_make(name, data, size, repeat, mip_mode, skip, plain, key, max_levels);
 }
 
-GlTex vk_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key) {
+GlTex vk_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key, int max_levels) {
     /* The other stages' maps: repeated, the game's colour keys of their stage, kept as their files (no recompression). */
-    return file_make(name, data, size, 1, mip_mode, skip, 1, key);
+    return file_make(name, data, size, 1, mip_mode, skip, 1, key, max_levels);
 }
 
-GlTex vk_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip) {
+GlTex vk_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip, int max_levels) {
     GlTex out = {0, 0, 0};
     Image img;
     const char *was = glview_upload_name_get();
@@ -679,7 +683,7 @@ GlTex vk_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip
     img.rgba = *rgba;
     *rgba = 0;
     if (image_reduce(&img, skip, 0)) {
-        out.tex = rgba_make(img.rgba, img.width, img.height, img.width > 1 || img.height > 1, 1, 2);
+        out.tex = rgba_make(img.rgba, img.width, img.height, img.width > 1 || img.height > 1, 1, 2, max_levels);
         out.w = img.width;
         out.h = img.height;
         image_free(&img);
@@ -710,17 +714,17 @@ unsigned vk_tex_cube_blank(int n) {
     return tex;
 }
 
-unsigned vk_tex_cube(const uint8_t *data, size_t size) {
+unsigned vk_tex_cube(const uint8_t *data, size_t size, int max_levels) {
     GfxDds d;
     if (!gfx_pc_dds(data, size, &d) || !d.cube) return 0;
     /* Its stored levels, blended (the reflection's lookup); clamped at the faces' edges. */
-    return dds_make(data, size, 1, 1, 0, 2);
+    return dds_make(data, size, 1, 1, 0, 2, max_levels);
 }
 
 GlTex vk_tex_face(const uint8_t *rgba, int w, int h) {
     /* A face of the cockpit written in place (spec_aiguilles 1.1: one level), repeated as every material's map. */
     GlTex out = {0, w, h};
-    out.tex = rgba_make(rgba, w, h, 0, 1, 0);
+    out.tex = rgba_make(rgba, w, h, 0, 1, 0, 0);
     return out;
 }
 
@@ -1075,9 +1079,9 @@ int vk_tex_init(void) {
         static const uint8_t white[4] = {255, 255, 255, 255}, flat[4] = {128, 128, 255, 255}, black[4] = {0, 0, 0, 255};
         Level lv[6];
         int f;
-        g_default[GFX_MAP_WHITE] = rgba_make(white, 1, 1, 0, 1, 0);
-        g_default[GFX_MAP_FLAT] = rgba_make(flat, 1, 1, 0, 1, 0);
-        g_default[GFX_MAP_BLACK] = rgba_make(black, 1, 1, 0, 1, 0);
+        g_default[GFX_MAP_WHITE] = rgba_make(white, 1, 1, 0, 1, 0, 0);
+        g_default[GFX_MAP_FLAT] = rgba_make(flat, 1, 1, 0, 1, 0, 0);
+        g_default[GFX_MAP_BLACK] = rgba_make(black, 1, 1, 0, 1, 0, 0);
         for (f = 0; f < 6; f++) {
             lv[f].data = black;
             lv[f].bytes = 4;

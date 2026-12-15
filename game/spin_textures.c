@@ -312,13 +312,13 @@ static GlTex rgba_or_dxt(const char *file, const Image *img, int dxt, const TexU
     size_t n = 0;
     uint8_t *dds = dxt != DDS_NONE ? glview_auto_dxt_rgba(file, img->rgba, img->width, img->height, dxt, use->flags, mips, &n) : 0;
     if (dds) {
-        GlTex t = glview_upload_encoded_mips(file, dds, n, 1, mips ? mip_mode(use->flags) : 0);
+        GlTex t = glview_upload_encoded_mips(file, dds, n, 1, mips ? mip_mode(use->flags) : 0, use->mip_levels);
         free(dds);
         *format = dxt;
         return t;
     }
     *format = DDS_RAW;
-    return glview_upload_rgba_mips(img->rgba, img->width, img->height, 1, mips);
+    return glview_upload_rgba_mips(img->rgba, img->width, img->height, 1, mips, use->mip_levels);
 }
 
 /* A model texture from its file's bytes (spec_modeles_voiture 5.2-5.4). The detail skip (g_tex_skip) takes a DDS's
@@ -358,7 +358,7 @@ GlTex make_tex(const char *file, TexSrc *src, const TexUse *use, int skip, int m
         if (compressed && mips && !opaque && (!tiled || glview_dds_has_chain(data, size))) {
             /* The file's own mip chain, kept compressed as the game samples it (spec_modeles_voiture 5.3, spec_shaders
                6.7). A repeated map that cannot have it is decoded below. */
-            tex = glview_upload_encoded_mips(file, data, size, 1, mip_mode(use->flags));
+            tex = glview_upload_encoded_mips(file, data, size, 1, mip_mode(use->flags), use->mip_levels);
         }
         if (!tex.tex && (!compressed || (mips && tiled))) {
             /* Decoded on the CPU: its texels must fit the newlib heap beside the file (port; PORTING "The newlib
@@ -742,7 +742,7 @@ static void c2d_sample(const Image *im, float u, float v, int clamp, uint8_t out
     }
 }
 
-static unsigned upload_cube_2d(const char *name, int clamp) {
+static unsigned upload_cube_2d(const char *name, int clamp, int max_levels) {
     char key[80], base[64], files[2][224];
     char *dot;
     uint8_t *data = 0, *dds;
@@ -792,7 +792,7 @@ static unsigned upload_cube_2d(const char *name, int clamp) {
     for (n = 1; n < side && n < 128; n *= 2) {
     }
     if (same) n = 1;
-    for (levels = 1; (n >> (levels - 1)) > 1; levels++) {
+    for (levels = 1; (n >> (levels - 1)) > 1 && (max_levels <= 0 || levels < max_levels); levels++) {
     }
     for (bytes = 0, l = 0; l < levels; l++) bytes += (size_t)(n >> l) * (size_t)(n >> l) * 4;
     dds = calloc(1, 128 + 6 * bytes);
@@ -852,7 +852,7 @@ static unsigned upload_cube_2d(const char *name, int clamp) {
             }
             px += bytes;
         }
-        tex = gfx_tex_cube(dds, 128 + 6 * bytes);
+        tex = gfx_tex_cube(dds, 128 + 6 * bytes, max_levels);
         free(dds);
     }
     image_free(&im);
@@ -861,7 +861,7 @@ static unsigned upload_cube_2d(const char *name, int clamp) {
 }
 
 
-static unsigned upload_cube(const char *name) {
+static unsigned upload_cube(const char *name, int max_levels) {
     char key[72], base[64], files[2][224];
     char *dot;
     uint8_t *data = 0;
@@ -885,7 +885,7 @@ static unsigned upload_cube(const char *name) {
     {
         /* A DDS that is not a cube map: the game's cube filled with its constant (glview_upload_cube_stage); a picture: none. */
         int flat = 0;
-        tex = glview_upload_cube_stage(data, size, &flat);
+        tex = glview_upload_cube_stage(data, size, &flat, max_levels);
         if (flat) sv_flat_dds(name);
     }
     free(data);
@@ -946,7 +946,7 @@ static unsigned upload_stage(const GmtStage *st, int file) {
                     src.data = 0; /* freed by image_reduce */
                 }
                 if (dds) {
-                    g = glview_upload_stage(files[t], dds, n, 0, mips ? mip_mode(st->flags) : 0, 0);
+                    g = glview_upload_stage(files[t], dds, n, 0, mips ? mip_mode(st->flags) : 0, 0, st->mip_levels);
                     free(dds);
                 } else if (src.data) {
                     if (!glview_stage_keeps_alpha(src.talpha, src.dxt, st->flags, src.w, src.h)) {
@@ -955,7 +955,7 @@ static unsigned upload_stage(const GmtStage *st, int file) {
                         img.rgba = src.data;
                         image_opaque(&img);
                     }
-                    g = glview_upload_stage_rgba(files[t], &src.data, src.w, src.h, skip);
+                    g = glview_upload_stage_rgba(files[t], &src.data, src.w, src.h, skip, st->mip_levels);
                 } else {
                     g.tex = 0;
                 }
@@ -981,7 +981,8 @@ static unsigned upload_stage(const GmtStage *st, int file) {
                         ckey = glview_file_key(files[t], src.data, src.size, st->flags, ckey, skip);
                     }
                 }
-                g = glview_upload_stage(files[t], src.data, src.size, skip, mips ? mip_mode(st->flags) : 0, ckey);
+                g = glview_upload_stage(files[t], src.data, src.size, skip, mips ? mip_mode(st->flags) : 0, ckey,
+                                     st->mip_levels);
             }
             free(src.data);
             peak_watch(files[t], size);
@@ -1033,7 +1034,8 @@ unsigned want_stage(const GmtStage *st, int cube, int file) {
         int cap = g_want_cap ? g_want_cap * 2 : 256;
         StageWant *n = realloc(g_want, (size_t)cap * sizeof(StageWant));
         /* without memory for the list: loaded now, as before the plan */
-        if (!n) return cube >= 2 ? upload_cube_2d(st->texture, cube == 3) : cube ? upload_cube(st->texture) : upload_stage(st, file);
+        if (!n) return cube >= 2 ? upload_cube_2d(st->texture, cube == 3, st->mip_levels)
+               : cube ? upload_cube(st->texture, st->mip_levels) : upload_stage(st, file);
         g_want = n;
         g_want_cap = cap;
     }
@@ -1070,8 +1072,8 @@ void bind_wants(void) {
         return;
     }
     for (i = 0; i < g_want_n; i++) {
-        got[i] = g_want[i].cube >= 2   ? upload_cube_2d(g_want[i].st.texture, g_want[i].cube == 3)
-                 : g_want[i].cube ? upload_cube(g_want[i].st.texture)
+        got[i] = g_want[i].cube >= 2   ? upload_cube_2d(g_want[i].st.texture, g_want[i].cube == 3, g_want[i].st.mip_levels)
+                 : g_want[i].cube ? upload_cube(g_want[i].st.texture, g_want[i].st.mip_levels)
                                   : upload_stage(&g_want[i].st, g_want[i].file);
     }
     for (i = 0; i < g_mat_count; i++) {
@@ -1103,13 +1105,14 @@ static int known_tex(const char *key) {
 
 /* What a texture file of the GEN's window will take at 0..3 levels more than the load's skip, added to kib (bytes
    here); 0 when the window has no such file. */
-static int add_estimate(const char *file, int stage, int mips, int keep, uint64_t sum[4]) {
+static int add_estimate(const char *file, int stage, int mips, int keep, int max_levels, uint64_t sum[4]) {
     uint8_t head[128];
     size_t got = 0, full = 0;
     int k;
     if (!mas_search_peek(&g_search, file, head, sizeof(head), &got, &full)) return 0;
     for (k = 0; k < 4; k++)
-        sum[k] += glview_tex_estimate(file, head, got, full, stage, mips, keep ? 0 : g_tex_skip + k, keep ? 0 : texcache_cap());
+        sum[k] += glview_tex_estimate(file, head, got, full, stage, mips, keep ? 0 : g_tex_skip + k, keep ? 0 : texcache_cap(),
+                                    max_levels);
     return 1;
 }
 
@@ -1124,7 +1127,8 @@ static int add_estimate_path(const char *path, const char *name, int mips, int k
     plat_close(fd);
     if (n < 0 || plat_stat(path, &st) < 0) return 0;
     for (k = 0; k < 4; k++)
-        sum[k] += glview_tex_estimate(name, head, (size_t)n, (size_t)st.size, 0, mips, keep ? 0 : g_tex_skip + k, keep ? 0 : texcache_cap());
+        sum[k] += glview_tex_estimate(name, head, (size_t)n, (size_t)st.size, 0, mips, keep ? 0 : g_tex_skip + k,
+                                    keep ? 0 : texcache_cap(), 0);
     return 1;
 }
 
@@ -1169,7 +1173,7 @@ int estimate_textures(int first, uint64_t sum[4]) {
         m = texture_files(base, ext, files);
         for (t = 0; t < m; t++) {
             int mips = settings_value("MIP Mapping", 1.0f) > 0.0f && (st->flags & GMT_STAGE_MIPS) && st->mip_levels != 1;
-            if (add_estimate(files[t], 1, mips ? 1 : 0, (st->flags & GMT_STAGE_NO_REDUCE) != 0, sum)) {
+            if (add_estimate(files[t], 1, mips ? 1 : 0, (st->flags & GMT_STAGE_NO_REDUCE) != 0, st->mip_levels, sum)) {
                 n++;
                 break;
             }
@@ -1224,7 +1228,8 @@ int estimate_textures(int first, uint64_t sum[4]) {
             m = texture_files(stem, ext, files);
             for (t = 0; t < m && !found; t++) {
                 const TexUse *use = &g_pend[p].use;
-                if (add_estimate(files[t], 0, stage_mips(use) ? 3 : 0, (use->flags & GMT_STAGE_NO_REDUCE) != 0, sum)) {
+                if (add_estimate(files[t], 0, stage_mips(use) ? 3 : 0, (use->flags & GMT_STAGE_NO_REDUCE) != 0,
+                                use->mip_levels, sum)) {
                     found = 1;
                     n++;
                 }

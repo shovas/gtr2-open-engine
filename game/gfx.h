@@ -196,24 +196,26 @@ void gfx_depth_far(int on);
 /* RGBA8 texels (row 0 first). The 2D art keeps one level; a 3D map (repeat) its mips. */
 GlTex gfx_tex_rgba(const uint8_t *rgba, int w, int h, int repeat);
 /* Same, the mips chosen apart (a power-of-two picture only). */
-GlTex gfx_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips);
+GlTex gfx_tex_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, int max_levels);
 /* A picture file of the game (DDS: DXT1 / BC1, DXT3 / BC2, DXT5 / BC3, uncompressed; TGA, BMP, JPEG). mip_mode: 0 base
    level only, 1 the stored mips sampled at the nearest level (Texture Filter "Bilinear"), 2 blended levels
    ("Trilinear"), 3..6 blended levels with the anisotropy X2..X16 of the anisotropic filters (the Vita has none: as 2);
-   skip: that many stored levels dropped first (the game's detail skip, while the sides stay above 16). A picture
+   skip: that many stored levels dropped first (the game's detail skip, while the sides stay above 16). max_levels:
+   a positive value caps the mip chain at that many levels (spec_modeles_voiture 5.3's w68; 0 = all levels). A picture
    (not a DDS) is decoded by glview_decode_fit with plain and key: plain 0 image_decode's magenta (2D art, blots),
    plain 1 a material stage's map with the game's colour keys `key` (image.h). */
-GlTex gfx_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key);
+GlTex gfx_tex_file(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip, int plain, uint32_t key,
+                  int max_levels);
 /* 1 when such a DDS keeps the chain it stores with mip_mode 1 or more (the Vita: DXT1 / DXT5, power-of-two sides, two
    levels or more). */
 int gfx_tex_file_has_chain(const uint8_t *data, size_t size);
 /* A map of a material's other stages (specular, bump, detail): repeated, mips as gfx_tex_file; a picture takes the
    game's colour keys `key` of its stage (gfx_tex_file with plain 1). */
-GlTex gfx_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key);
+GlTex gfx_tex_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key, int max_levels);
 /* The same map from RGBA texels (malloc'd, they become the function's), halved `skip` times first. */
-GlTex gfx_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip);
+GlTex gfx_tex_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip, int max_levels);
 /* A DDS cube map (six faces): the texture the programs' reflection reads; 0 when the file is not a cube map. */
-unsigned gfx_tex_cube(const uint8_t *data, size_t size);
+unsigned gfx_tex_cube(const uint8_t *data, size_t size, int max_levels);
 /* A cube map made from six faces drawn into n x n targets (the reflection mappers' CUBIC maps, spec_scene_reflets
    5.4): faces[i] holds the face +x, -x, +y, -y, +z, -z (Direct3D's order and orientation; row 0 at v = 0, as any
    target's). cube 0 makes the map, else the one made before is written again; the map is the one the programs'
@@ -230,7 +232,7 @@ void gfx_tex_repeat(unsigned tex, int repeat);
 void gfx_tex_free(unsigned tex);
 /* GPU bytes a texture file will take once made (an estimate for the budget, from its first bytes): see glview.h. */
 unsigned gfx_tex_estimate(const char *name, const uint8_t *head, size_t head_size, size_t file_size, int stage, int mips, int skip,
-                          int cap);
+                          int cap, int max_levels);
 /* Tests (the start-up check of 2D targets): the texel (x, y) of a texture of width w as stored, RGBA8; 0 when the
    backend cannot read it back. */
 uint32_t gfx_tex_texel(unsigned tex, int w, int x, int y);

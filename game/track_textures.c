@@ -91,6 +91,7 @@ int g_tex_mips; /* mip mode of the texture_for in progress */
 int g_tex_keep; /* its stage is flagged "no reduction" (GMT_STAGE_NO_REDUCE): the detail skip leaves it alone */
 unsigned g_tex_sflags; /* its stage's flags (Compressed Textures: 0x1 and 0x8000 exempt, glview_auto_dxt) */
 uint32_t g_tex_skey; /* its stage's colour keys (image_stage_key, spec_materiaux_textures 9) */
+int g_tex_mip_levels; /* its stage's wanted mip levels (spec_modeles 5.3's w68): <=0 all */
 
 /* Texture detail of the scene (spec_perf 3.5, spec_cameras 5.2.4): Texture Detail skips 3 - level mips of every map
    the scene creates, a map flagged "no reduction" excepted. g_tex_auto: the levels the GPU memory budget adds when
@@ -136,7 +137,7 @@ static void track_tex_not_loaded(const char *asked, const char *found, const uin
     glview_tex_not_loaded(owner, asked, found, head, got, full, 0, 0);
 }
 
-static unsigned load_base(const char *name, int frame, int mip_mode, int keep, unsigned sflags, uint32_t skey) {
+static unsigned load_base(const char *name, int frame, int mip_mode, int keep, unsigned sflags, uint32_t skey, int max_levels) {
     char file[112], found[112] = "";
     uint8_t head[128];
     size_t got = 0, full = 0;
@@ -172,7 +173,7 @@ static unsigned load_base(const char *name, int frame, int mip_mode, int keep, u
                 image_dds_cut(&data, &size, skip, 0);
                 skip = 0;
             }
-            tex = glview_upload_map(file, data, size, mip_mode, skip, key).tex;
+            tex = glview_upload_map(file, data, size, mip_mode, skip, key, max_levels).tex;
             g_ld_tex_us += prof_now() - t0;
             free(data);
         }
@@ -183,7 +184,7 @@ static unsigned load_base(const char *name, int frame, int mip_mode, int keep, u
 
 /* What a file about to be loaded will take in the GPU heaps at 0..3 levels more (KiB), from its first bytes; 0 when
    the scene has no such file. */
-static int peek_kib(const char *file, int stage, int mips, int keep, uint32_t kib[4]) {
+static int peek_kib(const char *file, int stage, int mips, int keep, int max_levels, uint32_t kib[4]) {
     uint8_t head[128];
     size_t got = 0, full = 0;
     uint64_t t0 = prof_now();
@@ -191,7 +192,8 @@ static int peek_kib(const char *file, int stage, int mips, int keep, uint32_t ki
     g_ld_read_us += prof_now() - t0;
     if (!ok) return 0;
     for (k = 0; k < 4; k++) {
-        kib[k] = (glview_tex_estimate(file, head, got, full, stage, mips, keep ? 0 : g_track_tex_skip + k, 0) + 1023u) / 1024u;
+        kib[k] = (glview_tex_estimate(file, head, got, full, stage, mips, keep ? 0 : g_track_tex_skip + k, 0,
+                                    max_levels) + 1023u) / 1024u;
     }
     return 1;
 }
@@ -259,7 +261,7 @@ unsigned texture_for(const char *name, int frame) {
         int step;
         memset(q, 0, sizeof(*q));
         for (step = 0; base_file(name, frame, step, file, sizeof(file)); step++) {
-            if (peek_kib(file, 0, (g_tex_mips > 0 ? 1 : 0) | 2, g_tex_keep, q->kib)) {
+            if (peek_kib(file, 0, (g_tex_mips > 0 ? 1 : 0) | 2, g_tex_keep, g_tex_mip_levels, q->kib)) {
                 str_copy(q->name, sizeof(q->name), name);
                 q->frame = frame;
                 q->kind = 0;
@@ -267,18 +269,19 @@ unsigned texture_for(const char *name, int frame) {
                 q->keep = (uint8_t)g_tex_keep;
                 q->sflags = g_tex_sflags;
                 q->skey = g_tex_skey;
+                q->max_levels = g_tex_mip_levels;
                 g_tex[g_tex_count] = TEX_HOLD + (unsigned)g_tex_count;
                 break;
             }
         }
         if (!g_tex[g_tex_count]) track_tex_not_loaded(name, 0, 0, 0, 0);
     } else {
-        g_tex[g_tex_count] = load_base(name, frame, g_tex_mips, g_tex_keep, g_tex_sflags, g_tex_skey);
+        g_tex[g_tex_count] = load_base(name, frame, g_tex_mips, g_tex_keep, g_tex_sflags, g_tex_skey, g_tex_mip_levels);
     }
     return g_tex[g_tex_count++];
 }
 
-static unsigned load_stage(const char *name, int mip_mode, int keep, unsigned sflags, uint32_t skey) {
+static unsigned load_stage(const char *name, int mip_mode, int keep, unsigned sflags, uint32_t skey, int max_levels) {
     char base[64], file[80];
     char *dot;
     uint8_t *data = 0, head[128];
@@ -311,7 +314,7 @@ static unsigned load_stage(const char *name, int mip_mode, int keep, unsigned sf
             image_dds_cut(&data, &size, skip, 0);
             skip = 0;
         }
-        tex = glview_upload_stage(got, data, size, skip, mip_mode, key).tex;
+        tex = glview_upload_stage(got, data, size, skip, mip_mode, key, max_levels).tex;
         g_ld_tex_us += prof_now() - t0;
         free(data);
         if (!tex) track_tex_not_loaded(name, got, head, hn, full);
@@ -322,7 +325,7 @@ static unsigned load_stage(const char *name, int mip_mode, int keep, unsigned sf
 }
 
 /* A map of another stage (specular, bump, detail): compressed, as the game keeps them (glview_upload_stage). */
-static unsigned stage_tex_for(const char *name, int mip_mode, int keep, unsigned sflags, uint32_t skey) {
+static unsigned stage_tex_for(const char *name, int mip_mode, int keep, unsigned sflags, uint32_t skey, int max_levels) {
     char key[72];
     int i;
     if (!name || !name[0] || strcasecmp(name, "MATH") == 0) return 0;
@@ -343,24 +346,26 @@ static unsigned stage_tex_for(const char *name, int mip_mode, int keep, unsigned
         dot = strrchr(base, '.');
         if (dot) *dot = 0;
         snprintf(file, sizeof(file), "%s.dds", base);
-        if (peek_kib(file, 1, mip_mode > 0 ? 1 : 0, keep, q->kib) || peek_kib(name, 1, mip_mode > 0 ? 1 : 0, keep, q->kib)) {
+        if (peek_kib(file, 1, mip_mode > 0 ? 1 : 0, keep, max_levels, q->kib) ||
+            peek_kib(name, 1, mip_mode > 0 ? 1 : 0, keep, max_levels, q->kib)) {
             str_copy(q->name, sizeof(q->name), name);
             q->kind = 1;
             q->mip_mode = (uint8_t)mip_mode;
             q->keep = (uint8_t)keep;
             q->sflags = sflags;
             q->skey = skey;
+            q->max_levels = max_levels;
             g_tex[g_tex_count] = TEX_HOLD + (unsigned)g_tex_count;
         } else {
             track_tex_not_loaded(name, 0, 0, 0, 0);
         }
     } else {
-        g_tex[g_tex_count] = load_stage(name, mip_mode, keep, sflags, skey);
+        g_tex[g_tex_count] = load_stage(name, mip_mode, keep, sflags, skey, max_levels);
     }
     return g_tex[g_tex_count++];
 }
 
-static unsigned load_cube(const char *name) {
+static unsigned load_cube(const char *name, int max_levels) {
     char base[64], file[80];
     char *dot;
     uint8_t *data = 0;
@@ -374,7 +379,7 @@ static unsigned load_cube(const char *name) {
     if (pull(file, &data, &size) || pull(name, &data, &size)) {
         uint64_t t0 = prof_now();
         /* A DDS that is not a cube map: the game's cube filled with its constant (glview_upload_cube_stage). */
-        tex = glview_upload_cube_stage(data, size, 0);
+        tex = glview_upload_cube_stage(data, size, 0, max_levels);
         g_ld_tex_us += prof_now() - t0;
         free(data);
     }
@@ -382,7 +387,7 @@ static unsigned load_cube(const char *name) {
 }
 
 /* A stage's cube map (CubeMap, ReflectionMap). */
-static unsigned cube_for(const char *name) {
+static unsigned cube_for(const char *name, int max_levels) {
     char key[72];
     int i;
     if (!name || !name[0] || strcasecmp(name, "MATH") == 0) return 0;
@@ -404,16 +409,17 @@ static unsigned cube_for(const char *name) {
         dot = strrchr(base, '.');
         if (dot) *dot = 0;
         snprintf(file, sizeof(file), "%s.dds", base);
-        if (peek_kib(file, 1, 0, 1, kib) || peek_kib(name, 1, 0, 1, kib)) {
+        if (peek_kib(file, 1, 0, 1, max_levels, kib) || peek_kib(name, 1, 0, 1, max_levels, kib)) {
             /* Its longitude / latitude resample, compressed (glview_upload_cube): the same at every level. */
             int k;
             str_copy(q->name, sizeof(q->name), name);
             q->kind = 2;
+            q->max_levels = max_levels;
             for (k = 0; k < 4; k++) q->kib[k] = 128;
             g_tex[g_tex_count] = TEX_HOLD + (unsigned)g_tex_count;
         }
     } else {
-        g_tex[g_tex_count] = load_cube(name);
+        g_tex[g_tex_count] = load_cube(name, max_levels);
     }
     return g_tex[g_tex_count++];
 }
@@ -622,8 +628,9 @@ void track_anim_note(char *out, size_t cap) {
 }
 
 static unsigned load_req(const TexReq *q) {
-    return q->kind == 2 ? load_cube(q->name) : q->kind == 1 ? load_stage(q->name, q->mip_mode, q->keep, q->sflags, q->skey)
-           : load_base(q->name, q->frame, q->mip_mode, q->keep, q->sflags, q->skey);
+    return q->kind == 2 ? load_cube(q->name, q->max_levels)
+           : q->kind == 1 ? load_stage(q->name, q->mip_mode, q->keep, q->sflags, q->skey, q->max_levels)
+           : load_base(q->name, q->frame, q->mip_mode, q->keep, q->sflags, q->skey, q->max_levels);
 }
 
 static unsigned g_tex_swap_old, g_tex_swap_new;
@@ -826,7 +833,7 @@ int mat_for(const GmtMaterial *m) {
         if (!programs && s != RS_T0) continue;
         g = &m->stages[st];
         if (s == RS_CUBE) {
-            t.tex[s] = cube_for(g->texture);
+            t.tex[s] = cube_for(g->texture, g->mip_levels);
         } else if (video_name(g->texture)) {
             /* A texture named *.BIK is a video (spec_pc_video 9.15): found like any texture of the scene (its search
                folders, then its archives: read whole, as the game opens it from memory), played on a texture of its
@@ -838,12 +845,13 @@ int mat_for(const GmtMaterial *m) {
             }
         } else if (s != RS_T0 && g->frames <= 1) {
             t.tex[s] = stage_tex_for(g->texture, stage_mip_mode(g), (g->flags & GMT_STAGE_NO_REDUCE) != 0, g->flags,
-                                     image_stage_key(g->flags, g->type, g->key));
+                                     image_stage_key(g->flags, g->type, g->key), g->mip_levels);
         } else {
             g_tex_mips = stage_mip_mode(g);
             g_tex_keep = (g->flags & GMT_STAGE_NO_REDUCE) != 0;
             g_tex_sflags = g->flags;
             g_tex_skey = image_stage_key(g->flags, g->type, g->key);
+            g_tex_mip_levels = g->mip_levels;
             t.tex[s] = texture_for(g->texture, g->frames > 1 ? g->rest_frame : -1);
             if ((s == RS_T0 || s == RS_T1) && g->frames > 1) {
                 int k = s - RS_T0, f;
@@ -856,6 +864,7 @@ int mat_for(const GmtMaterial *m) {
             g_tex_keep = 0;
             g_tex_sflags = 0;
             g_tex_skey = 0;
+            g_tex_mip_levels = 0;
         }
     }
     t.base_uv = t.r.stage[RS_T0] >= 0 ? m->stages[t.r.stage[RS_T0]].index : 0;
@@ -899,7 +908,7 @@ unsigned track_texture_kib(const char *name) {
     uint32_t kib[4];
     int step;
     for (step = 0; base_file(name, -1, step, file, sizeof(file)); step++) {
-        if (peek_kib(file, 0, 2, 1, kib)) return kib[0];
+        if (peek_kib(file, 0, 2, 1, 0, kib)) return kib[0];
     }
     return 0;
 }

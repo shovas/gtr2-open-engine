@@ -74,26 +74,28 @@ static inline GlTex glview_upload_rgba(const uint8_t *rgba, int w, int h, int re
     return gfx_tex_rgba(rgba, w, h, repeat);
 }
 /* Same, with the mip chain chosen apart from the wrap mode (a power-of-two image only). */
-static inline GlTex glview_upload_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips) {
-    return gfx_tex_rgba_mips(rgba, w, h, repeat, mips);
+static inline GlTex glview_upload_rgba_mips(const uint8_t *rgba, int w, int h, int repeat, int mips, int max_levels) {
+    return gfx_tex_rgba_mips(rgba, w, h, repeat, mips, max_levels);
 }
 static inline GlTex glview_upload_encoded(const char *name, const uint8_t *data, size_t size, int repeat) {
-    return gfx_tex_file(name, data, size, repeat, 0, 0, 0, 0);
+    return gfx_tex_file(name, data, size, repeat, 0, 0, 0, 0, 0);
 }
 /* Same; a DXT1 / DXT5 DDS with power-of-two sides keeps the mip chain its file stores (mip_mode 1 nearest level, 2
    blended levels; 0 base level only, as glview_upload_encoded). */
-static inline GlTex glview_upload_encoded_mips(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode) {
-    return gfx_tex_file(name, data, size, repeat, mip_mode, 0, 0, 0);
+static inline GlTex glview_upload_encoded_mips(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode,
+                                                int max_levels) {
+    return gfx_tex_file(name, data, size, repeat, mip_mode, 0, 0, 0, max_levels);
 }
 /* Same, `skip` levels smaller (the game's detail skip, spec_cameras 5.2.4, while the sides stay above 16): a DDS's
    own stored level, another image halved. */
 static inline GlTex glview_upload_encoded_skip(const char *name, const uint8_t *data, size_t size, int repeat, int mip_mode, int skip) {
-    return gfx_tex_file(name, data, size, repeat, mip_mode, skip, 0, 0);
+    return gfx_tex_file(name, data, size, repeat, mip_mode, skip, 0, 0, 0);
 }
 /* A material stage's base map (glview_upload_encoded_skip, repeated): a picture takes the game's colour keys of the
    stage instead of the magenta of image_decode (key: image.h, spec_materiaux_textures 9). */
-static inline GlTex glview_upload_map(const char *name, const uint8_t *data, size_t size, int mip_mode, int skip, uint32_t key) {
-    return gfx_tex_file(name, data, size, 1, mip_mode, skip, 1, key);
+static inline GlTex glview_upload_map(const char *name, const uint8_t *data, size_t size, int mip_mode, int skip, uint32_t key,
+                                      int max_levels) {
+    return gfx_tex_file(name, data, size, 1, mip_mode, skip, 1, key, max_levels);
 }
 /* 1 when such a DDS can keep its stored chain (DXT1 / DXT5, power-of-two sides, two levels or more). */
 static inline int glview_dds_has_chain(const uint8_t *data, size_t size) {
@@ -368,8 +370,8 @@ void glview_budget_report(const char *when);
    port's size cap applied before the skip (texcache.h; 0 none: the track's maps). An estimate for the budget (the
    uploads count what they really take). */
 static inline unsigned glview_tex_estimate(const char *name, const uint8_t *head, size_t head_size, size_t file_size, int stage, int mips,
-                                           int skip, int cap) {
-    return gfx_tex_estimate(name, head, head_size, file_size, stage, mips, skip, cap);
+                                           int skip, int cap, int max_levels) {
+    return gfx_tex_estimate(name, head, head_size, file_size, stage, mips, skip, cap, max_levels);
 }
 
 /* Opens a 3D scene in the bound target: viewport, depth, the basic program's light and the projection. Front faces
@@ -400,23 +402,24 @@ float glview_scene_near_plane(void);
    again by vitaGL (DXT1 when opaque, else DXT5). skip drops that many stored levels first (the detail skip, while the
    side stays above 16). A picture takes the game's colour keys of its stage (key: image.h, spec_materiaux_textures 9).
    A DXT1 / DXT5 DDS keeps its stored mips with mip_mode 1 or 2 (see glview_upload_encoded_mips); the others have none. */
-static inline GlTex glview_upload_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key) {
-    return gfx_tex_stage(name, data, size, skip, mip_mode, key);
+static inline GlTex glview_upload_stage(const char *name, const uint8_t *data, size_t size, int skip, int mip_mode, uint32_t key,
+                                        int max_levels) {
+    return gfx_tex_stage(name, data, size, skip, mip_mode, key, max_levels);
 }
 /* The same map from a picture's RGBA texels (the texture cache's entry of a BMP / TGA, at the port's cap): halved
    `skip` times more (image_reduce), then compressed by vitaGL. The texels (malloc'd) become the function's. */
-static inline GlTex glview_upload_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip) {
-    return gfx_tex_stage_rgba(name, rgba, w, h, skip);
+static inline GlTex glview_upload_stage_rgba(const char *name, uint8_t **rgba, int w, int h, int skip, int max_levels) {
+    return gfx_tex_stage_rgba(name, rgba, w, h, skip, max_levels);
 }
 /* A DDS cube map (6 faces, DXT1 / DXT5 sent compressed, other formats decoded): its texture, 0 when the file is not a
    cube map. The Vita: resampled once as a longitude / latitude map (2w x w, 1024 x 512 at most), clamped, bilinear. */
 static inline unsigned glview_upload_cube(const uint8_t *data, size_t size) {
-    return gfx_tex_cube(data, size);
+    return gfx_tex_cube(data, size, 0);
 }
 /* A cube stage's file as the game loads it (the game makes a cube stage's texture a cube; LoadDDSImage): a DDS cube map
    is its cube; a DDS that is not one fills the cube with (255, 0, 255) of alpha 0 (D3DXFillCubeTexture, the engine's
    constant 0x00FF00FF), *flat set; another file is not a cube (0). */
-unsigned glview_upload_cube_stage(const uint8_t *data, size_t size, int *flat);
+unsigned glview_upload_cube_stage(const uint8_t *data, size_t size, int *flat, int max_levels);
 void glview_end_scene(void);
 /* The 3D world's part of the frame on the screen (gfx.h gfx_world: the PC's ~Tone Mapping draws it into a picture of
    floating point and brings it to the screen by its curve before the interface draws over it): on 1 (its views fill the

@@ -207,7 +207,7 @@ static void fixed_make(void) {
             o[2] = c > 0.0f ? 255 : 0;
             o[3] = (uint8_t)(clamp01(c) * 255.0f + 0.5f);
         }
-    M.fixed = gfx_tex_rgba_mips(rgba, RM_FIXED, RM_FIXED, 1, 1).tex;
+    M.fixed = gfx_tex_rgba_mips(rgba, RM_FIXED, RM_FIXED, 1, 1, 0).tex;
     free(h);
     free(rgba);
 }

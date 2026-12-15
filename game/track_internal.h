@@ -486,6 +486,7 @@ typedef struct TexReq {
     unsigned sflags; /* the stage's flags (Compressed Textures) */
     uint32_t skey;   /* the stage's colour keys */
     uint8_t kind, mip_mode, keep;
+    int max_levels; /* the stage's wanted mip levels (spec_modeles 5.3's w68): <=0 all */
     uint32_t kib[4]; /* what it takes with 0..3 levels more than the game's */
 } TexReq;
 /* ~Wet Mirror View's view. */
@@ -916,6 +917,7 @@ int stage_mip_mode(const GmtStage *g);
 extern int g_tex_mips;
 extern int g_tex_keep;
 extern unsigned g_tex_sflags;
+extern int g_tex_mip_levels;
 extern uint32_t g_tex_skey;
 extern int g_track_tex_skip, g_tex_auto;
 extern int g_gpu_test;

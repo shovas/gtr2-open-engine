@@ -639,7 +639,7 @@ static unsigned team_map(int set, int t, const uint8_t col[3][3]) {
         }
         px[i * 4 + 3] = s[3];
     }
-    got = glview_upload_rgba_mips(px, ts->w, ts->h, 1, 1);
+    got = glview_upload_rgba_mips(px, ts->w, ts->h, 1, 1, 0);
     free(px);
     if (g_ntmaps == g_tmaps_cap) {
         g_tmaps_cap = g_tmaps_cap ? g_tmaps_cap * 2 : 16;

@@ -158,7 +158,7 @@ static unsigned beam_stencil(const char *file, const uint8_t *data, size_t size,
     free(m);
     free(t);
     free(u);
-    tex = glview_upload_rgba_mips(rgba, w, h, 0, 1);
+    tex = glview_upload_rgba_mips(rgba, w, h, 0, 1, 0);
     free(rgba);
     snprintf(line, sizeof(line), "lamps: ~Beam Light's stencil of %s (%d x %d, %s): along its edge (%d texels) the picture's own differs from the copy by %.3f rms, %.3f at most",
              file, w, h, size >= 4 && memcmp(data, "DDS ", 4) == 0 ? "DDS" : "picture", band, band ? sqrt(dev2 / band) : 0.0, (double)dev_max);
@@ -282,7 +282,7 @@ static GlTex projector_texture(const char *file, const uint8_t *data, size_t siz
         free(dds);
         return tex;
     }
-    return gfx_tex_file(file, data, size, 0, 0, 0, 1, glview_file_key(file, data, size, PROJ_STAGE_FLAGS, key, 0));
+    return gfx_tex_file(file, data, size, 0, 0, 0, 1, glview_file_key(file, data, size, PROJ_STAGE_FLAGS, key, 0), 0);
 }
 
 /* The scene's projector pictures by name (spec_materiaux_textures 2: one registry of textures by base name, the first

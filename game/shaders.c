@@ -2149,7 +2149,7 @@ static unsigned normalizer_map(void) {
                 }
             }
         }
-        g_normalizer = gfx_tex_cube(d, size);
+        g_normalizer = gfx_tex_cube(d, size, 0);
         free(d);
     }
     return g_normalizer;

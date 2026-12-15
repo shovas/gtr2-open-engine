@@ -1749,12 +1749,12 @@ void glview_world(int on, float x, float y, float w, float h) {
     }
 }
 
-unsigned glview_upload_cube_stage(const uint8_t *data, size_t size, int *flat) {
+unsigned glview_upload_cube_stage(const uint8_t *data, size_t size, int *flat, int max_levels) {
     uint8_t d[128 + 6 * 4];
     int f;
     if (flat) *flat = 0;
     if (!data || size < 128 || memcmp(data, "DDS ", 4) != 0) return 0;
-    if (data[113] & 0x02) return gfx_tex_cube(data, size); /* DDSCAPS2_CUBEMAP */
+    if (data[113] & 0x02) return gfx_tex_cube(data, size, max_levels); /* DDSCAPS2_CUBEMAP */
     /* The cube keeps the file's format (a cube stage's texture is never made DXT) and D3DX writes the constant in it: a
        DXT1 cube keeps its fourth colour, transparent black, where the alpha is under one half (spec_materiaux_textures
        9.4); a format without alpha reads its alpha as 1. A 1 x 1 A8R8G8B8 cube of the result: one colour over every
@@ -1783,5 +1783,5 @@ unsigned glview_upload_cube_stage(const uint8_t *data, size_t size, int *flat) {
     d[108] = 0x08, d[109] = 0x10;
     d[113] = 0xFE;
     if (flat) *flat = 1;
-    return gfx_tex_cube(d, sizeof(d));
+    return gfx_tex_cube(d, sizeof(d), 0); /* 1 x 1: one level, no chain to cap */
 }
