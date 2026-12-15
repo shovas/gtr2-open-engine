@@ -4,6 +4,14 @@ Open-GTR2 is an open-source port of [Open-rFactor](https://github.com/retromoddi
 
 The engine builds and runs on Windows x64 (a local pure-MSVC build under Wine, and a zig cross-build): GTR2 and rFactor 1 both load tracks and run race sessions, and GTR2's own menus now load from its UIData archives. Current work is the next-steps plan in [docs/MISSION.md](docs/MISSION.md) — GTR2 fidelity and content gaps, verification parity, multiplayer verification (workstreams X–AD) — which also holds the current evidenced state.
 
+## About Shovas
+
+I'm Shovas and I do a lot of things around tech, software, web, video games, modding, and more.
+
+Visit my site to see what I'm up to:
+
+https://www.shovas.ca/
+
 ## Support My Work
 
 You can help support my work or just show your appreciation by PayPal, Ko-fi, Buymeacoffee.com, Liberapay, Bitcoin, Litecoin, Dogecoin, or Ripple. Visit https://www.shovas.ca/wiki/Support to support me. Thank you!
