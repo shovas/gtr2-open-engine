@@ -69,5 +69,5 @@
 - Code: `game/main.c` (page hold, navtest scripts, first-start words), `game/apps.c` (first-start page,
   player list/LOAD/DELETE), `game/menu.c`/`menu.h` (layer cap), `game/credits.c`.
 - Commits: `1c5b630`, `2c0d894`, `92ca8c7`, `90ae687`, `e4330f9`.
-- Evidence: `$HOME/tmp/opencode/evidence/h3_proftest2.stdout`, `h5_ui_smoke_quick3.txt`,
+- Evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/h3_proftest2.stdout`, `h5_ui_smoke_quick3.txt`,
   `h5_ui_smoke_normal2.txt`, `gtr2_ui_menu_{quick,normal}.png`, `j4_ui_smoke_after_edits.txt`.

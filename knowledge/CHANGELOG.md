@@ -1,5 +1,9 @@
 # Knowledge Changelog
 
+## 2026-12-15 17:05:00 -0500
+
+- **Scratch-root rule inverted (2026-12-15, second move of the day):** `knowledge/topics/tmp-cleanup-and-limits.md` rewritten from "`$HOME/tmp` limits + the 192 GB incident" into the full record — **state → `${TMPDIR:-/tmp}/open-gtr2`, per-run → `mktemp -d "${TMPDIR:-/tmp}/<name>.XXXXXX"`, both from the new `scripts/lib_scratch.sh`** (why state *cannot* be `mktemp`: the next run and ~60 doc citations need a stable name), the migration numbers (34,399 files / 12,732,952,944 B, 32 symlinks rewritten, no compatibility alias), and the three host facts that now govern the root: a **shared 64 GB mount**, **`systemd-tmpfiles` 10-day reaping** with no root to exempt paths, and **`/tmp/opencode` belonging to another account**. `AGENTS.md` carries the rule (the old `$HOME/tmp` limits bullet is replaced), `DEPENDENCIES.md` inverts its "prefer `$HOME/tmp`, don't hard-wire `/tmp`" note, and `knowledge/INDEX.md`'s row is retitled with the new keywords (TMPDIR, mktemp, lib_scratch, open-gtr2, 10-day clean). All living topics' evidence citations were repointed; `CHANGES.md`, `MISSION_ARCHIVE.md` and older changelog entries keep their historical paths.
+
 ## 2026-12-15 11:00:00 -0500
 
 - **AC3 root cause (2026-12-15):** the six 'series-bound' RF1 cars were never in the catalogue — `entry_left_out` (`modfs.c`) dropped them under `Mods folder only` because `stocklist_names.c` came from **upstream's author's different 1.255 copy** (proved by a three-layer probe: walk drops, raw Win32 enumeration perfect, `stocklist.py check` = 32 beyond/170 missing). Regenerated from `../isimotor/RF1Vanilla` → `check` 0/0, `catalog: 272/39`, the six race 6/6. **The diagnostic:** a short catalogue count → `stocklist.py check <root>` first (PORTING's stocklist section). Z6's 'series-bound' disposition corrected.

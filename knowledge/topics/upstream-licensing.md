@@ -74,7 +74,7 @@ tracking fixed in `21567f4`, P3 merge → P4 relicense → P5 gates → P6 close
 | Upstream files we removed | 48 | n/a |
 
 Method: `git ls-files` vs `git ls-tree -r --name-only 152bfc8` + `cmp` per common path; working files
-under `$HOME/tmp/opencode/license-audit/`.
+under `${TMPDIR:-/tmp}/open-gtr2/license-audit/`.
 
 ## Obligations already met (2026-12-11)
 
@@ -118,13 +118,13 @@ items above were done under it, with these corrections to what they assumed:**
 - `/home/agentshare/isimotor/Open-rFactor/` — clone of the public upstream; `pull --rebase` moved it
   `152bfc8` → `ec971ca` on 2026-12-11 13:59 (perms were 600/400 after the update, fixed by the user
   2026-12-11). Remote: `https://github.com/retromodding90/Open-rFactor`.
-- Public clone on this host: `$HOME/tmp/opencode/reference/Open-rFactor` (HEAD `ec971ca`,
+- Public clone on this host: `${TMPDIR:-/tmp}/open-gtr2/reference/Open-rFactor` (HEAD `ec971ca`,
   tag `v0.8.1`).
-- wtcced 0.3.5: `$HOME/tmp/opencode/wtcced/` (from `http://aluigi.altervista.org/papers/wtcced.zip`,
+- wtcced 0.3.5: `${TMPDIR:-/tmp}/open-gtr2/wtcced/` (from `http://aluigi.altervista.org/papers/wtcced.zip`,
   fetched 2026-12-11): `wtcced.c`/`utils.c` GPL-2-or-later headers, `blowfish.c` di-mgt/Schneier note,
   P-array in `wtcc_bf.h`.
 - Our tree: `cmake/sources.cmake:39-40` (jca linked), `game/fsutil.c:318-321` (callers), measurements in
-  `$HOME/tmp/opencode/license-audit/`.
+  `${TMPDIR:-/tmp}/open-gtr2/license-audit/`.
 
 ## Uncertainties
 

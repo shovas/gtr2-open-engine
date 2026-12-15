@@ -34,7 +34,7 @@ Thank you!
 - [x] Initial knowledge topics and codebase/MVP decision recorded
 - [x] Open-rFactor `0.8.0` (`152bfc8`) baseline source snapshot imported (Open-GTR2 docs/license/scripts preserved)
 - [x] Stand up a buildable PC baseline (Linux cross-build via zig, and a local pure-MSVC probe build under Wine)
-- [x] Create writable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (under `$HOME/tmp/opencode/game-installs/`; the originals stay read-only)
+- [x] Create writable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (under `${TMPDIR:-/tmp}/open-gtr2/game-installs/`; the originals stay read-only)
 - [x] Identify/implement first GTR2-specific deltas with evidence (GTR2 `.trk` scenes, `GMOTORMAS10` archives, no-TDF ground fix, GTR2 menus + profile flow, packaging)
 - [x] RF1 and GTR2 race/drive smokes pass under Wine (`session: Race begins`, `perf drive`, `nan-pose=0`; RF1 `crash-track=0`, GTR2 `player-crash=0` with the crash count under the loop threshold — AI cars are still occasionally relocated by known track-surface holes, tracked as K11 in [docs/MISSION_ARCHIVE.md](docs/MISSION_ARCHIVE.md))
 - [x] Two Windows release zips (zig cross-build + pure-MSVC) with checksums and truthful `BUILD_INFO` provenance

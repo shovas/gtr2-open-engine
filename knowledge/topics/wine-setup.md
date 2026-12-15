@@ -2,14 +2,14 @@
 
 ## Status (2026-12-08)
 - Wine 11.23 (Kron4ek amd64-wow64) installed locally at `$HOME/wine/bin` (no system package).
-- Prefix: `$HOME/tmp/opencode/wineprefix-gtr2` (win64).
+- Prefix: `${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2` (win64).
 - mfc100.dll/u extracted from `../isimotor/GTR2Steam/vcredist_x86.exe` into prefix system32/syswow64.
 - Graphics driver set to x11 (`HKCU\Software\Wine\Drivers` Graphics=x11).
 - Xvfb available (`/bin/xvfb-run`); use persistent Xvfb for Wine sessions (see gtr2-agent-conv guide).
 
 ## Writable game copies (outside repo)
-- `$HOME/tmp/opencode/game-installs/GTR2Steam` (copied from `../isimotor/GTR2Steam`)
-- `$HOME/tmp/opencode/game-installs/RF1Vanilla` (copied from `../isimotor/RF1Vanilla`)
+- `${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam` (copied from `../isimotor/GTR2Steam`)
+- `${TMPDIR:-/tmp}/open-gtr2/game-installs/RF1Vanilla` (copied from `../isimotor/RF1Vanilla`)
 
 ## Key reference
 - `/home/agentshare/gtr2-agent-conv/docs/wine-runtime-guide.md` (canonical; solved problem).
@@ -22,7 +22,7 @@
 ## Concurrent runs: one X display AND one wine prefix per slot (V6 measured per-case 2026-12-13; the roster tooling moved prefixes per-slot in `bcd2c62`, RF1 followed 2026-12-15)
 
 Running several `rfpc.exe` (wine) instances at once collides in three separate ways; each was
-measured on this host (evidence: `$HOME/tmp/opencode/evidence/v6_per_case_display.txt`,
+measured on this host (evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/v6_per_case_display.txt`,
 `v6_prefix_test.sh`, `v6_watchdog.txt`):
 
 1. **Focus pause (S8):** `NoFocusPause` is off by default, so a window that loses X focus pauses its
@@ -43,7 +43,7 @@ measured on this host (evidence: `$HOME/tmp/opencode/evidence/v6_per_case_displa
    separate prefixes = **0/9**. Fix (current): **one wine prefix per slot when concurrent** - cases on a slot run one at a time,
    so a slot's prefix suffices (GTR2 since `bcd2c62`, RF1 since 2026-12-15); warmed once with
    `wineboot -u` *outside* the `--timeout`, stored under
-   `$HOME/tmp/opencode/wineprefix-gtr2-cases/slot<N>`, override with `WINEPREFIXES`. (The earlier
+   `${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2-cases/slot<N>`, override with `WINEPREFIXES`. (The earlier
    per-case design filled 178 GB on a 272-car roster and was deleted in the 2026-12-15 clean-out -
    `topics/tmp-cleanup-and-limits.md`.) Serial runs
    keep the single shared prefix — nothing concurrent collides there.

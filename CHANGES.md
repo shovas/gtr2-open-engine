@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-15 17:05:00 -0500
+
+- **Temporary files and scratch storage now follow the standard `TMPDIR`, empty or unset → `/tmp`** (reversing the earlier move into `$HOME/tmp`): all machine-local state — the writable GTR2/RF1 test copies, evidence logs, Wine prefixes and kept build inputs — lives in **`${TMPDIR:-/tmp}/open-gtr2`**, and per-run work directories are created with **`mktemp -d "${TMPDIR:-/tmp}/<name>.XXXXXX"`**. The new `scripts/lib_scratch.sh` is the single place that derives both: it creates the state root `0700` and refuses to use a path that is a symlink, not a directory, or owned by another account (the reason the root is project-specific — `/tmp/opencode` on this host already belongs to somebody else). The existing 12.7 GB was migrated and verified file-for-file (34,399 files / 12,732,952,944 B, 259 symlinks, the 32 absolute links in the no-UserData test copy rewritten), then the old location was removed — no compatibility alias, so current-state documentation was repointed at the same time. Verified by a GTR2 quick smoke run from the new root (`pass=1 fail=0`). **Note for long-lived records:** `/tmp` here is a shared 64 GB mount that is automatically cleared after 10 days, so evidence that must survive longer than that is copied into the repository or the project's parent directory in the same task.
+
 ## 2026-12-15 11:00:00 -0500
 
 - **Six official RF1 cars and two bonus tracks are back in the catalogue** (15 December 2026): `GTS_84`, `GTS_85`, `ALMS_80`, `GTR1_22`, `GTR1_52`, `GTR1_66` (Panoz) never loaded — the port's stock-content list came from a different rFactor copy and `Mods folder only` read them as loose mods (`catalog: 266` of 272 cars). The list is regenerated from the project's reference install: the catalogue now reads **272 vehicles / 39 tracks** (BamaSuperspeedway and EuroRing restored too) and all six race 6/6. `tools/stocklist.py check <root>` names any such mismatch in one command.

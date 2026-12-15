@@ -18,7 +18,7 @@ relocations in a bounded run), the car stuck near the start. `nan-pose=0` (finit
   a degenerate HAT `w=1 h=1 count=1` centred at 0,0 with 8 m cells, while the track is at ~x=386..625,
   z=90..170. Hence every query missed.
 
-Evidence: `$HOME/tmp/opencode/evidence/hat_build_dbg.txt`,
+Evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/hat_build_dbg.txt`,
 `msvc_gtr2_ground_miss.txt`, `msvc_gtr2_fix26b_rebuildhat_donington.txt`.
 
 ## Fix (`game/track.c`)
@@ -44,7 +44,7 @@ All three use the default-terrain path (no TDF anywhere in the install) and buil
   all AI** (ai0/ai1/ai3..ai7 x 162 each, t=9.85..53.2), `player-crash=0`, `nan-pose=0`.
 - **3Monza**: 1 player relocation (t=10.25, v=1.1, "wheels 4 without ground").
 - **3Spa**: 2 player relocations at the same spot (t=52.9/55.0, v≈2, to (-102.4,-13.4,846.4)).
-- Evidence: `$HOME/tmp/opencode/evidence/k3_missing_tracks/` (`run.log`, `summary.txt`).
+- Evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/k3_missing_tracks/` (`run.log`, `summary.txt`).
 
 ### Open question (task K11), resolved below: scene gap vs build/probe bug
 Diagnostic assets already located:
@@ -529,7 +529,7 @@ Evidence: `evidence/handoff_shiphat_record_layout.txt`, `evidence/handoff_ground
 `evidence/handoff_runtime_hat_semantics.txt`, `evidence/k11_zhuhai_leaf_ordering.txt`,
 `evidence/k11_zhuhai_corner_match.txt`, `evidence/k11_zhuhai_record_fields.txt`,
 `evidence/k11_zhuhai_ground_query.txt`. Scripts (machine-local):
-`$HOME/tmp/opencode/zhuhai_ground_query.py`, `zhuhai_grid_probe.py`.
+`${TMPDIR:-/tmp}/open-gtr2/zhuhai_ground_query.py`, `zhuhai_grid_probe.py`.
 
 ## The f64 field was applied and regressed gate 2 — byte 8 stayed (2026-12-11, second session; **superseded 2026-12-12 — the f64 field is back and the regression does not reproduce**, see below)
 

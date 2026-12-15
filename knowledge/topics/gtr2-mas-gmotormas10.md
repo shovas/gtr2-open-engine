@@ -23,6 +23,6 @@ untouched (RF1 regression: `archives 6 files 629` stays as before).
 ## Source / evidence
 - Code: `game/mas.c` (`mas_load()` dispatch + type-0 loader).
 - Commits: `1c5b630` (loader), `2c0d894` (layer cap).
-- Evidence: `$HOME/tmp/opencode/evidence/` — GTR2 UI smoke logs (`h5_ui_smoke_*.txt`),
+- Evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/` — GTR2 UI smoke logs (`h5_ui_smoke_*.txt`),
   menu screenshots `gtr2_ui_menu_{quick,normal}.png`.
-- Read-only menu definition: `$HOME/tmp/opencode/game-installs/GTR2Steam/UIData/gtr2ui.mnu`.
+- Read-only menu definition: `${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam/UIData/gtr2ui.mnu`.

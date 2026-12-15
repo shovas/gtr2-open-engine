@@ -405,7 +405,7 @@ into any file that will be committed. Use, in this order:
    known-local-exceptions line).
 
 Absolute paths belong where they cannot leak: the **environment** (env vars, `--root` arguments at
-runtime) and the **evidence directory** (`$HOME/tmp/opencode/evidence/`, which is never committed).
+runtime) and the **evidence directory** (`${TMPDIR:-/tmp}/open-gtr2/evidence/`, which is never committed).
 Tool *output* often contains absolute paths — keep that output in the evidence directory, not in the
 repository.
 

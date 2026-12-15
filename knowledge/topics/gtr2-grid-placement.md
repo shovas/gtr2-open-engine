@@ -187,7 +187,7 @@ Safety was checked before cutting: all **73 EXPO-only mesh names** are `_EXPO` /
 
 ## Evidence
 
-- `$HOME/tmp/opencode/evidence/k11_gridplace3.stdout`, `k11_gridstage.stdout`,
+- `${TMPDIR:-/tmp}/open-gtr2/evidence/k11_gridplace3.stdout`, `k11_gridstage.stdout`,
   `k11_frontz.stdout`, `k11_frontz_probe.stdout`, `k11_frontz_who.stdout`,
   `k11_frontz_badparts.stdout`, `k11_frontz_fixed.stdout`, `k11_donington_hatdump.stdout`,
   `k11_hatdump_barcelona2.stdout`, `k11_hatdump_rf1.stdout`

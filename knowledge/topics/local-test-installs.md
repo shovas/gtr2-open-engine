@@ -15,7 +15,7 @@
 ## Runnable-copy workflow (in use; path-configurable)
 When testing needs writable runs, copy to a local path outside repo (example pattern, not hardcoded):
 - Source: `../isimotor/GTR2Steam` or `../isimotor/RF1Vanilla`
-- Destination: user-selected local dir (e.g. under `$HOME` or `$HOME/tmp/opencode` staging area) with enough free space.
+- Destination: user-selected local dir (e.g. under `$HOME` or `${TMPDIR:-/tmp}/open-gtr2/` staging area) with enough free space.
 - Method: `rsync -a --info=progress2 <src>/ <dst>/` (or equivalent) then run against copy; keep source untouched.
 - Validation: key executable + `GameData/` + `UIData/`/config present; record copy path and hash/size summary in a local log (not in git).
 

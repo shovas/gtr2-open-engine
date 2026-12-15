@@ -195,7 +195,7 @@ the fixed-frame runs above compare simulation lines byte for byte). `--no-build`
 programs already built. The options are in the script's first lines.
 
 **The recorded baseline (AC2).** `evidence/check_all_baseline/` in the machine-local evidence tree
-(`$HOME/tmp/opencode/evidence/check_all_baseline`) is the run recorded on 15 December 2026 at the commit written in
+(`${TMPDIR:-/tmp}/open-gtr2/evidence/check_all_baseline`) is the run recorded on 15 December 2026 at the commit written in
 its `SHA` file, with `python3 -I tools/check_all.py --mode normal --root <RF1Vanilla> --out <that folder>`; its
 `bench_float/`, `bench_pc/` and `sim_*` outputs are what later runs compare against when they add
 `--baseline <that folder>`. **Refresh policy:** re-baseline deliberately — only when a change legitimately moves the

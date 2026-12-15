@@ -19,9 +19,9 @@ lines worth reading. Learned the hard way on 2026-12-10 while root-causing K11.
 
 ```sh
 cd dist/rfpc && DISPLAY=:77 \
-  WINEPREFIX=$HOME/tmp/opencode/wineprefix-gtr2 WINEDEBUG=-all \
+  WINEPREFIX=${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2 WINEDEBUG=-all \
   timeout 60 $HOME/wine/bin/wine rfpc.exe \
-  --root $HOME/tmp/opencode/game-installs/GTR2Steam --loglevel 2
+  --root ${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam --loglevel 2
 ```
 
 `timeout` returning 124 is normal — the game runs until killed. Output goes to the run's

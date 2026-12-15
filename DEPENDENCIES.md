@@ -18,14 +18,17 @@ What is needed to work with this repository, and what is optional. The repo buil
 - **Local reference checkout: `../Open-rFactor`** — primary code/reference base for this port. Expected to be the Open-rFactor git repo (`https://github.com/retromodding90/Open-rFactor`). Documented in `docs/OPEN_RFACTOR.md`.
 - **Local shared resources: `/home/agentshare`** — local read-only reference materials (GTR2 tools/docs/decomp projects). Documented in `docs/AGENTSHARE.md`. Hard-wired local path; if your environment differs, update references/docs accordingly.
 - **Local ISI-motor asset library: `../isimotor`** — symlink to external mount (`/sb4tbusb/agent-assets/isimotor`) containing ISI-family game installs, tools, and modding docs. Documented in `docs/ISIMOTOR.md`. Machine-local/not portable; read-only.
-- A **legally owned GTR2 installation** (primary runtime target; RF1 install for the regression canary). Read-only: the port never modifies it. Writable test copies live under `$HOME/tmp/opencode/game-installs/` (machine-local, never committed).
-  - **How machine-local paths are written here (R1, 2026-12-12):** as `$HOME/...`, never with an account
-    name — the scratch root is `$HOME/tmp/opencode/` (evidence, writable game copies, clean extracts, the
-    Wine prefix, the Vulkan SDK and SDK7.1 x64 libs), the Wine binary `$HOME/wine/bin/wine`. Every one is an
-    **environment default with an override** (`--root`, `--dist`, `--out`, `WINE`, `VULKAN_SDK`,
-    `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`), so a different machine only sets variables.
-    `/home/agentshare` and `../isimotor` keep their absolute form: they are the documented local
-    exceptions `AGENTS.md` names and `scripts/check_docs.py --mode normal` checks for.
+- A **legally owned GTR2 installation** (primary runtime target; RF1 install for the regression canary). Read-only: the port never modifies it. Writable test copies live under `${TMPDIR:-/tmp}/open-gtr2/game-installs/` (machine-local, never committed).
+  - **How machine-local paths are written here (R1, 2026-12-12; scratch re-rooted 2026-12-15):** never with an
+    account name and never as a bare absolute path — the scratch root is **`${TMPDIR:-/tmp}/open-gtr2/`**
+    (`TMPDIR` empty or unset means `/tmp/open-gtr2`; it holds the evidence, the writable game copies, the clean
+    extracts, the Wine prefix, the Vulkan SDK and the SDK7.1 x64 libs), the Wine binary `$HOME/wine/bin/wine`.
+    Per-run temporary directories are `mktemp -d "${TMPDIR:-/tmp}/<name>.XXXXXX"`, and everything is derived
+    through `scripts/lib_scratch.sh` (which creates the root `0700` and refuses a path it does not own).
+    Every location is an **environment default with an override** (`--root`, `--dist`, `--out`, `WINE`,
+    `VULKAN_SDK`, `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `OPENGTR2_SCRATCH`), so a different machine
+    only sets variables. `/home/agentshare` and `../isimotor` keep their absolute form: they are the documented
+    local exceptions `AGENTS.md` names and `scripts/check_docs.py --mode normal` checks for.
 
 ## PC engine builds (wired here)
 
@@ -43,8 +46,8 @@ Two build paths produce the Win64 `rfpc.exe`:
 - Path overrides (env): `VS2010_ROOT`, `SDK7_X64_LIBS`, `MSVC14_ROOT`, `WINE`, `WINEPREFIX`, `LOGDIR`, `WINE_ROOT` (the Wine tree `ucrtbase.dll` is read from; derived from `WINE` when unset), `UCRT_SEARCH_ROOT` (where the fallback search looks) — the defaults are machine-local paths on this host; override them elsewhere.
 - **Where this host keeps those trees (R1, 2026-12-13):** the defaults used to name *another account's*
   home directory on the shared lab host — both the `VS2010_ROOT` fallback and the `SDL3.dll` search.
-  They now point at this account's own scratch: **`$HOME/tmp/opencode/vs2010`** (a symlink to wherever
-  the VS2010 tree really lives here) and **`$HOME/tmp/opencode/sdl3/SDL3.dll`** (copied there). A
+  They now point at this account's own scratch: **`${TMPDIR:-/tmp}/open-gtr2/vs2010`** (a symlink to wherever
+  the VS2010 tree really lives here) and **`${TMPDIR:-/tmp}/open-gtr2/sdl3/SDL3.dll`** (copied there). A
   different machine sets `VS2010_ROOT` and drops its own `SDL3.dll` in the same place — nothing in the
   repository names a machine or an account any more.
 - Flags: `--mode quick|normal|full`, `--jobs N` (parallel compile pool), `--nice N` (default 10), `--ionice N` (default 3/idle), `--out DIR` (stages a runnable dist).
@@ -85,5 +88,12 @@ Two build paths produce the Win64 `rfpc.exe`:
 ## Environment notes
 
 - **Resource limits — check before heavy launches:** run `scripts/check_limits.sh` (seconds; exits 1 below 10% headroom) before builds, release chains, sweeps or anything that forks/threads a lot. The per-user ceiling is `RLIMIT_NPROC`, set in `/etc/security/limits.conf` for the `agent` group: **was soft 500 / hard 1000, raised by the user to soft 1024 / hard 2048 on 2026-12-13** — but `pam_limits` applies it at the *next login session*, so a session started before the edit keeps the old values until it restarts (measured: the harness chain still ran 500/1000 after the edit, and the sweep reached **485/500**, breaking a harness spawn). Linux charges *threads* against it (a racing `rfpc.exe` ≈100 tasks with its wine helpers), so both smoke scripts now **self-raise soft → hard at startup** (`ulimit -u "$(ulimit -H -u)"` — no root needed), which covers a pre-edit session; the signatures of getting it wrong are `can't start new thread` and `fork: Resource temporarily unavailable` (incident, probe and method in `docs/AGENT_EXECUTION_DISCIPLINE.md` §13). The check prints a **safe `--jobs`** derived from the budget.
-- Prefer `$HOME/tmp/opencode` for temp/scratch (pre-created, approved). Do not hard-wire `/tmp` assumptions into tooling.
+- **Temp/scratch: follow the standard `TMPDIR`, empty or unset → `/tmp`.** Never hard-wire a location into
+  tooling. Per-run directories are `mktemp -d "${TMPDIR:-/tmp}/<name>.XXXXXX"`; persistent machine-local state
+  (writable game copies, evidence, Wine prefixes, kept build inputs) lives in the scratch root
+  **`${TMPDIR:-/tmp}/open-gtr2`**, which `scripts/lib_scratch.sh` creates `0700` and ownership-validates on
+  every use (override with `OPENGTR2_SCRATCH`). Two caveats of this host: `/tmp` is a **shared 64 GB mount**
+  whose contents `systemd-tmpfiles` reaps **after 10 days** — acceptance-critical evidence is copied into the
+  repo or `../` in the same task — and the name `/tmp/opencode` itself already belongs to another account,
+  which is why the root is project-specific rather than a generic `mktemp` name.
 - Tooling we add should use relative paths by default so the repo is movable/shareable; any unavoidable hard-wired path must be documented (the machine-local defaults above are the known exceptions).

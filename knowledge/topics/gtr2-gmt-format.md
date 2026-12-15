@@ -15,7 +15,7 @@ elsewhere (below); this is the **material tail** (file offset 0 → the object-l
 - `/home/agentshare/gtr2-agent-conv/gmt_format.py` — read-only parser (`parse_gmt(path)`,
   `build_stage_type_map`); its `_find_material_starts` is the **same** 'L0'-at-+152-else-equal-split
   heuristic as ours — nobody has a deterministic material-boundary rule yet.
-- Data inspection this session (scratch tools `$HOME/tmp/opencode/`, not in the repo):
+- Data inspection this session (scratch tools `${TMPDIR:-/tmp}/open-gtr2/`, not in the repo):
   `gmt_inspect.py`, `mas_extract.py` (GMOTORMAS10 type-0 per `game/mas.c mas_load_type0`), over the
   30 loose `Animations/Objects/*.gmt` plus ~690 GMTs extracted from `Locations/Anderstorp/Anderstorp.gtr`
   (697 members; read-only; extraction to tmp only).

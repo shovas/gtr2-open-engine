@@ -73,7 +73,7 @@ scene has no HATTarget geometry there (inherited gap, like (−474, −195)). Ot
 point-in-triangle test; proving inheritance outright still needs `HAT_Dedicated/*.hat` **(done since: `gtr2-ground-hat.md` mapped the format and delivered the coverage verdict - every cluster is port=0 / game=0)**.
 
 ## Evidence
-`$HOME/tmp/opencode/evidence/`: `k11_collid.txt` (the `id=-2` records),
+`${TMPDIR:-/tmp}/open-gtr2/evidence/`: `k11_collid.txt` (the `id=-2` records),
 `k11_collrec2.txt` (contact point vs rival position), `k11_ailoss3.txt`, `k11_stage.txt`
 (`coll_pass` vs `end_of_call`), `k11_sc_fix_verify.txt` (after the fix),
 `k11_wheels.txt` (wheel speeds), `k11_aistall3.txt` (`shaftT`/`clutchT`),

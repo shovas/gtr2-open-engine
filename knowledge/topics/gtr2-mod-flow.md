@@ -6,7 +6,7 @@ result, and the nuances — a fresh session can repeat the whole test from it.
 
 ## The test (reproducible)
 
-1. **Loosen the test copy's root only** (the copy under `$HOME/tmp/opencode/game-installs/GTR2Steam`
+1. **Loosen the test copy's root only** (the copy under `${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam`
    is `dr-xr-xr-x` by design; the **original at `../isimotor/GTR2Steam` is never touched**):
    `chmod u+w <root>` and `mkdir <root>/Mods`.
 2. **Pack a mod archive** — the decisive kind: a car file that exists **nowhere in GameData**:

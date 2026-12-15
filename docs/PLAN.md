@@ -20,7 +20,7 @@ Plan created from the documentation review; progressed without blocking on decis
 
 ## Phase 3 — Test-install workflow
 - [x] `scripts/prepare_test_install.py` validates source and plans/copies writable test installs outside repo (dry-run default; `--execute` required for copy). Evidence: dry-run against `../isimotor/GTR2Steam` resolved source and found `GameData`.
-- [x] Actually create local writable copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` — **done** under `$HOME/tmp/opencode/game-installs/` (the originals stay read-only; every Wine smoke runs from these, see `README.md` status and `knowledge/topics/wine-setup.md`).
+- [x] Actually create local writable copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` — **done** under `${TMPDIR:-/tmp}/open-gtr2/game-installs/` (the originals stay read-only; every Wine smoke runs from these, see `README.md` status and `knowledge/topics/wine-setup.md`).
 
 ## Phase 4 — Strategy / MVP decision
 - [x] Decision recorded: import clean Open-rFactor baseline snapshot into this repo, then adapt for GTR2; keep GPL/NOTICE obligations. (`knowledge/topics/codebase-strategy.md`)
