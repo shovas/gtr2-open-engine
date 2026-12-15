@@ -63,9 +63,13 @@ First material starts at **`tail+8`**.
   `AMBULANCE` = `AMB1.DDS` + `AMB1_S.DDS` (base+specular); `GRAVELTRANS` = `GRAVTRANS.DDS` ×2 +
   `GRVL_MULTIX8.DDS` + `GRVL_ADDX8.DDS` (base+multiply+add) → **GTR2 materials are genuinely
   multi-stage**, exactly the structure RF1's spec describes.
-- Record-size question open: name-at-+28 spacing is 172 (verified: 952→1124→1296→1468→1640→1812…)
-  but a lone-stage material ends 200 B after the level blocks — the boundary rule (and the 28 B)
-  is unresolved; `gmt_format` and our parser both dodge it via the L0/equal-split start heuristic.
+- **Boundary rule RESOLVED 2026-12-15 (AE1 item 1, corpus scan `evidence/ae1/boundary_scan.log`):**
+  material size = **`152 + 3×264 + N×172 + 28`** (name/header + three level blocks + N 172-byte stage
+  records + a 28-byte trailer) — fits **1,786 of 1,799 materials (99.3%)** over 717 owned GMTs
+  (size histogram: 1144 = N1, 1316 = N2, 1488 = N3, 1660 = N4, 1832 = N5, 2004 = N6, 2692 = N9;
+  texture-name spacing 172/344 = 1×/2×172). **13 materials (0.7%) break it** (bases 228/236/240/
+  452/660/664 — candidates for a record-walk rule or a mis-bounded start); the L0/equal-split
+  heuristic can be replaced by the formula + a record walk, with the 13 as the regression set.
 
 ### Multi-material tails
 count up to 20 seen (`TREE12.GMT`: 20 materials, 60 shader strings); `AMBULANCE00`: 4 with distinct
@@ -81,9 +85,10 @@ unused**); identity matrix; `default.dds` fallback. GTR2's vertex loop bakes pai
 (`parse_gtr2_plain`, dst[6]/dst[7]) — `uv_set` never consulted (B3's scan: 0 probe lines from GTR2).
 
 ## What replacing the guesses needs (the implementation scope, AE1)
-1. **Deterministic material boundaries** (kill the L0/equal-split guess): candidate rule =
-   `8 + i * 1144`-style fixed stride fails for the 2692 B `ANNOUNCERSOUND01` — resolve the
-   variable-record rule (the open 28 B) by corpus scan.
+1. **Deterministic material boundaries** — **rule found (2026-12-15)**: `152 + 3×264 + N×172 + 28`
+   per material, 99.3% over 717 files (see the boundary-rule note above); implement it as
+   start[i+1] = start[i] + size with N found by a stage-record walk, and keep the 13 outliers as
+   the regression set (fall back to the old L0/equal-split only for those, recorded).
 2. **Read the real shader names** (they are already at level-block +0) → stage roles + UV selectors
    (`T0`/`XT1T2`) instead of the forced `L0DIFFUSET0`.
 3. **Parse the stage records** (texture + params + the type at level-block +256) → real
