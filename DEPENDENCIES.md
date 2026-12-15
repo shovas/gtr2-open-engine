@@ -96,4 +96,16 @@ Two build paths produce the Win64 `rfpc.exe`:
   whose contents `systemd-tmpfiles` reaps **after 10 days** — acceptance-critical evidence is copied into the
   repo or `../` in the same task — and the name `/tmp/opencode` itself already belongs to another account,
   which is why the root is project-specific rather than a generic `mktemp` name.
+- **`/tmp` is shared with other users and has a fixed maximum size — treat both as hard constraints.**
+  **Respect the ceiling:** `scripts/check_limits.sh` prints the mount's used/free and the state root against
+  the soft 32 / hard 64 GiB policy, so run it before a heavy launch (it exits 1 when the mount is ≥90 % full
+  or the state root is over the hard limit). **Clean as you go:** `open_gtr2_gc` (in `lib_scratch.sh`) removes
+  this uid's abandoned per-run directories — the MSVC builds call it automatically, and the SDK7 extractor
+  drops its ~1 GiB of cab intermediates on exit. **Check before writing:** `open_gtr2_check_free <bytes>
+  [label]` is a pre-flight used by all three smokes, both MSVC builds and the SDK7 extractor; it refuses with
+  an actionable message (need, free, capacity, what to clean) instead of dying mid-run. **Graceful ENOSPC:**
+  running out of space is a normal, recoverable condition — stop, delete your own stale files, resume; never
+  leave a half-written tree and never delete another account's data to make room. Because the filesystem is
+  shared, **every temporary file and directory must get a secure random name from `mktemp`** (the state root
+  is the single exception: fixed name, `0700`, owner-validated, because citations must resolve).
 - Tooling we add should use relative paths by default so the repo is movable/shareable; any unavoidable hard-wired path must be documented (the machine-local defaults above are the known exceptions).

@@ -34,6 +34,74 @@ be deleted without re-deriving it.
      which is exactly why the root is the project-specific `open-gtr2` rather than a generic
      name — a generic `mktemp`-style name cannot be cited in docs anyway.
 
+## Living with a shared, capped `/tmp`: monitor, clean as you go, fail gracefully
+
+The rules are in `AGENTS.md` ("The scratch filesystem is a hard, shared ceiling") and
+`DEPENDENCIES.md` (environment notes); this is how they are carried out, and what has
+already gone wrong without them.
+
+**1. Monitor.** `scripts/check_limits.sh` (run it before any heavy launch) now prints:
+
+```
+scratch fs /tmp                     31% used, 44.0 GiB free of 63.9 GiB
+scratch state /tmp/open-gtr2        11.9 GiB (policy: soft 32 / hard 64 GiB)
+```
+
+and fails (exit 1) when the **mount is ≥ 90 % full** or the **state root is over the hard
+64 GiB limit**, warns at ≥ 75 % / ≥ 32 GiB. `ci_preflight.sh` surfaces the same lines as
+part of its informational limits report. The mount percentage is the shared number that
+matters: another account's fill-up is visible here before it becomes our ENOSPC.
+
+**2. Clean your own files as you go.**
+- `open_gtr2_gc [days]` (`scripts/lib_scratch.sh`) removes **this uid's** abandoned
+  per-run directories — `msvc-full.*`, `msvc-build.*`, `verify-release.*`,
+  `gtr2-ui-smoke.*`, `pycache.*`, `fuzzclang.*`, `assets.*` — older than N days (default 3).
+  It never touches the state root and never another account's files (uid-checked).
+- The MSVC builds call `open_gtr2_gc 1` before they start, because their keep-N prune only
+  ever runs **after a successful** build — a crashed run would otherwise accumulate forever
+  (W14's incident: 100 dirs / 14 GB).
+- `extract_sdk7_x64_libs.sh` drops its ~1 GiB of cab intermediates on exit (trap), keeping
+  only the ISO (so a re-run does not re-download it) and the produced libs.
+- The smokes already remove their work dirs in `EXIT` traps; `sanity.sh`'s suite reports
+  usage every run so growth is visible rather than discovered.
+
+**3. Check before writing, and treat ENOSPC as normal.** `open_gtr2_check_free <bytes>
+[label]` is a pre-flight: it refuses **before** any work when the need plus a 512 MiB floor
+does not fit, or when the mount is ≥ `OG2_FULL_PCT` (default 90) full — with an actionable
+message (need, free, capacity, what to clean) and exit 2, never a mid-run
+`No space left on device` cascade. Wired into all three smokes, both MSVC builds and the
+SDK7 extractor. `df` unreadable → warn and proceed (blocking on a missing tool would be
+worse than an honest ENOSPC later). Recovery is always the same three steps: **stop, delete
+your own stale files, resume** — and never delete someone else's data to make room.
+
+**4. Secure random names, because the filesystem is shared.** Every temporary file and
+directory gets a `mktemp` name (`open_gtr2_tmpdir`); the state root is the single fixed
+name, and only because citations must resolve — it is `0700` and owner-validated. This is
+not theoretical: `/tmp/opencode` on this host **belongs to another account**
+(`Permission denied`), which is why the root is `open-gtr2`.
+
+### What has already gone wrong here (2026-12-15, measured)
+
+- **A co-tenant pushed `/tmp` from 40 % → 81 % in a few minutes** (49.8 GiB used, 14.1 GiB
+  free) while a suite was running — with no monitoring, that is discovered only as ENOSPC.
+- **The UI smoke spent 36 GB of the shared mount for nothing:** `smoke_gtr2_ui_wine.sh`
+  copied the whole `dist/rfpc` (37 GB, of which `run/` = 36 GB of per-case caches from past
+  sweeps) into its `mktemp` work dir and then deleted `run/` three lines later. Fixed by
+  excluding `run/` from the copy and seeding only the shipped SPIR-V cache: **37 GB → 154 MB
+  per run**. (The same accumulation still sits in `dist/rfpc/run` on `/home` — regenerable
+  runtime state, `dist/` is gitignored; left alone deliberately because the race smokes run
+  from there.)
+- **A smoke FAILED during that I/O storm and did not reproduce:** `gtr2_slots` in the
+  sanity suite hit `ai_path=1892/1897` against its ≥ 2000 m gate (150 s timeout, `perf=11`)
+  — a 5 % distance shortfall from a starved host, not a functional break (green=1, no
+  crashes/NaN, tracks loaded). Two-run rule: **PASS twice after** (`ai_path=5278/5230`,
+  then a clean `result pass=2 fail=0`, exit 0). Evidence:
+  `evidence/sanity/sanity_gtr2_slots.log` vs `evidence/sanity_rerun2/`.
+- **Editing a script while it runs corrupts it** — bash re-reads the file as it executes,
+  so inserting 3 lines mid-run shifted the read offset and the script died at EOF with
+  `unexpected EOF while looking for matching '"'` (exit 2) *after* writing correct
+  verdicts. Never edit a script that is currently running; `bash -n` afterwards.
+
 ## The history
 
 **Move 1 (`/tmp` → `$HOME/tmp`)** predates the incident: scratch and evidence were moved out
