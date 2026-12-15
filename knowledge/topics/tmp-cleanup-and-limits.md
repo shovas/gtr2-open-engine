@@ -151,8 +151,11 @@ expect wineboot time), `msvc-full.*` work dirs, one-off verification clones, `*.
 extraction exists elsewhere. Move (not delete): recovery mirrors, reference checkouts,
 anything the mission cites.
 
-`$HOME/tmp` itself now holds only stray litter (~25 MB: clang/zig crash dumps, bun temp
-files, an old smoke work dir) — safe to clear.
+`$HOME/tmp` itself held only stray litter (clang/zig crash dumps, bun temp files, an old
+smoke work dir — ~25 MB) and was **cleared on 2026-12-15**: it is now empty. The `/tmp`
+root likewise holds nothing of ours but the state root — our per-run `mktemp` dirs are
+removed by their own `EXIT` traps, and `open_gtr2_gc` sweeps any a hard kill leaves
+behind.
 
 ## How to review when the soft limit approaches
 
