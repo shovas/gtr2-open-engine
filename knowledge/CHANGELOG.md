@@ -1,5 +1,16 @@
 # Knowledge Changelog
 
+## 2026-12-15 01:05:00 -0500
+
+- **`$HOME/tmp` cleanup documented in the knowledge base** (was mission+AGENTS only): new
+  topic `topics/tmp-cleanup-and-limits.md` — the soft-32/hard-64 GB policy, the 192 GB /
+  `/home`-100% incident and its cause (RF1 per-case wine prefixes, 280 × ~625 MB), the exact
+  deleted/moved lists (incl. the three scrub backups now at `$HOME/open-gtr2-backups/`),
+  what stays in tmp and why (game-installs, evidence, shared + per-slot prefixes), the
+  review commands, and the do-not-delete list. INDEX: attached to the Wine setup row (with
+  its stale `per-case display` keyword corrected to per-slot semantics); SOURCES gained the
+  backups row; the mission's clean-out bullet cross-links the topic.
+
 ## 2026-12-15 00:40:00 -0500
 
 - **AGENTS.md's 12 KiB cap is a SOFT limit (user, 2026-12-15)** - `check_docs.py` now has two size
