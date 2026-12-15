@@ -197,7 +197,10 @@ when it starts (below, "The Mods folder repaired at the start"), or on the Mods 
 - **Servers' copies** (in an Open-rFactor copy): the archives servers sent that are kept apart in `Mods\Servers` (above,
   "A server's archive of the same name"), how many and how much, and **Empty…** to delete them after a question;
 - **Showrooms**: the showroom shown in the menus of every series (below, "Showrooms");
-- **Tidy a mod installed loose** (hidden for now, since 4 December 2026, until it works for every mod): the page lists
+- **Tidy a mod installed loose** (hidden for now, since 4 December 2026, until it works for every mod; **the switch
+  `ORF_MODS_TIDY` and the page live in the launcher, which this checkout does not carry** — R7, and the engine itself
+  has no loose-mod listing, so there is nothing to wire it to here; upstream keeps the same item open in its roadmap
+  "Tidy a mod installed loose, for every mod"): the page lists
   the mods unpacked into `GameData` or `rFm` that Open-rFactor ignores,
   one row each (a car's or a track's folder with its rFm files, an rFm alone with its pictures, files added to a
   folder of the game), with **Tidy** (in an Open-rFactor copy): the mod is packed into `Mods\<name>.zip` and checked;
