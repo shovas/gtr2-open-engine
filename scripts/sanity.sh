@@ -30,7 +30,7 @@ JOBS=""
 NICE=10
 IONICE=3
 OUT="${SANITY_OUT:-$HOME/tmp/opencode/evidence/sanity}"
-CARS="03004_GT_VIPER,04142_G2_BMW_M3GTR"  # car stems (bare IDs: "veh not found in the series")
+CARS="03004_GT_VIPER.car,04142_G2_BMW_M3GTR.car"  # the smoke's --cars csv takes .car file names
 TRACK=4Dubai   # the reference track the original slot test used
 while [[ $# -gt 0 ]]; do
   case "$1" in
