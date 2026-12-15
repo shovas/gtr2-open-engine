@@ -178,7 +178,7 @@ The rules every change follows (the clean room, the game's exact behaviour, the 
 ## The checks in one command
 
 ```
-python -I tools/check_all.py [--baseline <a run on main>] [--root <rFactor 1>] [--userdata <frozen UserData>]
+python -I tools/check_all.py [--mode quick|normal|full] [--baseline <a run on main>] [--root <rFactor 1>] [--userdata <frozen UserData>]
 ```
 
 It builds the PC version (and the VPK where the Vita's sources and the VitaSDK are), then runs the checks that need no

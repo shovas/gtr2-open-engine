@@ -55,7 +55,7 @@ A pull request should:
   cross-build and the packaging chain are in [docs/WINDOWS_RELEASE.md](WINDOWS_RELEASE.md)).
 - **Releases:** `./scripts/make_release.sh` builds and packages both zips, then
   `./scripts/verify_release_artifact.sh` checks them against the commit they claim.
-- **Everything in one command:** `python3 -I tools/check_all.py [--root DIR]` runs the builds, the checks that need no
+- **Everything in one command:** `python3 -I tools/check_all.py [--mode quick|normal|full] [--root DIR]` runs the builds, the checks that need no
   file of the game, then the physics bench and the smoke run where an rFactor 1 installation is available
   ([docs/ARCHITECTURE.md](ARCHITECTURE.md), "The checks in one command"). Each part is skipped with its reason where
   the machine cannot run it.

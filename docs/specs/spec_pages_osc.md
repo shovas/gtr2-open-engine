@@ -72,7 +72,7 @@ pages follows the `Do_Page` of the OSC (gizmos of the page and of its layer), th
    tries the Matchmaker ("Matchmaker Did Not Respond", switches to 127.0.0.1) then opens `MPLOBBY_MINI_CHAT` in mode
    5; CREATE opens `MULTIPLAYER_CREATEGAME` then, through the choice of the circuit and `MPRULESSETTINGS`, starts a host
    session (`sub_52B200`, no check of the connection to the Internet, M on the success of the opening of the ports) which
-   loads the track and opens `MPHOSTGRID`. The port has no multiplayer: nothing to port (§4).
+   loads the track and opens `MPHOSTGRID`. **(Superseded: the port gained multiplayer 1-3 December 2026 - `docs/MULTIPLAYER.md` steps 1-5.)** The port had no multiplayer when this was read: nothing ported here (§4).
 7. **Points settled on the way (H)**: a `GENERIC_STATIC_PICTURE` **never** executes its OSC actions (all its
    input methods are neutral): the port is right not to make it pressable (resolves the M of
    `spec_menus_seance_options` §5.4). `AutoSelectChild` and `Friend` of the tabs are **read then thrown away** by the reader of
@@ -798,7 +798,7 @@ only: its only caller is `APP_BUTTON_RF_EXPORT`, `sub_50ABE0` → `sub_545C80`);
 
 ## 4. Multiplayer: what the game opens without a network
 
-The port has no multiplayer (choice of the project) and must port nothing of it. This section establishes, for the record and
+**(Superseded - see the note near the top of this file's multiplayer sections: multiplayer was built 1-3 December 2026.)** The port had no multiplayer at the time (project choice) and ported nothing of it. This section establishes, for the record and
 for the consistency of the messages, what the game does without a connection.
 
 ### 4.1 Entries (H, `sub_4BE390` codes 10, 11, 12, 36)

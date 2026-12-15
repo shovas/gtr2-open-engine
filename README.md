@@ -2,7 +2,7 @@
 
 Open-GTR2 is an open-source port of [Open-rFactor](https://github.com/retromodding90/Open-rFactor) targeting **GTR 2 - FIA GT Racing Game** (ISI/SimBin, 2006) instead of rFactor 1.
 
-The engine builds and runs on Windows x64 (a local pure-MSVC build under Wine, and a zig cross-build): GTR2 and rFactor 1 both load tracks and run race sessions, and GTR2's own menus now load from its UIData archives. Current work is the next-steps plan in [docs/MISSION.md](docs/MISSION.md) — GTR2 fidelity and content gaps, verification parity, multiplayer verification (workstreams X–AA) — which also holds the current evidenced state.
+The engine builds and runs on Windows x64 (a local pure-MSVC build under Wine, and a zig cross-build): GTR2 and rFactor 1 both load tracks and run race sessions, and GTR2's own menus now load from its UIData archives. Current work is the next-steps plan in [docs/MISSION.md](docs/MISSION.md) — GTR2 fidelity and content gaps, verification parity, multiplayer verification (workstreams X–AD) — which also holds the current evidenced state.
 
 ## Support My Work
 
@@ -20,7 +20,7 @@ You can help support my work or just show your appreciation by PayPal, Ko-fi, Bu
 - [x] Stand up a buildable PC baseline (Linux cross-build via zig, and a local pure-MSVC probe build under Wine)
 - [x] Create writable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (under `$HOME/tmp/opencode/game-installs/`; the originals stay read-only)
 - [x] Identify/implement first GTR2-specific deltas with evidence (GTR2 `.trk` scenes, `GMOTORMAS10` archives, no-TDF ground fix, GTR2 menus + profile flow, packaging)
-- [x] RF1 and GTR2 race/drive smokes pass under Wine (`session: Race begins`, `perf drive`, `nan-pose=0`; RF1 `crash-track=0`, GTR2 `player-crash=0` with the crash count under the loop threshold — AI cars are still occasionally relocated by known track-surface holes, tracked as K11 in [docs/MISSION.md](docs/MISSION.md))
+- [x] RF1 and GTR2 race/drive smokes pass under Wine (`session: Race begins`, `perf drive`, `nan-pose=0`; RF1 `crash-track=0`, GTR2 `player-crash=0` with the crash count under the loop threshold — AI cars are still occasionally relocated by known track-surface holes, tracked as K11 in [docs/MISSION_ARCHIVE.md](docs/MISSION_ARCHIVE.md))
 - [x] Two Windows release zips (zig cross-build + pure-MSVC) with checksums and truthful `BUILD_INFO` provenance
 - [ ] Native Windows 10/11 GUI click-through (needs a Windows host — template in [docs/WINDOWS_RELEASE.md](docs/WINDOWS_RELEASE.md))
 - [x] Final release rebuild + verification from the final committed HEAD (tracked in [docs/MISSION.md](docs/MISSION.md) as V8 — rebuilt and verified after the session's last commit, `evidence/v8_closeout.txt`)
@@ -52,6 +52,7 @@ See [docs/MISSION.md](docs/MISSION.md) for the current plan and evidenced state;
 | `docs/OPEN_RFACTOR.md` | Open-rFactor reference notes |
 | `docs/AGENTSHARE.md` | `/home/agentshare` resource map |
 | `docs/ISIMOTOR.md` | `../isimotor` ISI-motor asset library map |
+| `docs/MISSION.md` | Current mission, gates and task plan (the source of truth) |
 | `docs/PLAN.md` | Working plan and status |
 | `knowledge/` | Persistent project memory (index/summary/sources/topics/changelog) |
 

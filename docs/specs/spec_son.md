@@ -513,6 +513,6 @@ the 1,530 upgrade files have a type it skipped (a brace too many before it), 4,1
 lines (913 of Shift_Street's 1,216 files, 153 of RallyWorld's 260, 9 of F1_2000_RVR's 12, the stock Rayzor's 3).
 
 Not ported:
-- The network's upgrade codes, the multiplayer path of §19.3 (the port has no multiplayer; what the game sends:
+- The network's upgrade codes, the multiplayer path of §19.3 (the port had no multiplayer when this was read - the port's multiplayer arrived 1-3 December 2026, `docs/MULTIPLAYER.md`; what the game sends:
   `spec_physique_inventaire` §3.6).
 - default.sfx's other settings written into the first vehicle's object alone (§12: every bank takes them).

@@ -663,7 +663,7 @@ no case per series. Each step is checked on several installed rFm.
    (§2.5), `reward_qual()` (§2.6), `reward_season()` (§2.7, `spec_championnat`), `reward_lap(t, T)` (§2.8),
    `reward_fine(X)`, `reward_dq()` (§2.9). Connections of §2.11: passage qualifying → warm-up (all modes), closing of the
    weekend outside a championship, championship handling, Restart Race (earning then places = grid), crossing of the line,
-   penalties (with the game's texts, `spec_penalites`). The port has no multiplayer: group 5 never reached; test
+   penalties (with the game's texts, `spec_penalites`). The port had no multiplayer when this was read (superseded: built 1-3 December 2026, `docs/MULTIPLAYER.md`): group 5 never reached; test
    day: lap earnings only.
 6. **`race.c`, `career.c` — totals.** At the start of a race session: §3.4; at the end of a race (closing outside a
    championship, championship handling): §3.5; at each closing of a session (transition, restart, unloading):

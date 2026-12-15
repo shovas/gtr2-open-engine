@@ -114,7 +114,7 @@ Consequence: **103 opponents at most** and **104 cars** on the track with the pl
 
 - Practice mode (test day): the mode's `Opponents` (0 by default, `spec_reglages.md` §0). **M**
 - `Private Test Day` = 1: in a test day, the player drives alone (`spec_reglages.md` §1, seen from `Starting Pos`). **M**
-  The port has no test-day session in a weekend: not applicable here.
+  The port has no test-day session in a weekend: not applicable here. **(Superseded: `Private Test Day` was ported 16 November 2026 - `spec_seances.md:13`.)**
 
 ### 2.7 Outside this note
 

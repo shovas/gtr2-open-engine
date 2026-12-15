@@ -41,8 +41,8 @@ Newest-first change log. Entries are timestamped to support release-note generat
 ## 2026-12-14 00:15:00 -0500
 
 - **The doc checks now enforce the project's own size rules, and the preflight shows the
-  host's limits.** `scripts/check_docs.py` fails when `AGENTS.md` exceeds **12 KiB** or a
-  knowledge master index (`INDEX`/`SOURCES`/`SUMMARY`) exceeds **16 KiB**, with the byte counts
+  host's limits.** `scripts/check_docs.py` then failed when `AGENTS.md` exceeded **12 KiB** or a
+  knowledge master index (`INDEX`/`SOURCES`/`SUMMARY`) exceeds **16 KiB**, with the byte counts **(superseded 2026-12-15: all size rules are now soft warn-only — see the 2026-12-15 entry)**
   — the rules were prose only while AGENTS sat one byte under. `scripts/ci_preflight.sh` prints
   an **informational** limits block before its heavy steps (current thread count vs the ceiling
   and the safe `--jobs`); it never fails the preflight, because limits are environmental.
