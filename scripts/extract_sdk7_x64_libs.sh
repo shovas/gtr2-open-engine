@@ -6,8 +6,13 @@ set -euo pipefail
 # Source ISO: GRMSDKX_EN_DVD.iso (Windows SDK 7.1 x64).
 # No sudo required. Uses 7z + llvm-readobj/llvm-nm.
 ISO_URL="https://download.microsoft.com/download/F/1/0/F10113F5-B750-4969-A255-274341AC6BCE/GRMSDKX_EN_DVD.iso"
-WORK="${1:-$HOME/tmp/opencode/sdk7-work}"
-OUT="${2:-$HOME/tmp/opencode/sdk7-x64lib2}"
+# Scratch locations: TMPDIR-aware, empty/unset -> /tmp (scripts/lib_scratch.sh).
+# shellcheck source=scripts/lib_scratch.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib_scratch.sh"
+SCRATCH="$(open_gtr2_scratch)" || exit 1
+# WORK keeps the downloaded ISO between runs (a cache, so state, not a mktemp dir).
+WORK="${1:-$SCRATCH/sdk7-work}"
+OUT="${2:-$SCRATCH/sdk7-x64lib2}"
 LLVM_NM="${LLVM_NM:-$HOME/opt/llvm-mingw-20241015-ucrt-ubuntu-20.04-x86_64/bin/llvm-nm}"
 LLVM_READOBJ="${LLVM_READOBJ:-$HOME/opt/llvm-mingw-20241015-ucrt-ubuntu-20.04-x86_64/bin/llvm-readobj}"
 mkdir -p "$WORK" "$OUT"

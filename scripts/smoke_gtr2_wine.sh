@@ -19,15 +19,19 @@ import os
 print(os.cpu_count() or 1)
 PY
 )
-ROOT_DEFAULT="$HOME/tmp/opencode/game-installs/GTR2Steam"
+# Scratch locations: TMPDIR-aware, empty/unset -> /tmp (scripts/lib_scratch.sh).
+# shellcheck source=scripts/lib_scratch.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib_scratch.sh"
+SCRATCH="$(open_gtr2_scratch)" || exit 1
+ROOT_DEFAULT="$SCRATCH/game-installs/GTR2Steam"
 ROOT="${ROOT:-$ROOT_DEFAULT}"   # J7: env override as well as --root (default: the local test install)
 WINE_BIN_DEFAULT="$HOME/wine/bin/wine"
 WINE_BIN="$WINE_BIN_DEFAULT"
-WINEPREFIX_DEFAULT="$HOME/tmp/opencode/wineprefix-gtr2"
+WINEPREFIX_DEFAULT="$SCRATCH/wineprefix-gtr2"
 export WINEPREFIX="${WINEPREFIX:-$WINEPREFIX_DEFAULT}"
 DISPLAY_NUM=":77"
 TIMEOUT_S=90
-LOGDIR="${LOGDIR:-$HOME/tmp/opencode/evidence}"
+LOGDIR="${LOGDIR:-$SCRATCH/evidence}"
 DIST_OVERRIDE=""
 TRACKS=""
 CARS=""

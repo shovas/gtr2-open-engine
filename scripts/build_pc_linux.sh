@@ -33,7 +33,11 @@ ROOT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT_DIR"
 
 export PATH="$HOME/.local/bin:$PATH"
-export VULKAN_SDK="${VULKAN_SDK:-$HOME/tmp/opencode/vulkansdk}"
+# Scratch locations: TMPDIR-aware, empty/unset -> /tmp (scripts/lib_scratch.sh).
+# shellcheck source=scripts/lib_scratch.sh
+. "$ROOT_DIR/scripts/lib_scratch.sh"
+SCRATCH="$(open_gtr2_scratch)" || exit 1
+export VULKAN_SDK="${VULKAN_SDK:-$SCRATCH/vulkansdk}"
 export RFPC_ZIG="${RFPC_ZIG:-$(python3 -c "import ziglang,os; print(os.path.join(os.path.dirname(ziglang.__file__),'zig'))")}" 
 
 if [ ! -f "$VULKAN_SDK/Include/vulkan/vulkan.h" ]; then
@@ -77,8 +81,8 @@ ionice -c 3 -n "$IONICE_VAL" nice -n "$NICE_VAL" \
 # J7: both locations are defaults, not fixed paths - override GLANG_BIN/GLANG_DEPS to build on
 # another machine (they hold the Vulkan SDK's Bin and the MinGW-w64 packages that supply the
 # runtime DLLs; missing files only warn, see restore_dlls).
-GLANG_BIN="${GLANG_BIN:-$HOME/tmp/opencode/vulkansdk/Bin}"
-GLANG_DEPS="${GLANG_DEPS:-$HOME/tmp/opencode}"
+GLANG_BIN="${GLANG_BIN:-$SCRATCH/vulkansdk/Bin}"
+GLANG_DEPS="${GLANG_DEPS:-$SCRATCH}"
 restore_dlls() {
   tgt="$1"
   [ -d "$tgt" ] || return 0

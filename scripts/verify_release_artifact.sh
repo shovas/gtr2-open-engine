@@ -21,6 +21,10 @@ IONICE_C=3
 JOBS=$(nproc 2>/dev/null || echo 4)
 ALLOW_HEAD_DIFF=0
 
+# Scratch locations: TMPDIR-aware, empty/unset -> /tmp (scripts/lib_scratch.sh).
+# shellcheck source=scripts/lib_scratch.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib_scratch.sh"
+
 usage() {
   sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
   exit "${1:-2}"          # --help exits 0, a bad argument exits 2 (J7)
@@ -47,7 +51,7 @@ cd "$REPO_DIR"
 ZIP_ABS=$(cd "$(dirname "$ZIP")" && pwd)/$(basename "$ZIP")
 OUT_NAME=$(basename "$ZIP" .zip)
 SUMS="$(dirname "$ZIP_ABS")/$OUT_NAME.SHA256SUMS.txt"
-WORK=$(mktemp -d "${TMPDIR:-$HOME/tmp/opencode}/verify-release.XXXXXX")
+WORK=$(open_gtr2_tmpdir verify-release)
 trap 'rm -rf "$WORK"' EXIT
 
 echo "verify: $ZIP mode=$MODE jobs=$JOBS nice=$NICE_N ionice=$IONICE_C"

@@ -16,7 +16,7 @@
 # Usage: scripts/sanity.sh [--mode quick|normal|full] [--jobs N] [--nice N] [--ionice N]
 #                          [--out DIR] [--cars CSV]
 #   --out DIR   where every step's log and the summary land
-#               (default: $HOME/tmp/opencode/evidence/sanity)
+#               (default: ${TMPDIR:-/tmp}/open-gtr2/evidence/sanity)
 #   --cars CSV  the GTR2 slot-test cars (default: 03004,04142 - one per slot)
 # Steps run in order, each in its own log; the run continues past a failure and the summary
 # lists every FAIL (the ci_preflight pattern). Run it alone: the smokes take X displays and
@@ -29,7 +29,11 @@ MODE=normal
 JOBS=""
 NICE=10
 IONICE=3
-OUT="${SANITY_OUT:-$HOME/tmp/opencode/evidence/sanity}"
+# Scratch locations: TMPDIR-aware, empty/unset -> /tmp (scripts/lib_scratch.sh).
+# shellcheck source=scripts/lib_scratch.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib_scratch.sh"
+SCRATCH="$(open_gtr2_scratch)" || exit 1
+OUT="${SANITY_OUT:-$SCRATCH/evidence/sanity}"
 CARS="03004_GT_VIPER.car,04142_G2_BMW_M3GTR.car"  # the smoke's --cars csv takes .car file names
 TRACK=4Dubai   # the reference track the original slot test used
 while [[ $# -gt 0 ]]; do

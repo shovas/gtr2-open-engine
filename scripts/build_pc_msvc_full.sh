@@ -12,7 +12,7 @@ usage: scripts/build_pc_msvc_full.sh [--mode quick|normal|full] [--jobs N] [--ni
   normal : compile zlib+lua+all rfpc game/platform C objects with MSVC; attempt link (default)
   full   : normal + attempt to build ffmpeg objects if sources present (best effort)
   --jobs N    bounded parallel compile pool (default: physical cores)
-  --keep N    work dirs (msvc-full-*) to keep after a successful build: newest N by mtime
+  --keep N    work dirs (msvc-full.*) to keep after a successful build: newest N by mtime
               (default 2; --keep -1 disables the prune; they had piled to 100 dirs / 14 GB)
   --nice N    nice level applied to compiler/linker children (default 10; 0 = default priority)
   --ionice N  ionice class applied to children (default 3 = idle; 0 = none)
@@ -30,21 +30,26 @@ NICE_CHK="${NICE#[+-]}"
 case "$NICE_CHK" in ''|*[!0-9]*) echo "invalid --nice: $NICE (need an integer, e.g. 10 or -5)" >&2; exit 2;; esac
 case "$IONICE" in ''|*[!0-9]*) echo "invalid --ionice: $IONICE (need a class number, e.g. 3)" >&2; exit 2;; esac
 ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+# Scratch locations: TMPDIR-aware, empty/unset -> /tmp (scripts/lib_scratch.sh).
+# shellcheck source=scripts/lib_scratch.sh
+. "$ROOT_DIR/scripts/lib_scratch.sh"
+SCRATCH="$(open_gtr2_scratch)" || exit 1
 # R1 (publication): the default used to name ANOTHER account's home directory on this lab host.
-# It now points at $HOME/tmp/opencode/vs2010 - a symlink on this machine to wherever the VS2010 tree
+# It now points at $SCRATCH/vs2010 - a symlink on this machine to wherever the VS2010 tree
 # really lives; a different machine sets VS2010_ROOT itself (DEPENDENCIES.md).
-VS2010_ROOT=${VS2010_ROOT:-$HOME/tmp/opencode/vs2010}
-SDK7_X64_LIBS=${SDK7_X64_LIBS:-$HOME/tmp/opencode/sdk7-x64lib-full}
+VS2010_ROOT=${VS2010_ROOT:-$SCRATCH/vs2010}
+SDK7_X64_LIBS=${SDK7_X64_LIBS:-$SCRATCH/sdk7-x64lib-full}
 MSVC14_ROOT=${MSVC14_ROOT:-$HOME/opt/msvc/VC/Tools/MSVC/14.52.37025}
 WINE=${WINE:-$HOME/wine/bin/wine}
-export WINEPREFIX=${WINEPREFIX:-$HOME/tmp/opencode/wineprefix-gtr2}
+export WINEPREFIX=${WINEPREFIX:-$SCRATCH/wineprefix-gtr2}
 export WINEDEBUG=${WINEDEBUG:--all}
-LOGDIR=${LOGDIR:-$HOME/tmp/opencode/evidence}
+LOGDIR=${LOGDIR:-$SCRATCH/evidence}
 mkdir -p "$LOGDIR"
 STAMP=$(date +%Y%m%d-%H%M%S)
 LOG="$LOGDIR/msvc_full_${MODE}_${STAMP}.log"
 z(){ echo "Z:${1//\//\\}"; }
-TMP="$HOME/tmp/opencode/msvc-full-$STAMP"
+# Work dir: a random mktemp path, never a predictable one (world-writable /tmp).
+TMP="$(open_gtr2_tmpdir msvc-full)"
 mkdir -p "$TMP/obj" "$TMP/lib" "$TMP/bin"
 # Prefer modern MSVC (C11 support) with VS2010+SDK7.1 headers/libs (local, pure MSVC compiler/linker).
 if [ -f "$MSVC14_ROOT/bin/Hostx64/x64/cl.exe" ]; then
@@ -730,11 +735,11 @@ if [ ! -f "$TMP/lib/SDL3.lib" ]; then
   SDL3_DLL=""
   # R1 (publication): the middle candidate used to `find` through ANOTHER account's home directory - it named
   # that account in the repository, and it took over two minutes when the first candidate was missing. It is
-  # now a file under $HOME/tmp/opencode/sdl3/ (copied there from wherever this machine's SDL3.dll lives; a
+  # now a file under $SCRATCH/sdl3/ (copied there from wherever this machine's SDL3.dll lives; a
   # different machine points its own copy at the same place).
   for cand in \
     "$ROOT_DIR/build/pc-linux/release/_deps/sdl3-build/SDL3.dll" \
-    "$HOME/tmp/opencode/sdl3/SDL3.dll" \
+    "$SCRATCH/sdl3/SDL3.dll" \
     "$(find /usr -name 'SDL3.dll' 2>/dev/null | head -1)"; do
     [ -n "$cand" ] && [ -f "$cand" ] && SDL3_DLL="$cand" && break
   done
@@ -1078,7 +1083,7 @@ if [ "$KEEP" -ge 0 ]; then
   while IFS= read -r d; do
     n=$((n + 1))
     if [ "$n" -le "$KEEP" ]; then kept=$((kept + 1)); else rm -rf "$d"; pruned=$((pruned + 1)); fi
-  done < <(ls -1dt "$HOME/tmp/opencode"/msvc-full-* 2>/dev/null)
+  done < <(ls -1dt "$(dirname "$TMP")"/msvc-full.* 2>/dev/null)
   log "work dirs: kept $kept, pruned $pruned (keep=$KEEP)"
 fi
 exit 0
