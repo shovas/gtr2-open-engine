@@ -380,6 +380,17 @@ ceiling with current usage and exits 1 when a hard ceiling has <10% headroom (se
   `smoke_gtr2_wine.sh` untouchable for its whole duration; schedule such edits for after the
   completion notification).
 
+7. **`ulimit -u` counts THREADS, not process names, and a snapshot proves nothing about
+   the past.** RLIMIT_NPROC is checked against every thread of the uid (that is what
+   `top`'s "Tasks" shows); `pgrep | wc -l` counts process names and is the wrong unit.
+   Measure the real number by summing `Threads:` over `/proc/<pid>/status` for your uid —
+   and measure it *in the window you are diagnosing*, not after the incident: the
+   2026-12-15 server death was dismissed with a quiet post-crash count of "7" when the
+   true resting count was 475/1024 and the crash-window stack (sweep + build + smoke)
+   plausibly neared the cap. Silent death with no logged error during a fork-heavy
+   window is the signature (evidence: `evidence/crash_postmortem_20261215.txt`). Heavy
+   commands prefix `ulimit -u 2048 || true` (soft may be raised to hard without root).
+
 ## 14. Hardcoded Paths Never Enter a Tracked File
 
 **Rule:** never write a machine-absolute path (`/home/<name>/…`, `C:\…`, a host name inside a path)
