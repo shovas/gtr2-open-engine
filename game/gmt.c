@@ -993,6 +993,24 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
         m->ambient[0]=m->ambient[1]=m->ambient[2]=m->ambient[3]=1.0f;
         m->base = -1;
         read_cstr(raw, raw_size, 0, 63, m->name, sizeof(m->name));
+        /* The material header at the RF1 reader's own offsets (verified on the corpus: flags,
+           the blend pair, the specular power - CARSHADOW's 5/6 is the alpha blend the game uses). */
+        if (raw_size >= 152) {
+            m->flags = rd32(raw + 64);
+            m->src_blend = (int)rd32(raw + 132);
+            m->dst_blend = (int)rd32(raw + 136);
+            m->power = read_le_float(raw + 140);
+        }
+        /* The real shader names of the three level blocks (the corpus vocabulary: L0NOLIGHTING,
+           L1BUMPSPECMAPT0, L2SPECULARMAPT0XT1, ...). The drawn level keeps its forced place for now
+           - the level-to-stage counts are the topic's open question - but drawn_name and
+           shader_level_pick now see what the file says instead of a bare L0DIFFUSET0. */
+        if (raw_size >= 152 + 3 * 264) {
+            int b;
+            for (b = 0; b < 3; b++)
+                read_cstr(raw, raw_size, 152 + b * 264, 63, m->levels[b].shader, sizeof(m->levels[b].shader));
+        }
+        if (!m->levels[0].shader[0]) str_copy(m->levels[0].shader, sizeof(m->levels[0].shader), "L0DIFFUSET0");
         /* Prefer stage 3 (4th block) for texture name, then other stages, then whole material. */
         if (raw_size >= 152 + 4 * 264) {
             int si;
@@ -1011,33 +1029,63 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
             /* fallback: material name as DDS */
             snprintf(m->texture, sizeof(m->texture), "%.120s.dds", m->name);
         }
-        /* Populate minimal stage/level so track renderer (which reads stages) can load textures. */
-        m->stage_count = 1;
+        /* The stage records (the corpus layout, knowledge/topics/gtr2-gmt-format.md): the real
+           textures, flags, mip caps, types, ops and factors. Every record is kept for the loaders
+           (stage_count), and the colour key comes from the record's own 0x80 bit (527 of 5,763
+           corpus records carry it: BUSH 0x98 keys its alpha, BUSH1ALP 0x18 does not - the name
+           match could not tell those apart, so it now runs only on the no-record path below).
+           The drawn level keeps counting ONE stage (levels[0].count = 1): the GTR2
+           level-to-stage mapping is the topic's open question, and the binding the port has always
+           done stays until it is answered. */
+        {
+            int n = 0;
+            size_t p = 152 + 3 * 264;
+            while (n < GMT_MAX_STAGES && p + 172 <= raw_size && gmt2_stage_looks(raw + p, raw_size - p)) {
+                const uint8_t *r = raw + p;
+                GmtStage *st = &m->stages[n];
+                read_cstr(r, 172, 28, 63, st->texture, sizeof(st->texture));
+                st->flags = rd32(r + 92);
+                st->mip_levels = (int)rd32(r + 96);
+                st->type = (int)rd32(r + 104);
+                st->op = (int)rd32(r + 108);
+                st->factor = read_le_float(r + 112);
+                st->index = 0; /* w112: only the base stage's word is read (B3) */
+                if (st->flags & GMT_STAGE_KEY) {
+                    st->alpha_ref = (int)rd32(r + 100);
+                    m->chroma = 1;
+                }
+                n++;
+                p += 172;
+            }
+            m->stage_count = n;
+            if (n > 0 && m->stages[0].texture[0]) str_copy(m->texture, sizeof(m->texture), m->stages[0].texture);
+            if (n == 0) {
+                /* No record parsed (a layout the walk does not know): the forced single stage as
+                   before, with the name match for the alpha - the flags are unknown on this path. */
+                m->stage_count = 1;
+                str_copy(m->stages[0].texture, sizeof(m->stages[0].texture), m->texture);
+                m->stages[0].type = 1;
+                m->stages[0].mip_levels = -1;
+                {
+                    const char *nm = m->name[0] ? m->name : m->texture;
+                    char u[128]; size_t k = 0;
+                    while (nm[k] && k + 1 < sizeof(u)) { char c = nm[k]; u[k++] = (c >= 'a' && c <= 'z') ? (char)(c - 'a' + 'A') : c; }
+                    u[k] = 0;
+                    if (strstr(u, "FENCE") || strstr(u, "TREE") || strstr(u, "BUSH") || strstr(u, "LEAF") ||
+                        strstr(u, "CROWD") || strstr(u, "PEOPLE") || strstr(u, "MARSHAL") || strstr(u, "FLAG") ||
+                        strstr(u, "WIRE") || strstr(u, "CHAIN") || strstr(u, "NET") || strstr(u, "BANNER") ||
+                        strstr(u, "SCRN")) {
+                        m->chroma = 1;
+                        m->stages[0].flags |= GMT_STAGE_KEY;
+                        m->stages[0].alpha_ref = 1;
+                    }
+                }
+            }
+        }
         m->base = 0;
         m->level = 0;
         m->levels[0].first = 0;
         m->levels[0].count = 1;
-        str_copy(m->levels[0].shader, sizeof(m->levels[0].shader), "L0DIFFUSET0");
-        str_copy(m->stages[0].texture, sizeof(m->stages[0].texture), m->texture);
-        m->stages[0].type = 1; /* diffuse */
-        m->stages[0].index = 0;
-        m->stages[0].mip_levels = -1;
-        /* Minimal GTR2 cutout heuristic (no full shader/flag decode yet): common foliage/fence/crowd
-           materials need alpha test to avoid opaque quads. Conservative name match only. */
-        {
-            const char *n = m->name[0] ? m->name : m->texture;
-            char u[128]; size_t k = 0;
-            while (n[k] && k + 1 < sizeof(u)) { char c = n[k]; u[k++] = (c >= 'a' && c <= 'z') ? (char)(c - 'a' + 'A') : c; }
-            u[k] = 0;
-            if (strstr(u, "FENCE") || strstr(u, "TREE") || strstr(u, "BUSH") || strstr(u, "LEAF") ||
-                strstr(u, "CROWD") || strstr(u, "PEOPLE") || strstr(u, "MARSHAL") || strstr(u, "FLAG") ||
-                strstr(u, "WIRE") || strstr(u, "CHAIN") || strstr(u, "NET") || strstr(u, "BANNER") ||
-                strstr(u, "SCRN")) {
-                m->chroma = 1;
-                m->stages[0].flags |= GMT_STAGE_KEY;
-                m->stages[0].alpha_ref = 1;
-            }
-        }
         gmt_survey_material(m);
     }
     free(starts);
