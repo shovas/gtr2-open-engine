@@ -1,5 +1,9 @@
 # Knowledge Changelog
 
+## 2026-12-15 11:00:00 -0500
+
+- **Sweeps + Y1 dispositions (the knowledge half of 2026-12-15):** **Z6 closed** — RF1 roster 265/272, every FAIL dispositioned by the two-run rule (6 **series-bound** = RF1 vehicles needing a series context the autotest doesn't set; 1 reproduced RhezRC_06 player-crash content note; 4 one-offs passed the confirm). **Z7 closed** — Zhuhai 144/145; 03099's relocations classified as **V4's inherited-hole class**. **Y1:** A1 (stage mip-filter flags) verified RF1 2/2 + GTR2 3/3 — and the content census proved the flags live (`0x18` = MIPS|MIPFILTER1); **A3 closed measured-zero** (no installed stage carries `0x100`); **A2 content-confirmed** by the temporary Y1PROBE census (19,572 stages: 5,304 with `w68>0`, **1,107 need the unenforced cap**) — `evidence/y1_probe/`. The **crash post-mortem** (silent server death in a fork-heavy window; ulimit leading; thread-vs-process method corrected in discipline §13 item 7) and the **INDEX detail audit** (9 size-era trims restored) round out the day — `evidence/crash_postmortem_20261215.txt`.
+
 ## 2026-12-15 01:15:00 -0500
 
 - **All size rules are now SOFT, warn-only (user, 2026-12-15 — the second change today).**

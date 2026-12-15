@@ -2,6 +2,13 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-15 11:00:00 -0500
+
+- **Commit-time guard rule 5: machine-absolute paths fail the tracked-assets check.** `scripts/check_tracked_assets.sh` now fails any tracked file whose content holds `/home/<name>` except the documented `agentshare` exception — prevention for the class the history scrubs had to cure.
+- **The RF1 smoke gained the roster tooling's per-slot wine prefixes** (GTR2's `bcd2c62` design): with `--jobs N>1` each slot's cases share one slot prefix instead of one prefix per car — a 272-case roster no longer generates ~178 GB of prefixes (the 2026-12-15 disk clean-out's root cause).
+- **All size rules are warn-only:** `check_docs` prints `size target (soft, warn only)` instead of failing — AGENTS.md target 8 KiB, the knowledge master indexes 16 KiB; AGENTS's Reference-knowledge section was rewritten with the full per-file duties and indexing workflow.
+- **The repository history was scrubbed before publication (user-directed):** four `git filter-repo` passes removed machine/account path names from every commit, the scrubbed line was force-pushed and fresh-clone-verified, and `knowledge/SOURCES.md` records where the recovery mirrors live.
+
 ## 2026-12-14 17:05:00 -0500
 
 - **CI parity is complete on a Linux host: all eight `build-check.yml` steps run locally, libFuzzer
