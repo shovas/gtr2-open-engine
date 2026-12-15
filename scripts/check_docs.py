@@ -219,22 +219,23 @@ def check_full() -> list[str]:
     for needle in ["docs/OPEN_RFACTOR.md", "docs/AGENTSHARE.md", "docs/ISIMOTOR.md"]:
         if needle not in index:
             errs.append(f"knowledge/INDEX.md missing reference: {needle}")
-    # detect markdown files not linked from README/INDEX/AGENTS (hint-level)
+    # every top-level docs/ page and knowledge topic must be discoverable from one of the four
+    # root indexes (README, AGENTS, knowledge/INDEX, knowledge/SOURCES): link or be reported.
+    # docs/specs/ and the rest are covered by their directory links in INDEX (measured 0 orphans
+    # on 2026-12-15; the pass existed before as a no-op and was wired then).
     known = set()
     for p in [ROOT/"README.md", ROOT/"AGENTS.md", ROOT/"knowledge/INDEX.md", ROOT/"knowledge/SOURCES.md"]:
         for m in LINK_RE.finditer(p.read_text(encoding="utf-8")):
             link = m.group(1).split('#',1)[0]
             if link and not link.startswith(('http://','https://','mailto:')):
                 known.add((p.parent / link).resolve())
-    for p in md_files():
+    roots = sorted((ROOT/"docs").glob("*.md")) + sorted((ROOT/"knowledge"/"topics").glob("*.md"))
+    for p in roots:
         rp = p.resolve()
         if rp.name in {"CHANGES.md", "FEATURES.md", "CAPABILITIES.md", "DEPENDENCIES.md", "SUMMARY.md", "CHANGELOG.md", "SOURCES.md"}:
             continue
-        if rp not in known and p.parent.name in {"docs", "topics"}:
-            # docs files should be discoverable from README or INDEX
-            if p.parent.name == "docs" and rp not in known:
-                # already checked key ones; allow but report as hint
-                pass
+        if rp not in known:
+            errs.append(f"{p.relative_to(ROOT)} not linked from README/AGENTS/knowledge INDEX/SOURCES")
     # basic hook presence/executable
     hook = ROOT/".githooks/pre-push"
     if not os.access(hook, os.X_OK):
