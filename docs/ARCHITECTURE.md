@@ -193,3 +193,12 @@ Windows the smoke is not skipped: `rfpc.exe` runs under Wine through this reposi
 the baseline (that script stops at a wall-clock timeout, so how far the cars got depends on the host's speed;
 the fixed-frame runs above compare simulation lines byte for byte). `--no-build` keeps the
 programs already built. The options are in the script's first lines.
+
+**The recorded baseline (AC2).** `evidence/check_all_baseline/` in the machine-local evidence tree
+(`$HOME/tmp/opencode/evidence/check_all_baseline`) is the run recorded on 15 December 2026 at the commit written in
+its `SHA` file, with `python3 -I tools/check_all.py --mode normal --root <RF1Vanilla> --out <that folder>`; its
+`bench_float/`, `bench_pc/` and `sim_*` outputs are what later runs compare against when they add
+`--baseline <that folder>`. **Refresh policy:** re-baseline deliberately — only when a change legitimately moves the
+compared figures (a sim or physics change, a new bench case), never to turn a red run green — and write the new
+commit into `SHA` beside it; the folder stays machine-local (evidence is not committed). A baseline recorded before
+a content-only change stays valid; the bench and the smoke verdicts do not move with documentation or UI edits.
