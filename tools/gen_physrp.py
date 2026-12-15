@@ -180,7 +180,7 @@ def build():
     klines += ["", "#define PHYSRP_PORT_COUNT %d" % len(ports), "#define PHYSRP_PORTS \\"]
     klines += ["    %s,%s" % (p, " \\" if i + 1 < len(ports) else "") for i, p in enumerate(sorted(ports))]
     klines += [""]
-    return {OUT: "\r\n".join(lines), OUT_KEYS: "\r\n".join(klines)}
+    return {OUT: "\n".join(lines), OUT_KEYS: "\n".join(klines)}
 
 
 def main():

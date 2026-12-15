@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MPL-2.0
 # The checks GitHub runs (`.github/workflows/build-check.yml`), locally, before a push. CI's own steps, in its
-# order: check_build (the common code and the harness), code_quality --check --base, compileall, netfuzz under
+# order: check_build (the common code and the harness), code_quality --check --base, compileall, gen_physrp
+# --check (generated physics-header sync), netfuzz under
 # libFuzzer (120 s) and standalone (60 s), filefuzz under libFuzzer (120 s) and standalone (60 s), doc_refs.
 # This script runs all of those, plus `check_docs` (our own; CI does not run it), and never needs a file of
 # the game.
@@ -103,6 +104,7 @@ echo "$LIM" | grep -E 'RLIMIT_NPROC threads|safe --jobs|check_limits:' || echo "
 step  "code_quality --check"  "$PY" -I tools/code_quality.py --check --base "$BASE"
 step  "doc_refs"              "$PY_DOCREFS" -I tools/doc_refs.py
 step  "compileall (tools/cmake/platforms)" python3 -m compileall -q tools cmake platforms
+step  "gen_physrp --check"      "$PY" -I tools/gen_physrp.py --check
 step  "check_docs --mode quick" python3 scripts/check_docs.py --mode quick
 step  "check_tracked_assets"    bash scripts/check_tracked_assets.sh --mode quick
 
