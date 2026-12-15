@@ -66,11 +66,11 @@ Smokes after the fix: GTR2 quick PASS (`crash-track=3`, `ai_path=5590`), GTR2 no
 Donington PASS (`12`) and Dubai PASS (`0`), RF1 quick PASS (`crash-track=0`, `ai_path=4667`).
 
 ## Still open (mechanism 2 — the surface holes)
-Barcelona still fails its smoke: 19 relocations, 5 of them the player, looping at a **new scene
+Barcelona failed its smoke then (superseded: the gates now run green - GTR2 3/3, W12): 19 relocations, 5 of them the player, looping at a **new scene
 gap at (−390, −196)** — `hatdump` shows **0 input and 0 output triangles** covering it, i.e. the
 scene has no HATTarget geometry there (inherited gap, like (−474, −195)). Other hot spots:
 (−567, −29), (−492, −117) and Donington (721.4, 83.4). All are scene gaps by the
-point-in-triangle test; proving inheritance outright still needs `HAT_Dedicated/*.hat`.
+point-in-triangle test; proving inheritance outright still needs `HAT_Dedicated/*.hat` **(done since: `gtr2-ground-hat.md` mapped the format and delivered the coverage verdict - every cluster is port=0 / game=0)**.
 
 ## Evidence
 `$HOME/tmp/opencode/evidence/`: `k11_collid.txt` (the `id=-2` records),

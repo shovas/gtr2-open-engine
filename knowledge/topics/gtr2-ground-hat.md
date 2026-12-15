@@ -46,7 +46,7 @@ All three use the default-terrain path (no TDF anywhere in the install) and buil
 - **3Spa**: 2 player relocations at the same spot (t=52.9/55.0, v≈2, to (-102.4,-13.4,846.4)).
 - Evidence: `$HOME/tmp/opencode/evidence/k3_missing_tracks/` (`run.log`, `summary.txt`).
 
-### Open question (task K11): scene gap vs build/probe bug
+### Open question (task K11), resolved below: scene gap vs build/probe bug
 Diagnostic assets already located:
 - `tools/hatcheck.py` compares a `hatdump` run against **the game's runtime cache format**
   (`UserData/LOG/HAT/<scene>.hat`: gzip, magic string, checksum, grid origin/scale, then
@@ -156,7 +156,7 @@ All input triangles are `ter=0` and both tracks report `tdf: no TerrainDataFile`
 path), so nothing is being dropped on terrain grounds — the geometry simply is not there. That is
 a **scene HATTarget gap the build faithfully reproduces**, i.e. documented-as-inherited rather
 than a port bug. The remaining way to prove it outright is to parse the install's prebuilt
-`GameData/Locations/HAT_Dedicated/*.hat` and compare coverage — that format is still unmapped
+`GameData/Locations/HAT_Dedicated/*.hat` and compare coverage — that format **has since been mapped** (`:347` below: format mapped, coverage verdict delivered)
 (see the K11 note above).
 
 **Not a hole — now explained (see `gtr2-safety-car-and-traffic.md`):** the field jam was at
@@ -568,6 +568,6 @@ Evidence: `evidence/p3_gtr2_normal{3,4,5,6,7}.txt`; session handoff in `docs/MIS
   tracks 3/3, K10's fourteen re-run (12 PASS / 2 FAIL) and a byte-8 control at the same HEAD isolating
   Zhuhai's 160 → 0. **Still open from that item:** whether Zhuhai's 0.83 m grid drop is correct-by-content
   or a missing raised floor (the AIW plants cars at y = 0.83 while both grounds say ≈ 0.001).
-- K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) — separate from the
+- K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) **answered: our ground has holes the game's HAT does not - `:172` + coverage tables; the open remainder is the f64-return gate-protocol run** — separate from the
   green-launch cause, which is now identified in `gtr2-grid-placement.md`.
 - Native Windows 10/11 GUI click-through (no Windows host here).

@@ -32,7 +32,7 @@
   `APP_DROPDOWNSPINBOX_PLAYERPROFILE` → `DELETE PROFILE` → press `APP_BUTTON_DELETEPROFILE`
   (writes and deletes `UserData/NAME` only).
 - H4 (player-style menu click-through from MAIN MENU to a race, with per-step screenshots) uses this
-  machinery and is still to be written for GTR2's race-entry pages.
+  machinery; **written and exercised since** - `smoke_gtr2_ui_wine.sh --mode full` runs the click-through (H4) as a second game run with per-step screenshots.
 
 ## The race-entry click-through (H4, `gtr2nav`)
 - Autotest word **`gtr2nav`** (`k_gtr2nav` in `game/main.c`, script index 14): seeds a profile on a fresh run
@@ -63,7 +63,7 @@
   holds pages with `page=`, fails on `archives<5`, `files<350`, `layers<10`, `fonts<10`, a required
   page that did not open, a `nav: no page` line, or a blank screenshot (colour/mean/std thresholds).
   Quick: `archives=5 files=394 layers=51 fonts=31 colors≈47k`; normal adds the options/controls/
-  profile/credits pages (`colors≈27k`). `--mode full` currently equals `normal` (to be extended with H4).
+  profile/credits pages (`colors≈27k`). `--mode full` runs the H4 click-through as a second game run - no longer equal to `normal`.
 
 ## Source / evidence
 - Code: `game/main.c` (page hold, navtest scripts, first-start words), `game/apps.c` (first-start page,

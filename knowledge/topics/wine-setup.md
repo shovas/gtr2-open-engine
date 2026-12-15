@@ -19,7 +19,7 @@
 - Run GTR2.exe with `VIDEOMODE=0` in sandbox Config.ini to avoid TvOverlayMan crash.
 - Keep originals read-only; never run from source installs.
 
-## Concurrent runs: one X display AND one wine prefix per case (V6, measured 2026-12-13)
+## Concurrent runs: one X display AND one wine prefix per slot (V6 measured per-case 2026-12-13; the roster tooling moved prefixes per-slot in `bcd2c62`, RF1 followed 2026-12-15)
 
 Running several `rfpc.exe` (wine) instances at once collides in three separate ways; each was
 measured on this host (evidence: `$HOME/tmp/opencode/evidence/v6_per_case_display.txt`,
@@ -40,14 +40,17 @@ measured on this host (evidence: `$HOME/tmp/opencode/evidence/v6_per_case_displa
    processes of ONE prefix on TWO different X servers then unmap ids from the wrong server's id
    space and abort before the session starts (serial ~343, right after `display: cursor shapes`).
    Measured: shared prefix + 3 displays = **1/3 cases crashed on every one of 3 iterations**;
-   separate prefixes = **0/9**. Fix: **one wine prefix per case when concurrent** (warmed once with
-   `wineboot -u` *outside* the case's `--timeout`, stored under
-   `$HOME/tmp/opencode/wineprefix-gtr2-cases/<case>`; override with `WINEPREFIXES`). Serial runs
+   separate prefixes = **0/9**. Fix (current): **one wine prefix per slot when concurrent** - cases on a slot run one at a time,
+   so a slot's prefix suffices (GTR2 since `bcd2c62`, RF1 since 2026-12-15); warmed once with
+   `wineboot -u` *outside* the `--timeout`, stored under
+   `$HOME/tmp/opencode/wineprefix-gtr2-cases/slot<N>`, override with `WINEPREFIXES`. (The earlier
+   per-case design filled 178 GB on a 272-car roster and was deleted in the 2026-12-15 clean-out -
+   `topics/tmp-cleanup-and-limits.md`.) Serial runs
    keep the single shared prefix — nothing concurrent collides there.
    Slot starts are additionally staggered 1.5 s (keeps the bootstrap calm; the prefix fix is what
    removed the crash). Reproduced the BadWindow with a plain 3-way shell loop too, so it is
    wine-level, not smoke-script level.
 
 Validated at the gate protocol: GTR2 `--mode normal --timeout 150 --jobs 3` → **3/3 PASS twice in a
-row**; RF1 `--jobs 2` → 2/2 PASS; serial `--jobs 1` unchanged (PASS). Never run two smoke *scripts*
+row**; RF1 `--jobs 2` → 2/2 PASS; serial `--jobs 1` unchanged (PASS). Never run two smoke *scripts* (or give them different `--display` bases - the smoke scripts' note - which makes concurrent scripts safe).
 concurrently on the same display base — both default to `:77`; give one a different `--display`.

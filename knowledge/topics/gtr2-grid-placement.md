@@ -122,7 +122,7 @@ mis-posed Saleen and ai0 is what the solver dumps as the ~60 m/s vertical+latera
 impulse. What is *proven* is the mis-pose and its magnitude; a logged car-car contact
 event between the two was not captured.
 
-**Not yet explained:** why `front_z` is -8.750 for that model (see below). Fixing that
+**Answered below:** the `<EXPO>` showroom floor gives `box_z` -8.750 for every car (fix `23f6a2d`); original question: why `front_z` is -8.750 for that model (see below). Fixing that
 fixes the pose, the overlap and the launch.
 
 ## `front_z` derivation — `game/spin.c:5095..5130`
@@ -138,7 +138,7 @@ if (g_variant == VARIANT_RACE && g_m->feel.ok) {    /* spec_placement 3.3, sub_5
 ```
 
 The whole-box pass skips scene/light/disc parts and instances without `SHOW_OUTSIDE`.
-Two candidate explanations for -8.750, both still open:
+Two candidate explanations for -8.750 (**both resolved below - the `<EXPO>` showroom floor; fix `23f6a2d`**):
 
 1. `feel.ok == 0` for the Saleen, so it falls back to the **whole-model box** — and that
    box contains a vertex ~6.4 m further forward than a GT car should have (a stray
@@ -178,7 +178,7 @@ Safety was checked before cutting: all **73 EXPO-only mesh names** are `_EXPO` /
 
 - **Mechanism 2 only** (mechanism 1 above is fixed): the Zhuhai/Monza/Spa/Dubai surface holes,
   plus two Donington defects found while verifying — a real hole at **(721.4, 83.4) with 0 HAT
-  triangles** (ai6 falls in and is relocated 23×, a loop) and a **field jam at (675, z≈3)** where
+  triangles** (ai6 falls in and is relocated 23×, a loop) and a **field jam at (675, z≈3)** *(resolved by the safety-car fix `90b5511`)* where
   cars 0,1,2,5,6,7,8 brake to a standstill and are then launched (car8 reached y=535). Ground in
   the launch region is present and sane (heights -1.5..-0.6), so it is not a hole.
 - **(historical, pre-V4:** V4 later triaged Donington's relocations as an inherited HAT gap and W12's gate runs are green — kept as this investigation's record**)** — Donington `crash-track` stayed variable (3..30 across four runs) and `ai_lap_max=0`, so gate 2 passed but the ground quality was not yet clean.

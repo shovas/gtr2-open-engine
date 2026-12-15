@@ -29,7 +29,7 @@ tracking fixed in `21567f4`, P3 merge → P4 relicense → P5 gates → P6 close
 - **Options:** A) keep the code GPL-3.0-or-later and put CC on docs (recommended, no code relicensing);
   B) rebase onto 0.8.1 to make the codebase MPL-2.0 (major: upstream changed 787 files and split code
   into new files, plus our GTR2 divergence and every gate re-run); C) dual-license only our 60 own files
-  "GPL-3.0-or-later OR MPL-2.0" (the exe stays GPL either way). **Decision pending.**
+  "GPL-3.0-or-later OR MPL-2.0" (the exe stays GPL either way). **Decided: Option B (2026-12-11) - see the decision note below.**
 
 ## Upstream 0.8.1 facts (quotes)
 

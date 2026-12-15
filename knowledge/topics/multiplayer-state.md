@@ -27,7 +27,7 @@ external. Mission tasks AA2–AA4 work from it.
 
 - **`tools/netfuzz/`** fuzzes the network protocol: `build-check.yml` runs it under libFuzzer (120 s)
   and standalone (60 s); locally `ci_preflight.sh --mode normal` runs the standalone + ASan builds
-  (V5) and **skips the libFuzzer runs — no `clang` on this host** (Q7 cancelled, so no hosted run).
+  (V5); **since Z2 the libFuzzer runs too** — `scripts/fetch_fuzzclang.sh` provides a rootless clang and `ci_preflight --mode normal` reports every step green (Q7's hosted run stays cancelled).
 - Nothing in CI starts two game instances or joins a session.
 
 ## What has never run here
