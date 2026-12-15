@@ -366,11 +366,12 @@ static void autotest_read_survey_words(const char *text) {
     g_matsurvey = strstr(text, "matsurvey") != 0;
     g_gmtsurvey = strstr(text, "gmtsurvey") != 0;
     if (g_gmtsurvey) {
-        /* The census opens at the word's read (every GMT parsed from here on is counted: a bare
-           gmtsurvey's menu walk below loads every car's models; with a track= case the race's own
-           content is what gets counted). */
+        /* The census opens at the word's read (every GMT parsed from here on is counted). The
+           one-car-per-frame walk is implied ONLY without track= (a menu-hold census of the series:
+           with track= the race's own content is what gets counted, and implying the walk would end
+           the run at the menus the moment a series is missing - GTR2 has no .rfm at all). */
         gmt_survey_open();
-        g_matsurvey = 1;
+        if (!strstr(text, "track=")) g_matsurvey = 1;
     }
     g_partsurvey = strstr(text, "partsurvey") != 0;
     {

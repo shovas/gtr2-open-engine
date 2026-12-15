@@ -38,8 +38,12 @@ def census_path(p):
 
 
 def load(path):
-    """(materials {name: fields}, stages {(name, i): fields}, line count)."""
-    mats, stages, n = {}, {}, 0
+    """(materials {name: fields} first-wins, stages {(name, i): fields} first-wins, census rows).
+
+    The maps dedupe by name for the diff (matsurvey's rule); the census keeps EVERY row, so the
+    summary's histograms count every material of every loaded car - the audit view A2's count used.
+    """
+    mats, stages, rows, n = {}, {}, [], 0
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             line = line.rstrip("\n")
@@ -47,18 +51,22 @@ def load(path):
             m = M_RE.match(line)
             if m:
                 name = m.group(1)
+                fields = {"lvl": int(m.group(2)), "base": int(m.group(3)), "stages": int(m.group(4)),
+                          "uv": int(m.group(5)), "shader": m.group(6)}
+                rows.append(("M", fields))
                 if name not in mats:  # first occurrence wins (matsurvey's rule)
-                    mats[name] = {"lvl": int(m.group(2)), "base": int(m.group(3)), "stages": int(m.group(4)),
-                                  "uv": int(m.group(5)), "shader": m.group(6)}
+                    mats[name] = fields
                 continue
             s = S_RE.match(line)
             if s:
+                fields = {"tex": s.group(3), "flags": s.group(4), "w68": int(s.group(5)),
+                          "w112": int(s.group(6)), "type": int(s.group(7)), "op": int(s.group(8)),
+                          "key": s.group(9), "aref": int(s.group(10))}
+                rows.append(("S", fields))
                 key = (s.group(1), int(s.group(2)))
                 if key not in stages:
-                    stages[key] = {"tex": s.group(3), "flags": s.group(4), "w68": int(s.group(5)),
-                                   "w112": int(s.group(6)), "type": int(s.group(7)), "op": int(s.group(8)),
-                                   "key": s.group(9), "aref": int(s.group(10))}
-    return mats, stages, n
+                    stages[key] = fields
+    return mats, stages, rows, n
 
 
 def histogram(items, key):
@@ -70,16 +78,18 @@ def histogram(items, key):
 
 
 def summary(path):
-    mats, stages, n = load(path)
-    print(f"{path}: {n} census lines, {len(mats)} materials, {len(stages)} stages")
-    print("  w68 (mip levels): " + ", ".join(f"{k}: {v}" for k, v in histogram(stages.values(), "w68")[:8]))
-    print("  stage flags: " + ", ".join(f"{k}: {v}" for k, v in histogram(stages.values(), "flags")[:8]))
-    print("  stage types: " + ", ".join(f"{k}: {v}" for k, v in histogram(stages.values(), "type")[:8]))
-    chroma = sum(1 for s in stages.values() if int(s["flags"], 16) & 0x80)
-    keyed = sum(1 for s in stages.values() if int(s["key"], 16) != 0)
-    capped = sum(1 for s in stages.values() if s["w68"] > 1)
-    one = sum(1 for s in stages.values() if s["w68"] == 1)
-    uv = sum(1 for m in mats.values() if m["uv"] != 0)
+    mats, stages, rows, n = load(path)
+    srows = [f for k, f in rows if k == "S"]
+    mrows = [f for k, f in rows if k == "M"]
+    print(f"{path}: {n} census lines, {len(mrows)} material rows ({len(mats)} unique names), {len(srows)} stage rows")
+    print("  w68 (mip levels): " + ", ".join(f"{k}: {v}" for k, v in histogram(srows, "w68")[:8]))
+    print("  stage flags: " + ", ".join(f"{k}: {v}" for k, v in histogram(srows, "flags")[:8]))
+    print("  stage types: " + ", ".join(f"{k}: {v}" for k, v in histogram(srows, "type")[:8]))
+    chroma = sum(1 for s in srows if int(s["flags"], 16) & 0x80)
+    keyed = sum(1 for s in srows if int(s["key"], 16) != 0)
+    capped = sum(1 for s in srows if s["w68"] > 1)
+    one = sum(1 for s in srows if s["w68"] == 1)
+    uv = sum(1 for m in mrows if m["uv"] != 0)
     print(f"  stages with the key bit (0x80): {chroma}; with a w120 key word: {keyed}")
     print(f"  stages asking for a capped chain (w68>1): {capped}; one level (w68=1): {one}")
     print(f"  materials with uv != 0: {uv}")
@@ -87,8 +97,8 @@ def summary(path):
 
 
 def diff(before, after, show_all=False, md=False, stages=False):
-    ma, sa, na = load(before)
-    mb, sb, nb = load(after)
+    ma, sa, _, na = load(before)
+    mb, sb, _, nb = load(after)
     added = sorted(set(mb) - set(ma))
     removed = sorted(set(ma) - set(mb))
     changed = []
