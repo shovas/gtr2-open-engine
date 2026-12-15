@@ -13,6 +13,11 @@ SCRATCH="$(open_gtr2_scratch)" || exit 1
 # WORK keeps the downloaded ISO between runs (a cache, so state, not a mktemp dir).
 WORK="${1:-$SCRATCH/sdk7-work}"
 OUT="${2:-$SCRATCH/sdk7-x64lib2}"
+# TMPDIR is shared and hard-capped: the ISO plus its extraction is ~2 GiB.
+open_gtr2_check_free 2147483648 "the SDK7 ISO download and extraction" || exit 2
+# Clean the extraction intermediates as we go (~1 GiB of cabs) - only the ISO, which is
+# kept so a re-run does not download it again, and $OUT are wanted afterwards.
+trap 'rm -rf "$WORK/cabs" "$WORK/all" "$WORK/amd64"' EXIT
 LLVM_NM="${LLVM_NM:-$HOME/opt/llvm-mingw-20241015-ucrt-ubuntu-20.04-x86_64/bin/llvm-nm}"
 LLVM_READOBJ="${LLVM_READOBJ:-$HOME/opt/llvm-mingw-20241015-ucrt-ubuntu-20.04-x86_64/bin/llvm-readobj}"
 mkdir -p "$WORK" "$OUT"

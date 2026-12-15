@@ -94,6 +94,8 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 DIST_DIR="${DIST_OVERRIDE:-$REPO_DIR/dist/rfpc}"
 DIST_DIR=$(cd "$DIST_DIR" && pwd)
+# TMPDIR is shared and hard-capped (AGENTS.md "scratch root and its limits").
+open_gtr2_check_free 536870912 "the game copy, wine prefix and screenshots" || exit 2
 mkdir -p "$LOGDIR"
 SUMMARY="$LOGDIR/gtr2_ui_smoke_${MODE}_summary.txt"
 : > "$SUMMARY"
@@ -125,17 +127,25 @@ PATH="$(dirname "$WINE_BIN"):$PATH"
 export PATH
 
 # A private copy of the distribution: the real dist's run/ state (profiles, logs) stays untouched.
-cp -a "$DIST_DIR/." "$WORK/"
-# Keep the generic SPIR-V cache across the run/ reset: the package ships it (the verifier checks
-# it) and Wine cannot rely on runtime shader compilation — the MSVC-built exe loads glslang but
-# yields no code, so an empty run/ renders a blank menu (470 colours, needs >=1000). The race
-# smokes seed it the same way (J4).
-SPIRV_KEEP="$WORK/.spirv-keep"
-if [ -d "$WORK/run/cache/spirv" ]; then cp -r "$WORK/run/cache/spirv" "$SPIRV_KEEP"; fi
+# run/ itself is NOT copied: on this host dist/rfpc/run holds ~36 GB of per-case caches from past
+# sweeps (464 entries / 168k files), and this block used to copy every byte of it only to delete it
+# three lines later - on the shared 64 GB /tmp that is more than half the mount spent on nothing
+# (AGENTS.md "scratch root and its limits"). rsync first, plain cp where rsync is missing.
+if command -v rsync >/dev/null 2>&1; then
+  rsync -a --exclude='/run/' "$DIST_DIR/" "$WORK/"
+else
+  cp -a "$DIST_DIR/." "$WORK/"
+fi
+# Reset run/ and seed only the shipped SPIR-V cache: the package ships it (the verifier checks it)
+# and Wine cannot rely on runtime shader compilation — the MSVC-built exe loads glslang but yields
+# no code, so an empty run/ renders a blank menu (470 colours, needs >=1000). The race smokes seed
+# it the same way (J4).
 rm -rf "$WORK/run"
 mkdir -p "$WORK/run"
-if [ -d "$SPIRV_KEEP" ]; then mkdir -p "$WORK/run/cache"; cp -r "$SPIRV_KEEP" "$WORK/run/cache/spirv"; fi
-rm -rf "$SPIRV_KEEP"
+if [ -d "$DIST_DIR/run/cache/spirv" ]; then
+  mkdir -p "$WORK/run/cache"
+  cp -a "$DIST_DIR/run/cache/spirv" "$WORK/run/cache/spirv"
+fi
 page_arg=""
 for p in "${PAGES[@]}"; do
   page_arg+="${page_arg:+,}${p// /+}"

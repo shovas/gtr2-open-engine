@@ -117,6 +117,46 @@ read -r l1 _ < /proc/loadavg
 cpus=$(nproc)
 awk -v l="$l1" -v c="$cpus" 'BEGIN{ printf "load average (1m)                            %.2f on %d cpus%s\n", l, c, (l>c*0.9 ? "  <-- saturated" : "") }'
 echo
+echo "-- scratch filesystem (TMPDIR; SHARED with other users, hard-capped) --"
+# The same class of ceiling as NPROC: /tmp here is one mount every account on this host
+# writes to, it has a fixed size, and systemd-tmpfiles reaps it after 10 days. Monitoring it
+# is AGENTS.md's "scratch root and its limits" rule; the numbers below are that rule.
+gi() { awk -v k="${1:-0}" 'BEGIN{ if (k == "" || k !~ /^[0-9]+$/) k = 0; printf "%.1f", k/1048576 }'; }
+sc_dir="${TMPDIR:-/tmp}"
+sc_state="${OPENGTR2_SCRATCH:-$sc_dir/open-gtr2}"
+sc_line=$(df -Pk "$sc_dir" 2>/dev/null | awk 'NR==2 {print $2"|"$3"|"$4"|"$5"|"$6}')
+if [ -z "$sc_line" ]; then
+  echo "scratch fs $sc_dir: usage unknown (df failed) - cannot verify headroom"
+else
+  # 6 df fields: total, used, available, capacity (unused here - we recompute it), mount.
+  IFS='|' read -r sc_tot sc_used sc_avail _ sc_mnt <<< "$sc_line"
+  sc_pct=$(( sc_used * 100 / sc_tot ))
+  printf 'scratch fs %-24s %s%% used, %s GiB free of %s GiB\n' "$sc_mnt" "$sc_pct" \
+    "$(gi "$sc_avail")" "$(gi "$sc_tot")"
+  if [ "$sc_pct" -ge 90 ]; then
+    echo "  <-- CRITICAL: the shared mount is nearly full - clean your own stale files"
+    echo "      (scripts/lib_scratch.sh: open_gtr2_gc) and do not start anything big"
+    FAIL+=("scratch fs $sc_mnt: ${sc_pct}% used")
+  elif [ "$sc_pct" -ge 75 ]; then
+    echo "  <-- tight: shared mount"
+    WARN+=("scratch fs $sc_mnt: ${sc_pct}% used")
+  fi
+  if [ -d "$sc_state" ]; then
+    sc_kb=$(du -sk "$sc_state" 2>/dev/null | awk '{print $1}')
+    sc_kb=${sc_kb:-0}
+    printf 'scratch state %-21s %s GiB (policy: soft 32 / hard 64 GiB)\n' "$sc_state" "$(gi "$sc_kb")"
+    if [ "$sc_kb" -ge 67108864 ]; then
+      echo "  <-- HARD LIMIT: stop everything and review what can be deleted or moved"
+      FAIL+=("scratch state ${sc_state}: hard limit (64 GiB)")
+    elif [ "$sc_kb" -ge 33554432 ]; then
+      echo "  <-- over the soft limit: begin reviewing deletions/moves (tiny files -> repo, rest -> ../)"
+      WARN+=("scratch state ${sc_state}: soft limit (32 GiB)")
+    fi
+  else
+    echo "scratch state $sc_state: not created yet"
+  fi
+fi
+echo
 echo "-- derived: safe --jobs for racing smokes (measured 2026-12-13) --"
 # A racing case costs ~100 tasks (rfpc 49 + explorer 22 + plugplay 16 + winedevice 11 +
 # services 10 ...); fixed overhead (harness + pty + shells + Xvfb) ~150. --jobs is PARALLELISM

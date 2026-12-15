@@ -44,6 +44,11 @@ WINE=${WINE:-$HOME/wine/bin/wine}
 export WINEPREFIX=${WINEPREFIX:-$SCRATCH/wineprefix-gtr2}
 export WINEDEBUG=${WINEDEBUG:--all}
 LOGDIR=${LOGDIR:-$SCRATCH/evidence}
+# TMPDIR is shared and hard-capped: clean stale work dirs from failed runs first (the
+# keep-N prune below only ever runs after a SUCCESS), then refuse to start a build that
+# cannot fit its ~2 GiB work dir.
+open_gtr2_gc 1
+open_gtr2_check_free 2147483648 "the MSVC build work dir (~2 GiB)" || exit 2
 mkdir -p "$LOGDIR"
 STAMP=$(date +%Y%m%d-%H%M%S)
 LOG="$LOGDIR/msvc_full_${MODE}_${STAMP}.log"

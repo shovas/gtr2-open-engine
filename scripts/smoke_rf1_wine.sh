@@ -157,6 +157,9 @@ if [ "$JOBS" -gt "$SAFE_JOBS" ]; then
 fi
 PARALLEL=0; [ "$JOBS" -gt 1 ] && [ ${#CASES[@]} -gt 1 ] && PARALLEL=1
 
+# TMPDIR is shared and hard-capped (AGENTS.md "scratch root and its limits"): refuse to
+# START a run that cannot fit a prefix + logs, instead of failing mid-sweep with ENOSPC.
+open_gtr2_check_free 536870912 "the wine prefix and run logs" || exit 2
 mkdir -p "$LOGDIR"
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(cd "$SCRIPT_DIR/.." && pwd)

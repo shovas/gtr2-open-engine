@@ -100,7 +100,7 @@ echo "ci_preflight mode=$MODE jobs=$JOBS nice=$NICE ionice=$IONICE base=$BASE py
 # is swallowed on purpose).
 LIM=$(bash "$ROOT/scripts/check_limits.sh" --mode quick 2>&1 || true)
 echo "=== limits (informational, never fails the preflight) ==="
-echo "$LIM" | grep -E 'RLIMIT_NPROC threads|safe --jobs|check_limits:' || echo "  (no limits output)"
+echo "$LIM" | grep -E 'RLIMIT_NPROC threads|scratch |safe --jobs|check_limits:' || echo "  (no limits output)"
 step  "code_quality --check"  "$PY" -I tools/code_quality.py --check --base "$BASE"
 step  "doc_refs"              "$PY_DOCREFS" -I tools/doc_refs.py
 step  "compileall (tools/cmake/platforms)" python3 -m compileall -q tools cmake platforms
