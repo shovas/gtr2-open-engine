@@ -345,8 +345,7 @@ static int read_materials(const uint8_t *data, size_t size, GmtMesh *mesh) {
                    alpha test discards. */
                 if (st->flags & GMT_STAGE_KEY) mat->chroma = 1;
             }
-            gmt_survey_material(mat);
-            mesh->material_count = (int)index + 1;
+            gmt_survey_material(mat), mesh->material_count = (int)index + 1;
         }
     }
     return 1;
