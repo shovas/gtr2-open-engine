@@ -3602,7 +3602,7 @@ Until now the left button of the PC's mouse counted as a finger on the Vita's to
 
 **10. What remains open.**
 - **The drawing of the game's Escape box**: done on 16 November ("Interface: what remained open", point 1).
-- **The right button of the other classes** (spec §9.4, made precise on 15 November 2026): the list of the drivers of the session, a switch of an option of the PLR, a widget with states, the replay's timeline (the right press sets the replay to the instant of the cursor) and its neighbouring command; their widgets (timeline `APP_BUTTON_RF_TIMELINE` and the following ones) are not yet in the port.
+- **The right button of the other classes** (spec §9.4, made precise on 15 November 2026): the list of the drivers of the session, a switch of an option of the PLR, a widget with states, the replay's timeline (the right press sets the replay to the instant of the cursor) and its neighbouring command; their widgets (timeline `APP_BUTTON_RF_TIMELINE` and the following ones) are not yet in the port **[superseded 2026-12-15 (AD4): the timeline widgets are in the port** — a release on them places the time (`apps_input.c` `studio_place`, `apps_lists.c:1619`), they are drawn (`apps_draw.c`) and the studio's editing came with `studio.c`; the right-press-to-instant of §9.4 is still open with T5/T8.**]**
 - **The characters**: the game's tables are given by Windows's layouts of the same language (M; on a machine without a layout of the asked language, the active one); the filter of the boxes by mode and the width limit: taken over since ("Interface: what remained open", "Language of the game (the game's rule)"); the box that keeps the keyboard after Enter (discussion, M) does not exist in the port.
 - **Tooltip**: the style keys `ToolTip*` and the lines `TOOLTIP2` / `TOOLTIP3` of the OSC (none in the installed OSC).
 - **Showroom**: the paths of the unidentified flag `dword_75599C` (distance with the right button, movement with both buttons); the camera keeps the port's framing (distance from the car's radius), only its elevation follows the game.
@@ -3706,7 +3706,7 @@ Read in the exe (private copies `menus3_idaA`, `menus3_idaD`, `menus3_idaE`, beh
 
 **6. Miscellaneous**: the floating tooltip follows `Message Center Detail` of the PLR (not `HUD`); the sliding of the navigation bar lasts 0.25 s of time (and not 15 frames); the multiplayer message no longer names the Vita (the port has no network, on any machine: the pages that the game opens offline, `spec_pages_osc` §4, cannot be reached).
 
-**7. What remains open**: everything is closed on 16 November 2026 (next section), except the replay studio (T6, T7, T8 and the sector texts of T2), whose need is described there. Original list (not ported in this work, specified in the notes): the style keys `ToolTip*` and the lines `TOOLTIP2` / `TOOLTIP3` (none in the installed OSC, font of the bubble missing: nothing visible), the bottom help line as a `GENERIC_TOOLTIPGIZMO` widget (the port keeps its band), `Display Driver Stats` with the right button on the profile's name, the thumbs of the lists per class (frames 3 and 5), the `Miscellaneous` flag of the showroom and its framing (5 m, `vview.scn`), the lap and sector texts of the replay (T2: the sector passages are not recorded by `replay.c`; the followed driver "(place) Name", the speed truncated in kph / mph, "%d RPM" and "Gear: %c" are ported, screenshot `pc_viewing_bouton_et_place.png`), the timeline and the editing of the replay studio (T6, T7: model of the clips still to be read, §T7 of `spec_pages_osc`), the drag-and-drop of the setups (T8), the Quick Chat page (T9), the team background `MainBK.jpg` (T4, no file installed). `Gametitle.jpg` and the loading bar: "Loading screen and what remains of the display".
+**7. What remains open**: everything is closed on 16 November 2026 (next section), except the replay studio (T6, T7, T8 and the sector texts of T2), whose need is described there. **[superseded 2026-12-15 (AD4): T6 and T7 are closed** — `studio.c` (timeline, clips, bookmarks, editing, undo, the `.Vcr` block) arrived with the 0.8.1 merge on 11 December 2026, wired by `apps_input.c` `studio_place`, `apps_replay.c`'s studio buttons and Save / Save As (`replay_studio_save`, the overwrite confirm), and exercised by the studio autotest (`main_autotest.c`); the spec's "model of the clips still to be read" (§6 uncertainty 5) is answered by that model. **T9** (Quick Chat: `nav.c` keeps the page, `apps.c` edits `Quick Chat #n`) and **T4** (`MainBK.jpg` lookup, `apps_draw.c`) are ported too. **Still open: T8** (setups drag-and-drop, M), **T2's sector/lap texts** (`replay.c` records no sector passages) and **T5** (the `Replay*` button fade, M, no code).**] Original list (not ported in this work, specified in the notes): the style keys `ToolTip*` and the lines `TOOLTIP2` / `TOOLTIP3` (none in the installed OSC, font of the bubble missing: nothing visible), the bottom help line as a `GENERIC_TOOLTIPGIZMO` widget (the port keeps its band), `Display Driver Stats` with the right button on the profile's name, the thumbs of the lists per class (frames 3 and 5), the `Miscellaneous` flag of the showroom and its framing (5 m, `vview.scn`), the lap and sector texts of the replay (T2: the sector passages are not recorded by `replay.c`; the followed driver "(place) Name", the speed truncated in kph / mph, "%d RPM" and "Gear: %c" are ported, screenshot `pc_viewing_bouton_et_place.png`), the timeline and the editing of the replay studio (T6, T7: model of the clips still to be read, §T7 of `spec_pages_osc`), the drag-and-drop of the setups (T8), the Quick Chat page (T9), the team background `MainBK.jpg` (T4, no file installed). `Gametitle.jpg` and the loading bar: "Loading screen and what remains of the display".
 
 ### Menus, interface, championship and career: what remained open, closed (16 November 2026, `spec_interface_restante.md` §2 to §11, `spec_garage_moniteur.md` §6.1 and §6.7, `spec_carriere.md` correction of §2.4)
 
@@ -17538,127 +17538,248 @@ drying the track (port choices)").
   and the cockpit): identical, pixel for pixel;
 - `gen_ui_data --check`: the choice in the 26 languages.
 
-## The middle and high layers remade (port choice)
-
-3 December 2026. **Not the game's** (its sky is the track's pictures: "Dynamic sky, clouds, weathers and storms (the
-port's own)"). The user's report: the old flat clouds were still drawn with the new volumetric clouds. What was flat,
-found with the test words `skylayers=M` and `skylayer=MC,MK,HC,HS` and the load's line `sky: SKYBOXI's own meshes`
-("Test words"; 13:00, `wseed=3 skytest=0.45,0.55`, 1,280 x 720):
-- **Montreal_GP** (F1 2000 by RVR) and **Brianza_JR**: their `SKYBOXI` holds only the distant scenery (`skyboxi.gmt`,
-  244 to 279 m away and −2.5 to 8.3 degrees at Montreal_GP, 930 to 1,300 m and −5.8 to 3.1 degrees at Brianza_JR): no
-  painted clouds. The flat, streaky clouds that repeat over the volumetric cumulus are the dynamic sky's own high layer
-  (`~Sky Variety`'s cirrus, high 0.53 in that session's regime): `skylayers=4` takes them away, `skylayers=8` (no
-  volume) keeps them, `skylayers=1` changes only the horizon's scenery. The middle layer forced to altocumulus
-  (`skylayer=0.7,0.9,0,0`) shows the same flat, tiled look; `skylayers=2` takes it away.
-- **MetropolitanExpress** (a mod) also holds the track's own painted cloud domes under `SKYBOXI`, drawn over the dynamic
-  sky: "The track's painted clouds under the dynamic sky (port choice)".
-
-**Why the layers looked flat and tiled** (`sky_clouds.c` `mid_field`, `high_field`, the program's `sk_mid`, `sk_high`;
-"A sky per session: regimes and layers (the port's own)"): each was one surface at its height, read once where the
-eye's ray meets it and lit by one term (the key light's forward scattering and the zenith's light): no thickness, no
-light through the cloud, no grey core. Their patterns were read in the 64 x 64 x 64 noise volume on the world's axes:
-the altocumulus' cells its Worley channel at a period of 2.9 km (9 km / 3.1), the same lattice of cells every 2.9 km
-along both axes to the horizon; the cirrus' two octaves on the same axes along the high wind.
-
-With `~Sky Cloud Layers` (PC 1, with `~Sky Variety`; Vita 0, where the game's sky is drawn):
-- **thin volumes** (`sky_program.c` `k_layer_funcs`, `k_layer_body`, put into the sky's program by `layers_text`): the middle
-  layer 900 m thick for a veil, 350 m for altocumulus cells (by the regime's kind), marched in three samples through
-  its thickness along the eye's ray, its path through it at most four thicknesses at a grazing view (a deck thickens
-  toward the horizon, as a real one seen from below); its profile thicker where it is denser (`sk_lprof`: a veil fills
-  it from half its density, a cell is a lens: rounded cells); its extinction 2.6 (veil) to 6 (cells) optical depths
-  straight across, times the regime's opacity. The high layer in one sample, 0.45 optical depths times its opacity,
-  its fibres (its third octave) taking it from 0.45 to 1 of that.
-- **lit as the low clouds are** (`sk_llum`): the sun through the part of the layer above each sample (below it when
-  the sun is under the layer), its height held at 0.3 at least, in three octaves of scattering with the volume's
-  phase (Henyey-Greenstein, 0.8 forward and −0.3 backward); a diffuse share; the sky's ambient from the ground's light
-  at the layer's base to the zenith's at its top, less where the path above is deep: bright edges toward the sun, grey
-  cores, the glow about the sun. The air's haze fades them with the distance as before.
-- **patterns that do not repeat**: the veil two octaves of the volume's Perlin (periods 9 and 3.7 km) turned 35 and
-  116 degrees; the cells the greater of two Worley fields (periods 2.9 and 4.1 km, the second turned 67 degrees) in
-  patches of 7.3 km turned −21 degrees; the cirrus three octaves along the high wind, the second and third turned 9 and
-  −6 degrees (the third its fibres), bent into hooks by the slower warp as before. Octaves whose periods and angles
-  share no multiple: no lattice comes back at a spacing.
-- **the weather's map** (with `~Sky Cloud Map`: "The clouds' weather map (port choice)"): both layers read its warp (up
-  to 2.5 km), its coverage's spread (the middle layer 1.1 times the map's share, the high one 0.7 times, less toward a
-  full cover; the cirrus' cover held at 0.85 at most unless the regime asks for more, so that the map never closes it
-  into a sheet) and its cells' strength (0.8 to 1.25 times the middle layer's depth, 0.75 to 1.3 times the high one's).
-- **shadows that match**: the clouds' shadow map (`layers_text`, part 2 of the sky's programs) and the camera's sun
-  (`sun_visibility`, `mid_tau`, `high_tau`) take the layers' optical depth across them over the sun's height (0.1 at
-  least), from the same fields and the same winds: a veil dims the sun and the ground under it, an altocumulus field
-  dapples the ground with its cells, cirrus barely.
-- The coverage's thresholds are measured on the new fields at a session's start (`quantiles_2d`: 2,304 points, 9 noise
-  samples each in place of 4). The regimes are unchanged: the veil, the altocumulus field, the cirrus' streaks, their
-  heights, winds and opacities, drawn per session as before.
-
-**Read** when the sky's programs are made (a change needs a restart). Off, the program's text and the CPU's fields are
-the first version's, byte for byte (`layers_text` changes the text only when the choice is on).
-
-**Determinism.** Drawing only: the fields are the port's own noise; nothing of the simulation is read or written (its
-clouds stay the game's uniform share of the sun).
-
-**Cost** (the PC manual's "The middle and high layers and the track's painted clouds: their cost"): at most 0.04 ms a
-frame on an RTX 4090 at 1,280 x 720, about 0.2 ms at 3,440 x 1,440.
-
-**The port's choice** (`port.h`):
-
-| Line | Vita | PC | Effect |
-|---|---|---|---|
-| `~Sky Cloud Layers` | 0 | 1 | with `~Sky Variety`: its middle and high layers drawn as thin volumes lit as the low clouds, patterns that do not repeat, the weather's map, the same depth in the clouds' shadows and the camera's sun (above); 0: the first version's flat layers |
-
-**Checks** (pictures kept outside the repository, under `captures/sky_clouds2/`, 1,280 x 720, `wseed=3
-skytest=0.45,0.55`, the cockpit on the grid at 15.5 s; `before_*` with `opt=Sky_Cloud_Layers=0
-opt=Sky_Track_Clouds=1`, `after_*` the choices' values; the same hours and seeds):
-- `montreal_cirrus_1300` (Montreal_GP, the session's cirrus): before, flat streaks that repeat over the cumulus;
-  after, fibrous cirrus along the high wind, thinner where the map clears them, nothing that comes back at a spacing;
-  the picture's top 200 rows at full white (250 or more in each channel) 26 % against 42 % before, at Brianza_JR
-  (`brianza_cirrus_1300`) 14 % against 27 %;
-- `brianza_altocumulus_1300` (`skylayer=0.7,0.9,-1,-1`: before, the same flat cells every 2.9 km; after, rounded
-  cells with grey shading, in clusters and gaps), `brianza_veil_1300` (`skylayer=0.85,0.1,-1,-1`: a veil with
-  structure, thinning in spells, brighter than before about the sun: 46 % of the top rows at full white against 20 %),
-  `brianza_dusk_1845` (`starttime=1125 skylayer=0.5,0.85,-1,-1`: clustered cells in the dusk's pink, not tiled);
-- `Sky_Cloud_Layers=0` against the commit before (Brianza_JR at 13:00, the cockpit, `find/brz_1300_hide0`):
-  identical, pixel for pixel;
-- `gen_ui_data --check`: the choice in the 26 languages.
-
-## The track's painted clouds under the dynamic sky (port choice)
-
-3 December 2026. **Not the game's**: the game draws a track's cloud layers (the instances `CLOUDSNY…` and
-`CLOUDRNY…` under `SKYBOXI`, `spec_ciel.md` §4: their alpha by the weather's n̄) with the `SKY` dome's pictures as its
-whole sky. With the dynamic sky (`~Dynamic Sky`) the dome is the port's air and clouds, and those painted layers were
-still drawn over it as the game draws them: two skies at once, painted cloud domes over volumetric clouds. Found on
-MetropolitanExpress (a mod: `CLOUDSNY` `ssky.gmt` and `CLOUDRNY` `rsky.gmt`, 38 to 2,730 m away, −4.3 to 82.3
-degrees) and RallyWorld's rondecevenole; Montreal_GP and Brianza_JR hold none (their `SKYBOXI` is their distant
-scenery alone).
-
-With `~Sky Track Clouds` 0 (PC; the Vita 1, the game's: it draws the game's sky pictures) the batches under a
-`CLOUDSNY…` or `CLOUDRNY…` entry (its meshes and what hangs under it) are left out while the dynamic sky is on
-(`track_sky.c` `sky_hidden`, `sky_dome_loaded`); the rest of `SKYBOXI` (the horizon, the mountains, the distant scenery)
-and the domes' and `CLOUDY`'s rules are as before. The game's sky pictures (`~Dynamic Sky` 0) and the light sky
-(`~Light Sky`, whose dome has no clouds of the port) keep them whatever the value: there they are the sky's clouds.
-The load's line says it: `sky: dynamic sky on (...); the track's cloud layers 2 batches, left out (~Sky Track Clouds
-0)` (", drawn over it (~Sky Track Clouds 1)" at 1; nothing more on a track without them).
-
-**Read** at a track's load. At 1, the batches are drawn as before.
-
-**Determinism.** Drawing only.
-
-**The port's choice** (`port.h`):
-
-| Line | Vita | PC | Effect |
-|---|---|---|---|
-| `~Sky Track Clouds` | 1 | 0 | under the dynamic sky, the track's painted cloud layers (`CLOUDSNY…`, `CLOUDRNY…`) drawn over it as the game draws them; 0: left out, the rest of `SKYBOXI` drawn (above); the game's sky pictures keep them whatever the value |
-
-**Checks** (pictures kept outside the repository, under `captures/sky_clouds2/`, 1,280 x 720, MetropolitanExpress at
-13:00, `wseed=3 skytest=0.45,0.55`, the view 176 m over the track toward the east, `viewworld=-3168.7,30,376,
--2168.7,206,376`):
-- `metropolitan_trackclouds_drawn_1300` (`opt=Sky_Track_Clouds=1`) and `metropolitan_trackclouds_only_1300` (0), both
-  with `~Sky Cloud Layers` 0: the painted layers' shapes, faint at n̄ 0, over 18.8 % of the picture, up to 10 levels of
-  255, all in the sky; the scenery at the horizon unchanged;
-- `before_` and `after_metropolitan_trackclouds_1300`: with both choices at their values;
-- `Sky_Track_Clouds=1` with `Sky_Cloud_Layers=0` against the commit before (`find/metro_1300_hide0`): identical, pixel
-  for pixel;
-- `gen_ui_data --check`: the choice in the 26 languages.
-
+## The middle and high layers remade (port choice)
+
+
+
+3 December 2026. **Not the game's** (its sky is the track's pictures: "Dynamic sky, clouds, weathers and storms (the
+
+port's own)"). The user's report: the old flat clouds were still drawn with the new volumetric clouds. What was flat,
+
+found with the test words `skylayers=M` and `skylayer=MC,MK,HC,HS` and the load's line `sky: SKYBOXI's own meshes`
+
+("Test words"; 13:00, `wseed=3 skytest=0.45,0.55`, 1,280 x 720):
+
+- **Montreal_GP** (F1 2000 by RVR) and **Brianza_JR**: their `SKYBOXI` holds only the distant scenery (`skyboxi.gmt`,
+
+  244 to 279 m away and −2.5 to 8.3 degrees at Montreal_GP, 930 to 1,300 m and −5.8 to 3.1 degrees at Brianza_JR): no
+
+  painted clouds. The flat, streaky clouds that repeat over the volumetric cumulus are the dynamic sky's own high layer
+
+  (`~Sky Variety`'s cirrus, high 0.53 in that session's regime): `skylayers=4` takes them away, `skylayers=8` (no
+
+  volume) keeps them, `skylayers=1` changes only the horizon's scenery. The middle layer forced to altocumulus
+
+  (`skylayer=0.7,0.9,0,0`) shows the same flat, tiled look; `skylayers=2` takes it away.
+
+- **MetropolitanExpress** (a mod) also holds the track's own painted cloud domes under `SKYBOXI`, drawn over the dynamic
+
+  sky: "The track's painted clouds under the dynamic sky (port choice)".
+
+
+
+**Why the layers looked flat and tiled** (`sky_clouds.c` `mid_field`, `high_field`, the program's `sk_mid`, `sk_high`;
+
+"A sky per session: regimes and layers (the port's own)"): each was one surface at its height, read once where the
+
+eye's ray meets it and lit by one term (the key light's forward scattering and the zenith's light): no thickness, no
+
+light through the cloud, no grey core. Their patterns were read in the 64 x 64 x 64 noise volume on the world's axes:
+
+the altocumulus' cells its Worley channel at a period of 2.9 km (9 km / 3.1), the same lattice of cells every 2.9 km
+
+along both axes to the horizon; the cirrus' two octaves on the same axes along the high wind.
+
+
+
+With `~Sky Cloud Layers` (PC 1, with `~Sky Variety`; Vita 0, where the game's sky is drawn):
+
+- **thin volumes** (`sky_program.c` `k_layer_funcs`, `k_layer_body`, put into the sky's program by `layers_text`): the middle
+
+  layer 900 m thick for a veil, 350 m for altocumulus cells (by the regime's kind), marched in three samples through
+
+  its thickness along the eye's ray, its path through it at most four thicknesses at a grazing view (a deck thickens
+
+  toward the horizon, as a real one seen from below); its profile thicker where it is denser (`sk_lprof`: a veil fills
+
+  it from half its density, a cell is a lens: rounded cells); its extinction 2.6 (veil) to 6 (cells) optical depths
+
+  straight across, times the regime's opacity. The high layer in one sample, 0.45 optical depths times its opacity,
+
+  its fibres (its third octave) taking it from 0.45 to 1 of that.
+
+- **lit as the low clouds are** (`sk_llum`): the sun through the part of the layer above each sample (below it when
+
+  the sun is under the layer), its height held at 0.3 at least, in three octaves of scattering with the volume's
+
+  phase (Henyey-Greenstein, 0.8 forward and −0.3 backward); a diffuse share; the sky's ambient from the ground's light
+
+  at the layer's base to the zenith's at its top, less where the path above is deep: bright edges toward the sun, grey
+
+  cores, the glow about the sun. The air's haze fades them with the distance as before.
+
+- **patterns that do not repeat**: the veil two octaves of the volume's Perlin (periods 9 and 3.7 km) turned 35 and
+
+  116 degrees; the cells the greater of two Worley fields (periods 2.9 and 4.1 km, the second turned 67 degrees) in
+
+  patches of 7.3 km turned −21 degrees; the cirrus three octaves along the high wind, the second and third turned 9 and
+
+  −6 degrees (the third its fibres), bent into hooks by the slower warp as before. Octaves whose periods and angles
+
+  share no multiple: no lattice comes back at a spacing.
+
+- **the weather's map** (with `~Sky Cloud Map`: "The clouds' weather map (port choice)"): both layers read its warp (up
+
+  to 2.5 km), its coverage's spread (the middle layer 1.1 times the map's share, the high one 0.7 times, less toward a
+
+  full cover; the cirrus' cover held at 0.85 at most unless the regime asks for more, so that the map never closes it
+
+  into a sheet) and its cells' strength (0.8 to 1.25 times the middle layer's depth, 0.75 to 1.3 times the high one's).
+
+- **shadows that match**: the clouds' shadow map (`layers_text`, part 2 of the sky's programs) and the camera's sun
+
+  (`sun_visibility`, `mid_tau`, `high_tau`) take the layers' optical depth across them over the sun's height (0.1 at
+
+  least), from the same fields and the same winds: a veil dims the sun and the ground under it, an altocumulus field
+
+  dapples the ground with its cells, cirrus barely.
+
+- The coverage's thresholds are measured on the new fields at a session's start (`quantiles_2d`: 2,304 points, 9 noise
+
+  samples each in place of 4). The regimes are unchanged: the veil, the altocumulus field, the cirrus' streaks, their
+
+  heights, winds and opacities, drawn per session as before.
+
+
+
+**Read** when the sky's programs are made (a change needs a restart). Off, the program's text and the CPU's fields are
+
+the first version's, byte for byte (`layers_text` changes the text only when the choice is on).
+
+
+
+**Determinism.** Drawing only: the fields are the port's own noise; nothing of the simulation is read or written (its
+
+clouds stay the game's uniform share of the sun).
+
+
+
+**Cost** (the PC manual's "The middle and high layers and the track's painted clouds: their cost"): at most 0.04 ms a
+
+frame on an RTX 4090 at 1,280 x 720, about 0.2 ms at 3,440 x 1,440.
+
+
+
+**The port's choice** (`port.h`):
+
+
+
+| Line | Vita | PC | Effect |
+
+|---|---|---|---|
+
+| `~Sky Cloud Layers` | 0 | 1 | with `~Sky Variety`: its middle and high layers drawn as thin volumes lit as the low clouds, patterns that do not repeat, the weather's map, the same depth in the clouds' shadows and the camera's sun (above); 0: the first version's flat layers |
+
+
+
+**Checks** (pictures kept outside the repository, under `captures/sky_clouds2/`, 1,280 x 720, `wseed=3
+
+skytest=0.45,0.55`, the cockpit on the grid at 15.5 s; `before_*` with `opt=Sky_Cloud_Layers=0
+
+opt=Sky_Track_Clouds=1`, `after_*` the choices' values; the same hours and seeds):
+
+- `montreal_cirrus_1300` (Montreal_GP, the session's cirrus): before, flat streaks that repeat over the cumulus;
+
+  after, fibrous cirrus along the high wind, thinner where the map clears them, nothing that comes back at a spacing;
+
+  the picture's top 200 rows at full white (250 or more in each channel) 26 % against 42 % before, at Brianza_JR
+
+  (`brianza_cirrus_1300`) 14 % against 27 %;
+
+- `brianza_altocumulus_1300` (`skylayer=0.7,0.9,-1,-1`: before, the same flat cells every 2.9 km; after, rounded
+
+  cells with grey shading, in clusters and gaps), `brianza_veil_1300` (`skylayer=0.85,0.1,-1,-1`: a veil with
+
+  structure, thinning in spells, brighter than before about the sun: 46 % of the top rows at full white against 20 %),
+
+  `brianza_dusk_1845` (`starttime=1125 skylayer=0.5,0.85,-1,-1`: clustered cells in the dusk's pink, not tiled);
+
+- `Sky_Cloud_Layers=0` against the commit before (Brianza_JR at 13:00, the cockpit, `find/brz_1300_hide0`):
+
+  identical, pixel for pixel;
+
+- `gen_ui_data --check`: the choice in the 26 languages.
+
+
+
+## The track's painted clouds under the dynamic sky (port choice)
+
+
+
+3 December 2026. **Not the game's**: the game draws a track's cloud layers (the instances `CLOUDSNY…` and
+
+`CLOUDRNY…` under `SKYBOXI`, `spec_ciel.md` §4: their alpha by the weather's n̄) with the `SKY` dome's pictures as its
+
+whole sky. With the dynamic sky (`~Dynamic Sky`) the dome is the port's air and clouds, and those painted layers were
+
+still drawn over it as the game draws them: two skies at once, painted cloud domes over volumetric clouds. Found on
+
+MetropolitanExpress (a mod: `CLOUDSNY` `ssky.gmt` and `CLOUDRNY` `rsky.gmt`, 38 to 2,730 m away, −4.3 to 82.3
+
+degrees) and RallyWorld's rondecevenole; Montreal_GP and Brianza_JR hold none (their `SKYBOXI` is their distant
+
+scenery alone).
+
+
+
+With `~Sky Track Clouds` 0 (PC; the Vita 1, the game's: it draws the game's sky pictures) the batches under a
+
+`CLOUDSNY…` or `CLOUDRNY…` entry (its meshes and what hangs under it) are left out while the dynamic sky is on
+
+(`track_sky.c` `sky_hidden`, `sky_dome_loaded`); the rest of `SKYBOXI` (the horizon, the mountains, the distant scenery)
+
+and the domes' and `CLOUDY`'s rules are as before. The game's sky pictures (`~Dynamic Sky` 0) and the light sky
+
+(`~Light Sky`, whose dome has no clouds of the port) keep them whatever the value: there they are the sky's clouds.
+
+The load's line says it: `sky: dynamic sky on (...); the track's cloud layers 2 batches, left out (~Sky Track Clouds
+
+0)` (", drawn over it (~Sky Track Clouds 1)" at 1; nothing more on a track without them).
+
+
+
+**Read** at a track's load. At 1, the batches are drawn as before.
+
+
+
+**Determinism.** Drawing only.
+
+
+
+**The port's choice** (`port.h`):
+
+
+
+| Line | Vita | PC | Effect |
+
+|---|---|---|---|
+
+| `~Sky Track Clouds` | 1 | 0 | under the dynamic sky, the track's painted cloud layers (`CLOUDSNY…`, `CLOUDRNY…`) drawn over it as the game draws them; 0: left out, the rest of `SKYBOXI` drawn (above); the game's sky pictures keep them whatever the value |
+
+
+
+**Checks** (pictures kept outside the repository, under `captures/sky_clouds2/`, 1,280 x 720, MetropolitanExpress at
+
+13:00, `wseed=3 skytest=0.45,0.55`, the view 176 m over the track toward the east, `viewworld=-3168.7,30,376,
+
+-2168.7,206,376`):
+
+- `metropolitan_trackclouds_drawn_1300` (`opt=Sky_Track_Clouds=1`) and `metropolitan_trackclouds_only_1300` (0), both
+
+  with `~Sky Cloud Layers` 0: the painted layers' shapes, faint at n̄ 0, over 18.8 % of the picture, up to 10 levels of
+
+  255, all in the sky; the scenery at the horizon unchanged;
+
+- `before_` and `after_metropolitan_trackclouds_1300`: with both choices at their values;
+
+- `Sky_Track_Clouds=1` with `Sky_Cloud_Layers=0` against the commit before (`find/metro_1300_hide0`): identical, pixel
+
+  for pixel;
+
+- `gen_ui_data --check`: the choice in the 26 languages.
+
+
+
 ## A light dynamic sky on the console (port choice)
 
 26 November 2026. **Not the game's**: the port's dynamic sky ("Dynamic sky, clouds, weathers and storms (the port's
