@@ -43,10 +43,21 @@
 - `DEPENDENCIES.md`: required/optional external software/libs/tools/projects/services/files/dirs; acquisition/install/config and relevant versions/compatibility; omit standard components unless relevant.
 - After meaningful functionality/requirement/behavior change, review/update only impacted docs. Distinguish implemented/experimental/partial/unsupported/planned; never imply unverified support. Keep terms/claims/versions/limits consistent.
 
-## Reference knowledge (`knowledge/`)
-- Maintain persistent memory for fresh sessions: `knowledge/INDEX.md` (discovery by topic/keyword/alias/use-case; **includes the `docs/` + root-file map**), `SUMMARY.md`, `SOURCES.md`, `topics/` (details + exact source locations), `CHANGELOG.md`.
-- At substantive task start, consult `knowledge/INDEX.md`; read relevant topic docs then original sources for authoritative detail. Use targeted search/partial reads; never rely only on memory/summaries when originals exist.
-- Record findings, exact retrieval context (paths/sections/symbols/offsets), contradictions/unknowns; distinguish source facts vs interpretation/hypotheses/experiments. Reindex only affected material. Keep AGENTS <=12 KiB **as a soft limit** (since 2026-12-15: instruction detail wins over the cap; `check_docs` warns instead of failing), master indexes <=16 KiB (hard).
+## Reference knowledge
+Maintain persistent project memory in `knowledge/` for fresh sessions and other agents:
+- `INDEX.md`: master discovery index by topics, terminology, keywords, aliases, concepts, use cases and links to details/sources.
+- `SUMMARY.md`: key knowledge, findings, principles, capabilities and limitations.
+- `SOURCES.md`: source paths, descriptions, subjects, authority, applicable versions and indexing status.
+- `topics/`: subject findings, technical details, relationships, cross-references and exact source locations.
+- `CHANGELOG.md`: significant additions, corrections and updates.
+
+At every substantive task's start, consult `knowledge/INDEX.md`; identify direct, synonymous, indirect and adjacent relevant topics; read relevant summaries/topic docs, then original sources for authoritative details, implementation, verification or deeper understanding. Never rely solely on memory or summaries when originals are available. Use targeted search and partial reads; do not load whole collections unnecessarily.
+
+Index each subject's contents, terminology/synonyms, related concepts, usefulness and applicable tasks/problems; exact source paths plus sections/pages/symbols/functions/offsets; findings, principles, specifications, implications, cross-references, limitations, contradictions, uncertainties and open questions. Distinguish source facts from interpretation, hypotheses and experimental results. Preserve retrieval context without duplicating sources.
+
+Whenever discovering, examining, understanding or applying sources, update affected indexes/docs, capture findings, links and new applications, correct stale claims and identify unindexed material. Periodically detect additions/changes/moves/removals via deterministic scripts, manifests, timestamps or hashes; reindex only affected material. Report actual examination depth; never falsely mark complete.
+
+Use hierarchical progressive disclosure: target AGENTS.md <=8 KiB (soft limit, warn only), master indexes <=16 KiB (soft limit, warn only); split details by subject, retrieve selectively, avoid large automatic imports, duplication and verbosity. Separate volatile knowledge from stable instructions for prompt caching. Optimize discoverability, retrieval precision, context and maintainability, not total documentation size. Avoid repeated discovery and speculative reasoning.
 
 ## Problem solving / tooling defaults
 - Own problems end-to-end (investigate -> implement -> verify). Prefer correct, measurable, simple/robust solutions; verify with tests/measurements/evidence.

@@ -1,5 +1,18 @@
 # Knowledge Changelog
 
+## 2026-12-15 01:15:00 -0500
+
+- **All size rules are now SOFT, warn-only (user, 2026-12-15 — the second change today).**
+  AGENTS.md's target dropped **12 → 8 KiB**, and the knowledge master indexes' **16 KiB rule
+  no longer FAILS** — it warns. `check_docs.py`: `SOFT_SIZE_LIMITS` now holds all four files,
+  the hard `SIZE_LIMITS` tier is empty (kept for any rule made hard again). Proven both ways:
+  AGENTS at 14439 B → `size target (soft, warn only)` + `status=OK`; a planted 17369 B INDEX
+  → warning + `status=OK` (previously FAIL). **This supersedes the 00:40 entry's "indexes
+  keep the HARD rule / planted FAILs" record.** Also: AGENTS's *Reference knowledge* section
+  was replaced wholesale with the user's expanded version (per-file duties, the
+  consult-then-origins workflow, indexing duties, examination-depth honesty, and the
+  progressive-disclosure rules) — which is where the 8 KiB target now lives.
+
 ## 2026-12-15 01:05:00 -0500
 
 - **`$HOME/tmp` cleanup documented in the knowledge base** (was mission+AGENTS only): new
