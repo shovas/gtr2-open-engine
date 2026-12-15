@@ -397,10 +397,14 @@ ceiling with current usage and exits 1 when a hard ceiling has <10% headroom (se
 into any file that will be committed. Use, in this order:
 
 1. **Repo-relative** paths for anything inside the repository (`game/`, `scripts/`, `evidence/…`).
-2. **`$HOME/xxx` — the preferred form for anything under this user's home** (never
+2. **`${TMPDIR:-/tmp}/xxx` for machine-local scratch and temporary paths** (the standard `TMPDIR`,
+   empty or unset → `/tmp`; the state root is `${TMPDIR:-/tmp}/open-gtr2`, derived through
+   `scripts/lib_scratch.sh`) — the form every game-copy, Wine-prefix and evidence reference has
+   used since 2026-12-15. It names no account and no home, so it stays true for every reader.
+3. **`$HOME/xxx` — the preferred form for anything under this user's home** (never
    `/home/<name>/xxx`; R10's convention — even a scrubbed placeholder gives way to `$HOME`), so the
    text is true for every reader without naming an account.
-3. **Placeholders** for *other* machines' and accounts' homes (`<host>/<account>` — never `$HOME`,
+4. **Placeholders** for *other* machines' and accounts' homes (`<host>/<account>` — never `$HOME`,
    which would be false there); `/home/agentshare` stays the documented exception (AGENTS'
    known-local-exceptions line).
 

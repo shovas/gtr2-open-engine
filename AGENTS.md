@@ -10,7 +10,7 @@
 ## Non-negotiable constraints
 - **Clean-room only.** Do not copy original game code/assets or decompiled original-binary output into this repo (including from `/home/agentshare/gtr2.1`). Behavior must be justified by observable evidence/formats from legally owned copies.
 - **Read-only game installs.** Never modify or redistribute rFactor/GTR2 installation assets.
-- **Relative paths by default — never a machine-absolute path in a tracked file.** Tooling/content must be movable/shareable; prefer **`$HOME/xxx`** (or `<account>` for other homes): hardcoded paths leak into history (multiple scrubs, R10 + 2026-12-14); an unavoidable absolute path goes in end-user docs only (discipline §14).
+- **Relative paths by default — never a machine-absolute path in a tracked file.** Tooling/content must be movable/shareable; express machine-local paths as **`${TMPDIR:-/tmp}/xxx`** for scratch/temp (the standard `TMPDIR`, empty or unset → `/tmp`) and **`$HOME/xxx`** (or `<account>` for other homes) for anything that genuinely lives in a home: hardcoded paths leak into history (multiple scrubs, R10 + 2026-12-14); an unavoidable absolute path goes in end-user docs only (discipline §14).
   - Known local exceptions (documented): reference repos/resources at `../Open-rFactor`, `/home/agentshare`, and `../isimotor` (symlink to external mount; machine-local, not portable).
 
 ## Local references (read-only)
