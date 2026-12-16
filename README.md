@@ -2,7 +2,7 @@
 
 Open-GTR2 is an open-source port of [Open-rFactor](https://github.com/retromodding90/Open-rFactor) targeting **GTR 2 - FIA GT Racing Game** (ISI/SimBin, 2006) instead of rFactor 1.
 
-The engine builds and runs on Windows x64 (a local pure-MSVC build under Wine, and a zig cross-build): GTR2 and rFactor 1 both load tracks and run race sessions, and GTR2's own menus now load from its UIData archives. Current work is the next-steps plan in [docs/MISSION.md](docs/MISSION.md) — GTR2 fidelity and content gaps, verification parity, multiplayer verification (workstreams X–AD) — which also holds the current evidenced state.
+The engine builds and runs on Windows x64 (a local pure-MSVC build under Wine, and a zig cross-build): GTR2 and rFactor 1 both load tracks and run race sessions, and GTR2's own menus now load from its UIData archives. Current work is the next-steps plan in [docs/MISSION.md](docs/MISSION.md) — the round-3 plan (workstreams AF–AK: upstream sync, evidence durability, sweep findings, verification depth, tooling/CI hardening, closeout) plus the carried-open tasks (AE1's GMT-decode verification, benchmarks, multiplayer PoCs) — which also holds the current evidenced state.
 
 ## About Shovas
 
