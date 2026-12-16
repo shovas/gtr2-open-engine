@@ -41,11 +41,18 @@ SKIP_DONE=0
 # cases at once used to freeze one of them (carlog stuck at t 0.00, green=0, ai_path=0 - task S8) was
 # the shared X display and the default focus pause, and V6 fixed it: with --jobs > 1 every slot now
 # gets its own Xvfb and one case at a time on it. To run this script and smoke_rf1_wine.sh AT THE SAME
-# TIME, give them different --display bases (both default to :77).
+# TIME, give them different --display bases AND different wine prefixes (both default to :77 and to the
+# same shared prefix): V6 measured shared prefix + 3 displays = 1/3 cases crashed every iteration
+# (X BadWindow) while separate prefixes = 0/9 - so pass --wineprefix (or WINEPREFIX) for the second
+# script, or run either with --jobs > 1, which gives every slot its own prefix automatically.
 # `300` doubles the distance run, so the raw count doubles with it (measured: Donington 18 -> 36 with
 # ai_path 5653 -> 11500 m). S4 therefore reports the count PER SIMULATED KILOMETRE (crash_per_km) and lets
 # the raw threshold grow with the distance actually driven - never below CRASH_LOOP, so the raw number stays
 # the gate and a longer --timeout cannot fail a track that passes at the documented one.
+# AI4 (2026-12-15): the DISTANCE floor (ai_path >= 2000 m in 150 s) is load-sensitive - a floor failure at
+# low perf (~<= 15) on a busy host is a LOAD VICTIM, not a verdict: re-run the step when calm (or at
+# --jobs 1) and let that run decide; triage decides, not the sweep. Two recorded incidents: a co-tenant's
+# /tmp fill-up (ai_path 1892/1897, perf 11) and sanity's 17:17 summary - both passed on a calm re-run.
 CRASH_LOOP=25
 # The reference distance of the documented 150 s gate: the good tracks cover 3.4-5.6 km in it, and the
 # threshold is CRASH_LOOP exactly at this distance (below it the raw floor applies unchanged).
@@ -53,7 +60,10 @@ KM_REF=5.0
 
 usage() {
   cat <<EOF
-Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--cars csv|all] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S] [--skip-done]
+Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--cars csv|all] [--root PATH] [--dist DIR] [--wine PATH] [--wineprefix DIR] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S] [--skip-done]
+  --wineprefix DIR wine prefix for this run (default: the shared serial prefix, also overridable by the
+               WINEPREFIX env var). Give the OTHER smoke script its own prefix when running two at
+               once - V6 measured a shared prefix + split displays still crashing 1/3 of cases.
   --skip-done  resume: keep the verdicts already in \$LOGDIR/results/<idx> and run only the cases
                that have none (a fresh run without this flag clears that directory first).
                Verdicts always persist there - a killed run keeps them (W4).
@@ -82,6 +92,7 @@ while [[ $# -gt 0 ]]; do
     --root) ROOT="$2"; shift 2;;
     --dist) DIST_OVERRIDE="$2"; shift 2;;
     --wine) WINE_BIN="$2"; shift 2;;
+    --wineprefix) WINEPREFIX="$2"; shift 2;;
     --display) DISPLAY_NUM="$2"; shift 2;;
     --jobs) JOBS="$2"; shift 2;;
     --nice) NICE_N="$2"; shift 2;;

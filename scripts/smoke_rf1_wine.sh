@@ -41,11 +41,17 @@ DIST_OVERRIDE=""
 # cases at once used to freeze one of them (carlog stuck at t 0.00, green=0, ai_path=0 - task S8) was
 # the shared X display and the default focus pause, and V6 fixed it: with --jobs > 1 every slot now
 # gets its own Xvfb and one case at a time on it. To run this script and smoke_gtr2_wine.sh AT THE SAME
-# TIME, give them different --display bases (both default to :77).
+# TIME, give them different --display bases AND different wine prefixes (both default to :77 and to the
+# same shared prefix): V6 measured shared prefix + 3 displays = 1/3 cases crashed every iteration
+# (X BadWindow) while separate prefixes = 0/9 - so pass --wineprefix (or WINEPREFIX) for the second
+# script, or run either with --jobs > 1, which gives every slot its own prefix automatically.
 # `300` doubles the distance run, so the raw count can double with it. S4 therefore reports the count PER
 # SIMULATED KILOMETRE (crash_per_km) and lets the raw threshold grow with the distance actually driven -
 # never below CRASH_LOOP, so the raw number stays the gate and a longer --timeout cannot fail a run that
 # passes at the documented one.
+# AI4 (2026-12-15): the DISTANCE floor is load-sensitive like GTR2's - a floor failure at low perf on a
+# busy host is a LOAD VICTIM, not a verdict: re-run the step when calm and let that run decide (triage
+# decides, not the sweep; the recorded incidents are in smoke_gtr2_wine.sh's matching note).
 CRASH_LOOP=25
 # The reference distance of the documented 150 s gate: the good tracks cover 3.4-5.6 km in it, and the
 # threshold is CRASH_LOOP exactly at this distance (below it the raw floor applies unchanged).
@@ -53,7 +59,10 @@ KM_REF=5.0
 
 usage() {
   cat <<EOF
-Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--cars csv|all] [--root PATH] [--dist DIR] [--wine PATH] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S] [--skip-done]
+Usage: $0 [--mode quick|normal|full] [--tracks T1,T2,...] [--cars csv|all] [--root PATH] [--dist DIR] [--wine PATH] [--wineprefix DIR] [--display :N] [--jobs N] [--nice N] [--ionice N] [--timeout S] [--skip-done]
+  --wineprefix DIR wine prefix for this run (default: the shared serial prefix, also overridable by the
+               WINEPREFIX env var). Give the OTHER smoke script its own prefix when running two at
+               once - V6 measured a shared prefix + split displays still crashing 1/3 of cases.
   --tracks     comma-separated track names to keep from the mode's case list (unknown name = error);
                with --cars it names the reference track(s) instead (e.g. --tracks Toban_Long).
   --cars       THE CAR ROSTER SWEEP: rebuild the case list as --tracks x .veh files, ignoring --mode's
@@ -77,6 +86,7 @@ while [[ $# -gt 0 ]]; do
     --root) ROOT="$2"; shift 2;;
     --dist) DIST_OVERRIDE="$2"; shift 2;;
     --wine) WINE_BIN="$2"; shift 2;;
+    --wineprefix) WINEPREFIX="$2"; shift 2;;
     --display) DISPLAY_NUM="$2"; shift 2;;
     --jobs) JOBS="$2"; shift 2;;
     --nice) NICE_N="$2"; shift 2;;
