@@ -1,11 +1,13 @@
-# GTR2/GTL GMT material tail: verified layout vs the port's heuristics (B2 milestone)
+# GTR2/GTL GMT material tail: verified layout, now implemented (B2 milestone; AE1 verified 2026-12-15)
 
 ## What
-The port's GTR2/GTL GMT **material** parsing (`gmt2_read_materials`, `game/gmt.c:870`) is heuristic —
-the gap list's **B2** ("no GTR2 GMT spec exists; all GMT specs are RF1 2.20"). This topic is the
-clean-room analysis milestone over **owned** installs: what the bytes verifiably hold, what the port
-guesses, and what replacing the guesses needs. Mesh/vertex/index structure was already verified
-elsewhere (below); this is the **material tail** (file offset 0 → the object-list offset).
+The port's GTR2/GTL GMT **material** parsing (`gmt2_read_materials`, `game/gmt.c:870`) *was*
+heuristic — the gap list's **B2** ("no GTR2 GMT spec exists; all GMT specs are RF1 2.20"). This
+topic is the clean-room analysis milestone over **owned** installs — what the bytes verifiably
+hold — plus AE1's implementation status and what remains open. Mesh/vertex/index structure was
+already verified elsewhere (below); this is the **material tail** (file offset 0 → the object-list
+offset). **AE1 replaced the guesses with the decoded layout** (boundary walk `ba00ad4`, material
+decode `a3965a4`), **verified 2026-12-15** (see Verification).
 
 ## Sources (all read-only)
 - `/home/agentshare/gtr2-agent-conv/docs/gmt-format.md` — the observed-layout deep dive (mesh table
@@ -39,7 +41,7 @@ First material starts at **`tail+8`**.
 | +140 | 4 | power f32 (specular power: 1.0, 3.0, 5.0, 14.0 seen) |
 | +144/+148 | 8 | two u32 (0/1 seen) — open |
 | +152 | 3×264 | **level blocks L0, L1, L2** (below) |
-| +944 | ~172×N | **stage/texture records** (below); `152+792+N*172` ≈ record end; a 28-byte inter-record question is open (see below) |
+| +944 | ~172×N | **stage/texture records** (below); `152+792+N*172` ≈ record end + a 28-byte trailer — the boundary rule below resolves it |
 
 ### Level block (264 B, at +152/+416/+680)
 - **+0: shader name** (64 B) — the **real** names are in the file: `L0DIFFUSET0`, `L0NOLIGHTING`,
@@ -75,42 +77,72 @@ First material starts at **`tail+8`**.
 count up to 20 seen (`TREE12.GMT`: 20 materials, 60 shader strings); `AMBULANCE00`: 4 with distinct
 shaders per material (`L0NOLIGHTING`/`L1DIFFUSET0`/`L2USEVERTEXPIXEL`…).
 
-## Port status today (`gmt2_read_materials` + `parse_gtr2_plain`)
-Heuristics (the gap row's list, all confirmed in code): material starts by 'L0' string or **equal
-split**; texture name by probe (stage-3-first offsets `152+si*264`, +28/+200) or **"material name
-as DDS"**; **one forced stage** `L0DIFFUSET0`; **chroma guessed from the material name**
-(FENCE/TREE/CROWD… → `GMT_STAGE_KEY`); **one UV pair only** (stream2 +4/+8); no cube/spec/bump
-stages; no blends/flags (material header's real flags/blends/power at +64..+140 are **read-verified
-unused**); identity matrix; `default.dds` fallback. GTR2's vertex loop bakes pair 0 directly
-(`parse_gtr2_plain`, dst[6]/dst[7]) — `uv_set` never consulted (B3's scan: 0 probe lines from GTR2).
+## Port status (post-AE1 — the decoded layout is live, verified 2026-12-15)
+Implemented by AE1 (`ba00ad4` boundary walk + `a3965a4` material decode):
+- **Boundaries**: `gmt2_find_mat_starts` walks with the `152 + 3×264 + N×172 + 28` rule
+  (`gmt2_stage_looks` / `gmt2_mat_looks` / `gmt2_walk_starts`); the 'L0'/equal-split heuristic
+  survives only as the last resort for a file with no `L<digit>` block (13 corpus outliers are
+  the regression set).
+- **Shader names**: the three real level-block names are read and reach program selection
+  (`L0NOLIGHTING`, `L0CMAPT0`, `L0DIFFUSET0T1`, `L0SPECULART0`, `L01`…`L04`, …), with
+  `L0DIFFUSET0` only as the fallback when the level block carries no name.
+- **Stage records** are parsed into `stages[]` (texture +28, flags +92, mip_levels +96, type
+  +104, op +108, factor +112; `GMT_MAX_STAGES` cap; explicit `p+172<=raw_size` guard) —
+  `stage_count = N`, base texture on `m->texture`.
+- **Colour key** comes from the record's `0x80` key bit (BUSH `0x98` keys, BUSH1ALP `0x18`
+  does not); the name-guess chroma survives only on the no-record path where flags are unknown.
+- **Header** flags/blend/power (+64..+140, RF1-verified offsets) are consumed.
+Remaining heuristics, each deliberate: **`levels[0].count = 1`** — the level-to-stage binding the
+port has always done, kept until the open question below is answered (stage_count = N feeds the
+loaders, the drawn level still binds one stage); the no-record name-guess chroma; the
+equal-split last resort; identity matrix on this layout (`gmt.c:1110`); the UV-stream "prefer
+stream2" choice in `parse_gtr2_plain` (geometry UVs, not this material tail).
 
-## What replacing the guesses needs (the implementation scope, AE1)
-1. **Deterministic material boundaries** — **rule found (2026-12-15)**: `152 + 3×264 + N×172 + 28`
-   per material, 99.3% over 717 files (see the boundary-rule note above); implement it as
-   start[i+1] = start[i] + size with N found by a stage-record walk, and keep the 13 outliers as
-   the regression set (fall back to the old L0/equal-split only for those, recorded).
-2. **Read the real shader names** (they are already at level-block +0) → stage roles + UV selectors
-   (`T0`/`XT1T2`) instead of the forced `L0DIFFUSET0`.
-3. **Parse the stage records** (texture + params + the type at level-block +256) → real
-   multi-stage materials (base/spec/bump/add), killing the name-guess chroma (find/confirm the key
-   field) and enabling `GMT_STAGE_KEY` from data.
-4. Material header: consume flags/blend/power (verified offsets) for the renderer.
-5. Keep pixel truth external: per the mission, visual validation needs a capture host (not here);
-   verification = load/smoke suites + structural round-trips.
+## What replacing the guesses needed (AE1's implementation scope — all items DONE, verified 2026-12-15)
+1. **Deterministic material boundaries** — **done** (`ba00ad4`): the `152 + 3×264 + N×172 + 28`
+   rule walked per material, equal-split only as the last resort for files with no `L<digit>`
+   block; 13 corpus outliers stay the regression set (recorded).
+2. **Real shader names** (level-block +0) → stage roles + UV selectors (`T0`/`XT1T2`) instead of
+   the forced `L0DIFFUSET0` — **done** (`a3965a4`), fallback kept only when the block has no name.
+3. **Stage records parsed** (texture + params + the type at level-block +256) → real multi-stage
+   materials, key from the record's `0x80` bit instead of the name guess — **done** (`a3965a4`);
+   `stage_count = N` with `levels[0].count` deliberately still 1 (the open question below).
+4. **Material header** flags/blend/power consumed — **done** (`a3965a4`).
+5. **Pixel truth external** — unchanged: visual validation needs a capture host (not here);
+   verification = the gate smokes + the structural census diff (below).
+
+## Verification (AE1, 2026-12-15 — `evidence/ae1_verify/`)
+One chain at `e9a6f15`: `check_limits` → `build_pc_linux.sh` (RC=0) → **GTR2 `--mode normal
+--timeout 150 --jobs 1`: 3/3 PASS** (Donington/Barcelona/Dubai, `begin=1 green=1
+player-crash=0 nan-pose=0`, `programs 12 (failed 0)` on every case, **0 texture-not-loaded**)
+→ **RF1 quick control 1/1 PASS** (Toban, untouched path) → a `gmtsurvey` GTR2 race case
+(4Dubai/Viper: 45,859 census lines, `session: Race begins` + 68 `perf drive`) →
+`gmtsurvey_diff.py` vs the pre-AE1 AC4 census: **569 materials changed, 0 added, 0 removed**
+(before 15,790 lines → after 45,859). The decode is visible in the data: 13+ distinct shader
+families now reach program selection (4,166 `L0DIFFUSET0` fallback/legit, 1,019 `L0NOLIGHTING`,
+965 `L0SPECULART0`, 529 `L0CMAPT0`, 515 `L0DIFFUSET0T1`, 512 `L0DIFFUSET0XT1`, `L01`…`L04`,
+`L0SKYMAPT0`), stage `type` values 0–21 (pre-AE1: all `type=1`), `op=1/3`, `aref=1`, non-zero
+`flags` (e.g. `0x20018`, `0x20098` — A1's mip-filter bits live in the decoded flags). The
+census run's RC=124 is the 420 s timeout killing an autotest that runs until killed, not a
+failure. **No shader-program regressions anywhere** (`failed [1-9]` = zero matches).
 
 ## Open questions (recorded, not guessed)
 - Tail prelude h0/h1; file-header flags at +4 (bits in `0x06000020`, semantics unconfirmed).
-- Stage-record exact size (172 vs the 200 B tail) and the 28-byte gap; every parameter word
-  (+92 cluster) beyond the mip-flag reading.
-- Which stage records belong to which level block (the sampler rule "sN reads stage first+N of the
-  level" is RF1-spec knowledge; GTR2 mapping unproven).
-- The chroma/key field's real location; the 4 UV sets' storage (stream2/stream3 ends exist in
-  `gmt_format`'s mesh record: `vertex_block2_offset`, `stream2_end`, `stream3_end`).
+- **Which stage records belong to which level block** (the sampler rule "sN reads stage first+N
+  of the level" is RF1-spec knowledge; GTR2 mapping unproven) — the binding reason `levels[0].count`
+  stays 1 while `stage_count = N`.
+- The 4 UV sets' storage (stream2/stream3 ends exist in `gmt_format`'s mesh record:
+  `vertex_block2_offset`, `stream2_end`, `stream3_end`); `uv_set` is still never consulted by
+  GTR2's vertex loop (bakes pair 0 — B3's scan: 0 probe lines).
+- Every stage-record parameter word beyond the decoded set (flags/mip/type/op/factor/key at
+  +92…+112 are read; the rest of the `+92` cluster and `+24`'s present-flag reading are not).
 - One encrypted outlier corpus file (the rainscreen, `gmt-format.md`) — not our parser's path.
+Closed by AE1: the stage-record size (172-byte walk; the 28-byte trailer is part of the boundary
+formula) and the chroma/key field's real location (the record's `0x80` key bit at +92).
 
 ## Cross-references
 - Gap list B2 (`evidence/y1_fidelity_gaps.md`); mission workstreams Y1/B3 (done — rank rule) and
-  AE1 (implementation).
+  **AE1 (done — verified 2026-12-15, `evidence/ae1_verify/ae1_verify.log`)**.
 - `knowledge/topics/gtr2-mas-gmotormas10.md` (the archive container these GMTs live in),
   `autotest-log-forensics.md` (probe method), RF1 side: `docs/specs/spec_modeles_voiture.md` §4,
   `spec_shaders*.md`.

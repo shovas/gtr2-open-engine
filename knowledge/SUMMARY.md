@@ -20,10 +20,10 @@
 ## Open questions (live)
 - A two-instance multiplayer race on this host (AA2) and the netsim trial (AA3) - `topics/multiplayer-state.md`.
 - Whether Zhuhai's 0.83 m grid drop is correct-by-content or a missing raised floor - `topics/gtr2-ground-hat.md`.
-- Whether GTR2Steam holds mods/custom content beyond stock (Y2 packed only a stock car) - `topics/local-test-installs.md`.
-- The f64 + SC-fix run at the gate protocol was never made - `topics/gtr2-ground-hat.md`.
+- Whether GTR2Steam holds mods/custom content beyond stock (Y2 packed only a stock car) - `topics/local-test-installs.md` (the stock install has **no `Mods/` directory**, checked 2026-12-15; a pristine-stock diff still has no reference).
 
 ## Resolved (was open)
+- ~~The f64 + SC-fix run at the gate protocol was never made~~ **Made and settled (2026-12-12 record, re-checked 2026-12-15):** the run was executed at gate-2 protocol and is what settled the question — `1/7/0 — 3/3 PASS` vs byte 8's `15/2/17`, table in `topics/gtr2-ground-hat.md`; the field is live in `game/track.c:1354` (`memcpy(&y, r + 4, 8)`). The topic's old "honest caveat" and its Remaining line were stale and are corrected.
 - ~~Exact first GTR2-vs-rF1 deltas~~ **Largely answered 2026-12-11..14** by `topics/gtr2-car-physics-files.md`, `topics/gtr2-menu-profile-flow.md`, `topics/gtr2-grid-placement.md`, `topics/gtr2-ground-hat.md` (evidence collected from `GTR2Steam`).
 - ~~When/where to create writable local copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (outside git).~~ **Resolved:** they exist under `${TMPDIR:-/tmp}/open-gtr2/game-installs/` (every Wine smoke runs from them; `docs/PLAN.md` Phase 3 ticked, `topics/wine-setup.md` "Writable game copies").
 - ~~Which duplicate local tool repo copies are authoritative for edits.~~ **Resolved as a default:** every duplicate is **read-only** unless a copy is explicitly designated in a recorded decision (`topics/authoritative-copies.md`); nothing is edited in a duplicate by default.

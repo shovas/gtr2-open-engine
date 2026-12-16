@@ -549,17 +549,19 @@ real holes too (Donington 15 → 68 in one A/B). **Reverted to byte 8** — the 
 gate-validated final artifacts (4/15/0) — and `ship_leaf()` now carries a KNOWN ISSUE comment saying all
 of this.
 
-**Honest caveat:** the clean A/B is incomplete. The f64 run also lacked the re-homed safety-car fix and
-still beat byte 8 on Donington (15 vs 48 at 200 s); an **f64 + SC-fix run at the gate protocol
-(`--timeout 150`) was never made** and is a cheap experiment (one `memcpy`, one smoke) before this is
-settled either way. What the runs did prove: the sky cars (y 20–474) are **not** produced by byte-8 ship
-answers (they cannot exceed 2.75), so a second, unidentified launch/placement source exists — the
-displaced `gridplace`/`gridstage` probes are the forensics for it.
+**Honest caveat (SUPERSEDED 2026-12-15 — the run was made; the table above records it):** the clean
+A/B was incomplete at the time of writing: the f64 run also lacked the re-homed safety-car fix and
+still beat byte 8 on Donington (15 vs 48 at 200 s); the **f64 + SC-fix run at the gate protocol
+(`--timeout 150`)** — then called "a cheap experiment before this is settled" — was subsequently
+made and settled it (`1/7/0 — 3/3 PASS` above). What the earlier runs did prove: the sky cars
+(y 20–474) are **not** produced by byte-8 ship answers (they cannot exceed 2.75), so a second,
+unidentified launch/placement source exists — the displaced `gridplace`/`gridstage` probes are the
+forensics for it.
 
-**Open design question before the f64 field can return:** how to tell a *hole* (ship answer ≈ our
-surrounding ground — accept) from a *coverage difference* (stand/roof, metres above anything of ours —
-reject). Candidate not yet tried: proximity to the AIW corridor (holes are on the line, stands beside it).
-Then re-run K10's fourteen.
+**Coverage-vs-hole discrimination (for any future re-run; the f64 field itself already returned):**
+how to tell a *hole* (ship answer ≈ our surrounding ground — accept) from a *coverage difference*
+(stand/roof, metres above anything of ours — reject). Candidate not yet tried: proximity to the AIW
+corridor (holes are on the line, stands beside it).
 
 Evidence: `evidence/p3_gtr2_normal{3,4,5,6,7}.txt`; session handoff in `docs/MISSION.md`.
 
@@ -591,6 +593,6 @@ autotest run) against the shipped `HAT_Dedicated/4Zhuhai.hat`:
   tracks 3/3, K10's fourteen re-run (12 PASS / 2 FAIL) and a byte-8 control at the same HEAD isolating
   Zhuhai's 160 → 0. **Still open from that item:** whether Zhuhai's 0.83 m grid drop is correct-by-content
   or a missing raised floor (the AIW plants cars at y = 0.83 while both grounds say ≈ 0.001).
-- K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) **answered: our ground has holes the game's HAT does not - `:172` + coverage tables; the open remainder is the f64-return gate-protocol run** — separate from the
+- K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) **answered: our ground has holes the game's HAT does not - `:172` + coverage tables; the f64-return gate-protocol run was made and settled too (table above, 3/3 PASS)** — separate from the
   green-launch cause, which is now identified in `gtr2-grid-placement.md`.
 - Native Windows 10/11 GUI click-through (no Windows host here).
