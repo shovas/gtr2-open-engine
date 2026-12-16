@@ -225,6 +225,7 @@ void mount_entries(int ai) {
             else a->packed++;
             if (!e->readable) a->unread++;
             if (ends_with_ci(seg, ".veh")) a->veh++;
+            else if (ends_with_ci(seg, ".car")) a->car++; /* GTR2's car files (Y8: counted, never silently 0) */
             else if (ends_with_ci(seg, ".gdb")) a->gdb++;
             else if (ends_with_ci(seg, ".rfm")) a->rfm++;
         }

@@ -924,11 +924,16 @@ static void archives_log(ModfsLog log) {
     for (i = 0; i < g_modfs.arc_n; i++) {
         Arc *a = &g_modfs.arcs[i];
         char where[600];
+        char cars[40];
         size_t at = 0;
         int m;
         for (m = 0; m < a->mount_n && at < sizeof(where); m++)
             at += (size_t)snprintf(where + at, sizeof(where) - at, "%s\"%s\" as %s%s", m ? ", " : "", a->mounts[m].from[0] ? a->mounts[m].from : "its top",
                                    a->mounts[m].to[0] ? "" : "the game's folder", a->mounts[m].to);
+        /* Y8: GTR2's .car files are counted too - only appended when there are some, so RF1's
+           archives keep their exact line (the counter used to read 0 VEH for a full GTR2 mod). */
+        if (a->car) snprintf(cars, sizeof(cars), ", %d CAR", a->car);
+        else cars[0] = 0;
         if (a->showroom) {
             /* (rooms_mount said what it is; its files only here) */
             snprintf(line, sizeof(line), "mods: Showrooms/%s: %s, %.1f MiB, %d file%s mounted as %s (a showroom only, never a mod)", a->name,
@@ -936,15 +941,15 @@ static void archives_log(ModfsLog log) {
         } else if (a->kind == ARC_DIR) {
             snprintf(line, sizeof(line),
                      "mods: %s%s/: folder, %.1f MiB, %d file%s mounted (read in place, as they are at each opening: a mod "
-                     "being edited, offline; walked in %.1f ms), %s; brings %d VEH, %d GDB, %d rFm",
+                     "being edited, offline; walked in %.1f ms), %s; brings %d VEH%s, %d GDB, %d rFm",
                      place_shown(a->place), a->name, (double)a->size / 1048576.0, a->files, a->files == 1 ? "" : "s",
-                     a->walk_ms, where, a->veh, a->gdb, a->rfm);
+                     a->walk_ms, where, a->veh, cars, a->gdb, a->rfm);
         } else {
             snprintf(line, sizeof(line),
                      "mods: %s%s: zip, %.1f MiB, %d file%s mounted (stored %d, read in place; compressed %d, unpacked once "
-                     "into the cache), %s; brings %d VEH, %d GDB, %d rFm",
+                     "into the cache), %s; brings %d VEH%s, %d GDB, %d rFm",
                      place_shown(a->place), a->name, (double)a->size / 1048576.0, a->files, a->files == 1 ? "" : "s",
-                     a->stored, a->packed, where, a->veh, a->gdb, a->rfm);
+                     a->stored, a->packed, where, a->veh, cars, a->gdb, a->rfm);
         }
         log(line);
         if (a->unread) {

@@ -42,7 +42,7 @@ typedef struct Arc {
     int cache_made;         /* its cache folder and its stamp written in this run (under g_modfs.unpack) */
     int files, stored, packed, unread, shadowed, replaced;
     int aside;              /* entries made over another archive's file that is not at their path: not mounted */
-    int veh, gdb, rfm;
+    int veh, car, gdb, rfm;
     double walk_ms;         /* a folder (ARC_DIR): its walk */
     int showroom;           /* a pack of Mods/Showrooms: mounted only as Mods/Showrooms/<its name>/ (modfs_showroom) */
     char rel[MODFS_SESSION_PATH]; /* a session's copy of a server's archive (modfs_session): its path under Mods */

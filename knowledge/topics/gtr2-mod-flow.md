@@ -39,9 +39,11 @@ it resolved through the archive's folder mapping, which is the proof.
 
 ## Nuances worth knowing (recorded, not defects)
 
-- **`brings 0 VEH`** for a GTR2 archive: the counter counts rFactor's `.veh` files; GTR2's cars are
-  `.car` under `GameData/Teams/…`, so the count reads 0 while the mount and the resolution are real.
-  Cosmetic log wording only — no code change without a need.
+- **`brings 0 VEH` for a GTR2 archive — FIXED 2026-12-16 (Y8):** the counter used to count only
+  rFactor's `.veh` files, so a full GTR2 archive read 0 while the mount and the resolution were
+  real; it now counts `.car` too and appends them only when present — the same fixture logs
+  `brings 0 VEH, 1 CAR, 0 GDB, 0 rFm`, and RF1's lines stay byte-identical (the segment is
+  conditional). The historical line above is what the 2026-12-14 run printed.
 - **Packing only the `.car`** leaves its optional siblings (`1.DDS`, `1.TGA` — the log says
   `texture: 1.DDS not found: car …`) unbacked; the race still ran because the `.car`'s
   `Graphics=`/`HDVehicle=`/`Sounds=` resolve through the shared window to the original folder's
