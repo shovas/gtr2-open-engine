@@ -52,5 +52,6 @@ measured on this host (evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/v6_per_case
    wine-level, not smoke-script level.
 
 Validated at the gate protocol: GTR2 `--mode normal --timeout 150 --jobs 3` → **3/3 PASS twice in a
-row**; RF1 `--jobs 2` → 2/2 PASS; serial `--jobs 1` unchanged (PASS). Never run two smoke *scripts* (or give them different `--display` bases - the smoke scripts' note - which makes concurrent scripts safe).
-concurrently on the same display base — both default to `:77`; give one a different `--display`.
+row**; RF1 `--jobs 2` → 2/2 PASS; serial `--jobs 1` unchanged (PASS). **Never run two smoke scripts
+concurrently on the same display base** — both default to `:77`; give one a different `--display` (the
+smoke scripts' own note), which together with per-slot prefixes (V6) is what makes concurrent scripts safe.

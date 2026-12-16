@@ -18,11 +18,11 @@ Use **Option B+: import a clean Open-rFactor baseline snapshot into this repo, t
 - Mark Open-GTR2 as modified/different (name/notices/docs); do not present as Open-rFactor release. **Done 2026-12-11:** `game/project.h`'s `PROJECT_MODIFIED` is `Open-GTR2` — the log opens `Open-GTR2, modified from Open-rFactor, ...` (NOTICE 7(b)/(c); verified by rebuild + RF1 quick smoke). Note: upstream relicensed 0.8.1+ to MPL-2.0; our 0.8.0 baseline was GPL until the 2026-12-11 rebase merged 0.8.1 and the tree became MPL-2.0 — see `upstream-licensing.md`.
 - Record imported upstream version/commit in `CHANGES.md` and knowledge.
 
-## MVP (proposed)
-1. Buildable PC baseline from imported Open-rFactor code (Windows toolchain).
-2. Run against RF1Vanilla copy as regression baseline.
-3. Add GTR2 install detection/content loading slice (read-only `../isimotor/GTR2Steam` copy) behind explicit port toggles.
-4. Reach menu / basic session load for GTR2 evidence capture.
+## MVP (proposed 2026-12-08 — **ACHIEVED**; kept as the historical record)
+1. Buildable PC baseline from imported Open-rFactor code (Windows toolchain). **→ done (zig cross-build + local pure-MSVC under Wine).**
+2. Run against RF1Vanilla copy as regression baseline. **→ done (the RF1 race/drive smokes; still the standing control).**
+3. Add GTR2 install detection/content loading slice (read-only `../isimotor/GTR2Steam` copy) behind explicit port toggles. **→ done.**
+4. Reach menu / basic session load for GTR2 evidence capture. **→ done, and far past it: GTR2's own menus/profile flow load, the click-through reaches a race, all 34 tracks and 145 cars have raced; the release mission closed at `23394cd` (`docs/MISSION_ARCHIVE.md`).**
 
 ## First GTR2 deltas to investigate
 - Root marker/config differences (`UIData/UI.OSC` vs GTR2 layout), executable/config naming.

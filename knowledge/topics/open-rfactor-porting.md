@@ -16,9 +16,14 @@ Reference notes for adapting Open-rFactor (`../Open-rFactor`) into Open-GTR2.
 - Keep port additions explicit (port.h-style toggles) and evidence-backed.
 - First adaptation targets likely: install detection/root markers (`UIData`/`.osc`/GTR2 equivalents), content paths, packaging, menu/UI text/assets, then format deltas.
 
-## Open questions
-- GTR2 install root markers and minimal files needed for boot/menu.
-- Which Open-rFactor assumptions are rFactor-specific vs ISI-generic (file names, shaders, vehicle/track formats). 
+## Open questions — status 2026-12-15
+- GTR2 install root markers and minimal files needed for boot/menu — **answered by practice**: see
+  `gtr2-menu-profile-flow.md` (the 51-layer menu loads, the profile flow) and `local-test-installs.md`
+  (layout + measured sizes); this line stays only as the pointer.
+- Which Open-rFactor assumptions are rFactor-specific vs ISI-generic (file names, shaders, vehicle/track
+  formats) — **largely answerable from the fidelity gap list** (`evidence/y1_fidelity_gaps.md`, mirrored
+  under `$HOME/open-gtr2-backups/`): its A/B rows are exactly the spec-vs-code deltas, and every one is
+  dispositioned; no open remainder identified beyond the recorded-external pixel parity.
 
 ## Sources
 - `../Open-rFactor/README.md`

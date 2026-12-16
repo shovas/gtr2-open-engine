@@ -19,7 +19,13 @@ When testing needs writable runs, copy to a local path outside repo (example pat
 - Method: `rsync -a --info=progress2 <src>/ <dst>/` (or equivalent) then run against copy; keep source untouched.
 - Validation: key executable + `GameData/` + `UIData/`/config present; record copy path and hash/size summary in a local log (not in git).
 
-## Open questions
-- Exact free-space requirements for full copies (measure before copy).
-- Minimal subset for engine boot tests (avoid full copy if possible).
-- Whether GTR2Steam has mods/custom content beyond stock (inspect before using as baseline). 
+## Open questions — answered 2026-12-15 (measured, not assumed)
+- **Full-copy sizes (was: exact free-space requirements):** `du -sh` → **GTR2Steam 6.0 G, RF1Vanilla 1.5 G**
+  (≈7.5 G for both, plus headroom; the copies under `${TMPDIR:-/tmp}/open-gtr2/game-installs/` are exactly these).
+- **Mods/custom content (was: does GTR2Steam hold mods beyond stock):** the stock install has **no `Mods/`
+  directory at all** (checked 2026-12-15) and `UserData/` holds only a profile + logs — nothing custom is
+  installed; a full GameData-vs-stock diff stays impossible (no pristine-stock reference), which is the honest
+  remainder.
+- **Minimal boot subset (partly answered):** menu loads need `GameData` + `UIData` + the root config
+  (`topics/gtr2-menu-profile-flow.md`); since full writable copies already exist and are cheap on this host,
+  the subset question is no longer pressing — recorded as answered-by-practice with the pointer above.

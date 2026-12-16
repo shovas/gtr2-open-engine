@@ -1,5 +1,28 @@
 # Knowledge Changelog
 
+## 2026-12-15 23:20:00 -0500
+
+- **AH2 closed — every knowledge round-3 finding dispositioned (all ten items):** beyond the
+  earlier entries — the three **new topics**: **`gtr2-fidelity-gap-list.md`** (the master
+  spec↔code record: what `evidence/y1_fidelity_gaps.md` holds, its A/B/C shape, the
+  fixed/measured-zero/recorded dispositions, and where the durable mirror is),
+  **`gtr2-texture-pipeline.md`** (B1's fixed `.DDS`-first search order, A1's live mip-filter
+  flags, A2's `w68` cap census 19,572/5,304/1,107 → the end-to-end clamp with 106 live
+  truncations, A3's measured-zero, the 4096/8192 limits), and
+  **`roster-sweep-methodology.md`** (case selection incl. RF1's `-iname` gdb quirk, persistent
+  verdicts + `--skip-done`, the clamped jobs, **the two-run rule**, and the closed verdicts:
+  GTR2 145/145 + 34/34 + Zhuhai 144/145, RF1 271/272 with AC3's stocklist correction) — all
+  three indexed, and INDEX row 19's roster keywords now resolve into the roster topic. Also:
+  `local-test-installs.md`'s three open questions answered with measured numbers (6.0 G / 1.5 G,
+  no `Mods/` directory, subset answered-by-practice); the **MVP historical-marked**
+  (`codebase-strategy.md`'s four items each carry its "→ done" and `SUMMARY.md` calls it
+  achieved); the two stale headings re-pointed (`gtr2-safety-car-and-traffic.md`'s "Still open
+  (mechanism 2)" and `gtr2-grid-placement.md`'s "Open / next" now cite the inherited-gap
+  verdicts); and the small cleanups (`wine-setup.md`'s split sentence repaired,
+  `wtcc_bf.h`'s licence-header question **closed — the file carries none**,
+  `open-rfactor-porting.md`'s open questions answered-by-pointer to the menu-flow topic and the
+  gap list).
+
 ## 2026-12-15 22:35:00 -0500
 
 - **AE1 verified and closed (2026-12-15):** the GTR2 GMT material decode passed its full chain at `e9a6f15` — build RC=0 → **GTR2 normal gate 3/3 PASS** (`programs 12 (failed 0)` every case, 0 texture-not-loaded) → **RF1 quick control 1/1 PASS** → a `gmtsurvey` race census (45,859 lines vs the pre-AE1 15,790) whose diff shows **569 materials changed, 0 added, 0 removed**: 13+ real shader families now reach program selection (`L0NOLIGHTING`, `L0SPECULART0`, `L0CMAPT0`, `L0DIFFUSET0T1/XT1`, `L01`…`L04`, …), stage `type` 0–21 (was all 1), `op`/`aref`/`flags` decoded (`evidence/ae1_verify/`). `topics/gtr2-gmt-format.md` re-triaged to post-AE1: "Port status today" → the implemented layout + the deliberate remaining heuristics, the AE1 scope list marked done, a Verification section added, and the open questions narrowed (**closed:** stage-record size, chroma/key location = the record's `0x80` bit; **kept open:** level-to-stage binding — why `levels[0].count` stays 1 —, the 4 UV sets' storage, the tail prelude, the parameter words beyond the decoded set). `INDEX.md`'s GMT row updated with it.

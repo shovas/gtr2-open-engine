@@ -65,7 +65,7 @@ everywhere; a parked one stays solid only where it is known to be off the line.
 Smokes after the fix: GTR2 quick PASS (`crash-track=3`, `ai_path=5590`), GTR2 normal
 Donington PASS (`12`) and Dubai PASS (`0`), RF1 quick PASS (`crash-track=0`, `ai_path=4667`).
 
-## Still open (mechanism 2 — the surface holes)
+## Mechanism 2 — the surface holes (triaged: inherited content gaps — verdicts in `gtr2-ground-hat.md`)
 Barcelona failed its smoke then (superseded: the gates now run green - GTR2 3/3, W12): 19 relocations, 5 of them the player, looping at a **new scene
 gap at (−390, −196)** — `hatdump` shows **0 input and 0 output triangles** covering it, i.e. the
 scene has no HATTarget geometry there (inherited gap, like (−474, −195)). Other hot spots:

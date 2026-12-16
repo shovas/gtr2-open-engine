@@ -128,8 +128,9 @@ items above were done under it, with these corrections to what they assumed:**
 
 ## Uncertainties
 
-- Whether wtcced's `wtcc_bf.h` itself carries a licence header (only its content was read); the corrected
-  provenance statement should cite both the di-mgt "freely distributed" note and wtcced's GPL-2.0-or-later
-  headers.
+- Whether wtcced's `wtcc_bf.h` itself carries a licence header — **answered 2026-12-15: it carries none** (the
+  file begins directly with `static const UWORD32 bfp[]`; checked at `/tmp/open-gtr2/wtcced/wtcc_bf.h`). The
+  corrected provenance statement should still cite both the di-mgt "freely distributed" note and wtcced's
+  GPL-2.0-or-later headers elsewhere in the tool.
 - GPL-2.0-or-later code inside a GPL-3.0-or-later binary is lawful by the "or later" election; a
-  professional opinion is advisable before any commercial use.
+  professional opinion is advisable before any commercial use. **(Stays external — recorded.)**

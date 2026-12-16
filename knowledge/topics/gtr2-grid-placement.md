@@ -174,7 +174,7 @@ Safety was checked before cutting: all **73 EXPO-only mesh names** are `_EXPO` /
 
 **Result:** GTR2 normal `pass=3 fail=0` (was 0/3), RF1 normal 2/2 PASS, UI smoke PASS.
 
-## Open / next
+## Open / next (mechanism 2 **triaged 2026-12-13/15: inherited content gaps** — `gtr2-ground-hat.md:409/:574`, AC5's hole-check; what remains open below is the probes' upkeep and the two unexplained items)
 
 - **Mechanism 2 only** (mechanism 1 above is fixed): the Zhuhai/Monza/Spa/Dubai surface holes,
   plus two Donington defects found while verifying — a real hole at **(721.4, 83.4) with 0 HAT

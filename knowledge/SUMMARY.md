@@ -15,7 +15,7 @@
 ## Decisions (2026-12-08)
 - License baseline: **MPL-2.0 for the code and CC BY-SA 4.0 for docs/knowledge** since the 2026-12-11 rebase onto Open-rFactor 0.8.1 (Option B, `topics/upstream-licensing.md`); the original 2026-12-08 decision was GPL-3.0-or-later and applied until then. Upstream attribution/NOTICE obligations preserved either way (`LICENSE`, `NOTICE`).
 - Codebase strategy: import clean Open-rFactor baseline snapshot into this repo, then adapt for GTR2 (see `topics/codebase-strategy.md`).
-- MVP: buildable PC baseline, RF1 regression, then GTR2 install/content-loading slice behind explicit port toggles.
+- MVP (historical record — **achieved**): buildable PC baseline, RF1 regression, then GTR2 install/content-loading slice behind explicit port toggles; the release mission closed at `23394cd` and GTR2 now races all 34 tracks and all 145 cars (`../docs/MISSION.md`, `topics/codebase-strategy.md`).
 
 ## Open questions (live)
 - A two-instance multiplayer race on this host (AA2) and the netsim trial (AA3) - `topics/multiplayer-state.md`.
