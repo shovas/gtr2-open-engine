@@ -38,8 +38,13 @@ external. Mission tasks AA2–AA4 work from it.
   60 Hz / 0.00 % loss). The PoC script and logs: `evidence/aa2/`; the run found and fixed the
   download-protocol double-slash bug (`game/netdl_host.c`, `968b760`).
 - **Still never exercised in this checkout's evidence:** `tools/natsim.py`, `tools/netgap.py`,
-  `tools/netdht/`, and (until AA3) `tools/netsim.py` — upstream's trial tools; plus two PCs / two
-  Internet lines (the external tester's) and host migration.
+  `tools/netdht/` (upstream's trial tools; **`tools/netsim.py` HAS now run — AA3, 2026-12-16**,
+  see below), plus two PCs / two Internet lines (the external tester's) and host migration.
+- **The netsim trial (AA3, 2026-12-16):** the AA2 PoC rerun through the relay at +60 ms RTT /
+  10 ms jitter / 2 % loss (seed 42) — **both instances raced the full window** (relay counts:
+  44/1704 up and 72/3885 down dropped ≈ the profile; host rtt 123–144 ms, 1.84–1.88 % observed
+  loss, the rate controller adapting 60 → 6 Hz with 13–32 reductions; no refusals or disconnects).
+  Evidence: `evidence/aa3/`.
 
 ## Tools available on this host
 
