@@ -1,0 +1,258 @@
+#!/usr/bin/env bash
+# am_diff.sh — AM1/M2: one reusable runner, both engines, same content, one isolated behavior
+# (0 -> 100 km/h standing-start acceleration), N repeats, spread reported.
+#
+#   scripts/am_diff.sh --engine port     [--n 3]   # Open-GTR2 via rfpc.exe autotest + carlog
+#   scripts/am_diff.sh --engine original [--n 3]   # original GTR2 via UI nav + ffmpeg + speedo OCR
+#   scripts/am_diff.sh --report                    # combine evidence/am_diff/{port,original}/run*/ into a table
+#
+# Same content on both sides: track 4Imol (Imola), car 03064_NGT_PORSCHE_GT3.car (996 GT3 RS —
+# the class default physics; team cars differ in livery only, diff-verified), standing start,
+# full throttle held. t0 = first sample with speed > 0.5 km/h; t100 = first sample >= 100 km/h.
+# Known deviation (recorded in the report): the original starts at the pit-exit lane, the port
+# on the grid — both stationary on the same asphalt; if the original's speed caps below 100
+# (pit limiter), rerun with the grid start (Start Mode=0 profile edit) — see --help note.
+set -u
+ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
+SCRATCH="${TMPDIR:-/tmp}/open-gtr2"
+ROOT="$SCRATCH/game-installs/GTR2Steam"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+EV="$SCRATCH/evidence/am_diff"
+WINE="$HOME/wine/bin/wine"
+PREFIX="$SCRATCH/wineprefix-gtr2"
+X="$SCRATCH/xdotool/usr/bin/xdotool"
+export LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+D=:99
+TRACK=4Imol
+VEH=03064_NGT_PORSCHE_GT3.car
+
+ENGINE="" N=3
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --engine) ENGINE="$2"; shift 2;;
+    --n) N="$2"; shift 2;;
+    --report) ENGINE=report; shift;;
+    *) echo "unknown arg: $1" >&2; exit 2;;
+  esac
+done
+say() { printf '%s %s\n' "$(date +%T)" "$*"; }
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+# ---------------------------------------------------------------- port mode
+run_port() {
+  local i rundir
+  for i in $(seq 1 "$N"); do
+    rundir="$EV/port/run$i"
+    rm -rf "$rundir"; mkdir -p "$rundir"
+    # seed the render caches the smoke uses (fresh dirs render nothing without the SPIR-V set;
+    # carlog works either way but keep the run faithful to the smoke recipe)
+    mkdir -p "$REPO/dist/rfpc/run/am1_$i"
+    cp -r "$REPO/dist/rfpc/run/cache" "$REPO/dist/rfpc/run/am1_$i/" 2>/dev/null || true
+    cat > "$REPO/dist/rfpc/run/am1_$i/autotest.txt" <<EOF
+track=$TRACK
+veh=$VEH
+race
+drive
+carlog
+cmd=Accelerate@8+14
+EOF
+    say "port run $i: launching rfpc.exe"
+    timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
+    (cd "$REPO/dist/rfpc" && env DISPLAY="$D" WINEPREFIX="$PREFIX" \
+      timeout 180 "$WINE" rfpc.exe --root "$ROOT" --run "run/am1_$i" --loglevel 2 \
+      > "$rundir/stdout.txt" 2>&1)
+    cp "$REPO/dist/rfpc/run/am1_$i/log.txt" "$rundir/log.txt" 2>/dev/null \
+      || fail "port run $i: no log.txt"
+    grep -q "session:" "$rundir/log.txt" || say "WARNING run $i: no session line"
+    grep -m1 "cmd: test item" "$rundir/log.txt" | sed 's/^/  /'
+    parse_port "$rundir"
+  done
+}
+
+parse_port() { # $1=rundir -> writes result.txt (t0, t100, samples)
+  python3 - "$1" <<'PYEOF'
+import re, sys, pathlib
+d = pathlib.Path(sys.argv[1])
+rows = []
+for line in (d/"log.txt").read_text(errors="replace").splitlines():
+    m = re.match(r"carlog: t ([\d.]+) car -1 ([\d.]+) m/s", line)
+    if m: rows.append((float(m.group(1)), float(m.group(2))*3.6))  # m/s -> km/h
+if not rows:
+    (d/"result.txt").write_text("NO_CARLOG_PLAYER_LINES\n"); print("  NO player carlog lines"); sys.exit(0)
+t0 = next((t for t, v in rows if v > 0.5), None)
+t100 = next((t for t, v in rows if v >= 100.0), None)
+peak = max(v for _, v in rows)
+out = (f"samples={len(rows)} t0={t0} t100={t100} "
+       f"t0_100={(t100-t0) if (t0 is not None and t100 is not None) else 'NA'} peak_kmh={peak:.1f}\n")
+(d/"result.txt").write_text(out)
+print("  " + out.strip())
+PYEOF
+}
+
+# ---------------------------------------------------------------- original mode
+ocrw() { tesseract "$1" stdout 2>/dev/null; }
+orig_key() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; sleep "${2:-0.15}"; timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
+orig_shot() { timeout 20 import -display "$D" -window "$GWID" "$1" 2>/dev/null; }
+
+run_original() {
+  local i
+  for i in $(seq 1 "$N"); do
+    say "original run $i: launching + navigating to the session"
+    pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 1
+    timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
+    bash "$REPO/scripts/original_gtr2_launch.sh" --timeout 900 --keep --display "$D" \
+      > "$EV/original/launcher_run$i.log" 2>&1 &
+    sleep 26
+    GWID=$(timeout 5 xwininfo -root -tree -display "$D" 2>/dev/null | grep '"GTR2": ("gtr2.exe"' | head -1 | awk '{print $1}')
+    GWID=$(printf '%d' "${GWID:-0}")
+    [ "$GWID" -gt 0 ] || fail "run $i: no game window"
+    timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
+    mv_() { timeout 10 env DISPLAY="$D" "$X" mousemove --sync "$1" "$2"; sleep 0.4; }
+    clk() { timeout 10 env DISPLAY="$D" "$X" mousedown 1; sleep 0.08; timeout 10 env DISPLAY="$D" "$X" mouseup 1; }
+    # proven navigation: main menu -> Race Weekend -> summary -> CONTINUE -> monitor -> DRIVE
+    mv_ 420 665; clk; sleep 1.5
+    orig_key Return; sleep 2.5
+    mv_ 420 665; clk; sleep 3
+    orig_shot "$EV/original/run${i}_summary.png"
+    ocrw "$EV/original/run${i}_summary.png" | tr 'A-Z' 'a-z' | grep -q distance \
+      || fail "run $i: not on summary"
+    mv_ 1170 881; clk; sleep 7
+    orig_shot "$EV/original/run${i}_monitor.png"
+    if ocrw "$EV/original/run${i}_monitor.png" | tr 'A-Z' 'a-z' | grep -q distance; then
+      mv_ 1170 881; clk; sleep 7
+    fi
+    mv_ 1216 941; clk; sleep 10    # DRIVE
+    timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
+    orig_shot "$EV/original/run${i}_indrive.png"
+    pgrep -u "$UID" -x GTR2.exe >/dev/null || fail "run $i: game died after DRIVE"
+    # formation lap (Start Mode=1) holds the start — skip it with an explicit SPACE key event
+    if ocrw "$EV/original/run${i}_indrive.png" | grep -qi "skip formation"; then
+      say "run $i: formation lap — SPACE to skip"
+      orig_key space; sleep 4
+      orig_shot "$EV/original/run${i}_nosk.png"
+      ocrw "$EV/original/run${i}_nosk.png" | grep -qi "skip formation" \
+        && say "run $i: WARNING prompt still visible"
+    fi
+
+    # --- engine ensure BEFORE view search (a lit dash needs the engine): short probe tap;
+    #     brake back to standstill if it moved, ignition+starter if it didn't ---
+    orig_shot "$EV/original/run${i}_pre.png"
+    orig_key a 0.4
+    orig_shot "$EV/original/run${i}_probe.png"
+    if ! compare -metric AE -fuzz 5% "$EV/original/run${i}_pre.png" "$EV/original/run${i}_probe.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
+      say "run $i: no motion on probe — ignition T + starter S"
+      orig_key t; sleep 1; orig_key s; sleep 2.5
+    else
+      say "run $i: engine already ran (probe moved) — braking back to standstill"
+      orig_key z 2; sleep 1.5
+    fi
+
+    # find the view whose speed-digit box shows the lit dash: orange digits AND a parseable
+    # number in the box (full-frame OCR misses the small "SPEED" label — don't rely on it)
+    local v speedview="" ref=""
+    for v in 1 2 3 4 5 6; do
+      orig_shot "$EV/original/run${i}_view$v.png"
+      convert "$EV/original/run${i}_view$v.png" -crop 140:95:1135:895 +repage \
+        "$EV/original/run${i}_box$v.png" 2>/dev/null
+      local orange digits
+      orange=$(convert "$EV/original/run${i}_box$v.png" -colorspace RGB \
+        -fx "(r>0.7)&&(g>0.35)&&(g<0.8)&&(b<0.35)?1:0" -format "%[fx:mean]" info: 2>/dev/null)
+      digits=$(ocrw "$EV/original/run${i}_box$v.png" | tr -dc '0-9')
+      say "run $i view $v: orange=$orange digits='$digits'"
+      if awk -v o="$orange" 'BEGIN{exit !(o>0.02)}' && [ -n "$digits" ] && [ "${#digits}" -le 3 ]; then
+        speedview=$v; ref=$digits; break
+      fi
+      orig_key Shift_L; sleep 1.2
+    done
+    [ -n "$speedview" ] || fail "run $i: no view with a lit speedo — dump run${i}_view*.png exist"
+    say "run $i: speed readout in view $speedview (rest reads '$ref')"
+    # --- the timed run: record, then hold A 14 s; t0 comes from the speed trace ---
+    mkdir -p "$EV/original/frames_run$i"
+    ffmpeg -loglevel error -f x11grab -video_size 1280x1024 -framerate 30 -i "$D" \
+      -t 26 -y "$EV/original/run$i.mp4" &
+    local FFMPEG=$!
+    sleep 1.5
+    orig_key a 14
+    sleep 1
+    kill -INT $FFMPEG 2>/dev/null; wait $FFMPEG 2>/dev/null
+    say "run $i: video saved"
+    parse_original "$i"
+    # tidy: close the game before the next run
+    pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 2
+  done
+}
+
+parse_original() { # $1=run i -> frames + OCR + result.txt
+  local i="$1" f
+  rm -f "$EV/original/frames_run$i"/*.png
+  # 10 fps, crop the speed-digit box (x1135 y895 w140 h95 — cockpit dash digits)
+  ffmpeg -loglevel error -i "$EV/original/run$i.mp4" -vf fps=10,crop=140:95:1135:895 \
+    -y "$EV/original/frames_run$i/f%03d.png"
+  python3 - "$EV/original/frames_run$i" "$EV/original/run$i/result.txt" <<'PYEOF'
+import pathlib, subprocess, sys
+frames, out = sorted(pathlib.Path(sys.argv[1]).glob("f*.png")), pathlib.Path(sys.argv[2])
+speeds = []
+for n, f in enumerate(frames):
+    r = subprocess.run(["tesseract", str(f), "stdout", "--psm", "7",
+                        "-c", "tessedit_char_whitelist=0123456789"],
+                       capture_output=True, text=True, timeout=30)
+    s = "".join(c for c in r.stdout if c.isdigit())
+    speeds.append((n / 10.0, int(s) if s else None))
+t0 = next((t for t, v in speeds if v is not None and v > 0), None)
+t100 = next((t for t, v in speeds if v is not None and v >= 100), None)
+peak = max((v for _, v in speeds if v is not None), default=None)
+lines = [f"frames={len(frames)} t0={t0} t100={t100} "
+         f"t0_100={(t100 - t0) if (t0 is not None and t100 is not None) else 'NA'} peak_kmh={peak} "
+         f"v_first={next((v for _, v in speeds if v is not None), None)}",
+         "trace=" + " ".join(f"{t:.1f}:{v}" for t, v in speeds if v is not None)]
+out.write_text("\n".join(lines) + "\n")
+print("  " + lines[0])
+PYEOF
+}
+
+# ---------------------------------------------------------------- report
+report() {
+  python3 - "$EV" <<'PYEOF'
+import pathlib, re, statistics, sys
+ev = pathlib.Path(sys.argv[1])
+def collect(engine):
+    vals, detail = [], []
+    for d in sorted((ev / engine).glob("run*/result.txt")):
+        txt = d.read_text()
+        m = re.search(r"t0_100=([\d.]+|NA)", txt)
+        vf = re.search(r"v_first=([\d.]+|None)", txt)
+        standing = True
+        if engine == "original" and vf and vf.group(1) not in ("None",) and float(vf.group(1)) > 5:
+            standing = False  # rolling start — not a 0-100 sample, excluded
+        if m and m.group(1) != "NA" and standing:
+            vals.append(float(m.group(1))); detail.append(f"{d.parent.name}={m.group(1)}s")
+        elif m and m.group(1) != "NA":
+            detail.append(f"{d.parent.name}={m.group(1)}s(ROLLING,excluded)")
+        else:
+            detail.append(f"{d.parent.name}=NA")
+    return vals, detail
+print("== AM1 first differential comparison: 0->100 km/h, Imola, Porsche 996 GT3 RS ==")
+for eng in ("port", "original"):
+    vals, detail = collect(eng)
+    if vals:
+        print(f"{eng:9s} n={len(vals)}  mean={statistics.mean(vals):.2f}s  "
+              f"min={min(vals):.2f}  max={max(vals):.2f}  spread={max(vals)-min(vals):.2f}   [{', '.join(detail)}]")
+    else:
+        print(f"{eng:9s} no valid runs   [{', '.join(detail) or 'none'}]")
+p, _ = collect("port"); o, _ = collect("original")
+if p and o:
+    d = statistics.mean(p) - statistics.mean(o)
+    print(f"delta (port - original) = {d:+.2f}s  ({d/statistics.mean(o)*100:+.1f}%)")
+print("method: port = autotest cmd=Accelerate@8+14 + carlog (4 Hz, player car -1, m/s->km/h);")
+print("original = UI nav to session + ffmpeg 30fps + speedo-crop OCR at 10 fps.")
+print("t0 = first sample >0.5 km/h (port) / >0 (original); t100 = first >= 100 km/h.")
+PYEOF
+}
+
+mkdir -p "$EV/port" "$EV/original"
+case "$ENGINE" in
+  port) run_port;;
+  original) run_original;;
+  report) report;;
+  *) echo "usage: --engine port|original [--n N] | --report" >&2; exit 2;;
+esac
