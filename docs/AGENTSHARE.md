@@ -48,6 +48,15 @@ This documents the local shared resources available on this machine. Treat this 
 - Agent-driven Windows toolkit for launching/navigating/driving GTR2, with tests and docs (`CLAUDE.md`/`AGENTS.md`/`README.md`).
 - Uses real GTR2.exe, vJoy (optional), screenshots/menu navigation. Good for reproducible evidence capture.
 - Has own dependencies/licenses; Windows-specific.
+- **High-value entries for the current mission** (read before reinventing): `docs/launcher-and-config.md` —
+  the observed **clean-slate first-run path** (writes `Config.ini`, exits RC=0 in seconds, spawns
+  `GTR2Config`; after its OK the game runs windowed), the `Documents\GTR2` config rules, the
+  resolution/`VIDEOMODE` tooling and its verification-launch method — **this is the map behind mission
+  task AL1**; `docs/ui-navigation.md` + `scripts/gtr2-clean-slate.ps1`/`gtr2-launch.ps1` — menu automation
+  and launcher patterns (AN); `gtr2-compare-laps.py`, `gtr2-ai-benchmark.py`, `gtr2-accel-challenge.py`,
+  `docs/lap-session-monitoring.md` — lap/benchmark comparison building blocks (AM); `docs/crash-and-compat-layer.md`
+  + `telemetry-anomalies.md` — compatibility and telemetry knowledge (AP/AO). All Windows-oriented: the
+  *knowledge* transfers to Wine, the PowerShell does not.
 
 ### `gtr2-agent-conv/` (format conversion research)
 
