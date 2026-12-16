@@ -1,0 +1,52 @@
+# GTR2.exe reverse engineering — crash catalog & binary map
+
+**Policy (user, 2026-12-16):** every debugging/RE/disassembly session on a binary is documented
+here thoroughly and cumulatively — addresses, method, evidence — so knowledge compounds toward a
+near-complete understanding of the executable. Add each new finding; never discard old ones.
+
+**Method notes:** `objdump -d GTR2.exe > /tmp/open-gtr2/gtr2_disasm.txt` (850k lines, scratch —
+not committed; regenerate on demand). ImageBase `0x400000`, `.text` VMA `0x401000` file-off
+`0x400` → link-time addr = RVA + `0x400000`; at runtime subtract the load base from the minidump
+(e.g. base `0xB40000` → runtime = link − `0x400000` + base). Minidumps: the reference toolkit's
+stdlib-only `gtr2-ui/minidump.py` (drive `MiniDump(path).report()` directly — its CLI wrapper needs
+`ctypes.windll`). `WINEDEBUG=+seh` catches faults live; `-trace=100` writes `UserData/Log/trace.txt`
+(**last-success log, NOT the crash site** — always decode the dump for the actual fault).
+
+## Crash catalog (all decoded from game minidumps)
+
+| Offset (RVA) | Symptom | Root cause | Fix / status |
+|---|---|---|---|
+| `+0x19D46C` | Crash at start-up, "has crashed" dialog | `GetAt(VIDEOMODE)` out-of-range: `mov edx,[eax+8]` with `eax=0`; index 72 vs 54-entry list (mode list depends on `DWM8And16BitMitigation` compat layer — see reference `crash-and-compat-layer.md`) | **Solved:** `VIDEOMODE=0` (bounded index search); never mix indexes saved under different layer settings |
+| `+0x207C8A` | Access violation reading `0x228` (`ecx=0x21C`), on Race Weekend **summary page** (entry or tab click); black texture boxes on same page | Wine's builtin d3dx9 lacks `HLSL_IR_LOOP` → shader/texture prep fails → near-NULL object walk (`cmp edx,[ecx+0xc]`) | **Solved:** native MS `d3dx9_41.dll`+`d3dx9_31.dll` (game-local, `DllOverrides=native` 32-bit view) from `directx_Jun2010_redist.exe`; Proton #3343 documents the identical fix. Verified: 0 d3dx fixmes, no black boxes, crash gone |
+| `+0x148FB1` | ~9 s after **RACE press** at session start; caught (dump written, game continues on monitor); view never enters the car | Sound-session global `0x00B6A2EC` NULL; `mov eax,[ecx]` `mov edx,[eax+8]` `call edx` with `ecx=0`. Whole sound cluster `0xB6A2E4..0xB6A2F8` = 0 in dump; guard flag `0x94F6A0`=0 lets the deref run (writer `0x4F3190`) | **Open → audio env:** mmdevapi selects `alsa`, `alsa_try_open devnode: default` fails `-112 Host is down` (system `99-pipewire-default.conf` routes default → PipeWire, not running for this user; `/dev/snd` is `root:audio`, ACL only for `matt`). Miles `AIL_*` (mss32.dll imports) can't init → sound root never created. Fix in progress: working ALSA `default` (PipeWire daemon or null sink) |
+
+## Sound subsystem map (from `+0x148FB1` disassembly)
+
+- **Globals (link-time):** `0xB6A2E4` sound root (writer: `0x54850D`, teardown `0x547FB4`); `0xB6A2E8`;
+  `0xB6A2EC` session object (created by `0x547FC0` from root via `vtable[0x60]`, **no NULL check on
+  result**); `0xB6A2F0`, `0xB6A2F4`, `0xB6A2F8`. Guard byte `0x94F6A0` (setter `0x4F3190`, clears
+  `0x94F69C`); `0x94467C` dword = session type (3 in dump; code branches on 2/5/8).
+- **Functions:** root factory `0x40C5F0` (lazy singleton → static `0x6FC038`, ctor `0x40C4C0`);
+  root-init `0x548500` (teardown → factory → store; returns 0 ok/1 fail); session-create `0x547FC0`;
+  teardown `0x547F40` (nulls all five globals, `vtable[0]` calls with arg 1); the faulting fn
+  starts `0x548F40` (sound.cpp per adjacent log-line pushes 0x2D3/0x2DF = Sound::Setup/Restart);
+  session setup fn `0x549660` (log line 0x2BC=700) called from `0x43334F`; it calls `0x548500`
+  → `0x548750` → `0x5495C0` → `0x547FC0` → `0x548070`.
+- **Miles (mss32.dll) imports confirm audio stack:** `AIL_open_digital_driver@16`,
+  `AIL_set_DirectSound_HWND@8`, `AIL_waveOutClose@4`, `AIL_start_stream@4`, etc.
+
+## PE facts
+
+- 32-bit, ImageBase `0x400000`, Sections: `.text` `0x401000`/`0x269E61`, `.rdata` `0x66B000`,
+  `.data` `0x6E0000`/`0x1C000`, `.rsrc` `0xF43000`, `.reloc` `0xF72000`.
+- 14 imports: RPCRT4, dbghelp, WS2_32, DINPUT8, **d3dx9_41**, **mss32**, KERNEL32, USER32, GDI32,
+  ADVAPI32, SHELL32, Net.dll, **d3d9**, binkw32.
+- Version 1.1.0.0 (GTR2 1.1000); ~12.2 MB.
+
+## Reference cross-links
+
+- Reference toolkit's only documented offset: `+0x19D46C` (`docs/crash-and-compat-layer.md`) —
+  our `+0x207C8A` and `+0x148FB1` were **new** findings not in their docs.
+- Proton #3343: native `d3dx9_41`+`d3dx9_31` (no `HLSL_IR_LOOP` in Wine) — matches `+0x207C8A`.
+- Decoded reports live in `evidence/al_refenv/GTR2_1.1000-*.report.txt` (per-run, ephemeral);
+  the durable knowledge is this file.

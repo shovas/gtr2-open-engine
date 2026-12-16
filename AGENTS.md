@@ -38,6 +38,7 @@
 - Keep outputs reproducible/stable; avoid timestamps/random ordering in generated artifacts except explicit logs/reports.
 
 ## Project documentation (maintain; accuracy is part of completion)
+- **Document all debugging / reverse-engineering / disassembly of binaries thoroughly** (user, 2026-12-16): record addresses, offsets, methods, evidence and conclusions cumulatively in `knowledge/topics/gtr2-binary-reverse.md` (and similar per-binary topics) so understanding compounds session-over-session toward near-complete RE. Never leave an RE finding only in chat or scratch files.
 - `CHANGES.md`: newest-first timestamped (`YYYY-MM-DD HH:MM:SS ±HHMM`) release-note-ready additions/improvements/fixes/removals/breaking changes; user-visible outcomes, not dev activity. Preserve history; correct inaccuracies explicitly. Omit doc housekeeping unless meaningful to users.
 - `FEATURES.md`: brief implemented user-facing features/value, ordered by user relevance; no implementation detail/exhaustive capability lists.
 - `CAPABILITIES.md`: detailed actual technical operations/behaviors, including scope, limitations, prerequisites.

@@ -125,3 +125,11 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   never mentioned offsets — pairing "GTR2 crash menu summary Wine" found it. Community reports
   (Proton #3343, WineHQ, PCGamingWiki) are evidence, not trivia: one comment prescribed the whole
   fix (native `d3dx9_41`+`d3dx9_31`, `HLSL_IR_LOOP`).
+- **Reverse-engineering knowledge must be written down durably and cumulatively** (user policy,
+  2026-12-16): every disassembly/debugging session gets recorded — addresses, method, evidence —
+  in a per-binary knowledge topic (`knowledge/topics/gtr2-binary-reverse.md`). RE work that lives
+  only in chat or scratch files is wasted work; the goal is compounding understanding that may
+  eventually approach full decompilation of the target.
+- **`trace.txt` shows the last SUCCESS, not the crash** (2026-12-16): with `-trace=100`, the final
+  lines are the last calls that completed — the fault is elsewhere. Decode the minidump for the real
+  faulting instruction, then use the trace only to establish what had already succeeded.

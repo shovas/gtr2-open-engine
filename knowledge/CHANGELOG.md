@@ -1,5 +1,17 @@
 # Knowledge Changelog
 
+## 2026-12-16 16:34:00 -0500
+
+- **RE documentation policy + first cumulative topic (user, 2026-12-16).** All debugging /
+  reverse-engineering / disassembly of binaries must be documented thoroughly and cumulatively —
+  addresses, methods, evidence — so understanding compounds toward near-complete RE. Policy in
+  `AGENTS.md` (Project documentation) + `WISDOM.md`; first topic:
+  **`topics/gtr2-binary-reverse.md`** — the GTR2.exe crash catalog (three decoded offsets:
+  `+0x19D46C` VIDEOMODE GetAt, `+0x207C8A` d3dx9/HLSL_IR_LOOP, `+0x148FB1` sound-session NULL), the
+  sound-subsystem global/function map (`0xB6A2E4..0xB6A2F8`, guard `0x94F6A0`, Miles `AIL_*`
+  imports), PE facts (ImageBase/sections/14 imports), dump+trace decode method, and the lesson that
+  `trace.txt` shows last-success, not the crash. Indexed in `INDEX.md`.
+
 ## 2026-12-16 13:55:00 -0500
 
 - **WISDOM.md added — the agent-level wisdom file.** New root-level `WISDOM.md` records durable
