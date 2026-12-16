@@ -13,12 +13,14 @@ the real game does is in [`docs/specs/spec_multijoueur.md`](specs/spec_multijoue
 `spec_multijoueur` §N); this plan invents nothing about the game and refers to it. What the port adds or changes is a
 **port choice**, named and reasoned here, and, when its code comes, a line of `game/port.h` (`~Name`).
 
-> **Exercised in this checkout? No — built and fuzzed, never session-verified here (recorded 2026-12-15).**
-> Steps 1–5 above are the inherited/upstream build record; `netfuzz` runs in CI (protocol level, locally
-> since Z2), but **no two-instance race has ever run in this repository** and the trial tools
-> (`netsim`/`natsim`/`netgap`/`netdht`) have never been exercised — see `CAPABILITIES.md`'s multiplayer
-> limit and `knowledge/topics/multiplayer-state.md`; the first local two-instance PoC is mission task
-> **AA2**. The two-PC / two-Internet-line trials remain the external tester's.
+> **Exercised in this checkout? Partially — the loopback PoC passed on 2026-12-16 (AA2).** Two
+> `rfpc` instances on this host, one display and prefix each: the client joined the host in ~1.1 s,
+> downloaded its content, synchronized, and **both logs reached `session: Race begins`** (host
+> streaming 60 Hz, 0 % loss; the PoC script + logs under `evidence/aa2/`). That run found and fixed
+> a download-protocol bug (`game/netdl_host.c`, `968b760`). **Still never exercised here:** the
+> impaired-network trials through `tools/netsim.py`/`natsim.py` (AA3), two PCs / two Internet lines
+> (the external tester's), host migration — see `CAPABILITIES.md`'s multiplayer limit and
+> `knowledge/topics/multiplayer-state.md`.
 
 The plan follows the decisions the project's author took between 25 November and 1 December 2026 (below). Each step
 lists what is built, the game's rule it follows, the port's choices, the libraries considered, the protocol's shape,

@@ -1,5 +1,38 @@
 # Knowledge Changelog
 
+## 2026-12-16 00:32:00 -0500
+
+- **AA2 closed — the first two-instance race here (2026-12-16), and the engine bug it found.**
+  Three attempts told the story and all of it is recorded in `docs/MISSION.md` AA2: (1) the host
+  raced alone while the client timed out on a guessed port — the server's real port comes from its
+  own log line `net: server "Open-rFactor" open on 127.0.0.1:34397` (MULTIPLAYER.md's `34417` was
+  that author's example, not a default); (2) joining that port **succeeded**
+  (`joined 1134 ms after JOIN, the server reached directly`) and the download protocol then refused
+  at `Rhez.mas of Rd_02.veh cannot be sent by the server` — root cause: `masfiles_add`'s
+  SearchPath join keeps `<VEHDIR>`'s leading/trailing slashes, producing
+  `GameData/Vehicles//Rhez/...//Rhez.mas`, which `netdl_path_check`'s (correct) empty-segment rule
+  holds → the client refuses; **fixed** in `game/netdl_host.c` by collapsing duplicate slashes
+  (UNC lead preserved), commit `968b760`; (3) the fix build raced both sides green
+  (`host_begins=1 client_begins=1`, host `1 client(s)` at 60 Hz / 0.00 % loss, client
+  `Synchronizing game` + car states at ~207/s). Honest observation kept: the client reported
+  `own slot -1` while receiving the world (never took a car in the window). **The standing
+  "never session-verified" line in CAPABILITIES/MULTIPLAYER now needs its post-AA2 wording** —
+  two-instance loopback is verified; two-PC/Internet trials stay the external tester's.
+- **Round-3 tooling closures landed together:** AK2 (fresh-clone preflight fetches pinned zlib/Lua
+  like CI; the `--lua` root-vs-src bug that silently skipped `theme.c`/`theme_api.c` locally —
+  `check_build` now compiles 365 sources with only `bink.c` skipped; `gen_physrp --check` added to
+  `build-check.yml`; actions SHA-pinned; acceptance `PREFLIGHT_NORMAL_RC=0`, every step green),
+  AK3 (`--wineprefix` + the V6 concurrency rule in both smoke headers), AK6 (shellcheck gate in
+  preflight + usage-on-misuse for the hand-argv tools), AK7 (raise-to-hard `ulimit` guard in all
+  six heavy scripts), AI3 (`scripts/gmtsurvey_check.sh` wired into `sanity` normal/full — four
+  structural invariants, baseline-free by design, live PASS at 45,859 census lines), AI4 (the
+  distance floor's load-victim triage rule in both headers), AI5 (package staleness printed by
+  `dist_info`), AI1 (the UI smoke's coverage inventory: 10 pages + the 24-step click-through; the
+  gaps listed), AG1 (`scripts/sync_evidence_backup.sh` + the sanity check; the whole 8,043-file
+  evidence tree mirrored and SHA-256-verified under `$HOME/open-gtr2-backups/evidence-2026-12-15/`).
+- **Pushed the round-3 session: 17 commits, `0ecddf5..e1c67fd`** (fresh explicit request, 2026-12-16;
+  hook gate `OPENGTR2_PUSH_OK=1`).
+
 ## 2026-12-15 23:20:00 -0500
 
 - **AH2 closed — every knowledge round-3 finding dispositioned (all ten items):** beyond the

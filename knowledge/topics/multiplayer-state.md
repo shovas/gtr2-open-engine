@@ -30,12 +30,16 @@ external. Mission tasks AA2–AA4 work from it.
   (V5); **since Z2 the libFuzzer runs too** — `scripts/fetch_fuzzclang.sh` provides a rootless clang and `ci_preflight --mode normal` reports every step green (Q7's hosted run stays cancelled).
 - Nothing in CI starts two game instances or joins a session.
 
-## What has never run here
+## What has run, and what has never run here
 
-- A **two-instance race** (the record's first trial, step 2): never executed in this repository —
-  every gate is single-player (race/drive/UI smokes).
-- `tools/natsim.py`, `tools/netsim.py`, `tools/netgap.py`, `tools/netdht/`: present and readable,
-  **never exercised in this checkout's evidence** (they are upstream's trial tools).
+- **A two-instance race HAS run (AA2, 2026-12-16):** host + client `rfpc` on this host, one display
+  and prefix each, loopback direct-IP — the client joined in ~1.1 s, downloaded the server's
+  content, synchronized, and **both logs reached `session: Race begins`** (host `1 client(s)` at
+  60 Hz / 0.00 % loss). The PoC script and logs: `evidence/aa2/`; the run found and fixed the
+  download-protocol double-slash bug (`game/netdl_host.c`, `968b760`).
+- **Still never exercised in this checkout's evidence:** `tools/natsim.py`, `tools/netgap.py`,
+  `tools/netdht/`, and (until AA3) `tools/netsim.py` — upstream's trial tools; plus two PCs / two
+  Internet lines (the external tester's) and host migration.
 
 ## Tools available on this host
 
@@ -59,8 +63,10 @@ external. Mission tasks AA2–AA4 work from it.
 
 ## The verified-vs-untested line (feeds `CAPABILITIES.md`)
 
-**Built and fuzzed:** yes (netfuzz in CI). **Session-verified in this repository:** no — no
-multiplayer support is claimed as verified until AA2's two-instance PoC runs and is recorded.
+**Built and fuzzed:** yes (netfuzz in CI). **Session-verified in this repository:** the **two-instance
+loopback race since 2026-12-16** (AA2, both logs green, recorded here and in `docs/MISSION.md`); the
+impaired-network trials (AA3), two-PC/Internet trials and host migration stay untested — no
+multiplayer support **beyond the loopback PoC** is claimed as verified.
 
 ## Retrieval context
 

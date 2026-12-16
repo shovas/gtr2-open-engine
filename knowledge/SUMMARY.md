@@ -18,7 +18,7 @@
 - MVP (historical record — **achieved**): buildable PC baseline, RF1 regression, then GTR2 install/content-loading slice behind explicit port toggles; the release mission closed at `23394cd` and GTR2 now races all 34 tracks and all 145 cars (`../docs/MISSION.md`, `topics/codebase-strategy.md`).
 
 ## Open questions (live)
-- A two-instance multiplayer race on this host (AA2) and the netsim trial (AA3) - `topics/multiplayer-state.md`.
+- ~~A two-instance multiplayer race on this host (AA2)~~ **resolved 2026-12-16: both instances raced** (`topics/multiplayer-state.md`, `docs/MISSION.md` AA2). The netsim trial (AA3) remains open.
 - Whether Zhuhai's 0.83 m grid drop is correct-by-content or a missing raised floor - `topics/gtr2-ground-hat.md`.
 - Whether GTR2Steam holds mods/custom content beyond stock (Y2 packed only a stock car) - `topics/local-test-installs.md` (the stock install has **no `Mods/` directory**, checked 2026-12-15; a pristine-stock diff still has no reference).
 
