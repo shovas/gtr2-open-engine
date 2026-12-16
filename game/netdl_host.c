@@ -527,6 +527,23 @@ static void masfiles_add(Item *it, const char *base) {
                         char *q;
                         for (q = cand; *q; q++)
                             if (*q == '\\') *q = '/';
+                        /* A SearchPath keeps its own leading/trailing slash after <VEHDIR> is
+                           stripped ("<VEHDIR>/Rhez/2005Rhez/" -> "/Rhez/2005Rhez/"), so the joins
+                           above can produce "//": the kernel reads it as one separator (the stat
+                           above succeeded), but netdl_path_check calls it an empty segment and the
+                           file is held - the client then refuses the join (AA2's first attempt,
+                           2026-12-16: "Rhez.mas of Rd_02.veh cannot be sent by the server"). Collapse
+                           the duplicates; a UNC root's leading "//" is kept. */
+                        {
+                            char *w = cand, *r = cand;
+                            if (r[0] == '/' && r[1] == '/') { *w++ = *r++; *w++ = *r++; }
+                            else if (*r) { *w++ = *r++; }
+                            while (*r) {
+                                if (*r == '/' && w[-1] == '/') { r++; continue; }
+                                *w++ = *r++;
+                            }
+                            *w = 0;
+                        }
                         item_add(it, cand, st.size);
                     }
                 }
