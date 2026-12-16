@@ -13,7 +13,7 @@
 # First-ever setup also needs GTR2Config's OK once (its dialog OCRs as "Video Setup"; OK saves the
 # adapter GUID) — after that the game runs without re-opening it.
 #
-# usage: scripts/original_gtr2_launch.sh [--timeout S] [--keep] [--root DIR]
+# usage: scripts/original_gtr2_launch.sh [--timeout S] [--keep] [--root DIR] [--display :N]
 #   verdict on stdout: MENU (main menu up) | CRASH (crash dialog) | CONFIG (tool needs OK) | OTHER
 set -u
 ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
@@ -21,12 +21,14 @@ ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 ROOT="${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam"
 TIMEOUT_S=150
 KEEP=0
+PIN_DISPLAY=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --timeout) TIMEOUT_S="${2:-}"; shift 2;;
     --keep) KEEP=1; shift;;
     --root) ROOT="${2:-}"; shift 2;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0;;
+    --display) PIN_DISPLAY="${2:-}"; shift 2;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -41,13 +43,16 @@ say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 [ -x "$WINE" ] || { echo "wine not found: $WINE" >&2; exit 2; }
 [ -f "$ROOT/GTR2.exe" ] || { echo "GTR2.exe not found under $ROOT (use --root)" >&2; exit 2; }
 
-# --- display (fresh Xvfb; never touch another session's :X0) ---
-D=""
-for n in 90 91 92 94 95 98 99; do
-  if ! timeout 5 xdpyinfo -display ":$n" >/dev/null 2>&1; then D=":$n"; break; fi
-done
+# --- display (pinned via --display, else a fresh Xvfb; never touch another session's :X0) ---
+D="$PIN_DISPLAY"
+if [ -z "$D" ]; then
+  for n in 90 91 92 94 95 98 99; do
+    if ! timeout 5 xdpyinfo -display ":$n" >/dev/null 2>&1; then D=":$n"; break; fi
+  done
+fi
 [ -n "$D" ] || { echo "no free display" >&2; exit 2; }
 timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
+timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { echo "display $D failed to start" >&2; exit 2; }
 say "display $D"
 
 # --- DXVK (game-local; the VRAM gate + hardware Vulkan) ---
