@@ -20,4 +20,4 @@ Brief, end-user-oriented overview of what this project provides today.
 - Native Windows 10/11 GUI click-through validation (needs a Windows host; the scripted click-through itself runs and reaches a race under Wine).
 - The menu-driven race entry (Race Weekend -> event -> race) reproduced on a **native** Windows host; under Wine it already works, and a chosen session can always be started with `--list` / `--track=... --veh=... --race --drive`.
 - Higher-fidelity GTR2 material/shader support (the content-coverage part is done: all 34 track variants and all 145 cars raced and evidenced — V4, W1/W2).
-- Video playback (Bink/FFmpeg) — not supported by design decision: the menu background is a BMP; no video is played.
+- Video playback (Bink/FFmpeg): **supported in the zig-cross-built package** — `open-gtr2-win64.zip` ships FFmpeg's `avcodec-61.dll`/`avformat-61.dll`/`avutil-59.dll` and the engine decodes GTR2's Bink files (verified 2026-12-15 under Wine: the menu background `main.bik` plays at 800x140, 25 fps, frames decoding through the mixer). The MSVC package builds its player against `bink_none` (no MSVC-built FFmpeg) and plays no video.

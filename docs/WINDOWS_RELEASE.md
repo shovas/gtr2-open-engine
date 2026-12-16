@@ -85,7 +85,10 @@ Notes:       (crash? relocation loop? missing content? input/render issues?)
 Everything the port learns about the machine goes to `run/log.txt` beside `rfpc.exe` (the last
 three runs are kept as `log_1.txt` … `log_3.txt`). The first native run (2026-12-11) died at the
 shader stack, and the log then said only `glslang.dll not found beside rfpc.exe` — which cannot
-tell a missing file from a missing dependency. It now says which:
+tell a missing file from a missing dependency. It now says which. **Outcome (recorded 2026-12-15):
+no second native run has been made** — the diagnosis improved, the confirmation is gate 4 / U1
+(external: no Windows host is provided), so the troubleshooting below stays the record of what the
+run produced, not of a fix confirmed on a real machine:
 
 ```
 vulkan: glslang.dll: ERROR_MOD_NOT_FOUND 126: the file, or one of the DLLs it needs, is not there (GetLastError 126)
@@ -131,8 +134,8 @@ sha256sum -c dist/*.SHA256SUMS.txt
 `--mode normal --root <GTR2_ROOT>` additionally extracts the zip into a fresh directory and runs the GTR2 UI smoke on the clean extract. `--allow-head-diff` audits an older package whose BUILD_INFO commit is not the current HEAD (a release artifact itself must match HEAD).
 
 ## Known limits (current)
-- GTR2 content: text `.trk` (CUBEASF) scenes are the validated GTR2Steam path; JCA container decryption is implemented and evidenced on a Race 07 sample, but no GTR2Steam binary-TRK sample was found to validate that path here. GMT 2.10 material/shader fidelity is minimal.
+- GTR2 content: text `.trk` (CUBEASF) scenes are the validated GTR2Steam path; JCA container decryption is implemented and evidenced on a Race 07 sample, but no GTR2Steam binary-TRK sample was found to validate that path here. GMT 2.10 material fidelity: the material tail is **decoded** since AE1 (2026-12-15 — real shader names, multi-stage records, key bits; gate smokes green), but **pixel-level parity with the real game is unverified** (no capture host).
 - GTR2's own menus, artwork and first-start/profile flow load from its UIData archives, and the full menu-driven race entry (Race Weekend -> event -> race) **now runs as a scripted Wine click-through** (`gtr2nav`, 24 steps: `race_begins=1 nav_nopage=0`; the UI smoke replays it). What is still missing is the **native Windows** run of that path — gate 4 / U1. Until it happens, CLI selection (`--list` / `--track=... --veh=... --race --drive`) remains the evidenced way to start a chosen session on a machine with no click-through evidence.
 - Tracks with no `.tdf` (e.g. Donington) use a default road-like terrain for the ground; their materials do not get their real terrain properties (grip/sound/effects).
-- No video playback in either package: no FFmpeg/Bink (`bink_none`; GTR2's menu background is a BMP, intro/Car-Tool Bink movies are not played). The shader stack is mixed: the C engine is MSVC-built in the MSVC package, while the glslang/SPIRV-Tools DLLs are zig-built and dynamically loaded.
+- Video playback is **per package**: `open-gtr2-win64.zip` plays Bink videos (bundled FFmpeg `av*-61.dll`; verified under Wine 2026-12-15 — GTR2's menu background `main.bik` decodes at 800x140, 25 fps), while `open-gtr2-win64-msvc.zip` plays none (`bink_none` — no MSVC-built FFmpeg). The shader stack is mixed: the C engine is MSVC-built in the MSVC package, while the glslang/SPIRV-Tools DLLs are zig-built and dynamically loaded.
 - Native Windows 10/11 validation not performed on the Linux dev host; both the Linux cross-build and the MSVC build were Wine-smoke-validated only. A Windows host is needed for GUI click-through (record template above).
