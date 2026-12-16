@@ -600,6 +600,19 @@ static void weather_tyres(Bot *b) {
     char text[240];
     int to;
     if (b->want_pit || !port_on(PORT_AI_WEATHER_TYRES) || v->tire_mask != 15 || v->damaged_only) return;
+    /* AK5 (2026-12-16): say ONCE what the choice has to work with, so "on but inert" shows in a
+       log instead of being assumed: the first qualifying car's rain compound (the game's names -
+       Intermediate/Wet/Monsoon Compound, physics_service.c - are what the files must carry). */
+    {
+        static int wx_said;
+        if (!wx_said) {
+            char once[176];
+            wx_said = 1;
+            snprintf(once, sizeof(once), "on; first qualifying car's rain compound: %s (read from the files; none = this content never changes)",
+                     v->cmp && v->cmp_wet >= 0 && v->cmp_wet < v->ncmp ? v->cmp[v->cmp_wet].name : "none");
+            wx_note(b, once);
+        }
+    }
     if (g_race.race ? b->finished != 0 : b->sess_done) return;
     w = line_wet_of(b);
     to = wx_want(b, v, w);
