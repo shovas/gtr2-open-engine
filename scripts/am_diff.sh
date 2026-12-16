@@ -125,12 +125,15 @@ run_original() {
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     orig_shot "$EV/original/run${i}_indrive.png"
     pgrep -u "$UID" -x GTR2.exe >/dev/null || fail "run $i: game died after DRIVE"
-    # formation lap (Start Mode=1) holds the start — skip it with an explicit SPACE key event
-    if ocrw "$EV/original/run${i}_indrive.png" | grep -qi "skip formation"; then
+    # formation lap (Start Mode=1) holds the start — skip it with an explicit SPACE key event.
+    # Detect on the top strip with psm 6 (full-frame default PSM misses the orange text).
+    convert "$EV/original/run${i}_indrive.png" -crop 1280x60+0+0 +repage "$EV/original/run${i}_top.png" 2>/dev/null
+    if tesseract "$EV/original/run${i}_top.png" stdout --psm 6 2>/dev/null | grep -qiE "space|formation"; then
       say "run $i: formation lap — SPACE to skip"
       orig_key space; sleep 4
       orig_shot "$EV/original/run${i}_nosk.png"
-      ocrw "$EV/original/run${i}_nosk.png" | grep -qi "skip formation" \
+      convert "$EV/original/run${i}_nosk.png" -crop 1280x60+0+0 +repage "$EV/original/run${i}_top2.png" 2>/dev/null
+      tesseract "$EV/original/run${i}_top2.png" stdout --psm 6 2>/dev/null | grep -qiE "space|formation" \
         && say "run $i: WARNING prompt still visible"
     fi
 
@@ -149,25 +152,27 @@ run_original() {
 
     # find the view whose speed-digit box shows the lit dash: orange digits AND a parseable
     # number in the box (full-frame OCR misses the small "SPEED" label — don't rely on it)
-    local v speedview="" ref=""
+    # find the view whose speed-digit box shows the lit dash: orange pixels in the box.
+    # (tesseract cannot read this stylized font — every engine/PSM/inversion was tried;
+    #  t100 is read from a labeled contact sheet in parse_original instead.)
+    local v speedview=""
     for v in $(seq 1 10); do
       orig_shot "$EV/original/run${i}_view$v.png"
       # ImageMagick needs the x+Y geometry form (the colon form tiles the image!)
       convert "$EV/original/run${i}_view$v.png" -crop 140x95+1135+895 +repage \
         "$EV/original/run${i}_box$v.png" 2>/dev/null
       [ -f "$EV/original/run${i}_box$v.png" ] || { say "run $i view $v: crop failed"; orig_key Shift_L; sleep 1.2; continue; }
-      local orange digits
+      local orange
       orange=$(convert "$EV/original/run${i}_box$v.png" -colorspace RGB \
         -fx "(r>0.7)&&(g>0.35)&&(g<0.8)&&(b<0.35)?1:0" -format "%[fx:mean]" info: 2>/dev/null)
-      digits=$(ocrw "$EV/original/run${i}_box$v.png" | tr -dc '0-9')
-      say "run $i view $v: orange=$orange digits='$digits'"
-      if awk -v o="$orange" 'BEGIN{exit !(o>0.02)}' && [ -n "$digits" ] && [ "${#digits}" -le 3 ]; then
-        speedview=$v; ref=$digits; break
+      say "run $i view $v: orange=$orange"
+      if awk -v o="$orange" 'BEGIN{exit !(o>0.02)}'; then
+        speedview=$v; break
       fi
       orig_key Shift_L; sleep 1.2
     done
     [ -n "$speedview" ] || fail "run $i: no view with a lit speedo — dump run${i}_view*.png exist"
-    say "run $i: speed readout in view $speedview (rest reads '$ref')"
+    say "run $i: speed dash found in view $speedview"
     # --- the timed run: record, then hold A 14 s; t0 comes from the speed trace ---
     mkdir -p "$EV/original/frames_run$i"
     ffmpeg -loglevel error -f x11grab -video_size 1280x1024 -framerate 30 -i "$D" \
@@ -184,32 +189,41 @@ run_original() {
   done
 }
 
-parse_original() { # $1=run i -> frames + OCR + result.txt
-  local i="$1" f
-  rm -f "$EV/original/frames_run$i"/*.png
-  # 10 fps, crop the speed-digit box (x1135 y895 w140 h95 — cockpit dash digits)
-  ffmpeg -loglevel error -i "$EV/original/run$i.mp4" -vf fps=10,crop=140:95:1135:895 \
-    -y "$EV/original/frames_run$i/f%03d.png"
-  python3 - "$EV/original/frames_run$i" "$EV/original/run$i/result.txt" <<'PYEOF'
-import pathlib, subprocess, sys
-frames, out = sorted(pathlib.Path(sys.argv[1]).glob("f*.png")), pathlib.Path(sys.argv[2])
-speeds = []
-for n, f in enumerate(frames):
-    r = subprocess.run(["tesseract", str(f), "stdout", "--psm", "7",
-                        "-c", "tessedit_char_whitelist=0123456789"],
-                       capture_output=True, text=True, timeout=30)
-    s = "".join(c for c in r.stdout if c.isdigit())
-    speeds.append((n / 10.0, int(s) if s else None))
-t0 = next((t for t, v in speeds if v is not None and v > 0), None)
-t100 = next((t for t, v in speeds if v is not None and v >= 100), None)
-peak = max((v for _, v in speeds if v is not None), default=None)
-lines = [f"frames={len(frames)} t0={t0} t100={t100} "
-         f"t0_100={(t100 - t0) if (t0 is not None and t100 is not None) else 'NA'} peak_kmh={peak} "
-         f"v_first={next((v for _, v in speeds if v is not None), None)}",
-         "trace=" + " ".join(f"{t:.1f}:{v}" for t, v in speeds if v is not None)]
-out.write_text("\n".join(lines) + "\n")
-print("  " + lines[0])
-PYEOF
+parse_original() { # $1=run i -> scene-motion t0 + labeled digit contact sheet + result.txt
+  local i="$1"
+  local full="$EV/original/sheet_run$i"
+  rm -rf "$full"; mkdir -p "$full"
+  # full frames at 10 fps (for the scene-motion t0)
+  ffmpeg -loglevel error -i "$EV/original/run$i.mp4" -vf fps=10 -y "$full/full%03d.png"
+  # t0 = first jump between consecutive frames (car starts moving); 5000 px of 1.31M threshold.
+  # The stylized dash font is unreadable to tesseract (every engine/PSM/mask/inversion tried),
+  # so speed VALUES come from the contact sheet below — read visually, 0.25 s per tile.
+  local t0="" prev="" ae n=0
+  for f in "$full"/full*.png; do
+    n=$((n+1))
+    if [ -n "$prev" ]; then
+      ae=$(compare -metric AE -fuzz 5% "$prev" "$f" null: 2>&1 | cut -d. -f1)
+      case "$ae" in ''|*[!0-9.]*) ae=0;; esac
+      if awk -v a="$ae" 'BEGIN{exit !(a>5000)}'; then
+        t0=$(awk -v n="$n" 'BEGIN{printf "%.1f", (n-1)/10.0}'); break
+      fi
+    fi
+    prev="$f"
+  done
+  [ -n "$t0" ] || t0="NA"
+  # digit-box tiles at 4 fps starting 0.5 s before t0: tile m (1-based, row-major 10/row)
+  # is at video time tile0_time + (m-1)*0.25 s
+  local start; start=$(awk -v t="$t0" 'BEGIN{printf "%.2f", (t=="NA"?0:t)-0.5}')
+  ffmpeg -loglevel error -ss "$start" -i "$EV/original/run$i.mp4" \
+    -vf fps=4,crop=140:95:1135:895 -y "$full/t%03d.png"
+  montage -tile 10x -geometry 140x95+2+2 -background '#404040' "$full"/t*.png \
+    "$EV/original/sheet_run$i.png" 2>/dev/null
+  local ntiles; ntiles=$(ls "$full"/t*.png 2>/dev/null | wc -l)
+  cat > "$EV/original/run$i/result.txt" <<EOF
+frames=$(ls "$full"/full*.png | wc -l) t0=$t0 t100=NEEDS_READ t0_100=NEEDS_READ
+sheet=$EV/original/sheet_run$i.png tiles=$ntiles tile0_time=$start tile_dt=0.25 row_major_10_per_row
+EOF
+  say "run $i: t0=$t0 s; sheet_run$i.png has $ntiles tiles (tile0=$start s, +0.25 s each) — read t100"
 }
 
 # ---------------------------------------------------------------- report
