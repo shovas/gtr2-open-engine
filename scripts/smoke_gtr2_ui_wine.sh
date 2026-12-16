@@ -86,6 +86,11 @@ PAGES_NORMAL=(
   "PROFILE_INFO_SIMMAIN"
   "REPLAY_STUDIO_SIMMAIN"
   "CREDITS_MAIN"
+  # AI1's extension (2026-12-16): three more of GTR2's own pages (1,771 in gtr2ui.mnu), chosen
+  # to open without session state; drop any that cannot and say why.
+  "CIRCUIT_INFO"
+  "CHAMPIONSHIP MAIN"
+  "ARCADEGARAGE"
 )
 case "$MODE" in
   quick) PAGES=("${PAGES_COMMON[@]}");;
