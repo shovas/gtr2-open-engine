@@ -121,12 +121,41 @@ fi
 
 if [[ "$MODE" != quick ]]; then
   ZLIB=build/pc-linux/release/_deps/zlib-src
-  LUA=build/pc-linux/release/_deps/lua-src
+  # AK2: lua.h lives in lua-src/src - passing the root (the old path) made check_build's lua_ok
+  # false, so theme.c/theme_api.c were SKIPPED in every local run while CI compiles them
+  # (--lua "$RUNNER_TEMP/lua/src"). Now the same files are checked here too.
+  LUA=build/pc-linux/release/_deps/lua-src/src
+  if [[ ! -d "$ZLIB" || ! -d "$LUA" ]]; then
+    # AK2(a): a fresh clone has no _deps (a zig build creates them). Fetch the pinned zlib/Lua
+    # exactly as build-check.yml does - same URLs, same SHA-256 - so the local run matches CI
+    # instead of failing; if the fetch fails, check_build skips with the reason below.
+    echo "=== fetch pinned zlib/Lua (the URLs and SHA-256 of build-check.yml) ==="
+    if bash -c '
+      set -e
+      d=build/pc-linux/release/_deps
+      mkdir -p "$d"
+      if [ ! -d "$d/zlib-src" ]; then
+        t=$(mktemp "${TMPDIR:-/tmp}/zlib.XXXXXX.tar.gz")
+        curl -fsSL -o "$t" https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz
+        echo "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16  $t" | sha256sum -c -
+        mkdir -p "$d/zlib-src"; tar -xzf "$t" -C "$d/zlib-src" --strip-components=1; rm -f "$t"
+      fi
+      if [ ! -d "$d/lua-src" ]; then
+        t=$(mktemp "${TMPDIR:-/tmp}/lua.XXXXXX.tar.gz")
+        curl -fsSL -o "$t" https://www.lua.org/ftp/lua-5.4.8.tar.gz
+        echo "4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae  $t" | sha256sum -c -
+        mkdir -p "$d/lua-src"; tar -xzf "$t" -C "$d/lua-src" --strip-components=1; rm -f "$t"
+      fi'; then
+      echo "ok   fetch pinned zlib/Lua"
+    else
+      echo "warn pinned fetch failed (network?) - check_build will skip with its reason"
+    fi
+  fi
   if [[ -d "$ZLIB" && -d "$LUA" ]]; then
     step "check_build (common code + harness)" "$PY" -I tools/check_build.py --zlib "$ZLIB" --lua "$LUA" --target x86_64-linux-gnu
   else
-    echo "skip check_build (no local zlib/lua under build/pc-linux/release/_deps/)"
-    FAIL+=("check_build-skipped")
+    echo "skip check_build (no zlib/lua under build/pc-linux/release/_deps/ and the pinned fetch failed; run ./scripts/build_pc_linux.sh once, or retry with the network)"
+    SKIP+=("check_build: no deps (fetch failed)")
   fi
   FUZZ=10
   # The libFuzzer configuration (AddressSanitizer + libFuzzer's own driver) is what CI runs, but it needs a

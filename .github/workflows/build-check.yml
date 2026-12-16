@@ -18,8 +18,8 @@ jobs:
     name: Common code, harness and tools (Linux, zig cc)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - name: Install zig cc
@@ -45,6 +45,8 @@ jobs:
           python -I tools/code_quality.py --check --base "$base"
       - name: Compile the Python tools
         run: python -m compileall -q tools cmake platforms
+      - name: Check the generated physics-header sync (gen_physrp --check)
+        run: python -I tools/gen_physrp.py --check
       - name: Fuzz the multiplayer's protocol (libFuzzer, AddressSanitizer, UBSan; 120 s)
         run: python -I tools/netfuzz/build.py --libfuzzer --run 120 --out "$RUNNER_TEMP/netfuzz"
       - name: Fuzz the multiplayer's protocol (standalone, UBSan, guarded inputs; 60 s)

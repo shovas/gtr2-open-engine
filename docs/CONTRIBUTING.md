@@ -98,8 +98,9 @@ Both workflows run without any file of the game and without any secret (`.github
   `python -I tools/ci_pc.py build --vulkan-sdk <dir>`.
 
 Two drifts to know: `ci_preflight.sh` runs **more** than `build-check.yml` (it adds `check_docs` and the
-proprietary/binary guard), and locally it uses the host's interpreter versions where CI pins Python 3.12,
-`ziglang==0.16.0` and SHA-256-checked downloads. **`build-pc.yml` has no local equivalent** — on a Linux host
+proprietary/binary guard), and locally it uses the host's interpreter versions where CI pins Python 3.12 and
+`ziglang==0.16.0` (the zlib/Lua downloads are SHA-256-pinned on **both** sides since 2026-12-15 — preflight
+fetches them itself, from the workflow's URLs, when no build has populated them yet). **`build-pc.yml` has no local equivalent** — on a Linux host
 nothing gates the PC build here; that path stays with a Windows machine (`tools/ci_pc.py`) and is tracked as
 external item U3.
 
