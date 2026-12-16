@@ -5,7 +5,9 @@
 #include "menu.h"
 
 #include "lang.h"
+#include "main_internal.h" /* log_line: a load that yields no layers says so (Y6) */
 
+#include <stdio.h>
 #include <strings.h>
 
 /* A widget's own Offset keys while the OSC is read (Menu.own). */
@@ -525,10 +527,11 @@ const Attribute *menu_gizmo_attribute(const Menu *menu, const Gizmo *gizmo) {
 int menu_load(Menu *menu, const char *text) {
     OscNode *root = osc_parse(text);
     OscNode *node;
-    int i, p;
+    int i, p, top_nodes = 0;
     memset(menu, 0, sizeof(*menu));
     str_copy(menu->start_page, sizeof(menu->start_page), "MAIN MENU");
     for (node = root; node; node = node->next) {
+        top_nodes++;
         if (str_eq(node->key, "Source_MAS") && node->value && menu->source_count < 8) {
             str_copy(menu->source_mas[menu->source_count++], 64, node->value);
         } else if (str_eq(node->key, "DoPage") && node->value) {
@@ -576,6 +579,15 @@ int menu_load(Menu *menu, const char *text) {
             page->gizmo_count = target->gizmo_count;
             page->gizmo_cap = -1;
         }
+    }
+    /* Loud on failure (Y6): the caller can only see 0 layers - say which shape this is:
+       nothing parsed at all (0 top nodes: not an OSC/menu text) versus N top nodes with no
+       Layer node (a readable file that is not this menu). */
+    if (!menu->layer_count) {
+        char line[160];
+        snprintf(line, sizeof(line), "menu_load: %d top-level node(s), no Layer node - this text gave no menu",
+                top_nodes);
+        log_line(line);
     }
     return menu->layer_count > 0;
 }

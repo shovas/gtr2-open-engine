@@ -406,9 +406,18 @@ static int menus_read(ProgramState *state) {
             (char *)osc_data)) {
         if (state->root[0] && (g_gtr2_install || !osc_data || !state->osc_path[0])) {
             /* GTR2 menu may not be fully compatible with the rFactor UI.OSC loader yet;
-               fall back to a minimal stub menu so CLI/bootstrap/autotest still work. */
-            if (osc_data && state->osc_path[0]) log_line("GTR2 UI menu load failed; falling back to minimal stub menu");
-            else log_line("No UI.OSC found; using minimal stub menu (GTR2/bootstrap mode)");
+               fall back to a minimal stub menu so CLI/bootstrap/autotest still work.
+               Trigger set (Y6, 2026-12-16): only (a) no readable osc file at osc_path - the
+               "No UI.OSC found" line below - or (b) the file reads but menu_load yields no
+               layers - the "menu load failed: <path> (<n> bytes)" line below, plus menu_load's
+               own "top-level node(s)" diagnosis in menu.c. A menu that loads never reaches
+               here; the stub then gates the bootstrap auto-start (g_gtr2_stub, below). */
+            if (osc_data && state->osc_path[0]) {
+                char line[PATH_CAP + 96];
+                snprintf(line, sizeof(line), "menu load failed: %s (%llu bytes); falling back to minimal stub menu",
+                        state->osc_path, (unsigned long long)osc_size);
+                log_line(line);
+            } else log_line("No UI.OSC found; using minimal stub menu (GTR2/bootstrap mode)");
             g_gtr2_stub = 1;
             memset(&state->menu, 0, sizeof(state->menu));
             str_copy(state->menu.start_page, sizeof(state->menu.start_page), "MAIN MENU");
