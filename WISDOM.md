@@ -111,3 +111,7 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   sockets), and `import` needs decimal window ids — capture the *titled main window* explicitly.
 - **Orchestrating scripts must pin shared resources:** two scripts each picking "a free display"
   independently will disagree; pass the display (or prefix) explicitly between them.
+- **Compatibility notes are hypotheses, not instructions** (from user-supplied GTR2 notes,
+  2026-12-16): a "missing DLL / install redistributable" note targets *native Windows* — verify the
+  executable's actual imports and what Wine already provides as builtins before installing anything;
+  record the verification next to the note so the next session doesn't re-derive it.

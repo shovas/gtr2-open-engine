@@ -95,6 +95,16 @@ Time-box Wine investigations; pivot to other engine work when the project benefi
 - Watch for: **Proton 7**, historical **Lutris Wine** versions, **D3DX9 runtime DLLs
   (`d3dx9_31`, `d3dx9_41`)** installed via documented mechanisms (Winetricks + legally obtained
   Microsoft runtimes), and **shader-related race-start failures** (they map to our AO3 shader work).
+- **Compatibility notes (user, 2026-12-16) — GTR2 on Windows 10/11+:** (1) *DirectX End-User
+  Runtimes (June 2010)* are reported mandatory there — the fix for missing `d3dx9_43.dll` errors;
+  the DirectX End-User Runtime Web Installer is the alternative for a missing `d3dx9_41.dll`.
+  (2) *Visual C++ 2010 (VC++ 10.0) SP1 **x86** redistributable* — the x64 one is wrong (GTR2 is
+  32-bit). **Verified against our Wine run (2026-12-16):** `GTR2.exe` statically imports
+  `d3dx9_41.dll` + `d3d9.dll` (14 imports total) and Wine 11.23 ships builtins for
+  `d3dx9_41`/`d3dx9_43`/`msvcr100` — so neither Windows installer is needed under Wine; the run
+  reaches the menu with only cosmetic `d3dx_load_pixels_from_pixels Unhandled filter 0x4` fixmes.
+  These notes matter for **native Windows** validation (gate 4) and if a Wine run ever fails on a
+  missing-DLL error (then fetch the runtime rootless, x86 only).
 - Success bar for AL1: a **repeatable original-GTR2 launch into a functioning race session** — not
   merely reaching the configuration screen.
 
