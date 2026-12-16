@@ -125,6 +125,14 @@ step fuzzclang bash -c '
   "$c" --version | head -1'
 
 step build scripts/build_pc_linux.sh --jobs "$JOBS"
+# AG4: the staged dist must carry BUILD_INFO naming the commit it was just built from
+# (build_pc_linux.sh writes it; a mismatch means the wiring broke or a stale dist slipped in).
+step dist_info bash -c '
+  bi=dist/rfpc/BUILD_INFO
+  [ -f "$bi" ] || { echo "missing $bi (build_pc_linux.sh writes it)"; exit 1; }
+  c=$(sed -n "s/^source_commit=//p" "$bi"); h=$(git rev-parse HEAD)
+  [ "$c" = "$h" ] || { echo "staged dist built from $c, HEAD is $h"; exit 1; }
+  echo "staged BUILD_INFO == HEAD ${c:0:7}, dirty=$(sed -n "s/^dirty=//p" "$bi")"'
 step rf1_serial scripts/smoke_rf1_wine.sh --mode quick --timeout 150 --jobs 1
 step gtr2_slots scripts/smoke_gtr2_wine.sh --mode quick --timeout 150 --jobs 2 --tracks "$TRACK" --cars "$CARS"
 step ui scripts/smoke_gtr2_ui_wine.sh --mode quick

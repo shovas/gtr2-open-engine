@@ -95,4 +95,15 @@ restore_dlls "$DIST"
 restore_dlls "dist/rfpc"
 [ -n "$SAN_OUT" ] && restore_dlls "$SAN_OUT"
 
+# AG4 (2026-12-15): the staged dist carries its provenance too, so "dist == HEAD" is provable
+# without a rebuild (the release_provenance.sh writer the packages use). --allow-dirty: builds
+# from a dirty dev tree are normal and are recorded honestly (dirty=true), never hidden; a
+# failure here warns instead of failing the build.
+if [ -f "dist/rfpc/rfpc.exe" ]; then
+  scripts/release_provenance.sh --out "dist/rfpc/BUILD_INFO" --name "rfpc (staged dist)" --mode "$MODE" \
+    --builder "linux-cross-zig" --toolchain "zig cc cross-compile to Windows x64 (staged dist; see the build log)" \
+    --exe "dist/rfpc/rfpc.exe" --allow-dirty \
+    || echo "[build] WARNING: could not write dist/rfpc/BUILD_INFO" >&2
+fi
+
 echo "[result] build finished. Check $BUILD and $DIST (glslang runtime DLLs restored if available)."
