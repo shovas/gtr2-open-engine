@@ -28,7 +28,12 @@ be deleted without re-deriving it.
   2. `systemd-tmpfiles` runs daily with **`q /tmp … 10d`**: anything in `/tmp` older than
      **10 days is deleted recursively**, and there is no root here to add an `x` exemption.
      Acceptance-critical evidence therefore has to be copied into the repo or `../` in the
-     same task that produces it. (The mount itself survives reboots — it is a loop image,
+     same task that produces it. **The standing backstop (AG1, 2026-12-15):** the whole
+     evidence tree is mirrored to **`$HOME/open-gtr2-backups/evidence-YYYY-MM-DD/`** (8,043
+     files / 1.5 G, SHA-256 manifest verified) by **`scripts/sync_evidence_backup.sh`**
+     (incremental copy + manifest + verify; `--check` verifies only), and `sanity.sh`'s
+     `backups` step runs `--check` on every suite run — so a stale or missing mirror fails the
+     suite instead of quietly expiring. (The mount itself survives reboots — it is a loop image,
      not a tmpfs.)
   3. **`/tmp/opencode` already belongs to another account** (mode 700, `Permission denied`),
      which is exactly why the root is the project-specific `open-gtr2` rather than a generic
@@ -139,17 +144,17 @@ Under `${TMPDIR:-/tmp}/open-gtr2` (i.e. `/tmp/open-gtr2` with `TMPDIR` unset):
 |---|---|---|
 | `game-installs/` | 7.5 G | the smokes' `ROOT_DEFAULT` — writable GTR2/RF1 test copies |
 | `wineprefix-gtr2-cases/slot{0,1,2}` | ~1.9 G | the **per-slot** prefixes both smokes share sequentially |
-| `evidence/` | 1.1 G | the never-committed evidence directory (discipline §9) |
+| `evidence/` | 1.5 G | the never-committed evidence directory (discipline §9); **mirrored to `$HOME/open-gtr2-backups/evidence-2026-12-15/` by `scripts/sync_evidence_backup.sh` (AG1)** |
 | `wineprefix-gtr2` | 642 M | the shared **serial** (gate) wine prefix for both smokes |
 | `msvc-full-*` (now `msvc-full.*`) | 332 M | keep-2 build work dirs (pruned after a successful build) |
 | `reference/` | 119 M | the Open-rFactor reference checkout |
 | `vulkansdk`, `glslang`, `spirv`, `sdk7-*`, `sdl3`, `gcc14`, `winp`, `rpms` | ~1.9 G | kept build inputs |
 
-Never delete: `game-installs`, `evidence`, and `$HOME/open-gtr2-backups/` (recovery mirrors,
-outside tmp entirely). Safe to delete: any `wineprefix-*-cases/*` (recreated on demand —
-expect wineboot time), `msvc-full.*` work dirs, one-off verification clones, `*.tar.*` whose
-extraction exists elsewhere. Move (not delete): recovery mirrors, reference checkouts,
-anything the mission cites.
+Never delete: `game-installs`, `evidence`, and `$HOME/open-gtr2-backups/` (the recovery mirrors
+**and the evidence mirror**, outside tmp entirely). Safe to delete: any `wineprefix-*-cases/*`
+(recreated on demand — expect wineboot time), `msvc-full.*` work dirs, one-off verification
+clones, `*.tar.*` whose extraction exists elsewhere. Move (not delete): recovery mirrors,
+reference checkouts, anything the mission cites.
 
 `$HOME/tmp` itself held only stray litter (clang/zig crash dumps, bun temp files, an old
 smoke work dir — ~25 MB) and was **cleared on 2026-12-15**: it is now empty. The `/tmp`

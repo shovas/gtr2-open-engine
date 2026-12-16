@@ -109,7 +109,10 @@ step backups bash -c '
     n=$((n + 1))
   done
   [[ $n -ge 1 ]] || { echo "no bare mirrors under $d"; exit 1; }
-  echo "$n mirror(s) readable"'
+  # AG1 (2026-12-15): the evidence tree lives in the reaped /tmp — the durable mirror under
+  # $HOME/open-gtr2-backups/evidence-* must exist and match its SHA-256 manifest.
+  bash scripts/sync_evidence_backup.sh --check || exit 1
+  echo "$n mirror(s) readable, evidence mirror verified"'
 
 # Remote configured (not reachable: GitHub is unavailable to this project, R8 - configured is
 # the check; pushing needs its own explicit request anyway).
