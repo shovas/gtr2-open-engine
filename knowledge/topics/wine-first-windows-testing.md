@@ -105,6 +105,19 @@ Time-box Wine investigations; pivot to other engine work when the project benefi
   reaches the menu with only cosmetic `d3dx_load_pixels_from_pixels Unhandled filter 0x4` fixmes.
   These notes matter for **native Windows** validation (gate 4) and if a Wine run ever fails on a
   missing-DLL error (then fetch the runtime rootless, x86 only).
+- **Proton #3343 resolved the d3dx question (2026-12-16):** whizse's comment — GTR2 "requires some
+  native Direct3D dlls, specifically **d3dx9_41.dll and d3dx9_31.dll** … as Wine/Proton doesn't
+  implement **HLSL_IR_LOOP**. Without this override the game will freeze and throw a fatal error at
+  the start of any race." Our own two minidumps matched the failure class: **`ACCESS_VIOLATION` at
+  `GTR2.exe+0x207C8A`** (near-NULL deref, `ecx=0x21C`, reading `0x228` — a failed-object walk),
+  reproduced on the Race Weekend summary page (13:50:41 during tab clicks, 14:08:34 on page entry),
+  with black texture boxes on the same page (Wine d3dx `Unhandled filter 0x4`). The offset is
+  **not** in the reference's `crash-and-compat-layer.md` (they only know `+0x19D46C`). Fix applied:
+  native MS `d3dx9_41.dll`+`d3dx9_31.dll` extracted rootless from Microsoft's
+  `directx_Jun2010_redist.exe` (winetricks' source URL + sha256, 7z extraction, prefix system32,
+  `DllOverrides=native` in the 32-bit view) — i.e. the user's June-2010 note, vindicated for Wine
+  too. Decoded reports: `evidence/al_refenv/GTR2_1.1000-*.report.txt` (reference's stdlib
+  `gtr2_ui/minidump.py`, driven directly — its CLI wrapper needs `ctypes.windll`).
 - Success bar for AL1: a **repeatable original-GTR2 launch into a functioning race session** — not
   merely reaching the configuration screen.
 

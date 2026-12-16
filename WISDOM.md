@@ -115,3 +115,13 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   2026-12-16): a "missing DLL / install redistributable" note targets *native Windows* — verify the
   executable's actual imports and what Wine already provides as builtins before installing anything;
   record the verification next to the note so the next session doesn't re-derive it.
+- **When a Windows game crashes, decode its minidump before speculating** (2026-12-16): GTR2 writes
+  `UserData/Log/Minidump/*.dmp`; the reference toolkit's stdlib-only `gtr2_ui/minidump.py` gives
+  exception code, faulting offset, registers and stack in seconds — two "mysterious hangs" became one
+  precise offset, which then matched a known Proton issue's fix exactly. Symptom-only debugging
+  (click forensics, screenshot diffs) burned far more time than the dump did.
+- **Search the game's compatibility lore with the crash offset AND the symptom** (2026-12-16): the
+  reference docs knew one crash offset but not ours; the Proton issue had our exact failure class but
+  never mentioned offsets — pairing "GTR2 crash menu summary Wine" found it. Community reports
+  (Proton #3343, WineHQ, PCGamingWiki) are evidence, not trivia: one comment prescribed the whole
+  fix (native `d3dx9_41`+`d3dx9_31`, `HLSL_IR_LOOP`).
