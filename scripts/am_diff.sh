@@ -150,10 +150,12 @@ run_original() {
     # find the view whose speed-digit box shows the lit dash: orange digits AND a parseable
     # number in the box (full-frame OCR misses the small "SPEED" label — don't rely on it)
     local v speedview="" ref=""
-    for v in 1 2 3 4 5 6; do
+    for v in $(seq 1 10); do
       orig_shot "$EV/original/run${i}_view$v.png"
-      convert "$EV/original/run${i}_view$v.png" -crop 140:95:1135:895 +repage \
+      # ImageMagick needs the x+Y geometry form (the colon form tiles the image!)
+      convert "$EV/original/run${i}_view$v.png" -crop 140x95+1135+895 +repage \
         "$EV/original/run${i}_box$v.png" 2>/dev/null
+      [ -f "$EV/original/run${i}_box$v.png" ] || { say "run $i view $v: crop failed"; orig_key Shift_L; sleep 1.2; continue; }
       local orange digits
       orange=$(convert "$EV/original/run${i}_box$v.png" -colorspace RGB \
         -fx "(r>0.7)&&(g>0.35)&&(g<0.8)&&(b<0.35)?1:0" -format "%[fx:mean]" info: 2>/dev/null)
