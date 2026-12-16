@@ -149,6 +149,9 @@ step check_all python3 -I tools/check_all.py --mode quick --out "$OUT/check_all"
 
 if [[ "$MODE" != quick ]]; then
   step preflight scripts/ci_preflight.sh --mode normal
+  # AI3: the GTR2 material decode's structural tripwire (AE1) — baseline-free by design; the
+  # rationale and the four invariants live in the script's header. ~3 min (one bounded wine census).
+  step gmtsurvey bash scripts/gmtsurvey_check.sh --mode normal
 fi
 
 if [[ "$MODE" == full ]]; then
