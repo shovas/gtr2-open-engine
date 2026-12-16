@@ -1,0 +1,114 @@
+# Wine-first Windows development & testing (policy, vocabulary, environment, blocker audit)
+
+## What
+
+The project's standing rule (user guidance, 2026-12-16): **the absence of a native Windows
+environment must not become a general-purpose blocker.** Four requirements are distinct and must not
+be conflated:
+
+1. **Windows-targeted development** — writing code for Windows (ordinary development).
+2. **Windows-compatible execution** — running Windows binaries (Wine provides this).
+3. **GPU-accelerated execution** — hardware rendering (Wine + the host GPU provide this).
+4. **Native Windows certification** — behavior attributable to the real OS/drivers/release.
+
+Wine is a legitimate development, execution, debugging and **functional testing** environment. Do
+not confuse a Windows executable/API/compiler/DLL with a requirement for the Windows *operating
+system*. The six acceptance gates and the user's 2026-12-13 deferrals (U1–U3, R8) are **preserved
+unchanged** — this policy creates *local* tasks for the portions that can proceed, it does not
+reopen the deferred external actions.
+
+## Classification vocabulary (use these exact labels)
+
+| Label | Meaning |
+|---|---|
+| **LOCAL** | accomplishable directly on Linux |
+| **WINE** | accomplishable in the existing Wine environment |
+| **WINE-EXTEND** | accomplishable by extending/building a Wine environment |
+| **PARTIAL** | substantial local development + verification; final native verification outstanding |
+| **NATIVE** | specifically requires the real Windows OS or Windows-specific hardware behavior |
+| **OTHER** | blocked by permissions, missing assets, unavailable hardware, user restrictions, external services |
+
+**NATIVE requires concrete technical evidence** — a failed attempt with one Wine configuration does
+not establish that Windows is required. A recorded blocker is not a fixed defect (administrative
+closure ≠ technical resolution). Avoid the unqualified phrase "requires Windows" unless the evidence
+supports it.
+
+## Blocker policy (before declaring anything needs Windows)
+
+1. Identify the exact operation that fails. 2. Its required APIs, dependencies, architecture,
+hardware. 3. Whether Wine implements them. 4. Inspect existing local successes and prior art.
+5. Run a **bounded minimal reproduction**. 6. Try justified alternative environments. 7. Determine
+what can still be developed/tested locally. 8. Record the **smallest remaining irreducible external
+dependency**.
+
+Status phrases to use: *Verified under Wine* · *Implemented; native Windows verification
+outstanding* · *Current Wine configuration failure* · *Missing local dependency* · *GPU access
+unavailable* · *Wine-specific incompatibility demonstrated* · *Actual Windows environment required*.
+Time-box Wine investigations; pivot to other engine work when the project benefit is small.
+
+## Environment inventory (this host, verified 2026-12-16)
+
+- **Wine:** self-built **wine-11.23** at `$HOME/wine/bin/wine` (no sudo, no system install).
+- **Prefixes** (all under `${TMPDIR:-/tmp}/open-gtr2/`, TMPDIR conventions apply):
+  `wineprefix-gtr2` (642 M — GTR2 content + the serial gate), `wineprefix-gtr2-cases` (1.9 G — V6
+  per-slot prefixes for sweeps), `wineprefix-aa2-host`/`-client` (625 M each — the two-instance
+  check), `msvc-wine` (MSVC toolchain under Wine).
+- **MSVC compilation under Wine:** VS2010 `cl/link` + SDK7.1 headers/libs — a full Win64 x64
+  engine build already succeeds (`build_pc_msvc_full.sh`); this is the standing proof that
+  Microsoft's actual toolchain runs here.
+- **GPU:** NVIDIA GTX 1060 6 GB, driver 580.196.11, **Vulkan 1.4.312 with the NVIDIA device
+  present alongside a llvmpipe ICD** (`vulkaninfo --summary`) — Open-GTR2's Vulkan path already
+  runs under Xvfb; *which* device it picks must be verified per-run (see AL2).
+- **Displays:** Xvfb (software GL) for all automation; `:X0` exists but belongs to another
+  session — **never touch other users' displays**. Leftover project Xvfb displays are ours to
+  reap (`pgrep -u $UID -a Xvfb`).
+- **Rootless extras already proven on this host:** `dnf download --disablerepo='cuda*'` +
+  `rpm2cpio` extraction (the `fetch_fuzzclang.sh` pattern — used for clang, sanitizers, and
+  **xdotool 3.20211022.1 + libxdo** on 2026-12-16), `tesseract 4.1.1` (OCR of GUI captures).
+- **Absent but rootless-fetchable:** DXVK (GitHub release zip), winetricks (script), pwsh.
+- **Software rendering remains correct** for parser/GUI/logic/smoke tests; hardware rendering
+  matters for performance, fidelity and hardware-dependent behavior — always **record the graphics
+  backend and driver with the evidence** (verify with `nvidia-smi` sampling during a run,
+  `vulkaninfo`, DXVK logs — `glxinfo` is not installed).
+
+## Blocker audit — corrected classifications (2026-12-16)
+
+| Item | Old record | Corrected | Where it lands |
+|---|---|---|---|
+| Gate 4: native GUI click-through (U1) | external | **PARTIAL** — the 24-step click-through already runs and reaches a race under Wine; only the *native certification* is outstanding (gate + deferral preserved) | AI1 (local coverage), gate stays |
+| Windows PC build / CI parity (U3) | external | **WINE-EXTEND** — MSVC-under-Wine builds the engine today; `ci_pc.py`'s logic is portable orchestration | AR (local tasks) |
+| `smoke_windows.ps1` never run | (external-ish) | **WINE-EXTEND / LOCAL** — portable PowerShell logic can run under pwsh-on-Linux or a Windows runtime under Wine; isolate the incompatible parts | AR |
+| `perf_bench.py` / `perf_model.py` "need Windows+GPU (not-ours)" (AD3/AI6) | not-ours | **WINE-EXTEND — superseded**: perf_bench is subprocess + files + generated logs + an optional `cmd /c start /affinity`; a small adapter (launcher, path conversion, prefix, `taskset`) makes it runnable; perf_model's math is portable but its calibrated hardware assumptions must not be applied blindly to this machine. Feasibility ≠ reliability: the no-mandatory-gate decision stands | AR (one bounded case) |
+| Telemetry tooling "Windows+GPU" (AD3) | not-ours | **WINE-EXTEND** — shared-memory telemetry is user-mode Win32 (`CreateFileMapping`), which Wine implements; worth a probe (feeds AP) | AP/AR |
+| MSVC runtime shader compilation (AO3) | cache workaround | **LOCAL** — an ABI/DLL-boundary question, answerable with a minimal standalone probe (load the same glslang DLLs, call the same exports, compile a representative shader) | AO3 |
+| Pixel-level parity "needs a capture host" (Y1/AO5) | external | **WINE** — screenshots under Wine are routine here (the UI smoke does it every run) | AO5 |
+| Native Vulkan/first-frame/fatal-handler (N5 d/e, archive) | external | **WINE** — the port's Vulkan already initializes under Xvfb; verify the device (AL2) | AL2 |
+| `tools/netdht` Windows-only (`winsock2.h`) | not-ours | **WINE-EXTEND** (cross-build/run) — low value, record only | recorded |
+| FFB/wheel hardware, kernel-mode drivers, Windows-only defects, final release acceptance | external | **NATIVE** — genuine (hardware/OS-attributable); a Windows VM may satisfy some later | gate 4 / U-set preserved |
+| GitHub Actions / settings (Q7, R8) | user restriction | **OTHER** (external service + user decision) — not a Windows blocker | never attempted |
+| Two-PC / two-Internet multiplayer trials | external | **OTHER** (second machine/network, not Windows) | AA external set |
+
+## Known GTR2-on-modern-Windows solutions to research BEFORE novel approaches (AL1's reading list)
+
+- `https://github.com/ValveSoftware/Proton/issues/3343` · `https://bugs.winehq.org/show_bug.cgi?id=56326`
+- `https://www.playonlinux.com/en/app-783-GTR_2.html` · `https://www.pcgamingwiki.com/wiki/GTR_2_-_FIA_GT_Racing_Game`
+- Watch for: **Proton 7**, historical **Lutris Wine** versions, **D3DX9 runtime DLLs
+  (`d3dx9_31`, `d3dx9_41`)** installed via documented mechanisms (Winetricks + legally obtained
+  Microsoft runtimes), and **shader-related race-start failures** (they map to our AO3 shader work).
+- Success bar for AL1: a **repeatable original-GTR2 launch into a functioning race session** — not
+  merely reaching the configuration screen.
+
+## Reassessment questions (ask periodically — user guidance 2026-12-16)
+
+What can a GTR2 player do now that they could not before? What behaves more faithfully than before?
+What is the most significant remaining obstacle to replacing original GTR2? Is the current task still
+the highest-value use of time? Are we solving underlying problems or merely documenting and working
+around them? When an investigation stops yielding progress: record the evidence and pivot.
+
+## Cross-references
+
+- `docs/MISSION.md` (the stage plan AL–AQ + milestones M1–M7), `docs/AGENT_EXECUTION_DISCIPLINE.md`
+  (§13 resource/waiting rules still apply), `../AGENTS.md` (the Wine-first policy summary),
+  `topics/wine-setup.md` (prefix/display mechanics), `topics/msvc-probe-build.md` (MSVC under Wine),
+  `topics/tmp-cleanup-and-limits.md` (TMPDIR + storage rules), `/home/agentshare/gtr2-agent-tools`
+  (the reference environment's operational map — `docs/launcher-and-config.md` first).
