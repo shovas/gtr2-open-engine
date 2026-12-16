@@ -184,6 +184,10 @@ def build():
 
 
 def main():
+    unknown = [a for a in sys.argv[1:] if a != "--check"]
+    if unknown:
+        print("usage: %s [--check] (unknown: %s)" % (sys.argv[0], " ".join(unknown)), file=sys.stderr)
+        raise SystemExit(2)
     outs = build()
     if "--check" in sys.argv[1:]:
         bad = 0

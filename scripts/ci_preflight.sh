@@ -110,6 +110,14 @@ step  "compileall (tools/cmake/platforms)" python3 -m compileall -q tools cmake 
 step  "gen_physrp --check"      "$PY" -I tools/gen_physrp.py --check
 step  "check_docs --mode quick" python3 scripts/check_docs.py --mode quick
 step  "check_tracked_assets"    bash scripts/check_tracked_assets.sh --mode quick
+# AK6: shellcheck gate — the tree is clean today (verified 2026-12-15); keep it so. Skipped with
+# a reason where shellcheck is absent (never a false failure on a bare host).
+if command -v shellcheck >/dev/null 2>&1; then
+  step "shellcheck (scripts/tools/hooks)" shellcheck -x scripts/*.sh tools/simtest/*.sh .githooks/*
+else
+  echo "skip shellcheck (not installed on this host)"
+  SKIP+=("shellcheck: not installed")
+fi
 
 if [[ "$MODE" != quick ]]; then
   ZLIB=build/pc-linux/release/_deps/zlib-src

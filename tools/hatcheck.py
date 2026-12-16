@@ -70,6 +70,9 @@ def bits(v):
 
 
 def main():
+    if len(sys.argv) != 3:
+        print("usage: python -I tools/hatcheck.py <hatdump.bin> <game .hat>", file=sys.stderr)
+        raise SystemExit(2)
     n_in, sink, port = load_port(sys.argv[1])
     ntri, verts, game = load_game(sys.argv[2])
     print('port: %d triangles from %d of the scene; game: %d triangles (%d in the header), %d vertices' % (len(port), n_in, len(game), ntri, len(verts)))
