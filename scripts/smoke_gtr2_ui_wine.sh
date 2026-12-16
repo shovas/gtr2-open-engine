@@ -86,10 +86,10 @@ PAGES_NORMAL=(
   "PROFILE_INFO_SIMMAIN"
   "REPLAY_STUDIO_SIMMAIN"
   "CREDITS_MAIN"
-  # AI1's extension (2026-12-16): three more of GTR2's own pages (1,771 in gtr2ui.mnu), chosen
-  # to open without session state; drop any that cannot and say why.
+  # AI1's extension (2026-12-16): more of GTR2's own pages (1,771 in gtr2ui.mnu). CIRCUIT_INFO
+  # and ARCADEGARAGE open; "CHAMPIONSHIP MAIN" was dropped — it appears ONLY as two Do_Page jump
+  # targets and is never defined as a page (nav: no page ... is the correct report).
   "CIRCUIT_INFO"
-  "CHAMPIONSHIP MAIN"
   "ARCADEGARAGE"
 )
 case "$MODE" in
