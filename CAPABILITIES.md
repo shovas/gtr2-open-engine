@@ -47,6 +47,13 @@ Lower-level, technically possible actions/workflows this repository currently su
 - Shader-cache prerequisite: **the MSVC-built `rfpc.exe` cannot compile shaders at runtime** (it loads `glslang 16.7.0` but produces no code), so it needs the shipped `run/cache/spirv` (173 entries, checked by the verifier). Delete it and the window stays blank (`shaders: basic program … does not compile` → `Vulkan could not be initialised`). The zig-built exe can compile at runtime. Both packages ship the cache, so a normal extract runs; a *fresh* run dir (smoke per-case dirs, a stripped copy) must be seeded — the race and UI smokes all do this.
 - Smoke prerequisites: `--dist DIR` (flag, not the `DIST_OVERRIDE` env var, which the scripts clear) selects the dist or a package extract; a **cold** extract needs roughly twice the warm `--timeout` because each fresh case dir re-copies `UserData` and warms caches.
 
+## Measured performance (this host, 2026-12-16 — `evidence/z8_bench/` + banked session runs)
+
+- **Clean zig cross-build** (release, `--jobs 8`, the scripts' nice/ionice defaults): **3 m 22 s** wall, **416 MB** peak RSS (293 k / 1.93 M filesystem blocks in/out).
+- **GTR2 race smoke `--mode normal` (3 × 150 s cases):** serial `--jobs 1` = **7 m 31 s** wall (930 MB peak) vs `--jobs 3` = **2 m 34 s** (966 MB peak) — **2.95× faster**, per-slot prefixes (V6), `result pass=3 fail=0` both ways. Use `--jobs 3` for local sweeps; keep `--jobs 1` for the gate protocol (comparability with the recorded gates).
+- Other banked times on the same host: RF1 quick smoke **151 s**, UI smoke **47 s**, `check_build` **143 s** with AK1's `--jobs` (271 s before, 226 s serial), `ci_preflight --mode normal` **499–586 s** total, `make_release` full (zig + MSVC + package + verify) **~156–165 s**, `build_pc_msvc_full.sh` **138–165 s**, `sanity --mode full` **26 m 46 s**, the two-instance check **~4 m**.
+- **Decision (AI6): no recurring performance gate.** The numbers live here and in `evidence/z8_bench/`; a perf gate needs a quiet-host contract this shared machine cannot give (the Donington crash-count is itself load-sensitive), and AGENTS' rule already requires before/after measurement only when a change claims a win.
+
 ## Planned capabilities
 
 - Native Windows 10/11 GUI click-through validation of the menu -> race path (external host required).
