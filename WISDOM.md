@@ -111,6 +111,12 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   sockets), and `import` needs decimal window ids — capture the *titled main window* explicitly.
 - **Orchestrating scripts must pin shared resources:** two scripts each picking "a free display"
   independently will disagree; pass the display (or prefix) explicitly between them.
+- **Keyboard input "doing nothing" in a game is usually the PROFILE, not focus** (2026-12-16, user
+  tip): GTR2's `Shovas.PLR` had `Basic Controls="2"` (JOY1 wheel from the original machine — no
+  device here) with `Accelerate="(1, 4)"` on a joystick button, and Ignition/Starter unbound
+  `(0, 89)`. No amount of XSetInputFocus/xdotool fixes that. Read the `Control - *` lines in the
+  active profile FIRST; the reference toolkit's byte-preserving keyboard edit (game closed) is the
+  proven fix. Also: a car needs **ignition (T) + starter (S)** before throttle moves it.
 - **Compatibility notes are hypotheses, not instructions** (from user-supplied GTR2 notes,
   2026-12-16): a "missing DLL / install redistributable" note targets *native Windows* — verify the
   executable's actual imports and what Wine already provides as builtins before installing anything;
