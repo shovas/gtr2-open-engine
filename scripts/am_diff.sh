@@ -98,6 +98,7 @@ run_original() {
   local i
   for i in $(seq 1 "$N"); do
     say "original run $i: launching + navigating to the session"
+    mkdir -p "$EV/original/run$i"
     pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 1
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
     bash "$REPO/scripts/original_gtr2_launch.sh" --timeout 900 --keep --display "$D" \
@@ -116,11 +117,36 @@ run_original() {
     orig_shot "$EV/original/run${i}_summary.png"
     ocrw "$EV/original/run${i}_summary.png" | tr 'A-Z' 'a-z' | grep -q distance \
       || fail "run $i: not on summary"
+    # untick EVERY extra session (practice x2, qualifying x2, warmup) so the RACE is the
+    # first session -> standing grid start on the main straight (0-100 needs a straight line;
+    # the pit-exit start drove into the wall at ~58 km/h in all three first attempts).
+    local ry px
+    for ry in 443 492 612 663 783; do
+      convert "$EV/original/run${i}_summary.png" -crop 40x40+445+$((ry-20)) +repage \
+        "$EV/original/run${i}_radio.png" 2>/dev/null
+      px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
+      if echo "$px" | grep -qE 'srgb\((2[0-9][0-9]|1[5-9][0-9]),(2[0-9][0-9]|1[5-9][0-9]),([0-9]|[1-9][0-9])\)'; then
+        say "run $i: session row y=$ry ticked ($px) -> untick"
+        mv_ 465 "$ry"; clk; sleep 1
+      fi
+    done
     mv_ 1170 881; clk; sleep 7
     orig_shot "$EV/original/run${i}_monitor.png"
     if ocrw "$EV/original/run${i}_monitor.png" | tr 'A-Z' 'a-z' | grep -q distance; then
       mv_ 1170 881; clk; sleep 7
+      orig_shot "$EV/original/run${i}_monitor.png"
     fi
+    # the monitor's session name (top-right) must be the RACE — not a leftover extra session
+    convert "$EV/original/run${i}_monitor.png" -crop 200x60+1080+190 +repage \
+      "$EV/original/run${i}_sessname.png" 2>/dev/null
+    local sess
+    sess=$(tesseract "$EV/original/run${i}_sessname.png" stdout --psm 7 2>/dev/null | tr 'A-Z' 'a-z')
+    say "run $i: monitor session name: '$sess'"
+    case "$sess" in
+      *qualifying*|*practice*|*warmup*) fail "run $i: first session is '$sess' — unticks did not take";;
+      *race*) ;;
+      *) say "run $i: WARNING session name unreadable — proceeding (sheet will show the truth)";;
+    esac
     mv_ 1216 941; clk; sleep 10    # DRIVE
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     orig_shot "$EV/original/run${i}_indrive.png"
