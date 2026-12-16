@@ -1,0 +1,113 @@
+# WISDOM.md — agent-level principles, preferences, and aspirations
+
+This is the durable "how we want to work and what we're aiming at" file for agents working in this
+repository. It complements (never replaces) `AGENTS.md` (binding rules), `docs/MISSION.md` (the
+current plan), and `docs/AGENT_EXECUTION_DISCIPLINE.md` (execution mechanics): those say **what must
+be done**; this file records **judgment** — principles, preferences, best practice, and aspirations
+distilled from prompts and experience.
+
+**Maintenance rule:** at each substantive task, scan the prompt (and your own conduct) for wisdom
+candidates — a user decision, a preference expressed, a lesson that would have saved a failed
+attempt, an aspiration worth steering by. If it is durable (not one-off, not already covered by a
+binding rule), record it here with its date and origin. If it hardens into a rule, promote it to
+`AGENTS.md` instead and leave a pointer here. Never record anything speculative as if settled.
+
+## Aspirations (the north star)
+
+- **The objective:** a complete, open-source, 64-bit **drop-in replacement engine for GTR2** that
+  faithfully reproduces the original's functionality, simulation, appearance, and player experience
+  — not a spiritual successor, not a "compatible-ish" port. Fidelity to the original *is* the
+  feature. (Mission: `docs/MISSION.md`.)
+- **Faithfulness over convenience:** when our engine and the original disagree, the original is the
+  truth — even when the original's behavior is quirky. Quirks are reproduction targets, not bugs to
+  "clean up", unless a mission gate says otherwise.
+- **Evidence-backed confidence:** every claim of support, fix, or parity should be reachable from a
+  reproducible command and a saved artifact. We would rather say "untested" honestly than imply
+  support we have not shown.
+- **The reference is runnable:** the original GTR2 itself must stay runnable under Wine as the
+  yardstick for differential testing (M1, achieved 2026-12-16) — without a live original, "faithful"
+  degenerates into opinion.
+
+## Principles (how decisions get made)
+
+- **Clean-room is non-negotiable.** No original game code, assets, or decompiled output enters this
+  repo. Behavior is justified by observable evidence from legally owned copies. When torn between
+  speed and provenance, choose provenance.
+- **Six gates never weaken; milestones are separate.** Acceptance gates are the contract. Gameplay/
+  fidelity milestones (M1–M7) track progress but must never be substituted for, or used to lower, a
+  gate. Parking an item is allowed only with a visible `[!]` and a written reason.
+- **Distinguish failure classes before acting** (user, 2026-12-16): a *host-induced failure*, an
+  *inherited content limit*, and a *real defect* demand different responses — misclassifying any of
+  them wastes the session and pollutes the record. Same for Windows-flavored blockers: classify
+  LOCAL / WINE / WINE-EXTEND / PARTIAL / NATIVE / OTHER with evidence; never say "requires Windows"
+  from one failed configuration.
+- **Research known solutions first, then experiment** (AL1 amendment): a time-boxed pass over
+  documented community knowledge (Proton issues, WineHQ, PCGamingWiki, the reference toolkit) before
+  hands-on debugging. The AL1 journey proved its worth — the crash we hit was already documented,
+  byte-identical, with the fix known.
+- **One variable at a time, bounded search.** When a stack has several plausible failure points
+  (config gate → engine crash → renderer), isolate and solve them in order, with bounded loops
+  (fixed candidate lists, timeouts everywhere) instead of open-ended poking.
+- **Preserve historical records.** Prior acceptance results (e.g., AI7) stay as recorded; new work
+  continues them, never rewrites them. History — git and mission — is for auditing and recovery:
+  fix forward, don't erase.
+- **Success bar = the real outcome, not the proxy.** Reaching a config screen is not a reference
+  environment; a main menu is not yet a race session. Define the bar as the user-visible outcome
+  (a functioning race session) and keep going until it is met or an irreducible external dependency
+  is named with evidence.
+
+## Best practice (how work actually goes here)
+
+- **End-to-end ownership:** investigate → implement → verify, with evidence saved in the same task
+  that produces it (the shared `/tmp` is purged on a schedule; acceptance-critical artifacts must be
+  copied into the repo or `../` immediately).
+- **Evidence discipline:** every experiment gets a named directory, a config backup before mutation,
+  screenshots + OCR (or logs) per step, and a recorded outcome — including *negative* results
+  ("pre-seeding Config.ini does not skip GTR2Config" is knowledge too).
+- **Bound everything:** `timeout` on every external call (X servers, OCR, game launches), fixed
+  candidate lists for searches, `pkill -x` by exact name (never `-f` with a self-matching pattern),
+  and one X display + one wine prefix per concurrent slot.
+- **Encode a working recipe the first time it works.** The moment a manual sequence succeeds, turn
+  it into a repo script with a machine-checkable verdict (`scripts/original_gtr2_launch.sh`:
+  `VERDICT=MENU`, RC=0) — that is what makes an achievement reproducible for the next session.
+- **Small, deterministic, measurable changes**; measure before/after; keep only proven net wins.
+  Parallelize independent work; throttle logs; default `nice`/`ionice`.
+- **Wait by ending the turn** — background jobs resume you via completion notification. Never
+  sleep/poll (documented traps: Xvfb wedges, SIGPIPE, `pgrep -f` self-match).
+- **Rootless by default:** missing system tools get installed user-scoped (e.g., `dnf download` +
+  `rpm2cpio`, release tarballs into `${TMPDIR:-/tmp}/open-gtr2`) — no root required, nothing
+  machine-absolute in tracked files.
+
+## Preferences (style and taste)
+
+- **Wine-first Windows policy** (user, 2026-12-16): the absence of native Windows must not become a
+  general-purpose blocker. Reuse existing Wine environments, verify the *actual* renderer with
+  tools (`nvidia-smi`/`vulkaninfo`), record backend+driver with evidence, and build local tasks for
+  the portions that can proceed. Full vocabulary: `knowledge/topics/wine-first-windows-testing.md`.
+- **Relative paths always**; machine-local paths only as `${TMPDIR:-/tmp}/…` or `$HOME/…`, and
+  absolute paths only in end-user docs where unavoidable.
+- **Documentation is part of completion:** after a meaningful change, update only the impacted docs,
+  distinguish implemented/experimental/partial/unsupported/planned, and never imply unverified
+  support. Changelog entries are user-visible outcomes, not dev activity.
+- **Prefer the project's own tools** (`scripts/lib_scratch.sh`, `check_docs`, `check_limits`,
+  `check_tracked_assets`) over ad-hoc shell one-offs when they exist.
+- **Ask only when a decision is genuinely the user's;** otherwise decide with best judgment, record
+  the rationale, and keep moving — the stage rules already delegate everything not explicitly
+  reserved (push, tag, VERSION, `--mode full`).
+
+## Hard-won lessons (from failed attempts — cheaper than repeating them)
+
+- **Wine registry views matter:** a 32-bit game reads the 32-bit view; writes to the 64-bit view
+  look successful and change nothing (`/reg:32`).
+- **Reported VRAM gates are renderer gates:** "Hardware Error: video memory" under WineD3D/llvmpipe
+  means 0 VRAM reported — game-local DXVK (real GPU VRAM via Vulkan) is the fix, and it doubles as
+  the hardware-rendering path.
+- **A saved config is not a valid config:** `VIDEOMODE` indexes are only valid against the mode list
+  of the setting that saved them; mixing them reproduces the known `GTR2.exe+0x19d46c` crash.
+- **Read-only inherited permissions silently disable diagnostics:** the test copy's `UserData` could
+  not write trace/minidump files until `u+w` — "no evidence exists" often means "evidence could not
+  be written", not "nothing happened".
+- **Window enumeration needs intent:** the first window in an X tree is plumbing (1×1, helper
+  sockets), and `import` needs decimal window ids — capture the *titled main window* explicitly.
+- **Orchestrating scripts must pin shared resources:** two scripts each picking "a free display"
+  independently will disagree; pass the display (or prefix) explicitly between them.

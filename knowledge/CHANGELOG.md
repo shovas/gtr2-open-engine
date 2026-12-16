@@ -1,5 +1,15 @@
 # Knowledge Changelog
 
+## 2026-12-16 13:55:00 -0500
+
+- **WISDOM.md added — the agent-level wisdom file.** New root-level `WISDOM.md` records durable
+  principles, preferences, best practice, aspirations, and hard-won lessons (Wine registry views,
+  VRAM-gate-is-a-renderer-gate, VIDEOMODE index validity, read-only `UserData` silencing evidence,
+  X window-enumeration intent, orchestrators must pin shared resources). Linked from `AGENTS.md`'s
+  "Read first" and this index's Knowledge-core row. Maintenance rule lives in the file itself:
+  scan each prompt for wisdom candidates; promote to `AGENTS.md` when a candidate hardens into a
+  binding rule.
+
 ## 2026-12-16 00:32:00 -0500
 
 - **AA2 closed — the first two-instance race here (2026-12-16), and the engine bug it found.**
