@@ -5,6 +5,10 @@
 # The MSVC build produces the exe/DLLs; content packs and licenses come from the zig
 # cross-build output (they are data, not code). No game assets are included.
 set -eu
+# AK7: raise the thread ceiling to the hard limit before anything spawns (discipline §13 item 7).
+# shellcheck disable=SC3045  # not strict POSIX, by design: where sh lacks -u/-H the command fails
+# and the `|| true` below continues with the inherited limit (best-effort guard, never fatal).
+ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 
 SRC="dist/rfpc_msvc"      # exe + runtime DLLs (MSVC probe build)
 PACKS="dist/rfpc"         # content packs/licenses (zig build output)

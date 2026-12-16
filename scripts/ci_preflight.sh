@@ -22,6 +22,9 @@
 # default python3 is older. compileall writes its cache outside the tree (PYTHONPYCACHEPREFIX), so the
 # working tree is never dirtied by a preflight.
 set -uo pipefail
+# AK7: fork-heavy tool — raise the thread ceiling to the hard limit before anything spawns
+# (discipline §13 item 7; no root needed — soft may be raised up to hard).
+ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 
 MODE=quick
 JOBS=$(nproc 2>/dev/null || echo 4)

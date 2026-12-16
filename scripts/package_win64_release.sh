@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: MPL-2.0
 
 set -eu
+# AK7: raise the thread ceiling to the hard limit before anything spawns (discipline §13 item 7).
+# shellcheck disable=SC3045  # not strict POSIX, by design: where sh lacks -u/-H the command fails
+# and the `|| true` below continues with the inherited limit (best-effort guard, never fatal).
+ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 
 MODE=release
 NICE_VAL=10

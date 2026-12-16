@@ -132,7 +132,14 @@ step dist_info bash -c '
   [ -f "$bi" ] || { echo "missing $bi (build_pc_linux.sh writes it)"; exit 1; }
   c=$(sed -n "s/^source_commit=//p" "$bi"); h=$(git rev-parse HEAD)
   [ "$c" = "$h" ] || { echo "staged dist built from $c, HEAD is $h"; exit 1; }
-  echo "staged BUILD_INFO == HEAD ${c:0:7}, dirty=$(sed -n "s/^dirty=//p" "$bi")"'
+  echo "staged BUILD_INFO == HEAD ${c:0:7}, dirty=$(sed -n "s/^dirty=//p" "$bi")"
+  # AI5: package freshness — INFORMATIONAL, never fails (mid-cycle drift is normal; AJ2 rebuilds
+  # at the final HEAD). Prints the zips'"'"' BUILD_INFO commit against HEAD so staleness is visible.
+  for z in dist/open-gtr2-win64 dist/open-gtr2-win64-msvc; do
+    [ -f "$z/BUILD_INFO.txt" ] || { echo "$z: no package yet (nothing to compare)"; continue; }
+    zc=$(sed -n "s/^source_commit=//p" "$z/BUILD_INFO.txt")
+    if [ "$zc" = "$h" ]; then echo "$z: == HEAD"; else echo "$z: STALE — built ${zc:0:7}, HEAD is ${h:0:7} (closeout rebuilds, AJ2)"; fi
+  done'
 step rf1_serial scripts/smoke_rf1_wine.sh --mode quick --timeout 150 --jobs 1
 step gtr2_slots scripts/smoke_gtr2_wine.sh --mode quick --timeout 150 --jobs 2 --tracks "$TRACK" --cars "$CARS"
 step ui scripts/smoke_gtr2_ui_wine.sh --mode quick

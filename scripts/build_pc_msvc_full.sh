@@ -6,6 +6,9 @@
 # Third-party C++ deps (glslang/spirv-tools) and prebuilt SDL3/ffmpeg are reported as blockers
 # when MSVC-built versions are unavailable.
 set -euo pipefail
+# AK7: fork-heavy tool — raise the thread ceiling to the hard limit before anything spawns
+# (discipline §13 item 7; no root needed — soft may be raised up to hard).
+ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 usage(){ cat <<'U'
 usage: scripts/build_pc_msvc_full.sh [--mode quick|normal|full] [--jobs N] [--nice N] [--ionice N] [--out DIR] [--keep N]
   quick  : compile zlib+lua+jca probe with MSVC (same as build_pc_msvc.sh quick)

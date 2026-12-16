@@ -5,6 +5,9 @@
 # -> print hashes. Build logs land in build/release/ (gitignored); redirect the run itself to the
 # evidence dir when recording a mission task (evidence/j6_make_release.log).
 set -euo pipefail
+# AK7: fork-heavy tool — raise the thread ceiling to the hard limit before anything spawns
+# (discipline §13 item 7; no root needed — soft may be raised up to hard).
+ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 
 MODE=normal
 JOBS=$(nproc 2>/dev/null || echo 4)

@@ -8,6 +8,9 @@
 # <work>/run/log.txt; the screen is captured once the menu has settled. Each run uses a private copy of --dist so
 # that run/UserData and log.txt of the real distribution are never touched.
 set -euo pipefail
+# AK7: fork-heavy tool — raise the thread ceiling to the hard limit before anything spawns
+# (discipline §13 item 7; no root needed — soft may be raised up to hard).
+ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 
 MODE=normal
 NICE_N=10
