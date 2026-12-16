@@ -152,7 +152,7 @@ if [[ "$MODE" != quick ]]; then
     fi
   fi
   if [[ -d "$ZLIB" && -d "$LUA" ]]; then
-    step "check_build (common code + harness)" "$PY" -I tools/check_build.py --zlib "$ZLIB" --lua "$LUA" --target x86_64-linux-gnu
+    step "check_build (common code + harness)" "$PY" -I tools/check_build.py --zlib "$ZLIB" --lua "$LUA" --target x86_64-linux-gnu --jobs "$JOBS"
   else
     echo "skip check_build (no zlib/lua under build/pc-linux/release/_deps/ and the pinned fetch failed; run ./scripts/build_pc_linux.sh once, or retry with the network)"
     SKIP+=("check_build: no deps (fetch failed)")

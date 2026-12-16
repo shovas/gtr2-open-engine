@@ -19,6 +19,7 @@ is there); without them they are skipped. build_id.h, which the Vita and PC buil
 Used by .github/workflows/build-check.yml.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 import shutil
@@ -106,6 +107,8 @@ def main(argv):
     p.add_argument("--ffmpeg-include", action="append", default=[], help="FFmpeg header folder (bink.c)")
     p.add_argument("--lua", default=os.path.join(HERE, "build", "pc", "release", "_deps", "lua-src", "src"),
                    help="Lua 5.4.8's src folder (lua.h: the menu themes' files)")
+    p.add_argument("--jobs", type=int, default=0,
+                   help="parallel single-file compiles (0 = all cores; AK1 - the compiles are the step's cost)")
     a = p.parse_args(argv[1:])
 
     tmp = tempfile.mkdtemp(prefix="rfv_check_")
@@ -116,6 +119,7 @@ def main(argv):
         lua_ok = os.path.isfile(os.path.join(a.lua, "lua.h"))
         inc = ["-I" + SRC, "-I" + tmp, "-I" + a.zlib] + ["-I" + d for d in a.ffmpeg_include] + (["-I" + a.lua] if lua_ok else [])
         failed, skipped, done = [], [], 0
+        plan = []
         for src in common_sources():
             if os.path.basename(src) == "bink.c" and not a.ffmpeg_include:
                 skipped.append("bink.c (no FFmpeg headers)")
@@ -123,11 +127,29 @@ def main(argv):
             if os.path.basename(src) in ("theme.c", "theme_api.c") and not lua_ok:
                 skipped.append("%s (no Lua headers: --lua)" % os.path.basename(src))
                 continue
-            code, log = zig(target + FLAGS + inc + ["-c", src, "-o", os.path.join(tmp, "x.o")])
-            done += 1
-            if code != 0:
-                failed.append(os.path.relpath(src, HERE))
-                print(log)
+            plan.append(src)
+
+        def compile_one(item):
+            i, src = item
+            # A .o of its own per task (the shared x.o was only safe in serial order); the results
+            # are consumed in plan order below, so logs and the failed list stay deterministic.
+            return src, zig(target + FLAGS + inc + ["-c", src, "-o", os.path.join(tmp, "c%03d.o" % i)])
+
+        jobs = a.jobs if a.jobs > 0 else (os.cpu_count() or 1)
+        if jobs > 1 and len(plan) > 1:
+            with ThreadPoolExecutor(max_workers=min(jobs, len(plan))) as pool:
+                for src, (code, log) in pool.map(compile_one, list(enumerate(plan))):
+                    done += 1
+                    if code != 0:
+                        failed.append(os.path.relpath(src, HERE))
+                        print(log)
+        else:
+            for item in enumerate(plan):
+                src, (code, log) = compile_one(item)
+                done += 1
+                if code != 0:
+                    failed.append(os.path.relpath(src, HERE))
+                    print(log)
         # The re-simulation's copy, in float as well (the Vita's precision: the variant a PC server would build for a
         # Vita's windows), and netreplay.c with it (the PC's definitions: below).
         rs_src, rs_defs = resim()

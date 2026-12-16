@@ -223,6 +223,8 @@ def check_code(args, results):
             cmd += ["--lua", lua]
         if platform.machine() in ("x86_64", "AMD64"):
             cmd += ["--target", "x86_64-linux-gnu"]
+        if getattr(args, "jobs", 0):
+            cmd += ["--jobs", str(args.jobs)]
         code, output = run(cmd)
         if code != 0:
             print(output)
@@ -531,6 +533,8 @@ def main(argv):
     parser.add_argument("--mode", choices=("quick", "normal", "full"), default="normal",
                         help="quick: no-build checks only (<=60 s); normal: + builds, bench, "
                              "smoke --mode quick; full: + smoke --mode normal (default normal)")
+    parser.add_argument("--jobs", type=int, default=0,
+                        help="parallel single-file compiles for check_build (0 = all cores; AK1)")
     args = parser.parse_args(argv[1:])
     if args.baseline and not os.path.isdir(args.baseline):
         print("check_all: no folder %s (--baseline: the --out folder of a run on main)" % args.baseline)
