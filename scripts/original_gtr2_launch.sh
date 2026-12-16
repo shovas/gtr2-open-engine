@@ -7,7 +7,12 @@
 #      GPU VRAM, which clears GTR2Config's "Hardware Error: video memory" gate that WineD3D/
 #      llvmpipe cannot (0 reported), and gives hardware Vulkan rendering on the GTX 1060,
 #   4. a writable UserData (the test copy inherits read-only perms — trace/minidumps need u+w),
-#   5. Config.ini with VIDEOMODE=0 (the index the GAME's raw mode list accepts under DXVK — any
+#   5. native Microsoft **d3dx9_41.dll + d3dx9_31.dll** NEXT TO GTR2.exe (extracted rootless from
+#      download.microsoft.com's directx_Jun2010_redist.exe, sha256-verified; requires the
+#      DllOverrides=d33dx9_41/31=native in the 32-bit view) — Wine's builtin d3dx9 lacks
+#      HLSL_IR_LOOP, which crashes GTR2 at GTR2.exe+0x207C8A on the Race Weekend summary and
+#      black-boxes textures (Proton #3343), and
+#   6. Config.ini with VIDEOMODE=0 (the index the GAME's raw mode list accepts under DXVK — any
 #      other index reproduces the known start-up crash GTR2.exe+0x19d46c = GetAt(VIDEOMODE)
 #      out-of-range, per gtr2-agent-tools/docs/crash-and-compat-layer.md) and WINDOWEDMODE=1.
 # First-ever setup also needs GTR2Config's OK once (its dialog OCRs as "Video Setup"; OK saves the
@@ -82,14 +87,21 @@ fi
 pkill -u "$UID" -x GTR2.exe 2>/dev/null; pkill -u "$UID" -x GTR2Config.exe 2>/dev/null; sleep 1
 say "launching GTR2.exe -trace=100 (timeout ${TIMEOUT_S}s)"
 setsid bash -c "cd '$ROOT' && env DISPLAY=$D WINEPREFIX=$PREFIX DXVK_LOG_LEVEL=info timeout $TIMEOUT_S '$WINE' GTR2.exe -trace=100 > '$EV/launch.stdout' 2>&1" >/dev/null 2>&1 &
-sleep 18
 
-WID=$(timeout 10 env DISPLAY="$D" xdotool search --name "GTR2 Configuration" 2>/dev/null | head -1 || true)
-CRASH=$(timeout 5 xwininfo -root -tree -display "$D" 2>/dev/null | grep -c "crashed" || true)
-GAME=$(timeout 5 xwininfo -root -tree -display "$D" 2>/dev/null | grep -c '("gtr2.exe"' || true)
-SHOT="$EV/launch_screen.png"
-timeout 15 import -display "$D" -window root "$SHOT" 2>/dev/null || true
-COLORS=$(identify -format '%k' "$SHOT" 2>/dev/null || echo 0)
+# poll until the menu renders (a single shot at a fixed t can catch a still-black screen)
+VERDICT=OTHER; WID=""; CRASH=0; GAME=0; COLORS=0; SHOT="$EV/launch_screen.png"
+for _ in $(seq 1 12); do
+  sleep 4
+  XD="${TMPDIR:-/tmp}/open-gtr2/xdotool/usr"
+  WID=$(timeout 10 env DISPLAY="$D" LD_LIBRARY_PATH="$XD/lib64" "$XD/bin/xdotool" search --name "GTR2 Configuration" 2>/dev/null | head -1 || true)
+  CRASH=$(timeout 5 xwininfo -root -tree -display "$D" 2>/dev/null | grep -c "crashed" || true)
+  GAME=$(timeout 5 xwininfo -root -tree -display "$D" 2>/dev/null | grep -c '("gtr2.exe"' || true)
+  timeout 15 import -display "$D" -window root "$SHOT" 2>/dev/null || true
+  COLORS=$(identify -format '%k' "$SHOT" 2>/dev/null || echo 0)
+  if [ -n "$WID" ]; then VERDICT=CONFIG; break; fi
+  if [ "$CRASH" -gt 0 ]; then VERDICT=CRASH; break; fi
+  if [ "$GAME" -gt 0 ] && [ "$COLORS" -gt 2000 ]; then VERDICT=MENU; break; fi
+done
 
 VERDICT=OTHER
 if [ -n "$WID" ]; then VERDICT=CONFIG; elif [ "$CRASH" -gt 0 ]; then VERDICT=CRASH
