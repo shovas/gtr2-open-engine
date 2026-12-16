@@ -23,7 +23,8 @@ steering of each car" (`docs/PORTING.md`) gives the whole rule.
 
 For each value (the rotation, the power steering) the first one found wins:
 
-1. **The player's own setting**, from the launcher's "Steering per car" page, in a file of the port's own folder
+1. **The player's own setting**, from the launcher's "Steering per car" page (**this checkout has no launcher — R7;
+   set the key by hand in the file below**), in a file of the port's own folder
    (`Steering\<the HDV's path under GameData\Vehicles, its separators as underscores>.ini`, beside `rfpc.exe`; in a copy
    made by Open-rFactor's installer, `<copy>\rfpc\Steering`). A player's choice always comes first.
 2. **Your file, beside the car**: `<HDV name>.steering.ini` in the HDV's folder (for that HDV), else `steering.ini` in

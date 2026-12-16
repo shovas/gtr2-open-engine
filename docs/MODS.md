@@ -17,6 +17,14 @@ an archive (the launcher's **Pack a mod from a folder** makes one from its folde
 installed loose becomes a zip of `Mods\Locations` by itself when the launcher starts (below, "The categories of the
 Mods folder"). For developers: PORTING.md, "Mods folder only (port choice)".
 
+> **This checkout has no launcher (R7) — read the guide with that in mind (recorded 2026-12-15).**
+> The steps below describe Open-rFactor's launcher flow. In Open-GTR2, `rfpc.exe` mounts `Mods`
+> archives at start **by itself** (proven end to end: `knowledge/topics/gtr2-mod-flow.md`); the
+> launcher-only pages named in this guide (Pack a mod, Tidy, the Showrooms picker, the tyres
+> manager, the wipers export, Servers' copies, and the Mods page's **Mods installed loose** list)
+> do not exist here — pack zips by hand, and where a step says "the launcher does X", do X by hand
+> (`~Mod Archives=` in `rfpc.ini` for the archives choice).
+
 ## Adding a mod
 
 1. Find the `Mods` folder at the root of your game's folder (beside `GameData`, `UIData`, `rFm`). An Open-rFactor copy

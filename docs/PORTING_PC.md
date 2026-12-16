@@ -2,6 +2,17 @@
 
 Document for carrying on the work. Last update: 22 November 2026 (errors of substance found by the translation corrected, `docs/translation/content_errors.md`; this header was not kept up to date after 15 November 2026: each section carries its own date, §25 to §32 go on to 18 November 2026). Before: 15 November 2026 (XInput pads: the Xbox pad read through XInput in its DirectInput place, separate triggers, preset, vibrations, navigation with the pad; presets of the installation; submodule `rfvita` on the branch `xinput`, fb536de, §6.9, §15). Before: 14 November 2026 (step D2, PC side: the game's window, surface, mouse and cursor, anti-aliasing, presentation and the display keys of `Config.ini`; submodule `rfvita` at 61ae624). Before: 14 November 2026 (step D1: the game's commands and force feedback through DirectInput 8, `rfvita` at 30fa5ba; step C: the complete Vulkan rendering, `rfvita` at 4200676; step B: the PC skeleton, `rfvita` at 67c0aed).
 
+## In this repository (read this first)
+
+Open-GTR2 is a **fork for GTR2**: this PC manual is carried over from Open-rFactor, and parts of it
+name things **this checkout does not have** — treat those as upstream's record, not as gaps in this
+port. **Absent here:** the `rfvita` submodule and `platforms/vita/` (there is no `.gitmodules`;
+`platforms/` holds only `pc`), `platforms/pc/launcher/` and `cartool.exe` (closed upstream, R7),
+`docs/RELEASING.md`, `tools/public_release.txt`, `tools/publish_release.py`, `tools/site_stats.py`,
+`tools/spin_preview.py` and the other private-repository tools, and `build_vpk.ps1`/VPK packaging
+(has no Vita target to run on). What Open-GTR2 has taken on and evidenced — including GTR2's own
+content and menus — is in `docs/MISSION.md`; this document's open items are upstream's.
+
 ## 1. Goal
 
 A PC x64 version in Vulkan of the clean-room recreation of rFactor 1, **entirely faithful to the real game**. The Vita version (`rfvita`) keeps its adaptations to the console. Both versions share the game's code: a function is written once, in the common code (`game/`), and serves both.
@@ -206,7 +217,7 @@ All this being possible through DirectInput itself, it is done like the game: th
 - the pad of the menus is the port's (§6.9.5); the mouse is the game's since step D2 (§7.2);
 - cooperation window: the game's (DirectInput opened at its creation, like the game, §28); the port's helper window only without a window (`Headless`) and for `ControllerHotPlug`;
 - the 3 s timer of the lost devices follows the real clock: the game compares it with its global elapsed time (spec §14.5), equivalent;
-- the 9 ms sampling thread (`Fixed Rate Inputs`) is not ported (common code: reading per frame; spec §14.4); the analogue filter is (`Analog Control Filter`, common).
+- ~~the 9 ms sampling thread (`Fixed Rate Inputs`) is not ported~~ **ported 16 November 2026** (`game/stepin.c` — "The thread: every 9 ms"; this list line was stale); the analogue filter is (`Analog Control Filter`, common).
 
 ### 6.8 Sound, text input
 
@@ -583,7 +594,7 @@ Submodule `rfvita` at 61ae624 (its `main`); **no change of the common code**. Th
 - ~~The game's cursor shapes are resources of its exe (105 to 108)~~: read in the player's `rFactor.exe` at run time (§7.2, §17).
 - ~~`ExclusiveFullscreen` goes through SDL's mode change, without `VK_EXT_full_screen_exclusive`~~: the extension is taken (§28).
 - On a machine with a scaled screen (density ≠ 1): `Width` × `Height` in pixels of the surface and the mouse in pixels, not checked (density 1.00 here).
-- Commands, continuation of D1 (common code unless stated): queue of keyboard events with modifiers for the interface (input, Ctrl+F), `Keyboard Layout Override`, key blocked "until a date" (agent of the menus); 9 ms sampling thread (`Fixed Rate Inputs`, spec §14.4); ~~Toggle AI Control → `ffb_reset`~~ (done on 16 November 2026: rfvita, "Toggle AI Control: the player's car handed to the AI"; the game's binding, key I); ~~`Keyboard Flags`, `Analog Control Filter`, re-enumeration at the start button with a G27, new profile with a G25 / G27~~ (done on 15 November 2026, §16).
+- Commands, continuation of D1 (common code unless stated): queue of keyboard events with modifiers for the interface (input, Ctrl+F), `Keyboard Layout Override`, key blocked "until a date" (agent of the menus); ~~9 ms sampling thread (`Fixed Rate Inputs`, spec §14.4)~~ (done 16 November 2026, `game/stepin.c`); ~~Toggle AI Control → `ffb_reset`~~ (done on 16 November 2026: rfvita, "Toggle AI Control: the player's car handed to the AI"; the game's binding, key I); ~~`Keyboard Flags`, `Analog Control Filter`, re-enumeration at the start button with a G27, new profile with a G25 / G27~~ (done on 15 November 2026, §16).
 - ~~`nopad` on PC and the difference of the game's path without input~~: done in `rfvita` 7fd0332 (§12).
 - On a real wheel (G25 / G27 / DFP): direction of the force, effects, updates without restarting, pause, the G27's lights, device unplugged and plugged back, `ControllerHotPlug`.
 - Direct3D's fixed fog after the mods' pixel shaders (`FOG` output, §8.7): contents of c9 to be confirmed in the exe.

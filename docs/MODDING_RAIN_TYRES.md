@@ -11,7 +11,8 @@ rain compound, as described below.
 of respect for their authors: a rain compound should come from you, in your own files. Everything below is ordinary
 rFactor 1 data; the real game reads it too. (In the copy of the game that the port's installer makes, a player may add
 a rain compound to a car himself, with the launcher's tyres manager and the rules below; his files then differ from
-yours and from the other players', which online play will have to know: `docs/PORTING_PC.md`, "The tyres manager".)
+yours and from the other players', which online play will have to know: `docs/PORTING_PC.md`, "The tyres manager". The
+launcher's tyres manager itself is **not in this checkout** — R7; the rules below work by hand.)
 
 The manual's section "Slicks in the wet (port choice)" (`docs/PORTING.md`) gives the rule and its sources in full.
 

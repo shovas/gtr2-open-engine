@@ -2,6 +2,12 @@
 
 This is **Open-GTR2**, a modified version of Open-rFactor; the policy below is this repository's own, not upstream's.
 
+> **Status (recorded 2026-12-15):** this repository is **private**, has **no releases and no tags**
+> (tagging is shelved), and the GitHub features these flows depend on (Releases, private vulnerability
+> reporting) are **not available until it publishes** — publication itself is blocked on the user's
+> account steps (R8). Treat this file as the policy that *will* apply; nothing here may be attempted
+> in the meantime, and no security contact exists yet.
+
 ## Supported versions
 
 Only the newest release on this repository's

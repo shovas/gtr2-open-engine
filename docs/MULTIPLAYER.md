@@ -13,6 +13,13 @@ the real game does is in [`docs/specs/spec_multijoueur.md`](specs/spec_multijoue
 `spec_multijoueur` §N); this plan invents nothing about the game and refers to it. What the port adds or changes is a
 **port choice**, named and reasoned here, and, when its code comes, a line of `game/port.h` (`~Name`).
 
+> **Exercised in this checkout? No — built and fuzzed, never session-verified here (recorded 2026-12-15).**
+> Steps 1–5 above are the inherited/upstream build record; `netfuzz` runs in CI (protocol level, locally
+> since Z2), but **no two-instance race has ever run in this repository** and the trial tools
+> (`netsim`/`natsim`/`netgap`/`netdht`) have never been exercised — see `CAPABILITIES.md`'s multiplayer
+> limit and `knowledge/topics/multiplayer-state.md`; the first local two-instance PoC is mission task
+> **AA2**. The two-PC / two-Internet-line trials remain the external tester's.
+
 The plan follows the decisions the project's author took between 25 November and 1 December 2026 (below). Each step
 lists what is built, the game's rule it follows, the port's choices, the libraries considered, the protocol's shape,
 the security model, how it is tried, what the author needs to provide, and the questions that are his to answer.

@@ -2,7 +2,7 @@
 
 What remains to do, grouped by area: each `###` item is one task of the project's author. This roadmap is inherited
 from Open-rFactor and still describes that project's own tasks (its launcher, the PS Vita and Android versions) and
-its own private tools (`publish_release.py`, `site_stats.py`, `spin_preview.py` — none of them published here); what
+its own private tools (`publish_release.py`, `site_stats.py`, `spin_preview.py`, `docs/RELEASING.md` — none of them published here); what
 Open-GTR2 has taken on and evidenced is in [MISSION.md](MISSION.md). Contribution policy for **this** repository —
 issues and pull requests — is in [CONTRIBUTING.md](CONTRIBUTING.md); a problem or a difference with the real game goes
 to the issues.

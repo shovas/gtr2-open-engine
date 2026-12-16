@@ -75,7 +75,7 @@ Run these before opening a pull request; each is quick enough to run every time.
 | Proprietary/binary guard (runs on every commit too) | `./scripts/check_tracked_assets.sh` | ~1 s |
 | Code readability figures | `python3 -I tools/code_quality.py --check --base origin/main` | seconds |
 | Race smoke, rFactor 1 | `./scripts/smoke_rf1_wine.sh --mode quick --dist dist/rfpc --timeout 150` | ~3 min |
-| Race smoke, GTR 2 | `./scripts/smoke_gtr2_wine.sh --mode normal --dist dist/rfpc --timeout 150` | ~5 min |
+| Race smoke, GTR 2 | `./scripts/smoke_gtr2_wine.sh --mode normal --dist dist/rfpc --timeout 150 --jobs 1` (the gate protocol — **serial**; without `--jobs 1` the script defaults to `nproc` concurrency, a different configuration than the gate) | ~5 min |
 | Menus | `./scripts/smoke_gtr2_ui_wine.sh --mode quick --dist dist/rfpc` | ~1 min |
 
 The smokes need a Wine prefix and writable copies of the player's installations; `scripts/ci_preflight.sh` and the

@@ -36,7 +36,7 @@ Thank you!
 - [x] Stand up a buildable PC baseline (Linux cross-build via zig, and a local pure-MSVC probe build under Wine)
 - [x] Create writable local test copies of `../isimotor/GTR2Steam` and `../isimotor/RF1Vanilla` (under `${TMPDIR:-/tmp}/open-gtr2/game-installs/`; the originals stay read-only)
 - [x] Identify/implement first GTR2-specific deltas with evidence (GTR2 `.trk` scenes, `GMOTORMAS10` archives, no-TDF ground fix, GTR2 menus + profile flow, packaging)
-- [x] RF1 and GTR2 race/drive smokes pass under Wine (`session: Race begins`, `perf drive`, `nan-pose=0`; RF1 `crash-track=0`, GTR2 `player-crash=0` with the crash count under the loop threshold — AI cars are still occasionally relocated by known track-surface holes, tracked as K11 in [docs/MISSION_ARCHIVE.md](docs/MISSION_ARCHIVE.md))
+- [x] RF1 and GTR2 race/drive smokes pass under Wine (`session: Race begins`, `perf drive`, `nan-pose=0`; RF1 `crash-track=0`, GTR2 `player-crash=0` with the crash count under the loop threshold — AI cars are still occasionally relocated by known track-surface holes, tracked (K11 closed) in [knowledge/topics/gtr2-ground-hat.md](knowledge/topics/gtr2-ground-hat.md), where the remaining holes are recorded as inherited content gaps)
 - [x] Two Windows release zips (zig cross-build + pure-MSVC) with checksums and truthful `BUILD_INFO` provenance
 - [ ] Native Windows 10/11 GUI click-through (needs a Windows host — template in [docs/WINDOWS_RELEASE.md](docs/WINDOWS_RELEASE.md))
 - [x] Final release rebuild + verification from the final committed HEAD (tracked in [docs/MISSION.md](docs/MISSION.md) as V8 — rebuilt and verified after the session's last commit, `evidence/v8_closeout.txt`)
