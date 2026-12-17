@@ -169,6 +169,12 @@ typedef struct AutotestState {
        Escape; "crewnext=S": the weekend's next session S seconds after it (as the monitor's NEXT SESSION). "nextat=T"
        (port tool): at the monitor, the weekend's next session at the session's clock T (next_at: when it is due) */
     float crew_escape, crew_drive, crew_next, next_at;
+    /* "journey" (port tool, AN2/M3): the whole weekend driven from the monitor — every visit
+       logs the session kind, Next Session is pressed unless the race is current, Drive starts
+       it, and after the race's results are written the run returns to the main menu; the
+       session transitions are logged by the hook registered with the word (journey_next in
+       main_autotest_read.c). */
+    int journey;
     /* "moncam=G" (port tool): at the monitor, 3 s after "tomonitor" or "crewescape" left the car, the monitor's camera
        button of group G pressed (0 driving, 1 onboard, 2 swingman, 3 spectator, 4 tracking: race_camera_press) */
     int mon_cam;
