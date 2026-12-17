@@ -39,5 +39,5 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Claimed files: `docs/multi-agent-protocol.md`, `docs/agent-board.md`, `AGENTS.md`, `WISDOM.md`, `knowledge/INDEX.md`
 - Locks: none (no test, runtime, conversion, release or evidence-mirror job)
 - Started: 2026-12-16 23:01:54 −0500
-- Status: ACTIVE
-- Notes / handoff: nothing else is running. Automations: none exist and none were created (a planner/worker timer loop needs two live sessions; see protocol §14).
+- Status: DONE (commits: 73edf55; this board update is the following board-only commit)
+- Notes / handoff: claims released, no locks held. Nothing else is running. Automations: none exist and none were created (a planner/worker timer loop needs two live sessions; see protocol §14). Next session: read `AGENTS.md` → protocol → this board, then append your own section.
