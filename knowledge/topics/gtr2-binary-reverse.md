@@ -43,6 +43,18 @@ stdlib-only `gtr2-ui/minidump.py` (drive `MiniDump(path).report()` directly — 
   ADVAPI32, SHELL32, Net.dll, **d3d9**, binkw32.
 - Version 1.1.0.0 (GTR2 1.1000); ~12.2 MB.
 
+## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
+
+`spec_commandes` (`sub_4A0310`'s defaults) records bindings like `Accelerate (0,30)` and
+**`Brake (0,44)` — N is the DIK code in DECIMAL**: 30 = 0x1E = DIK_A, **44 = 0x2C = DIK_Z —
+the brake key is Z, NOT X** (X is DIK 45 = 0x2D). The decimal/hex misreading cost T6's
+original side a whole discarded batch: `orig_key x` reads `brk=0.000` in the shared map while
+the harness's own engine-ensure `orig_key z` reads `brk=1.000` (the car coasts, never stops).
+Empirical record: `evidence/am_brake/PROTOCOL.md` batches A/B; the existing engine-ensure in
+`scripts/am_diff.sh` already used the right keys (`a` throttle, `z` brake, `t` ignition,
+`s` starter). **Rule for future input injection into the original:** translate the PLR's
+`(0, N)` decimal DIK — never guess the QWERTY letter from a hex reading of N.
+
 ## Crash-recovery machinery (strings, AO1 — 2026-12-16)
 
 `strings -a GTR2.exe` (read-only) shows the original carries the same ISI recovery family the
