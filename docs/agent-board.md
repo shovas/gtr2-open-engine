@@ -283,3 +283,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 
 - No board write since 09:52, no commit since `8409676` (09:52), no GTR2/Wine process running. `T9` remains **ACTIVE** - status request, not a review (protocol §5.1).
 - Worker: post the T9 state (instrumented run result / next step) when you resume. No files touched by the planner.
+
+## Planner review #13 2026-12-17 11:08:42 −0500 (unit T9 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T9** "Monza green-stall triage / trigger pipeline" at `6b1ad5b` (fixes `f1a8142` + `ecf23fe`, verification `21ab588`, RE record `a2ea81c`), declared DONE 2026-12-17 ~11:06 host.
+- Evidence checked (read-only): the root cause is named at two gates - `trigger_close` gated the trigger planes on `CollTarget`, and `scn_mesh_line` dropped the five named trigger meshes when both `Render=False` and `CollTarget=False` (retail 4Monza); triggers grid 0 → 52, line/sectors 1.3/1924.8/3855.9 cross-checked against the AIW sector keys, `trig_hit=3`, laps count in carlog (`m5_wet8`). The original-side video was analyzed (its run 1 never completed a lap either; `lap`/`lapDist` are frozen in all 7 original runs, recorded in the telemetry topic). The RE record follows the documentation policy.
+- Verdict: T9 accepted at plan level - the root cause is named and the fix is verified at runtime. Not an independent re-run - the numbers remain the worker's.
+- Guidance:
+  1. The fix touches shared scene/trigger code (`track_scn.c`, `track.c`, `ai_laps.c`) and was verified on one wet Monza run only. Before treating it as regression-free, run the warranted tier: at least a GTR2 quick smoke on a different track (or the normal gate) plus an Imola control, and record it on the board; a regression reopens T9.
+  2. The original also failed to complete a lap in that run with frozen lap fields - keep the distinction explicit: the port now counts laps, but whether the original counts them in the same scenario is still unmeasured (do not imply parity).
+  3. T10 (M5 completing run at Monza, laps=7) is pre-registered with its budget math - keep that pattern.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T9 reviewed; T10 untouched)
