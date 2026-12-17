@@ -734,6 +734,25 @@ static void gtr2_pick(void) {
     snprintf(line, sizeof(line), "gtr2nav: picked track=%s veh=%s", g_auto.track, g_auto.veh);
     log_line(line);
 }
+/* The "journey" word's weekend (AN2/M3): the session ticks a player sets for a full weekend — the
+   inherited profile can carry Run Practice1/Qualify/Warmup = 0 (the original install's saved
+   race-only weekend, build_sessions then appends only the race). Only the unticked boxes are
+   pressed, so an already-ticked profile is left alone; a no-op without the word, so plain gtr2nav
+   is unchanged. */
+static void gtr2_journey_sessions(void) {
+    static const char *const keys[3] = {"Run Practice1", "Run Qualify", "Run Warmup"};
+    static const char *const kinds[3] = {"APP_CHECKBOX_RUNPRACTICE1", "APP_CHECKBOX_RUNQUALIFY", "APP_CHECKBOX_RUNWARMUP"};
+    char line[128];
+    int i;
+    if (!g_auto.journey) return;
+    for (i = 0; i < 3; i++) {
+        if (settings_value(keys[i], 1.0f) < 0.5f) {
+            apps_button(kinds[i]);
+            snprintf(line, sizeof(line), "journey: the weekend's \"%s\" ticked for the journey", keys[i]);
+            log_line(line);
+        }
+    }
+}
 static const NavStep k_gtr2nav[] = {
     {NT_LOG, "start", 0, 0, 0, 0},
     {NT_FN, "profile if fresh", 0, 0, 0, gtr2_seed_profile},
@@ -741,6 +760,7 @@ static const NavStep k_gtr2nav[] = {
     {NT_OPEN, "MAIN MENU", 0, 0, 0, 0},
     {NT_PRESS, "APP_BUTTON_GAMEMODESELECT_GRANDPRIX", 0, 0, 0, 0},
     {NT_LOG, "race weekend setup", 0, 0, 0, 0},
+    {NT_FN, "journey sessions ticked", 0, 0, 0, gtr2_journey_sessions},
     {NT_PRESS, "APP_BUTTON_CIRCUITSELECT", 0, 0, 0, 0},
     {NT_LOG, "load requested", 0, 0, 0, 0},
     /* The load (5-9 s here): eight state lines (12 s at 60 fps, more at the monitor's slower cadence)

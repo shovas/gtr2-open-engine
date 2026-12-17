@@ -514,6 +514,11 @@ static void autotest_read_drive_test_words(const char *text) {
            Opponents) as the menus' count is. */
         t = strstr(text, "opponents=");
         g_auto.opponents = t ? atoi(t + 10) : -1;
+        /* Applied here as well as in autotest_start: that one is held while a nav script runs
+           (the gtr2nav click-through loads the track itself), and the field's count
+           (apps_ai_count -> mode_opponents -> APP_SPINBOX_GAMEOPT_OPPONENTS = "QUICK
+           Opponents") must see it before the load either way. */
+        if (g_auto.opponents >= 0) settings_test_value("QUICK Opponents", (float)g_auto.opponents);
         /* "session=N": the run starts N sessions into the weekend (1 the second: the qualifying with Practice 2 to 4 off),
            as the monitor's Next Session would take it there. */
         t = strstr(text, "session=");

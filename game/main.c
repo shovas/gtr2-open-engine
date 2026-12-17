@@ -837,6 +837,12 @@ static void car_tool_frame(ProgramState *state) {
     }
 }
 
+/* The "journey" word's state (port tool, AN2/M3), shared by its two halves: driving_tests runs the
+   in-car part (the AI takeover and the way back to the monitor) and autotest_monitor_frame the
+   monitor part (Drive, Next Session, the run home). */
+static int j_drove = -1, j_wait = 0, j_ai_tick = 0, j_ai_done = 0, j_left = 0, j_esc_wait = 0;
+static float j_ai_last = -1e9f;
+
 /* The test words of a driving frame (autotest.txt): the crew's and the monitor's times, the menu of Escape, the
    session left from the car. */
 static void driving_tests(ProgramState *state) {
@@ -885,6 +891,52 @@ static void driving_tests(ProgramState *state) {
             }
             snprintf(line, sizeof(line), "escmenu: closed, the session %s", race_paused() ? "paused" : "going on");
             log_line(line);
+        }
+    }
+    /* "journey" (port tool, AN2/M3) in the car: the AI takes it a few seconds in (a new session
+       clears ai_player_session's hold, so every session needs it again) and, once the session is
+       over (a race: also the player's car done), Escape's Exit To Monitor is the way out — the
+       player's own way, spec_seances 3.4: with No AI Control 1 nothing takes the player out. */
+    if (g_auto.journey && race_active() && race_driving() && j_left < 2) {
+        int why = 0;
+        float ft = 0;
+        int st = race_player_status(&why, &ft);
+        /* The AI takes the car a few seconds in (once per session, retried every 5 s until it
+           holds): the standing start's grid code handles the player under AI (ai_formation). */
+        if (j_ai_tick == 0 && !j_ai_done && j_left == 0 && race_clock() >= 5.0f && st == 0 && !ai_player_driven() &&
+            race_clock() - j_ai_last >= 5.0f) {
+            char line[96];
+            j_ai_last = race_clock();
+            j_ai_tick = 1;
+            snprintf(line, sizeof(line), "journey: the AI takes the car of session kind %d at %.2f s", race_session_kind(),
+                     (double)race_clock());
+            log_line(line);
+        }
+        if (j_ai_tick > 0) {
+            controls_test_hold(CTL_TOGGLE_AI, j_ai_tick <= 8 ? 1.0f : 0.0f);
+            if (++j_ai_tick > 12) {
+                j_ai_tick = 0;
+                if (ai_player_driven()) j_ai_done = 1;
+            }
+        }
+        /* The session's end is the way back to the monitor: a race only once its flag and the
+           player's car are done (an AI car's flag opens the session's end, ai_pits). */
+        {
+            int over = race_session_over();
+            int due = race_session_is_race() ? (over && st != 0) : over;
+            if (due && j_left == 0) {
+                if (race_exit_request()) {
+                    j_left = 1;         /* the menu open: its choice a few frames later */
+                    j_esc_wait = 0;
+                    log_line("journey: the session is over, Escape opened");
+                }
+            } else if (j_left == 1 && ++j_esc_wait >= 10) {
+                j_esc_wait = 0;
+                race_exit_select(0);    /* Exit To Monitor (main.c's Escape menu: line 0) */
+                race_exit_key(0, 0, 1, 0);
+                j_left = 2;
+                log_line("journey: Exit To Monitor chosen");
+            }
         }
     }
     autotest_log();
@@ -1853,62 +1905,13 @@ static void autotest_monitor_frame(ProgramState *state) {
         log_line(line);
         apps_test_drive();
     }
-    /* "journey" (port tool, AN2/M3): the whole weekend as a player meets it. The word rides the
-       gtr2nav click-through (the NT_STOP step leaves it at the loaded monitor), so the weekend has
-       its session ticks (practice, qualifying, warm-up, race). Then: in the car the journey gives
-       it to the AI (a new session clears ai_player_session's hold) and, once the session is over
-       (the race: also the player's car done), leaves for the monitor as Escape's Exit To Monitor;
-       at the monitor a fresh session gets Drive and a session we drove that ended gets Next
-       Session; after the race LEAVE TRACK ("Check, then goto Main") closes it — results written —
-       and the run ends at the main menu. Transitions are logged by journey_next (the hook). */
-    if (g_auto.journey && race_active()) {
-        static int j_drove = -1, j_wait = 0, j_ai_tick = 0, j_ai_done = 0, j_left = 0;
-        static float j_ai_last = -1e9f;
+    /* "journey" (port tool, AN2/M3) at the monitor — the in-car half is driving_tests' (above): a
+       fresh session gets Drive and a session we drove that ended gets Next Session; after the
+       race LEAVE TRACK ("Check, then goto Main") closes it — results written — and the run ends
+       at the main menu. Transitions are logged by journey_next (the hook the word registers). */
+    if (g_auto.journey && race_active() && !race_driving()) {
         int kind = race_session_kind();
-        if (race_driving()) {
-            int why = 0;
-            float ft = 0;
-            int st = race_player_status(&why, &ft);
-            /* The AI takes the car a few seconds in (once per session, retried every 5 s until it
-               holds): the standing start's grid code handles the player under AI (ai_formation). */
-            if (j_ai_tick == 0 && !j_ai_done && race_clock() >= 5.0f && st == 0 && !ai_player_driven() &&
-                race_clock() - j_ai_last >= 5.0f) {
-                char line[96];
-                j_ai_last = race_clock();
-                j_ai_tick = 1;
-                snprintf(line, sizeof(line), "journey: the AI takes the car of session kind %d at %.2f s", kind,
-                         (double)race_clock());
-                log_line(line);
-            }
-            if (j_ai_tick > 0) {
-                controls_test_hold(CTL_TOGGLE_AI, j_ai_tick <= 8 ? 1.0f : 0.0f);
-                if (++j_ai_tick > 12) {
-                    j_ai_tick = 0;
-                    if (ai_player_driven()) j_ai_done = 1;
-                }
-            }
-            /* The session's end is the way back to the monitor: a race only once its flag and the
-               player's car are done (spec_seances 3.4: with No AI Control 1 nothing takes the
-               player out — Escape's Exit To Monitor is the player's own way). */
-            {
-                int over = race_session_over();
-                int due = race_session_is_race() ? (over && st != 0) : over;
-                if (due && j_left == 0) {
-                    j_left = 1;             /* 1 opened the menu, 2 the choice confirmed */
-                    if (race_exit_request()) log_line("journey: the session is over, Escape opened");
-                    else j_left = 0;
-                } else if (j_left == 1) {
-                    static int j_esc_wait = 0;
-                    if (++j_esc_wait >= 10) {
-                        j_esc_wait = 0;
-                        race_exit_select(0); /* Exit To Monitor (main.c's Escape menu: line 0) */
-                        race_exit_key(0, 0, 1, 0);
-                        j_left = 2;
-                        log_line("journey: Exit To Monitor chosen");
-                    }
-                }
-            }
-        } else if (j_wait > 0) {
+        if (j_wait > 0) {
             j_wait--;
         } else if (j_drove == 7) {
             char line[96];
