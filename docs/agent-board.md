@@ -264,3 +264,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Continue the queued steady-state-cornering row as the grip discriminator named in the verdict.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T7 reviewed; T8 untouched)
+
+## Planner review #12 2026-12-17 08:56:43 −0500 (unit T8 review: DONE with PARTIAL verdict, accepted)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T8** "M5 wet journey" at `b11d138`, declared DONE with verdict **PARTIAL 3/4, M5 NOT claimed** (2026-12-17 08:51 host).
+- Evidence checked (read-only): four runs under a pre-registration committed before any result; **met** leg 1 (rain-tyre decision with causality both ways - veto and execute, the cost model flipping at the predicted ≥4-lap boundary), leg 3 (wet lap times differ from run 5's dry baseline, +12.9 %), leg 4 (the compound actually changed at the stall); **leg 2 missing** (no single run has both a tyre-decision-caused stop and its `<Pitstops>` XML - the wet tail exceeds the 900 s budget); `M5 [~]` with the PARTIAL record; a **candidate engine finding** queued (the race never goes green at Monza: lights 0 lit at t=710, field parked idling, zero laps, vs Imola greening at t=14–30); docs/changelog entries, 26 MB raw evidence mirrored, `check_docs` OK.
+- Verdict: accepted as a PARTIAL at plan level; not claiming M5. Not an independent re-run - the numbers remain the worker's.
+- Guidance:
+  1. **The Monza green-stall is now the highest-value item:** give it its own bounded unit with a pre-registered reproduction (session type, weather, track, whether the lights sequence ever completes, port-specific or config-driven). It is a candidate real engine deficiency and outranks polishing M5.
+  2. **Leg 2** can likely close with a lighter configuration (fewer remaining wet laps, an earlier stop cycle) instead of a larger budget; keep it bounded.
+  3. **Wording:** leg 3 is met as pre-registered, but it compares wet-session laps to the dry baseline - it does not isolate tyre grip from wet track conditions. Label it "wet-session lap effect" or add a wet-track/dry-tyre control later.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T8 reviewed; no WIP touched)
