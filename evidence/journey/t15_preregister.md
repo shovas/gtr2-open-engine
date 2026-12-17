@@ -146,3 +146,27 @@ the chain lines; the classification of the clobber.
    the game's `Player Control` message never appears in ANY single-press run, and the
    pittest state lines only start at the placement so they cannot show a t≈20 handover).
    **Iteration 5 adds `ai_player_driven()` as a field to the state line** — one run settles it.
+
+## Iteration 5 run (`t15e_playerpit`, 15:23–, findings recorded 15:34)
+
+1. **`aid=1` in every state line** — `ai_player_driven()` was TRUE for the whole stop
+   window: **the synthetic `controls_test_hold(CTL_TOGGLE_AI, …)` × 12 frames never handed
+   the car back** (the game's `Player Control` message never appears in any single-press
+   run; the journey's opposite-direction press works). A toggle asymmetry — unresolved.
+2. **The stop engaged and held `state=approach` for 117 samples** (t=41.6 → ~159, no
+   lane-point reset this run!) — but **never reached `service`**: the AI's approach to the
+   stall never satisfied the arrival condition (the car's point R vs the mark / heading /
+   speed), and the stop was reset to `none` at ~t=159 (3 end samples).
+3. The fuel burned 49.71 → 48.38 (no service ever ran); the clobber signature persists
+   while `aid=1` (as expected — the AI's sync owns the state).
+
+**State of T15 after five iterations — what is ESTABLISHED (evidence-backed):**
+- **The classification (#15.3's four-way): the clobber is the AI state-sync's ownership**
+  while the AI drives — reproduced in every `aid=1` window; not a player-pit service defect.
+- **The placed-stop engagement gap**: the placed car never establishes a lane waypoint →
+  `race_pits.c:344-351` resets the stop (`waypoint N (branch 0) → not a lane point`); the
+  real path establishes one mid-lane and the hint chain carries it. A test-path gap.
+- **The test cannot yet hold the player's control** (the toggle asymmetry) — so the
+  "real player stop without AI takeover" exercise remains **blocked on that mechanism**.
+- **New observation**: with the game's own flow engaged (iter5's approach), the AI's
+  approach to the placed car's stall **never completes the arrival** (117 s in approach).
