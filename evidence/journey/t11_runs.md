@@ -58,3 +58,36 @@ The hatdump: `dist/rfpc/run/hatdump_4Monza/hatdump.bin` (11,316,092 B).
   contact-solver/rollover class of K11 mechanism 1's family, with the remaining overlap or
   rollover-threshold question open. Reproduction: any journey run at Monza (wet or dry).
   No parity claim: whether the original's cars roll the same way is unmeasured.
+
+## T14 addendum — the 2 Engine DNFs triaged (guidance #18.2, 2026-12-17 13:42)
+
+**Not wet-specific either.** The mapping (bot->veh from the aiN tails): ai3=veh4 (Lotus) and
+ai4=veh5 (MC12) are the wet's two `Engine` cars — both end `rpm=0` while `st=4` (dying in
+motion, not a stall). The dry run's ai4 (same MC12) **also ends `rpm=0` in dry** — the engine
+failure class appears in both weathers (the dry run wrote no XML: cap-killed).
+
+The death chain, from the wet ai3's last lines: `y=133.70 -> 145.01 -> 90.28 -> -17.94`
+(a launch to ~145 m at the far end (-842,916), the fall, the landing) with `rpm` dying right
+after and `ret=1` set — **a landing impact kills the engine**. Damage counters corroborate:
+wet ai3 `cr` max 3595 / ai4 769; dry ai3 **34727** / ai4 **13627** (the dry's 51 flips cost
+~10x the damage) — yet only one dry engine died, so the failure threshold is not a simple
+`cr` cutoff (recorded as-is).
+
+Revised wet-XML reading (corrects the first-pass table): the `DNF`-reason cars (pos2/pos3)
+were **still running when the leader finished** (distance-DNFs, not failures); the real
+failures are the 2 Engine cars (launch-impact class) + the stuck-off-track removals.
+
+## T13-relevant: the far-end hole-check extension (6 more points)
+
+| Points | port | game | Verdict |
+|---|---|---|---|
+| (-863,874) | 1 | 1 | covered both |
+| **(-1006,880), (-1086,775), (-842,916), (-997,478), (-680,-284)** | 1 | **0** | **port-only coverage** — 5 of 6! |
+
+The off-track end regions where cars get stuck are covered by the port's built ground and
+**absent from the shipped `4Monza.hat`** (Monza has no TDF — `no TerrainDataFile found` — so
+nothing compensates in the shipped data): the port STRANDS cars on extra surface where the
+shipped ground would drop them. Second AC5-class instance (cross-linked to
+`knowledge/topics/gtr2-ground-hat.md`); behavioral consequence on record: the port's
+removals vs the original's falls at these points — no parity claim (the original's behavior
+here unmeasured).
