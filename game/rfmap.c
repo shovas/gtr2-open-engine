@@ -10,12 +10,15 @@
    filled: time/lap/session/track, pose, orientation, velocity+accel, speed, gear, RPM,
    engine temps, throttle/brake/steering, fuel (L), max RPM, dents, 4 wheels (rotation,
    suspension, load, lateral force, brake temp, pressure, tread temps), ambient/track temps,
-   player + AI vehicle records (name/laps/lapDist/pos/speed/control).
+   player + AI vehicle records (vehicleName from the loaded .car file's name without its
+   extension — this engine's honest equivalent of the original's display name; laps, lapDist,
+   pos, speed, control, driver/class for the AI).
    zero: clutch input/RPM, steering arm force, wear, grip fraction, ride height, terrain name,
    surface type (the probe's codes are TERRAIN_SOUND_*, not the spec enum), impacts, wind,
    flags/lights, playerName/plrFileName, pathLateral/trackEdge, sector times, pit/penalty
    counts, place. */
 #include <math.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -102,6 +105,19 @@ void race_test_rfmap(int on) {
     g_rfmap_have_lv = 0;
 }
 
+/* The vehicle identity: the loaded .car file's name without its extension — this engine's
+   honest equivalent of the original's display name (the schema's vehicleName is what AM2
+   readers use to confirm both sides ran the same car). */
+static void rfmap_vehicle_name(char *out, size_t cap, const char *path) {
+    const char *base = path, *p;
+    char *dot;
+    if (!path || !path[0]) { if (cap) out[0] = 0; return; }
+    for (p = path; *p; p++) if (*p == '/' || *p == '\\') base = p + 1;
+    snprintf(out, cap, "%s", base);
+    dot = strrchr(out, '.');
+    if (dot && dot != out) *dot = 0;
+}
+
 void race_test_rfmap_frame(void) {
     rfShared *m;
     RaceHud hud;
@@ -168,6 +184,7 @@ void race_test_rfmap_frame(void) {
     g_rfmap_buf.inRealtime = 1;
     g_rfmap_buf.ambientTemp = g_ambient_air;
     g_rfmap_buf.trackTemp = g_ambient_air + g_track_temp_off;
+    rfmap_vehicle_name(g_rfmap_buf.vehicleName, sizeof(g_rfmap_buf.vehicleName), g_player_veh_path);
 
     for (i = 0; i < 4; i++) {
         rfWheel *w = &g_rfmap_buf.wheel[i];
@@ -187,6 +204,7 @@ void race_test_rfmap_frame(void) {
         rfVehicleInfo *pv = &g_rfmap_buf.vehicle[0];
         pv->isPlayer = 1;
         pv->control = 0;            /* the local player */
+        rfmap_vehicle_name(pv->vehicleName, sizeof(pv->vehicleName), g_player_veh_path);
         pv->totalLaps = (short)hud.laps;
         pv->lapDist = hud.lap_dist;
         pv->inPits = hud.in_pits ? 1 : 0;
@@ -210,6 +228,7 @@ void race_test_rfmap_frame(void) {
         ai_timing(i, &laps, &best, &prog, &spd);
         ai_driver(i, name, sizeof(name), team, sizeof(team), cls, sizeof(cls));
         av->control = 1;            /* local AI */
+        rfmap_vehicle_name(av->vehicleName, sizeof(av->vehicleName), ai_vehicle_file(i));
         strncpy(av->driverName, name, sizeof(av->driverName) - 1);
         strncpy(av->vehicleClass, cls, sizeof(av->vehicleClass) - 1);
         av->totalLaps = (short)laps;

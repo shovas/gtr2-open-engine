@@ -1,0 +1,7 @@
+telemread: layout sizeof=39647 veh_size=304 track@76 speed@236 gear@240 vehicle@735 (spec 39647/304/76/236/240/735)
+telemread: mapped+filled, track=Imola, 2004 FIA GT Championship Round 8 vehicle=SafetyCar
+telemread: plrFileName= numVehicles=16
+telemread: veh[0] control=0 isPlayer=1 place=0 laps=0 driver='' vehicle='SafetyCar' class=''
+telemread: veh[1] control=1 isPlayer=0 place=0 laps=0 driver='Alex Piccolo' vehicle='04087_NGT_FERRARI_360' class='FULL'
+telemread: veh[2] control=1 isPlayer=0 place=0 laps=0 driver='Paolo Ruberti' vehicle='04028_GT_SALEEN_S7R' class='FULL'
+telemread: veh[3] control=1 isPlayer=0 place=0 laps=0 driver='Olivier Baron' vehicle='04105_NGT_PORSCHE_GT3' class='FULL'

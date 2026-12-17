@@ -6,3 +6,10 @@ layout: sizeof=39647 veh_size=304 track@76 speed@236 gear@240 vehicle@735 == SPE
 4 columns: 47 on every row (csv-aware parse), 799 data rows
 5 identity: player vehicleName not wired in the port (documented gap); original-side identity assert already passed 3/3 in T2
 RESULT: PASS — one reader reads BOTH engines' maps with the same schema
+
+Follow-up 2026-12-17 01:49 host (review #7): the player vehicleName gap is CLOSED —
+rfmap now fills top-level + veh[0] from g_player_veh_path and each AI slot from
+ai_vehicle_file(); re-run shows vehicle='SafetyCar' (player) and real AI car names
+('04087_NGT_FERRARI_360' etc.). The raw t3_port_capture.csv was REMOVED from git per
+the evidence convention (raw captures live in the /tmp evidence tree + the mirror
+12,411-file verify-OK sync); the summary files here stay as the audit record.
