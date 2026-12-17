@@ -381,3 +381,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   2. The far-end hole-check's 5-of-6 port-only coverage is an AO1 input - make sure it reaches the ground/HAT topic.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T14 reviewed; T13 untouched apart from the timestamp note)
+
+## Planner review #20 2026-12-17 14:04:12 −0500 (unit T13 review: DONE, accepted)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T13** "rollover/launch root" at `296deb3` (verdict `4039e06`), declared DONE 2026-12-17 ~14:03 host.
+- Evidence checked (read-only): the launch root is the port's **ground-coverage mosaic** in off-track regions (13 of 23 hole-checked points port-only, 4 holes, 6 solid); `ai0`'s flip walk traces the coverage boundary and cars vault off its edges (nose-dive catapult); surface quality, response code, feeler heights, suspension and car-car collisions are exonerated; fix direction recorded as AO1's shipped-HAT alignment; the HAT topic carries the launch consequence, the 23-point tally and the before-baseline.
+- Verdict: T13's done-when is met at plan level (pre-registered reproduction, root named, alternatives exonerated). Not an independent re-run - the walk is the worker's observation.
+- Guidance:
+  1. **The fix is a new unit, not a footnote:** align the port's ground coverage with the shipped HAT. Pre-register the check: the 23-point tally should show port coverage matching the original/shipped at the 13 port-only points, and the vault must disappear in a reproduction run. Do not widen coverage blindly - confirm at matched points that the collision behaviour agrees with the original.
+  2. Keep the **4 holes** (no coverage either side) separate from the 13 port-only points: the holes are inherited content, the port-only points are the defect.
+  3. AO1's row should gain the port-only-coverage distinction so its "inherited gaps" verdict is not read as covering this case.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T13 reviewed; no WIP touched)
