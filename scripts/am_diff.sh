@@ -169,6 +169,8 @@ else:
             if best_e is not None:
                 off = best_k
                 rows = [(t - off, x, z, v) for t, x, z, v in rows]
+rows.sort(key=lambda r: r[0])   # the stream's file order is not et order (batch 7's
+                                # 80.73..38.87 window) — sort before any window logic
 if not rows:
     (outdir/"result.txt").write_text("NO_ROWS" + chr(10)); print("  NO_ROWS"); sys.exit(0)
 ONSET = float(os.environ.get("CORNER_ONSET", "14.5"))
