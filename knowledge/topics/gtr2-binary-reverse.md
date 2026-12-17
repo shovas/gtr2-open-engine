@@ -108,3 +108,50 @@ entirely, so `trigger_close` found no request: `reqs_matched=0`) and `trigger_cl
 sector 1 1924.8 / sector 2 3855.9` (cross-check: AIW sector keys − line offset), `trig_hit=3`,
 laps count. Instrumentation kept: the `scan tested/br_skip/next_skip/trig_hit` counters ride the
 `ai aiw:` note (`game/ai_laps.c` `lines_find`).
+
+## PlayerFile::Restart crash with a real-class car (T17 bisect, 2026-12-17)
+
+**Symptom:** the original's Race Weekend never starts the session when the profile's
+`[DRIVER]` block names a real GT-class car (any of: the 03064 NGT Porsche, the 03070
+Ferrari 360 — with either the car-file driver or the profile's own driver; CURNT Opponents
+0 or 15; the session rows ticked as-is). The monitor sits with the static preview
+(`-00:01.000`) forever; every run dies. With the profile's fallback **2003 SafetyCar**
+(class `2009, NotAI`) the identical flow works (all passing T6/T7 runs).
+
+**Crash:** `0xC0000005 ACCESS_VIOLATION at GTR2.exe+0x11D61F` (RVA — two dumps, load
+bases 0xD00000/0x720000, identical bytes `8b 42 54 8b 00 85 c0 …` = `mov eax,[edx+0x54];
+mov eax,[eax]` with **edx=0** → a NULL object's field at +0x54). Dumps:
+`UserData/Log/Minidump/GTR2_1.1000-20261217-{181653,182702,183644}-*.dmp`; decoded with
+`gtr2-agent-tools/scripts/gtr2_ui/minidump.py` (stdlib `MiniDump.report()`; the
+`gtr2-crash-report.py` CLI needs Windows — use the module directly).
+
+**Last successful calls** (`UserData/Log/trace.txt`, `-trace=100`): the session build runs
+`season.cpp 964: No vehicles exist that satisfy filter passed to GenerateOpponents` (a
+warning), `VehGraphics::Init(...SAFETYCAR.CAS)` — the session's vehicle set is the dummy
+class's SafetyCar — then **the trace stops at `plrfile.cpp 3833: Entered
+PlayerFile::Restart()`** — the same line as the known `[TRACK]`-triplet crash (T7's
+protocol note), i.e. a second, independent trigger inside `PlayerFile::Restart`.
+
+**Profile-state evidence:** `UserData/Shovas/Shovas.gal` (the setup gallery) has every
+`AutoLoadEntry` pinned to `Classes="2009, NotAI"`; the profile carries
+`24H_Hock.bch` (the GT3 series) + `SIM_OFFICIAL.bch`; the `[fix]` edits the `[DRIVER]`
+pair (Vehicle File + Driver Name) but nothing updates the class/series/gallery state —
+**the inconsistent profile (a GT car in the driver block vs the dummy-class state
+everywhere) is what `PlayerFile::Restart` rejects.** A normal player never hits this
+because the game's own CAR-tab selection updates all the state together (our CAR-tab nav
+attempts — `evidence/telemetry/cartab_*` — flaked; no reusable flow yet).
+
+**Bisect matrix (all with track=4Imol, the corner mode):**
+
+| config | outcome |
+|---|---|
+| Porsche + car-file driver, CURNT=15 | crash (batches 1–5, identical monitor symptom) |
+| Porsche + car-file driver, CURNT/FRACE=0 | crash (batch 6) |
+| Ferrari 360 + its driver, CURNT=0 | crash (dump 18:27:02) |
+| Porsche + driver=Shovas, CURNT=0 | crash (dump 18:36:44) |
+| SafetyCar + Shovas (the `[fix]` reverted), CURNT=15 | works (all passing runs) |
+
+Open: whether the crash is the gallery/class state, the series' opponent filter (the
+`GenerateOpponents` warning precedes it), or a specific `plrfile.cpp:3833` check — the
+next probe would be a profile whose driver block matches the dummy class while the car
+stays a GT car (needs the game's own selection flow to build a consistent state).
