@@ -302,8 +302,11 @@ run_original() {
     car_rel=${car_rel//\//\\}
     car_rel=$(printf '%s' "$car_rel" | tr '[:lower:]' '[:upper:]')   # the observed Vehicle File style is uppercase; lookups are case-insensitive
     # AM_DIFF_DRIVER overrides the car-file driver (T17 bisect: is the crash at
-    # GTR2.exe+0x11D61F a driver-name lookup failure for a name outside the profile?)
-    car_drv="${AM_DIFF_DRIVER:-$(grep -m1 -E '^Driver="' "$car_abs" | sed 's/^Driver="//; s/"[[:space:]]*$//')"}"
+    # GTR2.exe+0x11D61F a driver-name lookup failure for a name outside the profile?).
+    # The default is computed first: nesting the command with its quotes inside ${...}
+    # upsets bash's parse (it broke the script at line 383).
+    car_drv_default=$(grep -m1 -E '^Driver="' "$car_abs" | sed 's/^Driver="//; s/"[[:space:]]*$//')
+    car_drv="${AM_DIFF_DRIVER:-$car_drv_default}"
     [ -n "$car_drv" ] || fail "run $i: no Driver= in $VEH"
     # BOTH keys of the [ DRIVER ] block must match: run13 proved a lone Vehicle File edit is
     # reverted (the game fell back to the consistent SafetyCar+"Safety Marshal" pair and saved
