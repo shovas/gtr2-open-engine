@@ -132,32 +132,41 @@ run_original() {
     # profile's "Vehicle File" decides the original's car because the nav never visits the CAR
     # tab. Byte-preserving + idempotent; the game is closed at this point (just pkilled); the
     # first edit's backup keeps the pre-experiment state (the SafetyCar selection).
-    local car_abs car_rel
+    local car_abs car_rel car_drv
     car_abs=$(find "$ROOT/GameData" -iname "$VEH" -print -quit)
     [ -n "$car_abs" ] || fail "run $i: $VEH not found under $ROOT/GameData"
     car_rel="GAMEDATA\\${car_abs#"$ROOT/GameData/"}"
     car_rel=${car_rel//\//\\}
     car_rel=$(printf '%s' "$car_rel" | tr '[:lower:]' '[:upper:]')   # the observed Vehicle File style is uppercase; lookups are case-insensitive
-    python3 - "$ROOT/UserData/Shovas/Shovas.PLR" "$car_rel" <<'PYEOF'
+    car_drv=$(grep -m1 -E '^Driver="' "$car_abs" | sed 's/^Driver="//; s/"[[:space:]]*$//')
+    [ -n "$car_drv" ] || fail "run $i: no Driver= in $VEH"
+    # BOTH keys of the [ DRIVER ] block must match: run13 proved a lone Vehicle File edit is
+    # reverted (the game fell back to the consistent SafetyCar+"Safety Marshal" pair and saved
+    # it back) — the driver must belong to the car.
+    python3 - "$ROOT/UserData/Shovas/Shovas.PLR" "$car_rel" "$car_drv" <<'PYEOF'
 import re, shutil, sys, pathlib
-p = pathlib.Path(sys.argv[1]); rel = sys.argv[2]
+p = pathlib.Path(sys.argv[1]); rel = sys.argv[2]; drv = sys.argv[3]
 data = p.read_bytes()
-pat = re.compile(rb'\nVehicle File="[^"]*"')
-hits = pat.findall(data)
-if len(hits) != 1:
-    sys.exit(f"Vehicle File pattern occurs {len(hits)}x in {p} — refusing to edit")
-new = b'\nVehicle File="' + rel.encode("ascii") + b'"'
-if hits[0] == new:
-    print("  [ok] profile Vehicle File already", rel)
-else:
+edits = [
+    (re.compile(rb'\nVehicle File="[^"]*"'), b'\nVehicle File="' + rel.encode("ascii") + b'"'),
+    (re.compile(rb'\nDriver Name="[^"]*"'),   b'\nDriver Name="' + drv.encode("utf-8") + b'"'),
+]
+for pat, new in edits:
+    hits = pat.findall(data)
+    if len(hits) != 1:
+        sys.exit(f"{pat.pattern!r} occurs {len(hits)}x in {p} — refusing to edit")
+    if hits[0] == new:
+        print("  [ok]", new.decode("latin1").strip())
+        continue
     bak = p.parent / (p.name + ".before_car_bak")
     if not bak.exists():
         shutil.copy2(p, bak)
     # lambda replacement: the path's backslashes must NOT go through re's escape parsing
-    p.write_bytes(pat.sub(lambda m: new, data, count=1))
-    print("  [fix] profile Vehicle File ->", rel, "(backup:", bak.name + ")")
+    data = pat.sub(lambda m: new, data, count=1)
+    print("  [fix]", new.decode("latin1").strip(), "(backup:", bak.name + ")")
+p.write_bytes(data)
 PYEOF
-    [ $? -eq 0 ] || fail "run $i: PLR Vehicle File edit failed"
+    [ $? -eq 0 ] || fail "run $i: PLR [ DRIVER ] block edit failed"
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
     bash "$REPO/scripts/original_gtr2_launch.sh" --timeout 900 --keep --display "$D" \
       > "$EV/original/launcher_run$i.log" 2>&1 &
