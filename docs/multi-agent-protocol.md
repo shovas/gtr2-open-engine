@@ -116,6 +116,7 @@ Agents cannot see each other's chats, so durable files are the shared memory. Th
 - One section per role-session: role, task, claimed files, scratch dir, locks held, started/ended timestamps (`YYYY-MM-DD HH:MM:SS ±HHMM`), status, budget/test/runtime summaries, latest integrated guidance.
 - **Edit only your own section.** Another's is edited only to mark a stale claim, after checking `git status` and file mtimes, with a dated note.
 - Update at claim, lock acquire/release, handoff and turn end. A 30-second accurate entry beats a stale elaborate one.
+- **Timestamps are evidence.** Take them from the host clock (`date '+%Y-%m-%d %H:%M:%S %z'`) when you write. A malformed timestamp, one later than the host clock at write time, or one that contradicts the section's own order (an end before its start) is a board defect, not cosmetics: it breaks append ordering, the 30-minute nudge and the §9 stale-lock rule. The owner corrects its own entry with a dated `(corrected from …)` note.
 - Board commits are path-scoped like any other and may be batched with the turn's main commit, but never include another agent's board edits.
 - New sections are appended at the bottom; each starts with `Status:` so the last sections are the live state. The template is in Appendix A.
 - **Committed is not finished.** A worker's intermediate commits stay `ACTIVE` units; the planner reviews only `DONE` units (§5.1). Idleness is never a completion signal.
@@ -138,6 +139,7 @@ A worker may commit slices while still working. A commit alone does not make a u
 - Per check: read the unit table. No unreviewed `DONE` unit → take no action and post nothing, even when new commits appeared (they belong to `ACTIVE` units). Otherwise append one dated Planner review section covering the completed unit(s), update the per-unit ledger and commit path-scoped.
 - **Idleness is not completion.** After 30 min with no board/commit/file change the planner may append one neutral "status?" note (never a review, never an edit). Only the §9 stale rule (2 h, no process) lets another agent take a claim.
 - Bypass unit status immediately for rules/safety violations (clean-room, secrets, read-only assets, path hygiene), a held lock with no process, or a hard-limit breach.
+- **Invalid timestamps are reviewable even on an `ACTIVE` unit.** If a recorded time is malformed, in the future versus the host clock (tolerance ~5 min), later than the board file's mtime for the newest line, or self-contradictory, document guidance for the worker to correct its own entry. The planner never edits the worker's section, and the wrong value stays visible (append-mostly correction, not a silent rewrite).
 
 **Finished means:** marked `DONE`/`HANDED OFF`, or the claim released/stale. Trial: keep for the next few units, then reassess whether it added value or ceremony; the user arbitrates changes.
 
@@ -181,7 +183,7 @@ Types: dirty-tree collision, textual merge conflict, semantic conflict (each sid
 | `EVIDENCE MIRROR` | `scripts/sync_evidence_backup.sh`, `$HOME/open-gtr2-backups` | Single writer at a time; the mirror is refreshed, never hand-edited. |
 | `SCRATCH` (no lock) | `${TMPDIR:-/tmp}/open-gtr2` | Shared 64 GB mount: `scripts/check_limits.sh` before heavy writes; per-role subdirs with `mktemp` random names; soft 32 GiB → review and delete your own stale data, hard 64 GiB → stop immediately; never delete another agent's scratch without the 10-day policy grace and a board note. |
 
-A lock with no board update for **>2 hours** and no corresponding process (`pgrep -u $UID`, exact names only) may be declared stale by another agent with a dated note and the evidence.
+A lock with no board update for **>2 hours** and no corresponding process (`pgrep -u $UID`, exact names only) may be declared stale by another agent with a dated note and the evidence. A future or malformed timestamp never counts as freshness; it is reported for correction (§5.1).
 
 ## 10. Handoffs
 
@@ -202,7 +204,7 @@ Only the **Integrator** hat pushes, and only after a **new, fresh, explicit** pu
 
 ## 12. Anti-patterns (forbidden)
 
-No editing/committing/reverting another agent's dirty files "to clean the tree"; no `git add -A` in a shared tree; no wholesale ours/theirs; no copying counts instead of measuring; no two agents running tests/conversions/runtime simultaneously or raising per-agent job caps; no idling in sole mode and no endless planning without execution; no unilateral continuation in sole mode after another claim/WIP appears; no reviewing or "fixing" a unit that is not `DONE`; no marking a unit `DONE` while intending to reopen it (or to farm a review); no treating worker idleness as completion; no silently switching hats, implementing and self-approving, or treating a stale plan paragraph as permission to ignore newer evidence; no pushing on an approval already consumed by another agent's commit; no leaving verified work uncommitted because the tree is dirty with others' changes (path-scope instead); no committing others' changes as your own.
+No editing/committing/reverting another agent's dirty files "to clean the tree"; no `git add -A` in a shared tree; no wholesale ours/theirs; no copying counts instead of measuring; no two agents running tests/conversions/runtime simultaneously or raising per-agent job caps; no idling in sole mode and no endless planning without execution; no unilateral continuation in sole mode after another claim/WIP appears; no reviewing or "fixing" a unit that is not `DONE`; no marking a unit `DONE` while intending to reopen it (or to farm a review); no treating worker idleness as completion; no invented or future timestamps; no silently switching hats, implementing and self-approving, or treating a stale plan paragraph as permission to ignore newer evidence; no pushing on an approval already consumed by another agent's commit; no leaving verified work uncommitted because the tree is dirty with others' changes (path-scope instead); no committing others' changes as your own.
 
 ## 13. Evidence, truth and change discipline
 
