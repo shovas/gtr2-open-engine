@@ -452,15 +452,20 @@ static void autotest_pit(void) {
        stay inside race_test_pitstop (it makes them itself) — under player control they
        must now stick (T5: the AI's sync clobbered them). */
     {
-        /* One shot: the game's handover takes ~3 s ("Player Control: N seconds") during
-           which ai_player_driven() stays true — re-pressing every frame (iteration 2)
-           restarted the handover endlessly and the war left the AI in control. */
-        static int released;
-        if (g_auto.pittest != 1) released = 0;
+        /* One shot, held like the journey's own toggle (j_ai_tick: the value over ~12
+           frames): iteration 3 pressed a single frame and the game never took it (no
+           "Player Control" message; the AI kept driving); iteration 2 pressed every frame
+           and warred the 3 s handover. One press, 12 frames, never again this session. */
+        static int released, hold;
+        if (g_auto.pittest != 1) { released = 0; hold = 0; }
         if (g_auto.pittest == 1 && !released && ai_player_driven()) {
             released = 1;
-            controls_test_hold(CTL_TOGGLE_AI, 1.0f);
+            hold = 12;
             log_line("pittest: control returned to the player (no AI takeover)");
+        }
+        if (hold > 0) {
+            controls_test_hold(CTL_TOGGLE_AI, 1.0f);
+            if (--hold == 0) log_line("pittest: the toggle released (12 frames held)");
         }
     }
     if (g_auto.pittest >= 1 && g_auto.pittest < 122) controls_test_hold(CTL_BRAKE, 1.0f);

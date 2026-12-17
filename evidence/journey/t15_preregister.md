@@ -99,3 +99,28 @@ the chain lines; the classification of the clobber.
 - The brake hold stays (it will matter once the player actually holds the car).
 - Then observe cleanly: does the placement teleport to the stall, does the waypoint still
   resolve to wp0, and do the placement's fuel/wear writes stick (the clobber question).
+
+## Iteration 3 run (`t15c_playerpit`, 14:52–, findings recorded 15:02)
+
+1. ✓ **The one-shot stopped the war** — exactly one `control returned` line.
+2. ✗ **But a single-frame press was too short**: the game never showed its `Player Control`
+   handover message at all (iteration 2's war had shown it) and the AI **kept driving** —
+   the car racing 43→50 m/s through the placement moment. The journey's own toggle holds
+   the value over ~12 frames (`j_ai_tick <= 8`); one frame is not taken.
+3. ✗ **The placement almost certainly never ran**: the carlog shows **continuous track
+   motion through t=41.3** (no teleport to any stall), and the `Pitstop Requested` message
+   is **ambiguous** — the game's own request (the `aipit` word asks every AI car, and the
+   player's car was AI-driven) prints the same text. The `stop 2→0` reset at t=41.35 came
+   from the game's **own** lane entry at speed (`waypoint 47 (branch 0)` — a car crossing
+   XPITIN on the racing line is correctly "not in the lane").
+4. **T5 re-read with this knowledge**: T5's placement line shows `stop=0 in_pits=0` — no
+   APPROACH either → **`race_test_pitstop` has probably NEVER actually run in T5/iter1/iter2/
+   iter3** (all observed requests/approaches were the game's own aipit flow). The early
+   return's condition is the next unknown.
+
+## Iteration 4 (next run)
+
+- The toggle press **held 12 frames** (the journey's pattern), one shot per session.
+- **A diagnostic on the placement's early return** (`pittest: placement SKIPPED (active=…
+  driving=… stall=… track_pit=…)`) — finally visible: which condition has been skipping
+  the placement in every run so far.

@@ -17,6 +17,7 @@
 #include "glview.h"
 #include "hud.h"
 #include "lang.h"
+#include "main_internal.h"  /* log_line (T15 placement diagnostic) */
 #include "lights.h"
 #include "loadbar.h"
 #include "net.h"
@@ -516,7 +517,16 @@ static char g_pit_desc[160];
 void race_test_pitstop(float fuel, const float wear[4]) {
     float pos[3], yaw = 0;
     int k;
-    if (!g_active || !g_driving || !track_pit(stall_pit(), pos, &yaw)) return;
+    if (!g_active || !g_driving || !track_pit(stall_pit(), pos, &yaw)) {
+        /* T15: which condition skipped the placement (iteration 3 saw no teleport while
+           the pittest's log line still printed — the message it waits for can also come
+           from the game's own request, so the skip must be visible). */
+        char line[160];
+        snprintf(line, sizeof(line), "pittest: placement SKIPPED (active=%d driving=%d stall=%d track_pit=%d)",
+                 g_active, g_driving, stall_pit(), track_pit(stall_pit(), pos, &yaw));
+        log_line(line);
+        return;
+    }
     phys_set_fuel(fuel);
     /* Some body damage, for the DAMAGE line and the repair. */
     phys_test_body_damage(0.05f);
