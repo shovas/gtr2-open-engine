@@ -658,3 +658,12 @@ AO1: identify what build path adds them (a mesh the shipped ground excludes, or 
 artifact) and whether the extra triangles' normals/steepness contribute to the rollovers at those
 points (the point-test proves coverage only, not surface quality). Evidence:
 `evidence/journey/t11_runs.md` (the hole-check table).
+
+**Far-end extension (T11/T13, 2026-12-17 13:42, review #19.2):** six more Monza points from
+the attrition runs' stuck/launch sites — **5 of 6 are port-only coverage** (port=1, game=0):
+(-1006,880), (-1086,775), (-842,916), (-997,478), (-680,-284); only (-863,874) is covered by
+both. Monza has no TDF (`no TerrainDataFile found`), so nothing in the shipped data compensates:
+the port's build **strands cars on extra surface where the shipped ground would drop them**
+(the port's removals vs the original's falls at these points — no parity claim, the original's
+behavior here unmeasured). Together with the two earlier points this is 7 port-only Monza
+instances of the AC5 class for AO1.
