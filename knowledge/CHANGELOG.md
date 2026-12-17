@@ -1,5 +1,30 @@
 # Knowledge Changelog
 
+## 2026-12-17 05:55:00 -0500
+
+- **Unit T6 DONE — AM2 Row 2 (braking 100→0): matched both sides, Δ −0.256 s.** Port
+  **2.742 s** (n=3: 2.808/2.728/2.689, spread 0.119) vs original **2.998 s** (n=3:
+  2.989/2.998/3.008, spread 0.019) → port 8.5 % faster (avg decel 10.13 vs 9.27 m/s²,
+  1.03 vs 0.94 g). **Origin: physics-algorithm, moderate** (brake/tyre force model — to be
+  isolated by the queued tyre/grip + coast-down rows); configuration defaults excluded (both
+  profiles carry `Keyboard Brake=0.5`; a scaling mismatch would show ~2× — falsified), asset
+  interpretation excluded (SafetyCar identity asserted 3/3 on the original via T2's
+  `veh[0] control=0` check), measurement self-anchored (the original's ~1.2 s input latency
+  shifts both crossings equally; entry-speed variance 124–126 vs 148–149 km/h is
+  non-biasing — the 100→0 segment is brake-limited at full pressure both sides).
+  **Harness lessons (evidence: `evidence/am_brake/PROTOCOL.md` + `REPORT.md`):** (1) three
+  discarded batches, each triaged to a precise cause — a 15-AI field contact (t100 before
+  the press), then the **grid→T1 straight is only ~160 m** (map trajectory: impact at
+  (-428.7, 426), bounce, rollback — no-steering cannot run 170 and stop inside it → protocol
+  v3 releases just past 100, stops at ~113 m), then the original's brake key: `Control -
+  Brake=(0, 44)` is **44 decimal = DIK_Z = Z** (not X — proven by the script's own
+  engine-ensure showing `brk=1.000` on `orig_key z` vs `0.000` on x); (2) a naive
+  `split(",")` parser silently drops every row of the 47-column map CSV (the quoted track
+  field contains a comma) — `tools/am_brake_parse.py` (csv module) is now the ONE parser
+  both engines' scripts call; (3) `am_diff.sh --mode brake` keeps accel mode untouched
+  (MODE-gated), delegating the port side to `scripts/am_brake.sh`. Rows queued next:
+  fixed-gear rolling accel, coast-down, gearing/shift.
+
 ## 2026-12-17 04:54:00 -0500
 
 - **Unit T5 DONE — M4/AN2's pit journey: the service's three outputs observed as numeric

@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-17 05:55:00 -0500
+
+- **Braking fidelity measured against the original: 100→0 km/h in 2.742 s (port) vs 2.998 s (original) — the port stops 8.5 % shorter (Δ −0.256 s, 1.03 vs 0.94 g).** A matched braking experiment (same car identity-asserted on every original run, same track, empty field, identical 20 Hz shared-memory telemetry and parser, both profiles' `Keyboard Brake` equal) classified the difference as a **physics-algorithm** gap in the brake/tyre force model — content and configuration were excluded with evidence (a keyboard-scaling mismatch would show ~2×, not 8.5 %). The run also hardened the differential harness itself: three discarded batches were each triaged to a precise cause (contact with a 15-car field → the grid's 160 m run to T1 without steering → the original's brake key being DIK_Z, not X), all recorded in `evidence/am_brake/PROTOCOL.md` with the raw traces.
+
 ## 2026-12-17 04:54:00 -0500
 
 - **Pit stops verified end-to-end in a real race session — refuel, tyre change and repair in one observed stop.** In a full race weekend run, a pitting car's service was measured as state (not messages): fuel **5.7 → 10.0 L**, tyre tread **0.9974 → 1.0000** (four new tyres), aero damage **0.34 → 0.17** repaired, and the result persisted as **`<Pitstops>1` for six cars** in the race results file — the milestone's acceptance (M4) with the journey regression test still passing. The run also documents two honest limits: the animated pit crew cannot be built from the shipped content (**the original's install ships no `STARTBOX.GMT` either** — inherited, both sides), and a scripted player-car stop doesn't service while the AI drives that car (the AI's state sync overwrites the test writes; recorded as a follow-up).

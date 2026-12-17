@@ -44,8 +44,27 @@ The grid→T1 straight is **~160 m** — a no-steering 170 km/h run cannot stop 
 `Accelerate@8+7` (release at 15, ~105–110 km/h) → `Brake@15.5+6`:
 accel ~62 m + coast ~14 m + brake ~37 m ≈ **113 m** (47 m margin before T1). The 100→0
 physics is brake-limited (unchanged by the lower entry speed); `t100 ≥ 15.5` now cleanly
-separates braking runs from wall contacts. Original side matched: `A 9 s → 1 s → X 6 s`
-(scan code 44 = X), its green delay absorbed by the hold; judged per run from its own CSV.
+separates braking runs from wall contacts. Original side matched: `A 9 s → 1 s → Z 6 s`
+(scan code 44 = 0x2C = **DIK_Z = Z** — see batches A/B below), its green delay absorbed by
+the hold; judged per run from its own CSV.
+
+**Port batch 3 (final):** runs 2.808 / 2.728 / 2.689 s → **mean 2.742, spread 0.119** —
+all `t100` 16.63–16.66 ≥ press, `nveh=1`, stopped 38–44 m short of the wall.
+
+## Original batches A/B — the brake key
+
+- **Batch A (3 runs, discarded):** `CROSSINGS_MISSING peak≈148` on every run — the timed
+  `orig_key x` reads `brk=0.000` in the map (the car coasts 148 → 39.6 km/h, never stops
+  inside the capture) while the script's own engine-ensure `orig_key z` reads `brk=1.000`:
+  the profile's `Control - Brake=(0, 44)` is **44 decimal = 0x2C = DIK_Z = Z** (the earlier
+  "44 = X" was a decimal/hex confusion; `Accelerate (0,30)` = DIK_A confirms the DIK
+  reading). Identity asserts passed on all three runs (SafetyCar) — only the key was wrong.
+- **Batch B (final):** `A 9 s → 1 s → Z 6 s` → runs 2.989 / 2.998 / 3.008 s
+  (**mean 2.998, spread 0.019**), peaks 148.4–148.7, identity asserted 3/3.
+
+**Matched Δ = 2.742 − 2.998 = −0.256 s (port 8.5 % faster, 1.03 vs 0.94 g)** →
+classification and the full report: `evidence/am_brake/REPORT.md`.
 
 Runs land in `evidence/am_brake/port/run*/` (raw CSV + log + result.txt) and
-`evidence/am_brake/original/run*/`; aggregates in `port/result.txt`.
+`evidence/am_diff/original/run*/` (raw CSV + result.txt with identity); aggregates in each
+side's result.txt.
