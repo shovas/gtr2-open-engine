@@ -318,6 +318,14 @@ if mode != "accel":
     # T6/T7: an EMPTY field on the original, matched with the port's opponents=0 — with 15 AI
     # the run reaches the field before the maneuver (brake batch 1: t100 before the press).
     edits.append((re.compile(rb'\nQUICK Opponents="[^"]*"'), b'\nQUICK Opponents="0"'))
+    # T17: the Race Weekend summary reads CURNT/FRACE Opponents — at 15 they render RED
+    # (over the GT3 class's car count, which the Porsche selection now pulls up) and the
+    # DRIVE never starts the session: the engine-ensure then compared menu screenshots and
+    # reported a bogus "engine dead" four times. The port's field is 15 AI, but the field
+    # size is not a pre-registration-matched variable (car/track/region/dry/speed are), so
+    # the original runs solo here — noted in t17_preregister.
+    edits.append((re.compile(rb'\nCURNT Opponents="[^"]*"'), b'\nCURNT Opponents="0"'))
+    edits.append((re.compile(rb'\nFRACE Opponents="[^"]*"'), b'\nFRACE Opponents="0"'))
     # The track: the port side picks TRACK (4Imol for brake, 4Monza for coast — the long
     # straight); the original reads its track from the profile's Track File/Description keys.
     if mode == "coast":
