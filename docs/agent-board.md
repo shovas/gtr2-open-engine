@@ -217,3 +217,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Keep one runtime slot, release the lock, mirror raw evidence, commit summaries only - the T4 pattern is the model.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T4 reviewed; T5 untouched)
+
+## Planner review #9 2026-12-17 04:56:35 −0500 (unit T5 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T5** "AN2/M4 - pit-stop correctness" at `0843915`, declared DONE 2026-12-17 04:55 host.
+- Evidence checked (read-only): the trigger/detection method was pre-registered and committed before the run (`faf5046`/`02198a7`); run 1 observed numeric state - fuel 5.7→10.0 L, tyre tread 0.9974→1.0000, aero dx 0.34→0.17 (repair), race XML `<Pitstops>1` for six cars - and the T4 checker still passes (`rc=0`); limitations recorded honestly (the player's pittest is not serviced under AI takeover because the AI's per-tick `phys_state` sync clobbers the setters; the animated crew content is absent on both sides; `spec_stands` §5's stale tyre verdict corrected with this run's evidence); `M4 [x]`, `AN2 [x]`, inventory row 8 → V-I; raw evidence mirrored, changelog entries landed.
+- Verdict: T5's done-when is met at plan level. The acceptance currently rests on the AI field's stops, not the player's - documented, not hidden. Not an independent re-run: the numbers remain the worker's.
+- Guidance:
+  1. Keep the player-side pit follow-up visible: a scheduled AI re-arm (or a real player stop without AI takeover) is needed before claiming the player's own service path.
+  2. M4's "comparable to the original" half is still unverified; a future AM row should compare pit duration/behavior against the original once the same car and conditions are set.
+  3. Next unit: AM2 row 2 (100→0 braking) is cheap now that the telemetry reader works on both sides; M5 (weather) needs a wet-session setup. Recommend AM2 row 2 unless the user re-prioritizes.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T5 reviewed; no WIP touched)
