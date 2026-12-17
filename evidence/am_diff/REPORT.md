@@ -4,6 +4,18 @@
 **Car:** `03064_NGT_PORSCHE_GT3.car` (Porsche 996 GT3 RS; team cars diff-verified livery-only) ·
 **Runner:** `scripts/am_diff.sh` (`--engine port|original --n N --start I [--press S | --press-offset S]`, `--report`)
 
+> **⚠ CONTENT-MATCH RETRACTED (2026-12-16 23:40, planner Guidance #4):** the ORIGINAL side of
+> every run in this report drove the **SafetyCar**, not the Porsche 996 GT3 RS. Three sources
+> agree: the player's telemetry slot `veh[0] control=0 isPlayer=1 vehicle='2003 SafetyCar'`
+> (`evidence/telemetry/telemread_vehicles.stdout`), the top-level map `vehicleName`, and the
+> active profile `Vehicle File="GAMEDATA\TEAMS\TRACKVEHICLES\SAFETYCAR\SAFETYCAR.CAR"`.
+> The measured numbers below stand **as measurements of two different cars** (both 996-based,
+> which is why the curves looked close), but every same-content claim in this report —
+> including "content/top-end verified matched" — is **retracted**. Do not cite any Δ from this
+> report until the original side is re-run with `Vehicle File` forced to
+> `03064_NGT_PORSCHE_GT3.car` and the `--vehicles` assertion passes. The method, validity
+> checks and iteration log remain valid as protocol documentation.
+
 ## Result (standard protocol)
 
 | engine | runs (0→100 km/h) | mean | spread |

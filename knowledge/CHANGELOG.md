@@ -1,5 +1,28 @@
 # Knowledge Changelog
 
+## 2026-12-16 23:40:00 -0500
+
+- **Telemetry PoC part 1 complete + M2 car identity settled (Guidance #2.1/#3.1/#4).** New
+  topic **`topics/gtr2-shared-telemetry.md`** (+ INDEX row): the shipped
+  `Plugins/rFactorSharedMemoryMap.dll` = dallongo/rFactorSharedMemoryMap **v2.0.0.0** (PE
+  TimeDateStamp 2016-05-12, commit `93f68e2`), mapping `$rFactorShared$`, pack(1),
+  `rfShared`=39,647 B with **128×304-B vehicles** — **not** the repo master (which added
+  `version[8]` on 2016-07-25 and dropped `vehicleName`/`plrFileName`, 64 vehicles; reading it
+  against the shipped map yields garbage — forensic signature `track=` = `"etyCar"` =
+  `vehicleName[8..]`, real `trackName` at offset 76). `game/rf_shared.h` is the contract
+  (sizeof tripwires); layout facts from the published interface, **no GPL code copied** (AQ1
+  note). **Wine cross-process read proven** (`tools/telemread.c` → `build/telemread.exe`):
+  all five pre-registered criteria passed on `evidence/telemetry/telem_validated.csv`
+  (796 rows; track anchor, stationary baseline, 148.6 km/h crossing 100, rpm/gear/throttle/
+  nveh/fuel in range, 47 columns via CSV-aware parse — the earlier 48 was an unquoted track
+  comma, fixed; `vehicleName` recorded). **M2 car identity: CONFIRMED SafetyCar from three
+  sources** — `veh[0] control=0 isPlayer=1 vehicle='2003 SafetyCar'` (the `--vehicles` dump,
+  `telemread_vehicles.stdout`), top-level `vehicleName`, and the profile's
+  `Vehicle File="…SAFETYCAR\SAFETYCAR.CAR"` — so M2's same-content claim is retracted in the
+  mission, AM2 row 1 and the REPORT until a same-car re-run (PLR force + per-run assertion).
+  Method lessons kept: wait for map CONTENT not just existence (Startup creates it at game
+  start, fills only with a session); `awk -F,` is CSV-naive on quoted fields.
+
 ## 2026-12-16 21:55:00 -0500
 
 - **AM2 row 1 classified (accel, 0→100 standing start) — the stage's first discrepancy
