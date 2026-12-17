@@ -1,5 +1,15 @@
 # Knowledge Changelog
 
+## 2026-12-16 19:40:00 -0500
+
+- **Doctor/Setup/Run triple established (guidance §4).** `scripts/wine_doctor.sh` (read-only
+  recipe validation, all critical checks green) + `scripts/gtr2_env_setup.sh` (idempotent
+  initialize-or-repair: rootless xdotool, sha256-pinned native d3dx9 fetch+deploy+overrides,
+  `~/.asoundrc` ALSA null, byte-preserving `Shovas.PLR` keyboard/grid-start edits; `--record`
+  writes `evidence/gtr2_env/ENVIRONMENT.txt`) + the launcher/AM1 runners as "Run". Documented
+  in `topics/wine-first-windows-testing.md` §Environment operations. Closes the AL1-era gap
+  where the working config lived in manual steps and /tmp-only scripts.
+
 ## 2026-12-16 16:34:00 -0500
 
 - **RE documentation policy + first cumulative topic (user, 2026-12-16).** All debugging /

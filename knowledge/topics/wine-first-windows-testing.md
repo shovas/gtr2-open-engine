@@ -71,6 +71,29 @@ Time-box Wine investigations; pivot to other engine work when the project benefi
   backend and driver with the evidence** (verify with `nvidia-smi` sampling during a run,
   `vulkaninfo`, DXVK logs — `glxinfo` is not installed).
 
+## Environment operations: Doctor / Setup / Run (guidance §4, 2026-12-16)
+
+Three commands, each idempotent and each extending existing scripts rather than replacing them:
+
+- **Doctor** — `scripts/wine_doctor.sh [--mode quick|normal]`: read-only validation of the whole
+  recipe (scratch/limits, wine+prefix arch, GTR2.exe/DXVK/native-d3dx9/Config VIDEOMODE=0/
+  writable UserData/ALSA-null/DLL-overrides, GPU+Vulkan, display/xdotool/tesseract, stale
+  processes). Exits non-zero if any critical check fails.
+- **Setup** — `scripts/gtr2_env_setup.sh [--record]`: initialize-or-repair (every step no-ops
+  when already satisfied): rootless xdotool, native `d3dx9_41/31` fetch (Microsoft
+  `directx_Jun2010_redist.exe`, sha256-pinned) + game-local deploy + `native` overrides,
+  `~/.asoundrc` ALSA null, and the `Shovas.PLR` byte-preserving profile edits (keyboard
+  bindings + `Start Mode=0`; requires the game closed — it rewrites the PLR on exit).
+  `--record` writes the environment manifest (wine/prefix/GPU/DXVK/d3dx9/overrides/versions)
+  to `evidence/gtr2_env/ENVIRONMENT.txt`.
+- **Run** — `scripts/original_gtr2_launch.sh` (fetches/deploys DXVK + fixes Config.ini as part
+  of launching) and `scripts/am_diff.sh` (the AM1 comparison runner).
+
+A fresh environment is validated by: `gtr2_env_setup.sh` → `wine_doctor.sh` → a launcher run
+giving `VERDICT=MENU`. Keep the known-working environment while testing alternatives; a script
+that only works because of undocumented earlier manual steps is not complete — put the step in
+`gtr2_env_setup.sh`.
+
 ## Blocker audit — corrected classifications (2026-12-16)
 
 | Item | Old record | Corrected | Where it lands |
