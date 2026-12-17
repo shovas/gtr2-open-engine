@@ -75,3 +75,36 @@ teleport-loop at (721.4, 83.4) is the open behavioral sub-question in
 - Proton #3343: native `d3dx9_41`+`d3dx9_31` (no `HLSL_IR_LOOP` in Wine) — matches `+0x207C8A`.
 - Decoded reports live in `evidence/al_refenv/GTR2_1.1000-*.report.txt` (per-run, ephemeral);
   the durable knowledge is this file.
+
+## Timing-trigger pipeline & the retail Monza CollTarget counterexample (T9 — 2026-12-17)
+
+The five named triggers (`XPITIN`, `XPITOUT`, `XFINISH`, `XSECTOR1`, `XSECTOR2`) are found by
+name (`sub_48BD00` → `_stricmp`, kept out of the fixed list by address `sub_444640`, "whatever
+their lines"), given to the search grid as type-7 entries, and tested with `sub_5DD5D0(instance,
+1)` — the RE record is `docs/specs/spec_collisions_joueur.md` §25.3/§26/§27 (with the addresses).
+Two spec statements were **over-generalized from CollTarget=True tracks** and one retail track is
+a counterexample:
+
+- §26: "In the SCN the five triggers carry `CollTarget=True`" — **false for retail
+  `GameData/Locations/Monza/4Monza.trk`**: all five instances (lines 3337-3368) are
+  `MeshFile=… CollTarget=False HATTarget=False` with `Response=VEHICLE,TIMING/SECTOR/PITSTOP`.
+  Imola's five are `CollTarget=True` (4Imol.trk lines 3859-3888) — the track the §26/§27
+  observations were made on. Monza's pack indexes the meshes (`XSECTOR1.GMT` etc. in
+  `Monza.gtr`; JN variants exist for the junior layout).
+- The TRK instance blocks carry **no `Pos=` line**: the trigger planes' world position is the
+  GMT's own geometry. The AIW's grid `[GRID] Pos` (slot 0 ≈ 320.4,-363.4) sits at the AIW
+  loop's end — **~80 m before the line** at Monza (the line lies past the AIW lap end 5782.6,
+  as at Imola: line 4920.1 > lap 4912.5). A car placed there is past sector 2 in score terms;
+  the lap scores only at line-after-sector-2 (the trigger order, port `ai_laps.c:74`), i.e.
+  after a full lap — the original's HUD in `evidence/am_diff/original/run1.mp4` shows
+  `LAP 01` and a continuous lap timer through 430 m past the first crossing (the run never
+  completed a lap), consistent with this ordering; it does not by itself prove the original's
+  timing fires at Monza (an original run completing a lap is the open follow-up).
+
+Port consequence (fixed in `f1a8142` + `ecf23fe`, verified `m5_wet8`): two gates had to admit
+the five — `scn_mesh_line`'s keep condition (a `Render=False CollTarget=False` mesh was dropped
+entirely, so `trigger_close` found no request: `reqs_matched=0`) and `trigger_close`'s
+`mesh_coll && resp` gate. With both fixed: trigger grid 0→52 triangles, `line at 1.3 /
+sector 1 1924.8 / sector 2 3855.9` (cross-check: AIW sector keys − line offset), `trig_hit=3`,
+laps count. Instrumentation kept: the `scan tested/br_skip/next_skip/trig_hit` counters ride the
+`ai aiw:` note (`game/ai_laps.c` `lines_find`).

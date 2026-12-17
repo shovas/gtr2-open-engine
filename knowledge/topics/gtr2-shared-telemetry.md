@@ -89,3 +89,15 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
   `GetPluginObjectCount`, `GetPluginObjectInfo`, `GetPluginVersion`) — read-only observation of
   a legally owned install (same basis as the crash catalog in `gtr2-binary-reverse.md`).
 - Live captures: `evidence/telemetry/` (CSVs, hex dump, cartab screenshots).
+
+### `lap` / `lapDist` vehicle fields are NOT live position (observed 2026-12-17, T9)
+
+In every original-side run captured so far (`evidence/am_diff/original/run{1,2,3,13,16,17,18}/telem.csv`
+— Monza AND Imola, 20 Hz and 5 Hz), the CSV's `lap` stays `0` and `lapDist` stays **frozen at
+its initial value** for the whole capture while the car moves 540+ m (e.g. Monza run1:
+`lapDist 5782.6` constant, path 542 m; Imola run13: `4920.2` constant, path 558 m). The fields
+therefore reflect scoreboard/timing state (or a snapshot taken once), **not** the car's live
+track distance — do not use them to verify lap timing or line crossings. `x/y/z/speed/gear/rpm`
+in the same rows are live and correct. Open: the exact refresh rule (event-driven vs written
+once) — settle it by RE of the telemetry writer when a run with a confirmed scoring line
+crossing is available.
