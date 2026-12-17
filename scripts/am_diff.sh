@@ -421,9 +421,9 @@ PYEOF
     # two delayed shots tell a live stuck countdown from a static frame, and whether the
     # in-car transition ever happens (the ensure below compares screenshots, so it must
     # know it is looking at a car, not a menu).
-    sleep 15
+    sleep 55
     orig_shot "$EV/original/run${i}_delay1.png"
-    sleep 3
+    sleep 5
     orig_shot "$EV/original/run${i}_delay2.png"
     pgrep -u "$UID" -x GTR2.exe >/dev/null || fail "run $i: game died after DRIVE"
     # --seconds 140 (was 90): the nav phases (launch+summary+unticks+DRIVE+engine-ensure+view
