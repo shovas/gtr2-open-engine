@@ -1421,17 +1421,26 @@ void race_test_watch(int ai) {
 }
 
 /* Test word "carlog" (port tool, the trailer's pictures: where a car leaves the road): every quarter of a second of a
-   session, each car's speed and place (the player's as "car -1"), and the pieces knocked off as they appear. Reads only. */
-static int g_test_carlog, g_carlog_frames, g_carlog_pieces;
+   session, each car's speed and place (the player's as "car -1"), and the pieces knocked off as they appear. Reads only.
+   Gated on the SESSION CLOCK, not on every 15th frame: 15 frames only means 0.25 s at 60 fps, and the Wine/Xvfb runs
+   here render at ~13 fps, which spaced the samples ~1.1 s apart in session time and blurred any launch-timing
+   measurement (AM1's t0 sat up to one sample late). The clock gate honours the documented quarter second at any frame
+   rate (never faster than a frame can give) and re-arms across a session-clock reset. */
+static int g_test_carlog, g_carlog_pieces;
+static double g_carlog_next_t;
 
 void race_test_carlog(int on) {
     g_test_carlog = on;
+    g_carlog_next_t = 0.0;
 }
 
 void race_test_carlog_frame(void) {
     char line[200];
     int i, n;
-    if (!g_test_carlog || !g_active || (g_carlog_frames++ % 15) != 0) return;
+    if (!g_test_carlog || !g_active) return;
+    if (g_clock + 1.0 < g_carlog_next_t) g_carlog_next_t = g_clock;   /* clock went backwards: re-arm */
+    if (g_clock < g_carlog_next_t) return;
+    g_carlog_next_t = g_clock + 0.25;
     if (g_driving) {
         float p[3], r[9], v[3];
         phys_body(p, r, v);

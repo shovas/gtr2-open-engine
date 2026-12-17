@@ -80,9 +80,23 @@ for line in (d/"log.txt").read_text(errors="replace").splitlines():
     if m: rows.append((float(m.group(1)), float(m.group(2))*3.6))  # m/s -> km/h
 if not rows:
     (d/"result.txt").write_text("NO_CARLOG_PLAYER_LINES\n"); print("  NO player carlog lines"); sys.exit(0)
-t0 = next((t for t, v in rows if v > 0.5), None)
-# t100 by linear interpolation between the bracketing samples: the carlog grid is ~1.45 s,
-# so "first sample >= 100" overestimates by up to a full grid step (run3: 4.05 -> 3.38).
+t0 = None
+# t0 = linear-interpolated crossing of 0.3 m/s (1.08 km/h), same method as t100. carlog is a
+# 0.25 s SESSION-CLOCK grid (race_replay.c), and "first sample past a threshold" sits up to one
+# grid late (the old 15-frame gate gave ~1.1 s at the ~13 fps these Wine runs render at).
+# The bracket midpoint is NOT good enough: it assumes v=0 at the last sample, but a run whose
+# last sample was already creeping (0.1 m/s) gets pushed ~0.11 s late — that alone produced
+# run2's phantom 3.63 vs 3.80 (true spread across runs: 0.03 s).
+# Moving = >1.08 km/h (0.3 m/s): above grid-hold settling jitter, ~0.03 s of launch accel
+# past the true onset.
+for (t1, v1), (t2, v2) in zip(rows, rows[1:]):
+    if v1 <= 1.08 < v2:
+        t0 = t1 + (t2 - t1) * (1.08 - v1) / (v2 - v1)
+        break
+if t0 is None and rows and rows[0][1] > 1.08:
+    t0 = rows[0][0]
+# t100 by linear interpolation between the bracketing samples (0.25 s grid: first sample >=100
+# would overestimate by up to a full grid step).
 t100 = None
 if t0 is not None:
     for (t1, v1), (t2, v2) in zip(rows, rows[1:]):
@@ -192,6 +206,30 @@ run_original() {
     else
       say "run $i: engine already ran (probe moved) — braking back to standstill"
       orig_key z 2; sleep 1.5
+    fi
+    # --- engine-SURVIVAL re-probe (AM2): GTR2 can stall on the brake-to-standstill, and a
+    # stalled engine auto-cranks ~1.2 s after the next throttle press — the launch then starts
+    # from a just-restarted idle engine (runs 1-3: green flags long lit, throttle key down for
+    # 1.2 s with the RPM arc never rising, motion only at t0=2.7). A RUNNING engine must be
+    # verified before the timed run, or the original's launch is soft for a harness reason. ---
+    orig_shot "$EV/original/run${i}_pre2.png"
+    orig_key a 0.3
+    orig_shot "$EV/original/run${i}_probe2.png"
+    if compare -metric AE -fuzz 5% "$EV/original/run${i}_pre2.png" "$EV/original/run${i}_probe2.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
+      say "run $i: engine alive after brake (re-probe moved) — braking back"
+      orig_key z 0.8; sleep 1.2
+    else
+      say "run $i: engine STALLED by the brake — starter S (ignition still on)"
+      orig_key s; sleep 2.5
+      orig_shot "$EV/original/run${i}_pre3.png"
+      orig_key a 0.3
+      orig_shot "$EV/original/run${i}_probe3.png"
+      if compare -metric AE -fuzz 5% "$EV/original/run${i}_pre3.png" "$EV/original/run${i}_probe3.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
+        say "run $i: restarted OK (probe3 moved) — braking back"
+        orig_key z 0.8; sleep 1.2
+      else
+        fail "run $i: engine still dead after starter S — protocol cannot continue"
+      fi
     fi
 
     # find the view whose speed-digit box shows the lit dash: orange digits AND a parseable
@@ -303,8 +341,9 @@ p, _ = collect("port"); o, _ = collect("original")
 if p and o:
     d = statistics.mean(p) - statistics.mean(o)
     print(f"delta (port - original) = {d:+.2f}s  ({d/statistics.mean(o)*100:+.1f}%)")
-print("method: port = autotest cmd=Accelerate@8+14 + carlog (player car -1, m/s->km/h, ~1.45s")
-print("  sample grid, t100 linearly interpolated between bracketing samples);")
+print("method: port = autotest cmd=Accelerate@8+14 + carlog (player car -1, m/s->km/h, 0.25s")
+print("  session-clock grid; t0 = interpolated 0.3 m/s crossing, t100 linearly interpolated")
+print("  between bracketing samples);")
 print("original = UI nav to standing grid start + ffmpeg 30fps; t0 = scene-motion frame-diff")
 print("  onset (AE>5000); t100 = speed-digit stacks (140x95 crops at 0.5s, native resolution,")
 print("  read visually — the stylized dash font defeats tesseract and downscaled montages).")
