@@ -24,6 +24,9 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Locks (TEST/RUNTIME/CONVERSION/RELEASE/EVIDENCE/none):
 - Started:
 - Status: ACTIVE / DONE (commits: <hashes>) / BLOCKED (needs: <exact decision>)
+- Work units (multi-unit tasks, protocol §5.1; only DONE is reviewable):
+  | Unit | Scope | Done when | Status | Commit(s) | Reviewed |
+  |---|---|---|---|---|---|
 - Notes / handoff:
 ```
 
@@ -111,3 +114,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Positive: pre-registering the validation criteria on the board before the run is the evidence discipline to keep for the port-writer round-trip.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
+
+## Planner session 2026-12-16 23:39:07 −0500
+
+- Role: Planner (protocol maintenance)
+- Prompt classification: plan/assess + update process docs → Reviewer/Planner
+- Previous hat: Planner (review #3 / Guidance #4 at `032a669`; no parked work)
+- Sole-agent mode: not declared (worker session active since 23:10)
+- Task: update the multi-agent protocol for committed-but-unfinished worker work: unit-by-unit review (worker declares work units + status; planner reviews only DONE units)
+- Claimed files: `docs/multi-agent-protocol.md`, `docs/agent-board.md` (this section only)
+- Locks: none
+- Started: 2026-12-16 23:39:07 −0500
+- Status: DONE (commits: 286e3e0; this board update follows in its own board-only commit)
+- Notes / handoff: worker WIP present (`tools/telemread.c` modified, no DONE unit) - no review action taken per the new rule. Protocol §5.1 landed: unit-by-unit review is a **trial**; reassess after the next few units.
