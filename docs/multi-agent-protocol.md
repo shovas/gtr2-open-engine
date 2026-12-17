@@ -129,14 +129,14 @@ A worker may commit slices while still working. A commit alone does not make a u
 - For any task larger than one coherent commit, list work units in your board section (table: id, scope/files, done-when, status, commit(s), reviewed-by). A single-commit task is one unit.
 - Status vocabulary: `PLANNED` · `ACTIVE` (being worked; may have intermediate commits) · `DONE` (reviewable) · `BLOCKED (needs: …)` · `HANDED OFF (unverified)` · `REOPENED (reason)`.
 - `DONE` means: coherent, tested at the declared tier, docs/changelog hunks in, files committed and clean. Never mark `DONE` if you intend to reopen immediately — stay `ACTIVE` and label slices `part N`.
-- Update the table at unit start, every status change and when integrating planner guidance. The status is what the planner reads; idle time is not.
+- Update the table at unit start (flip the row to `ACTIVE` at its first commit, not just in prose), at every status change and when integrating planner guidance. Refresh your session header at turn end. The status is what the planner reads; idle time is not.
 - Reopening a reviewed unit: set `REOPENED` with the reason; the earlier review stays as history.
 
 **Planner obligations**
 - Review only `DONE` (or `HANDED OFF`) units whose files are committed and clean at the reviewed commit. Never issue corrective guidance, verify, or edit files for a `PLANNED`/`ACTIVE`/`BLOCKED` unit.
 - Read-only inspection of an open unit is allowed, but observations are labelled "provisional; unit not DONE" and kept out of guidance cards.
 - Keep a **per-unit baseline** (last reviewed commit per unit), not one global hash; a new `DONE` commit for a unit is a new review target.
-- Per check: read the unit table. No unreviewed `DONE` unit → take no action and post nothing, even when new commits appeared (they belong to `ACTIVE` units). Otherwise append one dated Planner review section covering the completed unit(s), update the per-unit ledger and commit path-scoped.
+- Per check: read the unit table and reconcile it with `git log`. No unreviewed `DONE` unit → take no action and post nothing, even when new commits appeared (they belong to `ACTIVE` units) — but a commit attributable to a unit still marked `PLANNED`, or a session header older than its commits, is a board defect to flag in your next note. Otherwise append one dated Planner review section covering the completed unit(s), update the per-unit ledger and commit path-scoped.
 - **Idleness is not completion.** After 30 min with no board/commit/file change the planner may append one neutral "status?" note (never a review, never an edit). Only the §9 stale rule (2 h, no process) lets another agent take a claim.
 - Bypass unit status immediately for rules/safety violations (clean-room, secrets, read-only assets, path hygiene), a held lock with no process, or a hard-limit breach.
 - **Invalid timestamps are reviewable even on an `ACTIVE` unit.** If a recorded time is malformed, in the future versus the host clock (tolerance ~5 min), later than the board file's mtime for the newest line, or self-contradictory, document guidance for the worker to correct its own entry. The planner never edits the worker's section, and the wrong value stays visible (append-mostly correction, not a silent rewrite).

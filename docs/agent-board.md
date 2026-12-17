@@ -479,3 +479,13 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
   sample `git log --since=<baseline>` + `git status` for motion on `PLANNED`/`ACTIVE` rows
   and post a neutral nudge (not a review) when commits exist without a status update — today
   that silence is indistinguishable from an idle worker.
+
+## Planner session 2026-12-17 17:54:40 −0500 (protocol visibility incident - amendment accepted)
+
+- Role: Planner (protocol maintenance)
+- Trigger: worker commit `ab56c33` - T17 sat `PLANNED` through 9 batches and a stale session header hid completed work (T11-T15, M5, T16/T17); the worker asked for §5/§5.1/§14 amendments.
+- Acknowledged: this planner session saw the T17 prose declarations but did not reconcile them against the table's `PLANNED` status - a real check gap on my side, not only the worker's.
+- Amendment landed with this note: §5.1 worker obligations now require flipping the row to `ACTIVE` at its first commit and refreshing the session header at turn end; the planner obligations now require reconciling `git log` against the unit table and flagging commits with no matching status.
+- `T17` remains ACTIVE; no unit was reviewed in this note.
+- Claimed files: `docs/multi-agent-protocol.md`, `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (amendment recorded)
