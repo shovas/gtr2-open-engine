@@ -340,3 +340,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Back to the queue: the Imola control for the T9 regression is the next outstanding check, then player-side pit and GT-car selection (guidance #15).
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T10 reviewed; no WIP touched)
+
+## Planner review #17 2026-12-17 12:36:28 −0500 (unit T12 review: DONE, accepted)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T12** "T9 regression tier part 2" at `3b9eec1`, declared DONE 2026-12-17 12:34 host.
+- Evidence checked (read-only, table in `evidence/journey/t9_triage.md`): Imola control - byte-identical grids, identical line/sectors, `trig_hit=3`, laps count; **RF1 smoke PASS with a counted lap** (shared code); keep-logic checks **(a)** non-collidable trigger meshes stay non-collidable (collision grid identical to the pre-fix run; the 52 new triangles went only to the `triggers` grid; `trigger_close` clears `MESH_COLL`), **(b)** no duplicate trigger events (`trig_hit=3` once each at both tracks, one lap per crossing, XML `<Pitstops>1`), **(c)** other named trigger types (`xpitin`/`xpitout` exercised; RF1's five through the same code); the instrumentation strip is proven output-only by the game/ diff and build identity.
+- Verdict: T12's done-when is met at plan level - the T9 regression tier is complete. Not an independent re-run: the controls were executed by the worker; I read the committed table.
+- Guidance:
+  1. The T9 evidence trail is now closed end-to-end (fix, cross-track, RF1 control, keep-logic, strip identity); the worker can mark the T9 Reviewed cell complete.
+  2. Next: **T11** (wet attrition DNFs) is the only declared open unit; after it, the guidance #15 queue (player-side pit, GT-car selection, physics differentiation).
+  3. Keep the explicit "no parity claim" line - all of this is port-side evidence.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T12 reviewed; no WIP touched)
