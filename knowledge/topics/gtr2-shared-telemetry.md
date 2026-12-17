@@ -1,0 +1,91 @@
+# GTR2 shared telemetry — the common schema (AR5/AP2 PoC, 2026-12-16)
+
+**What this is:** GTR2 ships `Plugins/rFactorSharedMemoryMap.dll`, a plugin that exports the
+session's telemetry/scoring into a named shared-memory block. That block is the natural
+**common schema** for Open-GTR2's differential testing: one reader can capture structured
+sim data from *both* engines (the original fills it via the plugin; our port can emit the
+identical layout natively — `game/rfmap.c`, test word `rfmap`) — replacing speedo-screenshot
+reading for AM2's future rows.
+
+## Interface facts (verified first-hand, 2026-12-16)
+
+| Fact | Value | Evidence |
+|---|---|---|
+| Mapping name | `$rFactorShared$` (try `Local\$rFactorShared$` first) | DLL strings + live `OpenFileMappingA` success under Wine |
+| Layout version | **v2.0.0.0** of dallongo/rFactorSharedMemoryMap — DLL `PE TimeDateStamp = 2016-05-12 00:28 UTC` (one day after the v2 release, commit `93f68e2`) | PE header parse + repo commit history |
+| Who fills it | the plugin: created at game **Startup**, `memset`+filled at **StartSession/UpdateTelemetry/UpdateScoring** — a map read before a session loads is all zeros (caught: the first capture finished before the nav reached the session) | public source read for facts; live zero-then-filled observation |
+| Under Wine | **works cross-process**: GTR2.exe (Wine) creates it, a separate Wine process (`build/telemread.exe`, win64 zig build) opens it read-only and streams CSV | `evidence/telemetry/` captures |
+| Size/packing | `#pragma pack(1)`, `rfShared` = **39,647 B**, `rfVehicleInfo` = 304 B (×**128** vehicles), `rfWheel` = 67 B, `rfVec3` = 12 B | `game/rf_shared.h` static asserts (tripwires) |
+
+### The shipped layout ≠ the repo's current master
+
+The GitHub master of `dallongo/rFactorSharedMemoryMap` (GPL-2.0) evolved after GTR2's DLL was
+built: master added `char version[8]` at offset 0 (commit `3643cf2`, 2016-07-25), dropped
+`vehicleName[64]`/`plrFileName[64]`, and cut the vehicle array 128 → 64. Reading master's
+layout against the shipped map produces **garbage CSVs** — the forensic signature was
+`track=` reading `"etyCar"` (bytes 8.. of `vehicleName = "2003 SafetyCar"` at offset 12) and
+`trackName` actually landing at offset **76** (`"Imola, 2004 FIA GT Championship Round 8"`).
+**`game/rf_shared.h` implements the SHIPPED (v2) layout** — that is what readers of this
+install see, so it is what our port must emit. Layout facts were taken from the published
+interface (headers/spec, not code); no GPL code was copied — flag for **AQ1** (a factual
+layout in an MPL-2.0 tree; attribution in the header).
+
+### v2 `rfShared` field order (offsets, pack(1))
+
+`deltaTime@0 f32 · lapNumber@4 i32 · lapStartET@8 f32 · vehicleName@12 char[64] ·
+trackName@76 char[64] · pos@140 · localVel@152 · localAccel@164 · oriX@176 · oriY@188 ·
+oriZ@200 · localRot@212 · localRotAccel@224 · speed@236 f32 · gear@240 i32 ·
+engineRPM@244 · engineWaterTemp@248 · engineOilTemp@252 · clutchRPM@256 ·
+unfilteredThrottle@260 · unfilteredBrake@264 · unfilteredSteering@268 · unfilteredClutch@272 ·
+steeringArmForce@276 · fuel@280 f32 (litres) · engineMaxRPM@284 · scheduledStops@288 u8 ·
+overheating@289 · detached@290 · dentSeverity@291 u8[8] · lastImpactET@299 f32 ·
+lastImpactMagnitude@303 · lastImpactPos@307 (12) · wheel@319 (4×67=268) · session@587 i32 ·
+currentET@591 · endET@595 · maxLaps@599 i32 · lapDist@603 · numVehicles@607 i32 ·
+gamePhase@611 u8 · yellowFlagState@612 i8 · sectorFlag@613 i8[3] · startLight@616 u8 ·
+numRedLights@617 · inRealtime@618 u8 · playerName@619 char[32] · plrFileName@651 char[64] ·
+ambientTemp@715 f32 · trackTemp@719 · wind@723 (12) · vehicle@735 (128×304) → 39647`
+(Each field's byte position is asserted by the shared header's `sizeof` tripwires; the two
+string anchors above were confirmed against a live hex dump — `evidence/telemetry/telemread_hex.stdout`.)
+
+## Tooling
+
+- **`tools/telemread.c`** → `build/telemread.exe` (win64, zig): waits for the map *and* for
+  `trackName` to fill, streams CSV at `--hz`, `--hex N` dumps raw bytes for layout forensics.
+  Build: `python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c`
+- **Reader validation criteria** (pre-registered on the board before the first validated run):
+  known track anchor; stationary baseline (idle rpm, 0 speed); monotonic 0–100 with in-range
+  rpm/gear/throttle; 47 columns per row; `vehicleName` recorded and compared to the selected car.
+- **Port side (next):** `game/rfmap.c` + `plat_telem_map()` (`game/plat.h`, PC impl in
+  `platforms/pc/src/platform/plat_pc.c` — the game code stays platform-clean; check_build
+  compiles `game/*.c` as Linux C) + the `rfmap` autotest word; hooks beside `race_test_carlog_frame`
+  in `game/main_drive.c`. State sources: `phys_body` (pose/vel), `phys_probe` (rpm, gear, fuel L,
+  wheel rotation/load/defl, tread temps, brake temps, pressures, slip), `race_hud_car` (session,
+  laps, lap_dist, dents, fuel_frac), `g_clock`/`g_track_name`/`g_session`/`g_lap`,
+  `g_throttle_in`/`g_brake_in`/`g_steer_input`, AI via `ai_count`/`car_ai_pose`/`ai_timing`/`ai_driver`.
+
+## Open questions
+
+- **M2 car identity (Guidance #2.1):** the map's `vehicleName` reads `2003 SafetyCar` while the
+  Race Weekend summary says `GrayMTR GT3 RS` (OCR) — both strings exist ONLY inside `GTR2.exe`
+  (string table near `UnlockPass`/`*.GDB`/`PORSCHE`), `SafetyCar` is a track vehicle
+  (`Teams/TrackVehicles/`, in no class gdb). If the original really drove the SafetyCar, M2's
+  0–100 content match is invalid and the original side must be re-run with a forced car (needs a
+  CAR-tab nav step — the original side never selects a car today). Until resolved, M2's
+  "same content" claim for the ORIGINAL side is **unverified**. Evidence:
+  `evidence/telemetry/cartab_*` (the CAR-tab nav attempt flaked to the main menu),
+  `evidence/am_diff/original/run9_summary.png` (class line), `telemread_hex.stdout` (vehicleName).
+- Does the plugin fill `vehicleName` from the player's car or a track-vehicle slot? (One live
+  capture with a *known* selected car settles it — the pre-registered criterion.)
+- gtr2-agent-tools' `gtr2_driving/telemetry.py` (mode 600, not readable here) reads this same
+  map on Windows — our reader is the Linux/Wine-side equivalent; field parity with their CSV
+  columns is worth checking when their tooling is accessible.
+
+## Sources
+
+- `dallongo/rFactorSharedMemoryMap` (GPL-2.0, public GitHub): README + `rfSharedStruct.hpp`
+  @ master and @ `93f68e2` (v2 release), commit history for the `version[8]` addition —
+  **read for layout facts only; no code copied** (AQ1 note above).
+- The shipped DLL: `strings -a`, PE `TimeDateStamp`, export table (`GetPluginName`,
+  `GetPluginObjectCount`, `GetPluginObjectInfo`, `GetPluginVersion`) — read-only observation of
+  a legally owned install (same basis as the crash catalog in `gtr2-binary-reverse.md`).
+- Live captures: `evidence/telemetry/` (CSVs, hex dump, cartab screenshots).
