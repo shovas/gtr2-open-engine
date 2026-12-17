@@ -75,6 +75,7 @@ veh=$VEH
 race
 drive
 carlog
+rfmap
 cmd=Accelerate@${PRESS}+${CORNER_ACC}
 cmd=Steer_Left@${CORNER_STEER_AT}+${CORNER_STEER_HOLD}
 EOF
@@ -90,14 +91,27 @@ EOF
     fi
     say "port run $i: launching rfpc.exe"
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
+    # T17 corner: the carlog's 0.25 s grid gives only 4-5 samples in the ~1.2 s on-track
+    # window — stream the port's rfShared block at 20 Hz instead (the `rfmap` word above).
+    local TREAD_PID=""
+    if [ "$MODE" = corner ]; then
+      (env WINEPREFIX="$PREFIX" timeout 70 "$WINE" "$REPO/build/telemread.exe" "Z:$rundir/telem.csv" \
+        --seconds 55 --hz 20 --vehicles > "$rundir/telem.stdout" 2>&1) &
+      TREAD_PID=$!
+      sleep 2
+    fi
     (cd "$REPO/dist/rfpc" && env DISPLAY="$D" WINEPREFIX="$PREFIX" \
       timeout 180 "$WINE" rfpc.exe --root "$ROOT" --run "run/am1_$i" --loglevel 2 \
       > "$rundir/stdout.txt" 2>&1)
+    [ -n "$TREAD_PID" ] && { kill "$TREAD_PID" 2>/dev/null; wait "$TREAD_PID" 2>/dev/null; }
     cp "$REPO/dist/rfpc/run/am1_$i/log.txt" "$rundir/log.txt" 2>/dev/null \
       || fail "port run $i: no log.txt"
     grep -q "session:" "$rundir/log.txt" || say "WARNING run $i: no session line"
     grep -m1 "cmd: test item" "$rundir/log.txt" | sed 's/^/  /'
-    if [ "$MODE" = corner ]; then CORNER_ONSET=16.0 CORNER_HALFW=6.0 parse_corner "$rundir/log.txt" carlog "$rundir"; else parse_port "$rundir"; fi
+    if [ "$MODE" = corner ]; then
+      CORNER_ONSET=16.0 CORNER_HALFW=6.0
+      if [ -s "$rundir/telem.csv" ]; then parse_corner "$rundir/telem.csv" csv "$rundir"; else parse_corner "$rundir/log.txt" carlog "$rundir"; fi
+    else parse_port "$rundir"; fi
   done
 }
 
