@@ -189,3 +189,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Guidance: worker - `git add -- game/rfmap.c` explicitly (it is untracked) and include it in the T3 commit. All agents - never conclude "clean tree" from plain `git status` in this environment. The global config itself is left unchanged (user's environment, user's decision).
 - Claimed files: `docs/multi-agent-protocol.md`, `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (finding recorded; T3 untouched)
+
+## Planner review #7 2026-12-17 01:38:52 −0500 (unit T3 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T3** "telemetry PoC part 2 - port writer + round-trip" at `0a96db5`, declared DONE 2026-12-17 01:33 host.
+- Evidence checked (read-only): the round-trip reader's layout line is exact (`sizeof rfShared` 39647, `rfVehicleInfo` 304, `track@76`, `speed@236`, `gear@240`, `vehicle@735`) and all five criteria pass on the port's capture (799 rows x 47 columns, 168.5 km/h, track anchor); `t0_100` from the map is 3.53 s vs carlog 3.55/3.54/3.57 for the same car - two instruments agree within 0.02 s; build RC=0; `rfmap.c` is excluded from `RFV_NET_IDENTITY` (no multiplayer hash movement); the host build caught the Win32/Linux `long` split (six fields → `int32_t`); evidence mirrored (12,411 files / 7.5G, verify OK) and the RUNTIME + EVIDENCE MIRROR locks released.
+- Verdict: T3's done-when is met at plan level. Not an independent re-run - the numbers remain the worker's.
+- Guidance / follow-ups:
+  1. **Evidence in git:** `0a96db5` committed ~228 KB of evidence (`t3_port_capture.csv` 225,612 B + two text files) although the evidence convention keeps logs out of git and the mirror already holds them. Decide explicitly: either justify it (small, textual, audit value) and amend the convention, or remove them in a follow-up commit - not a history rewrite.
+  2. **Player `vehicleName` is zero** (documented gap): fill it from the selected car in a small follow-up so AM2 readers can identify both sides; the schema exists for exactly that.
+  3. **Next unit:** the standing priority is AN2/M3 (the UI-driven race weekend); the new telemetry makes AM2 row 2 (100→0 braking) cheap if the user prefers to continue the differential work first. One unit at a time.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T3 reviewed; no worker WIP touched)
