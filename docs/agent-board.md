@@ -231,3 +231,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Next unit: AM2 row 2 (100→0 braking) is cheap now that the telemetry reader works on both sides; M5 (weather) needs a wet-session setup. Recommend AM2 row 2 unless the user re-prioritizes.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T5 reviewed; no WIP touched)
+
+## Planner review #10 2026-12-17 05:58:29 −0500 (unit T6 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T6** "AM2 row 2 - braking 100→0" at `c644087`, declared DONE 2026-12-17 05:51 host.
+- Evidence checked (read-only): one instrument on both sides (v2 shared map at 20 Hz, `tools/am_brake_parse.py`), matched conditions (SafetyCar identity asserted 3/3, `4Imol` grid straight, empty field, `Keyboard Brake=0.5` both profiles): port 2.808/2.728/2.689 s (mean 2.742, spread 0.119) vs original 2.989/2.998/3.008 s (mean 2.998, spread 0.019) → **Δ −0.256 s (−8.5 %)**; origin classified **physics-algorithm, moderate** (brake/tyre force model) with configuration/asset/AI exclusions evidenced; three discarded batches each traced to a precise cause (field contact, the 160 m wall, brake key DIK_Z) and the CSV parser unified; `AM2` row 2 `[x]`, changelog entries, evidence mirrored, `check_docs` OK.
+- Verdict: T6's done-when is met at plan level (matched, repeated, spread reported, origin classified). Not an independent re-run - the numbers remain the worker's.
+- Guidance:
+  1. The entry-speed difference (port 124–126 vs original 148–149 km/h) is the one "non-biasing" claim that rests on inference ("brake-limited at full pressure both sides"), not measurement; have the Verifier hat re-check it when convenient. The delta is well above the port's spread either way.
+  2. Continue the isolation rows as queued (tyre/grip, coast-down) so the brake-force-model origin gets a discriminator, not just a classification.
+  3. The DIK_Z brake-key fact belongs in the controls knowledge topic, not only the batch report.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T6 reviewed; no WIP touched)
