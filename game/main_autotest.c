@@ -443,6 +443,19 @@ static void autotest_pit(void) {
     if (!g_auto.on || !g_auto.pittest || g_auto.stage != 2 || !race_active() || !race_green()) return;
     static const float wear[4] = {0.9f, 0.75f, 0.6f, 0.45f};
     if (!g_auto.pit_t0) g_auto.pit_t0 = now;
+    /* T15 iteration 2 (the iteration-1 lesson: the toggle and the placement shared one
+       frame — the game's "Player Control" handover window left g_driving 0 and
+       race_test_pitstop early-returned, so nothing was placed or requested): the control
+       return moves to the FIRST pittest step (+12 s), the handover's 3 s countdown
+       completes well before the placement at +20 s, and the brake is held for the player
+       from here on so the unattended car cannot creep off the stall. The fuel/tyre writes
+       stay inside race_test_pitstop (it makes them itself) — under player control they
+       must now stick (T5: the AI's sync clobbered them). */
+    if (g_auto.pittest == 1 && ai_player_driven()) {
+        controls_test_hold(CTL_TOGGLE_AI, 1.0f);
+        log_line("pittest: control returned to the player (no AI takeover)");
+    }
+    if (g_auto.pittest >= 1 && g_auto.pittest < 122) controls_test_hold(CTL_BRAKE, 1.0f);
     if (g_auto.pittest == 1 && !g_pittest_page && now - g_auto.pit_t0 > 12000000ull) {
         /* The worn tyres first, on the vehicle status page of the MFD for 8 s. */
         int k;
@@ -457,17 +470,6 @@ static void autotest_pit(void) {
         }
     }
     if (g_auto.pittest == 1 && now - g_auto.pit_t0 > 20000000ull) {
-        /* T15 (guidance #15.3): the stop must run with the PLAYER in control — under the
-           journey's AI takeover the AI's state sync clobbers the service writes (T5: fuel
-           read 49.79, tread unchanged). The journey's takeover (green + ~5.6 s) always
-           precedes this placement (green + 20 s), so the game's own toggle here is
-           deterministic: give the car back before the placement, and the stop below runs
-           with nobody owning the phys state but the pit path itself. Test instrumentation
-           (the control mode via the game's own command), not an engine behaviour change. */
-        if (ai_player_driven()) {
-            controls_test_hold(CTL_TOGGLE_AI, 1.0f);
-            log_line("pittest: control returned to the player before the stop (no AI takeover)");
-        }
         race_test_pitstop(5.0f, wear);
         g_auto.pittest = 2;
         g_auto.pit_t0 = now;
