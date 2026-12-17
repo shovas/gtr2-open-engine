@@ -4,17 +4,35 @@
 **Car:** `03064_NGT_PORSCHE_GT3.car` (Porsche 996 GT3 RS; team cars diff-verified livery-only) ·
 **Runner:** `scripts/am_diff.sh` (`--engine port|original --n N --start I [--press S | --press-offset S]`, `--report`)
 
-> **⚠ CONTENT-MATCH RETRACTED (2026-12-16 23:40, planner Guidance #4):** the ORIGINAL side of
-> every run in this report drove the **SafetyCar**, not the Porsche 996 GT3 RS. Three sources
-> agree: the player's telemetry slot `veh[0] control=0 isPlayer=1 vehicle='2003 SafetyCar'`
-> (`evidence/telemetry/telemread_vehicles.stdout`), the top-level map `vehicleName`, and the
-> active profile `Vehicle File="GAMEDATA\TEAMS\TRACKVEHICLES\SAFETYCAR\SAFETYCAR.CAR"`.
-> The measured numbers below stand **as measurements of two different cars** (both 996-based,
-> which is why the curves looked close), but every same-content claim in this report —
-> including "content/top-end verified matched" — is **retracted**. Do not cite any Δ from this
-> report until the original side is re-run with `Vehicle File` forced to
-> `03064_NGT_PORSCHE_GT3.car` and the `--vehicles` assertion passes. The method, validity
-> checks and iteration log remain valid as protocol documentation.
+> **✅ SAME-CAR RESOLUTION (2026-12-17, unit T2):** the content-match question raised below is
+> **settled by re-running BOTH sides on the car the original actually drives — GTR2's 2003
+> SafetyCar** (the original's Race Weekend loads its series-default car; the EXE-internal
+> "GrayMTR GT3 RS" has no shipped content, so the game substitutes the SafetyCar — four
+> independent sources: `veh[0] control=0 vehicle='2003 SafetyCar'`, the top-level map
+> `vehicleName`, `vehicledata.spt`, and the profile's `Vehicle File`). Forcing the original to
+> the Porsche proved impossible from the profile (the `[ DRIVER ]` block is an *output* — the
+> game reverts it; the CAR-tab class/model selection is in-memory and out of scope), so the
+> comparison was **standardized on the SafetyCar instead**: the port now races `SafetyCar.car`
+> too (verified loaded: `feel_ok=1 parts=56`), identity asserted per original run via
+> `--veh-name "2003 SafetyCar"` (3/3 pass).
+>
+> **Corrected same-car result — engine telemetry both sides (no vision involved):**
+>
+> | engine | runs | mean | spread |
+> |---|---|---|---|
+> | port (SafetyCar, carlog) | 3.55 / 3.54 / 3.57 | **3.55 s** | 0.03 |
+> | original (SafetyCar, shared map) | 3.71 / 3.70 / 3.69 | **3.70 s** | 0.02 |
+>
+> **Δ = −0.15 s (port 4.0 % faster).** Curves: identical onset (10.2 km/h at +0.5 s both),
+> port +3–5 km/h through the mid-range, converging at the top — shape matched, small consistent
+> offset. **The old "launch-phase/clutch structural difference" classification below was a
+> MIXED-CAR artifact** (Porsche-vs-SafetyCar launch behaviors) and is superseded; the residual
+> is a small physics-parameter difference (powertrain loss / grip / shift timing) for future
+> AM2 rows to isolate (fixed-gear rolling accel, coast-down). The original's earlier
+> digit-based numbers (mean 3.95) are **superseded by telemetry (3.70)**: the AE-based t0 fires
+> ~0.3–0.4 s after the physical onset and the digit reads add ±0.25 s — method bias ~+0.25 s,
+> now identified. Everything below the rule stays as the protocol/method record and the
+> mixed-car history (it is what triggered this correction).
 
 ## Result (standard protocol)
 

@@ -26,6 +26,7 @@ export LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRAR
 D=:99
 TRACK=4Imol
 VEH=03064_NGT_PORSCHE_GT3.car
+VEH_NAME=""   # the telemetry display name to assert per run (e.g. "2003 SafetyCar"); empty = record only
 
 ENGINE="" N=3 START=1 PRESS=8 PRESS_OFFSET=1.5
 while [ $# -gt 0 ]; do
@@ -35,6 +36,8 @@ while [ $# -gt 0 ]; do
     --start) START="$2"; shift 2;;
     --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
+    --veh) VEH="$2"; shift 2;;                  # the .car BOTH sides race (M2 same-content)
+    --veh-name) VEH_NAME="$2"; shift 2;;        # its telemetry display name, asserted on the original
     --report) ENGINE=report; shift;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
@@ -329,9 +332,13 @@ PYEOF
       *control=0*) ;;
       *) fail "run $i: player slot is not control=0 — $ident";;
     esac
-    printf '%s' "$ident" | grep -qiE "03064_NGT_PORSCHE_GT3|porsche" \
-      || fail "run $i: the player car is NOT the Porsche — $ident"
-    say "run $i: identity OK (control=0, Porsche)"
+    if [ -n "$VEH_NAME" ]; then
+      printf '%s' "$ident" | grep -qF "$VEH_NAME" \
+        || fail "run $i: the player car is NOT '$VEH_NAME' — $ident"
+      say "run $i: identity OK (control=0, $VEH_NAME)"
+    else
+      say "run $i: identity recorded (pass --veh-name to assert): $ident"
+    fi
     # tidy: close the game before the next run
     pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 2
   done

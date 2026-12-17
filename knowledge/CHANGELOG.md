@@ -1,5 +1,25 @@
 # Knowledge Changelog
 
+## 2026-12-17 00:59:00 -0500
+
+- **AM2 row 1 / M2 resolved same-car (unit T2) — the mixed-car artifact.** Final: both sides
+  on the **2003 SafetyCar** (the car the original's Race Weekend actually loads — its
+  series-default "GrayMTR GT3 RS" exists only as an EXE string with no content anywhere: loose
+  grep + zero MAS archives in the install), identity asserted per run (`--veh-name`, 3/3 pass),
+  engine telemetry both sides: **port 3.55/3.54/3.57 (mean 3.55, spread 0.03) vs original
+  3.71/3.70/3.69 (mean 3.70, spread 0.02) → Δ −0.15 s (−4.0 %)**; curves shape-matched
+  (identical onset 10.2 km/h @+0.5 s, port +3–5 km/h mid-range, converging at the top).
+  **Lessons recorded:** (1) the earlier "launch-phase/clutch structural difference" was a
+  MIXED-CAR artifact (Porsche-vs-SafetyCar launches genuinely differ) — same-car curves match
+  in shape; (2) the original's digit+AE method reads ~+0.25 s high (AE fires 0.3–0.4 s after
+  the physical onset) — its shared-map telemetry is now the primary instrument (vision-free);
+  (3) the profile's `[ DRIVER ]` block (Vehicle File + Driver Name) is an OUTPUT the game
+  reverts, not the selection input — the selection is in-memory CAR-tab state; (4) GTR2's
+  vehicledata.spt + the map + the profile all corroborate the loaded car (four sources).
+  Harness: `am_diff.sh` gained `--veh`/`--veh-name`. **Vision outage noted:** the image-read
+  pipeline began returning a stale menu for every request mid-session (even known-good files)
+  — digit reads impossible until it recovers; telemetry-first removed the dependency.
+
 ## 2026-12-16 23:40:00 -0500
 
 - **Telemetry PoC part 1 complete + M2 car identity settled (Guidance #2.1/#3.1/#4).** New
