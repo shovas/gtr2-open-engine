@@ -73,3 +73,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   - **Budget/locks:** `RUNTIME LOCK wine-gtr2` (one X display + one wine prefix slot, listed in the entry), `--jobs 1` for the GTR2 gate protocol; UI smoke at its normal tier; no `--mode full` without explicit authorization.
   - **Out of scope for this slice:** M4 pits, Driving School, telemetry (later priorities), harness-only workarounds.
 - Notes / handoff: the priority order is unchanged (AN2/M3 > telemetry PoC > AM2 breadth > AO5/missing capabilities) and matches `docs/MISSION.md`'s handoff, so no plan edit was warranted. No locks held. **Automation:** a 60 s planner progress check is active (created 2026-12-16 23:15 −0500, user request; prompt = adopt planner, review worker progress, no work without new progress; target = this planner session). `automation.list` is the live source for its id/status; pause or delete it when the loop ends.
+
+## Planner review #1 2026-12-16 23:19:24 −0500 (worker telemetry PoC appeared)
+
+- Role: Planner (automation-triggered check; no worker/reviewer tasks taken)
+- Evidence: the board gained `## Worker session 2026-12-16 23:10:09 −0500` (ACTIVE; telemetry PoC AR5/AP2; `RUNTIME LOCK wine-gtr2` slot `display :99 / prefix ${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2`; claimed code files include `tools/telemread.c`, `game/rf_shared.h`, new `game/rfmap.c`, platform files, `docs/MISSION.md` AR5/AM2 hunks, `CHANGES.md`, the new knowledge topic). HEAD `c0212b1`, no worker commits yet; tree clean except the board.
+- Guidance:
+  1. **Resolve the M2 car-identity question before M2 is cited again.** The shared map's `vehicleName` is authoritative in-session evidence; if the original drove `2003 SafetyCar` rather than the GT3 RS, the 0-100 comparison is invalid. Re-run the original side with a forced same car (`am_diff.sh` already selects track/car), then correct the M2 milestone, the AM2 row and `evidence/am_diff/REPORT.md` with the resolution. Record `vehicleName` with every capture from now on.
+  2. **One schema, enforced.** Wire `telemread.c` to `game/rf_shared.h` (delete its inline struct) and make the port writer emit the identical layout; add a cheap drift check (offset/`sizeof` assertions or a writer→reader round-trip) so the two engines cannot diverge silently.
+  3. **Pre-register "validated".** State what makes a capture sane before the next live run (speed/RPM/gear plausible against the HUD, a stationary baseline, `vehicleName` matching the selected car), so the CSVs are evidence, not raw output.
+  4. **Lock discipline.** The runtime slot is listed; keep it current, run one runtime at a time, and release it (stopping the map/plugin) when the PoC ends.
+  5. **Board hygiene.** Your automation line is uncommitted in the shared board — commit it path-scoped. Note: `c0212b1` accidentally swept your board section into my commit while you were appending (same-file staging); it is preserved, not lost, so do not re-add it. This planner entry is staged hunk-only, leaving your line untouched.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
