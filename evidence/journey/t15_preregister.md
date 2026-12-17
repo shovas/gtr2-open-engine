@@ -67,3 +67,35 @@ evidence); 3 records the classification; any failure → the defect filed with t
 none→requested→approach→service→leaving in the `pittest t=` lines; `fuel` ≈ 5.0 and
 `wear` = the 0.9/0.75/0.6/0.45 values **after** the placement (T5: 49.79 / 1.000 = clobbered);
 the chain lines; the classification of the clobber.
+
+## Iteration 2 run (`t15b_playerpit`, 14:37–, findings recorded 14:48) — two entangled failures
+
+1. **The placement ran this time** (`msg=Pitstop Requested`, no early return — the +12
+   toggle let `g_driving=1` by +20 ✓ the iteration-1 fix worked).
+2. **BUT my toggle had no debounce**: `if (pittest==1 && ai_player_driven())` fired **every
+   frame** during the game's 3 s "Player Control" handover (ai_player_driven() stays true
+   while the handover is pending) — 6+ presses logged, each restarting the handover → **a
+   press war; the handover never settled and the AI kept/mixed control**. Consequences
+   visible: the car still driving at 6–7 m/s at t=33 (the brake hold useless against the
+   AI's throttle), the placement's `phys_set_fuel(5.0)` clobbered again (`fuel=49.75`),
+   `wear=1.000`.
+3. **A second, independent mechanism found — the placed stop can never engage**:
+   `pitobj: t=34.38 the car's waypoint 0 (branch 0) is not a lane point: the lane left
+   (stop 2 -> 0)` — 0.08 s after the placement set `PIT_APPROACH`, the pit object's
+   per-step check (`race_pits.c:344-351`) re-resolves the car's nearest waypoint with
+   `aid_line_nearest = track_nearest_wp(pos, hint, 0)` and gets **wp 0 (branch 0 — the
+   racing line)** for a car at the stall, so `branch==1` fails and the stop is reset to
+   NONE. T5's run shows the same end state (`stop=0` at its placement line). The real path
+   is unaffected (T5's AI stop serviced: fuel 5.7→10.0) — **only the placed/test path
+   breaks** → classified so far as a test-path gap (the placement never seeds a lane
+   waypoint; `pit_lane_in()` does not set `g_pit_wp` either — only the per-step check does).
+
+## Iteration 3 (next run) — the fixes
+
+- **One-shot toggle** (a flag): exactly one press, the handover completes ~3 s later.
+- **The placement moves to +26 s** (from pit_t0): the journey's takeover is at
+  green+~5.6 (t≈20.07 here) and the handover needs 3 s → the placement at t≈26.5 lands
+  after it (`g_driving=1`, player in control, no war).
+- The brake hold stays (it will matter once the player actually holds the car).
+- Then observe cleanly: does the placement teleport to the stall, does the waypoint still
+  resolve to wp0, and do the placement's fuel/wear writes stick (the clobber question).

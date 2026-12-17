@@ -451,9 +451,17 @@ static void autotest_pit(void) {
        from here on so the unattended car cannot creep off the stall. The fuel/tyre writes
        stay inside race_test_pitstop (it makes them itself) — under player control they
        must now stick (T5: the AI's sync clobbered them). */
-    if (g_auto.pittest == 1 && ai_player_driven()) {
-        controls_test_hold(CTL_TOGGLE_AI, 1.0f);
-        log_line("pittest: control returned to the player (no AI takeover)");
+    {
+        /* One shot: the game's handover takes ~3 s ("Player Control: N seconds") during
+           which ai_player_driven() stays true — re-pressing every frame (iteration 2)
+           restarted the handover endlessly and the war left the AI in control. */
+        static int released;
+        if (g_auto.pittest != 1) released = 0;
+        if (g_auto.pittest == 1 && !released && ai_player_driven()) {
+            released = 1;
+            controls_test_hold(CTL_TOGGLE_AI, 1.0f);
+            log_line("pittest: control returned to the player (no AI takeover)");
+        }
     }
     if (g_auto.pittest >= 1 && g_auto.pittest < 122) controls_test_hold(CTL_BRAKE, 1.0f);
     if (g_auto.pittest == 1 && !g_pittest_page && now - g_auto.pit_t0 > 12000000ull) {
@@ -469,7 +477,8 @@ static void autotest_pit(void) {
             log_line(g_auto.pitcall == 2 ? "pittest: stop/go given, stop asked (pitstopgo)" : "pittest: stop asked (pitcall)");
         }
     }
-    if (g_auto.pittest == 1 && now - g_auto.pit_t0 > 20000000ull) {
+    /* Iteration 3: +26 s — after the journey's takeover (green+~5.6) and its 3 s handover. */
+    if (g_auto.pittest == 1 && now - g_auto.pit_t0 > 26000000ull) {
         race_test_pitstop(5.0f, wear);
         g_auto.pittest = 2;
         g_auto.pit_t0 = now;
