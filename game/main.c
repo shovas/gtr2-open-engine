@@ -841,6 +841,7 @@ static void car_tool_frame(ProgramState *state) {
    in-car part (the AI takeover and the way back to the monitor) and autotest_monitor_frame the
    monitor part (Drive, Next Session, the run home). */
 static int j_drove = -1, j_wait = 0, j_ai_tick = 0, j_ai_done = 0, j_left = 0, j_esc_wait = 0;
+static int j_last_kind = -1, j_same = 0;
 static float j_ai_last = -1e9f;
 
 /* The test words of a driving frame (autotest.txt): the crew's and the monitor's times, the menu of Escape, the
@@ -1921,21 +1922,44 @@ static void autotest_monitor_frame(ProgramState *state) {
             log_line("journey: DONE at the main menu");
             g_auto.journey = 0;
         } else if (kind == j_drove) {
-            char line[96];
+            char line[144];
             snprintf(line, sizeof(line), "journey: session kind %d ended, next pressed", kind);
             log_line(line);
-            apps_button("APP_BUTTON_NEXTSESSION");
-            j_drove = -1;              /* the next session is fresh */
-            j_wait = 90;               /* the nav's cadence: the monitor is slow */
+            /* The tap's own path (apps_click): apps_button does not dispatch NEXTSESSION outside
+               a career — run 4 pressed nothing and looped Drive on the ended session. A hidden
+               box stops the journey loudly instead of looping. */
+            if (!menu_test_press("APP_BUTTON_NEXTSESSION")) {
+                log_line("journey: NEXTSESSION hidden or absent — the journey stops here");
+                g_auto.journey = 0;
+            } else {
+                j_drove = -1;          /* the next session is fresh */
+                j_wait = 90;           /* the nav's cadence: the monitor is slow */
+            }
         } else {
-            char line[96];
-            snprintf(line, sizeof(line), "journey: driving session kind %d", kind);
-            log_line(line);
-            apps_test_drive();
-            j_drove = kind;
-            j_wait = 30;
-            j_ai_done = 0;             /* a new session: the AI takes this car too */
-            j_left = 0;
+            char line[144];
+            /* Stuck guard: driving the same kind three times without a transition means the
+               presses are not advancing the weekend — stop with the reason instead of looping
+               (run 4 looped Drive on the ended practice). */
+            if (kind == j_last_kind) {
+                if (++j_same >= 3) {
+                    snprintf(line, sizeof(line),
+                             "journey: STUCK driving kind %d %d times without a transition — the journey stops", kind, j_same);
+                    log_line(line);
+                    g_auto.journey = 0;
+                }
+            } else {
+                j_last_kind = kind;
+                j_same = 1;
+            }
+            if (g_auto.journey) {
+                snprintf(line, sizeof(line), "journey: driving session kind %d", kind);
+                log_line(line);
+                apps_test_drive();
+                j_drove = kind;
+                j_wait = 30;
+                j_ai_done = 0;         /* a new session: the AI takes this car too */
+                j_left = 0;
+            }
         }
     }
     if (g_auto.on && g_auto.next_at > 0 && race_active() && !race_driving() && race_clock() >= g_auto.next_at) {

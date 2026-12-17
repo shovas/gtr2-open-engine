@@ -734,6 +734,19 @@ static void gtr2_pick(void) {
     snprintf(line, sizeof(line), "gtr2nav: picked track=%s veh=%s", g_auto.track, g_auto.veh);
     log_line(line);
 }
+/* The gizmo of that kind pressed as a tap would (the NT_PRESS path: shown, centred, apps_click —
+   which is where a tap lands, apps_input.c). The journey's monitor presses (main.c) need it for
+   the buttons apps_button does not dispatch: APP_BUTTON_NEXTSESSION falls through apps_button's
+   non-career early return and presses nothing. 1 pressed, 0 hidden or absent. */
+int menu_test_press(const char *kind) {
+    const Gizmo *g = shown_gizmo(kind);
+    int w, h;
+    if (!g) return 0;
+    gizmo_box(g, &w, &h);
+    apps_click(g, w, h, g->x + w / 2, g->y + h / 2);
+    return 1;
+}
+
 /* The "journey" word's weekend (AN2/M3): the session ticks a player sets for a full weekend — the
    inherited profile can carry Run Practice1/Qualify/Warmup = 0 (the original install's saved
    race-only weekend, build_sessions then appends only the race). Only the unticked boxes are

@@ -585,4 +585,5 @@ int mp_box_key(Nav *nav, int esc);
 void join_failure_log(void);
 int mpused_frame(Nav *nav);
 unsigned navtest_frame(Nav *nav, int *cursor_x, int *cursor_y, int *tap);
+int menu_test_press(const char *kind);
 unsigned sessiontest_frame(int *cursor_x, int *cursor_y, int *tap);
