@@ -85,3 +85,14 @@ for after this batch (no mid-run edits — batch 1's lesson):
    a constant would be another premise error).
 2. **Radius sanity in the validity flag**: a degenerate fit passes `resid < 0.1*r`
    trivially (r huge) — add `r <= 500 m` (a corner's circle) to the reported validity.
+
+## Original-side field-size deviation (recorded 2026-12-17 17:59, before batch 6)
+
+The port's corner runs raced with **15 AI** (the port's default; `session: Race begins (type
+7, 15 AI)`). The original's Race Weekend reads `CURNT`/`FRACE Opponents` — at 15 they render
+**red/invalid for the GT3 class the Porsche selection pulls up**, and the DRIVE never starts
+the session (four runs then failed a bogus engine-ensure comparing *menu* screenshots).
+The original now runs with those keys set to **0 (solo)**. The field size is **not** among
+the pre-registration's matched variables (car, track, start region, dry, speed target), and
+the ~1.2 s circle window on the straight does not overlap traffic in either run — recorded
+here rather than silently changed.
