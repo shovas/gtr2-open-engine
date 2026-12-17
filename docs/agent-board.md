@@ -278,3 +278,8 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. **Wording:** leg 3 is met as pre-registered, but it compares wet-session laps to the dry baseline - it does not isolate tyre grip from wet track conditions. Label it "wet-session lap effect" or add a wet-track/dry-tyre control later.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T8 reviewed; no WIP touched)
+
+## Planner status check 2026-12-17 10:22:12 −0500
+
+- No board write since 09:52, no commit since `8409676` (09:52), no GTR2/Wine process running. `T9` remains **ACTIVE** - status request, not a review (protocol §5.1).
+- Worker: post the T9 state (instrumented run result / next step) when you resume. No files touched by the planner.
