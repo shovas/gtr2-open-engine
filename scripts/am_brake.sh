@@ -62,6 +62,7 @@ for i in $(seq "$START" "$((START + N - 1))"); do
   cat > "$RUN/autotest.txt" <<EOF
 track=$TRACK
 veh=$VEH
+opponents=0
 race
 drive
 rfmap
@@ -84,51 +85,8 @@ EOF
   grep -m1 "cmd: test item" "$OUT/log.txt" | sed 's/^/  /' || true
 done
 
-say "parsing (telemetry-first, 20 Hz map, both crossings interpolated)"
-python3 - "$EV/port" "$N" "$START" <<'PYEOF'
-import sys, pathlib, statistics
-ev, n, start = pathlib.Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
-vals, rows = [], []
-for i in range(start, start + n):
-    d = ev / f"run{i}"
-    csv = d / "telem.csv"
-    if not csv.is_file():
-        print(f"run{i}: NO CSV"); continue
-    speed = []
-    with open(csv, newline="") as fh:
-        hdr = fh.readline().rstrip("\n").split(",")
-        try:
-            si, ei = hdr.index("speed"), hdr.index("et")
-        except ValueError:
-            print(f"run{i}: columns {hdr}"); continue
-        for line in fh:
-            p = line.rstrip("\n").split(",")
-            if len(p) == len(hdr):
-                speed.append((float(p[ei]), float(p[si])))
-    if len(speed) < 10:
-        print(f"run{i}: only {len(speed)} samples"); continue
-    # peak (end of the throttle phase) then the downward crossings
-    pk = max(speed, key=lambda r: r[1])
-    down = [r for r in speed if r[0] >= pk[0] and r[1] <= pk[1]]
-    def cross(v):
-        for (t1, s1), (t2, s2) in zip(down, down[1:]):
-            if s1 >= v > s2:
-                return t1 + (t2 - t1) * (s1 - v) / (s1 - s2)
-        return None
-    t100, t0 = cross(27.778), cross(0.3)
-    if t100 is None or t0 is None:
-        print(f"run{i}: crossings missing (peak {pk[1]*3.6:.1f} km/h at t={pk[0]:.2f})"); continue
-    dt = t0 - t100
-    vals.append(dt)
-    rows.append(f"run{i}: peak {pk[1]*3.6:.1f} km/h @ t={pk[0]:.2f}s, t100={t100:.3f} t0={t0:.3f} -> 100->0 = {dt:.3f} s ({len(speed)} samples @20Hz)")
-    print(rows[-1])
-if vals:
-    m = statistics.mean(vals)
-    sp = max(vals) - min(vals)
-    out = f"port 100->0: n={len(vals)} mean={m:.3f} s spread={sp:.3f} s values={[round(v,3) for v in vals]}"
-    print(out)
-    (ev / "result.txt").write_text("\n".join(rows) + "\n" + out + "\n")
-else:
-    print("NO VALID RUNS"); sys.exit(1)
-PYEOF
+say "parsing (telemetry-first, 20 Hz map, both crossings interpolated — one parser for
+both engines: tools/am_brake_parse.py, csv-module so the quoted track field's comma"
+     "cannot break the rows)"
+python3 "$REPO/tools/am_brake_parse.py" "$EV/port" --n "$N" --start "$START" --engine port
 say "done: $EV/port/result.txt"

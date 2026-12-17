@@ -141,6 +141,11 @@ run_original() {
     # profile's "Vehicle File" decides the original's car because the nav never visits the CAR
     # tab. Byte-preserving + idempotent; the game is closed at this point (just pkilled); the
     # first edit's backup keeps the pre-experiment state (the SafetyCar selection).
+  # T6 / AM2 row 2 also needs the field EMPTY on the original (matched with the port's
+  # opponents=0): with 15 AI the player's 170 km/h run reaches the field before the brake —
+  # runs 1-2 of the first batch were stopped by contact (t100 BEFORE the brake press), not by
+  # the brakes. Braking is a single-car maneuver; the count is "QUICK Opponents" (the one
+  # count setting, the same key the port's mode_opponents reads — settings.c:104).
     local car_abs car_rel car_drv
     car_abs=$(find "$ROOT/GameData" -iname "$VEH" -print -quit)
     [ -n "$car_abs" ] || fail "run $i: $VEH not found under $ROOT/GameData"
@@ -152,14 +157,18 @@ run_original() {
     # BOTH keys of the [ DRIVER ] block must match: run13 proved a lone Vehicle File edit is
     # reverted (the game fell back to the consistent SafetyCar+"Safety Marshal" pair and saved
     # it back) — the driver must belong to the car.
-    python3 - "$ROOT/UserData/Shovas/Shovas.PLR" "$car_rel" "$car_drv" <<'PYEOF'
+    python3 - "$ROOT/UserData/Shovas/Shovas.PLR" "$car_rel" "$car_drv" "$MODE" <<'PYEOF'
 import re, shutil, sys, pathlib
-p = pathlib.Path(sys.argv[1]); rel = sys.argv[2]; drv = sys.argv[3]
+p = pathlib.Path(sys.argv[1]); rel = sys.argv[2]; drv = sys.argv[3]; mode = sys.argv[4]
 data = p.read_bytes()
 edits = [
     (re.compile(rb'\nVehicle File="[^"]*"'), b'\nVehicle File="' + rel.encode("ascii") + b'"'),
     (re.compile(rb'\nDriver Name="[^"]*"'),   b'\nDriver Name="' + drv.encode("utf-8") + b'"'),
 ]
+if mode == "brake":
+    # T6: an EMPTY field on the original, matched with the port's opponents=0 — with 15 AI the
+    # 170 km/h run reaches the field before the brake (batch 1 runs 1-2: t100 before the press).
+    edits.append((re.compile(rb'\nQUICK Opponents="[^"]*"'), b'\nQUICK Opponents="0"'))
 for pat, new in edits:
     hits = pat.findall(data)
     if len(hits) != 1:
@@ -363,41 +372,9 @@ PYEOF
 
 parse_original_brake() { # $1=run i -> 100->0 from the shared map (T6 / AM2 row 2)
   local i="$1"
-  python3 - "$EV/original/run$i" <<'PYEOF'
-import sys, pathlib
-d = pathlib.Path(sys.argv[1])
-csv = d / "telem.csv"
-if not csv.is_file():
-    (d / "result.txt").write_text("NO_CSV\n"); print("  NO CSV"); sys.exit(0)
-speed = []
-with open(csv, newline="") as fh:
-    hdr = fh.readline().rstrip("\n").split(",")
-    try:
-        si, ei = hdr.index("speed"), hdr.index("et")
-    except ValueError:
-        (d / "result.txt").write_text(f"BAD_COLUMNS {hdr}\n"); print(f"  columns {hdr}"); sys.exit(0)
-    for line in fh:
-        p = line.rstrip("\n").split(",")
-        if len(p) == len(hdr):
-            speed.append((float(p[ei]), float(p[si])))
-if len(speed) < 10:
-    (d / "result.txt").write_text(f"TOO_FEW {len(speed)}\n"); print(f"  only {len(speed)} samples"); sys.exit(0)
-pk = max(speed, key=lambda r: r[1])
-down = [r for r in speed if r[0] >= pk[0] and r[1] <= pk[1]]
-def cross(v):
-    for (t1, s1), (t2, s2) in zip(down, down[1:]):
-        if s1 >= v > s2:
-            return t1 + (t2 - t1) * (s1 - v) / (s1 - s2)
-    return None
-t100, t0 = cross(27.778), cross(0.3)
-if t100 is None or t0 is None:
-    (d / "result.txt").write_text(f"CROSSINGS_MISSING peak={pk[1]*3.6:.1f}\n")
-    print(f"  crossings missing (peak {pk[1]*3.6:.1f} km/h)"); sys.exit(0)
-dt = t0 - t100
-line = f"original 100->0: peak {pk[1]*3.6:.1f} km/h @ t={pk[0]:.2f}s, t100={t100:.3f} t0={t0:.3f} -> {dt:.3f} s ({len(speed)} samples)"
-(d / "result.txt").write_text(f"t0_100_brake={dt:.3f}\n" + line + "\n")
-print("  " + line)
-PYEOF
+  # ONE parser for both engines (tools/am_brake_parse.py): the csv module handles the quoted
+  # track field ("Imola, 2004 FIA ...") that a naive split(',') silently drops.
+  python3 "$REPO/tools/am_brake_parse.py" "$EV/original" --n 1 --start "$i" --engine original
 }
 
 parse_original() { # $1=run i -> scene-motion t0 + labeled digit contact sheet + result.txt
