@@ -27,7 +27,7 @@ export LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRAR
 MODE=accel   # accel (row 1, default) | brake (row 2 / T6: 100->0) | corner (row 5 / T17)
 # T17 corner mode: accelerate ~4 s to ~65 km/h, release, Steer Left held 4 s — the fixed-input
 # circle at the adhesion limit (pre-registration evidence/am_brake/t17_preregister.md).
-CORNER_ACC=2.5 CORNER_GAP=2 CORNER_STEER_AT=12 CORNER_STEER_HOLD=4
+CORNER_ACC=5.5 CORNER_GAP=2 CORNER_STEER_AT=15.5 CORNER_STEER_HOLD=4
 TELMHZ=5     # telemread rate: accel's legacy 5 Hz; brake measures from the map at 20 Hz
 
 D=:99
@@ -97,7 +97,7 @@ EOF
       || fail "port run $i: no log.txt"
     grep -q "session:" "$rundir/log.txt" || say "WARNING run $i: no session line"
     grep -m1 "cmd: test item" "$rundir/log.txt" | sed 's/^/  /'
-    if [ "$MODE" = corner ]; then CORNER_ONSET=12.5 CORNER_HALFW=6.0 parse_corner "$rundir/log.txt" carlog "$rundir"; else parse_port "$rundir"; fi
+    if [ "$MODE" = corner ]; then CORNER_ONSET=16.0 CORNER_HALFW=6.0 parse_corner "$rundir/log.txt" carlog "$rundir"; else parse_port "$rundir"; fi
   done
 }
 
