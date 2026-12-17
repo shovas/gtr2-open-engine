@@ -417,6 +417,14 @@ PYEOF
     mv_ 1216 941; clk; sleep 10    # DRIVE
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     orig_shot "$EV/original/run${i}_indrive.png"
+    # T17 diagnostic: batch 5/6 sat at the monitor with the preview reading -00:01.000 —
+    # two delayed shots tell a live stuck countdown from a static frame, and whether the
+    # in-car transition ever happens (the ensure below compares screenshots, so it must
+    # know it is looking at a car, not a menu).
+    sleep 15
+    orig_shot "$EV/original/run${i}_delay1.png"
+    sleep 3
+    orig_shot "$EV/original/run${i}_delay2.png"
     pgrep -u "$UID" -x GTR2.exe >/dev/null || fail "run $i: game died after DRIVE"
     # --seconds 140 (was 90): the nav phases (launch+summary+unticks+DRIVE+engine-ensure+view
     # search) eat ~30 s before the press — at 90 s the reader died BEFORE the coast release
