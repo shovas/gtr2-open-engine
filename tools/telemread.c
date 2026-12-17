@@ -32,6 +32,15 @@ static void die(const char *m) { fprintf(stderr, "telemread: %s (err=%lu)\n", m,
 int main(int argc, char **argv) {
     const char *out = argc > 1 ? argv[1] : "telem.csv";
     double seconds = 60.0, hz = 20.0;
+    int show_veh = 0;
+    /* --vehicles is a flag, not a pair: pull it out before the value-pair scan */
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--vehicles")) {
+            show_veh = 1;
+            for (int j = i; j + 1 < argc; j++) argv[j] = argv[j + 1];
+            argc--; i--;
+        }
+    }
     for (int i = 2; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--seconds")) seconds = atof(argv[i + 1]);
         else if (!strcmp(argv[i], "--hz")) hz = atof(argv[i + 1]);
@@ -55,6 +64,21 @@ int main(int argc, char **argv) {
     if (!s) die("MapViewOfFile");
     Sleep(500);   /* let the first full update land */
     fprintf(stderr, "telemread: mapped+filled, track=%.64s vehicle=%.64s\n", s->trackName, s->vehicleName);
+    /* --vehicles: the per-vehicle identity entries — the authoritative car identification
+     * (Guidance #3.1: the top-level vehicleName alone is not enough; the player's car is the
+     * entry with control==0 / isPlayer, plus the top-level plrFileName). */
+    if (show_veh) {
+        long n = s->numVehicles;
+        if (n < 0 || n > RF_SHARED_MEMORY_MAX_VSI) n = RF_SHARED_MEMORY_MAX_VSI;
+        fprintf(stderr, "telemread: plrFileName=%.64s numVehicles=%ld\n", s->plrFileName, s->numVehicles);
+        for (long i = 0; i < n; i++) {
+            rfVehicleInfo *v = &s->vehicle[i];
+            fprintf(stderr,
+                "telemread: veh[%ld] control=%d isPlayer=%d place=%u laps=%d driver='%.32s' vehicle='%.64s' class='%.32s'\n",
+                i, (int)v->control, (int)v->isPlayer, (unsigned)v->place, (int)v->totalLaps,
+                v->driverName, v->vehicleName, v->vehicleClass);
+        }
+    }
     /* --hex N: dump the first N raw bytes (layout forensics when the struct drifts) */
     for (int i = 2; i + 1 < argc; i += 2) {
         if (!strcmp(argv[i], "--hex")) {
