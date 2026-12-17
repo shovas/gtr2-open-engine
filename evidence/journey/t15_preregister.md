@@ -124,3 +124,25 @@ the chain lines; the classification of the clobber.
 - **A diagnostic on the placement's early return** (`pittest: placement SKIPPED (active=…
   driving=… stall=… track_pit=…)`) — finally visible: which condition has been skipping
   the placement in every run so far.
+
+## Iteration 4 run (`t15d_playerpit`, 15:07–, findings recorded 15:15)
+
+1. ✓ **The 12-frame press executed** (`control returned` + `the toggle released (12 frames
+   held)`), and **the placement RAN for the first time** — no `placement SKIPPED` line, the
+   car already stationary at the stall area (-240.5, 426 — it had crept/stopped there),
+   micro-motion only (no visible teleport because it was already there).
+2. ✓ **The engagement gap now fully isolated**: 0.03 s after the placement set APPROACH,
+   `pitobj: t=41.83 the car's waypoint 64 (branch 0) is not a lane point: the lane left
+   (stop 2 -> 0)`. The placed car **never establishes a lane waypoint**: the real path
+   gets one where a lane point is nearest (mid-lane) and the hint chain
+   (`aid_line_nearest(x, g_pit_wp)` at `race_pits.c:344`) carries it to the stall; the
+   placed car starts with the unset hint and the full search at the stall resolves a ROAD
+   wp (wp64 branch0) → the check resets every time. **Test-path gap, classified**: the
+   placement should seed the stall's lane waypoint (a fix in `race_test_pitstop`, not the
+   engine's real path).
+3. **Still ambiguous: who controls the car at the placement.** The car is stationary
+   (consistent with either my brake hold or an AI waiting at the stall) and the fuel still
+   reads 49.52 after the placement's own `phys_set_fuel(5.0)` (the clobber signature — but
+   the game's `Player Control` message never appears in ANY single-press run, and the
+   pittest state lines only start at the placement so they cannot show a t≈20 handover).
+   **Iteration 5 adds `ai_player_driven()` as a field to the state line** — one run settles it.

@@ -711,11 +711,11 @@ int race_test_pit_line(char *out, size_t cap) {
     if (!g_active) return 0;
     phys_tyre_wear(wear, 0);
     snprintf(out, cap, "pittest t=%.1f state=%s fuel=%.2f to=%.2f wear=%.3f %.3f %.3f %.3f mask=%d repair=%d damaged=%d dmgline=%d timer=%.1f release=%.1f "
-             "lines=%d tyres_end=%.2f jacks=%.3f %.3f %.3f %.3f desc=%s | msg=%s",
+             "lines=%d tyres_end=%.2f jacks=%.3f %.3f %.3f %.3f aid=%d desc=%s | msg=%s",
              g_clock, states[g_pit_state < 5 ? g_pit_state : 0], phys_fuel(), g_pit_fuel_to, wear[0], wear[1], wear[2], wear[3],
              g_pit_mask, g_pit_repair, phys_body_damaged(), g_pl[PL_DAMAGE].option, g_pit_state == PIT_SERVICE ? g_clock - g_pit_t0 : 0.0f,
              g_pit_state == PIT_SERVICE ? g_pit_release - g_pit_t0 : 0.0f, g_pit_tire_lines, g_pit_tire_end, g_pit_lift[0], g_pit_lift[1],
-             g_pit_lift[2], g_pit_lift[3], g_pit_desc, g_message);
+             g_pit_lift[2], g_pit_lift[3], ai_player_driven(), g_pit_desc, g_message);
     return 1;
 }
 
