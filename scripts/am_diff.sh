@@ -362,6 +362,12 @@ PYEOF
       # the band completes before that on both sides).
       orig_key a 11
       say "run $i: coast sequence done (A 11 s -> release, no brake)"
+      # WAIT for the coast before parsing: the press block ends AT the release, and the
+      # identity kill right after would stop the reader there — validation run 4's csv froze
+      # at the release (thr=1.000, 193 km/h, NO_COAST seg=0). The 165->145 band needs ~5 s
+      # from 193 km/h at ~2.7 m/s2; 10 s gives margin (the reader runs 140 s from its start,
+      # the identity kill comes after this wait).
+      sleep 10
       parse_original_brake "$i"
     elif [ "$MODE" = brake ]; then
       # T6 / AM2 row 2: full throttle just past 100 km/h (the grid->T1 straight is ~160 m —
