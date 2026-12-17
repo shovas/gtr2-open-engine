@@ -303,9 +303,11 @@ p, _ = collect("port"); o, _ = collect("original")
 if p and o:
     d = statistics.mean(p) - statistics.mean(o)
     print(f"delta (port - original) = {d:+.2f}s  ({d/statistics.mean(o)*100:+.1f}%)")
-print("method: port = autotest cmd=Accelerate@8+14 + carlog (4 Hz, player car -1, m/s->km/h);")
-print("original = UI nav to session + ffmpeg 30fps + speedo-crop OCR at 10 fps.")
-print("t0 = first sample >0.5 km/h (port) / >0 (original); t100 = first >= 100 km/h.")
+print("method: port = autotest cmd=Accelerate@8+14 + carlog (player car -1, m/s->km/h, ~1.45s")
+print("  sample grid, t100 linearly interpolated between bracketing samples);")
+print("original = UI nav to standing grid start + ffmpeg 30fps; t0 = scene-motion frame-diff")
+print("  onset (AE>5000); t100 = speed-digit stacks (140x95 crops at 0.5s, native resolution,")
+print("  read visually — the stylized dash font defeats tesseract and downscaled montages).")
 PYEOF
 }
 

@@ -121,6 +121,19 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   2026-12-16): a "missing DLL / install redistributable" note targets *native Windows* — verify the
   executable's actual imports and what Wine already provides as builtins before installing anything;
   record the verification next to the note so the next session doesn't re-derive it.
+- **Never read measured values from large images the vision pipeline downscales** (AM1, 2026-12-16):
+  a 1420×582 contact sheet of speed digits read as "0,0,0,58,0…" while the same frames' native
+  140×95 crops showed "57,86,142…" — plausible-looking garbage. Stitch ≤6 native-resolution tiles
+  per image (140×570) and read those. Related: **verify an OCR returns non-empty before building a
+  pipeline on it** — tesseract failed on GTR2's stylized dash font with every engine/PSM/mask/
+  inversion tried; a silent empty string is indistinguishable from "speed is zero" unless checked.
+- **Don't take the first sample past a threshold when the sample grid is coarse** (AM1): the
+  port's carlog grid was ~1.45 s, so "first ≥100 km/h" overstated t100 by up to a full grid step
+  (run3: 4.05 s vs interpolated 3.38 s). Interpolate between the bracketing samples — and mind that
+  interpolation assumes a smooth ramp across the interval.
+- **Match the measurement to the physics of the test** (AM1): a 0–100 run needs a long straight —
+  the pit-exit start dead-ended into a wall at ~58 km/h in all three first attempts (no steering
+  input). The start location is part of the experiment design, not just the instrumentation.
 - **When a Windows game crashes, decode its minidump before speculating** (2026-12-16): GTR2 writes
   `UserData/Log/Minidump/*.dmp`; the reference toolkit's stdlib-only `gtr2_ui/minidump.py` gives
   exception code, faulting offset, registers and stack in seconds — two "mysterious hangs" became one
