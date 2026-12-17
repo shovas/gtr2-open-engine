@@ -1,0 +1,6 @@
+track=4Imol
+veh=03064_NGT_PORSCHE_GT3.car
+race
+drive
+carlog
+cmd=Accelerate@10+12

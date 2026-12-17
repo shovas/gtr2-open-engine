@@ -1,0 +1,2 @@
+frames=166 t0=2.80 t100=6.71 t0_100=3.91 (stack B: 94@6.5 108@7.0; engine-survival protocol)
+sheet=/tmp/open-gtr2/evidence/am_diff/original/sheet_run4.png tiles=57 tile0_time=2.30 tile_dt=0.25 row_major_10_per_row

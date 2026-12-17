@@ -1,0 +1,2 @@
+frames=166 t0=1.50 t100=5.47 t0_100=3.97 (stack A: 86@5.0 101@5.5; press-offset 0.3 (early press))
+sheet=/tmp/open-gtr2/evidence/am_diff/original/sheet_run5.png tiles=58 tile0_time=1.00 tile_dt=0.25 row_major_10_per_row

@@ -320,39 +320,55 @@ report() {
 import pathlib, re, statistics, sys
 ev = pathlib.Path(sys.argv[1])
 def collect(engine):
-    vals, detail = [], []
-    for d in sorted((ev / engine).glob("run*/result.txt")):
-        txt = d.read_text()
+    # -> (standard values, standard detail lines, protocol-variant lines)
+    svals, sdet, variants = [], [], []
+    for rp in sorted((ev / engine).glob("run*/result.txt")):
+        txt = rp.read_text()
         m = re.search(r"t0_100=([\d.]+|NA)", txt)
-        vf = re.search(r"v_first=([\d.]+|None)", txt)
-        standing = True
-        if engine == "original" and vf and vf.group(1) not in ("None",) and float(vf.group(1)) > 5:
-            standing = False  # rolling start — not a 0-100 sample, excluded
-        if m and m.group(1) != "NA" and standing:
-            vals.append(float(m.group(1))); detail.append(f"{d.parent.name}={m.group(1)}s")
-        elif m and m.group(1) != "NA":
-            detail.append(f"{d.parent.name}={m.group(1)}s(ROLLING,excluded)")
+        name = rp.parent.name
+        if not m or m.group(1) == "NA":
+            sdet.append(f"{name}=NA"); continue
+        v = float(m.group(1))
+        kind, tag = "standard", ""
+        if engine == "port":
+            at = rp.parent / "autotest.txt"
+            cmd = ""
+            if at.exists():
+                cm = re.search(r"cmd=(\S+)", at.read_text())
+                cmd = cm.group(1) if cm else ""
+            if cmd and cmd != "Accelerate@8+14":
+                kind, tag = "variant", f" [{cmd}]"
+        elif "press-offset" in txt.splitlines()[0]:
+            kind, tag = "variant", " [early press]"
+        if kind == "standard":
+            svals.append(v); sdet.append(f"{name}={v:.2f}")
         else:
-            detail.append(f"{d.parent.name}=NA")
-    return vals, detail
-print("== AM1 first differential comparison: 0->100 km/h, Imola, Porsche 996 GT3 RS ==")
+            variants.append(f"{name}={v:.2f}{tag}")
+    return svals, sdet, variants
+print("== AM1/M2 + AM2 row 1: 0->100 km/h standing start, Imola + Porsche 996 GT3 RS ==")
+std = {}
 for eng in ("port", "original"):
-    vals, detail = collect(eng)
+    vals, det, variants = collect(eng)
+    std[eng] = vals
     if vals:
-        print(f"{eng:9s} n={len(vals)}  mean={statistics.mean(vals):.2f}s  "
-              f"min={min(vals):.2f}  max={max(vals):.2f}  spread={max(vals)-min(vals):.2f}   [{', '.join(detail)}]")
+        print(f"{eng:9s} standard n={len(vals)}  mean={statistics.mean(vals):.2f}s  "
+              f"min={min(vals):.2f}  max={max(vals):.2f}  spread={max(vals)-min(vals):.2f}   [{', '.join(det)}]")
     else:
-        print(f"{eng:9s} no valid runs   [{', '.join(detail) or 'none'}]")
-p, _ = collect("port"); o, _ = collect("original")
+        print(f"{eng:9s} no standard runs   [{', '.join(det) or 'none'}]")
+    if variants:
+        print(f"{eng:9s} protocol variants: {', '.join(variants)}")
+p, o = std["port"], std["original"]
 if p and o:
     d = statistics.mean(p) - statistics.mean(o)
-    print(f"delta (port - original) = {d:+.2f}s  ({d/statistics.mean(o)*100:+.1f}%)")
+    print(f"delta (port - original, standard protocol) = {d:+.2f}s  ({d/statistics.mean(o)*100:+.1f}%)")
 print("method: port = autotest cmd=Accelerate@8+14 + carlog (player car -1, m/s->km/h, 0.25s")
 print("  session-clock grid; t0 = interpolated 0.3 m/s crossing, t100 linearly interpolated")
-print("  between bracketing samples);")
+print("  between bracketing samples); --press shifts the keydown (release fixed at t=22);")
 print("original = UI nav to standing grid start + ffmpeg 30fps; t0 = scene-motion frame-diff")
 print("  onset (AE>5000); t100 = speed-digit stacks (140x95 crops at 0.5s, native resolution,")
-print("  read visually — the stylized dash font defeats tesseract and downscaled montages).")
+print("  read visually — the stylized dash font defeats tesseract and downscaled montages);")
+print("  --press-offset shifts the A keydown (default 1.5 s; the ~1.2 s keydown-to-motion")
+print("  latency on the original cancels because t0 anchors to the motion itself).")
 PYEOF
 }
 

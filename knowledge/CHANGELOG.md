@@ -1,5 +1,32 @@
 # Knowledge Changelog
 
+## 2026-12-16 21:55:00 -0500
+
+- **AM2 row 1 classified (accel, 0→100 standing start) — the stage's first discrepancy
+  classification.** Corrected numbers: port **3.74 s** (n=3, spread 0.03) vs original
+  **3.95 s** (n=4, spread 0.07), Δ −0.21 s; the earlier −0.46 s was 0.24 s of t0-estimator
+  error (carlog's 15-frame gate → session-clock 0.25 s gate in `game/race_replay.c`, t0/t100
+  both interpolated crossings — `race_test_carlog_frame` honours its documented quarter-second
+  at any frame rate). **Classification:** content/top-end matched (curves coincide ≥110 km/h:
+  111/110 at +4.3, 130/131 at +5.3); delta = launch-phase **clutch/launch model** (matched
+  free-launch: port 3.39 vs original 3.95 — port delays motion until revs build, 0.52 s of
+  pre-motion throttle then hard launch; original moves immediately from idle, dash arc idle at
+  t0 and full by t0+0.5); port preload is *counter-productive* (3.74 at 2.5 s preload → 3.39
+  with none — limiter-dump wheelspin). **Open RE sub-questions:** (a) the original's
+  **~1.2 s throttle keydown-to-motion latency** under Wine (5 runs, 2 press offsets, ±0.05 s;
+  Wine-input-path vs GTR2-processing split needs a non-throttle input timing test; it does not
+  bias effect-anchored measurements); (b) the port's 1→2 shift plateau at 94–96 km/h vs the
+  original's no-visible-plateau (next row: gearing). Controls that refuted hypotheses: the
+  engine-survival re-probe (no stall effect — the brake-stall theory dropped) and press-timing
+  invariance. Evidence: `evidence/am_diff/REPORT.md`; runner `scripts/am_diff.sh` gained
+  `--press`/`--press-offset`/`--start` for condition variants.
+- **AN1 journey inventory** (`evidence/an1_journeys.md`): results persistence = `game/results.c`
+  (one XML/session, spec_menus_seance_options 3), finish/scoring = `ai_field.c:270/1442`,
+  career save = `apps_career.c:829` (spec_championnat 7), FFB = `controls.c:741` +
+  `apps.c:316` — all implemented-never-run-here (M3/M4 targets); **Driving School = MISS**
+  (menu shells + `*.dst` content exist, zero engine references); Time Trial has menu buttons
+  but no distinct session kind (`race.h:86`); no headlight symbol anywhere in `game/*.c`.
+
 ## 2026-12-16 20:05:00 -0500
 
 - **Virgin-prefix validation of the Doctor/Setup/Run triple — three real gaps found and fixed.**

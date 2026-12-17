@@ -149,6 +149,17 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   with "no driver could be loaded" when `DISPLAY` is unset, installing nothing while exiting
   0-ish-looking. When a Wine-side installer "runs but changes nothing", suspect a missing
   display first and capture its output instead of discarding it.
+- **If fixing the measurement collapses the variance, the variance was the method** (AM1/M2,
+  2026-12-16): the port's 0–100 spread went 0.23 s → 0.03 s the moment t0 became an interpolated
+  crossing on a 0.25 s clock grid instead of "first sample past a threshold" on a ~1.1 s
+  frame-modulo grid — and the headline delta halved (−0.46 s → −0.21 s) with it. Before
+  interpreting any between-engine delta, ask whether each side's estimator error is smaller
+  than the effect; a coarse grid's quantization masquerades as run-to-run physics variation.
+- **Anchor timing measurements to the physical effect, not the command** (AM1): with t0 =
+  motion onset (video frame-diff) the original's 0–100 came out **invariant to when the key
+  was pressed** (keydown at +1.5 s → t0 2.7; at +0.3 s → t0 1.5; both t0_100 = 3.97 s) even
+  though the key itself has a ~1.2 s input-to-motion latency under Wine. Command timestamps
+  inherit every filter in the input path; effect timestamps cancel it.
 - **When a Windows game crashes, decode its minidump before speculating** (2026-12-16): GTR2 writes
   `UserData/Log/Minidump/*.dmp`; the reference toolkit's stdlib-only `gtr2_ui/minidump.py` gives
   exception code, faulting offset, registers and stack in seconds — two "mysterious hangs" became one
