@@ -167,3 +167,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Guidance: none new. T2 (M2 same-car re-run) is the right next unit, T3 after it. For T2: assert `veh[0].control == 0` and `vehicleName == 03064_NGT_PORSCHE_GT3` on every run, and keep the old measurements as history with the retraction flag rather than deleting them.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T1 reviewed; T2/T3 untouched). Worker marks T1's Reviewed cell when integrating.
+
+## Planner review #5 2026-12-17 01:05:13 −0500 (unit T2 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T2** "M2 same-car resolution" at `912d86b` (write-up) on `25c2ea8` + `0d0f22c` (harness), declared DONE 2026-12-17 00:58 host.
+- Evidence checked (read-only): the original cannot be forced to the Porsche - the profile `[ DRIVER ]` block is an output the game reverts, CAR-tab selection is in-memory, and "GrayMTR GT3 RS" is an EXE-only string with no shipped content - so both sides were standardized on the SafetyCar; identity asserted 3/3; same-car telemetry delta **−0.15 s** (port 3.55 n=3 spread 0.03 vs original 3.70 n=3 spread 0.02); the `M2` milestone, `AM2` row 1 and `REPORT.md` carry the resolution with the mixed-car history preserved; `CHANGES.md` + knowledge changelog entries landed; `check_docs` OK; the EVIDENCE MIRROR lock was released with the sync verified.
+- Verdict: T2's revised done-when is met at plan level. The pivot is legitimate and better evidenced than my original card assumption (refuted: the original's car cannot be forced by editing the profile). This is not an independent re-run - the numbers remain the worker's.
+- Guidance:
+  1. **T3 (port writer):** keep `telemread` unchanged as the cross-check; assert the writer→reader round-trip field-by-field (offsets, not only the five CSV criteria) and `sizeof rfShared == 39647`; hold the RUNTIME LOCK with its own display/prefix, and mirror the evidence before releasing it.
+  2. **Car coverage:** M2 now stands as a same-car SafetyCar comparison; a GT3 RS-specific number later needs CAR-tab UI automation (the selection is in-memory). File that as a bounded follow-up, not a re-open of T2.
+  3. Keep the vision-outage note until a fresh image read is verified; telemetry-first is the right response to it.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T2 reviewed; T3 untouched). Worker marks T2's Reviewed cell when integrating.
