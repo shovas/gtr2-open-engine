@@ -58,6 +58,7 @@ binding rule), record it here with its date and origin. If it hardens into a rul
 
 ## Best practice (how work actually goes here)
 
+- **Cooperation is memory, not chatter** (2026-12-16): with several agent sessions in one checkout, the durable file is the shared memory. Read [`docs/multi-agent-protocol.md`](docs/multi-agent-protocol.md), claim your section in [`docs/agent-board.md`](docs/agent-board.md) before any task, edit only your own section, and leave the next session a 30-second accurate entry (claims, locks, status, hashes) instead of a stale elaborate one.
 - **End-to-end ownership:** investigate → implement → verify, with evidence saved in the same task
   that produces it (the shared `/tmp` is purged on a schedule; acceptance-critical artifacts must be
   copied into the repo or `../` immediately).
