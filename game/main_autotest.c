@@ -8,6 +8,7 @@
 #include "apps.h"
 #include "cockpit.h"
 #include "common.h"
+#include "controls.h"
 #include "garage.h"
 #include "glview.h"
 #include "hud.h"
@@ -456,6 +457,17 @@ static void autotest_pit(void) {
         }
     }
     if (g_auto.pittest == 1 && now - g_auto.pit_t0 > 20000000ull) {
+        /* T15 (guidance #15.3): the stop must run with the PLAYER in control — under the
+           journey's AI takeover the AI's state sync clobbers the service writes (T5: fuel
+           read 49.79, tread unchanged). The journey's takeover (green + ~5.6 s) always
+           precedes this placement (green + 20 s), so the game's own toggle here is
+           deterministic: give the car back before the placement, and the stop below runs
+           with nobody owning the phys state but the pit path itself. Test instrumentation
+           (the control mode via the game's own command), not an engine behaviour change. */
+        if (ai_player_driven()) {
+            controls_test_hold(CTL_TOGGLE_AI, 1.0f);
+            log_line("pittest: control returned to the player before the stop (no AI takeover)");
+        }
         race_test_pitstop(5.0f, wear);
         g_auto.pittest = 2;
         g_auto.pit_t0 = now;

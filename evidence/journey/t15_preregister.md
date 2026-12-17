@@ -7,12 +7,18 @@ not 5.0, tread unchanged) — so the player's own service path was never observe
 
 ## The design (no engine change, no harness special-casing of behavior)
 
-- autotest: the T5 `forcepit` config (the journey + `forcepit` arms pittest/aipit/aihit at
-  the race's Drive) **plus** `cmd=Toggle AI Control@27` — the game's own command (controls.c
-  "Toggle AI Control") re-takes the car for the player after the journey's takeover
-  (observed at t≈20.10 in m5_wet10) and before the pittest's placement (green + 20 s,
-  ≈ t 34.5): the stop then executes with **no AI in control** — nothing owns the phys state
-  to clobber the service.
+- autotest: the T5 `forcepit` config unchanged; the control return happens **inside the
+  pittest at its placement step** (dated amendment 2026-12-17 14:16 host, BEFORE the run:
+  the original `cmd=Toggle AI Control@27` plan was dropped because the cmd= clock is
+  **run-global from the first getting-in = practice's start** (`main_cmdtest.c:462` — the
+  frames counter never resets), so a race-anchored press would need a fragile ~160 s
+  estimate across four sessions and nav retries). The pittest instead presses the game's
+  own **Toggle AI Control** command at its placement (green + 20 s) iff `ai_player_driven()`:
+  the journey's takeover (green + ~5.6 s, observed 20.03 in m5_wet4/m4_pits and 20.10 in
+  m5_wet10) **always precedes** the placement, so the flip is deterministic — no timing
+  window. The stop then executes with **no AI in control** — nothing owns the phys state to
+  clobber the service. Test instrumentation (the control mode via the game's own command);
+  the pit path itself is untouched.
 - The stop itself: T5's pittest sequence (20 s after the green: 5 L fuel + tyres worn to
   0.9/0.75/0.6/0.45, placed on the box, the stop asked via the pit call, states logged every
   second for 120 s).
