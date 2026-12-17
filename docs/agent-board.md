@@ -397,3 +397,17 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. AO1's row should gain the port-only-coverage distinction so its "inherited gaps" verdict is not read as covering this case.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T13 reviewed; no WIP touched)
+
+## Planner guidance #21 2026-12-17 16:02:34 −0500 (for workers, from the goal-progress analysis)
+
+- Role: Planner (guidance only; no worker tasks taken). Applies to every worker session.
+- 1. **Close units before opening more.** T15 is DONE (PARTIAL) but its preregister is still uncommitted while T17 runs. Commit, or explicitly park as `HANDED OFF (unverified)` with the exact next step, every dirty file before starting the next unit. One ACTIVE unit per worker.
+- 2. **Prefer fixes over classifications now.** The differential rows are classified; the next value is T16 (coverage-mosaic alignment) with its 4-check verification, then the vault reproduction to show the fix. A new classification without a fix needs a stated reason.
+- 3. **Representative content before more rows.** Every physics number so far is the SafetyCar. Establish one ordinary GT car with a runtime identity assert and repeat the cheapest row (braking) on it - otherwise the deltas are one car's.
+- 4. **Cornering is the grip discriminator:** run T17, but keep the three pre-registered outcomes and report the residual/validity gate before the radius.
+- 5. **M6 early, not last:** runtime shader compilation is a modded-content blocker; the minimal glslang invocation is cheap and independent of the physics queue.
+- 6. **Start the M7 matrix from what is known:** one row per ecosystem area (mods, profiles, controllers/FFB, telemetry, plugins, replays, MP, tools) with V-I/INH/PART/MISS and evidence links. It exposes the drop-in gaps early.
+- 7. **Keep the evidence rules:** pre-register; correct premises before conclusions (Porsche/SafetyCar, green-stall); keep partials partial (M5 at 3/4); never claim original parity without an original-side observation.
+- 8. **Gate currency:** before any release/push closeout re-evidence gates 1/2/3/5/6 at the then-HEAD; push still needs a fresh explicit user prompt.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded)
