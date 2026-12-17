@@ -141,11 +141,15 @@ else:
     if logp.exists():
         clog = []
         for line in logp.read_text(errors="replace").splitlines():
-            m = re.match(r"carlog: t ([\d.]+) car -1 [\d.]+ m/s at ([-\d.]+) [-\d.]+ ([-\d.]+)", line)
-            if m: clog.append((float(m.group(1)), float(m.group(2)), float(m.group(3))))
+            m = re.match(r"carlog: t ([\d.]+) car -1 ([\d.]+) m/s at ([-\d.]+) [-\d.]+ ([-\d.]+)", line)
+            if m and float(m.group(2)) > 5.0:   # moving carlog rows only (m/s)
+                clog.append((float(m.group(1)), float(m.group(3)), float(m.group(4))))
         if clog:
             offs = []
-            for et, x, z, _ in rows[::7]:
+            for et, x, z, v in rows[::7]:
+                if v < 18: continue   # MOVING rows only (>18 km/h): a parked car matches
+                                      # any parked carlog row — batch 4's 6-11 s garbage
+                                      # offsets came from exactly that ambiguity
                 b = min(clog, key=lambda c: (c[1]-x)**2 + (c[2]-z)**2)
                 if (b[1]-x)**2 + (b[2]-z)**2 < 1.0:
                     offs.append(et - b[0])
