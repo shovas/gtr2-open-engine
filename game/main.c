@@ -1954,6 +1954,23 @@ static void autotest_monitor_frame(ProgramState *state) {
             if (g_auto.journey) {
                 snprintf(line, sizeof(line), "journey: driving session kind %d", kind);
                 log_line(line);
+                /* The click-through has done its job (the track is loaded): end the nav script so
+                   autotest_frame's chain leaves the menus-held branch and reaches stage 2's
+                   autotest_log (the pit/tyre/AI test words live behind it). The script's own NT_STOP
+                   may never be reached — it freezes while driving — so the journey ends it here. */
+                g_navtest = 0;
+                /* The race's pit tests (M4/AN2), armed HERE and not as parse words: all three gate
+                   on the first green, so parse-armed they would fire in practice. At the race's Drive
+                   their clocks start with the race's own green — pittest: the player's car 5 L +
+                   worn tyres placed on its box with the stop (refuel + tyre change, the stop logged
+                   every second for 120 s); aipit: every AI car asks for a stop (the driven lane, the
+                   animated crews); aihit: AI 0's aero damage, so its stop carries the repair. */
+                if (kind == 7) {
+                    g_auto.pittest = 1;
+                    g_auto.aipit = 1;
+                    g_auto.aihit = 1;
+                    log_line("journey: the race's pit tests armed (pittest, aipit, aihit)");
+                }
                 apps_test_drive();
                 j_drove = kind;
                 j_wait = 30;

@@ -656,6 +656,14 @@ static void autotest_read_log_words(const char *text) {
                NT_STOP step ends it at the loaded monitor; the journey's state machine (main.c) drives. */
             race_set_next_hook(journey_next);
             g_navtest = 14;
+            /* The stage machine is held while a nav script runs (autotest_frame's menus-held branch),
+               so autotest_loaded never sets stage 2 for a journey load — yet the pit/tyre/AI test
+               words (pittest, aiwear, aipit, tyrelist, autotest_log's clock lines) all gate on
+               stage == 2. The journey stands in for it: stage 2 from the start is safe (every other
+               stage-2 branch is word-gated: seq/mp/leave-track all no-op here) and skips
+               autotest_start, which would ask for a second load. The Drive branch clears g_navtest
+               so the chain reaches autotest_log's stage-2 branch. */
+            g_auto.stage = 2;
         }
         t = strstr(text, "moncam=");
         g_auto.mon_cam = t ? atoi(t + 7) : -1;
