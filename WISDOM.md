@@ -134,6 +134,16 @@ binding rule), record it here with its date and origin. If it hardens into a rul
 - **Match the measurement to the physics of the test** (AM1): a 0–100 run needs a long straight —
   the pit-exit start dead-ended into a wall at ~58 km/h in all three first attempts (no steering
   input). The start location is part of the experiment design, not just the instrumentation.
+- **A verify-immediately-after-write check races with asynchronous flushes** (fresh-prefix setup,
+  2026-12-16): `wine reg add` returns success but wineserver flushes `user.reg` *later* — the
+  check right after it failed on a prefix that was correct seconds later (setup AND doctor both
+  FAILed on a healthy environment). Wait-and-retry (bounded) after registry writes; never treat
+  an immediate post-write read as proof of failure without re-reading after a pause.
+- **Reuse your own leftovers before allocating new resources** (launcher display fix, 2026-12-16):
+  the launcher only searched for *empty* display slots while 7 stale Xvfb — all ours, all alive —
+  exhausted the list, so "no free display" on a machine full of usable displays. Inventory your
+  own leftovers first (`pgrep -u $UID`), reuse them, and only then allocate fresh ones —
+  otherwise resource leaks compound until they block the very task that created them.
 - **When a Windows game crashes, decode its minidump before speculating** (2026-12-16): GTR2 writes
   `UserData/Log/Minidump/*.dmp`; the reference toolkit's stdlib-only `gtr2_ui/minidump.py` gives
   exception code, faulting offset, registers and stack in seconds — two "mysterious hangs" became one

@@ -40,7 +40,7 @@ done
 
 EV="${TMPDIR:-/tmp}/open-gtr2/evidence/al_refenv"
 WINE="$HOME/wine/bin/wine"
-PREFIX="${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2"
+PREFIX="${OPENGTR2_PREFIX:-${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2}"
 DXVK_DIR="${TMPDIR:-/tmp}/open-gtr2/dxvk/dxvk-3.2.1"
 mkdir -p "$EV"
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
@@ -49,11 +49,17 @@ say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 [ -f "$ROOT/GTR2.exe" ] || { echo "GTR2.exe not found under $ROOT (use --root)" >&2; exit 2; }
 
 # --- display (pinned via --display, else a fresh Xvfb; never touch another session's :X0) ---
+# Leftover project Xvfb displays are OURS to reap/reuse (AGENTS.md). A previous version only
+# looked for EMPTY slots, so 7 stale Xvfb from AM1 exhausted the list -> "no free display"
+# even though every display was alive and ours. Prefer a dead slot, else reuse our own.
 D="$PIN_DISPLAY"
 if [ -z "$D" ]; then
-  for n in 90 91 92 94 95 98 99; do
+  OURS=$(pgrep -u "$UID" -a Xvfb 2>/dev/null | grep -oE ':[0-9]+' | sort -u)
+  for n in 90 91 92 94 95 96 97 98 99; do
     if ! timeout 5 xdpyinfo -display ":$n" >/dev/null 2>&1; then D=":$n"; break; fi
+    if echo "$OURS" | grep -qx ":$n"; then D=":$n"; break; fi   # alive + ours -> reuse
   done
+  [ -n "$D" ] || D=$(echo "$OURS" | head -1)                    # all slots busy: any of ours
 fi
 [ -n "$D" ] || { echo "no free display" >&2; exit 2; }
 timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
@@ -88,9 +94,10 @@ pkill -u "$UID" -x GTR2.exe 2>/dev/null; pkill -u "$UID" -x GTR2Config.exe 2>/de
 say "launching GTR2.exe -trace=100 (timeout ${TIMEOUT_S}s)"
 setsid bash -c "cd '$ROOT' && env DISPLAY=$D WINEPREFIX=$PREFIX DXVK_LOG_LEVEL=info timeout $TIMEOUT_S '$WINE' GTR2.exe -trace=100 > '$EV/launch.stdout' 2>&1" >/dev/null 2>&1 &
 
-# poll until the menu renders (a single shot at a fixed t can catch a still-black screen)
+# poll until the menu renders (a single shot at a fixed t can catch a still-black screen);
+# 20 x 4 s = 80 s — a FRESH prefix adds wineboot's inline init on the first wine call
 VERDICT=OTHER; WID=""; CRASH=0; GAME=0; COLORS=0; SHOT="$EV/launch_screen.png"
-for _ in $(seq 1 12); do
+for _ in $(seq 1 20); do
   sleep 4
   XD="${TMPDIR:-/tmp}/open-gtr2/xdotool/usr"
   WID=$(timeout 10 env DISPLAY="$D" LD_LIBRARY_PATH="$XD/lib64" "$XD/bin/xdotool" search --name "GTR2 Configuration" 2>/dev/null | head -1 || true)

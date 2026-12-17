@@ -1,0 +1,2 @@
+frames=165 t0=2.70 t100=6.67 t0_100=3.97
+sheet=/tmp/open-gtr2/evidence/am_diff/original/sheet_run1.png tiles=57 tile0_time=2.20 tile_dt=0.25 row_major_10_per_row

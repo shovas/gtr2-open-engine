@@ -19,7 +19,7 @@ set -u
 ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 SCRATCH="${TMPDIR:-/tmp}/open-gtr2"
 ROOT="$SCRATCH/game-installs/GTR2Steam"
-PREFIX="$SCRATCH/wineprefix-gtr2"
+PREFIX="${OPENGTR2_PREFIX:-$SCRATCH/wineprefix-gtr2}"
 WINE="$HOME/wine/bin/wine"
 DX9PKG="$SCRATCH/dx9runtime/directx_Jun2010_redist.exe"
 DX9SHA=053f76dcbb28802e23341b6a787e3b0791c0fa5c8d4d011b1044172dbf89c73b
@@ -28,6 +28,8 @@ RECORD=0
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 ok()  { printf '  [ok] %s\n' "$*"; }
 fix() { printf '  [fix] %s\n' "$*"; }
+FAILS=0
+fail() { printf '  [FAIL] %s\n' "$*" >&2; FAILS=$((FAILS+1)); }
 
 echo "== gtr2 environment setup (idempotent) =="
 
@@ -43,7 +45,7 @@ else
   (cd "$T" && dnf download --disablerepo='cuda*' --destdir=. xdotool libxdo >/dev/null 2>&1 \
     && for r in *.rpm; do rpm2cpio "$r" | cpio -idmu --quiet; done \
     && mkdir -p "$SCRATCH/xdotool" && cp -r usr/* "$SCRATCH/xdotool/") \
-    && ok "xdotool installed rootless" || echo "  [FAIL] xdotool fetch failed (needs network + dnf)" >&2
+    && ok "xdotool installed rootless" || fail "xdotool fetch failed (needs network + dnf)"
   rm -rf "$T"
 fi
 
@@ -67,16 +69,24 @@ else
   rm -rf "$W"
   ok "d3dx9_41/31 deployed game-local"
 fi
-# DLL override (32-bit view), idempotent
+# DLL override (32-bit view), idempotent. Note: wineserver flushes user.reg ASYNCHRONOUSLY —
+# on a fresh prefix the reg add + immediate verify raced (setup/doctor FAILed on a prefix that
+# was actually fine seconds later). Verify with a bounded wait for the flushed value.
 if [ -f "$PREFIX/user.reg" ] && grep -A20 'Software\\\\Wine\\\\DllOverrides' "$PREFIX/user.reg" | grep -q 'd3dx9_41.*native'; then
   ok "DllOverrides d3dx9_41=native (32-bit view)"
 else
   fix "setting DllOverrides d3dx9_41/31=native (/reg:32)"
   export WINEPREFIX="$PREFIX"
-  timeout 60 "$WINE" reg add 'HKCU\Software\Wine\DllOverrides' /v d3dx9_41 /d native /f /reg:32 >/dev/null 2>&1
-  timeout 60 "$WINE" reg add 'HKCU\Software\Wine\DllOverrides' /v d3dx9_31 /d native /f /reg:32 >/dev/null 2>&1
-  grep -q 'd3dx9_41.*native' <(grep -A20 'Software\\\\Wine\\\\DllOverrides' "$PREFIX/user.reg" 2>/dev/null) \
-    && ok "overrides set" || echo "  [FAIL] overrides not visible in user.reg" >&2
+  timeout 90 "$WINE" reg add 'HKCU\Software\Wine\DllOverrides' /v d3dx9_41 /d native /f /reg:32 >/dev/null 2>&1
+  timeout 90 "$WINE" reg add 'HKCU\Software\Wine\DllOverrides' /v d3dx9_31 /d native /f /reg:32 >/dev/null 2>&1
+  _w=0
+  while [ "$_w" -lt 10 ]; do
+    if grep -q 'd3dx9_41.*native' <(grep -A20 'Software\\\\Wine\\\\DllOverrides' "$PREFIX/user.reg" 2>/dev/null); then
+      ok "overrides set (visible after ${_w}s flush wait)"; break
+    fi
+    sleep 1; _w=$((_w+1))
+  done
+  [ "$_w" -lt 10 ] || { echo "  [FAIL] overrides not visible in user.reg after 10s" >&2; FAILS=$((FAILS+1)); }
 fi
 
 # --- 3. ALSA null default (no audio device on this host) ---------------------------
@@ -104,7 +114,7 @@ fi
 PLR="$ROOT/UserData/Shovas/Shovas.PLR"
 if [ -f "$PLR" ]; then
   if pgrep -u "$UID" -x GTR2.exe >/dev/null 2>&1; then
-    echo "  [FAIL] GTR2.exe is running — close it before the profile step (it rewrites the PLR on exit)" >&2
+    fail "GTR2.exe is running — close it before the profile step (it rewrites the PLR on exit)"
     exit 1
   fi
   python3 - "$PLR" <<'PYEOF'
@@ -139,6 +149,7 @@ if changed:
     p.write_bytes(data)
     print("  [fix] profile written (backup:", bak.name + ")")
 PYEOF
+  [ $? -eq 0 ] || { fail "profile edit failed (pattern mismatch — see above)"; exit 1; }
 else
   echo "  [FAIL] $PLR missing" >&2; exit 1
 fi
@@ -170,4 +181,8 @@ if [ "$RECORD" = 1 ]; then
   ok "environment recorded: $OUT"
 fi
 
+if [ "$FAILS" -gt 0 ]; then
+  echo "== done with $FAILS FAILURES — verify with: scripts/wine_doctor.sh ==" >&2
+  exit 1
+fi
 echo "== done — verify with: scripts/wine_doctor.sh =="

@@ -1,0 +1,2 @@
+frames=260 t0=2.70 t100=6.64 t0_100=3.94
+sheet=/tmp/open-gtr2/evidence/am_diff/original/sheet_run3.png tile_dt=0.5 stacks=stack_run3_A/B.png (native-resolution digit stacks read visually)
