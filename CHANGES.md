@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-17 07:30:00 -0500
+
+- **Coast-down measured against the original — and it identifies WHERE the braking difference lives.** Releasing the throttle at ~172 km/h on Monza's long straight and timing the 165→145 km/h decay (same car, empty field, identical telemetry): the port coasts **2.080 s vs the original's 1.975 s — 5.3 % longer, i.e. ~5 % LESS passive resistance** (aero/drivetrain/engine braking). Combined with the braking result (the port stops 8.5 % *faster*), the discriminator verdict is that **the braking gap is the brake system itself (~9 % stronger in the port), not shared tyre grip** — two distinct, separately-measured physics differences are now on record, and the queued steady-state-cornering row remains the grip-specific test. The original-side harness gained six more precisely-triaged fixes along the way (a profile triplet crash, a telemetry-window expiry, a parse-then-kill race, and a pit-wall strike that exposed a **~0.3° grid-placement yaw difference between the two engines** — a fidelity finding in its own right), all in `evidence/am_brake/PROTOCOL.md`.
+
 ## 2026-12-17 05:55:00 -0500
 
 - **Braking fidelity measured against the original: 100→0 km/h in 2.742 s (port) vs 2.998 s (original) — the port stops 8.5 % shorter (Δ −0.256 s, 1.03 vs 0.94 g).** A matched braking experiment (same car identity-asserted on every original run, same track, empty field, identical 20 Hz shared-memory telemetry and parser, both profiles' `Keyboard Brake` equal) classified the difference as a **physics-algorithm** gap in the brake/tyre force model — content and configuration were excluded with evidence (a keyboard-scaling mismatch would show ~2×, not 8.5 %). The run also hardened the differential harness itself: three discarded batches were each triaged to a precise cause (contact with a 15-car field → the grid's 160 m run to T1 without steering → the original's brake key being DIK_Z, not X), all recorded in `evidence/am_brake/PROTOCOL.md` with the raw traces.

@@ -1,5 +1,31 @@
 # Knowledge Changelog
 
+## 2026-12-17 07:30:00 -0500
+
+- **Unit T7 DONE — AM2 Row 3 (coast-down 165→145): matched, Δ +0.105 s, and the Row-2
+  discriminator verdict.** Port **2.080 s** (n=3: 2.087/2.080/2.072, spread 0.015, passive
+  decel 2.671 m/s²) vs original **1.975 s** (n=3: 1.976/1.982/1.967, spread 0.015, passive
+  2.813) → the port coasts **5.3 % longer = its passive stack (aero+rolling+engine braking)
+  is 5.0 % LOWER**. **Verdict:** Row 2's braking Δ (port +9.3 % decel) is **brake-system
+  physics-algorithm (~9 %)** — the passive contribution inside the braking window is ~0.01
+  m/s² (negligible), and a shared tyre-grip origin would leave the coast unchanged; instead
+  the passive side differs in the OPPOSITE direction (less resistance yet harder braking).
+  Two findings on record: brake torque/pressure ~9 % stronger (port), coast losses ~5 %
+  lower (port). **Harness arc (six original-side runs, each triaged — `evidence/am_brake/
+  PROTOCOL.md`):** (1) the PLR `[ TRACK ]` section has THREE keys — moving only Track File +
+  Track Description (leaving AI Database File) **crashed `PlayerFile::Restart`** (minidumps,
+  trace.txt stops at plrfile.cpp:3833 → a frozen session → no map/dead keys — one cause,
+  three symptoms); (2) the reader's `--seconds 90` window expired before the release (→140);
+  (3) the press block ends AT the release, so the coast parse + identity kill fired before
+  the coast existed (→ `sleep 10`); (4) `A 11` reached 194 km/h and struck Monza's
+  pit-entry wall at 341 m — the path comparison from the identical grid slot revealed a
+  **~0.3° grid-placement yaw difference between the engines** (+0.05→+1.62 m over 300 m:
+  the port's line cleared the wall by 2.3 m, the original's drifted in) → `A 9` (peak ~171,
+  band ends 36 m short of the wall). **Portability facts:** `Control - Brake=(0,44)` is
+  decimal DIK_Z (topic `gtr2-binary-reverse.md` §DIK); the mnu coordinate space scales ×1.798
+  to the 1280×1024 screen (derived from am_diff's own working clicks) — recorded for future
+  original-side UI work.
+
 ## 2026-12-17 05:55:00 -0500
 
 - **Unit T6 DONE — AM2 Row 2 (braking 100→0): matched both sides, Δ −0.256 s.** Port

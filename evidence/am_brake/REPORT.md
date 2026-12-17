@@ -52,3 +52,50 @@ fixed-gear and coast-down share the grip model).
 `evidence/am_brake/port/run{1..3}/` (telem.csv, log, result.txt) and
 `evidence/am_diff/original/run{1..3}/` (telem.csv, result.txt with identity, stdout),
 mirrored through `${TMPDIR}/open-gtr2/evidence/` (the sync's scratch root).
+
+---
+
+# AM2 Row 3 (T7) — coast-down 165→145 km/h, matched both sides (discriminator for Row 2)
+
+Host clock 2026-12-17, `-0500`. Same harness family (`scripts/am_brake.sh --mode coast` port,
+`scripts/am_diff.sh --mode coast` original), same parser (`tools/am_brake_parse.py --mode
+coast`), Monza `4Monza`'s ~490 m main straight (Imola's grid→T1 is 160 m — a coast cannot
+run there), empty field both sides, 20 Hz shared-map telemetry.
+
+## Result
+
+| Side | n | values (s) | mean | spread | passive decel in band |
+|------|---|------------|------|--------|----------------------|
+| **port** | 3 | 2.087, 2.080, 2.072 | **2.080 s** | 0.015 | 2.671 m/s² (2.662/2.671/2.681) |
+| **original** | 3 | 1.976, 1.982, 1.967 | **1.975 s** | 0.015 | 2.813 m/s² (2.812/2.803/2.825) |
+
+**Δ (port − original) = +0.105 s → the port coasts 5.3 % LONGER: its passive deceleration
+(aero drag + rolling + engine braking, throttle closed) is 5.0 % LOWER** (2.671 vs
+2.813 m/s² at the 165→145 band ≈ 43 m/s). Gates: peaks 171.3–171.4 both sides (target
+165–180), `nveh=['1']`, track=Monza fresh mtimes, **no minidumps**, identity asserted 3/3.
+
+## The discriminator verdict (against Row 2's braking Δ)
+
+- **Braking (Row 2):** port 10.131 vs original 9.266 m/s² → the port **+9.3 %** brake deceleration.
+- **Coast (Row 3):** port 2.671 vs original 2.813 m/s² → the port **−5.0 %** passive resistance.
+- The passive stack's contribution inside the braking window (speeds ~0–100 km/h) is ~0.01–0.02 m/s²
+  — **negligible**: the brake-specific gap ≈ **+0.85 m/s² (port ≈ +9 %)**.
+
+**Judgment: Row 2's braking Δ is dominated by the BRAKE SYSTEM itself (physics-algorithm,
+~9 %), not by a shared tyre-grip/rolling origin** — a shared grip origin would leave the coast
+metric essentially unchanged, yet the coast differs in the *passive* stack instead, in the
+opposite direction (the port has *less* passive resistance while braking *harder*). Two
+distinct physics differences are now on record:
+
+1. **Brake system** (dominant for Row 2): brake torque/pressure application — port ~9 % stronger.
+2. **Passive resistance** (Row 3's own finding): aero/drivetrain coast losses — port ~5 % lower
+   at 165→145.
+
+Both remain physics-algorithm classification; the queued tyre/grip row (steady-state
+cornering) is still the right next discriminator for the grip question specifically.
+
+## Raw evidence
+
+`evidence/am_brake/port/run{1..3}/` and `evidence/am_diff/original/run{1..3}/` (telem.csv,
+result.txt with identity, logs), mirrored through `${TMPDIR}/open-gtr2/evidence/`.
+The original-side triage arc (six validation runs) is in `PROTOCOL.md` below.

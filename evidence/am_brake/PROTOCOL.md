@@ -68,3 +68,33 @@ classification and the full report: `evidence/am_brake/REPORT.md`.
 Runs land in `evidence/am_brake/port/run*/` (raw CSV + log + result.txt) and
 `evidence/am_diff/original/run*/` (raw CSV + result.txt with identity); aggregates in each
 side's result.txt.
+
+## The original side's validation arc (six runs, 06:17–07:25) — each to a precise cause
+
+1. **Runs 1–2 (coast attempts): the game CRASHED** — minidumps `GTR2_1.1000-…061808/062418`,
+   `trace.txt` stops at `plrfile.cpp:3833 PlayerFile::Restart()` → crash-recovery → a frozen
+   session (screenshots AE=0 over 2 s) → no telemetry map (the reader waits in its poll loop),
+   dead keys, no motion. Cause: the `[ TRACK ]` section has **three** keys —
+   `Track File` / `Track Description` / `AI Database File` — and only the first two were moved
+   to Monza: an **inconsistent triplet** (batch B, at consistent-Imola, was 3/3). Fix: move all
+   three together (`1cbcafe`); the UI-pick detour (mnu coords ×1.798, CIRCUIT tab) was built
+   and abandoned once the real cause surfaced.
+2. **Run 3: `NO_COAST seg=0`** — the reader's `--seconds 90` window (started at DRIVE) expired
+   before the release (the nav phases eat ~30 s). Fix: 140 s (`8deb5a1`).
+3. **Run 4: `NO_COAST seg=0` again** — the csv froze *at* the release (`thr=1.000`, 193 km/h,
+   no `wrote` line): the press block ends at the release, then the parse ran (too early — the
+   coast happens *after*) and the identity block **killed the reader**. Fix: `sleep 10` before
+   the coast parse (`56b520f`).
+4. **Run 5: `BAND_MISSING peak=194.0 coast=18`** — the throttle released cleanly
+   (`0.400→0.100→0.000`), the coast decayed at −3.1 m/s², then a **−54 m/s² strike at
+   (−18.4,−321.4) = Monza's pit-entry wall at ~341 m** (`nveh=1` — not a collision). Path
+   comparison from the identical grid slot: **the engines' grid placement differs by ~0.3°**
+   (z-diff +0.05 → +1.62 m over 300 m) — the port's line cleared the wall by 2.3 m, the
+   original's drifted into it. Fix: `A 11 → A 9` (peak ~171 instead of 194 → the band
+   completes ~36 m before the wall; `31f5361`). **The 0.3° placement-yaw difference is a
+   port-vs-original fidelity finding in its own right** (grid placement).
+5. **Run 6 (validation): PASS** — peak 171.8, band 1.983 s, all gates green.
+6. **Batch (n=3): 1.976 / 1.982 / 1.967 → mean 1.975, spread 0.015** — gates green 3/3.
+
+Also on record: `Control - Brake=(0,44)` is decimal DIK_Z (not X) — batch A's three
+`CROSSINGS_MISSING` runs (see the knowledge topic `gtr2-binary-reverse.md` §DIK).
