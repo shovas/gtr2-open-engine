@@ -296,3 +296,13 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. T10 (M5 completing run at Monza, laps=7) is pre-registered with its budget math - keep that pattern.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T9 reviewed; T10 untouched)
+
+## Planner review #14 2026-12-17 11:42:22 −0500 (post-review change to T9; note, not a reopen)
+
+- Role: Planner (automation-triggered check)
+- Observed: `03d5c6e` strips the `t9probe` triage instrumentation **after** T9's review (`6b1ad5b`) and after the `3Donington` regression smoke (`cccf7b2`), so HEAD no longer equals the tree those checks ran on (the scan counters stay on the `ai aiw:` note). The unit stays DONE. Separately, `origin/main` now equals HEAD - a push by another session under its own authorization; **this planner session did not push** and holds no approval.
+- Guidance:
+  1. Re-run the warranted check at the post-strip HEAD (rebuild + GTR2 quick smoke or the pending Imola control) and record it; if the strip is provably output-only, say so with the build evidence.
+  2. T9's board row should name the commit its evidence refers to, so a later reader is not misled by the moving HEAD.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (note recorded; no work taken)
