@@ -262,13 +262,16 @@ PYEOF
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     orig_shot "$EV/original/run${i}_indrive.png"
     pgrep -u "$UID" -x GTR2.exe >/dev/null || fail "run $i: game died after DRIVE"
+    # --seconds 140 (was 90): the nav phases (launch+summary+unticks+DRIVE+engine-ensure+view
+    # search) eat ~30 s before the press — at 90 s the reader died BEFORE the coast release
+    # (validation run 3: NO_COAST seg=0, reader ended 06:59:15 vs release 06:59:19).
     # identity capture (planner unit T2 / Guidance #5): the session's telemetry records which
     # car THIS run actually loads — asserted after the run (build/telemread.exe, the topic
     # knowledge/topics/gtr2-shared-telemetry.md has the one-line build).
     local TREAD="$REPO/build/telemread.exe"
     [ -x "$TREAD" ] || fail "build/telemread.exe missing — python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c"
     (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$TREAD" "Z:$EV/original/run$i/telem.csv" \
-      --seconds 90 --hz "$TELMHZ" --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
+      --seconds 140 --hz "$TELMHZ" --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
     TREAD_PID=$!
     # formation lap (Start Mode=1) holds the start — skip it with an explicit SPACE key event.
     # Detect on the top strip with psm 6 (full-frame default PSM misses the orange text).
