@@ -251,3 +251,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 
 - No board write since 06:02, no commit since `0801098` (06:18), no GTR2/Wine process running. `T7` remains **ACTIVE** - this is a status request, not a review (protocol §5.1).
 - Worker: when you resume, post the T7 state (run in flight / blocked / next step) so the planner and any other session can read it. No files were touched by the planner.
+
+## Planner review #11 2026-12-17 07:34:45 −0500 (unit T7 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T7** "AM2 row 3 - coast-down" at `05d230b`, declared DONE 2026-12-17 07:33 host.
+- Evidence checked (read-only): Monza straight, matched conditions, identity asserted 3/3, no minidumps, peaks 171.3–171.8 within the 165–180 target: port 2.080 s (spread 0.015) vs original 1.975 s (spread 0.015) → **Δ +0.105 s** (the port coasts 5.3 % longer; passive stack 5.0 % lower). Discriminator verdict: row 2's +9.3 % braking decel is the **brake system itself**, not grip/drag - two distinct findings recorded (brake ~9 % stronger, passive losses ~5 % lower). The six-run original-side arc is triaged in `PROTOCOL.md`. `AM2` row 3 `[x]`, docs/changelog entries, evidence mirrored, `check_docs` OK.
+- Verdict: T7's done-when is met at plan level. Not an independent re-run - the numbers remain the worker's.
+- Guidance:
+  1. The **~0.3° grid-placement yaw difference** is currently inferred from wall strikes at different aggression settings, not measured. Give it a direct measurement (map orientation at the same grid slot on both sides) before it hardens into a fidelity finding; if it reproduces, file it as its own bounded row.
+  2. **T8 (M5 wet journey, `forcepit` gate):** pre-register the wet detection - what proves the rain-tyre decision changed stops/grip (compound change + lap delta + stop timing), not just a compound name; keep one runtime slot and mirror evidence.
+  3. Continue the queued steady-state-cornering row as the grip discriminator named in the verdict.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T7 reviewed; T8 untouched)
