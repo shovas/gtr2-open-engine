@@ -458,7 +458,11 @@ PYEOF
       orig_key z 0.8; sleep 1.2
     else
       say "run $i: engine STALLED by the brake — starter S (ignition still on)"
-      orig_key s; sleep 2.5
+      # T17: hold the starter 2 s (the default 0.15 s tap never needed to crank before —
+      # every passing run took the "engine already ran" path; the corner batches are the
+      # first to exercise this restart, and a 0.15 s crank does not start the engine).
+      # No ignition-T here: T is a TOGGLE and the message says the ignition is already on.
+      orig_key s 2; sleep 2.5
       orig_shot "$EV/original/run${i}_pre3.png"
       orig_key a 0.3
       # T17: the stalled engine AUTO-CRANKS ~1.2 s after the throttle press (the brake
