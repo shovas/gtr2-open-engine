@@ -144,6 +144,11 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   exhausted the list, so "no free display" on a machine full of usable displays. Inventory your
   own leftovers first (`pgrep -u $UID`), reuse them, and only then allocate fresh ones —
   otherwise resource leaks compound until they block the very task that created them.
+- **A quiet flag is not a headless mode** (VC++2010 redist under Wine, 2026-12-16): `/q`
+  suppresses *UI text*, not window creation — the installer still opens a window and aborts
+  with "no driver could be loaded" when `DISPLAY` is unset, installing nothing while exiting
+  0-ish-looking. When a Wine-side installer "runs but changes nothing", suspect a missing
+  display first and capture its output instead of discarding it.
 - **When a Windows game crashes, decode its minidump before speculating** (2026-12-16): GTR2 writes
   `UserData/Log/Minidump/*.dmp`; the reference toolkit's stdlib-only `gtr2_ui/minidump.py` gives
   exception code, faulting offset, registers and stack in seconds — two "mysterious hangs" became one

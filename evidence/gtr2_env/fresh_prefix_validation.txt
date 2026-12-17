@@ -1,0 +1,17 @@
+# Fresh-prefix validation of the Doctor/Setup/Run triple — 2026-12-16 (take 3, PASS)
+# method: rm -rf wineprefix-gtr2-fresh; OPENGTR2_PREFIX=<fresh> setup -> doctor -> launcher
+=== virgin prefix (take 3): /tmp/open-gtr2/wineprefix-gtr2-fresh
+SETUP_RC=0
+  [fix] setting DllOverrides d3dx9_41/31=native (/reg:32)
+  [fix] installing VC++2010 SP1 x86 (vcredist_x86.exe /q — Net.dll needs mfc100.dll)
+  [ok] VC++2010 x86 installed (mfc100.dll present after 0s)
+=== doctor:
+-- stale processes --
+  [PASS] no stale GTR2 processes
+== DOCTOR: ALL CRITICAL CHECKS PASSED ==
+=== launcher:
+19:58:05 display :90
+19:58:06 launching GTR2.exe -trace=100 (timeout 180s)
+19:58:19 VERDICT=MENU (gtr2_windows=4 crash_dialog=0 config_dialog=none colors=2004)
+19:58:19 evidence: /tmp/open-gtr2/evidence/al_refenv/launch.stdout + /tmp/open-gtr2/evidence/al_refenv/launch_screen.png
+LAUNCH_RC=0

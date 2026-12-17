@@ -82,6 +82,10 @@ Three commands, each idempotent and each extending existing scripts rather than 
 - **Setup** — `scripts/gtr2_env_setup.sh [--record]`: initialize-or-repair (every step no-ops
   when already satisfied): rootless xdotool, native `d3dx9_41/31` fetch (Microsoft
   `directx_Jun2010_redist.exe`, sha256-pinned) + game-local deploy + `native` overrides,
+  **VC++2010 SP1 x86 runtime** (the game-shipped `vcredist_x86.exe /q` — `Net.dll` imports
+  `mfc100.dll`, MFC is not a Wine builtin, and without it `GTR2.exe` never starts:
+  `import_dll Library mfc100.dll ... status c0000135`; caught by the virgin-prefix test; the
+  redist is a **GUI app even with `/q`** — it needs an X display or it aborts installing nothing),
   `~/.asoundrc` ALSA null, and the `Shovas.PLR` byte-preserving profile edits (keyboard
   bindings + `Start Mode=0`; requires the game closed — it rewrites the PLR on exit).
   `--record` writes the environment manifest (wine/prefix/GPU/DXVK/d3dx9/overrides/versions)
@@ -122,12 +126,18 @@ that only works because of undocumented earlier manual steps is not complete —
   Runtimes (June 2010)* are reported mandatory there — the fix for missing `d3dx9_43.dll` errors;
   the DirectX End-User Runtime Web Installer is the alternative for a missing `d3dx9_41.dll`.
   (2) *Visual C++ 2010 (VC++ 10.0) SP1 **x86** redistributable* — the x64 one is wrong (GTR2 is
-  32-bit). **Verified against our Wine run (2026-12-16):** `GTR2.exe` statically imports
-  `d3dx9_41.dll` + `d3d9.dll` (14 imports total) and Wine 11.23 ships builtins for
-  `d3dx9_41`/`d3dx9_43`/`msvcr100` — so neither Windows installer is needed under Wine; the run
-  reaches the menu with only cosmetic `d3dx_load_pixels_from_pixels Unhandled filter 0x4` fixmes.
-  These notes matter for **native Windows** validation (gate 4) and if a Wine run ever fails on a
-  missing-DLL error (then fetch the runtime rootless, x86 only).
+  32-bit). **Verified against our Wine run (2026-12-16, corrected after the virgin-prefix test):**
+  `GTR2.exe` statically imports `d3dx9_41.dll` + `d3d9.dll` (14 imports total) and Wine 11.23
+  ships builtins for `d3dx9_41`/`d3dx9_43`/`msvcr100` — **but both notes still bite under Wine:**
+  Wine's `d3dx9_41` builtin lacks `HLSL_IR_LOOP` (native MS `d3dx9_41`+`d3dx9_31` required —
+  Proton #3343 below), and **`mfc100.dll` (MFC) has no Wine builtin at all**: on a fresh prefix
+  `Net.dll` fails to import it and `GTR2.exe` never starts (`status c0000135`) — the working
+  prefix had it installed during the Dec-8 game setup, which masked the requirement until the
+  2026-12-16 virgin-prefix test. **Fix now in the recipe:** `gtr2_env_setup.sh` step 2b runs the
+  game-shipped `vcredist_x86.exe /q` (VC++2010 SP1 x86 — the note vindicated) when `mfc100.dll`
+  is absent; `wine_doctor.sh` checks for it. So the earlier "neither installer is needed" reading
+  was wrong for the VC++2010 half — note-verification must distinguish "the exe's own imports"
+  from "DLLs its satellite DLLs import".
 - **Proton #3343 resolved the d3dx question (2026-12-16):** whizse's comment — GTR2 "requires some
   native Direct3D dlls, specifically **d3dx9_41.dll and d3dx9_31.dll** … as Wine/Proton doesn't
   implement **HLSL_IR_LOOP**. Without this override the game will freeze and throw a fatal error at

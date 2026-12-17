@@ -1,5 +1,22 @@
 # Knowledge Changelog
 
+## 2026-12-16 20:05:00 -0500
+
+- **Virgin-prefix validation of the Doctor/Setup/Run triple — three real gaps found and fixed.**
+  (1) `wine reg add` + immediate verify **raced wineserver's async `user.reg` flush** — setup
+  and doctor FAILed on a healthy fresh prefix; fixed with a bounded wait-and-retry. (2) The
+  launcher only searched for *empty* display slots while 7 leftover Xvfb (all ours) exhausted
+  the list → "no free display"; display selection is now shared (`scripts/lib_xdisplay.sh`:
+  reuse our own displays first, start dead slots) by the launcher and the setup. (3) **`mfc100.dll`
+  gap:** `Net.dll` imports MFC (no Wine builtin), so on a virgin prefix `GTR2.exe` never starts
+  (`c0000135`) — the working prefix had it from the Dec-8 game setup, masking the requirement.
+  The fix runs the game-shipped `vcredist_x86.exe /q` (VC++2010 SP1 x86 — the user's
+  compatibility note vindicated for Wine too), which is **a GUI app even in quiet mode: without
+  a display it aborts with "no driver could be loaded" and installs nothing** (the first attempt
+  failed exactly this way; it needs an Xvfb like everything else here). Doctor now checks
+  `mfc100.dll`, and the topic's note-verification was corrected (it had claimed neither
+  installer was needed).
+
 ## 2026-12-16 19:40:00 -0500
 
 - **Doctor/Setup/Run triple established (guidance §4).** `scripts/wine_doctor.sh` (read-only

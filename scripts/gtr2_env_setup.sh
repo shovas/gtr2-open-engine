@@ -89,6 +89,41 @@ else
   [ "$_w" -lt 10 ] || { echo "  [FAIL] overrides not visible in user.reg after 10s" >&2; FAILS=$((FAILS+1)); }
 fi
 
+# --- 2b. VC++2010 SP1 x86 runtime (Net.dll -> mfc100.dll) --------------------------
+# GTR2.exe loads Net.dll which imports mfc100.dll (MFC — not a Wine builtin, unlike msvcr100).
+# Without it the exe fails to start at all: "import_dll Library mfc100.dll ... not found,
+# status c0000135" — the fresh-prefix validation caught exactly this. The game install ships
+# the official redist (vcredist_x86.exe, VC++2010 SP1 x86 — the user's compatibility note);
+# run it silently against OUR prefix from a temp cwd (the install stays read-only).
+if [ -f "$PREFIX/drive_c/windows/syswow64/mfc100.dll" ]; then
+  ok "VC++2010 x86 runtime present (mfc100.dll)"
+else
+  fix "installing VC++2010 SP1 x86 (vcredist_x86.exe /q — Net.dll needs mfc100.dll)"
+  export WINEPREFIX="$PREFIX"
+  # the redist is a GUI app even with /q (it creates a window): without a display it aborts
+  # with "no driver could be loaded" / "explorer process failed to start" and installs nothing.
+  # shellcheck source=scripts/lib_xdisplay.sh
+  . "$(dirname "$0")/lib_xdisplay.sh"
+  DV=$(open_gtr2_display) || DV=""
+  if [ -n "$DV" ]; then
+    timeout 3 xdpyinfo -display "$DV" >/dev/null 2>&1 || { Xvfb "$DV" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
+    timeout 3 xdpyinfo -display "$DV" >/dev/null 2>&1 && export DISPLAY="$DV"
+  fi
+  T=$(mktemp -d "${TMPDIR:-/tmp}/vc10x.XXXXXX")
+  (cd "$T" && timeout 300 "$WINE" "$ROOT/vcredist_x86.exe" /q >/dev/null 2>&1)
+  _w=0
+  while [ "$_w" -lt 30 ]; do
+    [ -f "$PREFIX/drive_c/windows/syswow64/mfc100.dll" ] && break
+    sleep 2; _w=$((_w+1))
+  done
+  rm -rf "$T"
+  if [ -f "$PREFIX/drive_c/windows/syswow64/mfc100.dll" ]; then
+    ok "VC++2010 x86 installed (mfc100.dll present after $((_w*2))s)"
+  else
+    fail "mfc100.dll still missing after the vcredist run"
+  fi
+fi
+
 # --- 3. ALSA null default (no audio device on this host) ---------------------------
 if grep -q "type null" "$HOME/.asoundrc" 2>/dev/null; then
   ok "~/.asoundrc ALSA null default present"
@@ -161,7 +196,8 @@ if [ "$RECORD" = 1 ]; then
   {
     echo "# Open-GTR2 original-GTR2 test environment record ($(date -Is))"
     echo "wine:          $("$WINE" --version 2>/dev/null)"
-    echo "wine binary:   $WINE"
+    WINE_REL="${WINE/#$HOME/\$HOME}"   # discipline 14: no machine-absolute home paths in tracked files
+    echo "wine binary:   $WINE_REL"
     echo "prefix:        $PREFIX ($(grep -m1 '^#arch=' "$PREFIX/system.reg" 2>/dev/null | tr -d '#'))"
     echo "game root:     $ROOT"
     echo "GTR2.exe:      $(stat -c%s "$ROOT/GTR2.exe" 2>/dev/null) bytes  sha256=$(sha256sum "$ROOT/GTR2.exe" 2>/dev/null | cut -c1-16)…"

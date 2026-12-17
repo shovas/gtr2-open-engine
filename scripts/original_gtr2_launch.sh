@@ -48,20 +48,13 @@ say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 [ -x "$WINE" ] || { echo "wine not found: $WINE" >&2; exit 2; }
 [ -f "$ROOT/GTR2.exe" ] || { echo "GTR2.exe not found under $ROOT (use --root)" >&2; exit 2; }
 
-# --- display (pinned via --display, else a fresh Xvfb; never touch another session's :X0) ---
-# Leftover project Xvfb displays are OURS to reap/reuse (AGENTS.md). A previous version only
-# looked for EMPTY slots, so 7 stale Xvfb from AM1 exhausted the list -> "no free display"
-# even though every display was alive and ours. Prefer a dead slot, else reuse our own.
-D="$PIN_DISPLAY"
-if [ -z "$D" ]; then
-  OURS=$(pgrep -u "$UID" -a Xvfb 2>/dev/null | grep -oE ':[0-9]+' | sort -u)
-  for n in 90 91 92 94 95 96 97 98 99; do
-    if ! timeout 5 xdpyinfo -display ":$n" >/dev/null 2>&1; then D=":$n"; break; fi
-    if echo "$OURS" | grep -qx ":$n"; then D=":$n"; break; fi   # alive + ours -> reuse
-  done
-  [ -n "$D" ] || D=$(echo "$OURS" | head -1)                    # all slots busy: any of ours
-fi
-[ -n "$D" ] || { echo "no free display" >&2; exit 2; }
+# --- display (pinned via --display, else our Xvfb; never touch another session's :X0) ---
+# Selection is shared with gtr2_env_setup.sh (scripts/lib_xdisplay.sh): leftover project Xvfb
+# displays are ours to reuse, dead slots are started fresh — a previous version only looked for
+# empty slots, so 7 stale Xvfb exhausted the list -> "no free display" on a machine full of ours.
+# shellcheck source=scripts/lib_xdisplay.sh
+. "$(dirname "$0")/lib_xdisplay.sh"
+D=$(open_gtr2_display "$PIN_DISPLAY") || { echo "no free display" >&2; exit 2; }
 timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
 timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { echo "display $D failed to start" >&2; exit 2; }
 say "display $D"

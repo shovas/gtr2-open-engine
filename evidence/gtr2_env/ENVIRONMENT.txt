@@ -1,0 +1,18 @@
+# Open-GTR2 original-GTR2 test environment record (2026-12-16T19:59:52-05:00)
+wine:          wine-11.23
+wine binary:   $HOME/wine/bin/wine
+prefix:        /tmp/open-gtr2/wineprefix-gtr2 (arch=win64)
+game root:     /tmp/open-gtr2/game-installs/GTR2Steam
+GTR2.exe:      3541504 bytes  sha256=0d355d96975d1748…
+DXVK d3d9:     8101888 bytes  (game-local)
+d3dx9_41:      4178264 bytes  (native MS, game-local)
+d3dx9_31:      2414360 bytes  (native MS, game-local)
+GPU:           NVIDIA GeForce GTX 1060 6GB, 580.196.11
+Vulkan:        NVIDIA GeForce GTX 1060 6GB
+ALSA default:  opens
+xdotool:       xdotool version 3.20211022.1
+tesseract:     tesseract 4.1.1
+ffmpeg:        ffmpeg version 7.1.6 Copyright (c) 2000-2026 the FFmpeg deve
+profile:       keyboard bindings + Start Mode=0 (see scripts/gtr2_env_setup.sh)
+Config.ini:    VIDEOMODE=0 WINDOWEDMODE=1 (launcher-managed)
+DllOverrides:  "d3dx9_31"="native" "d3dx9_41"="native" 

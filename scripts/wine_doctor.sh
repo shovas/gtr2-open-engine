@@ -24,7 +24,7 @@ fi
 echo "-- wine executable & prefix --"
 WINE="$HOME/wine/bin/wine"
 if [ -x "$WINE" ]; then ok "wine binary: $WINE ($("$WINE" --version 2>/dev/null))"; else bad "wine binary missing at $WINE"; fi
-PREFIX="$SCRATCH/wineprefix-gtr2"
+PREFIX="${OPENGTR2_PREFIX:-$SCRATCH/wineprefix-gtr2}"
 if [ -f "$PREFIX/system.reg" ]; then
   ok "prefix exists: $PREFIX ($(grep -m1 '^#arch=' "$PREFIX/system.reg" | tr -d '#' ))"
   grep -q "win64" "$PREFIX/system.reg" && info "prefix arch: win64 (32-bit games run via syswow64 / new-wow64)"
@@ -45,6 +45,7 @@ fi
 [ -f "$ROOT/d3d9.dll" ] && ok "DXVK d3d9.dll game-local present ($(stat -c%s "$ROOT/d3d9.dll") bytes)" || bad "DXVK d3d9.dll missing (needed for VRAM gate + HW rendering)"
 [ -f "$ROOT/d3dx9_41.dll" ] && ok "native d3dx9_41.dll game-local present" || bad "native d3dx9_41.dll missing (summary crash +0x207C8A returns without it)"
 [ -f "$ROOT/d3dx9_31.dll" ] && ok "native d3dx9_31.dll game-local present" || warn "native d3dx9_31.dll missing (Proton #3343 recommends both)"
+[ -f "$PREFIX/drive_c/windows/syswow64/mfc100.dll" ] && ok "VC++2010 x86 runtime present (mfc100.dll)" || bad "mfc100.dll missing in prefix (Net.dll fails to load -> GTR2.exe never starts, c0000135; run scripts/gtr2_env_setup.sh)"
 if [ -f "$ROOT/Config.ini" ]; then
   vm=$(grep -a '^VIDEOMODE=' "$ROOT/Config.ini" | tr -d '\r' | cut -d= -f2)
   wm=$(grep -a '^WINDOWEDMODE=' "$ROOT/Config.ini" | tr -d '\r' | cut -d= -f2)
