@@ -608,6 +608,7 @@ static void drive_frame_parallel(DriveFrameTimes *ft, RaceInput *in, HudInput *h
     race_virtual_mirrors();
     rec_frame();
     race_test_carlog_frame();
+    race_test_rfmap_frame();
     race_test_wheelgap_frame();
     t5 = thread_now_us();
     prof_add(PROF_DRAW, t2 - t1 + t5 - t4);
@@ -671,6 +672,7 @@ static void drive_frame_serial(DriveFrameTimes *ft, RaceInput *in, HudInput *hi,
     }
     rec_frame();
     race_test_carlog_frame();
+    race_test_rfmap_frame();
     race_test_wheelgap_frame();
     /* The steps' test lines ("simlog"), the sounds' ("soundlog"); the recording of "soundrec" once full. */
     race_simlog_take(log_line);

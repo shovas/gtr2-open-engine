@@ -1,0 +1,21 @@
+002c:err:wineboot:process_run_key Error running cmd L"C:\\windows\\system32\\winemenubuilder.exe -a -r" (2).
+telemread: layout sizeof=39647 veh_size=304 track@76 speed@236 gear@240 vehicle@735 (spec 39647/304/76/236/240/735)
+telemread: mapped+filled, track=Imola, 2004 FIA GT Championship Round 8 vehicle=
+telemread: plrFileName= numVehicles=16
+telemread: veh[0] control=0 isPlayer=1 place=0 laps=0 driver='' vehicle='' class=''
+telemread: veh[1] control=1 isPlayer=0 place=0 laps=0 driver='Alex Piccolo' vehicle='' class='FULL'
+telemread: veh[2] control=1 isPlayer=0 place=0 laps=0 driver='Paolo Ruberti' vehicle='' class='FULL'
+telemread: veh[3] control=1 isPlayer=0 place=0 laps=0 driver='Olivier Baron' vehicle='' class='FULL'
+telemread: veh[4] control=1 isPlayer=0 place=0 laps=0 driver='Andrea Piccini' vehicle='' class='FULL'
+telemread: veh[5] control=1 isPlayer=0 place=0 laps=0 driver='Steve Earle' vehicle='' class='FULL'
+telemread: veh[6] control=1 isPlayer=0 place=0 laps=0 driver='Peter Kox' vehicle='' class='FULL'
+telemread: veh[7] control=1 isPlayer=0 place=0 laps=0 driver='Enzo Calderari' vehicle='' class='FULL'
+telemread: veh[8] control=1 isPlayer=0 place=0 laps=0 driver='Moreno Soli' vehicle='' class='FULL'
+telemread: veh[9] control=1 isPlayer=0 place=0 laps=0 driver='Mika Salo' vehicle='' class='FULL'
+telemread: veh[10] control=1 isPlayer=0 place=0 laps=0 driver='Luca Capellari' vehicle='' class='FULL'
+telemread: veh[11] control=1 isPlayer=0 place=0 laps=0 driver='Rudolf Machanek' vehicle='' class='FULL'
+telemread: veh[12] control=1 isPlayer=0 place=0 laps=0 driver='Emmanuel Collard' vehicle='' class='FULL'
+telemread: veh[13] control=1 isPlayer=0 place=0 laps=0 driver='Tomas Enge' vehicle='' class='FULL'
+telemread: veh[14] control=1 isPlayer=0 place=0 laps=0 driver='Alex Caffi' vehicle='' class='FULL'
+telemread: veh[15] control=1 isPlayer=0 place=0 laps=0 driver='Miguel Ramos' vehicle='' class='FULL'
+telemread: wrote Z:/tmp/open-gtr2/evidence/telemetry/telem_port.csv

@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stddef.h>
 #include <windows.h>
 
 /* The schema itself lives with the engine that must emit it: one definition, both sides. */
@@ -63,6 +64,11 @@ int main(int argc, char **argv) {
     if (!h) die("no $rFactorShared$ map (plugin not loaded?)");
     if (!s) die("MapViewOfFile");
     Sleep(500);   /* let the first full update land */
+    /* round-trip layout assertion (planner review #5): the compiled offsets must be the spec's */
+    fprintf(stderr, "telemread: layout sizeof=%u veh_size=%u track@%u speed@%u gear@%u vehicle@%u (spec 39647/304/76/236/240/735)\n",
+        (unsigned)sizeof(rfShared), (unsigned)sizeof(rfVehicleInfo),
+        (unsigned)offsetof(rfShared, trackName), (unsigned)offsetof(rfShared, speed),
+        (unsigned)offsetof(rfShared, gear), (unsigned)offsetof(rfShared, vehicle));
     fprintf(stderr, "telemread: mapped+filled, track=%.64s vehicle=%.64s\n", s->trackName, s->vehicleName);
     /* --vehicles: the per-vehicle identity entries — the authoritative car identification
      * (Guidance #3.1: the top-level vehicleName alone is not enough; the player's car is the
@@ -70,7 +76,7 @@ int main(int argc, char **argv) {
     if (show_veh) {
         long n = s->numVehicles;
         if (n < 0 || n > RF_SHARED_MEMORY_MAX_VSI) n = RF_SHARED_MEMORY_MAX_VSI;
-        fprintf(stderr, "telemread: plrFileName=%.64s numVehicles=%ld\n", s->plrFileName, s->numVehicles);
+        fprintf(stderr, "telemread: plrFileName=%.64s numVehicles=%d\n", s->plrFileName, (int)s->numVehicles);
         for (long i = 0; i < n; i++) {
             rfVehicleInfo *v = &s->vehicle[i];
             fprintf(stderr,
@@ -104,12 +110,12 @@ int main(int argc, char **argv) {
         rfShared snap = *s;      /* one read per row (the engine writes concurrently) */
         rfWheel *w = snap.wheel;
         fprintf(f,
-            "%.3f,%ld,%ld,%.2f,\"%.64s\",%.2f,%.2f,%.2f,%.2f,%ld,%.0f,%.3f,%.3f,%.3f,%.3f,"
+            "%.3f,%d,%d,%.2f,\"%.64s\",%.2f,%.2f,%.2f,%.2f,%d,%.0f,%.3f,%.3f,%.3f,%.3f,"
             "%.2f,%.2f,%.2f,%.1f,%u,"
             "%.1f,%.1f,%.1f,%.1f,%.2f,%.2f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,"
-            "%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,%ld,%.1f,%.1f\n",
-            snap.currentET, snap.session, snap.lapNumber, snap.lapDist, snap.trackName,
-            snap.pos.x, snap.pos.y, snap.pos.z, snap.speed, snap.gear, snap.engineRPM,
+            "%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f\n",
+            snap.currentET, (int)snap.session, (int)snap.lapNumber, snap.lapDist, snap.trackName,
+            snap.pos.x, snap.pos.y, snap.pos.z, snap.speed, (int)snap.gear, snap.engineRPM,
             snap.unfilteredThrottle, snap.unfilteredBrake, snap.unfilteredSteering,
             snap.unfilteredClutch, snap.localAccel.x, snap.localAccel.y, snap.localAccel.z,
             snap.fuel, snap.gamePhase,

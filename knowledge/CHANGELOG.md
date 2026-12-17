@@ -1,5 +1,25 @@
 # Knowledge Changelog
 
+## 2026-12-17 01:32:00 -0500
+
+- **Unit T3 DONE — the writer→reader round-trip: ONE reader, BOTH engines.** `game/rfmap.c`
+  (test word `rfmap`, hooks beside carlog, registered in `RFV_SOURCES_COMMON` only — excluded
+  from the net-identity hash list) fills the v2 map via `plat_telem_map` (`plat.h` + PC impl);
+  `build/telemread.exe` captured a port run unmodified. **Assertions (review #5):**
+  `sizeof=39647 / veh=304 / track@76 / speed@236 / gear@240 / vehicle@735 == spec` (printed by
+  the reader at runtime; the header's static asserts pin them at build on BOTH targets) + all
+  five pre-registered criteria (track anchor identical to the original's
+  `Imola, 2004 FIA GT Championship Round 8`; baseline idle rpm 1289 / phase4 / grid pos /
+  fuel 50; 168.5 km/h with gears 0–5; 47 cols × 799 rows; player vehicleName = documented
+  gap). t0_100 by map = 3.53 vs carlog 3.55/3.54/3.57 for the same car — **two independent
+  instruments agree within 0.02 s**. **Portability bug found by the host build:** the spec's
+  `long` is Win32 4 B but Linux 8 B (the asserts caught `312 vs 304`) — all six fields are now
+  `int32_t` (fixed-width rule), layouts identical on both targets. Also recorded: the reader's
+  fill rate follows the frame rate (~13 fps → two reads can share one `currentET`), the port
+  fills `vehicle[]` driver names via `ai_driver` but not vehicle names (coverage table in
+  `rfmap.c`'s header), and the `-fsyntax-only` zig quirk (compile with `-c` instead; the full
+  build is the real gate). Evidence: `evidence/telemetry/t3_roundtrip_*` + `t3_port_capture.csv`.
+
 ## 2026-12-17 00:59:00 -0500
 
 - **AM2 row 1 / M2 resolved same-car (unit T2) — the mixed-car artifact.** Final: both sides

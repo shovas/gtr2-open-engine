@@ -22,6 +22,8 @@
  */
 #pragma once
 
+#include <stdint.h>
+
 #define RF_SHARED_MEMORY_NAME     "$rFactorShared$"
 #define RF_SHARED_MEMORY_VERSION  "2.0.0.0"   /* the shipped plugin's build era (no version field in the map) */
 #define RF_SHARED_MEMORY_MAX_VSI  128         /* the v2 layout's vehicle array cap */
@@ -61,9 +63,9 @@ typedef struct rfVehicleInfo {
     unsigned char inPits, place;
     char vehicleClass[32];
     float timeBehindNext;
-    long lapsBehindNext;
+    int32_t lapsBehindNext;
     float timeBehindLeader;
-    long lapsBehindLeader;
+    int32_t lapsBehindLeader;
     float lapStartET;
     rfVec3 pos;
     rfVec3 localVel, localAccel;  /* v2: the full derivative set per vehicle */
@@ -73,14 +75,14 @@ typedef struct rfVehicleInfo {
 
 typedef struct rfShared {
     float deltaTime;              /* s since the last scoring update */
-    long lapNumber;
+    int32_t lapNumber;
     float lapStartET;
     char vehicleName[64];         /* v2 only — the "etyCar" misread that gave the drift away */
     char trackName[64];
     rfVec3 pos, localVel, localAccel;
     rfVec3 oriX, oriY, oriZ, localRot, localRotAccel;
     float speed;                  /* m/s */
-    long gear;                    /* -1 reverse, 0 neutral, 1+ forward */
+    int32_t gear;                    /* -1 reverse, 0 neutral, 1+ forward */
     float engineRPM, engineWaterTemp, engineOilTemp, clutchRPM;
     float unfilteredThrottle, unfilteredBrake, unfilteredSteering, unfilteredClutch;
     float steeringArmForce;
@@ -92,9 +94,9 @@ typedef struct rfShared {
     float lastImpactET, lastImpactMagnitude;
     rfVec3 lastImpactPos;
     rfWheel wheel[4];             /* FL, FR, RL, RR */
-    long session;                 /* the exe's numbering: 0 test day, 1-4 practice, 5 qualifying, 6 warm-up, 7 race */
+    int32_t session;                 /* the exe's numbering: 0 test day, 1-4 practice, 5 qualifying, 6 warm-up, 7 race */
     float currentET, endET, maxLaps, lapDist;
-    long numVehicles;
+    int32_t numVehicles;
     unsigned char gamePhase;      /* 0 garage .. 4 countdown, 5 greenFlag, 8 sessionOver */
     signed char yellowFlagState;
     signed char sectorFlag[3];

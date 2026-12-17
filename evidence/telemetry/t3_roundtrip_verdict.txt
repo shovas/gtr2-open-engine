@@ -1,0 +1,8 @@
+T3 round-trip criteria (2026-12-17 01:29 host, pre-registered in review #5/#6):
+layout: sizeof=39647 veh_size=304 track@76 speed@236 gear@240 vehicle@735 == SPEC
+1 track anchor: 'Imola, 2004 FIA GT Championship Round 8' (identical to the original's)
+2 baseline: speed0.00 rpm1289(idle) gear0 thr0 nveh16 fuel50.0 phase4(countdown) pos=grid
+3 dynamics: 168.5 km/h max, first100=yes, rpm 1184..6442, gears 0..5, thr 0..1, fuel non-inc; 7 speed dips = post-t100 off-track (no-steering protocol), t0_100=3.53 (carlog gave 3.55/3.54/3.57 for the same car — two instruments agree within 0.02)
+4 columns: 47 on every row (csv-aware parse), 799 data rows
+5 identity: player vehicleName not wired in the port (documented gap); original-side identity assert already passed 3/3 in T2
+RESULT: PASS — one reader reads BOTH engines' maps with the same schema

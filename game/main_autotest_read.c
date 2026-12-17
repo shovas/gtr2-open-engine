@@ -600,6 +600,7 @@ static void autotest_read_log_words(const char *text) {
         t = strstr(text, "watchcar=");
         race_test_watch(!t ? -1 : !strncmp(t + 9, "hub", 3) ? -2 : !strncmp(t + 9, "sc", 2) ? -3 : atoi(t + 9));
         race_test_carlog(strstr(text, "carlog") != 0);
+        race_test_rfmap(strstr(text, "rfmap") != 0);
         race_test_wheelgap(strstr(text, "wheelgap") != 0);
         /* "formwatch": the queue of the formation and of the caution watched, its passes and speeds (ai_formwatch.c). */
         ai_set_formwatch(strstr(text, "formwatch") ? log_line : 0);

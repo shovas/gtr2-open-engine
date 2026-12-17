@@ -152,6 +152,7 @@ set(RFV_SOURCES_COMMON
   ${RFV_SRC_DIR}/race.c
   ${RFV_SRC_DIR}/race_cameras.c
   ${RFV_SRC_DIR}/race_replay.c
+  ${RFV_SRC_DIR}/rfmap.c
   ${RFV_SRC_DIR}/race_start.c
   ${RFV_SRC_DIR}/race_stewards.c
   ${RFV_SRC_DIR}/race_pits.c

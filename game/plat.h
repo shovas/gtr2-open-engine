@@ -48,6 +48,11 @@ void plat_profile_span(int span, float t0, float t1);
 const char *plat_command_line(void);
 /* The system's millisecond count since it started, wrapping at 2^32 (the GetTickCount the game's "+logtime" prints). */
 uint32_t plat_tick_ms(void);
+/* The named shared-memory block carrying this engine's telemetry to external readers (the layout of
+   rf_shared.h): create-or-open NAME with SIZE bytes, read/write; NULL when the machine cannot
+   provide one (the Vita). The caller fills it (rfmap.c); readers open the same name read-only
+   (tools/telemread.exe) — the handle lives as long as the process, as the original plugin's does. */
+void *plat_telem_map(const char *name, size_t bytes);
 
 /* ---- folders ----
    The game's files are read where the player keeps them, read-only; the port writes its own files (a copy of

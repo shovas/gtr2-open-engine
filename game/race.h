@@ -630,6 +630,12 @@ size_t race_survey_cams(const char *veh_path, char *out, size_t cap);
 int race_vehicle_eye(const char *veh_path, int ai, float out[3]);
 void race_test_carlog(int on);
 void race_test_carlog_frame(void);
+/* Test word "rfmap" (rfmap.c): fill the rFactor-compatible shared-memory map once a frame
+   (rf_shared.h's layout, created by plat_telem_map under the original plugin's name) so an
+   external reader (tools/telemread.exe) captures this engine's telemetry with the same schema
+   as the original GTR2's — the AR5/AP2 round trip. Reads only. */
+void race_test_rfmap(int on);
+void race_test_rfmap_frame(void);
 void race_test_wheelgap(int on);
 void race_test_wheelgap_frame(void);
 /* Emulator test only ("pittest"): the player's car, its stop requested, low on fuel and with worn tyres, is put on its

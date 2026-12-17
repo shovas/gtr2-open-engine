@@ -371,6 +371,18 @@ uint32_t plat_tick_ms(void) {
     return (uint32_t)GetTickCount();
 }
 
+/* The telemetry map (rf_shared.h): a pagefile-backed named section, kept open for the process's
+   life so the block outlives each fill the way the original plugin's mapping does. */
+void *plat_telem_map(const char *name, size_t bytes) {
+    static HANDLE s_telem;
+    if (!s_telem) {
+        s_telem = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, (DWORD)bytes, name);
+        if (!s_telem) return NULL;
+    }
+    void *p = MapViewOfFile(s_telem, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
+    return p;   /* NULL on failure; the caller skips fills */
+}
+
 /* A test run (an autotest.txt in the port's folder): TestVolume, and no single instance (the tests run several copies of
    the program at once, each in its own folder). */
 int pc_test_run(void) {

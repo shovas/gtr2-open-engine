@@ -1,0 +1,222 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* rfmap.c — test word "rfmap": fill the rFactor-compatible shared-memory map so an external
+   reader captures THIS engine's telemetry with the same schema as the original GTR2's
+   (AR5/AP2, unit T3: one reader, both engines). Layout: rf_shared.h — the shipped plugin's
+   v2.0.0.0 byte contract with sizeof tripwires; the block is created by plat_telem_map
+   (platforms/pc) under the plugin's own name, so tools/telemread.exe reads a port run
+   unmodified. Reads only; the map is ours alone (one writer).
+
+   Coverage (documented where a field is not wired — zero, never invented):
+   filled: time/lap/session/track, pose, orientation, velocity+accel, speed, gear, RPM,
+   engine temps, throttle/brake/steering, fuel (L), max RPM, dents, 4 wheels (rotation,
+   suspension, load, lateral force, brake temp, pressure, tread temps), ambient/track temps,
+   player + AI vehicle records (name/laps/lapDist/pos/speed/control).
+   zero: clutch input/RPM, steering arm force, wear, grip fraction, ride height, terrain name,
+   surface type (the probe's codes are TERRAIN_SOUND_*, not the spec enum), impacts, wind,
+   flags/lights, playerName/plrFileName, pathLateral/trackEdge, sector times, pit/penalty
+   counts, place. */
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+
+/* The same game-header set (and order) race_replay.c compiles with: race_internal.h is not
+   self-contained — it needs these types (RvMirror, CREW_FRONT_N, SpinWheels, GlTarget,
+   ReplayView, NetControl, ...) declared before it. */
+#include "race.h"
+#include "ai.h"
+#include "apps.h"
+#include "cockpit.h"
+#include "common.h"
+#include "controls.h"
+#include "crew.h"
+#include "display.h"
+#include "fsutil.h"
+#include "gamerand.h"
+#include "garage.h"
+#include "glview.h"
+#include "hud.h"
+#include "lang.h"
+#include "lights.h"
+#include "loadbar.h"
+#include "net.h"
+#include "netreplay.h"
+#include "objects.h"
+#include "occl.h"
+#include "particles.h"
+#include "physics.h"
+#include "prof.h"
+#include "profile.h"
+#include "rainfx.h"
+#include "replay.h"
+#include "scalar.h"
+#include "sky.h"
+#include "results.h"
+#include "season.h"
+#include "ffb.h"
+#include "rearview.h"
+#include "rfm.h"
+#include "settings.h"
+#include "shadows.h"
+#include "simthread.h"
+#include "plat.h"
+#include "port.h"
+#include "sound.h"
+#include "spotter.h"
+#include "spin.h"
+#include "splash.h"
+#include "steering.h"
+#include "stepin.h"
+#include "studio.h"
+#include "track.h"
+#include "vec3.h"
+#include "vfx.h"
+#include "water.h"
+#include "weather.h"
+#include "weather_fx.h"
+#include "camera.h"
+#include "cinema.h"
+#include "pylon.h"
+#include "drone.h"
+
+#include "rf_shared.h"   /* the map layout this tool fills (self-contained) */
+
+#include "simmath.h" /* last: the C library's transcendental functions are poisoned after it */
+#include "race_internal.h"
+
+/* From physics_internal.h — declared here so a test tool does not pull the physics' whole
+   internal header (the physrp rename does not touch these: physrp_names.h is included only by
+   the physrp window/net files, so the plain symbols link). */
+extern float g_throttle_in, g_brake_in;
+extern char g_track_name[96];
+extern float g_ambient_air, g_track_temp_off;
+
+static int g_rfmap_on;
+static rfShared g_rfmap_buf;
+static float g_rfmap_lv0[3];      /* the previous local velocity, for the accel estimate */
+static double g_rfmap_lv_t;
+static int g_rfmap_have_lv;
+
+void race_test_rfmap(int on) {
+    g_rfmap_on = on;
+    g_rfmap_have_lv = 0;
+}
+
+void race_test_rfmap_frame(void) {
+    rfShared *m;
+    RaceHud hud;
+    PhysProbe pr;
+    float p[3], r[9], v[3], lv[3], acc[3] = {0, 0, 0};
+    int i;
+
+    if (!g_rfmap_on || !g_active) return;
+    m = (rfShared *)plat_telem_map(RF_SHARED_MEMORY_NAME, sizeof(rfShared));
+    if (!m) return;
+
+    memset(&g_rfmap_buf, 0, sizeof(g_rfmap_buf));
+    phys_body(p, r, v);
+    race_hud_car(-1, &hud);
+    phys_probe_full(&pr);
+
+    /* Orientation: phys_body's rot is column-major with the columns = the car's local axes in
+       world coordinates (mbody.c: world = r[0]*lx + r[3]*ly + r[6]*lz), so oriX/Y/Z are the
+       columns — the spec's rows that convert local vectors to world by dot product. */
+    g_rfmap_buf.oriX = (rfVec3){ r[0], r[3], r[6] };
+    g_rfmap_buf.oriY = (rfVec3){ r[1], r[4], r[7] };
+    g_rfmap_buf.oriZ = (rfVec3){ r[2], r[5], r[8] };
+    /* local velocity = world velocity in car axes (the transpose) */
+    lv[0] = r[0] * v[0] + r[3] * v[1] + r[6] * v[2];
+    lv[1] = r[1] * v[0] + r[4] * v[1] + r[7] * v[2];
+    lv[2] = r[2] * v[0] + r[5] * v[1] + r[8] * v[2];
+    g_rfmap_buf.localVel = (rfVec3){ lv[0], lv[1], lv[2] };
+    /* accel estimate: the local velocity's difference over the session clock */
+    if (g_rfmap_have_lv && g_clock > g_rfmap_lv_t) {
+        float dt = (float)(g_clock - g_rfmap_lv_t);
+        if (dt > 0.0f && dt < 1.0f) {
+            acc[0] = (lv[0] - g_rfmap_lv0[0]) / dt;
+            acc[1] = (lv[1] - g_rfmap_lv0[1]) / dt;
+            acc[2] = (lv[2] - g_rfmap_lv0[2]) / dt;
+        }
+    }
+    g_rfmap_lv0[0] = lv[0]; g_rfmap_lv0[1] = lv[1]; g_rfmap_lv0[2] = lv[2];
+    g_rfmap_lv_t = g_clock; g_rfmap_have_lv = 1;
+    g_rfmap_buf.localAccel = (rfVec3){ acc[0], acc[1], acc[2] };
+
+    g_rfmap_buf.pos = (rfVec3){ p[0], p[1], p[2] };
+    g_rfmap_buf.speed = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    g_rfmap_buf.lapNumber = g_lap;
+    g_rfmap_buf.currentET = (float)g_clock;
+    strncpy(g_rfmap_buf.trackName, g_track_name, sizeof(g_rfmap_buf.trackName) - 1);
+
+    /* the player's car (the HUD's watched car is the player in these runs) */
+    g_rfmap_buf.gear = hud.gear;
+    g_rfmap_buf.engineRPM = hud.rpm;
+    g_rfmap_buf.engineMaxRPM = hud.full_rpm;
+    g_rfmap_buf.engineWaterTemp = pr.water_temp;
+    g_rfmap_buf.engineOilTemp = pr.oil_temp;
+    g_rfmap_buf.unfilteredThrottle = g_throttle_in;
+    g_rfmap_buf.unfilteredBrake = g_brake_in;
+    g_rfmap_buf.unfilteredSteering = g_steer_input;
+    g_rfmap_buf.fuel = pr.fuel;
+    g_rfmap_buf.overheating = hud.overheat ? 1 : 0;
+    for (i = 0; i < 8; i++) g_rfmap_buf.dentSeverity[i] = (unsigned char)(hud.dent[i] < 0 ? 0 : hud.dent[i] > 2 ? 2 : hud.dent[i]);
+    g_rfmap_buf.session = hud.session;
+    g_rfmap_buf.maxLaps = hud.laps_total;
+    g_rfmap_buf.lapDist = hud.lap_dist;
+    g_rfmap_buf.numVehicles = g_driving ? (long)ai_count() + 1 : 0;
+    g_rfmap_buf.gamePhase = hud.green ? 5 /* greenFlag */ : (g_driving ? 4 /* countdown */ : 0);
+    g_rfmap_buf.inRealtime = 1;
+    g_rfmap_buf.ambientTemp = g_ambient_air;
+    g_rfmap_buf.trackTemp = g_ambient_air + g_track_temp_off;
+
+    for (i = 0; i < 4; i++) {
+        rfWheel *w = &g_rfmap_buf.wheel[i];
+        w->rotation = pr.wheel_rot[i];
+        w->suspensionDeflection = pr.wheel_defl[i];
+        w->tireLoad = pr.wheel_load[i];
+        w->lateralForce = pr.wheel_lat[i];
+        w->brakeTemp = pr.brake_temp[i];
+        w->pressure = pr.pressure[i];
+        w->temperature[0] = pr.tread_zone[i][0];
+        w->temperature[1] = pr.tread_zone[i][1];
+        w->temperature[2] = pr.tread_zone[i][2];
+    }
+
+    /* the player's vehicle record (slot 0) + one per AI car */
+    {
+        rfVehicleInfo *pv = &g_rfmap_buf.vehicle[0];
+        pv->isPlayer = 1;
+        pv->control = 0;            /* the local player */
+        pv->totalLaps = (short)hud.laps;
+        pv->lapDist = hud.lap_dist;
+        pv->inPits = hud.in_pits ? 1 : 0;
+        pv->finishStatus = (signed char)hud.finish_status;
+        pv->sector = (signed char)hud.sector;
+        pv->pos = (rfVec3){ p[0], p[1], p[2] };
+        pv->localVel = g_rfmap_buf.localVel;
+        pv->localAccel = g_rfmap_buf.localAccel;
+        pv->oriX = g_rfmap_buf.oriX;
+        pv->oriY = g_rfmap_buf.oriY;
+        pv->oriZ = g_rfmap_buf.oriZ;
+        pv->speed = g_rfmap_buf.speed;
+    }
+    for (i = 0; i < ai_count() && i + 1 < RF_SHARED_MEMORY_MAX_VSI; i++) {
+        rfVehicleInfo *av = &g_rfmap_buf.vehicle[i + 1];
+        float ap[3], ar[9];
+        int laps = 0; float best = 0, prog = 0, spd = 0;
+        char name[32] = "", team[32] = "", cls[32] = "";
+        if (!ai_present(i)) continue;
+        car_ai_pose(i, ap, ar);
+        ai_timing(i, &laps, &best, &prog, &spd);
+        ai_driver(i, name, sizeof(name), team, sizeof(team), cls, sizeof(cls));
+        av->control = 1;            /* local AI */
+        strncpy(av->driverName, name, sizeof(av->driverName) - 1);
+        strncpy(av->vehicleClass, cls, sizeof(av->vehicleClass) - 1);
+        av->totalLaps = (short)laps;
+        av->lapDist = prog;
+        av->pos = (rfVec3){ ap[0], ap[1], ap[2] };
+        av->speed = spd;
+    }
+
+    memcpy(m, &g_rfmap_buf, sizeof(rfShared));   /* one copy per frame: readers see a whole struct or the last one */
+}
