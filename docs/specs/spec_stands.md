@@ -338,6 +338,8 @@ At the exit: manoeuvre from the stall if the car is nearer to it than to the gar
 
 Already right: entry through the branch `pit_to` (l. 1131–1137), stop at the stall (l. 1103–1119), limiter of the lane, wait at the exit light, rate `FuelTime[0]` and insertion / removal time.
 
+**Correction (2026-12-17, T5's forced-stop run — the table's own note says its verdicts were never re-checked one by one):** the **"Tyres at the pit: Missing"** verdict did not reproduce. The service in `ai_pits.c` (its header at l. 1188: *"wheel's tyre made new (tread 1, cold), the repair of the car's menu done … only the fuel flows during the service"*) changes all four tyres, repairs and refuels at a stop — observed end-to-end on AI 0 in one forced stop (`evidence/journey/t5_run1.md`): tread **0.9974 → 1.0000**, aero drag excess **0.34 → 0.17** (the `aihit` damage repaired), fuel **5.7 → 10.0 L**, and the race results XML's `<Pitstops>1</Pitstops>` for six cars. What §5 still correctly flags is the **decision** side (which cars ask for a stop and when) and the **duration model** (`FuelTime[1]/[4]`, `TireTime[2]`, damage time) — T5's stop was triggered by the test words, not by those thresholds.
+
 ---
 
 ## 6. Advised order of implementation

@@ -1,5 +1,30 @@
 # Knowledge Changelog
 
+## 2026-12-17 04:54:00 -0500
+
+- **Unit T5 DONE — M4/AN2's pit journey: the service's three outputs observed as numeric
+  state in one stop.** AI 0's forced stop (`aipit`+`aihit` armed at the race's Drive):
+  fuel **5.7 → 10.0 L**, tread **0.9974 → 1.0000** (`ai_pits.c:1188`: *"wheel's tyre made new
+  (tread 1, cold), the repair … only the fuel flows"*), aero `dx` **0.34 → 0.17**, race XML
+  `<Pitstops>1` ×6; T4's checker still PASS on the same run (journey unaffected). Evidence:
+  `evidence/journey/t5_run1.md`, pre-registration `t5_preregister.md` (trigger `faf5046`
+  before the run, detection `02198a7` before the result), raw mirrored to
+  `${TMPDIR}/open-gtr2/evidence/journey/run_m4_1/`. **Two gates solved on the way** (both
+  recorded in `faf5046`): (1) the stage machine is nav-held for a click-through load
+  (`autotest_frame:1819` → `autotest_menus_held` only), so `autotest_loaded` never armed
+  `stage==2` — the gate every pit/tyre/AI test word checks; the journey sets `stage=2` and
+  clears `g_navtest` at its first Drive (NT_STOP is unreachable — the script freezes while
+  driving). (2) `pittest`/`aiwear`/`aihit`/`aipit` start their clocks at the FIRST green —
+  parse-armed they fire in practice; the journey arms them only when driving kind 7.
+  **Limitations recorded:** the player's `pittest` doesn't service under AI control (the AI's
+  per-tick `phys_state` sync clobbers `phys_set_fuel`/`phys_set_tyre_wear`, and the placement
+  aborts — `stop 2 -> 0`, *"the lane left"*); the animated crew is content-absent on both
+  sides (no `STARTBOX.GMT`/`PITS.MAS` in either install's `GameData/Scripts/`); spec_stands
+  §5's **"Tyres at the pit: Missing"** verdict corrected with this run's evidence (its own
+  note says verdicts were never re-checked) — what §5 still correctly flags is the decision
+  side (natural thresholds) and the duration model. Milestones: **M4 [x]**, **AN2 [x]**,
+  inventory row 8 → V-I, DoD M1–M4 reached.
+
 ## 2026-12-17 04:14:00 -0500
 
 - **Unit T4 DONE — M3/AN2's full player journey: one regression test, five assertions, PASS.**

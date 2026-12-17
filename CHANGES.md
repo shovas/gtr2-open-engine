@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-17 04:54:00 -0500
+
+- **Pit stops verified end-to-end in a real race session — refuel, tyre change and repair in one observed stop.** In a full race weekend run, a pitting car's service was measured as state (not messages): fuel **5.7 → 10.0 L**, tyre tread **0.9974 → 1.0000** (four new tyres), aero damage **0.34 → 0.17** repaired, and the result persisted as **`<Pitstops>1` for six cars** in the race results file — the milestone's acceptance (M4) with the journey regression test still passing. The run also documents two honest limits: the animated pit crew cannot be built from the shipped content (**the original's install ships no `STARTBOX.GMT` either** — inherited, both sides), and a scripted player-car stop doesn't service while the AI drives that car (the AI's state sync overwrites the test writes; recorded as a follow-up).
+
 ## 2026-12-17 04:14:00 -0500
 
 - **A complete GTR2 race weekend now runs end-to-end and persists its results — proven by a new regression test.** A scripted player journey drives **practice → qualifying → warm-up → race** through the game's actual menus (Race Weekend click-through, session ticks pressed as a player would, abbreviated sessions, a limited 6-car field), with every session transition, the race finish, and the return to the main menu asserted — and **four results files written in the game's own format** (one per session, `…-NN{S1,SQ,SW,SR}.xml` + the `BatchTemplate` grids, positions contiguous, the player classified, the race grid taken from the qualifying). The single-command check (`scripts/m3_journey_check.py`) passes all five pre-registered assertions. This closes the long-standing "implemented but never run here" gap for race finish + results (the capability inventory's rows 10–11 move to verified): four earlier attempts failed only on harness faults — each triaged against the game's specifications, **no engine defect found**.
