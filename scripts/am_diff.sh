@@ -328,13 +328,17 @@ PYEOF
     say "run $i: speed dash found in view $speedview"
     # --- the timed run: record, then hold A 14 s; t0 comes from the speed trace ---
     if [ "$MODE" = brake ]; then
-      # T6 / AM2 row 2: full throttle ~10 s (past 100 km/h), release, FULL brake to
-      # standstill — the brake key is scan code 44 = X ("Control - Brake=(0, 44)" in the
-      # profile); measured from the shared map at $TELMHZ, no video/digit reading needed.
-      orig_key a 10
+      # T6 / AM2 row 2: full throttle just past 100 km/h (the grid->T1 straight is ~160 m —
+      # a 170 km/h run cannot stop inside it; port protocol v3 releases at ~105-110), release,
+      # FULL brake to standstill — the brake key is scan code 44 = X ("Control - Brake=(0,
+      # 44)" in the profile); measured from the shared map at $TELMHZ, no video/digit reading.
+      # A 9 s: the original's lights delay is absorbed (its green lands ~4-5 s in, ~4 s of
+      # driving -> ~105-110, matched with the port's release-at-15); verified per run from
+      # the CSV peak (>=100) and t100 >= release in the judgment.
+      orig_key a 9
       sleep 1
       orig_key x 6
-      say "run $i: brake sequence done (A 10 s -> X 6 s)"
+      say "run $i: brake sequence done (A 9 s -> X 6 s)"
       parse_original_brake "$i"
     else
       mkdir -p "$EV/original/frames_run$i"
