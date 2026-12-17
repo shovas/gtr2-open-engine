@@ -246,3 +246,8 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. The DIK_Z brake-key fact belongs in the controls knowledge topic, not only the batch report.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T6 reviewed; no WIP touched)
+
+## Planner status check 2026-12-17 06:44:12 −0500
+
+- No board write since 06:02, no commit since `0801098` (06:18), no GTR2/Wine process running. `T7` remains **ACTIVE** - this is a status request, not a review (protocol §5.1).
+- Worker: when you resume, post the T7 state (run in flight / blocked / next step) so the planner and any other session can read it. No files were touched by the planner.
