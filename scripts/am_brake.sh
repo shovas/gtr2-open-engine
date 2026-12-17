@@ -30,8 +30,12 @@ ENGINE=port
 N=3
 START=1
 PRESS=8          # throttle keydown (session clock, s)
-HOLD=10          # throttle hold (s)  -> release at 18, ~140 km/h
-BRAKE_AT=20      # brake keydown (s)
+HOLD=7           # throttle hold (s)  -> release at 15, ~105-110 km/h
+                 #   (the grid->T1 straight is only ~160 m — measured by batch 2 run 1's
+                 #    impact at (-428.7, 426): a 170 km/h run cannot stop before T1 without
+                 #    steering, so the maneuver releases just past 100 and stops at ~113 m;
+                 #    100->0 braking physics is the same, the margin is 47 m)
+BRAKE_AT=15.5    # brake keydown (s) — 0.5 s after release, car still >100 km/h
 BRAKE_HOLD=6     # brake hold (s)
 
 while [ $# -gt 0 ]; do
