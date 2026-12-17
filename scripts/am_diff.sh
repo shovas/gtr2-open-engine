@@ -177,9 +177,13 @@ seg = [r for r in rows if r[0] >= ONSET]
 if len(seg) < 8:
     (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(seg)}" + chr(10)); print(f"  SHORT_WINDOW n={len(seg)}"); sys.exit(0)
 t0, x0, z0, _ = seg[0]
-pre = [r for r in rows if ONSET - 1.5 <= r[0] < ONSET]
-if len(pre) >= 2:
-    hx, hz = pre[-1][1]-pre[0][1], pre[-1][2]-pre[0][2]
+# The start heading = the window's OWN initial tangent (batch 7's SINGULAR_FIT lesson:
+# once the onset sits past the turn-in transient, any pre-onset window still contains the
+# turn, so a pre-derived heading is a turn tangent — the lateral axis then misfires and the
+# window collapses to a near-straight stub). The first ~0.1 s of the window gives the
+# local direction; the lateral offset is the deviation from IT (r(1-cos) for a circle).
+if len(seg) >= 3:
+    hx, hz = seg[2][1]-seg[0][1], seg[2][2]-seg[0][2]
 else:
     hx, hz = 1.0, 0.0
 hl = math.hypot(hx, hz) or 1.0
