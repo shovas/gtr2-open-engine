@@ -173,8 +173,12 @@ if mode != "accel":
     # The track: the port side picks TRACK (4Imol for brake, 4Monza for coast — the long
     # straight); the original reads its track from the profile's Track File/Description keys.
     if mode == "coast":
-        edits.append((re.compile(rb'\nTrack File="[^"]*"'), b'\nTrack File="GAMEDATA\\LOCATIONS\\MONZA\\4MONZA.TRK"'))
-        edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Monza"'))
+        # RESTORE the known-good Imola values: writing Monza here CRASHED the game at the
+        # session's PlayerFile::Restart (minidumps 06:18:08/06:24:18, trace.txt stops at
+        # plrfile.cpp:3833 -> the session never went live: no telemetry map, dead keys).
+        # Monza is picked through the summary's CIRCUIT button instead (the UI path below).
+        edits.append((re.compile(rb'\nTrack File="[^"]*"'), b'\nTrack File="GAMEDATA\\LOCATIONS\\Imola\\4Imol.TRK"'))
+        edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Imol"'))
     else:
         edits.append((re.compile(rb'\nTrack File="[^"]*"'), b'\nTrack File="GAMEDATA\\LOCATIONS\\IMOLA\\4IMOL.TRK"'))
         edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Imol"'))
@@ -221,6 +225,34 @@ PYEOF
     done
     ocrw "$EV/original/run${i}_summary.png" | tr 'A-Z' 'a-z' | grep -q distance \
       || fail "run $i: not on summary after 3 attempts"
+    if [ "$MODE" = coast ]; then
+      # Pick Monza through the UI (the crash-free path — see the PLR edit note above): the
+      # summary's CIRCUIT button (gtr2ui.mnu: SUMMARY_GRANDPRIX, GENERIC_BUTTON_NORMAL
+      # Position=(392,51) Caption="CIRCUIT") opens the track select; click the Monza row
+      # (tesseract TSV gives the word box), then verify the summary reads Monza.
+      mv_ 432 61; clk; sleep 2.5
+      orig_shot "$EV/original/run${i}_trkselect.png"
+      MONXY=$(tesseract "$EV/original/run${i}_trkselect.png" stdout tsv 2>/dev/null \
+        | awk -F'\t' 'tolower($12) ~ /monza/ && $11 > 20 {printf "%d %d", $7 + $9/2, $8 + $10/2; exit}')
+      if [ -z "$MONXY" ]; then
+        say "run $i: Monza row not found on the track select — retrying OCR once"
+        sleep 1.5
+        orig_shot "$EV/original/run${i}_trkselect2.png"
+        MONXY=$(tesseract "$EV/original/run${i}_trkselect2.png" stdout tsv 2>/dev/null \
+          | awk -F'\t' 'tolower($12) ~ /monza/ && $11 > 20 {printf "%d %d", $7 + $9/2, $8 + $10/2; exit}')
+      fi
+      [ -n "$MONXY" ] || fail "run $i: no Monza row on the track select — dump run${i}_trkselect*.png"
+      mv_ ${MONXY% *} ${MONXY#* }; clk; sleep 2
+      orig_shot "$EV/original/run${i}_picked.png"
+      if tesseract "$EV/original/run${i}_picked.png" stdout --psm 6 2>/dev/null | grep -qi "distance\|continue"; then
+        say "run $i: back on the summary after the pick (auto-closed) at ($MONXY)"
+      else
+        tesseract "$EV/original/run${i}_picked.png" stdout --psm 6 2>/dev/null | grep -qi monza \
+          || say "run $i: WARNING 'Monza' not OCR-confirmed — the map's track field in the chain output decides"
+        orig_key Escape; sleep 1.5   # the list stayed open: back to the summary
+        say "run $i: circuit picked via the UI at ($MONXY), escaped back"
+      fi
+    fi
     # untick EVERY extra session (practice x2, qualifying x2, warmup) so the RACE is the
     # first session -> standing grid start on the main straight (0-100 needs a straight line;
     # the pit-exit start drove into the wall at ~58 km/h in all three first attempts).
