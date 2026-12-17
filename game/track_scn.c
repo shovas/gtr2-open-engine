@@ -721,6 +721,14 @@ static void trigger_close(const Frame *f, MeshReq *reqs, int first, int count) {
         q->trigger = f->resp ? bit : 0;
     }
     g_sinst[f->inst].trigger = 1;
+    {
+        char line[192];
+        int matched = 0;
+        for (r = first; r < count; r++) if (reqs[r].inst == f->inst) matched++;
+        snprintf(line, sizeof(line), "t9probe: trigger_close %s inst=%d resp=%d bit=0x%x reqs_matched=%d",
+                 f->name ? f->name : "?", f->inst, f->resp, (unsigned)bit, matched);
+        glview_log(line);
+    }
 }
 
 typedef struct ScnRead {
@@ -1235,7 +1243,13 @@ static void scn_mesh_line(ScnRead *rd, Frame *top, const char *p) {
         str_copy(q->blot, sizeof(q->blot), blot);
     }
     q->recv = (uint8_t)(recv && drawn ? (top->moveable ? 2 : 1) : 0);
-    if (q->file[0] && lod[0] <= 0.0f && (drawn || coll || hat || object || made || q->special2 > 0)) {
+    /* T9 (the Monza no-lap stall): the five named triggers' meshes are kept whatever their
+       CollTarget — at retail 4Monza they are Render=False CollTarget=False and were dropped
+       here (scg_note_unread), so trigger_close found no request to mark and no plane was ever
+       made (log: "triggers 0", trig_hit=0, line/sectors -1.0, no lap could count). Imola's
+       CollTarget=True meshes passed through coll; the name is the trigger's identity
+       (spec_collisions_joueur 27: found by name, "whatever their lines"). */
+    if (q->file[0] && lod[0] <= 0.0f && (drawn || coll || hat || object || made || q->special2 > 0 || trigger_for(top->name))) {
         q->flags = (top->sky ? MESH_SKY : 0) | (hat ? MESH_HAT : 0) | (coll && !top->sky ? MESH_COLL : 0) | (drawn ? 0 : MESH_HIDDEN);
         q->trigger = 0;
         top->req = (*rd->count)++;
