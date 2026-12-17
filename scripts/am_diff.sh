@@ -117,14 +117,12 @@ else:
         for r in csv.DictReader(f):
             rows.append((float(r["et"]), float(r["x"]), float(r["z"]), float(r["speed"])))
 if not rows:
-    (outdir/"result.txt").write_text("NO_ROWS
-"); print("  NO_ROWS"); sys.exit(0)
+    (outdir/"result.txt").write_text("NO_ROWS" + chr(10)); print("  NO_ROWS"); sys.exit(0)
 ONSET = float(os.environ.get("CORNER_ONSET", "14.5"))
 HALF_W = float(os.environ.get("CORNER_HALFW", "6.0"))
 seg = [r for r in rows if r[0] >= ONSET]
 if len(seg) < 8:
-    (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(seg)}
-"); print(f"  SHORT_WINDOW n={len(seg)}"); sys.exit(0)
+    (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(seg)}" + chr(10)); print(f"  SHORT_WINDOW n={len(seg)}"); sys.exit(0)
 t0, x0, z0, _ = seg[0]
 pre = [r for r in rows if ONSET - 1.5 <= r[0] < ONSET]
 if len(pre) >= 2:
@@ -139,8 +137,7 @@ for r in seg:
     if abs(dx*(-hz) + dz*hx) > HALF_W: break
     win.append(r)
 if len(win) < 8:
-    (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(win)}
-"); print(f"  SHORT_WINDOW n={len(win)}"); sys.exit(0)
+    (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(win)}" + chr(10)); print(f"  SHORT_WINDOW n={len(win)}"); sys.exit(0)
 n = len(win)
 Sx=Sz=Sxx=Szz=Sxz=Sx2z=Sz2x=Sx3=Sz3=Sx2=Sz2=0.0
 for _,x,z,_ in win:
@@ -170,8 +167,7 @@ a_lat=vbar*vbar/r
 ok = resid<0.1*r and abs(vbar*3.6-60)<=10
 out=(f"n={n} window_t={win[0][0]:.2f}..{win[-1][0]:.2f} r={r:.2f} m resid={resid:.3f} "
      f"vbar={vbar*3.6:.1f} km/h a_lat={a_lat:.3f} m/s2 ({a_lat/9.81:.3f} g) valid={'yes' if ok else 'NO'}")
-(outdir/"result.txt").write_text(out+"
-"); print("  "+out)
+(outdir/"result.txt").write_text(out + chr(10)); print("  "+out)
 PYEOF
 }
 
