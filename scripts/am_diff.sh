@@ -324,8 +324,16 @@ PYEOF
       fi
       orig_key Shift_L; sleep 1.2
     done
-    [ -n "$speedview" ] || fail "run $i: no view with a lit speedo — dump run${i}_view*.png exist"
-    say "run $i: speed dash found in view $speedview"
+    if [ -z "$speedview" ]; then
+      if [ "$MODE" = brake ]; then
+        # brake mode measures from the shared map — the speedo view is accel's digit method
+        say "run $i: no lit speedo view — fine for brake (the shared map is the instrument)"
+      else
+        fail "run $i: no view with a lit speedo — dump run${i}_view*.png exist"
+      fi
+    else
+      say "run $i: speed dash found in view $speedview"
+    fi
     # --- the timed run: record, then hold A 14 s; t0 comes from the speed trace ---
     if [ "$MODE" = brake ]; then
       # T6 / AM2 row 2: full throttle just past 100 km/h (the grid->T1 straight is ~160 m —

@@ -89,8 +89,6 @@ EOF
   grep -m1 "cmd: test item" "$OUT/log.txt" | sed 's/^/  /' || true
 done
 
-say "parsing (telemetry-first, 20 Hz map, both crossings interpolated — one parser for
-both engines: tools/am_brake_parse.py, csv-module so the quoted track field's comma"
-     "cannot break the rows)"
+say "parsing (telemetry-first, 20 Hz map, both crossings; shared csv-module parser: tools/am_brake_parse.py)"
 python3 "$REPO/tools/am_brake_parse.py" "$EV/port" --n "$N" --start "$START" --engine port
 say "done: $EV/port/result.txt"
