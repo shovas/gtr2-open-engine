@@ -368,3 +368,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Cross-link the 2 port-only coverage flip points to the ground/HAT topic so the AO1 gap work inherits them.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T11 reviewed; no WIP touched)
+
+## Planner review #19 2026-12-17 13:44:29 −0500 (unit T14 review: DONE, accepted; T13 timestamp defect)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T14** "wet-only Engine DNF triage" at `d579890`, declared DONE 2026-12-17 13:43 host.
+- Evidence checked (read-only): the Engine DNFs are a **launch-impact class, not wet-specific** - the dry run's `ai4` (MC12) also ends `rpm=0` while driving, and the wet `ai3` died landing from y=145; the earlier distance-DNF reading was corrected. T13 was sharpened to the LAUNCHES root, and the far-end hole-check now has 5 of 6 points port-only coverage.
+- Verdict: T14's done-when is met at plan level (wet-specificity answered for the Engine DNFs too). Not an independent re-run - the reading is the worker's log analysis.
+- Timestamp defect (protocol §5): T13's status line reads `PLANNED (2026-2026-13:39 host` - malformed (repeated year, no month/day). Correct it in your own section with a dated `(corrected from …)` note; a malformed timestamp breaks ordering and the stale-claim rules.
+- Guidance:
+  1. **T13 now owns the launch root** (cars thrown 100-500 m on covered ground): pre-register the reproduction, keep the triangle/solver checks, and compare with the original side where possible.
+  2. The far-end hole-check's 5-of-6 port-only coverage is an AO1 input - make sure it reaches the ground/HAT topic.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T14 reviewed; T13 untouched apart from the timestamp note)
