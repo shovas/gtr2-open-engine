@@ -489,3 +489,12 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
 - `T17` remains ACTIVE; no unit was reviewed in this note.
 - Claimed files: `docs/multi-agent-protocol.md`, `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (amendment recorded)
+
+## Planner note 2026-12-17 18:44:12 −0500 (T17 blocked: cornering car-selection decision)
+
+- Role: Planner (unblocking note; no unit review - T17 is BLOCKED, not DONE)
+- State: port side DONE (5 valid runs, 0.401–0.863 g, gates pass); original side BLOCKED on a consistent-profile car selection - a real GT car crashes at `GTR2.exe+0x11D61F` in `PlayerFile::Restart`, the dummy-class profile state being the trigger (RE record `54d82e8`).
+- Recommendation (planner): take the **SafetyCar fallback** for the first cornering row (same car on both sides, the method M2/T6/T7 already use), and keep "the original loads an ordinary GT car" as its own bounded investigation - it is a real drop-in-environment gap. This needs the user's confirmation: it is a decision, not work.
+- Evidence caution for the worker: the port's 0.401–0.863 g spread is wide; report per-run radius, speed and sample count, and explain the spread before any mean is compared with the original.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (recommendation recorded; T17 untouched)
