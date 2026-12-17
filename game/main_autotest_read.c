@@ -649,6 +649,7 @@ static void autotest_read_log_words(const char *text) {
         g_auto.next_at = t ? (float)atof(t + 7) : 0;
         t = strstr(text, "journey");
         g_auto.journey = t ? 1 : 0;
+        g_auto.forcepit = strstr(text, "forcepit") != 0;
         if (g_auto.journey) {
             /* The journey rides the gtr2nav click-through (k_gtr2nav) so the weekend loads through the
                Race Weekend page — its session ticks (practice, qualifying, warm-up, race) are what a

@@ -1959,13 +1959,15 @@ static void autotest_monitor_frame(ProgramState *state) {
                    autotest_log (the pit/tyre/AI test words live behind it). The script's own NT_STOP
                    may never be reached — it freezes while driving — so the journey ends it here. */
                 g_navtest = 0;
-                /* The race's pit tests (M4/AN2), armed HERE and not as parse words: all three gate
-                   on the first green, so parse-armed they would fire in practice. At the race's Drive
-                   their clocks start with the race's own green — pittest: the player's car 5 L +
-                   worn tyres placed on its box with the stop (refuel + tyre change, the stop logged
-                   every second for 120 s); aipit: every AI car asks for a stop (the driven lane, the
-                   animated crews); aihit: AI 0's aero damage, so its stop carries the repair. */
-                if (kind == 7) {
+                /* The race's pit tests (M4/AN2), armed HERE and only with the "forcepit"
+                   word — T5's autotest carries it, T8/M5's wet journey must NOT (its stops
+                   are the natural wet-tyre decision). Parse-armed they would fire in
+                   practice's first green; at the race's Drive their clocks start with the
+                   race's own green — pittest: the player's car 5 L + worn tyres placed on
+                   its box with the stop (refuel + tyre change, logged every second for
+                   120 s); aipit: every AI car asks (the driven lane, the crews); aihit:
+                   AI 0's aero damage, so its stop carries the repair. */
+                if (kind == 7 && g_auto.forcepit) {
                     g_auto.pittest = 1;
                     g_auto.aipit = 1;
                     g_auto.aihit = 1;
