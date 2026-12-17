@@ -58,7 +58,7 @@ void autotest_open_pages(const char *list) {
 
 /* NT_NAME puts a name in the new profile's box (navtest: the current profile's, in capitals; proftest: the test
    profile's). */
-enum { NT_LOG, NT_KEY, NT_CODE, NT_OPEN, NT_PRESS, NT_TAP, NT_ADJUST, NT_FN, NT_NAME };
+enum { NT_LOG, NT_KEY, NT_CODE, NT_OPEN, NT_PRESS, NT_TAP, NT_ADJUST, NT_FN, NT_NAME, NT_STOP };
 typedef struct NavStep {
     int type;
     const char *arg;
@@ -753,6 +753,9 @@ static const NavStep k_gtr2nav[] = {
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
     {NT_LOG, "waiting for the load", 0, 0, 0, 0},
+    /* The "journey" word (AN2/M3) takes over here: the weekend is loaded at its monitor and the journey's
+       state machine drives every session itself; without the word the walk below runs as always. */
+    {NT_STOP, "journey takes over", 0, 0, 0, 0},
     /* The weekend's sessions walked to the race: GTR2's monitor has Next Session (no Finish Session button in its
        menu), Practice -> ... -> Race; an extra press at the race only says "No more sessions". */
     {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},
@@ -1143,6 +1146,16 @@ unsigned navtest_frame(Nav *nav, int *cursor_x, int *cursor_y, int *tap) {
     }
     case NT_FN:
         steps[step].fn();
+        break;
+    case NT_STOP:
+        /* The "journey" word stops the click-through at the loaded weekend's monitor: its state
+           machine then drives the sessions (main.c). Without the word the walk to the race
+           continues as gtr2nav always did. */
+        if (g_auto.journey) {
+            log_line("navtest: journey takes over at the monitor");
+            g_navtest = 0;
+            return keys;
+        }
         break;
     case NT_ADJUST: {
         const Gizmo *g = shown_gizmo(steps[step].arg);

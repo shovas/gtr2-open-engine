@@ -523,6 +523,14 @@ static void autotest_read_drive_test_words(const char *text) {
 
 /* The test words of the test day, the logs and the pictures: testday, simlog, soundlog, nopad, porttexts, the pad's
    log, clocktest, tomonitor, shotevery and the rain maps. */
+/* The "journey" word's transition log (AN2/M3): every Next Session records the kinds it moved
+   between — the card's session-transition evidence (kinds 1-4 practice, 5 qualifying, 7 race). */
+static void journey_next(int from_kind, int to_kind) {
+    char line[96];
+    snprintf(line, sizeof(line), "journey: session %d -> %d", from_kind, to_kind);
+    log_line(line);
+}
+
 static void autotest_read_log_words(const char *text) {
     {
         const char *t;
@@ -634,6 +642,16 @@ static void autotest_read_log_words(const char *text) {
         g_auto.crew_next = t ? (float)atof(t + 9) : 0;
         t = strstr(text, "nextat=");
         g_auto.next_at = t ? (float)atof(t + 7) : 0;
+        t = strstr(text, "journey");
+        g_auto.journey = t ? 1 : 0;
+        if (g_auto.journey) {
+            /* The journey rides the gtr2nav click-through (k_gtr2nav) so the weekend loads through the
+               Race Weekend page — its session ticks (practice, qualifying, warm-up, race) are what a
+               direct `track=` load skips (quick race runs the race alone, build_sessions). The script's
+               NT_STOP step ends it at the loaded monitor; the journey's state machine (main.c) drives. */
+            race_set_next_hook(journey_next);
+            g_navtest = 14;
+        }
         t = strstr(text, "moncam=");
         g_auto.mon_cam = t ? atoi(t + 7) : -1;
         t = strstr(text, "escmenu=");
