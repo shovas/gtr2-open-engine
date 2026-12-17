@@ -1,0 +1,7 @@
+track=4Imol
+veh=03064_NGT_PORSCHE_GT3.car
+journey
+sesmins=0.5
+laps=1
+opponents=6
+carlog

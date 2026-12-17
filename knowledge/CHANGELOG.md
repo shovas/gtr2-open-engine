@@ -1,5 +1,31 @@
 # Knowledge Changelog
 
+## 2026-12-17 04:14:00 -0500
+
+- **Unit T4 DONE — M3/AN2's full player journey: one regression test, five assertions, PASS.**
+  `scripts/m3_journey_check.py` on run 5 (`c4565f7`): transitions `1→5→6→7`, four session XMLs
+  × 7 drivers (contiguous positions, player P7, race grid from qualifying), `journey: DONE at the
+  main menu` — `PASS (transitions, finish+menu, XMLs, positions, player)`, rc=0. Raw evidence:
+  `${TMPDIR}/open-gtr2/evidence/journey/run5/` (log, 4 XMLs + BatchTemplates, checker output;
+  mirrored), summaries in `evidence/journey/`. **Spec anchors used:** spec_seances 3.4 (No AI
+  Control 1 keeps the player in the car — Escape→Exit To Monitor is the player's own way out),
+  spec_menus_seance_options 3.1 (results written at Next Session / LEAVE TRACK) + 3.2 (file
+  naming `-NN SR` etc.), race.c `build_sessions` (quick race = race-only: `w->run[]` gated on
+  `nav_game_mode() != GAME_MODE_QUICKRACE`; ticks read from the PLR's `Run *` keys — the
+  inherited install profile carries them 0), `mode_opponents` → `APP_SPINBOX_GAMEOPT_OPPONENTS`
+  = **"QUICK Opponents"** (the one field-count setting for every mode; applied at parse time
+  because `autotest_start` is held while a nav script runs). **Harness lessons (code-map
+  findings):** `apps_button` is a BUTTON dispatcher — checkboxes and `APP_BUTTON_NEXTSESSION`
+  fall through it silently (`session_button` = multiplayer only; `apps_button` returns at
+  `if (!rs) return 0` outside a career) — the working press is `shown_gizmo + gizmo_box +
+  apps_click` (where a tap lands; `apps_input.c:165` steps `SET_CHECK`, `:229` runs
+  `race_next_session`); `autotest_monitor_frame` runs from `requests_frame` (menu path) while
+  the in-car words live in `driving_tests` — a journey's in-car logic must go there; a nav
+  script's steps pause while driving (`menus_pointer` not called) and resume at the next
+  monitor visit. Five runs, four triages (all HARNESS/spec-faithful, **no engine deficiency**):
+  full tables in `evidence/journey/t4_runs.md`; the `journey` word rides `k_gtr2nav` with a new
+  `NT_STOP` step (plain `gtr2nav` unchanged) and has a stuck guard (same kind driven 3× → stop).
+
 ## 2026-12-17 01:32:00 -0500
 
 - **Unit T3 DONE — the writer→reader round-trip: ONE reader, BOTH engines.** `game/rfmap.c`

@@ -1,0 +1,10 @@
+Run 5 (v5 = c4565f7) full card, host clock 2026-12-17 04:09:16 -0500:
+checker: PASS (transitions 1->5, 5->6, 6->7; 4 XMLs x 7 drivers; race player P7 + grid; DONE at menu)
+2026_12_17_04_00_25-56S1.xml
+2026_12_17_04_01_26-83SQ.xml
+2026_12_17_04_02_27-20SW.xml
+2026_12_17_04_05_33-80SR.xml
+BatchTemplateS1.ini
+BatchTemplateSQ.ini
+BatchTemplateSR.ini
+BatchTemplateSW.ini

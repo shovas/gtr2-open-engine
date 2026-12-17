@@ -1,0 +1,8 @@
+  transitions: ['1->5', '5->6', '6->7']
+  results XMLs: 4 in dist/rfpc/run/m3_journey/UserData/Log/Results
+  session XML 2026_12_17_04_00_25-56S1.xml: 7 drivers
+  session XML 2026_12_17_04_01_26-83SQ.xml: 7 drivers
+  session XML 2026_12_17_04_02_27-20SW.xml: 7 drivers
+  race XML 2026_12_17_04_05_33-80SR.xml: 7 drivers, player at P7, grid present
+M3 JOURNEY CHECK: PASS (transitions, finish+menu, XMLs, positions, player)
+rc=0

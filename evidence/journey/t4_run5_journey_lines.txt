@@ -1,0 +1,20 @@
+session: Practice 1 begins (type 1, 6 AI)
+journey: driving session kind 1
+journey: the AI takes the car of session kind 1 at 5.02 s
+journey: session kind 1 ended, next pressed
+journey: session 1 -> 5
+session: Qualifying begins (type 5, 6 AI)
+journey: driving session kind 5
+journey: the AI takes the car of session kind 5 at 10.05 s
+journey: session kind 5 ended, next pressed
+journey: session 5 -> 6
+session: Warmup begins (type 6, 6 AI)
+journey: driving session kind 6
+journey: the AI takes the car of session kind 6 at 15.07 s
+journey: session kind 6 ended, next pressed
+journey: session 6 -> 7
+session: Race begins (type 7, 6 AI); start standing, start location 0, walkthrough 1, reconnaissance 0
+journey: driving session kind 7
+journey: the AI takes the car of session kind 7 at 20.10 s
+journey: the race finished, results written, back to the main menu
+journey: DONE at the main menu
