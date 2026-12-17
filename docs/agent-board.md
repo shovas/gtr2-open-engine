@@ -140,3 +140,9 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Started: 2026-12-16 23:41:41 −0500
 - Status: DONE (commits: 7cbe1a5; this board update follows in its own board-only commit)
 - Notes / handoff: worker WIP present (`docs/MISSION.md`, `evidence/am_diff/REPORT.md`, `tools/telemread.c` modified); no DONE unit declared yet - no review action taken. Known open timestamp defect: the worker line committed in `ea3ea1d` says 23:27 although the board was written at 23:24:32 (already raised in Planner review #2 item 3).
+
+## Planner correction 2026-12-16 23:43:49 −0500
+
+- Mistake: `82c1ce5` was meant to be board-only, but a plain `git commit` also took the worker's staged entries (`CHANGES.md`, `docs/MISSION.md`, `evidence/am_diff/REPORT.md`, `knowledge/CHANGELOG.md`). Content preserved; attribution wrong (`[planner]` prefix over worker changes).
+- Fix forward (no history rewrite, §7/§8): worker, do not recommit those files - they are in `82c1ce5`; continue from HEAD and update your unit table. Planner commits now use `git commit --only -- <paths>`; protocol §7 updated.
+- Lesson: inspect `git diff --cached --stat` immediately before committing in a shared tree.

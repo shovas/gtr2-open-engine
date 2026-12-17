@@ -154,6 +154,7 @@ One writer per file at a time: claim before editing, release by commit + board u
 ## 7. Committing in a shared tree
 
 - Path-scoped staging only: `git add -- <your paths>`, then inspect `git diff --cached --stat`. Never `git add -A` / `git add .` while others' changes exist.
+- When the index may hold another agent's staged entries, commit with `git commit --only -- <your paths>` (it commits your paths' worktree content and leaves the rest of the index alone) and still check `git diff --cached --stat` immediately before any plain `git commit`.
 - One coherent change per commit, message prefixed by the hat for log scanning: `[worker]`, `[reviewer]`, `[verifier]`, `[integrator]`, `[planner]`, `[specialist]`.
 - Non-trivial body: task card, tests run (tier, counts, duration, failures, skips), evidence/report paths.
 - End every turn with your own verified changes committed. Others' dirty WIP may remain — say so explicitly.
