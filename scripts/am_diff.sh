@@ -461,6 +461,10 @@ PYEOF
       orig_key s; sleep 2.5
       orig_shot "$EV/original/run${i}_pre3.png"
       orig_key a 0.3
+      # T17: the stalled engine AUTO-CRANKS ~1.2 s after the throttle press (the brake
+      # section's own note) — the shot right after the tap raced the crank and reported
+      # "engine still dead" twice on the corner batch. Wait it out before the shot.
+      sleep 1.5
       orig_shot "$EV/original/run${i}_probe3.png"
       if compare -metric AE -fuzz 5% "$EV/original/run${i}_pre3.png" "$EV/original/run${i}_probe3.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
         say "run $i: restarted OK (probe3 moved) — braking back"
