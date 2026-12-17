@@ -163,3 +163,18 @@ the keep-condition change only adds requests where none were kept before.
 
 The `t9probe:` lines are temporary triage instrumentation (removed after this verification);
 the `scan tested/…/trig_hit` counters ride the existing `ai aiw:` note permanently.
+
+## Regression tier (reviews #13.1, #14.1, guidance #15.2) — ALL GREEN (2026-12-17 12:33, unit T12)
+
+| Check | Evidence | Verdict |
+|---|---|---|
+| Different-track smoke | GTR2 quick smoke `3Donington`, PASS 1/1 in 90 s (`green=1 begin=1 crash-track=0 nan-pose=0`; `ai_lap_max=0` expected — a Donington lap exceeds the 90 s window). Log: `${TMPDIR:-/tmp}/open-gtr2/evidence/journey/t9_smoke_quick.log` | PASS |
+| Imola control at the post-strip HEAD | `t9_imola_ctrl`: race greened 10.13 s; **`line at 4920.1 / sector 1 1349.5 / sector 2 3219.2` — identical to every pre-fix Imola run**; `scan tested=947 br_skip=177 next_skip=0 trig_hit=3`; laps count (17,019 carlog lines at lap≥1, field to lap 3 at record time); **all three grids byte-identical to the pre-fix runs** (`ground 28958, walls 29235, triggers 10` — m5_wet/m3_journey/m4_pits all the same) | PASS |
+| RF1 control (shared trigger code) | `smoke_rf1_wine.sh --mode quick`: PASS 1/1 in 151 s on Toban Long — `green=1 crash-track=0 nan-pose=0`, **`ai_lap_max=1`** (an AI completed a lap through the shared `trigger_close`/keep path). Log: `${TMPDIR:-/tmp}/open-gtr2/evidence/journey/t12_rf1_smoke.log` | PASS |
+| (a) non-collidable trigger meshes stay non-collidable | Monza's collision note post-fix: `ground 40797, walls 111585` — **identical to pre-fix run 4**; the 52 new triangles went only to the `triggers` grid; `trigger_close` also clears `MESH_COLL` on the five | PASS |
+| (b) no duplicate trigger events | `trig_hit=3` (line + s1 + s2, once each) at BOTH tracks; lap counting one-per-crossing (Monza 0→7 clean, Imola progressive); T10's XML `<Pitstops>1</Pitstops>` (one stop, not doubled) | PASS |
+| (c) other named trigger types | T10's own pit stop exercised `xpitin`/`xpitout` at Monza (entry → stall → service → release → race continued to P1); RF1's five go through the same code (smoke PASS, lap counted) | PASS |
+| Build identity for #14.1 | the `ecf23fe`→`03d5c6e` game/ diff is exactly the two `glview_log` probe blocks; strip+build 11:05:52 < smoke launch 11:15:10; obj+exe newer than sources at HEAD | PROVEN output-only |
+
+No parity claim: all of the above is port-side; whether the original counts laps in the same
+Monza scenario remains unmeasured (the open follow-up named above).
