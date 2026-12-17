@@ -51,14 +51,92 @@ def crossings(path: pathlib.Path):
     return (t100, t0, pk, len(speed)), None
 
 
+def coast_metric(path: pathlib.Path):
+    """T7/AM2 row 3: the coast deceleration 150->130 km/h after the throttle release.
+
+    The coast segment = samples after the speed peak with thr == 0. The segment is truncated
+    at an impact (|dv/dt| > 8 m/s^2 between samples — Imola/Monza walls show as a spike), and
+    the metric is the first smooth crossing of the 41.67 -> 36.11 m/s band (150 -> 130 km/h):
+    the speed bin happens early in the coast, well before any wall.
+    """
+    import csv as _csv
+    with open(path, newline="") as fh:
+        rd = _csv.reader(fh)
+        hdr = next(rd, None)
+        if not hdr or not {"et", "speed", "thr"} <= set(hdr):
+            return None, f"BAD_COLUMNS {hdr}"
+        ix = {n: i for i, n in enumerate(hdr)}
+        rows = []
+        for row in rd:
+            if len(row) == len(hdr):
+                try:
+                    rows.append((float(row[ix["et"]]), float(row[ix["speed"]]), float(row[ix["thr"]])))
+                except ValueError:
+                    pass
+    if len(rows) < 20:
+        return None, f"TOO_FEW {len(rows)}"
+    pk_i = max(range(len(rows)), key=lambda i: rows[i][1])
+    seg = [r for r in rows[pk_i:] if r[2] == 0.0]  # throttle released
+    if len(seg) < 10:
+        return None, f"NO_COAST seg={len(seg)}"
+    # truncate at an impact
+    clean = [seg[0]]
+    for (t1, s1, _), (t2, s2, thr) in zip(seg, seg[1:]):
+        dt = t2 - t1
+        if dt <= 0:
+            continue
+        if abs(s2 - s1) / dt > 8.0:
+            break
+        clean.append((t2, s2, thr))
+    def cross(v):
+        for (t1, s1, _), (t2, s2, _) in zip(clean, clean[1:]):
+            if s1 >= v > s2:
+                return t1 + (t2 - t1) * (s1 - v) / (s1 - s2)
+        return None
+    t150, t130 = cross(41.6667), cross(36.1111)
+    if t150 is None or t130 is None:
+        return None, f"BAND_MISSING peak={rows[pk_i][1]*3.6:.1f} coast={len(clean)}"
+    dt = t130 - t150
+    decel = (41.6667 - 36.1111) / dt
+    return (dt, decel, rows[pk_i], len(clean)), None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("evidence_dir", type=pathlib.Path)
     ap.add_argument("--n", type=int, default=3)
     ap.add_argument("--start", type=int, default=1)
     ap.add_argument("--engine", default="port", choices=("port", "original"))
+    ap.add_argument("--mode", default="brake", choices=("brake", "coast"),
+                    help="brake: 100->0 crossings; coast: 150->130 km/h after the throttle release (T7/AM2 row 3)")
     a = ap.parse_args()
     vals, rows = [], []
+    if a.mode == "coast":
+        for i in range(a.start, a.start + a.n):
+            d = a.evidence_dir / f"run{i}"
+            res, err = coast_metric(d / "telem.csv")
+            if err:
+                (d / "result.txt").write_text(err + "\n")
+                print(f"run{i}: {err}")
+                continue
+            dt, decel, pk, nsamp = res
+            vals.append(dt)
+            line = (f"run{i}: peak {pk[1]*3.6:.1f} km/h @ t={pk[0]:.2f}s, coast 150->130 = {dt:.3f} s "
+                    f"(decel {decel:.3f} m/s2, {nsamp} clean coast samples)")
+            rows.append(line)
+            print(line)
+            (d / "result.txt").write_text(
+                f"t150_130={dt:.3f}\ndecelel_140={decel:.3f}\npeak_kmh={pk[1]*3.6:.1f}\n".replace("decelel", "decel"))
+        if not vals:
+            print("NO VALID RUNS")
+            return 1
+        m = statistics.mean(vals)
+        sp = max(vals) - min(vals)
+        out = (f"{a.engine} coast 150->130: n={len(vals)} mean={m:.3f} s spread={sp:.3f} s "
+               f"values={[round(v, 3) for v in vals]}")
+        print(out)
+        (a.evidence_dir / "result.txt").write_text("\n".join(rows) + "\n" + out + "\n")
+        return 0
     for i in range(a.start, a.start + a.n):
         d = a.evidence_dir / f"run{i}"
         res, err = crossings(d / "telem.csv")

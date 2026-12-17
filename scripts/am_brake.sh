@@ -37,6 +37,8 @@ HOLD=7           # throttle hold (s)  -> release at 15, ~105-110 km/h
                  #    100->0 braking physics is the same, the margin is 47 m)
 BRAKE_AT=15.5    # brake keydown (s) — 0.5 s after release, car still >100 km/h
 BRAKE_HOLD=6     # brake hold (s)
+MODE=brake       # brake (100->0, T6) | coast (150->130 after release, T7/AM2 row 3)
+TRACK_COAST=4Monza  # the long straight: Imola's grid->T1 is 160 m (a coast hits the wall)
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -47,12 +49,17 @@ while [ $# -gt 0 ]; do
     --hold) HOLD="$2"; shift 2;;
     --brake-at) BRAKE_AT="$2"; shift 2;;
     --brake-hold) BRAKE_HOLD="$2"; shift 2;;
+    --mode) MODE="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
 
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 [ "$ENGINE" = port ] || { echo "original mode not yet: the xdotool A/X press sequence is the next step" >&2; exit 2; }
+if [ "$MODE" = coast ]; then
+  TRACK="$TRACK_COAST"   # long straight for the coast band (150->130 km/h)
+  HOLD=10                # release at 18: ~165-170 km/h with ~160 m used
+fi
 
 mkdir -p "$EV/port"
 X="$SCRATCH/xdotool/usr/bin/xdotool"
@@ -63,18 +70,23 @@ for i in $(seq "$START" "$((START + N - 1))"); do
   rm -rf "$RUN" "$OUT"; mkdir -p "$RUN" "$OUT"
   mkdir -p "$REPO/dist/rfpc/run/cache" 2>/dev/null || true
   cp -r "$REPO/dist/rfpc/run/cache" "$RUN/" 2>/dev/null || true
-  cat > "$RUN/autotest.txt" <<EOF
-track=$TRACK
-veh=$VEH
-opponents=0
-race
-drive
-rfmap
-carlog
-cmd=Accelerate@${PRESS}+${HOLD}
-cmd=Brake@${BRAKE_AT}+${BRAKE_HOLD}
-EOF
-  say "port run $i: telemread + rfpc (accel ${PRESS}+${HOLD}, brake ${BRAKE_AT}+${BRAKE_HOLD})"
+  {
+    echo "track=$TRACK"
+    echo "veh=$VEH"
+    echo "opponents=0"
+    echo "race"
+    echo "drive"
+    echo "rfmap"
+    echo "carlog"
+    echo "cmd=Accelerate@${PRESS}+${HOLD}"
+    # the brake press only in brake mode (coast: release at 18, then nothing)
+    if [ "$MODE" = brake ]; then echo "cmd=Brake@${BRAKE_AT}+${BRAKE_HOLD}"; fi
+  } > "$RUN/autotest.txt"
+  if [ "$MODE" = coast ]; then
+    say "port run $i: telemread + rfpc (coast: accel ${PRESS}+${HOLD}, release at $((PRESS + HOLD)), track $TRACK)"
+  else
+    say "port run $i: telemread + rfpc (accel ${PRESS}+${HOLD}, brake ${BRAKE_AT}+${BRAKE_HOLD})"
+  fi
   timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
   CSV="$OUT/telem.csv"
   (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$REPO/build/telemread.exe" "Z:$CSV" \
@@ -90,5 +102,5 @@ EOF
 done
 
 say "parsing (telemetry-first, 20 Hz map, both crossings; shared csv-module parser: tools/am_brake_parse.py)"
-python3 "$REPO/tools/am_brake_parse.py" "$EV/port" --n "$N" --start "$START" --engine port
+python3 "$REPO/tools/am_brake_parse.py" "$EV/port" --n "$N" --start "$START" --engine port --mode "$MODE"
 say "done: $EV/port/result.txt"
