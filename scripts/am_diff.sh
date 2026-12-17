@@ -23,6 +23,10 @@ WINE="$HOME/wine/bin/wine"
 PREFIX="${OPENGTR2_PREFIX:-$SCRATCH/wineprefix-gtr2}"
 X="$SCRATCH/xdotool/usr/bin/xdotool"
 export LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+MODE=accel   # accel (row 1, default) | brake (row 2 / T6: 100->0)
+TELMHZ=5     # telemread rate: accel's legacy 5 Hz; brake measures from the map at 20 Hz
+
 D=:99
 TRACK=4Imol
 VEH=03064_NGT_PORSCHE_GT3.car
@@ -36,12 +40,14 @@ while [ $# -gt 0 ]; do
     --start) START="$2"; shift 2;;
     --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
+    --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0)
     --veh) VEH="$2"; shift 2;;                  # the .car BOTH sides race (M2 same-content)
     --veh-name) VEH_NAME="$2"; shift 2;;        # its telemetry display name, asserted on the original
     --report) ENGINE=report; shift;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
+[ "$MODE" = brake ] && TELMHZ=20   # matched precision with the port's am_brake.sh (20 Hz)
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -237,7 +243,7 @@ PYEOF
     local TREAD="$REPO/build/telemread.exe"
     [ -x "$TREAD" ] || fail "build/telemread.exe missing — python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c"
     (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$TREAD" "Z:$EV/original/run$i/telem.csv" \
-      --seconds 90 --hz 5 --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
+      --seconds 90 --hz "$TELMHZ" --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
     TREAD_PID=$!
     # formation lap (Start Mode=1) holds the start — skip it with an explicit SPACE key event.
     # Detect on the top strip with psm 6 (full-frame default PSM misses the orange text).
@@ -312,16 +318,27 @@ PYEOF
     [ -n "$speedview" ] || fail "run $i: no view with a lit speedo — dump run${i}_view*.png exist"
     say "run $i: speed dash found in view $speedview"
     # --- the timed run: record, then hold A 14 s; t0 comes from the speed trace ---
-    mkdir -p "$EV/original/frames_run$i"
-    ffmpeg -loglevel error -f x11grab -video_size 1280x1024 -framerate 30 -i "$D" \
-      -t 26 -y "$EV/original/run$i.mp4" &
-    local FFMPEG=$!
-    sleep "$PRESS_OFFSET"     # default 1.5; --press-offset 0.3 = the early-press gate test
-    orig_key a 14
-    sleep 1
-    kill -INT $FFMPEG 2>/dev/null; wait $FFMPEG 2>/dev/null
-    say "run $i: video saved"
-    parse_original "$i"
+    if [ "$MODE" = brake ]; then
+      # T6 / AM2 row 2: full throttle ~10 s (past 100 km/h), release, FULL brake to
+      # standstill — the brake key is scan code 44 = X ("Control - Brake=(0, 44)" in the
+      # profile); measured from the shared map at $TELMHZ, no video/digit reading needed.
+      orig_key a 10
+      sleep 1
+      orig_key x 6
+      say "run $i: brake sequence done (A 10 s -> X 6 s)"
+      parse_original_brake "$i"
+    else
+      mkdir -p "$EV/original/frames_run$i"
+      ffmpeg -loglevel error -f x11grab -video_size 1280x1024 -framerate 30 -i "$D" \
+        -t 26 -y "$EV/original/run$i.mp4" &
+      local FFMPEG=$!
+      sleep "$PRESS_OFFSET"     # default 1.5; --press-offset 0.3 = the early-press gate test
+      orig_key a 14
+      sleep 1
+      kill -INT $FFMPEG 2>/dev/null; wait $FFMPEG 2>/dev/null
+      say "run $i: video saved"
+      parse_original "$i"
+    fi
     # identity assert (T2): stop the reader, record the player slot, refuse a wrong car
     kill "$TREAD_PID" 2>/dev/null; wait "$TREAD_PID" 2>/dev/null
     ident=$(grep -a "veh\[0\]" "$EV/original/run$i/telem.stdout" 2>/dev/null | head -1 | sed 's/^telemread: //')
@@ -342,6 +359,45 @@ PYEOF
     # tidy: close the game before the next run
     pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 2
   done
+}
+
+parse_original_brake() { # $1=run i -> 100->0 from the shared map (T6 / AM2 row 2)
+  local i="$1"
+  python3 - "$EV/original/run$i" <<'PYEOF'
+import sys, pathlib
+d = pathlib.Path(sys.argv[1])
+csv = d / "telem.csv"
+if not csv.is_file():
+    (d / "result.txt").write_text("NO_CSV\n"); print("  NO CSV"); sys.exit(0)
+speed = []
+with open(csv, newline="") as fh:
+    hdr = fh.readline().rstrip("\n").split(",")
+    try:
+        si, ei = hdr.index("speed"), hdr.index("et")
+    except ValueError:
+        (d / "result.txt").write_text(f"BAD_COLUMNS {hdr}\n"); print(f"  columns {hdr}"); sys.exit(0)
+    for line in fh:
+        p = line.rstrip("\n").split(",")
+        if len(p) == len(hdr):
+            speed.append((float(p[ei]), float(p[si])))
+if len(speed) < 10:
+    (d / "result.txt").write_text(f"TOO_FEW {len(speed)}\n"); print(f"  only {len(speed)} samples"); sys.exit(0)
+pk = max(speed, key=lambda r: r[1])
+down = [r for r in speed if r[0] >= pk[0] and r[1] <= pk[1]]
+def cross(v):
+    for (t1, s1), (t2, s2) in zip(down, down[1:]):
+        if s1 >= v > s2:
+            return t1 + (t2 - t1) * (s1 - v) / (s1 - s2)
+    return None
+t100, t0 = cross(27.778), cross(0.3)
+if t100 is None or t0 is None:
+    (d / "result.txt").write_text(f"CROSSINGS_MISSING peak={pk[1]*3.6:.1f}\n")
+    print(f"  crossings missing (peak {pk[1]*3.6:.1f} km/h)"); sys.exit(0)
+dt = t0 - t100
+line = f"original 100->0: peak {pk[1]*3.6:.1f} km/h @ t={pk[0]:.2f}s, t100={t100:.3f} t0={t0:.3f} -> {dt:.3f} s ({len(speed)} samples)"
+(d / "result.txt").write_text(f"t0_100_brake={dt:.3f}\n" + line + "\n")
+print("  " + line)
+PYEOF
 }
 
 parse_original() { # $1=run i -> scene-motion t0 + labeled digit contact sheet + result.txt
@@ -441,8 +497,14 @@ PYEOF
 
 mkdir -p "$EV/port" "$EV/original"
 case "$ENGINE" in
-  port) run_port;;
+  port)
+    # Brake mode's port side lives in am_brake.sh (the standalone T6 harness — validated by
+    # its own batch); accel mode keeps run_port here untouched.
+    if [ "$MODE" = brake ]; then
+      exec bash "$REPO/scripts/am_brake.sh" --engine port --n "$N" --start "$START"
+    fi
+    run_port;;
   original) run_original;;
   report) report;;
-  *) echo "usage: --engine port|original [--n N] | --report" >&2; exit 2;;
+  *) echo "usage: --engine port|original [--n N] [--mode accel|brake] | --report" >&2; exit 2;;
 esac
