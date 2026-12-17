@@ -132,6 +132,27 @@ else:
     with open(src, newline="") as f:
         for r in csv.DictReader(f):
             rows.append((float(r["et"]), float(r["x"]), float(r["z"]), float(r["speed"])))
+    # Per-run clock alignment (batch 3): the CSV's et runs ~1.5 s ahead of the session
+    # clock — shift the CSV rows INTO the session clock by matching positions against the
+    # sibling carlog (the offset varies with the stream start; a constant would be another
+    # premise error). The original's run has no log.txt: its onset was always in its own
+    # reader clock, so it is left alone.
+    logp = pathlib.Path(src).parent / "log.txt"
+    if logp.exists():
+        clog = []
+        for line in logp.read_text(errors="replace").splitlines():
+            m = re.match(r"carlog: t ([\d.]+) car -1 [\d.]+ m/s at ([-\d.]+) [-\d.]+ ([-\d.]+)", line)
+            if m: clog.append((float(m.group(1)), float(m.group(2)), float(m.group(3))))
+        if clog:
+            offs = []
+            for et, x, z, _ in rows[::7]:
+                b = min(clog, key=lambda c: (c[1]-x)**2 + (c[2]-z)**2)
+                if (b[1]-x)**2 + (b[2]-z)**2 < 1.0:
+                    offs.append(et - b[0])
+            if offs:
+                offs.sort()
+                off = offs[len(offs)//2]
+                rows = [(t - off, x, z, v) for t, x, z, v in rows]
 if not rows:
     (outdir/"result.txt").write_text("NO_ROWS" + chr(10)); print("  NO_ROWS"); sys.exit(0)
 ONSET = float(os.environ.get("CORNER_ONSET", "14.5"))
@@ -180,9 +201,9 @@ resid=sum(abs(math.hypot(x-cx,z-cz)-r) for _,x,z,_ in win)/n
 vraw=sum(v for *_,v in win)/n
 vbar=vraw/3.6 if vraw>40 else vraw   # carlog m/s; the csv km/h
 a_lat=vbar*vbar/r
-ok = resid<0.1*r and abs(vbar*3.6-60)<=10
+ok = resid<0.1*r and abs(vbar*3.6-60)<=10 and r<=500
 out=(f"n={n} window_t={win[0][0]:.2f}..{win[-1][0]:.2f} r={r:.2f} m resid={resid:.3f} "
-     f"vbar={vbar*3.6:.1f} km/h a_lat={a_lat:.3f} m/s2 ({a_lat/9.81:.3f} g) valid={'yes' if ok else 'NO'}")
+     f"vbar={vbar*3.6:.1f} km/h a_lat={a_lat:.3f} m/s2 ({a_lat/9.81:.3f} g) off={off if 'off' in dir() else 0:.2f}s valid={'yes' if ok else 'NO'}")
 (outdir/"result.txt").write_text(out + chr(10)); print("  "+out)
 PYEOF
 }
