@@ -27,7 +27,7 @@ export LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRAR
 MODE=accel   # accel (row 1, default) | brake (row 2 / T6: 100->0) | corner (row 5 / T17)
 # T17 corner mode: accelerate ~4 s to ~65 km/h, release, Steer Left held 4 s — the fixed-input
 # circle at the adhesion limit (pre-registration evidence/am_brake/t17_preregister.md).
-CORNER_ACC=5.5 CORNER_GAP=2 CORNER_STEER_AT=15.5 CORNER_STEER_HOLD=4
+CORNER_ACC=11.5 CORNER_GAP=2 CORNER_STEER_AT=15.5 CORNER_STEER_HOLD=4
 TELMHZ=5     # telemread rate: accel's legacy 5 Hz; brake measures from the map at 20 Hz
 
 D=:99
@@ -109,8 +109,8 @@ EOF
     grep -q "session:" "$rundir/log.txt" || say "WARNING run $i: no session line"
     grep -m1 "cmd: test item" "$rundir/log.txt" | sed 's/^/  /'
     if [ "$MODE" = corner ]; then
-      CORNER_ONSET=16.0 CORNER_HALFW=6.0
-      if [ -s "$rundir/telem.csv" ]; then parse_corner "$rundir/telem.csv" csv "$rundir"; else parse_corner "$rundir/log.txt" carlog "$rundir"; fi
+      if [ -s "$rundir/telem.csv" ]; then CORNER_ONSET=16.3 CORNER_HALFW=6.0 parse_corner "$rundir/telem.csv" csv "$rundir"
+      else CORNER_ONSET=16.3 CORNER_HALFW=6.0 parse_corner "$rundir/log.txt" carlog "$rundir"; fi
     else parse_port "$rundir"; fi
   done
 }
@@ -141,21 +141,33 @@ else:
     if logp.exists():
         clog = []
         for line in logp.read_text(errors="replace").splitlines():
-            m = re.match(r"carlog: t ([\d.]+) car -1 ([\d.]+) m/s at ([-\d.]+) [-\d.]+ ([-\d.]+)", line)
-            if m and float(m.group(2)) > 5.0:   # moving carlog rows only (m/s)
-                clog.append((float(m.group(1)), float(m.group(3)), float(m.group(4))))
-        if clog:
-            offs = []
-            for et, x, z, v in rows[::7]:
-                if v < 18: continue   # MOVING rows only (>18 km/h): a parked car matches
-                                      # any parked carlog row — batch 4's 6-11 s garbage
-                                      # offsets came from exactly that ambiguity
-                b = min(clog, key=lambda c: (c[1]-x)**2 + (c[2]-z)**2)
-                if (b[1]-x)**2 + (b[2]-z)**2 < 1.0:
-                    offs.append(et - b[0])
-            if offs:
-                offs.sort()
-                off = offs[len(offs)//2]
+            m = re.match(r"carlog: t ([\d.]+) car -1 ([\d.]+) m/s at", line)
+            if m and float(m.group(2)) > 5.0:   # moving rows only (m/s)
+                clog.append((float(m.group(1)), float(m.group(2))))
+        # Speed-profile cross-correlation (batches 4-5 lesson: position matching is either
+        # ambiguous while parked or tighter than the carlog's spacing at speed). The launch
+        # ramp + the steer scrub make the speed trace distinctive; grid both sides onto a
+        # common 0.05 s lag grid and take the lag minimising the mean |dv|.
+        if len(clog) >= 10:
+            et0 = min(t for t, *_ in rows)
+            et1 = max(t for t, *_ in rows)
+            def csv_v(t):
+                lo, hi = 0, len(rows) - 1
+                while lo < hi:
+                    mid = (lo + hi) // 2
+                    if rows[mid][0] < t: lo = mid + 1
+                    else: hi = mid
+                return rows[lo][3]
+            best_k, best_e = 0.0, None
+            for i in range(-100, 101):
+                k = i * 0.05
+                errs = [abs(csv_v(t + k) - v) for t, v in clog if et0 <= t + k <= et1]
+                if len(errs) < 10: continue
+                e = sum(errs) / len(errs)
+                if best_e is None or e < best_e:
+                    best_e, best_k = e, k
+            if best_e is not None:
+                off = best_k
                 rows = [(t - off, x, z, v) for t, x, z, v in rows]
 if not rows:
     (outdir/"result.txt").write_text("NO_ROWS" + chr(10)); print("  NO_ROWS"); sys.exit(0)
@@ -180,6 +192,10 @@ for r in seg:
 if len(win) < 8:
     (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(win)}" + chr(10)); print(f"  SHORT_WINDOW n={len(win)}"); sys.exit(0)
 n = len(win)
+# Centre first: absolute coordinates (~1e2-1e3) cube to ~1e9 and make the unpivoted
+# elimination explode on the near-straight windows (batch 5's r=3e8 on a real 73 m arc).
+mx = sum(x for _,x,z,_ in win)/n; mz = sum(z for _,x,z,_ in win)/n
+win = [(t, x-mx, z-mz, v) for t,x,z,v in win]
 Sx=Sz=Sxx=Szz=Sxz=Sx2z=Sz2x=Sx3=Sz3=Sx2=Sz2=0.0
 for _,x,z,_ in win:
     x2,z2=x*x,z*z
@@ -187,21 +203,21 @@ for _,x,z,_ in win:
     Sx2z+=x2*z; Sz2x+=z2*x; Sx3+=x2*x; Sz3+=z2*z; Sx2+=x2; Sz2+=z2
 A=[[Sxx,Sxz,Sx],[Sxz,Szz,Sz],[Sx,Sz,n]]
 B=[-(Sx3+Sx2z),-(Sz3+Sz2x),-(Sx2+Sz2)]
-for i in range(3):
-    piv=A[i][i]
-    for j in range(i+1,3):
-        f=A[j][i]/piv
-        for k in range(3): A[j][k]-=f*A[i][k]
-        B[j]-=f*B[i]
-sol=[0.0,0.0,0.0]
-for i in (2,1,0):
-    acc=B[i]
-    for k in range(i+1,3): acc-=A[i][k]*sol[k]
-    sol[i]=acc/A[i][i]
-D,E,F=sol
-cx,cz=-D/2,-E/2
-r=math.sqrt(max(cx*cx+cz*cz-F,1e-9))
-resid=sum(abs(math.hypot(x-cx,z-cz)-r) for _,x,z,_ in win)/n
+# Cramer's rule on the centred 3x3 (the hand-rolled elimination mis-solved near-straight
+# windows — resid=489 on a real 73 m arc; the Cramer form is verified on a synthetic circle)
+def det3(m):
+    return (m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+            - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+            + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]))
+def _rep(m, c, col):
+    return [[col[i] if j == c else m[i][j] for j in range(3)] for i in range(3)]
+_d = det3(A)
+if abs(_d) < 1e-12:
+    (outdir/"result.txt").write_text("SINGULAR_FIT" + chr(10)); print("  SINGULAR_FIT"); sys.exit(0)
+D, E, F = [det3(_rep(A, c, B)) / _d for c in range(3)]
+ccx,ccz=-D/2,-E/2                       # the centre in the CENTRED frame
+r=math.sqrt(max(ccx*ccx+ccz*ccz-F,1e-9))
+resid=sum(abs(math.hypot(x-ccx,z-ccz)-r) for _,x,z,_ in win)/n
 vraw=sum(v for *_,v in win)/n
 vbar=vraw/3.6 if vraw>40 else vraw   # carlog m/s; the csv km/h
 a_lat=vbar*vbar/r
