@@ -738,18 +738,28 @@ static void gtr2_pick(void) {
    inherited profile can carry Run Practice1/Qualify/Warmup = 0 (the original install's saved
    race-only weekend, build_sessions then appends only the race). Only the unticked boxes are
    pressed, so an already-ticked profile is left alone; a no-op without the word, so plain gtr2nav
-   is unchanged. */
+   is unchanged. The press goes through apps_click — the very handler a tap reaches (checks step
+   the setting: settings_step). */
 static void gtr2_journey_sessions(void) {
     static const char *const keys[3] = {"Run Practice1", "Run Qualify", "Run Warmup"};
     static const char *const kinds[3] = {"APP_CHECKBOX_RUNPRACTICE1", "APP_CHECKBOX_RUNQUALIFY", "APP_CHECKBOX_RUNWARMUP"};
-    char line[128];
+    char line[144];
     int i;
     if (!g_auto.journey) return;
     for (i = 0; i < 3; i++) {
         if (settings_value(keys[i], 1.0f) < 0.5f) {
-            apps_button(kinds[i]);
-            snprintf(line, sizeof(line), "journey: the weekend's \"%s\" ticked for the journey", keys[i]);
-            log_line(line);
+            const Gizmo *g = shown_gizmo(kinds[i]);
+            if (g) {
+                int w, h;
+                gizmo_box(g, &w, &h);
+                apps_click(g, w, h, g->x + w / 2, g->y + h / 2);
+                snprintf(line, sizeof(line), "journey: the weekend's \"%s\" ticked for the journey\", now %.0f", keys[i],
+                         (double)settings_value(keys[i], -1));
+                log_line(line);
+            } else {
+                snprintf(line, sizeof(line), "journey: \"%s\" hidden or absent: the session stays unticked", kinds[i]);
+                log_line(line);
+            }
         }
     }
 }
