@@ -355,12 +355,14 @@ PYEOF
     fi
     # --- the timed run: record, then hold A 14 s; t0 comes from the speed trace ---
     if [ "$MODE" = coast ]; then
-      # T7 / AM2 row 3: full throttle to ~165-170 (A 11 s absorbs the lights delay — its green
-      # lands ~4-5 s in, ~6.6 s of driving -> ~168, matched with the port's release-at-18),
-      # then RELEASE AND NOTHING ELSE: the coast deceleration 165->145 km/h is the metric
-      # (Monza's straight: the port's run 1 struck T1's barrier at 141.6 km/h, 418 m in —
-      # the band completes before that on both sides).
-      orig_key a 11
+      # T7 / AM2 row 3: full throttle to ~175 (A 9 s — A 11 overshot to 194: its peak landed
+      # 288 m down, and the engines' ~0.3 deg grid-yaw difference (paths +0.05 -> +1.62 m
+      # over 300 m, measured run 5) sent the original into Monza's PIT-ENTRY wall at 341 m,
+      # 53 m after its peak, while the port's 175 peak + line cleared it). At ~175 the peak
+      # lands ~210 m like the port's and the 165->145 band completes ~305 m — 36 m BEFORE
+      # the wall on the original's drifted line. Then RELEASE AND NOTHING ELSE: the coast
+      # deceleration 165->145 km/h is the metric.
+      orig_key a 9
       say "run $i: coast sequence done (A 11 s -> release, no brake)"
       # WAIT for the coast before parsing: the press block ends AT the release, and the
       # identity kill right after would stop the reader there — validation run 4's csv froze
