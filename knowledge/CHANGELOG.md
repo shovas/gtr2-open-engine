@@ -1,5 +1,26 @@
 # Knowledge Changelog
 
+## 2026-12-17 08:53:00 -0500
+
+- **Unit T8 — M5 wet journey: PARTIAL 3/4, M5 not claimed (the blocker recorded as the card
+  requires).** Four runs under a pre-registration committed before any result
+  (`evidence/journey/t8_preregister.md`; verdict `t8_runs.md`). **Met:** (1) the rain-tyre
+  decision with causality in BOTH directions — the veto (`stays out … 20.80 s a lap against
+  the stop's 39.0 s`) and the execute (`asks for its stop … 4.0 laps left` → `at its stall:
+  Wet Compound fitted`) — the cost model flipping exactly at the predicted ≥4-lap boundary;
+  (3) the grip effect **+12.9 %** (AI field 132.1 wet vs 117.0 dry, race XMLs both sides);
+  (4) the compound actually changed at the stall. **Missing:** one run carrying BOTH the
+  tyre-decision stop and its `<Pitstops>` XML — Imola's stop cycle ends at session t≈438 and
+  the remaining wet laps (~150 s each) exceed the 900 s budget; run 1's XML counter works
+  but that stop was fuel-driven and unlinked. **New candidate engine finding (queued):**
+  **the race never goes green at Monza** in run 4 (`t 5 laps lights 0 lit 0` at t=710, the
+  field parked at the grid with idling rpm, zero laps, no `wxtyre:` at all) while every
+  Imola run greened at t≈14–30 — the walkthrough/lights start procedure stalls there
+  (wet + standing start + walkthrough 1) — out of M5's scope, needs its own triage.
+  Harness facts worth keeping: `forcepit` gates the forced pit tests (T5 vs T8), the wet
+  runs are deterministic via `wseed`+`timescale`, and a 5-lap wet race cannot finish a
+  mid-race stop inside 900 s at Imola (~150 s laps).
+
 ## 2026-12-17 07:30:00 -0500
 
 - **Unit T7 DONE — AM2 Row 3 (coast-down 165→145): matched, Δ +0.105 s, and the Row-2
