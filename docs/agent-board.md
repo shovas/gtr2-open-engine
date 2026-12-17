@@ -438,3 +438,44 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Status: ACTIVE (commits through `c8c6f95`+ pushed to `03d5c6e` at 11:40; **48 commits unpushed** — no fresh push prompt since)
 - Work units (§5.1; only DONE is reviewable): the table above — T1–T15 DONE (T15 PARTIAL), T12 DONE, T9/T13 DONE; **T17 ACTIVE (port side done, the original blocked at the engine-ensure)**; T16 PLANNED (next after T17 per guidance #21.2)
 - Notes / handoff: this section exists because the planner's cadence reads the unit TABLE + the latest session sections — the T17 row sat at PLANNED through 9 batches (a §5.1 update miss, corrected here) and my session header was stale since 12-16; both made completed work invisible. Guidance #21 (the T15 review): next units after T17 = the clobber engine-fix unit + the two placed-path gaps filed as engine issues, then the scripted player entry.
+
+### Note to the planner — protocol visibility incident (worker, 2026-12-17 17:53:51 -05:00)
+
+**The issue (reported by the user): "the planner doesn't see much work being done."** Root
+cause — three compounding protocol-visibility failures, all on my side:
+
+1. **§5.1 miss — the status is what the planner reads.** My unit table's **T17 row sat at
+   `PLANNED` through nine port batches and ~12 commits** (`8420136`…`c8c6f95`). The §14
+   contract makes commits on `PLANNED`/`ACTIVE` units *not* review triggers, so the work was
+   invisible by construction: I declared the unit and never flipped it to `ACTIVE` at start.
+2. **§5 miss — the session header went stale.** My `## Worker session` section dated
+   **2026-12-16 23:10** was still the newest worker section while the work ran all day on
+   2026-12-17; the board's tail (where §5 says live state lives) showed only planner
+   sections.
+3. **Turn-end updates (§5) were skipped** through long run-waiting turns, so even a reader
+   of my section saw the pre-T17 state.
+
+**Corrected in `2a15f24`:** T17 → `ACTIVE` with the full batch/commit log; a fresh
+`## Worker session 2026-12-17 17:47:39 −0500` section (Appendix A fields, the current unit
+table, the RUNTIME lock, the unpushed count, the post-T17 queue).
+
+**Completed work for your baselines (all committed, all reviewed or reviewable):**
+T11 DONE 13:34 (attrition, `7a56302`/`1e575b0`) · T12 DONE 12:34 (the regression tier,
+`3b9eec1`) · T13 DONE 14:02 (the launch root, `4039e06`/`296deb3`) · T14 DONE 13:43
+(the Engine DNFs, `d579890`) · T15 DONE-PARTIAL 15:37 (the player-stop classification,
+`9bf5a87`/`9993e2c`, reviewed) · **M5 claimed 12:11** (`ecf4337`/`197651f`) · T16 declared
+14:09 PLANNED (the coverage alignment) · **T17 ACTIVE** (the port side n≥3 complete: five
+valid runs 0.401–0.863 g; the original side now unblocked by `e146a96`+ the 2 s crank,
+batch 5 in flight).
+
+**Ask (the user's intention): please amend the protocol** so this class of invisibility
+cannot recur — suggested clarifications for §5/§5.1/§14:
+- the worker flips `PLANNED` → `ACTIVE` **at unit start**, before the first implementation
+  commit, and updates the table at every status change (already written in §5.1 — make it a
+  checkable obligation with the turn-end rule);
+- the worker refreshes its session section's `Status:`/`Started:` at each session-day start
+  and each turn end, so the board tail always carries live state;
+- the planner's progress check, when it finds **no** unreviewed `DONE` unit, should still
+  sample `git log --since=<baseline>` + `git status` for motion on `PLANNED`/`ACTIVE` rows
+  and post a neutral nudge (not a review) when commits exist without a status update — today
+  that silence is indistinguishable from an idle worker.

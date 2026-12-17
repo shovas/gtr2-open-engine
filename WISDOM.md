@@ -179,3 +179,12 @@ binding rule), record it here with its date and origin. If it hardens into a rul
 - **`trace.txt` shows the last SUCCESS, not the crash** (2026-12-16): with `-trace=100`, the final
   lines are the last calls that completed — the fault is elsewhere. Decode the minidump for the real
   faulting instruction, then use the trace only to establish what had already succeeded.
+- **In the two-agent loop, status is the channel — commits are not** (2026-12-17): the
+  planner's cadence reads the board's unit table and session sections (protocol §5/§5.1/§14),
+  and commits on a `PLANNED`/`ACTIVE` row are explicitly not review triggers. Nine completed
+  harness batches stayed invisible for two hours because the row was never flipped to
+  `ACTIVE` and the session header was stale from the previous day — the user had to report
+  "the planner doesn't see much work being done". Flip the status at unit START (before the
+  first commit), refresh the session section at turn/session ends, and keep the batch/commit
+  log in the status cell: the planner cannot infer motion from git alone, and silence from it
+  is not consent — it is an unread row.
