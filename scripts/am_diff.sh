@@ -26,11 +26,12 @@ D=:99
 TRACK=4Imol
 VEH=03064_NGT_PORSCHE_GT3.car
 
-ENGINE="" N=3
+ENGINE="" N=3 START=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --engine) ENGINE="$2"; shift 2;;
     --n) N="$2"; shift 2;;
+    --start) START="$2"; shift 2;;
     --report) ENGINE=report; shift;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
@@ -80,10 +81,17 @@ for line in (d/"log.txt").read_text(errors="replace").splitlines():
 if not rows:
     (d/"result.txt").write_text("NO_CARLOG_PLAYER_LINES\n"); print("  NO player carlog lines"); sys.exit(0)
 t0 = next((t for t, v in rows if v > 0.5), None)
-t100 = next((t for t, v in rows if v >= 100.0), None)
+# t100 by linear interpolation between the bracketing samples: the carlog grid is ~1.45 s,
+# so "first sample >= 100" overestimates by up to a full grid step (run3: 4.05 -> 3.38).
+t100 = None
+if t0 is not None:
+    for (t1, v1), (t2, v2) in zip(rows, rows[1:]):
+        if v1 < 100 <= v2:
+            t100 = t1 + (t2 - t1) * (100 - v1) / (v2 - v1)
+            break
 peak = max(v for _, v in rows)
-out = (f"samples={len(rows)} t0={t0} t100={t100} "
-       f"t0_100={(t100-t0) if (t0 is not None and t100 is not None) else 'NA'} peak_kmh={peak:.1f}\n")
+out = (f"samples={len(rows)} t0={t0:.2f} t100={(f'{t100:.2f}' if t100 is not None else 'NA')} "
+       f"t0_100={(f'{t100-t0:.2f}' if (t0 is not None and t100 is not None) else 'NA')} peak_kmh={peak:.1f}\n")
 (d/"result.txt").write_text(out)
 print("  " + out.strip())
 PYEOF
@@ -96,7 +104,7 @@ orig_shot() { timeout 20 import -display "$D" -window "$GWID" "$1" 2>/dev/null; 
 
 run_original() {
   local i
-  for i in $(seq 1 "$N"); do
+  for i in $(seq "$START" "$((START + N - 1))"); do
     say "original run $i: launching + navigating to the session"
     mkdir -p "$EV/original/run$i"
     pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 1
@@ -110,13 +118,23 @@ run_original() {
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     mv_() { timeout 10 env DISPLAY="$D" "$X" mousemove --sync "$1" "$2"; sleep 0.4; }
     clk() { timeout 10 env DISPLAY="$D" "$X" mousedown 1; sleep 0.08; timeout 10 env DISPLAY="$D" "$X" mouseup 1; }
-    # proven navigation: main menu -> Race Weekend -> summary -> CONTINUE -> monitor -> DRIVE
-    mv_ 420 665; clk; sleep 1.5
-    orig_key Return; sleep 2.5
-    mv_ 420 665; clk; sleep 3
-    orig_shot "$EV/original/run${i}_summary.png"
+    # proven navigation: main menu -> Race Weekend -> summary. The click/Return can flake
+    # (run 3 of the first grid batch never reached the summary) — retry up to 3 times,
+    # backing out with Escape first if a previous attempt left a sub-page open.
+    local attempt
+    for attempt in 1 2 3; do
+      [ "$attempt" = 1 ] || { orig_key Escape; sleep 1.5; }   # back out of a stray page
+      mv_ 420 665; clk; sleep 1.5
+      orig_key Return; sleep 2.5
+      mv_ 420 665; clk; sleep 3
+      orig_shot "$EV/original/run${i}_summary.png"
+      if ocrw "$EV/original/run${i}_summary.png" | tr 'A-Z' 'a-z' | grep -q distance; then
+        say "run $i: on summary (attempt $attempt)"; break
+      fi
+      say "run $i: not on summary (attempt $attempt) — retrying"
+    done
     ocrw "$EV/original/run${i}_summary.png" | tr 'A-Z' 'a-z' | grep -q distance \
-      || fail "run $i: not on summary"
+      || fail "run $i: not on summary after 3 attempts"
     # untick EVERY extra session (practice x2, qualifying x2, warmup) so the RACE is the
     # first session -> standing grid start on the main straight (0-100 needs a straight line;
     # the pit-exit start drove into the wall at ~58 km/h in all three first attempts).
