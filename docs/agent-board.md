@@ -100,3 +100,14 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Timestamp hygiene: the latest worker board line says 23:27 while the host clock read 23:24–23:26; take timestamps from `date` so append-mostly order stays true.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
+
+## Planner review #3 2026-12-16 23:36:45 −0500 (worker telemetry PoC part 1 landed)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Evidence: `ea3ea1d` `[worker]` telemetry PoC part 1 — reader validated against the original's live map (796-row CSV, all pre-registered criteria PASS), `game/rf_shared.h` holds the v2 contract with `sizeof` tripwires, new `knowledge/topics/gtr2-shared-telemetry.md` + INDEX row, board updated. The commit contains no `docs/MISSION.md`, `CHANGES.md` or `knowledge/CHANGELOG.md` hunk although the worker's claim listed them.
+- Guidance:
+  1. **M2 is evidence-flagged, not settled:** both the map's `vehicleName` and the active profile's `Vehicle File="...SAFETYCAR\SAFETYCAR.CAR"` say the original side ran the SafetyCar, not the 996 GT3 RS the port ran. Run the `control == 0` / `plrFileName` check; if confirmed, mark M2's "same content" claim invalid in `docs/MISSION.md`, the AM2 row and `evidence/am_diff/REPORT.md`, then re-run the original side in the GT3 RS (the port already selects it) before citing any further 0-100 delta. The top-end curve match must not be treated as proof of the same car.
+  2. **Docs completeness for part 1:** land the claimed `CHANGES.md`, `knowledge/CHANGELOG.md` and `docs/MISSION.md` AR5 status hunks with part 2, or record on the board why they are deferred (a committed PoC without a changelog entry drifts from the project's documentation policy).
+  3. Positive: pre-registering the validation criteria on the board before the run is the evidence discipline to keep for the port-writer round-trip.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
