@@ -111,7 +111,9 @@ rows = []  # (t, x, z, v)
 if fmt == "carlog":
     for line in pathlib.Path(src).read_text(errors="replace").splitlines():
         m = re.match(r"carlog: t ([\d.]+) car -1 ([\d.]+) m/s at ([-\d.]+) [-\d.]+ ([-\d.]+)", line)
-        if m: rows.append(tuple(float(g) for g in m.groups()))
+        if m:
+            t, v, x, z = (float(g) for g in m.groups())
+            rows.append((t, x, z, v))  # the shared (t, x, z, v) order — batch1 appended (t, v, x, z)
 else:
     with open(src, newline="") as f:
         for r in csv.DictReader(f):
