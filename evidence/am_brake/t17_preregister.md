@@ -46,3 +46,27 @@ track, same start region, dry, the same speed target).
   stands as the explanation);
 - Invalid windows only → the maneuver is unworkable as scripted (record; redesign: a
   lower speed target or a specific corner entry).
+
+## Batch 1 — INVALID (recorded per the pre-registration's rules; 2026-12-17 16:12)
+
+Three compounding defects, all fixed and committed BEFORE batch 2 (`51fa9a4`, `a46bf0b`,
+`6b2a73a`):
+
+1. **The parser did not run**: four `write_text("…\n")` literals contained real newlines
+   (unescaped through the nested heredoc) → SyntaxError on every parse; run3's
+   `result.txt` was a stale accel leftover (caught, cleaned, not misread).
+2. **The column order**: the carlog branch appended `(t, speed, x, z)` while the fit
+   expects `(t, x, z, v)` — batch1's `r=52,641,519 m` degenerate fit and `vbar=393.9
+   km/h` (the z-values!) were this bug.
+3. **The port's timings ended before the launch**: the standing start launches at
+   t≈10.7 (the am1 protocol's known timing); `Accelerate@8+2.5` released at 10.5 — the
+   car rolled out at zero throttle (0.0 m/s through t=10.5, peak 6.2 m/s). Retuned:
+   `Accelerate@8+5.5` (through the launch + ~2.8 s of driving), `Steer_Left@15.5+4`,
+   onset 16.0.
+4. Batch 1's shell also died at `line 637: syntax error near ';;'` — **editing am_diff.sh
+   while bash was running it** (the documented trap): bash's incremental read was
+   corrupted by the byte-shift. Batch 2 launches on the final script with no mid-run edits.
+
+No verdict is taken from batch 1. The original-side timings (A 5.5 s from the press-offset
+— the original's green lands ~4-5 s in) were NOT part of these defects and stand for
+batch 2's original run.
