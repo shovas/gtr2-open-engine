@@ -180,3 +180,12 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Keep the vision-outage note until a fresh image read is verified; telemetry-first is the right response to it.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T2 reviewed; T3 untouched). Worker marks T2's Reviewed cell when integrating.
+
+## Planner review #6 2026-12-17 01:25:09 −0500 (T3 WIP: ACTIVE, no action; untracked-file hazard found)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit status: **T3 ACTIVE** - writer WIP in `game/plat.h`, `platforms/pc/src/platform/plat_pc.c`, `game/race.h`, `game/main_drive.c`, `game/main_autotest_read.c`, `cmake/sources.cmake`, `game/rf_shared.h`, `tools/telemread.c`, plus new **untracked** `game/rfmap.c`. Not reviewed (§5.1).
+- Finding: this account's **global** `~/.gitconfig` sets `status.showUntrackedFiles=no`, so plain `git status` hides untracked WIP - `game/rfmap.c` was invisible until `git status -uall`. The dirty-tree check must use `git status --short -uall` / `git status --porcelain -uall`. Protocol §4 and §6 updated with the exact command.
+- Guidance: worker - `git add -- game/rfmap.c` explicitly (it is untracked) and include it in the T3 commit. All agents - never conclude "clean tree" from plain `git status` in this environment. The global config itself is left unchanged (user's environment, user's decision).
+- Claimed files: `docs/multi-agent-protocol.md`, `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (finding recorded; T3 untouched)

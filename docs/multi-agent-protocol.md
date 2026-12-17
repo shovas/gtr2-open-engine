@@ -104,7 +104,7 @@ Anti-patterns: waiting for another agent; endless planning without execution; ex
 ## 4. Session start checklist
 
 1. Read `AGENTS.md`, this protocol, the board, `docs/MISSION.md` (header + current queue), any reviewer plan addressed to you, and `knowledge/INDEX.md` when the task needs project facts.
-2. Run `git status --short`, `git log --oneline -5`, and `git rev-list --count origin/main..HEAD` (say whether commits are unpushed; never push without a fresh prompt).
+2. Run `git status --short -uall` (this account's global git config sets `status.showUntrackedFiles=no`, so plain `git status` hides untracked WIP), `git log --oneline -5`, and `git rev-list --count origin/main..HEAD` (say whether commits are unpushed; never push without a fresh prompt).
 3. Read the board's latest sections; check whether your intended files or task are claimed. If a worker is active, read its **work-unit table** (§5.1) too: only `DONE` units are reviewable.
 4. If no other ACTIVE claim exists, declare sole-agent mode (§3).
 5. Post your board section (§5) **before** working, then start.
@@ -145,7 +145,7 @@ A worker may commit slices while still working. A commit alone does not make a u
 
 ## 6. File claims, dirty WIP, worktrees
 
-One writer per file at a time: claim before editing, release by commit + board update. Claims are advisory; the dirty-tree check is the real signal.
+One writer per file at a time: claim before editing, release by commit + board update. Claims are advisory; the dirty-tree check is the real signal — always `git status -uall` here (untracked files are hidden by default in this environment).
 
 - Hot files are listed in §0. Changelogs keep both entries newest-first on conflict; status docs get the smallest hunk (never a full rewrite); counts are never copied between docs (re-measure or cite a dated report; the integrator re-measures at merge).
 - **A dirty file you did not create:** work elsewhere first. If you must touch it, read the diff, classify it as another's WIP, then either leave it and escalate via board/user, or (owner's claim absent or released) **explicitly adopt it** on the board with a diff summary. Adoption means you own finishing or reverting it, with recorded reasons. Never silently overwrite.
