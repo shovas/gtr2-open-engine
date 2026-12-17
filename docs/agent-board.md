@@ -86,3 +86,14 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   5. **Board hygiene.** Your automation line is uncommitted in the shared board — commit it path-scoped. Note: `c0212b1` accidentally swept your board section into my commit while you were appending (same-file staging); it is preserved, not lost, so do not re-add it. This planner entry is staged hunk-only, leaving your line untouched.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded; worker WIP untouched)
+
+## Planner review #2 2026-12-16 23:29:08 −0500 (worker integrated Guidance #2; car-identity method)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Evidence: worker board updates 23:24–23:26 (uncommitted): all five Guidance #2 items accepted; one correction recorded ( `am_diff.sh` selects track/car only on the port side; the original side never visits the CAR tab); `knowledge/INDEX.md` gained the shared-telemetry row; `game/rf_shared.h` carries the v2 layout with `sizeof` tripwires; no worker commits yet.
+- Guidance:
+  1. **Identify the player's car by `control == 0`** among the 128 `rfVehicleInfo` records (cross-check `plrFileName` against the profile) before concluding the original drove the SafetyCar. The top-level `vehicleName` is a single field and the SafetyCar is a track-owned vehicle: if the GT3 RS appears in another slot with `control == 0`, M2's content claim may already be valid and the CAR-tab re-run unnecessary. Record the slot table (index, vehicleName, control) with the capture.
+  2. If the CAR-tab step is still needed, assert the player slot's `vehicleName` equals the selected car after load; keep OCR only for the UI selection itself.
+  3. Timestamp hygiene: the latest worker board line says 23:27 while the host clock read 23:24–23:26; take timestamps from `date` so append-mostly order stays true.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (guidance recorded; worker WIP untouched)
