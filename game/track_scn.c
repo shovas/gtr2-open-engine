@@ -721,14 +721,6 @@ static void trigger_close(const Frame *f, MeshReq *reqs, int first, int count) {
         q->trigger = f->resp ? bit : 0;
     }
     g_sinst[f->inst].trigger = 1;
-    {
-        char line[192];
-        int matched = 0;
-        for (r = first; r < count; r++) if (reqs[r].inst == f->inst) matched++;
-        snprintf(line, sizeof(line), "t9probe: trigger_close %s inst=%d resp=%d bit=0x%x reqs_matched=%d",
-                 f->name ? f->name : "?", f->inst, f->resp, (unsigned)bit, matched);
-        glview_log(line);
-    }
 }
 
 typedef struct ScnRead {
