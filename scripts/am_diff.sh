@@ -47,7 +47,8 @@ while [ $# -gt 0 ]; do
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
-[ "$MODE" = brake ] && TELMHZ=20   # matched precision with the port's am_brake.sh (20 Hz)
+[ "$MODE" != accel ] && TELMHZ=20   # brake AND coast measure from the map at 20 Hz
+                                   # (matched precision with the port's am_brake.sh)
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
@@ -165,10 +166,18 @@ edits = [
     (re.compile(rb'\nVehicle File="[^"]*"'), b'\nVehicle File="' + rel.encode("ascii") + b'"'),
     (re.compile(rb'\nDriver Name="[^"]*"'),   b'\nDriver Name="' + drv.encode("utf-8") + b'"'),
 ]
-if mode == "brake":
-    # T6: an EMPTY field on the original, matched with the port's opponents=0 — with 15 AI the
-    # 170 km/h run reaches the field before the brake (batch 1 runs 1-2: t100 before the press).
+if mode != "accel":
+    # T6/T7: an EMPTY field on the original, matched with the port's opponents=0 — with 15 AI
+    # the run reaches the field before the maneuver (brake batch 1: t100 before the press).
     edits.append((re.compile(rb'\nQUICK Opponents="[^"]*"'), b'\nQUICK Opponents="0"'))
+    # The track: the port side picks TRACK (4Imol for brake, 4Monza for coast — the long
+    # straight); the original reads its track from the profile's Track File/Description keys.
+    if mode == "coast":
+        edits.append((re.compile(rb'\nTrack File="[^"]*"'), b'\nTrack File="GAMEDATA\\LOCATIONS\\MONZA\\4MONZA.TRK"'))
+        edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Monza"'))
+    else:
+        edits.append((re.compile(rb'\nTrack File="[^"]*"'), b'\nTrack File="GAMEDATA\\LOCATIONS\\IMOLA\\4IMOL.TRK"'))
+        edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Imol"'))
 for pat, new in edits:
     hits = pat.findall(data)
     if len(hits) != 1:
@@ -325,9 +334,9 @@ PYEOF
       orig_key Shift_L; sleep 1.2
     done
     if [ -z "$speedview" ]; then
-      if [ "$MODE" = brake ]; then
-        # brake mode measures from the shared map — the speedo view is accel's digit method
-        say "run $i: no lit speedo view — fine for brake (the shared map is the instrument)"
+      if [ "$MODE" != accel ]; then
+        # brake/coast modes measure from the shared map — the speedo view is accel's digit method
+        say "run $i: no lit speedo view — fine for $MODE (the shared map is the instrument)"
       else
         fail "run $i: no view with a lit speedo — dump run${i}_view*.png exist"
       fi
@@ -335,7 +344,16 @@ PYEOF
       say "run $i: speed dash found in view $speedview"
     fi
     # --- the timed run: record, then hold A 14 s; t0 comes from the speed trace ---
-    if [ "$MODE" = brake ]; then
+    if [ "$MODE" = coast ]; then
+      # T7 / AM2 row 3: full throttle to ~165-170 (A 11 s absorbs the lights delay — its green
+      # lands ~4-5 s in, ~6.6 s of driving -> ~168, matched with the port's release-at-18),
+      # then RELEASE AND NOTHING ELSE: the coast deceleration 165->145 km/h is the metric
+      # (Monza's straight: the port's run 1 struck T1's barrier at 141.6 km/h, 418 m in —
+      # the band completes before that on both sides).
+      orig_key a 11
+      say "run $i: coast sequence done (A 11 s -> release, no brake)"
+      parse_original_brake "$i"
+    elif [ "$MODE" = brake ]; then
       # T6 / AM2 row 2: full throttle just past 100 km/h (the grid->T1 straight is ~160 m —
       # a 170 km/h run cannot stop inside it; port protocol v3 releases at ~105-110), release,
       # FULL brake to standstill — the brake key is scan code 44 = 0x2C = DIK_Z = **Z**
@@ -389,7 +407,7 @@ parse_original_brake() { # $1=run i -> 100->0 from the shared map (T6 / AM2 row 
   local i="$1"
   # ONE parser for both engines (tools/am_brake_parse.py): the csv module handles the quoted
   # track field ("Imola, 2004 FIA ...") that a naive split(',') silently drops.
-  python3 "$REPO/tools/am_brake_parse.py" "$EV/original" --n 1 --start "$i" --engine original
+  python3 "$REPO/tools/am_brake_parse.py" "$EV/original" --n 1 --start "$i" --engine original --mode "$MODE"
 }
 
 parse_original() { # $1=run i -> scene-motion t0 + labeled digit contact sheet + result.txt
