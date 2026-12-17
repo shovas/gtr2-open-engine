@@ -711,7 +711,14 @@ static void trigger_close(const Frame *f, MeshReq *reqs, int first, int count) {
         if (q->inst != f->inst) continue;
         q->moveable = 0;
         q->flags &= ~MESH_COLL;
-        q->trigger = q->mesh_coll && f->resp ? bit : 0;
+        /* T9 (the Monza no-lap stall): the five are found BY NAME, "whatever their lines"
+           (spec_collisions_joueur 27) and the RESPONSE gates what a cut sends (26) — CollTarget
+           marks the fixed-collision meshes, not the trigger role. Retail 4Monza.trk carries
+           CollTarget=False on all five (xfinish/xsector1/xsector2/xpitin/xpitout): with the
+           mesh_coll gate no plane was made (log: "triggers 0", trig_hit=0), so no line or sector
+           could ever cut and no lap could count. Imola's five are CollTarget=True (both forms
+           work there). A cut of a named trigger without a response still does nothing (26). */
+        q->trigger = f->resp ? bit : 0;
     }
     g_sinst[f->inst].trigger = 1;
 }

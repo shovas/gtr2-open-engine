@@ -139,14 +139,22 @@ float bot_lap_s(const Bot *b, int *sec) {
 
 /* The AIW lap distance of the timing line and of the two sector lines, where each trigger cuts the main line (the test
    log reports them). */
+/* T9 instrumentation (the Monza no-lap stall): how the scan below was answered — the four
+   counters ride the existing "aiw:" note (ai_field.c). */
+int g_lf_tested, g_lf_skip_br, g_lf_skip_n, g_lf_hits;
+
 void lines_find(void) {
     int n = track_line_count(), i;
     g_tline_s[0] = g_tline_s[1] = g_tline_s[2] = -1.0f;
+    g_lf_tested = g_lf_skip_br = g_lf_skip_n = g_lf_hits = 0;
     for (i = 0; i < n; i++) {
         TrackPoint p, q;
         float a[3], b[3];
         int bits;
-        if (!wp_line(i, &p) || p.branch != 0 || p.next < 0 || !wp_line(p.next, &q)) continue;
+        if (!wp_line(i, &p)) { g_lf_skip_n++; continue; }
+        if (p.branch != 0) { g_lf_skip_br++; continue; }
+        if (p.next < 0 || !wp_line(p.next, &q)) { g_lf_skip_n++; continue; }
+        g_lf_tested++;
         a[0] = p.x;
         a[1] = p.y + 0.5f;
         a[2] = p.z;
@@ -155,6 +163,7 @@ void lines_find(void) {
         b[2] = q.z;
         bits = track_triggers(a, b);
         if (!bits) continue;
+        g_lf_hits++;
         {
             float s = wrap_lap(aiw_score(i, &p) + 0.5f * sqrtf((q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z)));
             if ((bits & TRIGGER_FINISH) && g_tline_s[0] < 0) g_tline_s[0] = s;

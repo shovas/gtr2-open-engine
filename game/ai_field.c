@@ -1249,9 +1249,9 @@ void ai_start(int player_grid, int on_grid) {
     aiw_lines();
     lines_find();
     snprintf(g_note0, sizeof(g_note0), "aiw: %s, %d points, lap %.1f m (track.c %.1f), lines %d, line at %.1f, sector 1 %.1f, sector 2 %.1f, "
-             "SafetyCarReleaseDist %.2f %.2f, ultracarefulyellow %d, AIDraftStickiness %.2f",
+             "SafetyCarReleaseDist %.2f %.2f, ultracarefulyellow %d, AIDraftStickiness %.2f, scan tested=%d br_skip=%d next_skip=%d trig_hit=%d",
              g_aw_ok ? "keys read" : "keys not read", g_aw_n, g_aw_L, track_lap_length(), track_lines_n(), g_tline_s[0], g_tline_s[1], g_tline_s[2],
-             g_sc_rel[0], g_sc_rel[1], g_ucy, g_draft_stick);
+             g_sc_rel[0], g_sc_rel[1], g_ucy, g_draft_stick, g_lf_tested, g_lf_skip_br, g_lf_skip_n, g_lf_hits);
     /* The line with the session's wetness (spec_meteo 6.2), before its geometry and every speed profile. */
     wet_line_start();
     geo_build(track_line_count());

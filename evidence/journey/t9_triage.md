@@ -58,3 +58,73 @@ M5's completing run (the tyre-stop XML) is blocked behind a race that can finish
 laps count; a lap that never counts is either a **port bug** (fix → M5 unblocked) or a
 content/layout fact (record → M5's config changes). Either way the finding stands on its own
 as a candidate engine deficiency (guidance #12.1: it outranks polishing M5).
+
+## ROOT CAUSE (2026-12-17 10:38) — confirmed by instrumentation + file evidence
+
+The instrumented reproduction (`m5_wet5`, pre-registered Config A; `green: Race at 14.32 s`,
+0 laps, line/sectors -1.0) printed on the `ai aiw:` note:
+
+    scan tested=1120 br_skip=277 next_skip=0 trig_hit=0
+
+All three skip suspects resolved: **1120 branch-0 waypoint segments were tested, the chain is
+intact (0 next-skips), and `track_triggers()` returned 0 for EVERY segment.** The trigger
+grid itself is empty — run 4's own collision note said it all along: `grids: ground 40797,
+walls 111585, **triggers 0**` and `prof track: triggers ... (0 tests)`.
+
+**The gate** — `trigger_close` (game/track_scn.c:714):
+
+    q->trigger = q->mesh_coll && f->resp ? bit : 0;
+
+`q->mesh_coll` comes from the MeshFile line's `CollTarget=` key. Retail `4Monza.trk` carries
+**`CollTarget=False` on all five trigger instances** (xfinish, xsector1, xsector2, xpitin,
+xpitout — lines 3337-3368), while Imola's five are all `CollTarget=True` (lines 3859-3888).
+At Monza `mesh_coll=0` → no `MeshReq.trigger` → `tri_append_one` (track_build.c:527) never
+routes a triangle to `g_trig` → `g_trig.count=0` → `triggers_query` always answers 0 →
+`lines_find` never fills `g_tline_s` (-1,-1,-1) → **no lap can ever count**, and every
+consumer of the line/sector triggers (AI pacing, split times, pit triggers) is degraded —
+matching the observed field: cars launch, then park/crawl, zero laps in 710 s.
+
+Chain of evidence (all observed, no inference gaps):
+1. `4Monza.trk` `CollTarget=False` on the five (file read) vs Imola `True`.
+2. `collision check: ... triggers 0` at Monza (run 4 log line 141) — the grid is empty.
+3. `ai aiw: ... line at -1.0, sector 1 -1.0, sector 2 -1.0 ... trig_hit=0` (m5_wet5).
+4. Control Imola: `line at 4920.1, sector 1 1349.5, sector 2 3219.2` (valid) + laps count.
+
+## The fix
+
+`trigger_close`: `q->trigger = f->resp ? bit : 0;` (drop the `mesh_coll` gate; keep the
+response gate). Justification: spec_collisions_joueur §27 — the five are found BY NAME and
+kept out of the fixed list "whatever their lines", given to the search grid as type-7
+triggers; §26 — the RESPONSE gates what a cut sends, not CollTarget (CollTarget marks the
+fixed-collision meshes, §3.1). Retail Monza content (CollTarget=False on the five) must work:
+the original ships it. A named trigger without a response still does nothing (the plane's
+existence is unobservable when a cut sends nothing).
+
+## Original-side evidence examined (run1-3: the original at Monza, T7's coast batch)
+
+- The original's telemetry `lap`/`lapDist` fields are FROZEN at their initial values in ALL
+  runs (Monza AND Imola) while cars moved 540+ m — the fields do not track live position
+  (format semantics; noted for `knowledge/topics/gtr2-shared-telemetry.md`), so they cannot
+  answer the timing question.
+- `run1.mp4` (16.5 s of the drive): the original at Monza's grid — the start/finish line
+  (checkered band) and the lights gantry ~60-80 m ahead of the player's slot; the car
+  launches, passes the gantry at t≈6 s and the line at t≈7-8 s, reaches 153 km/h, then goes
+  off into the grass (it never completes a full lap — the harness does not steer).
+  Through 430 m past the line the HUD shows `LAP 01/`, `CURRENT LAP` counting up
+  continuously (0:04.288 → 0:18.793, never reset), `BEST LAP --:--.--`, and a **yellow flag
+  icon throughout** (session = RACE, asserted by the harness's own crop).
+- Reading: the grid sits at the AIW loop's end (~80 m before the line — the AIW lap 5782.6,
+  the car's lapDist 5782.64; the line lies past the AIW end, as at Imola where line 4920.1 >
+  lap 4912.5). A car placed there is past sector 2 in score terms; the lap scores only after
+  sector 1 → sector 2 → line (the trigger order, ai_laps.c:74) — i.e. after a FULL lap. The
+  original's run1 never completed one, so its HUD showing LAP 01 throughout does NOT
+  contradict the original timing Monza; it is equally consistent with "the first crossing
+  after the grid does not score". The video therefore does not refute the fix; it also does
+  not by itself prove the original's timing fires at Monza — that question needs an original
+  run that completes a lap (queued as a follow-up; the port's post-fix run below is the
+  primary evidence either way).
+
+## Post-fix verification (running): Config A at Monza with the fixed build
+
+Expected, in order: `triggers > 0` in the collision note, `trig_hit > 0`, valid
+`line at/sector 1/sector 2` on the `ai aiw:` note, then laps counting (`carlog lap>=1`).

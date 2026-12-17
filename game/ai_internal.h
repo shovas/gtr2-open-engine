@@ -803,6 +803,7 @@ extern unsigned char *g_aw_sec;
 extern int g_aw_n, g_aw_ok;
 extern float g_aw_L;
 extern float g_tline_s[3];
+extern int g_lf_tested, g_lf_skip_br, g_lf_skip_n, g_lf_hits; /* T9: lines_find()'s scan counters */
 extern int g_ucy;
 extern float g_sc_rel[2];
 extern float g_draft_stick;
