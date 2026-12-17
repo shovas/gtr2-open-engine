@@ -42,6 +42,19 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Status: DONE (commits: 73edf55; this board update is the following board-only commit)
 - Notes / handoff: claims released, no locks held. Nothing else is running. Automations: none exist and none were created (a planner/worker timer loop needs two live sessions; see protocol §14). Next session: read `AGENTS.md` → protocol → this board, then append your own section.
 
+## Worker session 2026-12-16 23:10:09 −0500
+
+- Role: Worker (telemetry PoC — AR5/AP2 common interface, "one reader, both engines")
+- Prompt classification: implementation ("Resume worker protocol") → Worker
+- Previous hat: none — this session's earlier work predates the protocol (committed un-prefixed: `7b921ca` AO1, `4f6b122` mission currency); history preserved as-is
+- Sole-agent mode: ACTIVE from 2026-12-16 23:10:09 −0500 (no other ACTIVE claim; dirty tree = only my two untracked files)
+- Task: finish the shared-memory telemetry PoC — validate `tools/telemread.c` against the original GTR2's live map, then add the port's writer (`game/rfmap.c` + `plat_telem_map` + `rfmap` autotest word) so the SAME reader binary captures both engines (schema = the shipped plugin's v2.0.0.0 layout)
+- Claimed files: `tools/telemread.c`, `game/rf_shared.h`, `game/rfmap.c` (new), `game/plat.h`, `platforms/pc/src/platform/plat_pc.c`, `game/race.h`, `game/main_autotest_read.c`, `game/main_drive.c`, `cmake/sources.cmake`, `knowledge/topics/gtr2-shared-telemetry.md` (new), `docs/MISSION.md` (AR5/AM2 status hunks only), `CHANGES.md`, `knowledge/CHANGELOG.md`, `docs/agent-board.md` (this section)
+- Locks: RUNTIME LOCK wine-gtr2 — slot `display :99 / prefix ${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2` (original GTR2 + rfpc PoC validation runs)
+- Started: 2026-12-16 23:10:09 −0500
+- Status: ACTIVE
+- Notes / handoff: **state of the PoC**: the reader works end-to-end under Wine (found + read the original's `$rFactorShared$` map in live sessions, 796-899-row CSVs, `--hex` raw dump) and the dump identified the SHIPPED plugin's layout as **dallongo/rFactorSharedMemoryMap v2.0.0.0** (DLL built 2016-05-12; `game/rf_shared.h` now holds that layout — `vehicleName[64]@12`, `plrFileName`, 128×304-B vehicles, rfShared=39,647 B — replacing the master-derived layout that produced garbage CSVs). **Next**: wire `telemread.c` to the header (its inline struct is stale), rebuild, one live original session to validate sane values, then the port writer + a port run read by the same binary. **Open question recorded for later**: the original's M2 runs may not have driven the same car as the port — the map says `vehicleName="2003 SafetyCar"` while the summary says `GrayMTR GT3 RS` (OCR-confirmed; both strings exist ONLY inside GTR2.exe; SafetyCar is a track vehicle in no class) — CAR-tab screenshot attempt flaked to the main menu (`evidence/telemetry/cartab_*.png`); until resolved, M2's "same content" claim for the ORIGINAL side is unverified (the top-end curve match argues for similar cars but proves nothing). Evidence: `evidence/telemetry/` (CSVs, `telemread_hex.stdout` hex dump, `cartab_*`).
+
 ## Planner session 2026-12-16 23:10:32 −0500
 
 - Role: Planner (Reviewer/Planner hat)
@@ -59,4 +72,4 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   - **Start points:** `game/results.c` (the rFactorXML RaceResults writer), `game/ai_field.c:270/1442` (session/finish, per AN1), `game/race.h` (`race_session_kind`, `race_mid_session`, `race_set_next_hook`), the `gtr2nav` harness in `scripts/smoke_gtr2_ui_wine.sh`, AN1's table at `${TMPDIR:-/tmp}/open-gtr2/evidence/an1_journeys.md`.
   - **Budget/locks:** `RUNTIME LOCK wine-gtr2` (one X display + one wine prefix slot, listed in the entry), `--jobs 1` for the GTR2 gate protocol; UI smoke at its normal tier; no `--mode full` without explicit authorization.
   - **Out of scope for this slice:** M4 pits, Driving School, telemetry (later priorities), harness-only workarounds.
-- Notes / handoff: the priority order is unchanged (AN2/M3 > telemetry PoC > AM2 breadth > AO5/missing capabilities) and matches `docs/MISSION.md`'s handoff, so no plan edit was warranted. No locks held.
+- Notes / handoff: the priority order is unchanged (AN2/M3 > telemetry PoC > AM2 breadth > AO5/missing capabilities) and matches `docs/MISSION.md`'s handoff, so no plan edit was warranted. No locks held. **Automation:** a 60 s planner progress check is active (created 2026-12-16 23:15 −0500, user request; prompt = adopt planner, review worker progress, no work without new progress; target = this planner session). `automation.list` is the live source for its id/status; pause or delete it when the loop ends.
