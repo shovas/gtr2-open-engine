@@ -123,11 +123,41 @@ orig_key() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; sleep "${2:-0.15}"; 
 orig_shot() { timeout 20 import -display "$D" -window "$GWID" "$1" 2>/dev/null; }
 
 run_original() {
-  local i
+  local i TREAD_PID ident
   for i in $(seq "$START" "$((START + N - 1))"); do
     say "original run $i: launching + navigating to the session"
     mkdir -p "$EV/original/run$i"
     pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 1
+    # force the SAME car the port runs (M2 content match — planner unit T2/Guidance #5): the
+    # profile's "Vehicle File" decides the original's car because the nav never visits the CAR
+    # tab. Byte-preserving + idempotent; the game is closed at this point (just pkilled); the
+    # first edit's backup keeps the pre-experiment state (the SafetyCar selection).
+    local car_abs car_rel
+    car_abs=$(find "$ROOT/GameData" -iname "$VEH" -print -quit)
+    [ -n "$car_abs" ] || fail "run $i: $VEH not found under $ROOT/GameData"
+    car_rel="GAMEDATA\\${car_abs#"$ROOT/GameData/"}"
+    car_rel=${car_rel//\//\\}
+    car_rel=$(printf '%s' "$car_rel" | tr '[:lower:]' '[:upper:]')   # the observed Vehicle File style is uppercase; lookups are case-insensitive
+    python3 - "$ROOT/UserData/Shovas/Shovas.PLR" "$car_rel" <<'PYEOF'
+import re, shutil, sys, pathlib
+p = pathlib.Path(sys.argv[1]); rel = sys.argv[2]
+data = p.read_bytes()
+pat = re.compile(rb'\nVehicle File="[^"]*"')
+hits = pat.findall(data)
+if len(hits) != 1:
+    sys.exit(f"Vehicle File pattern occurs {len(hits)}x in {p} — refusing to edit")
+new = b'\nVehicle File="' + rel.encode("ascii") + b'"'
+if hits[0] == new:
+    print("  [ok] profile Vehicle File already", rel)
+else:
+    bak = p.parent / (p.name + ".before_car_bak")
+    if not bak.exists():
+        shutil.copy2(p, bak)
+    # lambda replacement: the path's backslashes must NOT go through re's escape parsing
+    p.write_bytes(pat.sub(lambda m: new, data, count=1))
+    print("  [fix] profile Vehicle File ->", rel, "(backup:", bak.name + ")")
+PYEOF
+    [ $? -eq 0 ] || fail "run $i: PLR Vehicle File edit failed"
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
     bash "$REPO/scripts/original_gtr2_launch.sh" --timeout 900 --keep --display "$D" \
       > "$EV/original/launcher_run$i.log" 2>&1 &
@@ -189,6 +219,14 @@ run_original() {
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     orig_shot "$EV/original/run${i}_indrive.png"
     pgrep -u "$UID" -x GTR2.exe >/dev/null || fail "run $i: game died after DRIVE"
+    # identity capture (planner unit T2 / Guidance #5): the session's telemetry records which
+    # car THIS run actually loads — asserted after the run (build/telemread.exe, the topic
+    # knowledge/topics/gtr2-shared-telemetry.md has the one-line build).
+    local TREAD="$REPO/build/telemread.exe"
+    [ -x "$TREAD" ] || fail "build/telemread.exe missing — python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c"
+    (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$TREAD" "Z:$EV/original/run$i/telem.csv" \
+      --seconds 90 --hz 5 --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
+    TREAD_PID=$!
     # formation lap (Start Mode=1) holds the start — skip it with an explicit SPACE key event.
     # Detect on the top strip with psm 6 (full-frame default PSM misses the orange text).
     convert "$EV/original/run${i}_indrive.png" -crop 1280x60+0+0 +repage "$EV/original/run${i}_top.png" 2>/dev/null
@@ -272,6 +310,19 @@ run_original() {
     kill -INT $FFMPEG 2>/dev/null; wait $FFMPEG 2>/dev/null
     say "run $i: video saved"
     parse_original "$i"
+    # identity assert (T2): stop the reader, record the player slot, refuse a wrong car
+    kill "$TREAD_PID" 2>/dev/null; wait "$TREAD_PID" 2>/dev/null
+    ident=$(grep -a "veh\[0\]" "$EV/original/run$i/telem.stdout" 2>/dev/null | head -1 | sed 's/^telemread: //')
+    [ -n "$ident" ] || fail "run $i: no vehicle identity captured (telemread failed — see $EV/original/run$i/telem.stdout)"
+    printf 'identity=%s\n' "$ident" >> "$EV/original/run$i/result.txt"
+    say "run $i: identity: $ident"
+    case "$ident" in
+      *control=0*) ;;
+      *) fail "run $i: player slot is not control=0 — $ident";;
+    esac
+    printf '%s' "$ident" | grep -qiE "03064_NGT_PORSCHE_GT3|porsche" \
+      || fail "run $i: the player car is NOT the Porsche — $ident"
+    say "run $i: identity OK (control=0, Porsche)"
     # tidy: close the game before the next run
     pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 2
   done
