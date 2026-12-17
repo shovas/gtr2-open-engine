@@ -2,16 +2,17 @@
 # am_diff.sh — AM1/M2: one reusable runner, both engines, same content, one isolated behavior
 # (0 -> 100 km/h standing-start acceleration), N repeats, spread reported.
 #
-#   scripts/am_diff.sh --engine port     [--n 3]   # Open-GTR2 via rfpc.exe autotest + carlog
-#   scripts/am_diff.sh --engine original [--n 3]   # original GTR2 via UI nav + ffmpeg + speedo OCR
+#   scripts/am_diff.sh --engine port     [--n 3] [--start I] [--press S]
+#   scripts/am_diff.sh --engine original [--n 3] [--start I] [--press-offset S]
 #   scripts/am_diff.sh --report                    # combine evidence/am_diff/{port,original}/run*/ into a table
 #
 # Same content on both sides: track 4Imol (Imola), car 03064_NGT_PORSCHE_GT3.car (996 GT3 RS —
-# the class default physics; team cars differ in livery only, diff-verified), standing start,
-# full throttle held. t0 = first sample with speed > 0.5 km/h; t100 = first sample >= 100 km/h.
-# Known deviation (recorded in the report): the original starts at the pit-exit lane, the port
-# on the grid — both stationary on the same asphalt; if the original's speed caps below 100
-# (pit limiter), rerun with the grid start (Start Mode=0 profile edit) — see --help note.
+# the class default physics; team cars differ in livery only, diff-verified), standing start
+# (grid: port autotest place-on-grid; original Start Mode=0 profile edit), full throttle held.
+# t0 = interpolated 0.3 m/s (1.08 km/h) crossing (port: carlog 0.25 s session-clock grid; original:
+# scene-motion frame-diff onset); t100 = interpolated 100 km/h crossing both sides.
+# --press = the port's cmd=Accelerate@S (release stays at t=22); --press-offset = seconds from
+# the original's video start to the A keydown (default 1.5; 0.3 = the early-press gate test).
 set -u
 ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 SCRATCH="${TMPDIR:-/tmp}/open-gtr2"
@@ -26,12 +27,14 @@ D=:99
 TRACK=4Imol
 VEH=03064_NGT_PORSCHE_GT3.car
 
-ENGINE="" N=3 START=1
+ENGINE="" N=3 START=1 PRESS=8 PRESS_OFFSET=1.5
 while [ $# -gt 0 ]; do
   case "$1" in
     --engine) ENGINE="$2"; shift 2;;
     --n) N="$2"; shift 2;;
     --start) START="$2"; shift 2;;
+    --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
+    --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
     --report) ENGINE=report; shift;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
@@ -42,7 +45,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 # ---------------------------------------------------------------- port mode
 run_port() {
   local i rundir
-  for i in $(seq 1 "$N"); do
+  for i in $(seq "$START" "$((START + N - 1))"); do
     rundir="$EV/port/run$i"
     rm -rf "$rundir"; mkdir -p "$rundir"
     # seed the render caches the smoke uses (fresh dirs render nothing without the SPIR-V set;
@@ -55,7 +58,7 @@ veh=$VEH
 race
 drive
 carlog
-cmd=Accelerate@8+14
+cmd=Accelerate@${PRESS}+$((22 - PRESS))
 EOF
     say "port run $i: launching rfpc.exe"
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
@@ -260,7 +263,7 @@ run_original() {
     ffmpeg -loglevel error -f x11grab -video_size 1280x1024 -framerate 30 -i "$D" \
       -t 26 -y "$EV/original/run$i.mp4" &
     local FFMPEG=$!
-    sleep 1.5
+    sleep "$PRESS_OFFSET"     # default 1.5; --press-offset 0.3 = the early-press gate test
     orig_key a 14
     sleep 1
     kill -INT $FFMPEG 2>/dev/null; wait $FFMPEG 2>/dev/null
