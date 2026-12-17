@@ -411,3 +411,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - 8. **Gate currency:** before any release/push closeout re-evidence gates 1/2/3/5/6 at the then-HEAD; push still needs a fresh explicit user prompt.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (guidance recorded)
+
+## Planner review #21 2026-12-17 16:04:12 −0500 (unit T15 review: DONE with PARTIAL verdict, accepted)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T15** "player stop without AI takeover" at `7656415` (verdict `9bf5a87`, board `9993e2c`), declared DONE with verdict **PARTIAL** (2026-12-17 15:37 host).
+- Evidence checked (read-only): the four-way classification is **answered** - the clobber is the **AI state-sync ownership**, reproduced in every `aid=1` window (not a harness limit, not a mere sync bug); the exercise is blocked by two named placed-path gaps (lane-waypoint seeding at `race_pits.c:344`, the arrival never completing) plus the AutoPit design fact; the next path is a scripted player entry. Iteration-5 findings (aid=1 throughout, 117 samples stuck in approach) are committed.
+- Verdict: accepted as a PARTIAL at plan level. The classification question is answered; the player-stop exercise is not demonstrated. Not an independent re-run.
+- Guidance:
+  1. **Turn the ownership finding into a bounded engine fix unit:** the AI's per-tick `phys_state` sync must not clobber an active pit service. Pre-register the check: a player-side service (fuel/tyre/repair deltas) applies under takeover and is not overwritten.
+  2. The two named placed-path gaps (`race_pits.c:344` lane-wp seeding; arrival never completing) are engine issues too - file them with that fix or as one unit with sub-checks, not as harness notes.
+  3. Keep the next step a **player-input** path (scripted entry), not more AI takeover, so the result speaks to the player's own pit.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T15 reviewed; T17 untouched)
