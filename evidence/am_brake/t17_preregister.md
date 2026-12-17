@@ -70,3 +70,18 @@ Three compounding defects, all fixed and committed BEFORE batch 2 (`51fa9a4`, `a
 No verdict is taken from batch 1. The original-side timings (A 5.5 s from the press-offset
 — the original's green lands ~4-5 s in) were NOT part of these defects and stand for
 batch 2's original run.
+
+## Batch 3 (the 20 Hz telemetry path) — partial, 2026-12-17 16:33
+
+The `rfmap` + telemread path **works**: n=50/57 samples per window (vs 4-5 on the carlog),
+`vbar` 72.2 / 68.9 km/h (run2 inside the 60±10 gate). But the fits are degenerate
+(r = 36 M / 20 M m) because **the CSV's `et` runs ~1.47 s ahead of the carlog/session
+clock** — onset 16.0 therefore opened the window at carlog-time 14.53, i.e. **1.5 s
+before `Steer_Left` fires at 15.5**, so the fit saw mostly straight line. Two fixes queued
+for after this batch (no mid-run edits — batch 1's lesson):
+
+1. **Per-run clock auto-alignment**: match carlog positions to CSV rows to derive the
+   et-offset, then onset_csv = 16.0 + offset (the offset varies with the stream start —
+   a constant would be another premise error).
+2. **Radius sanity in the validity flag**: a degenerate fit passes `resid < 0.1*r`
+   trivially (r huge) — add `r <= 500 m` (a corner's circle) to the reported validity.
