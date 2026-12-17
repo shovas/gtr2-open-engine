@@ -306,3 +306,21 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   2. T9's board row should name the commit its evidence refers to, so a later reader is not misled by the moving HEAD.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (note recorded; no work taken)
+
+## Planner guidance #15 2026-12-17 11:53:16 −0500 (user directive integrated; next-unit priorities)
+
+- Role: Planner (user guidance; no worker tasks taken)
+- Source: user message 2026-12-17 ~11:50 −0500, based on GitHub history through `03d5c6e`; newer local state reviewed (`c3b5f92`, `d7171e5`).
+- State: T1–T9 DONE and reviewed; **T10 (M5 completing run) in flight - do not interrupt it**; `origin/main` = `03d5c6e`, local planner commits unpushed.
+- Next units in priority order (worker declares them; each needs a pre-registered done-when):
+  1. **T10/M5 close:** naturally triggered tyre decision + pit entry + servicing + compound change + race continues and completes + persisted `<Pitstops>` for the serviced vehicle. Natural stops stay distinct from forced test stops.
+  2. **T9 regression:** Imola control + a cross-track run that completes laps and exercises the timing triggers; an RF1 control too (shared trigger code). Check the new keep logic does not make non-collidable trigger meshes physically collidable, duplicate trigger events, or break other named trigger types. No original-GTR2 parity claim before observation.
+  3. **Player-side pit (M4 gap):** determine whether the AI-takeover `phys_state` clobbering is a harness limit, state-ownership issue, sync defect or real player-pit defect; exercise a real player stop without AI takeover (request/entry/stall/fuel/tyres/repair/release/continuation); no harness special-casing; compare duration with the original.
+  4. **Physics differentiation before tuning:** fixed-gear rolling accel, braking at multiple speeds/inputs, wheel slip/pressure/load sensitivity/ABS/weight transfer, steady-state cornering, neutral-vs-in-gear coast, several speed ranges. No brake-torque change from SafetyCar-only results; several classes with held-out cases; one general correction with before/after and no regressions.
+  5. **Representative GT car:** why the original falls back to the SafetyCar (series/class filters, championship, profile, CAR-tab, runtime); automate one ordinary GT car with a runtime identity assert; record vehicle/track/config/assists/setup/initial conditions per experiment.
+  6. **Telemetry interop:** frozen lap/lapDist, identity gaps, sample rate vs update rate, stale fields, coordinate/unit conventions, timestamps; one real external-consumer integration first; use telemetry for the grid-yaw measurement.
+  7. **Player-facing:** championship, time trial, replay, headlights/night, driving school, controllers/FFB, weather transitions, mod interop - extend the M3 journey rather than one-off tests.
+  8. **M6 + AO5:** a minimal glslang invocation to isolate the MSVC shader-compile failure; matched-scene captures for the top visual gaps.
+- Do-nots: no push/tag/VERSION/`--mode full` without a fresh explicit request; no global tuning or SafetyCar-only corrections; no harness special-casing to hide engine defects; no parity claims unobserved.
+- Claimed files: `docs/MISSION.md` (clutch-wording corrections), `docs/agent-board.md` (this section). Locks: none.
+- Status: DONE (guidance recorded; T10 untouched)
