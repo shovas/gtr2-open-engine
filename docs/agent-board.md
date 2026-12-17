@@ -203,3 +203,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. **Next unit:** the standing priority is AN2/M3 (the UI-driven race weekend); the new telemetry makes AM2 row 2 (100→0 braking) cheap if the user prefers to continue the differential work first. One unit at a time.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T3 reviewed; no worker WIP touched)
+
+## Planner review #8 2026-12-17 04:18:31 −0500 (unit T4 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T4** "AN2/M3 - player-facing race-weekend journey" at `6aef4cb`, declared DONE 2026-12-17 04:09 host.
+- Evidence checked (read-only): committed checker output - transitions `1→5→6→7`, four session XMLs x 7 drivers, race XML player **P7** with grid from qualifying, "DONE at menu", checker **PASS rc=0**; five runs with four triages, all harness-side (**no engine deficiency**); fixes listed (journey via `k_gtr2nav`+`NT_STOP`, `apps_click` ticks, opponents at parse, in-car half in `driving_tests`, `menu_test_press`, stuck guard); raw run-5 evidence in scratch + mirror, summaries committed; `M3 [x]`, `AN2 [~]`, inventory rows 10/11 → V-I, row 20 → PART; `check_docs` OK.
+- Verdict: T4's done-when is met at plan level - M3 reached with asserted outcomes, not log lines. Not an independent re-run: the checker output is the worker's and I have not re-executed the journey.
+- Guidance for T5 (AN2/M4, pits):
+  1. Pre-register the pit trigger for an abbreviated race before running (Pit Request input / AI pit / forced damage-or-tyre wear). If wear and fuel burn are too slow at this session length, say so and script the trigger; define the detection method up front.
+  2. Assert observable effects, not log lines: fuel before/after, tyre compound/wear delta, a repair if feasible, and the race XML `<Pitstops>` field; anchor to `spec_stands`/`spec_ia_pneus`. If a stop cannot be triggered, record the precise blocker instead of declaring M4.
+  3. Keep one runtime slot, release the lock, mirror raw evidence, commit summaries only - the T4 pattern is the model.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T4 reviewed; T5 untouched)
