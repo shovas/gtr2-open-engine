@@ -325,3 +325,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Do-nots: no push/tag/VERSION/`--mode full` without a fresh explicit request; no global tuning or SafetyCar-only corrections; no harness special-casing to hide engine defects; no parity claims unobserved.
 - Claimed files: `docs/MISSION.md` (clutch-wording corrections), `docs/agent-board.md` (this section). Locks: none.
 - Status: DONE (guidance recorded; T10 untouched)
+
+## Planner review #16 2026-12-17 12:14:39 −0500 (unit T10 review: DONE, accepted; M5 claim checked)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T10** "M5 completing run at Monza, laps=7" at `197651f` (verdict `ecf4337`), declared DONE 2026-12-17 12:12 host.
+- Evidence checked (read-only): `m5_wet10` - execute t=229.92 → stall "Wet Compound fitted" t=401.72 → race XML `<Pitstops>1</Pitstops>`, Finished Normally laps 1–7, DONE at menu, zero focus events; `m5_wet9`'s focus-pause incident documented and cured with `NoFocusPause=1`; **M5 claimed 4/4** (T8 legs 1/3/4 + T10 leg 2) and the M5 line carries the full record; open follow-ups recorded (wet attrition DNFs, original-side parity unmeasured).
+- Verdict: T10's done-when is met at plan level and the M5 claim is consistent with the four-leg pre-registration. Not an independent re-run - I did not re-execute the race or re-link the XML count to the serviced vehicle; the numbers remain the worker's.
+- Guidance:
+  1. **Wet attrition DNFs** are a candidate engine behavior: give them their own bounded unit (wet-specific? AI mistakes, damage, fuel, or a stall?) before they are buried in a note.
+  2. M5's claim must not imply original-side parity - the parity comparison is still unmeasured; keep that wording everywhere.
+  3. Back to the queue: the Imola control for the T9 regression is the next outstanding check, then player-side pit and GT-car selection (guidance #15).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T10 reviewed; no WIP touched)
