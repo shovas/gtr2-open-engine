@@ -639,3 +639,22 @@ GTR2's last-remembered track) with `-trace=100` + video, or a GTR2Dedicated run 
 - K11: root-cause the 3-track ground holes above (Zhuhai/Monza/Spa) **answered: our ground has holes the game's HAT does not - `:172` + coverage tables; the f64-return gate-protocol run was made and settled too (table above, 3/3 PASS)** — separate from the
   green-launch cause, which is now identified in `gtr2-grid-placement.md`.
 - Native Windows 10/11 GUI click-through (no Windows host here).
+
+## Monza port-only coverage points (T11, 2026-12-17) — for the AO1 gap work to inherit
+
+`v4_hole_check.py` on the T11 Monza hatdump (`dist/rfpc/run/hatdump_4Monza/hatdump.bin`,
+11,316,092 B; method + tool as in the AC5 section above) classified nine crash-flip points from
+the wet/dry attrition runs: **three inherited gaps** (port=0/game=0: (-95,-172), (-451,-449),
+(-1026,-416)), four covered by both engines, and **two port-only coverage points** — the same
+class as AC5's Zhuhai extra surface:
+
+- **(-657, -303)** — port=1 [-21.385], game=0 — the 4-flip cluster of `t11_dry` (ai5's
+  repeated-rollover walk).
+- **(113, -386)** — port=1 [-25.682], game=0.
+
+Both are ground-level heights (not the Zhuhai y=22.068 deck), so this is a second instance of
+"the port's built ground carries triangles the shipped `HAT_Dedicated` never contains". Open for
+AO1: identify what build path adds them (a mesh the shipped ground excludes, or a build
+artifact) and whether the extra triangles' normals/steepness contribute to the rollovers at those
+points (the point-test proves coverage only, not surface quality). Evidence:
+`evidence/journey/t11_runs.md` (the hole-check table).
