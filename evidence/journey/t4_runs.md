@@ -52,8 +52,28 @@ GridPos present); the single failure is the race-only weekend (no sessions to tr
 between). Fix committed `ad49643`: the ticks press through `apps_click` — the handler a tap
 reaches (`settings_step` for `SET_CHECK`).
 
-## Run 4 (v4 = ad49643, full card) — in flight
+## Run 4 (v4 = `ad49643`, RFPC_RC=143 = the agent's kill after diagnosis) — ticks FIXED, loop found
 
-Expected: ticks change the setting → weekend P1 → Qualify → Warmup → Race; transitions
-`1→5→6→7` from `journey_next`; four XMLs (S1/SQ/SW/SR); `journey: DONE at the main menu`.
+```
+journey: the weekend's "Run Practice1" ticked for the journey", now 1      ← apps_click works:
+journey: the weekend's "Run Qualify" ticked for the journey", now 1          the setting changed
+journey: the weekend's "Run Warmup" ticked for the journey", now 1
+session: Practice 1 begins (type 1, 6 AI)                                   ← the full weekend's
+journey: driving session kind 1                                             first session ✓
+journey: the AI takes the car of session kind 1 at 5.02 s
+journey: session kind 1 ended, next pressed                                 ← then the LOOP:
+journey: driving session kind 1                                             same kind, over and
+… (60 journey lines: Drive → ended → next pressed, never advancing)        over (60 lines)
+```
+
+Triage (HARNESS): `apps_button` does not dispatch `APP_BUTTON_NEXTSESSION` outside a career —
+`session_button` handles only multiplayer, and `apps_button` returns at `if (!rs) return 0`
+(no season). The press did nothing; the journey re-drove the ended practice. Fix `c4565f7`:
+`menu_test_press()` = the tap's own path (`shown_gizmo` + `gizmo_box` + `apps_click`, whose
+apps_input.c:229 handles NEXTSESSION → `race_next_session`), a loud stop if the box is hidden,
+and a stuck guard (same kind driven 3× without a transition → `STUCK …` + stop).
+
+## Run 5 (v5 = c4565f7, full card) — in flight
+
+Expected: practice `1 → 5 → 6 → 7` transitions, four XMLs (S1/SQ/SW/SR), `DONE at the main menu`.
 Judge with `python3 scripts/m3_journey_check.py dist/rfpc/run/m3_journey`.
