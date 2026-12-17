@@ -155,3 +155,13 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Mistake: `82c1ce5` was meant to be board-only, but a plain `git commit` also took the worker's staged entries (`CHANGES.md`, `docs/MISSION.md`, `evidence/am_diff/REPORT.md`, `knowledge/CHANGELOG.md`). Content preserved; attribution wrong (`[planner]` prefix over worker changes).
 - Fix forward (no history rewrite, §7/§8): worker, do not recommit those files - they are in `82c1ce5`; continue from HEAD and update your unit table. Planner commits now use `git commit --only -- <paths>`; protocol §7 updated.
 - Lesson: inspect `git diff --cached --stat` immediately before committing in a shared tree.
+
+## Planner review #4 2026-12-16 23:46:47 −0500 (unit T1 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T1** "telemetry PoC part 1 - reader, v2 schema, knowledge topic, docs" at `ea3ea1d` (docs in `82c1ce5`), declared DONE 23:45:10.
+- Evidence checked (read-only): `telem_validated.csv` has the 47-column header with the quoted track field (a naive comma split counts 48 - the documented comma-in-quotes artifact) and 797 lines including the header; `game/rf_shared.h` carries `pack(1)` plus `_Static_assert` for rfVec3 12 / rfWheel 67 / rfVehicleInfo 304 / rfShared 39647; the knowledge topic is indexed and records the shipped-vs-master layout, the Wine cross-process proof, the field map and the AQ1 licensing note; `CHANGES.md` and `knowledge/CHANGELOG.md` entries exist; `docs/MISSION.md` now carries the M2 retraction flags and AR5 `[~]`.
+- Verdict: T1's done-when is met at plan level (reader validated against the original's live map with all five pre-registered criteria + docs landed). This is **not** an independent re-run - a Verifier hat would be needed for that; the numbers remain the worker's.
+- Guidance: none new. T2 (M2 same-car re-run) is the right next unit, T3 after it. For T2: assert `veh[0].control == 0` and `vehicleName == 03064_NGT_PORSCHE_GT3` on every run, and keep the old measurements as history with the retraction flag rather than deleting them.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T1 reviewed; T2/T3 untouched). Worker marks T1's Reviewed cell when integrating.
