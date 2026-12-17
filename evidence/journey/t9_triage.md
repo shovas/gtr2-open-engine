@@ -128,3 +128,38 @@ existence is unobservable when a cut sends nothing).
 
 Expected, in order: `triggers > 0` in the collision note, `trig_hit > 0`, valid
 `line at/sector 1/sector 2` on the `ai aiw:` note, then laps counting (`carlog lap>=1`).
+
+## Verification (2026-12-17 10:57, run `m5_wet8` = Config A + the fix) — PASSED at load and in the race
+
+Two gates were needed (both found by runtime instrumentation, both in `f1a8142` + `ecf23fe`):
+
+1. **`scn_mesh_line`'s keep condition** dropped the five named triggers' meshes when
+   `Render=False` AND `CollTarget=False` (retail 4Monza): `t9probe: trigger_close xfinish
+   inst=679 resp=1 bit=0x1 **reqs_matched=0**` — no request existed to mark. The keep
+   condition now includes `trigger_for(top->name)`.
+2. **`trigger_close`'s gate** (`q->mesh_coll && f->resp`) rejected them for the same
+   CollTarget reason. Now `q->trigger = f->resp ? bit : 0` (response per spec §26).
+
+Post-fix (`m5_wet8`), all measured outcomes:
+
+| Signal | Before (m5_wet5/6,7) | After (m5_wet8) |
+|---|---|---|
+| `t9probe trigger_close … reqs_matched` | 0 (all five) | **1 (all five)** |
+| `t9probe load trigger mesh` | none | **xsector1/2, xfinish, xpitin, xpitout with tags 0x1/0x2/0x4/0x8/0x10** |
+| collision grid `triggers` | 0 | **52** |
+| `ai aiw: line at / sector 1 / sector 2` | -1.0 / -1.0 / -1.0 | **1.3 / 1924.8 / 3855.9** |
+| `scan … trig_hit` | 0 | **3** |
+| race green | at 14.50 s (but no lap ever) | **at 21.10 s** |
+| `carlog` laps | `lap 0` only (0 laps in 710 s) | **`lap 1` × 859 — laps count** |
+
+The line/sector values cross-check against Monza's AIW keys: sector_1_length 1927.41 →
+1924.8 + 1.3 = 1926.1; sector_2_length 3858.48 → 3855.9 + 1.3 = 3857.2 (the line at 1.3
+offsets both, within the ~1.5 m midpoint-estimate of `lines_find`) — the trigger planes are
+where the AIW says the sectors are.
+
+Regression risk to the control (Imola): none by construction — its five were already kept
+(`coll=1`) and `trigger_close`'s gate evaluates identically (`mesh_coll=1 && resp` ≡ `resp`);
+the keep-condition change only adds requests where none were kept before.
+
+The `t9probe:` lines are temporary triage instrumentation (removed after this verification);
+the `scan tested/…/trig_hit` counters ride the existing `ai aiw:` note permanently.
