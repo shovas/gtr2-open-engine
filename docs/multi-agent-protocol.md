@@ -105,7 +105,7 @@ Anti-patterns: waiting for another agent; endless planning without execution; ex
 
 1. Read `AGENTS.md`, this protocol, the board, `docs/MISSION.md` (header + current queue), any reviewer plan addressed to you, and `knowledge/INDEX.md` when the task needs project facts.
 2. Run `git status --short`, `git log --oneline -5`, and `git rev-list --count origin/main..HEAD` (say whether commits are unpushed; never push without a fresh prompt).
-3. Read the board's latest sections; check whether your intended files or task are claimed.
+3. Read the board's latest sections; check whether your intended files or task are claimed. If a worker is active, read its **work-unit table** (§5.1) too: only `DONE` units are reviewable.
 4. If no other ACTIVE claim exists, declare sole-agent mode (§3).
 5. Post your board section (§5) **before** working, then start.
 
@@ -118,6 +118,28 @@ Agents cannot see each other's chats, so durable files are the shared memory. Th
 - Update at claim, lock acquire/release, handoff and turn end. A 30-second accurate entry beats a stale elaborate one.
 - Board commits are path-scoped like any other and may be batched with the turn's main commit, but never include another agent's board edits.
 - New sections are appended at the bottom; each starts with `Status:` so the last sections are the live state. The template is in Appendix A.
+- **Committed is not finished.** A worker's intermediate commits stay `ACTIVE` units; the planner reviews only `DONE` units (§5.1). Idleness is never a completion signal.
+
+### 5.1 Work units and unit-by-unit review (trial, 2026-12-16)
+
+A worker may commit slices while still working. A commit alone does not make a unit reviewable, so multi-unit work is declared in units and the planner reviews them one completed unit at a time.
+
+**Worker obligations**
+- For any task larger than one coherent commit, list work units in your board section (table: id, scope/files, done-when, status, commit(s), reviewed-by). A single-commit task is one unit.
+- Status vocabulary: `PLANNED` · `ACTIVE` (being worked; may have intermediate commits) · `DONE` (reviewable) · `BLOCKED (needs: …)` · `HANDED OFF (unverified)` · `REOPENED (reason)`.
+- `DONE` means: coherent, tested at the declared tier, docs/changelog hunks in, files committed and clean. Never mark `DONE` if you intend to reopen immediately — stay `ACTIVE` and label slices `part N`.
+- Update the table at unit start, every status change and when integrating planner guidance. The status is what the planner reads; idle time is not.
+- Reopening a reviewed unit: set `REOPENED` with the reason; the earlier review stays as history.
+
+**Planner obligations**
+- Review only `DONE` (or `HANDED OFF`) units whose files are committed and clean at the reviewed commit. Never issue corrective guidance, verify, or edit files for a `PLANNED`/`ACTIVE`/`BLOCKED` unit.
+- Read-only inspection of an open unit is allowed, but observations are labelled "provisional; unit not DONE" and kept out of guidance cards.
+- Keep a **per-unit baseline** (last reviewed commit per unit), not one global hash; a new `DONE` commit for a unit is a new review target.
+- Per check: read the unit table. No unreviewed `DONE` unit → take no action and post nothing, even when new commits appeared (they belong to `ACTIVE` units). Otherwise append one dated Planner review section covering the completed unit(s), update the per-unit ledger and commit path-scoped.
+- **Idleness is not completion.** After 30 min with no board/commit/file change the planner may append one neutral "status?" note (never a review, never an edit). Only the §9 stale rule (2 h, no process) lets another agent take a claim.
+- Bypass unit status immediately for rules/safety violations (clean-room, secrets, read-only assets, path hygiene), a held lock with no process, or a hard-limit breach.
+
+**Finished means:** marked `DONE`/`HANDED OFF`, or the claim released/stale. Trial: keep for the next few units, then reassess whether it added value or ceremony; the user arbitrates changes.
 
 ## 6. File claims, dirty WIP, worktrees
 
@@ -164,7 +186,7 @@ A lock with no board update for **>2 hours** and no corresponding process (`pgre
 ## 10. Handoffs
 
 - **Reviewer → Worker:** a dated plan doc + board entry. Plans are evidence-graded: the worker executes, but assumptions refuted by worker evidence go back into the living plan/board, not into silent deviation.
-- **Worker → Reviewer:** commits + status updates + changelog, then a board note asking verification of specific claims (counts, runtimes, classifications). The reviewer verifies by re-measurement, not by reading the worker's summary back.
+- **Worker → Reviewer:** commits + status updates + changelog, then a board note asking verification of specific claims (counts, runtimes, classifications). Mark the unit(s) `DONE` (§5.1) and name them in the note; the reviewer reviews the unit, not the whole session. The reviewer verifies by re-measurement, not by reading the worker's summary back.
 - **Anyone → User:** blockers, role disputes, unknowable merge intent, push/full-tier/deletion approvals, phrased with the exact decision needed (hunks, hashes, options).
 - **Session end:** close the board section with what landed (hashes), what remains dirty and whose it is, locks released, and the next suggested step.
 
@@ -180,7 +202,7 @@ Only the **Integrator** hat pushes, and only after a **new, fresh, explicit** pu
 
 ## 12. Anti-patterns (forbidden)
 
-No editing/committing/reverting another agent's dirty files "to clean the tree"; no `git add -A` in a shared tree; no wholesale ours/theirs; no copying counts instead of measuring; no two agents running tests/conversions/runtime simultaneously or raising per-agent job caps; no idling in sole mode and no endless planning without execution; no unilateral continuation in sole mode after another claim/WIP appears; no silently switching hats, implementing and self-approving, or treating a stale plan paragraph as permission to ignore newer evidence; no pushing on an approval already consumed by another agent's commit; no leaving verified work uncommitted because the tree is dirty with others' changes (path-scope instead); no committing others' changes as your own.
+No editing/committing/reverting another agent's dirty files "to clean the tree"; no `git add -A` in a shared tree; no wholesale ours/theirs; no copying counts instead of measuring; no two agents running tests/conversions/runtime simultaneously or raising per-agent job caps; no idling in sole mode and no endless planning without execution; no unilateral continuation in sole mode after another claim/WIP appears; no reviewing or "fixing" a unit that is not `DONE`; no marking a unit `DONE` while intending to reopen it (or to farm a review); no treating worker idleness as completion; no silently switching hats, implementing and self-approving, or treating a stale plan paragraph as permission to ignore newer evidence; no pushing on an approval already consumed by another agent's commit; no leaving verified work uncommitted because the tree is dirty with others' changes (path-scope instead); no committing others' changes as your own.
 
 ## 13. Evidence, truth and change discipline
 
@@ -192,8 +214,8 @@ This deployment supports scheduled prompts through the `automation.*` harness to
 
 When both sessions exist, define exactly two responsibilities, each targeting its own session and role:
 
-- **Planner progress check** (periodic, e.g. every 120 s): _"Adopt the planner role. Review worker progress and record guidance to help the worker make progress if it appears it could benefit from help. Do not do any work unless there is new progress."_ The planner compares against a recorded baseline hash, checks `git log`, `git status`, diffstat and board changes; if nothing is new it posts nothing; if new commits/WIP/board updates appear it inspects them and appends one dated `## Planner review #N` section (Appendix B), commits it path-scoped as `[planner] Guidance #N: ...`, updates the baseline, and never edits worker files/WIP.
-- **Worker guidance check** (same or slower cadence): _"Check for new Planner agent guidance (board planner sections, reviewer plans, or new planner docs/commits since the last check). If there is new guidance, integrate it into your current worker task using best judgment and record the integration on the board/status. If nothing new, no action needed; reply briefly with 'no new planner guidance'."_ The worker integrates with a `[worker]` commit/board note; requested design changes are executed or explicitly refuted with evidence.
+- **Planner progress check** (periodic, e.g. every 120 s): _"Adopt the planner role. Review worker progress and record guidance to help the worker make progress if it appears it could benefit from help. Do not do any work unless there is new progress."_ The planner compares the worker's **unit table** (§5.1) against a **per-unit baseline** and checks `git log`, `git status` and board changes; if no unreviewed `DONE` unit exists it posts nothing (new commits on `ACTIVE` units are not review triggers); for each completed unit it appends one dated `## Planner review #N` section (Appendix B), commits path-scoped as `[planner] Guidance #N: ...`, updates that unit's baseline, and never edits worker files/WIP.
+- **Worker guidance check** (same or slower cadence): _"Check for new Planner agent guidance (board planner sections, reviewer plans, or new planner docs/commits since the last check). If there is new guidance, integrate it into your current worker task using best judgment and record the integration on the board/status. If nothing new, no action needed; reply briefly with 'no new planner guidance'."_ The worker integrates with a `[worker]` commit/board note; requested design changes are executed or explicitly refuted with evidence. Integration is per unit: answering guidance does not make a unit `DONE` (§5.1).
 
 Management: `automation.list` before creating (never assume); one timer per responsibility; when changing cadence, delete or pause the old timer **before** creating the new one (no duplicate overlapping checks); keep automations bounded (no new work on unchanged state, no overlapping runtime attempts, respect every budget/lock); pause while the target session is inactive; delete when the loop ends.
 
@@ -215,6 +237,9 @@ Review this protocol at each milestone or when the repo layout changes. Update t
 - Locks (TEST/RUNTIME/CONVERSION/RELEASE/EVIDENCE/none):
 - Started:
 - Status: ACTIVE / DONE (commits: <hashes>) / BLOCKED (needs: <exact decision>)
+- Work units (multi-unit tasks, §5.1; only DONE is reviewable):
+  | Unit | Scope | Done when | Status | Commit(s) | Reviewed |
+  |---|---|---|---|---|---|
 - Notes / handoff:
 ```
 
