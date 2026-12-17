@@ -52,13 +52,16 @@ run_port() {
     # carlog works either way but keep the run faithful to the smoke recipe)
     mkdir -p "$REPO/dist/rfpc/run/am1_$i"
     cp -r "$REPO/dist/rfpc/run/cache" "$REPO/dist/rfpc/run/am1_$i/" 2>/dev/null || true
+    # hold = 22 - press (float: $(( )) cannot subtract decimals — awk), min 2 s
+    local hold
+    hold=$(awk -v p="$PRESS" 'BEGIN{h=22-p; if (h<2) h=2; printf "%.2f", h}')
     cat > "$REPO/dist/rfpc/run/am1_$i/autotest.txt" <<EOF
 track=$TRACK
 veh=$VEH
 race
 drive
 carlog
-cmd=Accelerate@${PRESS}+$((22 - PRESS))
+cmd=Accelerate@${PRESS}+${hold}
 EOF
     say "port run $i: launching rfpc.exe"
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
