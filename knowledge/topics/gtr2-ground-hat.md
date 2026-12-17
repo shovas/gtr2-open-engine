@@ -667,3 +667,12 @@ the port's build **strands cars on extra surface where the shipped ground would 
 (the port's removals vs the original's falls at these points — no parity claim, the original's
 behavior here unmeasured). Together with the two earlier points this is 7 port-only Monza
 instances of the AC5 class for AO1.
+
+**Launch consequence (T13, 2026-12-17 14:02):** the coverage mosaic is not benign — cars
+leaving the racing line **vault off the edges** of the port-only patches (a nose-dive pitch at
+speed → the 100–500 m ballistic launches) or tumble along the boundary (the flip walks: ai0's
+seven flips trace port-only → hole → port-only exactly). Evidence and the full check order:
+`evidence/journey/t13_runs.md`; 23 unique hole-checked points (13 port-only / 4 inherited
+gaps / 6 solid). The before-baseline for any ground-build fix: `t11_dry` 64 relocs / 51 flips
+/ player max_y 327; `m5_wet10` 42/19/424. This elevates AC5's "extra surface" open item from
+a coverage note to a **launch defect** — AO1's shipped-HAT alignment is the fix direction.
