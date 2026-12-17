@@ -43,6 +43,19 @@ stdlib-only `gtr2-ui/minidump.py` (drive `MiniDump(path).report()` directly — 
   ADVAPI32, SHELL32, Net.dll, **d3d9**, binkw32.
 - Version 1.1.0.0 (GTR2 1.1000); ~12.2 MB.
 
+## Crash-recovery machinery (strings, AO1 — 2026-12-16)
+
+`strings -a GTR2.exe` (read-only) shows the original carries the same ISI recovery family the
+port inherited: **`App_Checkbox_CrashRecovery`** + `Crash Recovery` (the options aid),
+**`Control - Reset Car`** / `Reset Car` (the manual reset the port exposes as E — AL1 used it),
+**`[TELEPORT]`**, **`Off Track`**, and `AllowSpinRecover`/`SpinRecovery` (the spin aid, also in
+`DedicatedServer.ini`). The port's counterparts: `CrashRecovery` setting (`game/settings.c:360`,
+default 3; bits read at `race.c:573`), `ai_reloc_note(..., "crash-track", ...)` (`ai.c:112`,
+`race.c:624`), and the `reloc:` run lines. So a hole fall-through in the original should trigger
+recovery machinery of the same family — whether its parameters/behavior match the port's
+teleport-loop at (721.4, 83.4) is the open behavioral sub-question in
+`knowledge/topics/gtr2-ground-hat.md` §AO1 (one original-side Donington session would answer it).
+
 ## Reference cross-links
 
 - Reference toolkit's only documented offset: `+0x19D46C` (`docs/crash-and-compat-layer.md`) —

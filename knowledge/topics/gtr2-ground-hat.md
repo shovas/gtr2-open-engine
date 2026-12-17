@@ -266,6 +266,8 @@ byte 8 is the *high half of that `f64`*, which is why it spanned only −2.51…
 bit pattern, not a frame). The shipped heights in fact span **−8.47…15.95** — the same lower bound as
 our scene — and the AI-grid triangle sits at **0.001**, not 0.752. See "The record's height is an
 `f64` at byte 4" below; `ship_leaf()` still reads byte 8, so the bug is live in the code.
+**[Superseded 2026-12-16: `ship_leaf()` now reads `memcpy(&y, r + 4, 8)` — the f64 at byte 4 —
+see "Remaining"; this sentence recorded the state mid-investigation on 2026-12-11.]**
 
 **Node stream** (recovered from GTL.exe's loader, `parse_hat_node_stream`'s docstring): each group is
 `[u32, u32, i8 control]`; control `-1`/`-2` = one/two 34-byte leaves, `0`/`1`/`2` = one extra byte
@@ -587,6 +589,47 @@ autotest run) against the shipped `HAT_Dedicated/4Zhuhai.hat`:
   before any claim that the port's ground is a subset/superset of the game's.
 - The relocation that started at y=255.43 ((-844.94, -488.85)) is `port=0 game=0` — a plain
   inherited hole (both lack ground), fling height included.
+
+## AO1 — both-sides verification at the known sites (2026-12-16)
+
+Method: fresh port `hatdump` runs on `3Donington` and `4Imol` (`dist/rfpc/run/hatdump_*`,
+`hatdump` autotest word) point-queried with `evidence/s6_sweep/v4_hole_check.py` (V4's S6 method,
+the same tool AC5 used) against **the original's own ground data** — `HAT_Dedicated/<scene>.hat`,
+which the game reads by default (strings evidence above).
+
+| site | port built | original's HAT | verdict |
+|---|---|---|---|
+| Donington **(721.4, 83.4)** — the ai6 loop ×23 | **0** | **0** | **inherited gap** |
+| Imola **(−258.5, −29.0)** — ai2's loop, 57 of 84 | **0** | **0** | **inherited gap** |
+| Imola **(203, 79.5)** — the re-run's cluster | **0** | **0** | **inherited gap** |
+| controls: Donington grid (386.6, 110.7); Imola (−258.4, −27.2) | 1 / 1 | 1 / 1 | both cover, heights agree exactly (−1.756 / −4.613) |
+
+**The original's runtime-written file adds nothing over the shipped one:** `UserData/Log/HAT/4Imol.hat`
+(written by the original's own AL1 run, 2026-12-16 15:15) vs `HAT_Dedicated/4Imol.hat` — both
+gzip streams decompress to the **same 1,769,805 bytes with identical structure**, differing in
+13,863 scattered single bytes = float low-bit noise of a read→double→write round-trip (same
+header, same counts, no added/removed triangles). Querying either gives identical verdicts
+(verified above: runtime and shipped answers match point-for-point). So `HAT_Dedicated` is a
+valid stand-in for the original's runtime ground, and no original-side run is needed for the
+data comparison.
+
+**AO1 verdict (data half):** at every known site the port's *built* ground and the original's
+*own shipped database* both have **zero triangles** — the holes are **inherited content gaps**,
+not the port's interpretation, and **the original has no different surface mechanism at these
+sites** (its HAT query returns nothing exactly like ours; the scene collision input is the same
+file on both sides, and K11 recorded the Donington point as a "scene gap" — no covering input
+triangle). The port's shipped-HAT fallback (`ship_hat_load`) therefore cannot help here either
+(both empty) — which is why the port's CrashRecovery still loops at these points.
+
+**Open sub-question (behavior):** what the original's *recovery* does at a site where its own
+HAT is empty — the port falls through and its CrashRecovery teleports in a loop (ai6 ×23). The
+original has the same machinery family (`strings -a GTR2.exe`: `App_Checkbox_CrashRecovery`,
+`Crash Recovery`, `Control - Reset Car`, `[TELEPORT]`, `Off Track`, `AllowSpinRecover` — vs the
+port's `CrashRecovery` setting (`settings.c:360`, default 3) and `ai_reloc_note(..., "crash-track", ...)`)
+but its runtime behavior at (721.4, 83.4) has not been observed: it needs one original-side
+Donington session (nav to Donington is not yet parameterized in `am_diff.sh` — the nav inherits
+GTR2's last-remembered track) with `-trace=100` + video, or a GTR2Dedicated run from
+`UserData/DedicatedServer.ini` (`[TRACKS]` lists `3Donington`). Record-or-fix when run.
 
 ## Remaining
 - ~~The `ship_leaf()` height-field fix~~ — **done 2026-12-12**: applied, gate 2 re-verified 3/3, the three
