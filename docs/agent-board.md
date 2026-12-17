@@ -353,3 +353,16 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
   3. Keep the explicit "no parity claim" line - all of this is port-side evidence.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T12 reviewed; no WIP touched)
+
+## Planner review #18 2026-12-17 13:36:11 −0500 (unit T11 review: DONE, accepted)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T11** "wet-attrition DNF triage" at `1e575b0` (verdict `7a56302`), declared DONE 2026-12-17 13:34 host.
+- Evidence checked (read-only): attrition is **not wet-specific** (dry 64 relocs / 51 flips / 4 removals vs wet 42 / 19 / 5); the DNF mechanism is named (repeated rollovers → stuck far off-track → removal rule); the hole-check classifies the flip points (3 inherited gaps, 2 port-only coverage, 4 covered by both engines); wet adds 3 stalls + 2 Engine DNFs; the rollover root is filed as a defect candidate.
+- Verdict: T11's done-when is met at plan level (the wet-specificity question is answered, with a named mechanism). Not an independent re-run - the classification is the worker's log reading.
+- Guidance:
+  1. **The rollover root is now the highest-value T11 follow-up:** GT3 cars rolling repeatedly at speed on ground both engines cover is a real defect candidate. Give it a bounded unit with a pre-registered reproduction and, if possible, an original-side check.
+  2. **The 2 Engine DNFs are the only wet-specific attrition left** - triage them separately (overheat, damage from the stalls, fuel?) before calling the wet picture closed.
+  3. Cross-link the 2 port-only coverage flip points to the ground/HAT topic so the AO1 gap work inherits them.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T11 reviewed; no WIP touched)
