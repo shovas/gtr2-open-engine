@@ -24,7 +24,10 @@ PREFIX="${OPENGTR2_PREFIX:-$SCRATCH/wineprefix-gtr2}"
 X="$SCRATCH/xdotool/usr/bin/xdotool"
 export LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-MODE=accel   # accel (row 1, default) | brake (row 2 / T6: 100->0)
+MODE=accel   # accel (row 1, default) | brake (row 2 / T6: 100->0) | corner (row 5 / T17)
+# T17 corner mode: accelerate ~4 s to ~65 km/h, release, Steer Left held 4 s — the fixed-input
+# circle at the adhesion limit (pre-registration evidence/am_brake/t17_preregister.md).
+CORNER_ACC=2.5 CORNER_GAP=2 CORNER_STEER_AT=12 CORNER_STEER_HOLD=4
 TELMHZ=5     # telemread rate: accel's legacy 5 Hz; brake measures from the map at 20 Hz
 
 D=:99
@@ -65,6 +68,17 @@ run_port() {
     # hold = 22 - press (float: $(( )) cannot subtract decimals — awk), min 2 s
     local hold
     hold=$(awk -v p="$PRESS" 'BEGIN{h=22-p; if (h<2) h=2; printf "%.2f", h}')
+    if [ "$MODE" = corner ]; then
+      cat > "$REPO/dist/rfpc/run/am1_$i/autotest.txt" <<EOF
+track=$TRACK
+veh=$VEH
+race
+drive
+carlog
+cmd=Accelerate@${PRESS}+${CORNER_ACC}
+cmd=Steer_Left@${CORNER_STEER_AT}+${CORNER_STEER_HOLD}
+EOF
+    else
     cat > "$REPO/dist/rfpc/run/am1_$i/autotest.txt" <<EOF
 track=$TRACK
 veh=$VEH
@@ -73,6 +87,7 @@ drive
 carlog
 cmd=Accelerate@${PRESS}+${hold}
 EOF
+    fi
     say "port run $i: launching rfpc.exe"
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
     (cd "$REPO/dist/rfpc" && env DISPLAY="$D" WINEPREFIX="$PREFIX" \
@@ -82,8 +97,82 @@ EOF
       || fail "port run $i: no log.txt"
     grep -q "session:" "$rundir/log.txt" || say "WARNING run $i: no session line"
     grep -m1 "cmd: test item" "$rundir/log.txt" | sed 's/^/  /'
-    parse_port "$rundir"
+    if [ "$MODE" = corner ]; then CORNER_ONSET=12.5 CORNER_HALFW=6.0 parse_corner "$rundir/log.txt" carlog "$rundir"; else parse_port "$rundir"; fi
   done
+}
+
+# T17: the fixed-input circle — Kasa fit of the on-track window -> r, a_lat = v^2/r.
+# Shared by both engines: parse_corner <input> <carlog|csv> <outdir>.
+parse_corner() {
+  python3 - "$1" "$2" "$3" <<'PYEOF'
+import re, sys, math, pathlib, os, csv
+src, fmt, outdir = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
+rows = []  # (t, x, z, v)
+if fmt == "carlog":
+    for line in pathlib.Path(src).read_text(errors="replace").splitlines():
+        m = re.match(r"carlog: t ([\d.]+) car -1 ([\d.]+) m/s at ([-\d.]+) [-\d.]+ ([-\d.]+)", line)
+        if m: rows.append(tuple(float(g) for g in m.groups()))
+else:
+    with open(src, newline="") as f:
+        for r in csv.DictReader(f):
+            rows.append((float(r["et"]), float(r["x"]), float(r["z"]), float(r["speed"])))
+if not rows:
+    (outdir/"result.txt").write_text("NO_ROWS
+"); print("  NO_ROWS"); sys.exit(0)
+ONSET = float(os.environ.get("CORNER_ONSET", "14.5"))
+HALF_W = float(os.environ.get("CORNER_HALFW", "6.0"))
+seg = [r for r in rows if r[0] >= ONSET]
+if len(seg) < 8:
+    (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(seg)}
+"); print(f"  SHORT_WINDOW n={len(seg)}"); sys.exit(0)
+t0, x0, z0, _ = seg[0]
+pre = [r for r in rows if ONSET - 1.5 <= r[0] < ONSET]
+if len(pre) >= 2:
+    hx, hz = pre[-1][1]-pre[0][1], pre[-1][2]-pre[0][2]
+else:
+    hx, hz = 1.0, 0.0
+hl = math.hypot(hx, hz) or 1.0
+hx, hz = hx/hl, hz/hl
+win = []
+for r in seg:
+    dx, dz = r[1]-x0, r[2]-z0
+    if abs(dx*(-hz) + dz*hx) > HALF_W: break
+    win.append(r)
+if len(win) < 8:
+    (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(win)}
+"); print(f"  SHORT_WINDOW n={len(win)}"); sys.exit(0)
+n = len(win)
+Sx=Sz=Sxx=Szz=Sxz=Sx2z=Sz2x=Sx3=Sz3=Sx2=Sz2=0.0
+for _,x,z,_ in win:
+    x2,z2=x*x,z*z
+    Sx+=x; Sz+=z; Sxx+=x2; Szz+=z2; Sxz+=x*z
+    Sx2z+=x2*z; Sz2x+=z2*x; Sx3+=x2*x; Sz3+=z2*z; Sx2+=x2; Sz2+=z2
+A=[[Sxx,Sxz,Sx],[Sxz,Szz,Sz],[Sx,Sz,n]]
+B=[-(Sx3+Sx2z),-(Sz3+Sz2x),-(Sx2+Sz2)]
+for i in range(3):
+    piv=A[i][i]
+    for j in range(i+1,3):
+        f=A[j][i]/piv
+        for k in range(3): A[j][k]-=f*A[i][k]
+        B[j]-=f*B[i]
+sol=[0.0,0.0,0.0]
+for i in (2,1,0):
+    acc=B[i]
+    for k in range(i+1,3): acc-=A[i][k]*sol[k]
+    sol[i]=acc/A[i][i]
+D,E,F=sol
+cx,cz=-D/2,-E/2
+r=math.sqrt(max(cx*cx+cz*cz-F,1e-9))
+resid=sum(abs(math.hypot(x-cx,z-cz)-r) for _,x,z,_ in win)/n
+vraw=sum(v for *_,v in win)/n
+vbar=vraw/3.6 if vraw>40 else vraw   # carlog m/s; the csv km/h
+a_lat=vbar*vbar/r
+ok = resid<0.1*r and abs(vbar*3.6-60)<=10
+out=(f"n={n} window_t={win[0][0]:.2f}..{win[-1][0]:.2f} r={r:.2f} m resid={resid:.3f} "
+     f"vbar={vbar*3.6:.1f} km/h a_lat={a_lat:.3f} m/s2 ({a_lat/9.81:.3f} g) valid={'yes' if ok else 'NO'}")
+(outdir/"result.txt").write_text(out+"
+"); print("  "+out)
+PYEOF
 }
 
 parse_port() { # $1=rundir -> writes result.txt (t0, t100, samples)
@@ -387,6 +476,19 @@ PYEOF
       orig_key z 6
       say "run $i: brake sequence done (A 9 s -> Z 6 s)"
       parse_original_brake "$i"
+    elif [ "$MODE" = corner ]; then
+      # T17 / AM2 row 5: matched with the port's Accelerate@8+2.5 -> Steer_Left@12 (drive
+      # clock). The original's lights land its green ~4-5 s in: A from the press-offset
+      # (1.5) through the launch + 2.5 s of driving (release ~7), 2 s gap, ArrowLeft 4 s
+      # (9->13); CORNER_ONSET=9.5 for the csv clock (the port uses 12.5). The validity
+      # gate (vbar within 60+-10 km/h, the fit residual) catches a launch-timing mismatch.
+      sleep "$PRESS_OFFSET"
+      orig_key a 5.5
+      sleep 2
+      orig_key Left 4
+      say "run $i: corner sequence done (A 5.5 s -> release, Left 4 s)"
+      sleep 4
+      CORNER_ONSET=9.5 CORNER_HALFW=6.0 parse_corner "$EV/original/run$i/telem.csv" csv "$EV/original/run$i"
     else
       mkdir -p "$EV/original/frames_run$i"
       ffmpeg -loglevel error -f x11grab -video_size 1280x1024 -framerate 30 -i "$D" \
