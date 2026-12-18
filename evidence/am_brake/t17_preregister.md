@@ -96,3 +96,47 @@ The original now runs with those keys set to **0 (solo)**. The field size is **n
 the pre-registration's matched variables (car, track, start region, dry, speed target), and
 the ~1.2 s circle window on the straight does not overlap traffic in either run — recorded
 here rather than silently changed.
+
+## Original side unblocked — the fix stack (2026-12-17 21:19–22:22 host, user decision "GT-car investigation first")
+
+The original's session start was a five-layer failure; each layer was bisected to a
+specific root and fixed in `scripts/am_diff.sh` (commits `7ea126d` … `fd1a01f`):
+
+1. **`PlayerFile::Restart` crash** (`GTR2.exe+0x11D61F`, NULL+0x54) — the `[ TRACK ]`
+   triplet was inconsistent: my corner branch set `Track File` + `Track Description`
+   (Imola) but an earlier coast run left `AI Database File=MONZA`. T7's documented
+   triplet rule applies to Imola too; the corner set now moves all three
+   (`4IMOL.AIW`). This — not the car, driver, opponents count, or the `.gal`
+   autoload — was the crash: the SafetyCar configs never met the broken triplet.
+2. **Silent `[ DRIVER ]` revert** — a pair-only edit (Vehicle File + Driver Name) is
+   discarded by the game at the CONTINUE/save: the trace showed the session building
+   only `SAFETYCAR.CAS` with class `2009, NotAI` while the summary displayed GT3.
+   All THREE vehicle keys must match: `Profile Vehicle File` (was empty),
+   `Vehicle File`, `Reserved Vehicle File`. After the fix the trace shows
+   `PORSCHE_996GT3RS.CAS` and the identity is `vehicle='Porsche GT3-RS'
+   class='FULL, 2003, NG_2003, 996GT3-RS,'`.
+3. **Steering key** — `Control - Steer Left="(0, 51)"` = **comma** (DIK 51), not the
+   arrow key: probe 9's steer column was 0 the whole run.
+4. **Window onset clock** — the fixed `CORNER_ONSET=9.5` assumed a CSV clock starting
+   at the maneuver; the original's reader first row is et~72 and the sequence start
+   drifts with the ensure duration. Auto-onset (opt-in; the port keeps its fixed 16.3,
+   its 5 banked runs re-verified byte-for-byte) anchored on the **steer rise + 0.75 s**:
+   the throttle column lags its keydown ~1 s through the input filter (a
+   throttle-anchored window opened 1 s late, post-scrub).
+5. **Start slot / wall** — the original's Random grid slot sits 48 m further down the
+   straight than the port's deterministic (-220.3, 393.2); the full-lock arc reaches a
+   wall at x≈-396 (impact ax=-138, ~2 s after the steer rise). The window must close
+   before it (run 1: closed 0.30 s before). Open hardening: match the slot via
+   `Quick Race Starting Pos` or accept the margin.
+
+### First valid original-side GT-car run (probe 11, run 1, commit fd1a01f)
+
+```
+n=21 window_t=93.66..94.65 (= steer rise 92.855 +0.80..+1.80) r=45.16 m
+resid=0.233 vbar=66.5 km/h a_lat=0.769 g valid=yes
+identity: vehicle='Porsche GT3-RS' class='FULL, 2003, NG_2003, 996GT3-RS,'
+```
+
+The window's relative position (rise+0.80..+1.80) matches the port's (press+0.80..+2.07)
+— the same maneuver phase on both sides. In the port's ranges: r 31.9–54.8, a_lat
+0.401–0.863 g. Batch n=3 in flight (runs 2–3, `t17_orig_batch_n3.log`).
