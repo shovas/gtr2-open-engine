@@ -361,3 +361,35 @@ Open checks for the next probe: (a) parse the AIW's waypoint 0–10 positions an
 `past_plane` never fires for wp=5 from the car's trajectory (the deadlock proof); (b) why two
 plant sequences ran (which session/placement path each belongs to); (c) the original's grid
 at Monza (parity: the original reads this same AIW — its grid must be B).
+
+## The wp5 deadlock proof + the state desync (03:30 host)
+
+The AIW's waypoints (parsed from `wp_pos=` lines, 5.0–5.1 m apart, running toward −x):
+
+```
+wp3 (305.93, −359.66)   wp4 (300.87, −359.14)   wp5 (295.84, −358.63)   wp6 (290.74, −358.12)
+step wp5→wp6 = (−5.10, +0.51)
+```
+
+**`past_plane` for wp5 from the climbing car's position (305.0, −364.7):**
+(c0−ref)·(c1−c0) = (−9.16)(−5.10) + (6.07)(0.51) = **+49.8 > 0 → not past → no advance** ✓
+— so wp5 was **ahead and correct**, the car was 6–7 m off to the side (the logged lat −6.17
+matches the geometry: Δz ≈ −6.07 against wp_perp ≈ (0.10, 0, 0.995)), and the car **never
+reached it because FENCE01 is between the car and wp5** (the fence contact at x≈306, ~4–5 m
+beside the line where wp3–wp5 run). The earlier "stale/behind waypoint" reading is therefore
+refined: the waypoint logic was doing its job; **the fence cuts across the space just off the
+line where the car was running**.
+
+**The remaining anomaly is the state/output desync:** the climbing `aitoggle` lines read
+**`st=0`** — the port's *waiting* state ("waiting (0), where it stands", `ai_player.c:337`)
+— while the same lines output `thr=1.00` pinned, `sw` slamming ±1.0, `g=1` at the 8406 rpm
+limiter (no upshift ever) and `brk=0.00`. A waiting bot should hold the brake and produce no
+drive; this one produced full-lock full-throttle motion. Either the state label and the
+controller are desynced after the handover ("placed again" → the state reset) or the
+aitoggle's thr/sw fields report the car's actual inputs from a different source — next probe:
+which writes those fields and what state the bot's machine reports in the same frames.
+
+Net: the launch mechanism for run 3 = **the car runs slightly off the line (the weave, cause
+now narrowed to this state desync) into the fence that sits beside the grid-area line → the
+base-contact moment → the vault**. The weave's own cause (why lat swung −10…+18 before the
+fence) is the last open step before a fix candidate.
