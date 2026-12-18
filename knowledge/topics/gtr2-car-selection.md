@@ -50,6 +50,12 @@ its bisect) and T17's fix stack (the working automated path).
 | championship (the `.bch` series files) | **OPEN** | the profile carries `24H_Hock.bch` + `SIM_OFFICIAL.bch`; never varied independently |
 | CAR-tab | **OPEN** (as a flow) / CONFIRMED as the game's own consistent selector | the UI updates all state together (fact 4); the nav attempts flaked, no reusable flow |
 
+**Operational status (review #27.1):** the OPEN rows above are *documentation depth, not
+blockers* — the operational path (fact 5, am_diff's fix stack) already races an ordinary GT
+car with a runtime identity assert on both sides; nothing in the queue waits on the exact
+`PlayerFile::Restart` check, the championship variants or a reusable CAR-tab flow. They stay
+open so a future reader knows what was and was not observed.
+
 **The open probe** (from T17's bisect): a profile whose driver block matches the dummy class
 while the car stays a GT car — it separates the gallery/class state from the series filter;
 it needs the game's own selection flow to build a consistent state (blocked on item 4).

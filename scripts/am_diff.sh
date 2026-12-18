@@ -771,7 +771,8 @@ emit_meta() { # $1=result.txt $2=engine label (port|original)
     else
       printf 'meta: gallery: no AutoLoadEntry (the game/series default setup applies)\n'
     fi
-    printf 'meta: initial: fuel=default tyres=default (no session fuel/tyre keys in [ Race Conditions ]; the series/game default applies)\n'
+    printf 'meta: initial: fuel=default tyres=default (no session fuel/tyre keys in [ Race Conditions ]; the series/game default applies — the EFFECTIVE values are not recorded per run, so a default could mask a fuel/tyre difference between experiments)\n'
+    printf 'meta: setup: not recorded per run (no AutoLoadEntry means the .car/series default setup — downforce/gearing/brake bias could differ from another experiment only if the .car itself changed; both sides share this profile)\n'
   } >> "$out"
 }
 
