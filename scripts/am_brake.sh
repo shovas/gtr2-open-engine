@@ -57,8 +57,9 @@ done
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 [ "$ENGINE" = port ] || { echo "original mode not yet: the xdotool A/X press sequence is the next step" >&2; exit 2; }
 if [ "$MODE" = coast ]; then
-  TRACK="$TRACK_COAST"   # long straight for the coast band (150->130 km/h)
-  HOLD=10                # release at 18: ~165-170 km/h with ~160 m used
+  TRACK="$TRACK_COAST"   # long straight for the coast band (165->145 km/h, T24)
+  HOLD=12                # T24: release at 20 -> peak ~175 so speed is still >=165 when the
+                         # throttle finishes its ~0.25 s ramp (the pre-reg top-of-window gate)
 fi
 
 mkdir -p "$EV/port"
@@ -80,6 +81,18 @@ for i in $(seq "$START" "$((START + N - 1))"); do
     echo "cmd=Accelerate@${PRESS}+${HOLD}"
     # the brake press only in brake mode (coast: release at 18, then nothing)
     if [ "$MODE" = brake ]; then echo "cmd=Brake@${BRAKE_AT}+${BRAKE_HOLD}"; fi
+    # T24 (the neutral coast): auto-shift OFF before neutral, then neutral 0.5 s before the
+    # release (held 1.5 s) so the coast window is gear 0 from its first sample.
+    # Auto Shifting is control index 63 ("#63"; NOT #81 — that is Quick Chat #8; the internal
+    # number is 81 but controls_find takes the control index). One press cycles the aid
+    # 3(full)->0(off) (race.c k_aid). Without this the auto re-engages 1st from neutral at
+    # the throttle lift (run4: gear 0->1 at 18.77, rpm 7341->8987 = engine brake). Toggle at
+    # 17.0 is after the last auto upshift (3->4 ~16.5) and before neutral.
+    if [ "$MODE" = coast ]; then
+      echo "cmd=#63@17.00+0.20"
+      NEU_AT=$(awk -v p="$PRESS" -v h="$HOLD" 'BEGIN{printf "%.2f", p+h-0.5}')
+      echo "cmd=Neutral@${NEU_AT}+1.5"
+    fi
   } > "$RUN/autotest.txt"
   if [ "$MODE" = coast ]; then
     say "port run $i: telemread + rfpc (coast: accel ${PRESS}+${HOLD}, release at $((PRESS + HOLD)), track $TRACK)"

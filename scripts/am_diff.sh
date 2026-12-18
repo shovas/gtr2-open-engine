@@ -204,6 +204,51 @@ for path in sys.argv[1:]:
 PYEOF
 }
 
+# T24 / the neutral coast: the 165->145 window with the pre-registration's gates — every
+# sample gear 0 (the neutral proven), thr <= 0.02, the speed strictly falling, R2 >= 0.99;
+# reports the coast time and the mean deceleration for the port-vs-original delta.
+analyze_coast() {
+  [ $# -ge 1 ] || { echo "usage: am_diff.sh --analyze-coast telem.csv [telem.csv ...]" >&2; return 2; }
+  python3 - "$@" <<'PYEOF'
+import csv, sys
+KMH = 3.6
+def f(r, k): return float(r[k])
+for path in sys.argv[1:]:
+    with open(path, newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    hi, lo = 165.0, 145.0
+    # the window: the first gear-0, thr-low sample at/above 165 after the peak, to the first <=145
+    peak = max((f(r, "speed") * KMH for r in rows), default=0)
+    start = next((i for i, r in enumerate(rows)
+                  if int(float(r["gear"])) == 0 and f(r, "thr") <= 0.02
+                  and f(r, "speed") * KMH >= hi), None)
+    if start is None:
+        print(f"coast: file={path} NO_WINDOW (peak={peak:.1f})"); continue
+    end = next((i for i in range(start, len(rows))
+                if f(rows[i], "speed") * KMH <= lo), None)
+    if end is None:
+        print(f"coast: file={path} NO_END (peak={peak:.1f})"); continue
+    win = rows[start:end + 1]
+    gear_ok = all(int(float(r["gear"])) == 0 for r in win)
+    thr_ok = all(f(r, "thr") <= 0.02 for r in win)
+    t = [f(r, "et") for r in win]
+    v = [f(r, "speed") * KMH for r in win]
+    mono = all(v[i] <= v[i - 1] + 1e-9 for i in range(1, len(v)))
+    dur = t[-1] - t[0]
+    mt, mv = sum(t) / len(t), sum(v) / len(v)
+    sst = sum((x - mt) ** 2 for x in t); ssv = sum((x - mv) ** 2 for x in v)
+    slope = r2 = float("nan")
+    if sst > 0 and ssv > 0:
+        cov = sum((t[i] - mt) * (v[i] - mv) for i in range(len(v)))
+        slope = cov / sst
+        r2 = cov * cov / (sst * ssv)
+    ok = gear_ok and thr_ok and mono and r2 >= 0.99 and (v[0] - v[-1]) >= 15.0
+    print(f"coast: file={path} dur={dur:.3f} decel={-slope:.3f} r2={r2:.4f} "
+          f"gear0={1 if gear_ok else 0} thr={1 if thr_ok else 0} mono={1 if mono else 0} "
+          f"span={v[0]-v[-1]:.1f} valid={1 if ok else 0}")
+PYEOF
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --engine) ENGINE="$2"; shift 2;;
@@ -214,6 +259,7 @@ while [ $# -gt 0 ]; do
     --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0) | corner (T17) | fixedgear (T22, analysis-only)
     --analyze) shift; analyze_fixedgear "$@"; exit $?;;  # T22: parse the given telem.csv files, no game runs
     --analyze-start) shift; analyze_start "$@"; exit $?;;  # T23: the standing-start decomposition, no game runs
+    --analyze-coast) shift; analyze_coast "$@"; exit $?;;  # T24: the neutral-coast window, no game runs
     --veh) VEH="$2"; shift 2;;                  # the .car BOTH sides race (M2 same-content)
     --veh-name) VEH_NAME="$2"; shift 2;;        # its telemetry display name, asserted on the original
     --report) ENGINE=report; shift;;
@@ -609,6 +655,23 @@ for pat, new in edits:
     data = pat.sub(lambda m: new, data, count=1)
     print("  [fix]", new.decode("latin1").strip(), "(backup:", bak.name + ")")
 p.write_bytes(data)
+import sys
+import pathlib
+
+# T24 (the neutral coast): bind Neutral to the free N key (DIK 49) — the placeholder
+# (0, 89) is the shared gear-select default and no keyboard path reaches it (Shift Down
+# is device 1). Coast mode only.
+if mode == "coast":
+    _plr = pathlib.Path(sys.argv[1])
+    _txt = _plr.read_text(errors="replace")
+    if 'Control - Neutral="(0, 49)"' not in _txt:
+        if 'Control - Neutral="(0, 89)"' in _txt:
+            _txt = _txt.replace('Control - Neutral="(0, 89)"', 'Control - Neutral="(0, 49)"', 1)
+        else:
+            _txt += '\nControl - Neutral="(0, 49)"\n'
+        _plr.write_text(_txt, errors="replace")
+        print("  [fix] Neutral bound to DIK 49 (N) for the coast run")
+
 PYEOF
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
     bash "$REPO/scripts/original_gtr2_launch.sh" --timeout 900 --keep --display "$D" \
@@ -798,8 +861,20 @@ PYEOF
       # lands ~210 m like the port's and the 165->145 band completes ~305 m — 36 m BEFORE
       # the wall on the original's drifted line. Then RELEASE AND NOTHING ELSE: the coast
       # deceleration 165->145 km/h is the metric.
-      orig_key a 9
-      say "run $i: coast sequence done (A 11 s -> release, no brake)"
+      # T24: hold A 11 s (release at 11 -> peak ~175 so speed still >=165 at throttle-zero,
+      # the pre-reg top-of-window gate; run4 peaked only 167.5 at 9 s) and force MANUAL before
+      # neutral: F7 = Auto Shifting (DIK 65 = 0x41, bound Control - Auto Shifting (0,65) in the
+      # Controller.ini) cycles 3(full)->0(off) in one press (race.c k_aid). Without this the
+      # auto re-engages 1st from neutral at the lift (run4's gear 0->1 engine-brake). Toggle at
+      # 9.0 s (after the 3->4 upshift, before neutral). N (DIK 49, bound in the PLR) at 10.5 s
+      # = 0.5 s before release, held 1.5 s, so every coast-window sample is gear 0.
+      orig_key a 11 &
+      sleep 9.0
+      orig_key F7 0.2
+      sleep 1.3
+      orig_key n 1.5
+      wait %1
+      say "run $i: coast sequence done (A 11 s, F7@9.0 manual, N@10.5 -> release, no brake)"
       # WAIT for the coast before parsing: the press block ends AT the release, and the
       # identity kill right after would stop the reader there — validation run 4's csv froze
       # at the release (thr=1.000, 193 km/h, NO_COAST seg=0). The 165->145 band needs ~5 s
