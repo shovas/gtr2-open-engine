@@ -954,7 +954,14 @@ static void control_session(CarControl *ctl, const TickArgs *tick) {
    fading. */
 static void control_green(CarControl *ctl, const TickArgs *tick) {
     Bot *b = ctl->b;
-    if (b->state == ST_GRID && tick->release && (g_race.race || !ctl->is_pl)) {
+    /* The player's car joins the release when the AI drives it (T18): the gate's `g_race.race`
+       keeps a HUMAN-driven car out of the AI's hands at the green, but the journey's and
+       Toggle AI Control's sessions are not races — without g_pl_ai the player's bot stayed
+       ST_GRID at the green (its session-transition re-plant after the phase-5 pl_reset had
+       already been consumed), while the AI controller drove the car anyway: the state/output
+       desync (thr_out 1.00, cmd.steer slamming, no shifts, wp held at the grid-ahead index)
+       that ends in the weave and the fence vault (evidence/journey/t18_run1.md). */
+    if (b->state == ST_GRID && tick->release && (g_race.race || !ctl->is_pl || g_pl_ai)) {
         leave_slot(b);
         /* A race's first lap is timed from the green, as the player's: with the grid past the line, the first
            crossing completes lap 1 (it only opened the lap, one lap short in the order). */
