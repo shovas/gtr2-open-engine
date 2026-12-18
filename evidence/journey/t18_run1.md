@@ -302,3 +302,36 @@ into the fence at speed, which is the input question now (why the line reaches t
 parity — whether the original's cars vault at Monza's fences too (the original's attrition is
 unmeasured; the fence and the collision response are shared content, but the response code
 is the port's); (c) the surf positive control run.
+
+## Run 3 addendum — the AI-side chain into the fence (03:09 host)
+
+The player-bot's `aitoggle:` states through the climb corridor (x 300–390, z −370..−330)
+show a two-part failure:
+
+1. **The waypoint is stuck at the grid-era index.** Every climbing line reads **`wp=5`** —
+   exactly what `ai_field.c:1159` assigns at placement for `ST_GRID`
+   (`b->wp = b->state == ST_GRID ? ahead_of(b, start_branch()) : -1`) — while the normal
+   driving lines elsewhere in the same log read `wp=1225/1226/1238/1113` (the racing line).
+   The bot drove away from the grid without ever advancing its waypoint, so its target
+   remained the grid-ahead point behind/beside it.
+2. **The control response to that target**: `thr=1.00` pinned, `rpm=8406` (the limiter) in
+   gear 1, `sw` slamming full-lock alternately (+1.000 → −1.000 → +1.000 …), `lat` swinging
+   −10.2 → +18.1 → −7.7 m — the car zigzagging (z −368 → −341 → −368) at full throttle
+   straight into **FENCE01** at (303–307, −365), where the fence vault (run 3's mechanism)
+   fires.
+
+**Chain:** the session's AI handover/placed-again leaves the bot in the grid state with
+`wp=5` → the AI steers full-lock toward the stale grid waypoint, throttle pinned → the
+off-line zigzag → the fence contact below the CG → the 45 m ride-up and the launch.
+
+Named candidates: `ai_player.c:503–528` (`ai_player_session` — `state = ST_GRID`,
+`slot_armed = 0` on every "placed again"), `ai_field.c:1159` (the grid wp assignment), the
+wp-advance path (where a bot on the line advances `wp` — the advancement evidently does not
+run or is reset while the car is already moving). The connection to run 1's climb site
+(340,−352) is NOT established — that site's geometry probe found no fence within 8 m, so
+run 1's climb may be a second instance with a different face or an unexplained one; run 3's
+is the fence.
+
+Parity remains open: the fence, the AIW and the placement are shared content, but the
+`ai_player`/wp logic and the collision response are the port's — the original's Monza
+attrition is still unmeasured (the bounded original-side question of the T16/T18 line).
