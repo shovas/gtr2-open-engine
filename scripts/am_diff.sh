@@ -402,6 +402,15 @@ PYEOF
         mv_ 465 "$ry"; clk; sleep 1
       fi
     done
+    # T17 / GT-car: the summary's OPPONENTS slider does NOT read CURNT/FRACE (still 15,
+    # rendered RED = an invalid grid for the GT3 class) — a red count at the session start
+    # precedes the PlayerFile::Restart crash (GTR2.exe+0x11D61F). Step it down through the
+    # game's own UI; the slider clamps at 0 (the field size is not a matched variable —
+    # recorded in t17_preregister). The screenshot proves the red cleared.
+    local _oc
+    for _oc in $(seq 1 12); do mv_ 810 700; clk; sleep 0.3; done
+    orig_shot "$EV/original/run${i}_opponents.png"
+    say "run $i: opponents stepped down via the summary slider (opponents.png)"
     mv_ 1170 881; clk; sleep 7
     orig_shot "$EV/original/run${i}_monitor.png"
     if ocrw "$EV/original/run${i}_monitor.png" | tr 'A-Z' 'a-z' | grep -q distance; then
