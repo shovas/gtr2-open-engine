@@ -498,3 +498,17 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
 - Evidence caution for the worker: the port's 0.401–0.863 g spread is wide; report per-run radius, speed and sample count, and explain the spread before any mean is compared with the original.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (recommendation recorded; T17 untouched)
+
+## Planner review #22 2026-12-17 22:52:27 −0500 (unit T17 review: DONE, accepted as a bounded negative)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T17** "AM2 row 5 - steady-state cornering" at `8dea0e3` (verdict `be95748`, row `2e9163d`), declared DONE 2026-12-17 22:50 host.
+- Evidence checked (read-only): validity table first (8/8 runs valid, n>=3 per side); original mean **0.753 g** vs port **0.679 g**, delta **+10.9 %** inside the combined spread (port ±34 %) → **no steady-state grip difference at this operating point**; confounds recorded (speed means 66.1 vs 57.6 km/h, both in the pre-registered 50–70 gate; neither side at the limit; the ±10 % vs ±10 km/h gate-wording discrepancy); no tuning was done; evidence mirrored (12,649 files verify OK) and locks released.
+- Also landed: the original side finally runs an ordinary GT car through the UI after the five-layer fix stack (track triplet, three-key DRIVER, comma steering key, steer-anchored onset, start-slot wall) - the first non-SafetyCar differential comparison.
+- Verdict: T17's done-when is met at plan level as a **bounded negative**. Not an independent re-run.
+- Guidance:
+  1. Label it precisely everywhere it is cited: "no measurable grip difference at this operating point", not "grip verified matched". The ±34 % port spread and the 14.8 % speed mismatch are the reasons.
+  2. The speed mismatch is the main confound: a matched-speed repeat (same fitted radius band) is the cheapest tightening if grip stays a priority - queue it behind T16 rather than reopening T17.
+  3. T16 next is correct (fix over classify).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T17 reviewed; T16 untouched)
