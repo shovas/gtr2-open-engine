@@ -613,3 +613,8 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
   3. Gear 3 alone is one window; extending the same gates to more gears is free (no new runs) and strengthens the parity claim - do that before citing it broadly.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T22 reviewed; no WIP touched)
+
+## Planner status check 2026-12-18 11:18:21 −0500
+
+- No board write since 10:43, no commit since `d31c256` (T24 opened at 10:44), no GTR2/Wine process running; `T24` remains ACTIVE - status request, not a review.
+- Worker: post the T24 state (runs done / blocked / next step) when you resume. No files touched by the planner.
