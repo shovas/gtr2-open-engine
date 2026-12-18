@@ -36,6 +36,72 @@ VEH=03064_NGT_PORSCHE_GT3.car
 VEH_NAME=""   # the telemetry display name to assert per run (e.g. "2003 SafetyCar"); empty = record only
 
 ENGINE="" N=3 START=1 PRESS=8 PRESS_OFFSET=1.5
+# T22 / review #27.2: the fixed-gear (rolling) accel windows — a single gear isolates the
+# powertrain (torque x final drive) from the launch, the shifts, brake and drag. Reads any
+# telem.csv (the shared schema, csv-parsed so the quoted track name with its comma is safe);
+# a window = a maximal constant-gear segment, strictly rising speed, thr >= 0.95, brk <= 0.02,
+# >= 1.0 s and >= 15 km/h of rise; the OLS slope + R^2 judge it (the pre-registration's gates:
+# evidence/am_brake/t22_preregister.md).
+analyze_fixedgear() {
+  [ $# -ge 1 ] || { echo "usage: am_diff.sh --analyze telem.csv [telem.csv ...]" >&2; return 2; }
+  python3 - "$@" <<'PYEOF'
+import csv, math, sys
+
+def windows(path):
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    out, cur, g0 = [], [], None
+    def flush():
+        if not cur or g0 is None or g0 < 1:
+            return
+        v = [float(r["speed"]) * 3.6 for r in cur]          # m/s -> km/h
+        t = [float(r["et"]) for r in cur]
+        thr = [float(r["thr"]) for r in cur]
+        brk = [float(r["brk"]) for r in cur]
+        dur = t[-1] - t[0]
+        rise = v[-1] - v[0]
+        mono = all(v[i] >= v[i - 1] - 1e-9 for i in range(1, len(v)))
+        ok = (dur >= 1.0 and rise >= 15.0 and mono
+              and min(thr) >= 0.95 and max(brk) <= 0.02)
+        slope = r2 = float("nan")
+        if len(v) >= 3:
+            mt, mv = sum(t) / len(t), sum(v) / len(v)
+            sst = sum((x - mt) ** 2 for x in t)
+            ssv = sum((x - mv) ** 2 for x in v)
+            if sst > 0 and ssv > 0:
+                cov = sum((t[i] - mt) * (v[i] - mv) for i in range(len(v)))
+                slope = cov / sst                            # km/h per s
+                r2 = (cov * cov) / (sst * ssv)
+                ok = ok and r2 >= 0.90
+        out.append((g0, len(v), v[0], v[-1], dur, slope, r2, ok))
+    for r in rows:
+        try:
+            g = int(float(r["gear"]))
+        except (KeyError, ValueError):
+            continue
+        if g == g0:
+            cur.append(r)
+        else:
+            flush()
+            cur, g0 = [r], g
+    flush()
+    return out
+
+for path in sys.argv[1:]:
+    try:
+        ws = windows(path)
+    except Exception as e:
+        print(f"fixedgear: file={path} ERROR {e}")
+        continue
+    if not ws:
+        print(f"fixedgear: file={path} NO_DATA")
+        continue
+    for g, n, v0, v1, dur, slope, r2, ok in ws:
+        print(f"fixedgear: file={path} gear={g} n={n} v0={v0:.1f} v1={v1:.1f} "
+              f"dur={dur:.2f} slope_kmh_s={slope:.3f} r2={r2:.4f} valid={1 if ok else 0}")
+PYEOF
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --engine) ENGINE="$2"; shift 2;;
@@ -43,7 +109,8 @@ while [ $# -gt 0 ]; do
     --start) START="$2"; shift 2;;
     --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
-    --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0)
+    --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0) | corner (T17) | fixedgear (T22, analysis-only)
+    --analyze) shift; analyze_fixedgear "$@"; exit $?;;  # T22: parse the given telem.csv files, no game runs
     --veh) VEH="$2"; shift 2;;                  # the .car BOTH sides race (M2 same-content)
     --veh-name) VEH_NAME="$2"; shift 2;;        # its telemetry display name, asserted on the original
     --report) ENGINE=report; shift;;

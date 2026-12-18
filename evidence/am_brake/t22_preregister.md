@@ -52,3 +52,34 @@ No tuning from this row; the result is attributed, not corrected. The mismatched
 is superseded (not "fixed") by a valid matched in-gear measurement — board line 141's
 warning is honoured. The brake/coast deltas are context, not re-measured. Record
 vehicle/track/assists/setup/initial conditions via the new `meta:` block on any NEW run.
+
+## Verdict (2026-12-18 10:10 host) — outcome (b): the launch/shifts (not the powertrain) carry the standing-start delta
+
+All four validity gates pass on **gear 3** (the only shared gear with ≥3 valid windows per
+side — gear 1 has no valid port window: the launch makes its slope non-linear (R²=0.83,
+correctly rejected); gear 2 has no valid original window (0.79 s < 1.0 s)):
+
+| side | windows (gear 3, km/h/s) | mean | sd | n |
+|---|---|---|---|---|
+| original (SafetyCar) | 21.992, 20.929, 21.369, 20.840 | **21.2825** | 0.5265 | 4 |
+| port (SafetyCar) | 21.874, 22.025, 22.018 | **21.9723** | 0.0852 | 3 |
+
+- Speed range shared: ~114–143 km/h (≥15 km/h ✓), every window's R² ≥ 0.9956 ✓, thr ≥ 0.95
+  and brk ≤ 0.02 by construction ✓, identities: original `vehicle='2003 SafetyCar'` asserted
+  per run, port `veh=...SafetyCar.car feel_ok=1` per run ✓.
+- **Δ = −0.6898 km/h/s = −3.14 %, 95 % CI [−6.92 %, +0.64 %]** (Welch, df=3.21, t=3.098).
+- **The CI includes 0** → outcome (b): no measurable in-gear powertrain difference.
+- **The CI also excludes the standing-start +4 %** (0.8789 km/h/s sits above the CI's upper
+  +0.1398) → the 0-100 delta is **not** an in-gear powertrain effect.
+
+**Attribution (honest scope):** the matched single-gear pulls show the powertrain within
+noise of parity, so the standing-start "+4 % quicker" cannot be a torque-curve/final-drive
+effect. Its remaining explanations are the **launch/shifts** and/or the **car mismatch**
+(board line 141: that delta compared the port's 996 GT3 RS against the original's
+SafetyCar) — this experiment does NOT separate those two; it supersedes the mismatched
+standing-start delta as the accel reference (per the pre-registration's standing rules)
+rather than "fixing" it. Side notes: the port's gear-3 spread is 6× tighter than the
+original's (0.085 vs 0.527), and the original's gear-1 windows are valid while the port's
+are not (the launch phase differs in shape — a future discriminative row if wanted).
+
+No tuning done (rule); the `fixedgear` analyzer is committed for reuse on future runs.
