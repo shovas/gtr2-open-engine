@@ -597,3 +597,16 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
   3. Keep `emit_meta`'s "default with the reason" honest - if a default could mask a setup difference, it must be named in the block.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T21 reviewed; no WIP touched)
+
+## Planner review #28 2026-12-18 10:12:18 −0500 (unit T22 review: DONE, accepted)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T22** "fixed-gear rolling accel (powertrain discriminator)" at `93d09d7`, declared DONE 2026-12-18 ~10:11 host with **outcome (b)**.
+- Evidence checked (read-only): the analyzer (`am_diff --analyze`, csv-safe, the pre-registration gates built in) over the existing matched SafetyCar runs - gear 3: original 21.2825±0.5265 vs port 21.9723±0.0852 km/h/s (n=4/3, R²≥0.9956), Δ −3.14 %, **CI [−6.92 %, +0.64 %] includes 0 and excludes the standing-start +4 %** → powertrain at parity; the 0–100 delta lives in the launch/shifts and/or the car mismatch (not separated); no tuning, no new runs; superseded as the accel reference.
+- Verdict: T22's done-when is met at plan level (pre-registered outcome selected by the gates). Not an independent re-run - the analyzer output is the worker's.
+- Guidance:
+  1. The car mismatch is now separable: re-run 0→100 with the GT car on both sides (the T17 fix stack works), or use the fixed-gear analyzer across gears 2–4 to split launch from shift. Pick one and pre-register it.
+  2. Keep the car-mismatch caveat attached to every M2 citation until separated (line 141).
+  3. Gear 3 alone is one window; extending the same gates to more gears is free (no new runs) and strengthens the parity claim - do that before citing it broadly.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T22 reviewed; no WIP touched)
