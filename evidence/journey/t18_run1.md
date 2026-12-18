@@ -393,3 +393,43 @@ Net: the launch mechanism for run 3 = **the car runs slightly off the line (the 
 now narrowed to this state desync) into the fence that sits beside the grid-area line → the
 base-contact moment → the vault**. The weave's own cause (why lat swung −10…+18 before the
 fence) is the last open step before a fix candidate.
+
+## THE ROOT: the player's bot is not released at the green in non-race sessions (03:37 host)
+
+`game/ai_tick.c`, `control_green()` (:957–965):
+
+```c
+if (b->state == ST_GRID && tick->release && (g_race.race || !ctl->is_pl)) {
+    leave_slot(b);            /* the green's release: ST_TRACK + wp = ahead_of(...) */
+```
+
+- The release requires `g_race.race || !ctl->is_pl` — **for the player's car (`is_pl`) it only
+  fires in a RACE session**. The journey's weekend sessions (practice `kind 1`, qualifying
+  `kind 5`, warmup `kind 6`) are not races → **the player's bot never receives `leave_slot`
+  at the green** while every rival (`!is_pl`) does.
+- The safety nets also miss it: the phase-3 formation branch (:936) needs
+  `g_race.phase == 3 && g_form && !b->form_done`, and the phase-5 `pl_reset` (:930–934) is
+  consumed **before** the session-transition re-plant — `to_start()` (the journey's "next
+  pressed") re-plants the car at the grid (`gridstage … after_plant`, `state = ST_GRID`,
+  `wp = ahead_of(b, start_branch()) = 5`) *after* that moment, with nothing left to release
+  it. `phase_state()` itself reads the global `g_race.phase` correctly — the state simply
+  never gets re-derived.
+- Meanwhile the journey's AI controller ("to the AI") drives the car regardless — producing
+  `thr_out=1.00`, `cmd.steer` slamming ±1.0, `gear=1` at the 8406 limiter (no shift: the
+  grid state's drive logic), from `ST_GRID` with `wp=5` — the state/output desync
+  (`ai_player_debug_line`, `ai_player.c:690`, confirms the fields are the bot's own).
+
+**Complete chain (all three runs' observations unify):**
+the journey's session transition re-plants the player's car (`to_start` → ST_GRID, wp=5)
+→ the non-race green gate skips its release → the AI drives it anyway (the desync: full
+throttle, the grid wp, no shifts) → the weave off the line (lat −10…+18) → **FENCE01** beside
+the grid-area line → the base-contact moment → the 45 m ride-up → the launch (the energy
+accounting closes; run 1's (340,−352) site remains its own instance — likely the same fence
+line further along, unverified).
+
+**Fix candidates (rule 2):** (a) drop the `g_race.race` requirement for `ctl->is_pl` in
+`control_green` (release the player's bot at every green, like the rivals) — the minimal,
+spec-reading fix; (b) re-derive the player's bot's state when the session is already past
+its release at plant time. Parity note: the original's `spec_controle_ia`-family behavior for
+the player's car in a non-race session's green is the reference — the bounded original-side
+observation still outstanding.
