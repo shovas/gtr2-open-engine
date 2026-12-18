@@ -335,3 +335,29 @@ is the fence.
 Parity remains open: the fence, the AIW and the placement are shared content, but the
 `ai_player`/wp logic and the collision response are the port's — the original's Monza
 attrition is still unmeasured (the bounded original-side question of the T16/T18 line).
+
+## The two grids identified from the AIW (03:23 host)
+
+`GameData/Locations/Monza/3Monza.AIW` is text — its `[GRID]` section gives the official
+slots: `GridIndex=0 Pos=(320.415,-26.586,-363.407)`, `GridIndex=1 Pos=(325.994,-26.604,-359.434)`
+… (`startinggrid=112`, `[Waypoint] number_waypoints=1397`, `lap_length=5782.64`).
+
+- **Formation B (322–351, −359..−366) = the AIW's official grid** (the second `gridstage`
+  plant sequence lands on these slots: `d=0 after_plant (328.146,-359.637)` ≈ slot 1).
+- **Formation A (384–433, −334..−338) = the other plant sequence** — a grid ~65 m from the
+  AIW's. The player's run-1/2 sessions started at A, run-3's climbing car came from A too.
+- **The fence-vault site (306, −364) is at the AIW grid's western edge** (slots start at
+  x=320) — the car driving away from its planted slot ran into FENCE01 beside the grid.
+
+So the interlocking picture: the placement plants at A while the AIW's grid (and its
+waypoints' numbering around the start) belongs to B; the bot's `wp=5` (the grid-ahead index)
+and the stale-target deadlock then play out in the space between the two grids, ending in the
+fence. The grid-placement topic (T13/T14's ~0.3° yaw item) now has a much larger candidate
+discrepancy to check: **which grid the placement should use** (the AIW's `[GRID]` vs whatever
+produced A) — cross-link for the grid-placement work and for T18's fix choice (the fix may be
+"plant on the AIW grid" rather than the wp logic alone).
+
+Open checks for the next probe: (a) parse the AIW's waypoint 0–10 positions and confirm
+`past_plane` never fires for wp=5 from the car's trajectory (the deadlock proof); (b) why two
+plant sequences ran (which session/placement path each belongs to); (c) the original's grid
+at Monza (parity: the original reads this same AIW — its grid must be B).
