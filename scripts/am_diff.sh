@@ -217,11 +217,19 @@ for path in sys.argv[1:]:
     with open(path, newline="") as fh:
         rows = list(csv.DictReader(fh))
     hi, lo = 165.0, 145.0
-    # the window: the first gear-0, thr-low sample at/above 165 after the peak, to the first <=145
+    # the window: the descending crossing of 165 (first gear-0, thr-low sample at/below 165
+    # whose predecessor was above 165) to the first <=145 — T7's 165->145 metric window.
     peak = max((f(r, "speed") * KMH for r in rows), default=0)
     start = next((i for i, r in enumerate(rows)
-                  if int(float(r["gear"])) == 0 and f(r, "thr") <= 0.02
-                  and f(r, "speed") * KMH >= hi), None)
+                  if i > 0
+                  and int(float(r["gear"])) == 0 and f(r, "thr") <= 0.02
+                  and f(r, "speed") * KMH <= hi
+                  and f(rows[i - 1], "speed") * KMH > hi), None)
+    if start is None:
+        # fallback: first qualifying sample already inside the band (thr went to 0 below 165)
+        start = next((i for i, r in enumerate(rows)
+                      if int(float(r["gear"])) == 0 and f(r, "thr") <= 0.02
+                      and lo <= f(r, "speed") * KMH <= hi), None)
     if start is None:
         print(f"coast: file={path} NO_WINDOW (peak={peak:.1f})"); continue
     end = next((i for i in range(start, len(rows))
