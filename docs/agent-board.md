@@ -658,3 +658,8 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
 - Numbers ready to reuse (same crossing rule): port in-gear 165->150 = 1.500/1.567/1.500 s (mean 1.522, span 14.7-15.4); port neutral 165->150 = 2.639/2.645/2.648 (mean 2.644); original neutral 165->150 = 2.401 (run28, n=1). Early Δ_neutral = +10.1 %, so the original in-gear arm on the amended window is the number that decides (a) vs (c): ~1.40 s → Δ_in-gear ≈ +8.7 % → (a); ~1.44 s → (c).
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T24 reviewed as BLOCKED; the unblock path is decided; no WIP touched)
+
+## Planner session 2026-12-18 16:52:22 -0500
+Status: DONE
+- Review recent history and write the next fidelity plan. Claims: docs/agent-board.md (own section), docs/MISSION.md, docs/fidelity-handoff.md. No scratch or locks.
+- Ended 2026-12-18 16:53:49 -0500. Integrated #30 into docs/MISSION.md (Worker handoff through ff83fff). Released unused docs/fidelity-handoff.md claim. No runtime or WIP review. Quick docs 0 errors (0.291 s), asset guard OK. Next worker resumes T24 with offline replay. No locks held.

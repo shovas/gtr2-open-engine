@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-16 (round-3 milestone complete; **next-stage mission: gameplay completeness & fidelity**, workstreams AL–AQ)_
+_Last updated: 2026-12-18 (round-3 milestone complete; **next-stage mission: gameplay completeness & fidelity**, workstreams AL–AQ)_
 
 ## Mission (active)
 Produce a **complete, open-source, 64-bit, drop-in replacement engine for GTR2**, based on Open-rFactor, capable of **faithfully running original GTR2 content and reproducing the original game's functionality, simulation behavior, appearance and player experience** — an engine that eventually *replaces* GTR2 as a game and simulator, not one that merely demonstrates its assets can be loaded.
@@ -10,6 +10,116 @@ The round-3 plan below is a **foundational milestone, complete** (gates 1/2/3/5/
 **Standing rules for this stage** (user guidance, 2026-12-16): the six acceptance gates below are **unchanged and must not be weakened** — gameplay/fidelity milestones are added *separately* (see Milestones); do not spend a session on documentation audits, release repackaging, test infrastructure or upstream sync unless it directly unblocks engine development; distinguish host-induced failures, inherited content limits and real engine defects; commit locally, and **no push / tag / VERSION change / full-mode checks without explicit authorization**; reassess periodically with the five questions in the Reassessment section.
 
 This file is the **source of truth** for the current mission status and the detailed next-steps plan. `AGENTS.md` points here. Work the tasks in the plan below in priority/dependency order, keep each task's status and evidence current, and do not mark the mission complete until every acceptance gate is met or explicitly recorded as an external/manual blocker.
+
+## Worker handoff — 2026-12-18, through `ff83fff`
+
+**Next action: replay the saved coast traces before launching Wine.** Follow planner review #30
+in [the board](agent-board.md). Close or explicitly park T24, then take one bounded engine
+task. This queue supplements AM2 and AO3. It leaves the six gates unchanged.
+
+### What the history establishes
+
+The 24 commits from `2d33236..ff83fff` added measurement, evidence and setup guidance.
+The last engine correction in this sequence of work was earlier. T19 (`a5aa446`) persisted
+the AI-driven player's pit state and verified the placed player's 5→65 fuel service.
+An earlier apparent fill belonged to a rival (`c5658d8`). Carry that lesson forward by
+checking the vehicle, slot and live state before diagnosing physics. T21 (`e736748`)
+reported normal preflight green at that revision. Later harness edits still need their own checks.
+
+| Evidence | Decision for the next worker |
+|---|---|
+| [T22](../evidence/am_brake/t22_preregister.md), `93d09d7`, `e695171` | Only third gear at 114–143 km/h had enough matched SafetyCar windows. The interval includes zero. Leave the torque curve alone. |
+| [T23](../evidence/am_brake/t23_preregister.md), `0385f90` | Original 3.840 s vs port 3.540 s to 100 km/h. Launch accounts for about 83% of the observed gap. Different sampling rates limit precision. Check launch on a GT car before generalizing. |
+| [T24 status](../evidence/am_brake/t24_result.md), `b57d190`, `9f2842d`, `ff83fff` | **Blocked, provisional.** The 30 s manual shift override kept neutral engaged. Monza wall contact near 149 km/h can pass the fit test. No original neutral estimate is established. |
+
+### 1. AM2 — carry out the existing T24 decision
+
+1. Claim the unit and files on the board. Compare the [registration](../evidence/am_brake/t24_preregister.md)
+   with the [T7 baseline](../evidence/am_brake/REPORT.md) and actual logs. Record the change
+   from planned 4Imol to **4Monza**, actual key timing and any amended gates in the result.
+   Use [the shared map schema](../knowledge/topics/gtr2-shared-telemetry.md). Convert speed
+   from m/s to km/h once, check acceleration units and use elapsed simulation time.
+2. Reproduce the current classification offline from the repo root. Check the accompanying
+   metadata first because run numbers are reused. Recover missing traces from the evidence
+   mirror under `$HOME/open-gtr2-backups` or recapture them if provenance is uncertain.
+
+   ```bash
+   source scripts/lib_scratch.sh
+   ev="$(open_gtr2_scratch)/evidence"
+   scripts/am_diff.sh --analyze-coast      "$ev"/am_diff/original/run{27,28}/telem.csv      "$ev"/am_brake/port/run{4,5,8}/telem.csv
+   ```
+
+3. Apply #30 in [analyze_coast](../scripts/am_diff.sh). Preserve the registered checks.
+   Log endpoints, maximum absolute lateral acceleration and rejection reason. Reject
+   starts below 164.5, ends above 145.5 km/h, |ay| above 0.5 g or interval deceleration
+   above 15 km/h/s inside the window. Require increasing timestamps. Replay the same
+   files. Run 27 should fail the start check and 28 the impact check on 165→145.
+   Investigate unexpected failures on the port controls before collecting more runs.
+4. Take the Wine runtime lock with display and prefix. Check space with
+   `scripts/check_limits.sh`. Use the existing writable copies and [Wine setup](GTR2_WINE_SETUP.md)
+   (x32 DXVK for the original, record actual renderer and driver). Keep Shift Mode 3,
+   DIK 49 and the 30 s override. The current original script hardcodes 9 s and +0.3 s.
+   For **one pilot** implement #30's 8.6 s hold and N at release +0.1–0.2 s, targeting
+   ~168 km/h. Choose an unused run number for `next` before running:
+
+   ```bash
+   scripts/am_diff.sh --engine original --mode coast --n 1 --start "${next:?set unused run number}"      --veh SafetyCar.car --veh-name "2003 SafetyCar"
+   ```
+
+   Check the identity, control, peak and entire neutral window. For port coast use
+   [am_brake.sh](../scripts/am_brake.sh) with `--engine port --mode coast`.
+   If clean, complete the registered sample and recheck T7 under consistent rules.
+   If contact persists, record #30's approved **165→150, span ≥13 km/h** amendment
+   before collecting the revised series. Adjust the end check accordingly. Score both
+   engines in neutral and in gear with one crossing algorithm. The existing coast mode
+   commands neutral and its analyzer requires gear zero. Restore a distinct T7 in-gear
+   path for missing captures and validate engaged gear separately. Reuse matching raw
+   files where possible. Never compare a shortened arm to the old full window.
+5. **Exit** with ≥3 valid independent runs per engine per arm, exclusions, mean, SD,
+   95% intervals and the registered 2 percentage point decision rule. Report duration
+   Δ as (port − original) / original. Longer time means less deceleration. Treat the
+   attribution as a hypothesis. If categories overlap or evidence is insufficient,
+   report inconclusive and name the missing observation. If still blocked, record the
+   failing trace and next discriminating test, then move to AO3. Avoid repeated timing
+   sweeps or a new track unless the amended comparison proves uninformative.
+
+### 2. Convert the evidence into engine work
+
+- **If the comparison isolates a candidate**, replicate the relevant coast arm on
+  the ordinary GT car from [T17](../evidence/am_brake/t17_preregister.md). Otherwise,
+  if T24 closed without a single cause, replicate T23's launch with `--analyze-start`.
+  Use the [selection recipe](../knowledge/topics/gtr2-car-selection.md), assert both
+  identities and match assists, fuel, gearing, surface and inputs. Trace the
+  [CAR → HDC → engine and tyre files](../knowledge/topics/gtr2-car-physics-files.md)
+  to the loaded values. Compare against the parent engine via [Open-rFactor](OPEN_RFACTOR.md).
+  Probe one suspected force or clutch transition at a time. Only change engine code
+  when the error reproduces and a specific implementation discrepancy explains it.
+  Repeat the same comparison before and after, with third-gear acceleration as a control.
+  Preserve the SafetyCar results and avoid global brake or drag tuning from one car.
+- **AO3 / M6 is independent.** Take it immediately if physics stalls or after that
+  one GT comparison and any justified fix. In [vk_prog.c](../platforms/pc/src/vulkan/vk_prog.c)
+  follow `GLSLANG_FUNCS` through shader creation, preprocessing, parsing, linking and
+  SPIR-V word count. Build a tiny Zig/MSVC pair with the same fresh shader, DLLs,
+  resources, Vulkan 1.3 and SPIR-V 1.6 targets. Compare exports, struct sizes and
+  the first divergent return or compiler log before rebuilding. If both probes pass,
+  trace the engine's cache miss and inputs. Demonstrate an uncached shader compiling
+  and rendering on MSVC in an isolated writable copy, then retest Zig. A precise
+  blocker can close the investigation while M6 stays open.
+- **Feed M7 as you go.** Record the tested build, content, profile, renderer and
+  telemetry consumer in the compatibility matrix under AP. Verify one external reader
+  against both mappings. Shared telemetry alone establishes no in-process compatibility
+  between an original 32-bit plugin and the 64-bit port.
+
+### 3. Leave a reproducible result
+
+Keep one active unit. Follow the [protocol](multi-agent-protocol.md) for locks and handoff.
+Use fresh run directories, preserve `meta:` and raw traces via `scripts/sync_evidence_backup.sh`,
+and commit only clean-room summaries and code. Separate host failures, content limits
+and engine defects. Record any binary debugging in [the RE log](../knowledge/topics/gtr2-binary-reverse.md).
+Run targeted checks first, then the affected gameplay smoke and normal preflight for
+release-impacting changes. For the GTR2 gate use `--mode normal --timeout 150 --jobs 1`.
+Update the relevant mission row and board with hashes, commands, timings, residual
+uncertainty and one claim for independent remeasurement. Release locks at handoff.
 
 ## How to use this document
 - **Status legend:** `[ ]` pending, `[~]` in progress, `[x]` done/evidenced, `[!]` blocked/external **or explicitly parked** (a standing trigger, or deferred by recorded judgment — the reason is always inline).
