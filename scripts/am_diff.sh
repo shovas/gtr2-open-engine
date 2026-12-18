@@ -186,9 +186,11 @@ if steers:
     thr = 0.05
     press = next((i for i, sv in enumerate(steers) if abs(sv) > thr), None)
     if press is not None:
-        release = next((i for i in range(press, len(steers)) if abs(steers[i]) <= thr), None)
-        if release is not None and release > press:
-            ONSET = rows[release][0] + 0.3
+        # press + LEAD (0.75 s): the port's banked window started at 16.35 with its steer
+        # press at 15.55 — i.e. INSIDE the hold. A release-based onset lands in the exit
+        # straight (re-parse of port run1: SINGULAR_FIT), so the lead is from the press.
+        lead = float(os.environ.get("CORNER_ONSET_LEAD", "0.75"))
+        ONSET = rows[press][0] + lead
 rows = [(t, x, z, v) for t, x, z, v in rows]   # the fit below keeps 4-tuples
 seg = [r for r in rows if r[0] >= ONSET]
 if len(seg) < 8:
