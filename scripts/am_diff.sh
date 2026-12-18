@@ -346,6 +346,23 @@ if mode != "accel":
     else:
         edits.append((re.compile(rb'\nTrack File="[^"]*"'), b'\nTrack File="GAMEDATA\\LOCATIONS\\IMOLA\\4IMOL.TRK"'))
         edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Imol"'))
+# T17 GT-car probe: Shovas.gal (the setup gallery) carries AutoLoadEntry blocks pinned to
+# Classes="2009, NotAI" with a saved setup file (Settings/<track>/<track>.svm) — a
+# SafetyCar-class setup that the game AUTOLOADS into the selected car at session start,
+# exactly where PlayerFile::Restart crashes (plrfile.cpp:3833). Strip the autoload blocks
+# for non-accel runs (the accel/SafetyCar flow matched them and is validated); backup kept.
+if mode != "accel":
+    gal = p.parent / "Shovas.gal"
+    if gal.exists() and not (p.parent / "Shovas.gal.bak").exists():
+        shutil.copy2(gal, p.parent / "Shovas.gal.bak")
+    if gal.exists():
+        g = gal.read_bytes()
+        stripped = re.sub(rb"\r?\n?AutoLoadEntry\r?\n\{[^}]*\}", b"", g)
+        if stripped != g:
+            gal.write_bytes(stripped)
+            print(f"  [fix] .gal: {g.count(b'AutoLoadEntry')} AutoLoadEntry block(s) stripped")
+        else:
+            print("  [ok] .gal: no AutoLoadEntry blocks")
 for pat, new in edits:
     hits = pat.findall(data)
     if len(hits) != 1:
