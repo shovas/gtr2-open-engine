@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0 */
+/* Copyright (c) 2026 retromodding90 and the Open-rFactor contributors */
 /* rfmap.c — test word "rfmap": fill the rFactor-compatible shared-memory map so an external
    reader captures THIS engine's telemetry with the same schema as the original GTR2's
    (AR5/AP2, unit T3: one reader, both engines). Layout: rf_shared.h — the shipped plugin's
@@ -122,6 +123,42 @@ static void rfmap_vehicle_name(char *out, size_t cap, const char *path) {
     if (dot && dot != out) *dot = 0;
 }
 
+/* The localAccel estimate's window (T18): the ring of the recent local velocities, the
+   estimate against the oldest sample 0.15..0.4 s old (a longer retention than the window
+   made the scan break on an over-age sample and return 0; differentiating against the
+   previous write amplified the orientation jitter into +-20 m/s2 noise). */
+static void rfmap_accel_step(const float *lv, double clock, float acc[3]) {
+    double dt;
+    int k;
+    if (!g_rfmap_have_lv) return;
+    dt = clock - g_rfmap_lv_t;
+    if (dt >= 1.0 || dt <= 0.0) {
+        g_rfmap_lvn = 0; g_rfmap_lvhd = 0;   /* a pause, a rewind or a relocation: restart */
+        return;
+    }
+    k = (g_rfmap_lvhd + g_rfmap_lvn) % RFMAP_LVN;
+    if (g_rfmap_lvn == RFMAP_LVN) { g_rfmap_lvhd = (g_rfmap_lvhd + 1) % RFMAP_LVN; g_rfmap_lvn--; }
+    g_rfmap_lvb[k][0] = lv[0]; g_rfmap_lvb[k][1] = lv[1]; g_rfmap_lvb[k][2] = lv[2];
+    g_rfmap_lvtb[k] = clock;
+    g_rfmap_lvn++;
+    while (g_rfmap_lvn > 1 && clock - g_rfmap_lvtb[g_rfmap_lvhd] > 0.4) {
+        g_rfmap_lvhd = (g_rfmap_lvhd + 1) % RFMAP_LVN; g_rfmap_lvn--;
+    }
+    for (k = 0; k < g_rfmap_lvn; k++) {
+        int idx = (g_rfmap_lvhd + k) % RFMAP_LVN;
+        double age = clock - g_rfmap_lvtb[idx];
+        if (age >= 0.15) {
+            if (age <= 0.4) {
+                float wdt = (float)age;
+                acc[0] = (lv[0] - g_rfmap_lvb[idx][0]) / wdt;
+                acc[1] = (lv[1] - g_rfmap_lvb[idx][1]) / wdt;
+                acc[2] = (lv[2] - g_rfmap_lvb[idx][2]) / wdt;
+            }
+            break;
+        }
+    }
+}
+
 void race_test_rfmap_frame(void) {
     rfShared *m;
     RaceHud hud;
@@ -156,40 +193,7 @@ void race_test_rfmap_frame(void) {
        its 0.769 g corner where this estimate showed mean -1.9 sd 21.7). The window keeps the
        oldest sample within 0.2 s and differentiates against it; samples older than 1 s are
        dropped (a pause/relocation: the estimate restarts). */
-    if (g_rfmap_have_lv) {
-        double dt = g_clock - g_rfmap_lv_t;
-        if (dt >= 1.0 || dt <= 0.0) {
-            g_rfmap_lvn = 0; g_rfmap_lvhd = 0;   /* a pause, a rewind or a relocation: restart */
-        } else {
-            /* the sample ring: push this write, drop what is older than 1 s */
-            int k = (g_rfmap_lvhd + g_rfmap_lvn) % RFMAP_LVN;
-            if (g_rfmap_lvn == RFMAP_LVN) { g_rfmap_lvhd = (g_rfmap_lvhd + 1) % RFMAP_LVN; g_rfmap_lvn--; }
-            g_rfmap_lvb[k][0] = lv[0]; g_rfmap_lvb[k][1] = lv[1]; g_rfmap_lvb[k][2] = lv[2];
-            g_rfmap_lvtb[k] = g_clock;
-            g_rfmap_lvn++;
-            while (g_rfmap_lvn > 1 && g_clock - g_rfmap_lvtb[g_rfmap_lvhd] > 0.4) {
-                /* retain only as long as the window accepts: with a 1 s retention the oldest
-                   sample is always older than the 0.4 s cap below and the scan broke on it
-                   without ever computing (the run-2 all-zero trace). */
-                g_rfmap_lvhd = (g_rfmap_lvhd + 1) % RFMAP_LVN; g_rfmap_lvn--;
-            }
-            /* the estimate against the oldest sample within ~0.15..0.4 s (the ring is time-ordered:
-               the first one old enough is the window's start) */
-            for (k = 0; k < g_rfmap_lvn; k++) {
-                int idx = (g_rfmap_lvhd + k) % RFMAP_LVN;
-                double age = g_clock - g_rfmap_lvtb[idx];
-                if (age >= 0.15) {
-                    if (age <= 0.4) {
-                        float wdt = (float)age;
-                        acc[0] = (lv[0] - g_rfmap_lvb[idx][0]) / wdt;
-                        acc[1] = (lv[1] - g_rfmap_lvb[idx][1]) / wdt;
-                        acc[2] = (lv[2] - g_rfmap_lvb[idx][2]) / wdt;
-                    }
-                    break;   /* the oldest sample old enough decides; nothing younger is better */
-                }
-            }
-        }
-    }
+    rfmap_accel_step(lv, g_clock, acc);
     g_rfmap_lv0[0] = lv[0]; g_rfmap_lv0[1] = lv[1]; g_rfmap_lv0[2] = lv[2];
     g_rfmap_lv_t = g_clock; g_rfmap_have_lv = 1;
     g_rfmap_buf.localAccel = (rfVec3){ acc[0], acc[1], acc[2] };

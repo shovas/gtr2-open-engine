@@ -536,7 +536,9 @@ static void journey_next(int from_kind, int to_kind) {
     log_line(line);
 }
 
-static void autotest_read_log_words(const char *text) {
+/* The setup words' two first groups (the testday/kiosk/chat and simlog/steps blocks), split out of
+   autotest_read_log_words so it stays within the project's 150-line figure (code_quality). */
+static void autotest_read_words_setup(const char *text) {
     {
         const char *t;
         g_auto.testday = strstr(text, "testday") != 0;
@@ -565,6 +567,10 @@ static void autotest_read_log_words(const char *text) {
         race_test_camera_frame(g_fixed_steps > 0 ? (float)g_fixed_steps / 60.0f : 0.0f);
         sky_post_test_frame(g_fixed_steps > 0 ? (float)g_fixed_steps / 60.0f : 0.0f);
     }
+}
+
+static void autotest_read_log_words(const char *text) {
+    autotest_read_words_setup(text);
     {
         /* "soundlog[=N]": the sounds of the car heard, a line every N updates (sound.c). */
         const char *t = strstr(text, "soundlog");
