@@ -901,15 +901,17 @@ PYEOF
       # 0.54 s later when Manual Shift Override Time (0.6 s) expired — NOT an F7 issue (F7
       # never took effect; accel still upshifted). Fix: the PLR sets Manual Shift Override
       # Time=30 s (keeps auto-shift=3 for the accel) so neutral holds through the window.
-      # Press N AFTER the release (+0.8 s) so throttle is 0 (run20 held N at thr=1.0 and the
-      # engine revved to ~7000 rpm) and re-tap once (neutral is edge-triggered, no retry).
+      # Press N AFTER the release (+0.3 s) so throttle is 0 (run20 held N at thr=1.0 and the
+      # engine revved to ~7000 rpm) but BEFORE the 165 crossing (A 9 s peaks only ~172, so
+      # 165 arrives ~0.7 s after release; +0.8 s was too late — run 27 had 3 gear-4 samples in
+      # the window). Re-tap once (neutral is edge-triggered, no retry).
       orig_key a 9 &
       wait $!
-      sleep 0.8
+      sleep 0.3
       orig_key n 0.3
       sleep 0.2
       orig_key n 8.0
-      say "run $i: coast sequence done (A 9 s, release, N@+0.8s tap+hold 8 s, no brake)"
+      say "run $i: coast sequence done (A 9 s, release, N@+0.3s tap+hold 8 s, no brake)"
       # WAIT for the coast before parsing: the press block ends AT the release, and the
       # identity kill right after would stop the reader there — validation run 4's csv froze
       # at the release (thr=1.000, 193 km/h, NO_COAST seg=0). The 165->145 band needs ~5 s
