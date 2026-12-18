@@ -217,6 +217,7 @@ def f(r, k): return float(r[k])
 
 args = sys.argv[1:]
 hi, lo, min_span, ay_g_max, max_decel_kmhs = 165.0, 145.0, 15.0, 0.6, 15.0
+gear_mode = 'neutral'  # neutral: gear==0; ingear: gear>0 (T7 in-gear arm)
 pos = []
 i = 0
 while i < len(args):
@@ -230,8 +231,14 @@ while i < len(args):
         ay_g_max = float(args[i + 1]); i += 2
     elif args[i] == '--max-decel-kmhs' and i + 1 < len(args):
         max_decel_kmhs = float(args[i + 1]); i += 2
+    elif args[i] == '--gear-mode' and i + 1 < len(args):
+        gear_mode = args[i + 1]; i += 2
     else:
         pos.append(args[i]); i += 1
+
+def gear_match(r):
+    g = int(float(r["gear"]))
+    return (g == 0) if gear_mode == 'neutral' else (g > 0)
 
 # registered gates (#30): start/end sanity relative to the nominal window
 start_min = hi - 0.5
@@ -248,13 +255,13 @@ for path in pos:
     peak = max((f(r, "speed") * KMH for r in rows), default=0)
     start = next((j for j, r in enumerate(rows)
                   if j > 0
-                  and int(float(r["gear"])) == 0 and f(r, "thr") <= 0.02
+                  and gear_match(r) and f(r, "thr") <= 0.02
                   and f(r, "speed") * KMH <= hi
                   and f(rows[j - 1], "speed") * KMH > hi), None)
     if start is None:
-        # fallback: first qualifying sample already inside the band (thr went to 0 below 165)
+        # fallback: first qualifying sample already inside the band (thr went to 0 below hi)
         start = next((j for j, r in enumerate(rows)
-                      if int(float(r["gear"])) == 0 and f(r, "thr") <= 0.02
+                      if gear_match(r) and f(r, "thr") <= 0.02
                       and lo <= f(r, "speed") * KMH <= hi), None)
     if start is None:
         print(f"coast: file={path} NO_WINDOW (peak={peak:.1f})"); continue
@@ -263,7 +270,7 @@ for path in pos:
     if end is None:
         print(f"coast: file={path} NO_END (peak={peak:.1f})"); continue
     win = rows[start:end + 1]
-    gear_ok = all(int(float(r["gear"])) == 0 for r in win)
+    gear_ok = all(gear_match(r) for r in win)
     thr_ok = all(f(r, "thr") <= 0.02 for r in win)
     # drop consecutive duplicate-timestamp rows (capture artifact; keep reversals visible)
     dedup = [win[0]]
@@ -321,8 +328,9 @@ for path in pos:
     ok = len(reasons) == 0
     reason = 'ok' if ok else '|'.join(reasons)
     dup_note = f' dup_t={dup_count}' if dup_count > 0 else ''
+    gear_label = 'gear0' if gear_mode == 'neutral' else 'gear_engaged'
     print(f"coast: file={path} dur={dur:.3f} decel={-slope:.3f} r2={r2:.4f} "
-          f"gear0={1 if gear_ok else 0} thr={1 if thr_ok else 0} mono={1 if mono else 0} "
+          f"{gear_label}={1 if gear_ok else 0} thr={1 if thr_ok else 0} mono={1 if mono else 0} "
           f"span={span:.1f} v0={v[0]:.1f} v1={v[-1]:.1f} ay_max_g={ay_max_g:.3f} "
           f"max_decel_kmhs={max_interval_decel:.2f} valid={1 if ok else 0} reason={reason}{dup_note}")
 PYEOF
