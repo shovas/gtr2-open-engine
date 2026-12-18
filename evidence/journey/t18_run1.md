@@ -128,3 +128,39 @@ What stands from run 1: the pinned capture (11 launches), the climb's time-resol
 (neutral/idle/zero inputs, flat HAT, no geometry by two methods), the rfmap wheel/accel gap,
 and the session-clock structure of the carlog (a required reading rule for every future
 carlog-based correlation: **join on the segment, never on the raw t**).
+
+## Segment-aware analysis — the post-takeover elevation pattern (01:55 host)
+
+Split positionally on the clock resets: **four segments = the weekend's four sessions**
+(kind 1 practice 0.43–41.85, kind 5 qualifying 3.48–41.95, kind 6 warmup 3.43–41.85,
+kind 7 race 3.80–244.17). The telemetry's `et` is the reader's own clock (monotonic to 230.8)
+and aligns with **segment 2 (qualifying)** — the climb belongs to the qualifying session.
+
+Per-session player tracks (one `car -1` row per 0.25 s within a segment):
+
+| session | AI takeover (`to the AI at t`) | elevated shortly after | launch |
+|---|---|---|---|
+| 1 practice | t=5.017 | never (max y −22.7; parked at grid A t≈8.75–29.6) | none |
+| 2 qualifying | **t=10.017** | **t=11.82 y=−26.4→climbing** (+1.8 s) | y>50 at t=26.0; y=+82.5 at 28.35; back to ground 32.6; up again 36.8 |
+| 3 warmup | **t=15.067** | **t=16.00 y=−23.7** (~3 m up, +0.93 s) | y=+12.2 at 28.4 → **+179.7 (v=100 m/s) at 32.5** → +480 → +592 |
+| 4 race | **t=20.100** | **t=24.32 y=−17.2** (~9 m up, +4.2 s) | y>50 at 185.0 and 231.3; excursions to +123 at 235 |
+
+**Pattern: in every session with an AI takeover, the car becomes elevated above the ground
+within 1–2 s of the takeover/placed-again event, then escalates to a 50–594 m launch ~10–15 s
+later; session 1 (whose car stayed parked at the grid until t≈33) never climbs.** The car
+also rolls in neutral with zero inputs from the takeover onward (the telem: gear 0, idle,
+thr=brk=steer=0 throughout the climb).
+
+The launches recur within sessions (launch → land/relocate → launch: session 2's y
+−26 → −12 → +82 → −25.7 → +13.6; the race session's to +594 at v=100 m/s) — a cycle, not a
+single event at a fixed origin. The 11 run-1 launches and the nine-origin both-covered table
+from the earlier analysis are consistent with this: **the trigger is the session's AI-takeover
+handover, not the ground at any particular site.**
+
+Candidate mechanism (next probe, one cause at a time): the `Toggle AI Control` takeover path
+(`game/race_control.c:221–333` — `to the AI` then `the car back to the player without a
+transfer (placed again)` → `to_start()`'s placement `phys_place_aiw(pos, yaw,
+spin_front_z(0))`) — the handover plants/moves the car above the ground or with an upward
+component, and the physics never re-seats it (the wheel fields can't confirm contact on the
+port — the rfmap gap). Discriminator 4 (placement yaw/pose) and 5 (AI inputs) now point at
+this path; discriminators 1–3 remain blocked/exonerated as recorded above.
