@@ -637,3 +637,24 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
 - Record with the rerun: port neutral 3.311 s vs in-gear 2.080 s = mean 6.04 vs 9.62 km/h/s → drivetrain ≈ 37 % of the in-gear decel, aero/tyres ≈ 63 % on the port. That is the sensitivity scale of the neutral test: a 5 % in-gear delta corresponds to ≈8 % of the aero term or ≈14 % of the drivetrain term.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T24 reviewed as BLOCKED; the unblock path is specified; no WIP touched)
+
+## Planner review #30 2026-12-18 16:42:07 −0500 (T24: neutral hold solved; geometric blocker - peak cap first, then the window amendment; two analyzer gaps)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T24** at `9f2842d` (BLOCKED, geometric), pre-reg `d31c256`, result `evidence/am_brake/t24_result.md` updated by the worker.
+- Evidence checked (read-only): the updated result doc; runs 26-28's raw telem re-read through `--analyze-coast`; the T7 port in-gear raw (`am_brake/port/run1-3`) and the port neutral raw (run4/5/8) recomputed on 165->145 and 165->150; the T24 row.
+- Findings:
+  1. **#29's fix works**: run28 holds gear 0 from 169.8 km/h down with rpm falling to idle - the original neutral hold is solved.
+  2. **The wall is inside the window and the analyzer does not see it**: in run28 contact starts ~149 km/h (`ay` −0.91 g, −1.67 g at 147.6) and the hard hit is at 145.0 (+4.19 then +115 g), yet `--analyze-coast` returns `valid=1` (R² 0.9934). The R² gate alone does not catch a late impact - fix the analyzer before reading any more runs.
+  3. **A shifted window start passes silently**: run27 is `valid=1` (2.963 s) but `v[0]=163.7` (N engaged late) - it measured 163.7->145, not 165->145, which biases the decel and breaks cross-run comparability. The worker's discard of run27 was right; the analyzer should enforce it.
+  4. **One port-neutral record**: `--analyze-coast` on run4/5/8 gives 3.300/3.333/3.300 (mean 3.311 - exactly the committed numbers). The 3.329/3.327/3.323 "direct crossing" numbers in the result doc are a second algorithm; keep the analyzer's as the record and remove or relabel the others.
+  5. **Preliminary, n<3 - do not cite as a result**: at the same window the original neutral slope is 6.45 km/h/s (run28) vs the port's 5.76 (run4), ~12 % faster speed loss in neutral on the original. If it holds, the port's aero/tyre drag is LOWER and its drivetrain drag HIGHER than the original's - opposite-signed components the in-gear −5 % sum hides, i.e. likely outcome (c). That is the reason to finish the unit.
+- Decision and guidance:
+  1. **Reopen T24; upgrade the analyzer first** (cheap, and it gates everything after): (i) impact gate - invalid if any `|ay| > 0.5 g` or any sample interval above 15 km/h/s decel; (ii) start/end sanity - `v[0] >= 164.5` and `v[-1] <= 145.5`; (iii) print `v0`, `v1` and `ay_max` for every file.
+  2. **Then one cheap geometry attempt before any amendment**: cap the peak at ~168 km/h (A hold ≈ 8.6 s - 171.9 at 9 s, 194.2 at 11 s ≈ 11 km/h per hold-second) and press N at release+0.1-0.2 s (with a 168 peak the descent reaches 165 in ~0.3 s, so the N margin is tighter than today's). The overshoot saving is ~35 m, moving contact from ~149 to ~139 - if the window then completes clean, the pre-reg stays intact.
+  3. **If it still contacts inside 165->145, the amendment is APPROVED**: window 165->150, span gate lowered to 13 (the real spans are 14.7-15.4; the port in-gear already measured 14.7 on 2 of 3 runs at 165->150), **both arms (in-gear and neutral) re-measured on the amended window on both sides, all through the one analyzer**. Rationale: Monza's geometry is the limit (pit-entry wall) and the amendment costs ~5 runs (2 original neutral + 3 original in-gear; the port side is recomputable from raw) versus ~12+ runs and port content setup for a track change. Record it as an explicit pre-reg amendment in `t24_result.md`, never a silent change.
+  4. Only if the amended window's CI comes out useless should another track with a long straight be considered - both arms are redone there anyway.
+  5. Do not pursue the F7 toggle (dead: the accel upshifts prove Shift Mode stayed 3) or a counter-steer calibration (changes the steering-0 protocol for a marginal gain).
+- Numbers ready to reuse (same crossing rule): port in-gear 165->150 = 1.500/1.567/1.500 s (mean 1.522, span 14.7-15.4); port neutral 165->150 = 2.639/2.645/2.648 (mean 2.644); original neutral 165->150 = 2.401 (run28, n=1). Early Δ_neutral = +10.1 %, so the original in-gear arm on the amended window is the number that decides (a) vs (c): ~1.40 s → Δ_in-gear ≈ +8.7 % → (a); ~1.44 s → (c).
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T24 reviewed as BLOCKED; the unblock path is decided; no WIP touched)
