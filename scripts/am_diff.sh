@@ -668,17 +668,33 @@ import pathlib
 
 # T24 (the neutral coast): bind Neutral to the free N key (DIK 49) — the placeholder
 # (0, 89) is the shared gear-select default and no keyboard path reaches it (Shift Down
-# is device 1). Coast mode only.
+# is device 1). Coast mode only. Also force Shift Mode="0" (manual) so auto-shift does
+# not re-engage a gear after neutral (the F7 toggle was unreliable on the original; the
+# PLR setting is deterministic — same aid key the port toggles via #63).
 if mode == "coast":
     _plr = pathlib.Path(sys.argv[1])
     _txt = _plr.read_text(errors="replace")
+    _changed = False
     if 'Control - Neutral="(0, 49)"' not in _txt:
         if 'Control - Neutral="(0, 89)"' in _txt:
             _txt = _txt.replace('Control - Neutral="(0, 89)"', 'Control - Neutral="(0, 49)"', 1)
         else:
             _txt += '\nControl - Neutral="(0, 49)"\n'
-        _plr.write_text(_txt, errors="replace")
+        _changed = True
         print("  [fix] Neutral bound to DIK 49 (N) for the coast run")
+    if 'Shift Mode="0"' not in _txt:
+        import re as _re
+        _new_txt, _n = _re.subn(r'Shift Mode="[0-9]+"', 'Shift Mode="0"', _txt, count=1)
+        if _n:
+            _txt = _new_txt
+            _changed = True
+            print("  [fix] Shift Mode set to 0 (manual) for the coast run")
+        else:
+            _txt += '\nShift Mode="0"\n'
+            _changed = True
+            print("  [fix] Shift Mode appended as 0 (manual) for the coast run")
+    if _changed:
+        _plr.write_text(_txt, errors="replace")
 
 PYEOF
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
@@ -880,9 +896,9 @@ PYEOF
       sleep 9.0
       orig_key F7 0.2
       sleep 1.3
-      orig_key n 1.5
-      wait %1
-      say "run $i: coast sequence done (A 11 s, F7@9.0 manual, N@10.5 -> release, no brake)"
+      orig_key n 8.0
+      wait $!
+      say "run $i: coast sequence done (A 11 s, F7@9.0, N@10.5 held 8 s -> release, no brake)"
       # WAIT for the coast before parsing: the press block ends AT the release, and the
       # identity kill right after would stop the reader there — validation run 4's csv froze
       # at the release (thr=1.000, 193 km/h, NO_COAST seg=0). The 165->145 band needs ~5 s
