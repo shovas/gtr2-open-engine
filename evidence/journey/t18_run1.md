@@ -268,3 +268,37 @@ v 15.7 → 3.2 in 0.5 s) — the banked T17 runs show the same stall at ~18 s, j
 window closed (16.30..17.75), which is why they validated and these two did not (windows
 16.32..18.68 caught the stall). The stall timing is run-to-run variable; the banked T17 set
 is unaffected.
+
+## Run 3 — THE MECHANISM: the fence vault (03:00–03:04 host)
+
+Conditions: HEAD with the accel-fixed rfmap, display :96, **fps 13.5** (vs run 1's 25.4 —
+a host-load condition to note), 6,929 telemetry rows, max y 132 m, launches present.
+
+**The climb's site differs from run 1's**: run 3's player climbs at **(304–307, −363…−365)**
+— formation B's line — rising almost vertically (45 m up over only 3 m horizontal) from
+y −20.8 (et 17.25) to +18 (et 19.6) while v decays **28.1 → 4.9 m/s**. The energy closes:
+½mv² at 108 km/h ≈ mgh over the 45 m rise — the car's kinetic energy converted to potential
+by **riding up a face**.
+
+**The face exists (bbox-overlap probe at the site): `FENCE01.gmt` — a VERTICAL-FACE triangle
+spanning y −26.57..−18.18 (8.4 m tall), 87×9 m, normal (−0.10, 0.00, −1.00)** — a catch
+fence right where the car climbs. (The same probe also returns the flat TRACK02/TERRAIN03
+floors and small kerb-like slopes; no other vertical structure within 6 m.)
+
+**Refined mechanism (T13's suspect (i), now with the site):** the AI-driven car reaches the
+fence at 108 km/h; the fence's normal has **ny = 0.00 exactly**, so the direct impulse is
+purely horizontal — the vertical launch comes from the **moment**: the contact at the fence's
+base (below the car's CG) pitches the nose up, the car climbs the 8.4 m face (scrubbing off
+most of its speed — the observed 28→5 m/s), and the residual velocity carries it off the top
+into the further flight (this run's max y 132). The energy budget and the near-vertical path
+both fit. The pre-registered discriminators now answer: **#2 (wall normals) = the FENCE01
+face at the site**; #1/#3 remain blocked on the surf positive control (all four wheels read
+0.0 across this run — the player never left tarmac/air, so the mapping is still
+observation-unverified); #4/#5 (placement/AI inputs) become secondary — the AI drove the car
+into the fence at speed, which is the input question now (why the line reaches the fence).
+
+**Still open for the verdict:** (a) why the AI's line ends in the fence at (306,−364)
+(the waypoint/pathing at that site — `wp` values in the aitoggle lines are available); (b)
+parity — whether the original's cars vault at Monza's fences too (the original's attrition is
+unmeasured; the fence and the collision response are shared content, but the response code
+is the port's); (c) the surf positive control run.
