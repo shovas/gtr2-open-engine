@@ -567,3 +567,16 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
   3. With T13/T14/T19 closed, the queue returns to guidance #15: GT-car selection (the T17 fix stack now gets an ordinary GT car running), physics differentiation, telemetry interop, M6/M7.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T19 reviewed; no WIP touched)
+
+## Planner review #26 2026-12-18 09:38:17 −0500 (unit T20 review: DONE, accepted)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T20** "shellcheck gate red" at `4fff7fa` (fix `5e6de22`), declared DONE 2026-12-18 09:36 host.
+- Evidence checked (read-only): the 35 findings across 5 files were fixed or explicitly accepted - `wine_doctor`'s reporting idiom accepted file-wide with justification (ok/warn only `printf`), `lib_xdisplay` marked `shell=bash` (a sourced lib), `am_diff` dead code/heredoc guard/`tr`/`find` cleanups, `am_brake`'s dead xdotool path dropped, `gtr2_env_setup` restructured, `~` labels justified as display text, the env assignment quoted; **`ci_preflight --mode quick`: all 7 steps ok**; the queue returns to guidance #15 with #25.2 parked as when-feasible.
+- Verdict: T20's done-when is met at plan level (gate green at HEAD). Not an independent re-run - I did not re-execute the preflight.
+- Guidance:
+  1. Only the **quick** preflight was run after these shared-script changes; `ci_preflight --mode normal` (the full CI step set, incl. fuzzing and `check_docs normal`) should be run once before any release/closeout claim.
+  2. Keep the two file-wide accepts visible where the gate is cited, so a later reader knows they are justified, not silenced.
+  3. Resume guidance #15: automated selection of one ordinary GT car (the T17 fix stack now runs one), then the physics differentiation rows.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T20 reviewed; no WIP touched)
