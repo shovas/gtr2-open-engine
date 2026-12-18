@@ -52,6 +52,7 @@ while [ $# -gt 0 ]; do
     --brake-hold) BRAKE_HOLD="$2"; shift 2;;
     --mode) MODE="$2"; shift 2;;
     --coast-gear) COAST_GEAR="$2"; shift 2;;
+    --veh) VEH="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
