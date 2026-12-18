@@ -668,33 +668,20 @@ import pathlib
 
 # T24 (the neutral coast): bind Neutral to the free N key (DIK 49) — the placeholder
 # (0, 89) is the shared gear-select default and no keyboard path reaches it (Shift Down
-# is device 1). Coast mode only. Also force Shift Mode="0" (manual) so auto-shift does
-# not re-engage a gear after neutral (the F7 toggle was unreliable on the original; the
-# PLR setting is deterministic — same aid key the port toggles via #63).
+# is device 1). Coast mode only. NOTE: do NOT force Shift Mode="0" here — manual mode
+# prevents the accel phase from shifting at all (runs 23-25 stayed in neutral, peak 0.1).
+# Auto-shift stays on (3) for the accel; the F7 toggle + long N hold in the key sequence
+# handle the coast.
 if mode == "coast":
     _plr = pathlib.Path(sys.argv[1])
     _txt = _plr.read_text(errors="replace")
-    _changed = False
     if 'Control - Neutral="(0, 49)"' not in _txt:
         if 'Control - Neutral="(0, 89)"' in _txt:
             _txt = _txt.replace('Control - Neutral="(0, 89)"', 'Control - Neutral="(0, 49)"', 1)
         else:
             _txt += '\nControl - Neutral="(0, 49)"\n'
-        _changed = True
-        print("  [fix] Neutral bound to DIK 49 (N) for the coast run")
-    if 'Shift Mode="0"' not in _txt:
-        import re as _re
-        _new_txt, _n = _re.subn(r'Shift Mode="[0-9]+"', 'Shift Mode="0"', _txt, count=1)
-        if _n:
-            _txt = _new_txt
-            _changed = True
-            print("  [fix] Shift Mode set to 0 (manual) for the coast run")
-        else:
-            _txt += '\nShift Mode="0"\n'
-            _changed = True
-            print("  [fix] Shift Mode appended as 0 (manual) for the coast run")
-    if _changed:
         _plr.write_text(_txt, errors="replace")
+        print("  [fix] Neutral bound to DIK 49 (N) for the coast run")
 
 PYEOF
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
