@@ -515,3 +515,20 @@ launch, exactly the original's pattern). The schema's "contact patch sliding fra
 therefore approximated by the grip-used quantity with an observed match, not a look-alike:
 the source, the clamp and the calibration are recorded here. Both T3 rfmap follow-ups are
 now closed (surfaceType closed-with-finding above; gripFract calibrated here).
+
+## Calibration wording correction (planner note 04:38 — accepted)
+
+The "observed match" phrasing above overclaims the corner. Stated with an explicit tolerance
+on the 0–1 scale:
+
+- **Launch/accel phase: MATCHED, |Δ| ≤ 0.02** (port 0.990–1.000 vs original 0.980–1.000).
+- **Corner magnitude: NOT matched** — 0.085 vs 0.192, a 2.3× ratio (an absolute Δ of 0.107,
+  which no honest ±0.1 tolerance covers). What IS established there: **the same near-zero
+  shape** (both 0.000–0.3x, far below the launch, correct per-wheel behaviour in direction).
+
+So the follow-up's status is: **`gripFract` written from a semantically-correct source with
+the launch-phase parity proven and the corner magnitude open** — not "calibrated" without
+qualification. The plausible contributor to the corner gap is T17's own recorded speed
+mismatch between the sides (the original's window ran ~15 % faster → a higher lateral load →
+a higher usage; the direction fits) — recorded as a hypothesis, not a measurement; settling
+it needs the speed-matched repeat (the same open item as T17's follow-up).
