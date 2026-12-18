@@ -344,8 +344,15 @@ if mode != "accel":
         edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Monza"'))
         edits.append((re.compile(rb'\nAI Database File="[^"]*"'), b'\nAI Database File="GAMEDATA\\LOCATIONS\\MONZA\\4MONZA.AIW"'))
     else:
+        # T7's rule applies to Imola too: ALL THREE [ TRACK ] keys must move together. The
+        # corner branch used to set only Track File + Track Description, leaving the AI
+        # Database File at MONZA from an earlier coast run — the inconsistent triplet is the
+        # documented PlayerFile::Restart crash (trace stops at plrfile.cpp:3833, the exact
+        # signature of probes 5-7; T6/T7's passing runs predate the coast runs that moved
+        # the AIW). 4IMOL.AIW ships with the install.
         edits.append((re.compile(rb'\nTrack File="[^"]*"'), b'\nTrack File="GAMEDATA\\LOCATIONS\\IMOLA\\4IMOL.TRK"'))
         edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Imol"'))
+        edits.append((re.compile(rb'\nAI Database File="[^"]*"'), b'\nAI Database File="GAMEDATA\\LOCATIONS\\IMOLA\\4IMOL.AIW"'))
 # T17 GT-car probe: Shovas.gal (the setup gallery) carries AutoLoadEntry blocks pinned to
 # Classes="2009, NotAI" with a saved setup file (Settings/<track>/<track>.svm) — a
 # SafetyCar-class setup that the game AUTOLOADS into the selected car at session start,
