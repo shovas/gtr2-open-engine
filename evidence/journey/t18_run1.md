@@ -472,3 +472,27 @@ total=3 elapsed_s=451` (rc=0), with the `9ccd5a3` fix and the rfmap/doc changes 
 
 Three other tracks green with the shared-AI change in — the regression tier of review #24.2
 is satisfied and recorded.
+
+## T3 follow-up 1 — the surfaceType positive control: CLOSED WITH A FINDING (04:30 host)
+
+The control was run three ways (the forced steer-off `t3_surfctl` at 55 m/s, plus the three
+full-journey runs whose players race complete laps — kerbs unavoidable): **every wheel sample
+reads 0.0**. The write path is verified sound end-to-end (the shared `rf_shared.h` — telemread
+includes it; the tread-temps in the same struct arrive with real values, 12 distinct; the
+`surfaceType` assignment is in the built wheel loop), so the zeros are the *source*:
+
+- `pr.surface[i]` = the wheel's **terrain class** (`w->contact && w->terrain ? w->terrain->sound : -1`,
+  `physics_state.c`), and **no GTR2 track ships a TDF** (none found anywhere in the install) —
+  so `terrain_for()`'s no-TDF default returns ter 0 for *every* material, and kerbs/grass
+  report DRY just like the asphalt. On a no-TDF install the terrain-class source **cannot**
+  produce a non-zero SurfaceType at all.
+- The original's plugin reports **{0, 2, 5}** at Imola — grass and kerb — so it classifies by
+  something the terrain class does not carry (evidently the **material name**: the port's own
+  `rf_shared.h` even documents `terrainName[16]` as "TDF material prefixes").
+
+**Divergence by construction:** as written, the port's `surfaceType` is always dry where the
+original discriminates. The fix direction (recorded for the T3 follow-up): classify from the
+contact's **material name** (reachable via the contact triangle's prim → the material, the
+same name `terrain_for()` matches on), with the prefix rules the original's values imply
+(ROAD/ASPHALT→0, GRASS→2, RMBL/KERB→5, SAND→4, DIRT→3); do NOT synthesise extra terrain
+blocks for this — the HAT build's Dry rule would change the ground itself.
