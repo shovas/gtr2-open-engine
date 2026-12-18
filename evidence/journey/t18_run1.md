@@ -237,3 +237,34 @@ so the launch forces must come from a fixed port map.
 
 After this, T18's discriminators 1 (the live surface at the origins) and 3 (the suspension
 under load) and a trustworthy force trace of the climb become available on the port side.
+
+## The rfmap fixes — verification (02:46 host)
+
+`85b3583` + this follow-up implement and verify the two unambiguous parity fixes:
+
+- **`localAccel` now carries a real signal**: the ring-window estimate (retention 0.4 s,
+  the window accepted at 0.15–0.4 s) — verified on a fresh port corner run: **104/104 moving
+  rows non-zero** (ax mean 1.10 sd 9.17, az mean −2.21 sd 14.78 — launch/braking dynamics),
+  against the old build's mean −1.9 sd 21.7 noise and the interim all-zero bug (two rounds
+  of debug: the first version's `!g_rfmap_lv_w0` tested an array address — always false —
+  so the window never seeded; the second kept samples 1.0 s but only accepted a ≤0.4 s
+  window, so the scan always broke on an over-age sample. Both are recorded here as the
+  debugging trail; the bounded `rfmapdbg:` prints were removed after the check).
+- **`surfaceType`** is written (the enum order verified: the port's `TERRAIN_SOUND_*`
+  DRY/WET/GRASS/DIRT/GRAVEL/RUMBLE maps 1:1 onto `rf_shared.h`'s 0 dry/1 wet/2 grass/
+  3 dirt/4 gravel/5 kerb; −1 in air and ≥6 → dry). **Positive control still pending**: the
+  player touched only dry tarmac and air in both verification runs (surf_fl 0.0 throughout),
+  so the mapping is logic-verified but not yet observation-verified — the next run must put
+  a wheel on grass or a kerb.
+- **`gripFract` stays unwritten** (open): the schema says "contact patch sliding fraction";
+  the original's own values (0.19 mean through the 0.769 g corner, 0.98–1.00 at launch)
+  calibrate the target, but the port's candidate sources (`grip_used` — different meaning
+  for the AI vs player tyre models per `physics_internal.h:302-304`; `tyre_use`; `vc`) need a
+  both-sides comparison before writing a number that would lie by resemblance.
+
+**Side observation (pre-existing, recorded for T17's context):** both verification runs
+stalled the engine mid-corner (gear → 0, rpm → idle under the full-lock scrub at low speed,
+v 15.7 → 3.2 in 0.5 s) — the banked T17 runs show the same stall at ~18 s, just after their
+window closed (16.30..17.75), which is why they validated and these two did not (windows
+16.32..18.68 caught the stall). The stall timing is run-to-run variable; the banked T17 set
+is unaffected.

@@ -99,9 +99,10 @@ static rfShared g_rfmap_buf;
 static float g_rfmap_lv0[3];      /* the previous local velocity, for the accel estimate */
 static double g_rfmap_lv_t;
 static int g_rfmap_have_lv;
-static float g_rfmap_lv_w0[3];      /* the accel window's oldest local velocity */
-static double g_rfmap_lv_wt;        /* its clock */
-static int g_rfmap_lv_w0_set;
+#define RFMAP_LVN 64                 /* the accel window's sample ring (>1 s at any frame rate) */
+static float g_rfmap_lvb[RFMAP_LVN][3];
+static double g_rfmap_lvtb[RFMAP_LVN];
+static int g_rfmap_lvn, g_rfmap_lvhd;
 
 void race_test_rfmap(int on) {
     g_rfmap_on = on;
@@ -157,22 +158,36 @@ void race_test_rfmap_frame(void) {
        dropped (a pause/relocation: the estimate restarts). */
     if (g_rfmap_have_lv) {
         double dt = g_clock - g_rfmap_lv_t;
-        if (dt > 0.0 && dt < 1.0) {
-            if (dt >= 0.2 || !g_rfmap_lv_w0) {
-                g_rfmap_lv_w0[0] = g_rfmap_lv0[0]; g_rfmap_lv_w0[1] = g_rfmap_lv0[1]; g_rfmap_lv_w0[2] = g_rfmap_lv0[2];
-                g_rfmap_lv_wt = g_rfmap_lv_t;
-                g_rfmap_lv_w0_set = 1;
+        if (dt >= 1.0 || dt <= 0.0) {
+            g_rfmap_lvn = 0; g_rfmap_lvhd = 0;   /* a pause, a rewind or a relocation: restart */
+        } else {
+            /* the sample ring: push this write, drop what is older than 1 s */
+            int k = (g_rfmap_lvhd + g_rfmap_lvn) % RFMAP_LVN;
+            if (g_rfmap_lvn == RFMAP_LVN) { g_rfmap_lvhd = (g_rfmap_lvhd + 1) % RFMAP_LVN; g_rfmap_lvn--; }
+            g_rfmap_lvb[k][0] = lv[0]; g_rfmap_lvb[k][1] = lv[1]; g_rfmap_lvb[k][2] = lv[2];
+            g_rfmap_lvtb[k] = g_clock;
+            g_rfmap_lvn++;
+            while (g_rfmap_lvn > 1 && g_clock - g_rfmap_lvtb[g_rfmap_lvhd] > 0.4) {
+                /* retain only as long as the window accepts: with a 1 s retention the oldest
+                   sample is always older than the 0.4 s cap below and the scan broke on it
+                   without ever computing (the run-2 all-zero trace). */
+                g_rfmap_lvhd = (g_rfmap_lvhd + 1) % RFMAP_LVN; g_rfmap_lvn--;
             }
-            if (g_rfmap_lv_w0_set) {
-                float wdt = (float)(g_clock - g_rfmap_lv_wt);
-                if (wdt > 1e-4f) {
-                    acc[0] = (lv[0] - g_rfmap_lv_w0[0]) / wdt;
-                    acc[1] = (lv[1] - g_rfmap_lv_w0[1]) / wdt;
-                    acc[2] = (lv[2] - g_rfmap_lv_w0[2]) / wdt;
+            /* the estimate against the oldest sample within ~0.15..0.4 s (the ring is time-ordered:
+               the first one old enough is the window's start) */
+            for (k = 0; k < g_rfmap_lvn; k++) {
+                int idx = (g_rfmap_lvhd + k) % RFMAP_LVN;
+                double age = g_clock - g_rfmap_lvtb[idx];
+                if (age >= 0.15) {
+                    if (age <= 0.4) {
+                        float wdt = (float)age;
+                        acc[0] = (lv[0] - g_rfmap_lvb[idx][0]) / wdt;
+                        acc[1] = (lv[1] - g_rfmap_lvb[idx][1]) / wdt;
+                        acc[2] = (lv[2] - g_rfmap_lvb[idx][2]) / wdt;
+                    }
+                    break;   /* the oldest sample old enough decides; nothing younger is better */
                 }
             }
-        } else if (dt >= 1.0) {
-            g_rfmap_lv_w0_set = 0;   /* a pause or a relocation: restart the window */
         }
     }
     g_rfmap_lv0[0] = lv[0]; g_rfmap_lv0[1] = lv[1]; g_rfmap_lv0[2] = lv[2];
