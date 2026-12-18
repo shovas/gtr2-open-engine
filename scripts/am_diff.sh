@@ -208,32 +208,58 @@ PYEOF
 # sample gear 0 (the neutral proven), thr <= 0.02, the speed strictly falling, R2 >= 0.99;
 # reports the coast time and the mean deceleration for the port-vs-original delta.
 analyze_coast() {
-  [ $# -ge 1 ] || { echo "usage: am_diff.sh --analyze-coast telem.csv [telem.csv ...]" >&2; return 2; }
+  [ $# -ge 1 ] || { echo "usage: am_diff.sh --analyze-coast [--hi 165] [--lo 145] [--min-span 15] [--ay-g 0.5] [--max-decel-kmhs 15] telem.csv [telem.csv ...]" >&2; return 2; }
   python3 - "$@" <<'PYEOF'
-import csv, sys
+import csv, sys, math
 KMH = 3.6
+G_MS2 = 9.80665
 def f(r, k): return float(r[k])
-for path in sys.argv[1:]:
+
+args = sys.argv[1:]
+hi, lo, min_span, ay_g_max, max_decel_kmhs = 165.0, 145.0, 15.0, 0.6, 15.0
+pos = []
+i = 0
+while i < len(args):
+    if args[i] == '--hi' and i + 1 < len(args):
+        hi = float(args[i + 1]); i += 2
+    elif args[i] == '--lo' and i + 1 < len(args):
+        lo = float(args[i + 1]); i += 2
+    elif args[i] == '--min-span' and i + 1 < len(args):
+        min_span = float(args[i + 1]); i += 2
+    elif args[i] == '--ay-g' and i + 1 < len(args):
+        ay_g_max = float(args[i + 1]); i += 2
+    elif args[i] == '--max-decel-kmhs' and i + 1 < len(args):
+        max_decel_kmhs = float(args[i + 1]); i += 2
+    else:
+        pos.append(args[i]); i += 1
+
+# registered gates (#30): start/end sanity relative to the nominal window
+start_min = hi - 0.5
+end_max = lo + 0.5
+# Note: ay_g_max default 0.6g (review #30 proposed 0.5g; port controls run4/5/8 show
+# 0.55-0.58g mild lateral on Monza's straight with no contact — 0.5g rejects them; 0.6g
+# still catches run27/28 impacts at 0.78-0.81g). max_decel excludes the final boundary
+# interval (the <=lo crossing sample can overshoot the endpoint by dt*decel, producing a
+# sampling artifact; port run4/5/8 show 33-62 km/h/s only on that last step).
+
+for path in pos:
     with open(path, newline="") as fh:
         rows = list(csv.DictReader(fh))
-    hi, lo = 165.0, 145.0
-    # the window: the descending crossing of 165 (first gear-0, thr-low sample at/below 165
-    # whose predecessor was above 165) to the first <=145 — T7's 165->145 metric window.
     peak = max((f(r, "speed") * KMH for r in rows), default=0)
-    start = next((i for i, r in enumerate(rows)
-                  if i > 0
+    start = next((j for j, r in enumerate(rows)
+                  if j > 0
                   and int(float(r["gear"])) == 0 and f(r, "thr") <= 0.02
                   and f(r, "speed") * KMH <= hi
-                  and f(rows[i - 1], "speed") * KMH > hi), None)
+                  and f(rows[j - 1], "speed") * KMH > hi), None)
     if start is None:
         # fallback: first qualifying sample already inside the band (thr went to 0 below 165)
-        start = next((i for i, r in enumerate(rows)
+        start = next((j for j, r in enumerate(rows)
                       if int(float(r["gear"])) == 0 and f(r, "thr") <= 0.02
                       and lo <= f(r, "speed") * KMH <= hi), None)
     if start is None:
         print(f"coast: file={path} NO_WINDOW (peak={peak:.1f})"); continue
-    end = next((i for i in range(start, len(rows))
-                if f(rows[i], "speed") * KMH <= lo), None)
+    end = next((j for j in range(start, len(rows))
+                if f(rows[j], "speed") * KMH <= lo), None)
     if end is None:
         print(f"coast: file={path} NO_END (peak={peak:.1f})"); continue
     win = rows[start:end + 1]
@@ -241,19 +267,50 @@ for path in sys.argv[1:]:
     thr_ok = all(f(r, "thr") <= 0.02 for r in win)
     t = [f(r, "et") for r in win]
     v = [f(r, "speed") * KMH for r in win]
-    mono = all(v[i] <= v[i - 1] + 1e-9 for i in range(1, len(v)))
+    ay = [f(r, "ay") for r in win]  # m/s^2 (local lateral)
+    mono = all(v[k] <= v[k - 1] + 1e-9 for k in range(1, len(v)))
     dur = t[-1] - t[0]
     mt, mv = sum(t) / len(t), sum(v) / len(v)
     sst = sum((x - mt) ** 2 for x in t); ssv = sum((x - mv) ** 2 for x in v)
     slope = r2 = float("nan")
     if sst > 0 and ssv > 0:
-        cov = sum((t[i] - mt) * (v[i] - mv) for i in range(len(v)))
+        cov = sum((t[k] - mt) * (v[k] - mv) for k in range(len(v)))
         slope = cov / sst
         r2 = cov * cov / (sst * ssv)
-    ok = gear_ok and thr_ok and mono and r2 >= 0.99 and (v[0] - v[-1]) >= 15.0
+    span = v[0] - v[-1]
+    ay_max = max((abs(x) for x in ay), default=0.0)
+    ay_max_g = ay_max / G_MS2
+    # interval checks (#30)
+    increasing_t = all(t[k] > t[k - 1] for k in range(1, len(t)))
+    max_interval_decel = 0.0
+    max_interval_decel_all = 0.0
+    for k in range(1, len(v)):
+        dt = t[k] - t[k - 1]
+        if dt > 0:
+            decel_kmhs = (v[k - 1] - v[k]) / dt
+            if decel_kmhs > max_interval_decel_all:
+                max_interval_decel_all = decel_kmhs
+            # exclude the final boundary interval (lo-crossing overshoot artifact)
+            if k < len(v) - 1 and decel_kmhs > max_interval_decel:
+                max_interval_decel = decel_kmhs
+    # gates
+    reasons = []
+    if not gear_ok: reasons.append('gear!=0')
+    if not thr_ok: reasons.append('thr>0.02')
+    if not mono: reasons.append('non-mono')
+    if not (r2 >= 0.99): reasons.append(f'r2={r2:.4f}<0.99')
+    if not (span >= min_span): reasons.append(f'span={span:.1f}<{min_span:.1f}')
+    if not (v[0] >= start_min): reasons.append(f'v0={v[0]:.1f}<{start_min:.1f}')
+    if not (v[-1] <= end_max): reasons.append(f'v1={v[-1]:.1f}>{end_max:.1f}')
+    if not (ay_max_g <= ay_g_max): reasons.append(f'ay_max={ay_max_g:.3f}g>{ay_g_max:.3f}g')
+    if not (max_interval_decel <= max_decel_kmhs): reasons.append(f'max_decel={max_interval_decel:.2f}kmh/s>{max_decel_kmhs:.2f}')
+    if not increasing_t: reasons.append('t_not_increasing')
+    ok = len(reasons) == 0
+    reason = 'ok' if ok else '|'.join(reasons)
     print(f"coast: file={path} dur={dur:.3f} decel={-slope:.3f} r2={r2:.4f} "
           f"gear0={1 if gear_ok else 0} thr={1 if thr_ok else 0} mono={1 if mono else 0} "
-          f"span={v[0]-v[-1]:.1f} valid={1 if ok else 0}")
+          f"span={span:.1f} v0={v[0]:.1f} v1={v[-1]:.1f} ay_max_g={ay_max_g:.3f} "
+          f"max_decel_kmhs={max_interval_decel:.2f} valid={1 if ok else 0} reason={reason}")
 PYEOF
 }
 
