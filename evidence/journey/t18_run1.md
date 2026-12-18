@@ -194,3 +194,27 @@ one visible instance. Next: read the AI's placement/drive path that applies to e
 (`ai_field.c`'s plant/snap at :1051/:1184, `phys_place_aiw`, and what the AI does with the
 pose right after planting) — and/or a same-track A/B run: `race drive` + opponents=6 + AI
 racing vs the journey, on Monza, to isolate the journey's extras.
+
+## The rfmap gap — exact mechanism (02:08 host, code-read of `game/rfmap.c`)
+
+The port's shared-map writer explains both telemetry defects seen above (and withdraws the
+climb's ±1500 "acceleration" reading — those numbers were this artifact, not physics):
+
+1. **`gripFract` and `surfaceType` are never written.** The per-wheel loop
+   (`rfmap.c:190–201`) writes `rotation, suspensionDeflection, tireLoad, lateralForce,
+   brakeTemp, pressure, temperature[3]` — there is **no `gripFract` and no `surfaceType`
+   assignment anywhere in the file**, so telemread reads the struct's zeros (every port CSV:
+   `grip=0.000`, `surf=0.0`). The original's plugin fills both (its CSV: grip 0.000..1.000,
+   surf ∈ {0.0, 2.0, 5.0}), and its `localAccel` is a real signal (its known 0.769 g corner:
+   **ax mean 13.45, sd 1.86** — the lateral axis — with ax ≈ 0.00 on the straight).
+2. **The `localAccel` estimate divides by a sub-frame `dt`.** `rfmap.c:151–159` computes
+   `(lv − lv0)/dt` where `dt = g_clock − g_rfmap_lv_t`, gated `dt < 1.0` — the map is
+   written more often than the session clock advances between samples, so a frame's velocity
+   change divides by a ~ms dt and inflates into the observed ±1000–1900 noise (both port
+   CSVs; the T17 corner shows no coherent lateral signal where the original shows 13.45).
+
+Impact on T18: discriminators 1 (surface) and 3 (suspension) and any force-based reading of
+the climb are **blocked on the port until the rfmap writes grip/surface and fixes the accel
+dt** — a bounded shared-map parity fix (the spec fields exist; the original's plugin is the
+reference). The original-side CSVs carry all of it, but the original's attrition is unmeasured,
+so the launch forces must come from a fixed port map.
