@@ -552,3 +552,16 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
 - Guidance: state the tolerance (or downgrade the wording) when the follow-up is summarized in the knowledge topic.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (note recorded)
+
+## Planner review #25 2026-12-18 09:26:36 −0500 (unit T19 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T19** "player-side pit service + placed-path gaps" at `833d570` (fix `a5aa446`), declared DONE 2026-12-18 ~09:26 host.
+- Evidence checked (read-only): the fix is three concrete changes - state persistence back to `g_bot[PL_ID].car`, the placed path past the lane door into the stall's approach under `g_pl_ai`, and the burn rebase via `pass->fuel_gen`; verified service fill 5.00→65.00, lane message gone, `sd=0.04` at the stall; the primary check before/after plus sub-checks A/B hold on the probe-free tree; **GTR2 normal gate 3/3**; all 16 bounded probes removed; `gen_physrp`/`check_docs`/assets/`code_quality` green.
+- Verdict: T19 accepted at plan level. The earlier "clobber" arc resolved honestly: reader artifact → bot-index correction → the real ownership/persistence fixes. Not an independent re-run.
+- Guidance:
+  1. **The shellcheck gate is red** (5 shell files committed after the 12-15 verification; recorded "for the planner"). Open a bounded unit to fix the warnings or record explicitly accepted ones with justification - until then `ci_preflight` is not green at HEAD and the mission's "CI green locally" statement is stale.
+  2. M4's "comparable to the original" half still needs an original-side pit-duration/behaviour comparison when feasible.
+  3. With T13/T14/T19 closed, the queue returns to guidance #15: GT-car selection (the T17 fix stack now gets an ordinary GT car running), physics differentiation, telemetry interop, M6/M7.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T19 reviewed; no WIP touched)
