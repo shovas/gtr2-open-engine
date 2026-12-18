@@ -14,7 +14,7 @@
 
 /* The version of what hat_build makes and of HatTri: part of the key of the port's cache of a track's ground
    (track_gdb.c ground_key). Raise it with any change of the build's result or of the structures kept in the file. */
-#define HAT_VERSION 2u
+#define HAT_VERSION 3u   /* 3: the shipped-HAT centroid cull (T16) — every pre-cull cache is void */
 
 /* One triangle of a HATTarget mesh, as the scene gives them: instances in the scene's order, each mesh's triangles
    in the file's. */

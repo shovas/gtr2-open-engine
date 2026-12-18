@@ -679,6 +679,23 @@ uint8_t terrain_for(const char *material) {
     return TER_NONE;
 }
 
+/* T16 (the shipped-HAT alignment, guidance #20.1): where the shipped HAT_Dedicated file loads, it IS the
+   original's ground (the game reads it by default), so the port's build keeps a scene triangle only where the
+   shipped file has ground at the triangle's centre. The centroid rule culled Monza's TERRAIN01NEW planes —
+   the meshes the shipped 4Monza.hat predates (0/12 sampled centroids covered there, against 9-12/12 for every
+   other HATTarget mesh) — which were exactly the 13 port-only points cars vault off (T13's mosaic), while road
+   triangles (centroids the shipped covers) and the solid points' heights are untouched, and the inherited holes
+   (no input covers them) stay 0/0. Without a shipped file (RF1) nothing is culled. */
+static int g_ship_culled;   /* inputs dropped for want of shipped ground, for the load's line */
+
+static int ship_centre_covers(const float *a, const float *b, const float *c) {
+    double h = 0;
+    unsigned tests = 0;
+    if (!g_hat_ship_ok) return 1;
+    return hat_query(&g_hat_ship, ((double)a[0] + b[0] + c[0]) / 3.0, ((double)a[1] + b[1] + c[1]) / 3.0,
+                     ((double)a[2] + b[2] + c[2]) / 3.0, 1000.0, 0, 1, 0, &h, &tests) != 0;
+}
+
 static void ground_gather(const GmtMesh *mesh, const MeshReq *req) {
     /* Each material's terrain, as many as the mesh has (gmt.h), in a table of its own grown to the largest mesh. */
     static uint8_t *ter;
@@ -703,7 +720,10 @@ static void ground_gather(const GmtMesh *mesh, const MeshReq *req) {
                 c[k] = prim->verts[(size_t)t->v[2] * 8 + k];
             }
             if (moved) move_point(mv, a), move_point(mv, b), move_point(mv, c);
+                        if (ship_centre_covers(a, b, c))
             hat_in_add(a, b, c, prim->material >= 0 && prim->material < mesh->material_count ? ter[prim->material] : TER_NONE);
+            else
+                g_ship_culled++;
         }
     } else {
         int j;
@@ -716,7 +736,10 @@ static void ground_gather(const GmtMesh *mesh, const MeshReq *req) {
                     c[k] = prim->verts[(size_t)prim->indices[j + 2] * 8 + k];
                 }
                 if (moved) move_point(mv, a), move_point(mv, b), move_point(mv, c);
+                                if (ship_centre_covers(a, b, c))
                 hat_in_add(a, b, c, prim->material >= 0 && prim->material < mesh->material_count ? ter[prim->material] : TER_NONE);
+                else
+                    g_ship_culled++;
             }
         }
     }
@@ -850,6 +873,9 @@ void ground_load(const char *scn, const MeshReq *reqs, int count, GmtMesh *mesh)
     }
     key = ground_key(reqs, count, planes);
     g_ground_key = key;
+    /* The shipped file loads FIRST now: the gather is culled to it (ship_centre_covers), so it must exist before
+       the scene's triangles are read in. Same condition as before the move (Always Rebuild HAT reads nothing). */
+    g_ship_culled = 0;
     if (!g_hat_dump && !rebuild && ground_cache_read(scn, key)) {
         cached = ok = 1;
     } else {
@@ -879,9 +905,9 @@ void ground_load(const char *scn, const MeshReq *reqs, int count, GmtMesh *mesh)
     if (!ok) g_cc.grids_failed++;
     snprintf(line, sizeof(line),
              "track ground: %s%d triangles of the scene, %d kept (%d cuts of sides over 150 m), pieces left in 4 / 2 / 1: %d / %d / %d, "
-             "%d without area, %d triangles (%d flagged, %d planes), %u KiB at most while building, %u KiB kept, %.1f ms%s%s%s",
+             "%d without area, %d triangles (%d flagged, %d planes), %d culled to the shipped file, %u KiB at most while building, %u KiB kept, %.1f ms%s%s%s",
              cached ? "from the cache, " : "", g_hat.in_count, g_hat.used, g_hat.cut, g_hat.kept4, g_hat.kept2, g_hat.kept1,
-             g_hat.removed + g_hat.failed, g_hat.count, g_hat.flagged, g_hat.planes, g_hat.peak_kib,
+             g_hat.removed + g_hat.failed, g_hat.count, g_hat.flagged, g_hat.planes, g_ship_culled, g_hat.peak_kib,
              (unsigned)(hat_bytes(&g_hat) / 1024u),
              (double)(prof_now() - t0) / 1000.0, ok ? "" : " (no memory: no ground)",
              fell ? " (no memory for the game's ground: the scene's triangles as planes)" : planes ? " (~Ground Planes: the scene's triangles as planes)" : "",
