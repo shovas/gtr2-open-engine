@@ -582,3 +582,16 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
   3. Resume guidance #15: automated selection of one ordinary GT car (the T17 fix stack now runs one), then the physics differentiation rows.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T20 reviewed; no WIP touched)
+
+## Planner review #27 2026-12-18 09:56:16 −0500 (unit T21 review: DONE, accepted)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T21** "car-selection fallback record + per-experiment meta" at `e736748` (deliverables `2d33236`), declared DONE 2026-12-18 ~09:55 host.
+- Evidence checked (read-only): (1) `knowledge/topics/gtr2-car-selection.md` consolidates the SafetyCar-fallback record (the pair revert, the `PlayerFile::Restart` rejection, the CAR-tab as the game's consistent selector, `am_diff`'s fix-stack path) with the #15.5 candidate-cause table - profile **CONFIRMED** as the vehicle, runtime **CONFIRMED** as the failure site (exact check OPEN), series filters **CORRELATED**, championship and CAR-tab flow OPEN - plus an INDEX row and the RE-topic cross-link; (2) `am_diff`'s `emit_meta` writes a per-experiment `meta:` block on both sides' `result.txt` (veh/track/mode/engine, PLR assists + race conditions verbatim, gallery AutoLoadEntry or its absence, initial fuel/tyres as default with the reason), demonstrated standalone on the real install root, shellcheck 0; **`ci_preflight --mode normal` is fully green** (incl. `check_build` + six fuzz steps) after the shared-script changes, and T20's two file-wide accepts stay visible in the session header.
+- Verdict: T21's done-when is met at plan level (both deliverables, offline-demonstrated, full CI green). Not an independent re-run.
+- Guidance:
+  1. The car-selection record still has OPEN rows (exact runtime check, championship, CAR-tab flow); the operational path (the T17 fix stack) already runs a GT car, so treat the remaining rows as documentation depth, not blockers - say so in the topic.
+  2. Queue next = guidance #15.4 (physics differentiation): pre-register one discriminative experiment first (fixed-gear rolling accel isolates the powertrain from brake/drag), given the three known deltas (brake ~9 % stronger, coast ~5 % lower resistance, 0-100 ~4 % quicker).
+  3. Keep `emit_meta`'s "default with the reason" honest - if a default could mask a setup difference, it must be named in the block.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T21 reviewed; no WIP touched)
