@@ -192,22 +192,35 @@ HALF_W = float(os.environ.get("CORNER_HALFW", "6.0"))
 # and shifted the port's short windows off their fits); gap = the script's deterministic
 # throttle->steer spacing (A 5.5 s + sleep 2 = 7.5 s), lead = 0.75 s into the hold (the
 # same rule both engines express: the window starts 0.75 s into the steer hold).
-if os.environ.get("CORNER_ONSET_AUTO") and thrs:
-    sustain = float(os.environ.get("CORNER_ONSET_SUSTAIN", "3.0"))
-    gap = float(os.environ.get("CORNER_ONSET_GAP", "7.5"))
+if os.environ.get("CORNER_ONSET_AUTO"):
+    anchor = os.environ.get("CORNER_ONSET_ANCHOR", "steer")
     lead = float(os.environ.get("CORNER_ONSET_LEAD", "0.75"))
-    nreq = max(2, int(sustain * 20))          # the CSV streams at 20 Hz
-    run = 0; press_i = None
-    for i, tv in enumerate(thrs):
-        if tv >= 0.9:
-            run += 1
-            if run >= nreq:
-                press_i = i - run + 1
-                break
-        else:
-            run = 0
+    press_i = None
+    if anchor == "steer" and steers:
+        # The STEER rise tracks the keydown closely (probe 10: the rise at 94.84 = the
+        # comma keydown), while the throttle column lags its keydown ~1 s through the input
+        # filter — a throttle-anchored onset then opened the window 1 s into the hold, after
+        # the full-lock scrub had already bled the speed (and, with the start slot 48 m
+        # further down the straight, after the wall impact at 96.92 froze the car so the
+        # 6 m lateral break never fired: window 96.64..102.83, r=2.23, valid=NO).
+        press_i = next((i for i, sv in enumerate(steers) if abs(sv) > 0.05), None)
+    elif anchor == "throttle" and thrs:
+        sustain = float(os.environ.get("CORNER_ONSET_SUSTAIN", "3.0"))
+        gap = float(os.environ.get("CORNER_ONSET_GAP", "7.5"))
+        nreq = max(2, int(sustain * 20))       # the CSV streams at 20 Hz
+        run = 0
+        for i, tv in enumerate(thrs):
+            if tv >= 0.9:
+                run += 1
+                if run >= nreq:
+                    press_i = i - run + 1
+                    break
+            else:
+                run = 0
+        if press_i is not None:
+            lead += gap
     if press_i is not None:
-        ONSET = rows[press_i][0] + gap + lead
+        ONSET = rows[press_i][0] + lead
 rows = [(t, x, z, v) for t, x, z, v in rows]   # the fit below keeps 4-tuples
 seg = [r for r in rows if r[0] >= ONSET]
 if len(seg) < 8:
