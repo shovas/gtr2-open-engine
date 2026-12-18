@@ -101,3 +101,30 @@ plants for a car that is moving — `track_garage` vs `track_grid`), `phys_place
 (A straight-line at (393…433,−334…−338); B staggered at (328…351,−359…−366), where the
 `ai0 …` state lines sit) — `to_start` places to the GARAGE (`track_garage`) unless none,
 which may explain two formations.
+
+## Correction — the carlog's clock resets per session; the boundary correlation is WITHDRAWN (01:51 host)
+
+The carlog's `t` is the **session clock**, and the journey's four sessions reset it: the log's
+t sequence drops three times (t 41.85→3.48→41.95→3.43→41.85→3.80), i.e. **four segments
+(0.43–41.85, 3.48–41.95, 3.43–41.85, 3.80)** — one per weekend session (practice/qualifying/
+warmup/race; the `green: … at 30.00 s` lines are per-session). The telemetry's `et` is a
+different, continuous clock (1.1…230.8, no resets — the map's clock), so **the climb at
+et 11.8–12.6 belongs to SESSION 1**, whose AI takeover was at **t=5.017** (not 10.083 — that
+transfer belongs to session 5's clock).
+
+Consequences:
+- The "interleaved tracks" (the ground path / the climbing path / the parked (384.3,−339.3)
+  and (322.5,−363.6) records) are **four sessions' player rows overlapping in t**, not
+  multiple simultaneous entities. Within one session the writer emits exactly one `car -1`
+  row per 0.25 s (`race_replay.c:1441–1456`, `phys_body` for the player, `car_ai_pose` for
+  the rivals).
+- **The addendum's "climb correlates with the 2nd session boundary" claim is withdrawn**: the
+  climb is ~6.8 s after session 1's t=5.017 give-back and ~29 s BEFORE session 1's end —
+  mid-session, not at a boundary. The session-transition placement hypothesis is unproven.
+- The two gridstage plant sequences (A/B) and the `to_start()` re-placement remain candidate
+  mechanisms but without the timing correlation previously claimed.
+
+What stands from run 1: the pinned capture (11 launches), the climb's time-resolved state
+(neutral/idle/zero inputs, flat HAT, no geometry by two methods), the rfmap wheel/accel gap,
+and the session-clock structure of the carlog (a required reading rule for every future
+carlog-based correlation: **join on the segment, never on the raw t**).
