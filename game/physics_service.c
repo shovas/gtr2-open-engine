@@ -221,16 +221,10 @@ float phys_fuel_capacity(void) {
     return hdv_f("GENERAL", "FuelRange", 0, 1.0f) + hdv_f("GENERAL", "FuelRange", 1, 1.0f) * (hdv_f("GENERAL", "FuelRange", 2, 100.0f) - 1.0f);
 }
 
-void glview_log(const char *line);   /* T19 probe: forward-declared (the header pulls the poisoned gfx layer); bounded, removed after the check */
 void phys_set_fuel(float litres) {
     Car *c = &g_car;
     c->fuel = sim_fmaxf(0.0f, sim_fminf(litres, phys_fuel_capacity()));
     g_fuel_set_gen++;
-    {   /* T19: the value ACTUALLY set on the live object — only service-range writes (the burn also
-          calls this with the tank's current level and would eat the bound) */
-        static int d;
-        if (litres < 15.0f && d < 24) { char b[140]; snprintf(b, sizeof(b), "t19clob: SET   object_fuel=%.2f arg=%.2f n=%d", (double)c->fuel, (double)litres, d); glview_log(b); d++; }
-    }
     c->mass = c->body_mass + c->ballast + c->fuel * FUEL_DENSITY;
     /* The player's tank at the next step: this fuel and the penalties (spec_freins_moteur 5). */
     if (!c->ai_body) c->tank_m = c->pen_mass + PL_FUEL_DENSITY * c->fuel;

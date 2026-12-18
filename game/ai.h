@@ -283,6 +283,13 @@ void ai_player_starter(void);
 int ai_player_to_slot(void);
 int ai_player_give(int *limiter, float *service_left);
 int ai_player_driven(void);
+/* T19 (the pit-service clobber): a one-shot write to the player's car made from the race layer, saved back to the
+   buffer the tick reloads the player's state from — see ai_player.c for why the live car alone does not hold it. */
+void ai_player_state_persist(void);
+/* T19 (the placed path): the test's placement made while the AI drives the player — the bot's record follows the
+   placed state and pl_reset's at-stall handling runs (held at its stall, the stop asked). The bot's state after it,
+   -1 when it does not run. */
+int ai_player_placed(int pit_state, double clock);
 void ai_player_session(void);
 void ai_player_pose(float pos[3], float rot[9]);
 float ai_player_steer_input(void);

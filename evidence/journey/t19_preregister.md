@@ -155,3 +155,82 @@ exactly what sub-check B (the arrival) currently blocks. What stands with eviden
    approach) — **sub-check B is the gate for the primary check**, so the order is: fix the
    placed-path gaps (A/B) → the player's service runs → the primary check with the
    write-vs-read question measured in the same run.
+
+## The fix and the passing verification (2026-12-18 08:52 host)
+
+**The three defects (all one class: the race layer's one-shot state work that the AI-driven
+player's two-buffer plumbing drops) and their fixes:**
+
+1. **The write's persistence** (`ai_player_state_persist`, called from `race_test_pitstop`,
+   `race_test_pit_place`, `race_test_pit_request`, the pittest's iteration-1 writes): while the
+   AI drives the player the live car is only `tick_end`'s copy of `g_bot[PL_ID].car` — the next
+   `tick_end` reloads that buffer over it — so a race-layer write must be saved back (the
+   `ai_laps.c` `ai_engines_start` pattern). Verified: fuel/wear survive with the correct burn.
+2. **The placed path under `g_pl_ai`** (`ai_player_placed` in `race_test_pitstop`): the placed
+   car is past the lane's door, so `advance`'s door gate never runs — the bot stayed `ST_TRACK`
+   and drove the lane out (the approach -> none at XPITOUT). The placement's own handling:
+   `pull_car` (the bot's record follows the placed state) + `pl_reset`'s at-stall branch
+   (`state=ST_PIT, not outbound, branch 1, the stall's waypoint`) — the state `approach_on`
+   takes to the stall's approach and `begin_stop` — then `want_pit` (set after `pl_reset`,
+   which clears it) keeps `pit_ai_object`'s stop states.
+3. **The burn's stale base** (guidance #21.1's premise — `pass->fuel_gen`, committed earlier):
+   a fill landing mid-tick is no longer pulled back toward the pre-fill base.
+
+**The verification run** (`t19_clobverify`, the T15 config + `cmd=Toggle AI Control@27`):
+
+```
+t19clob: PLACED st=2 sd=0.04 wp=1016 br=1 stop_wp=1016 stall_g=1016 want=1
+pittest t=41.5 state=service  fuel=5.00     <- the service starts
+pittest t=45.4 state=service  fuel=21.49    <- the fill in progress
+pittest t=49.4 state=service  fuel=65.00    <- filled (the menu's default: the tank)
+pittest t=53.4 state=leaving  fuel=64.98    <- the stop completes
+pittest t=57.4 state=none     fuel=64.88 -> <- racing again, the normal burn
+```
+
+- **Primary check PASS**: the pittest's `fuel=` shows the serviced value persisting (65.00 ->
+  64.98 -> 64.88, only the burn) — before the fix no fill was ever visible (the service never
+  ran). The pre-registration's "~10 L" was the estimate; the menu's default fills to the tank
+  (65 L) — what the check requires (the read reflecting the service) is proven.
+- **Sub-check A RESOLVED**: the "not a lane point" message is gone; the placed car's fit is
+  exact (`sd=0.04` m, `wp=stop_wp=stall_g=1016`, branch 1 — the lane). The message's root was
+  the misplaced car (defect 1): the lane test compared a car that was never in the lane.
+- **Sub-check B PASS**: the arrival completes — approach -> service -> leaving -> none, with
+  the player's own fill (`t19clob: SET fuelflow ... is_pl=1`).
+
+**Open questions recorded (not blocking):**
+- The `ahead_item` push probe (raced window, t<0.4 s) showed `b->car` alternating between two
+  addresses across pushes; the window was the race's start and the probe's budget expired
+  before the placement — unexplained, worth a dedicated look if a future defect needs it.
+- The carlog's `car -1` reads the live car, which at its call site can be a state other than
+  the player's — treat carlog positions as "the live state's", cross-check with the pittest.
+
+**Premise corrections this unit (kept from above):** #21.1's "per-tick sync clobber" and T15's
+"overwritten within a frame" were reader artifacts; the real classes were the write's
+persistence (1), the placed path (2) and the burn's stale base (3).
+
+## Final-tree confirmation (2026-12-18 09:14 host, after the probe removal)
+
+All bounded probes removed (16 sites across 8 files; only this record quotes them), the tree
+rebuilds clean, `gen_physrp --check` green (731 names), check_docs / check_tracked_assets /
+code_quality / doc_refs / compileall green. Re-run of the T15 config on the final tree
+(`t19_final`, host load ~5.5 — the session reached t=174 in the 500 s wall window):
+
+```
+pittest t=41.7 state=service fuel=5.00 -> t=47.7 service 45.86 -> t=53.7 leaving 64.98
+          -> t=59.7..160.6 none 64.84 -> 62.89 (the normal burn)
+transitions: 9 service, 5 leaving, 106 none   |   "not a lane point": 0
+```
+
+**The primary check and sub-checks A/B all hold on the final tree.**
+
+### Shared-gate note (recorded for the planner, not fixed here)
+
+`ci_preflight --mode quick` fails its shellcheck step **at HEAD, on files my work never
+touched**: `scripts/wine_doctor.sh` (15 findings), `scripts/am_diff.sh` (12),
+`scripts/gtr2_env_setup.sh` (6), `scripts/lib_xdisplay.sh` (1), `scripts/am_brake.sh` (1) —
+35 mostly info-level findings (SC2015 x16, plus SC2012/2018/2019/2034/2086/2088/2119/2148/2181).
+All five were committed **after** the gate's documented clean verification (2026-12-15;
+wine_doctor.sh at 2026-12-16 17:00), so "CI green locally" has been stale since 12-16.
+Left unfixed deliberately: they are other workstreams' scripts (editing them risks a
+cross-workstream conflict) and the stage rules deprioritize test-infra work — engine
+development is unaffected (the build, the smokes, docs/assets/code_quality are green).

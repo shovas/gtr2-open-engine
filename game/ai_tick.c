@@ -1152,7 +1152,7 @@ static int control_serviced(CarControl *ctl, const TickArgs *tick) {
         phys_ai_jacks(lift);
         if (b->svc_flow && g_clock_s > b->svc_flow_t0) {
             /* The fuel's flow: FuelTime[0] L/s from its start, up to the target. */
-            { int t19_bot = (int)(b - g_bot), t19_pl = (b == &g_bot[PL_ID]); float t19v = sim_fminf(b->fuel_target > 0 ? b->fuel_target : AV->cap, b->svc_from + (g_clock_s - b->svc_flow_t0) * AV->fill); phys_set_fuel(t19v); { static int d; if (d < 16) { char lb[130]; snprintf(lb, sizeof(lb), "t19clob: SET fuelflow target=%.2f bot=%d is_pl=%d", (double)t19v, t19_bot, t19_pl); glview_log(lb); d++; } } }
+            phys_set_fuel(sim_fminf(b->fuel_target > 0 ? b->fuel_target : AV->cap, b->svc_from + (g_clock_s - b->svc_flow_t0) * AV->fill));
             b->fuel = phys_fuel();
         }
         memset(&ctl->in, 0, sizeof(ctl->in));

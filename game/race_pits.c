@@ -546,6 +546,13 @@ void race_test_pitstop(float fuel, const float wear[4]) {
     g_in_pits = 1;
     pit_lane_in();
     phys_set_pit_lane(1);
+    /* T19: the writes above must land on the player's car (ai_player_state_persist, ai_player.c). */
+    ai_player_state_persist();
+    /* T19: with the AI driving the player the stop is the AI's own (pit_ai_object reads the bot's want_pit and
+       ST_STOP), and the placed car is past the lane's door, so the door-gated entry never runs: the placement's
+       own handling takes it (ai_player_placed: pl_reset's at-stall branch, then the stall's approach to
+       begin_stop). It no-ops while the player drives (returns -1). */
+    ai_player_placed(g_pit_state, g_clock);
 }
 
 /* Test word "pitdrive" (port tool, main.c): the stop asked, the player's car put in the pit lane, back metres before its
@@ -575,6 +582,8 @@ void race_test_pit_place(float back, float side) {
     g_in_pits = 1;
     pit_lane_in();
     phys_set_pit_lane(1);
+    /* T19: the writes above must land on the player's car (ai_player_state_persist, ai_player.c). */
+    ai_player_state_persist();
 }
 
 void race_test_pit_driver(int n) {
@@ -703,16 +712,14 @@ void race_test_pit_request(int stopgo) {
     g_pit_request = g_clock;
     say(lang_tr("Pitstop Requested"));
     hud_pit_event(1);
+    /* T19: the writes above must land on the player's car (ai_player_state_persist, ai_player.c). */
+    ai_player_state_persist();
 }
 
 int race_test_pit_line(char *out, size_t cap) {
     float wear[4];
     static const char *const states[5] = {"none", "requested", "approach", "service", "leaving"};
     if (!g_active) return 0;
-    {   /* T19: the value the pittest line reports, with its sequence (the two-state check) */
-        static int d;
-        if (d < 40) { char b[130]; snprintf(b, sizeof(b), "t19clob: PITTEST reads fuel=%.2f n=%d", (double)phys_fuel(), d); glview_log(b); d++; }
-    }
     phys_tyre_wear(wear, 0);
     snprintf(out, cap, "pittest t=%.1f state=%s fuel=%.2f to=%.2f wear=%.3f %.3f %.3f %.3f mask=%d repair=%d damaged=%d dmgline=%d timer=%.1f release=%.1f "
              "lines=%d tyres_end=%.2f jacks=%.3f %.3f %.3f %.3f aid=%d desc=%s | msg=%s",

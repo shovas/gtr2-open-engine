@@ -996,7 +996,7 @@ void serve_home(Bot *b) {
     b->svc_jacks = 0;
     /* The end of the service sets the tank to the target, the flow having reached it. */
     if (b->svc_flow) {
-        { float t19v = b->fuel_target > 0 ? b->fuel_target : veh_of(b)->cap; phys_set_fuel(t19v); { static int d; if (d < 16) { char b[130]; snprintf(b, sizeof(b), "t19clob: SET pits target=%.2f", (double)t19v); glview_log(b); d++; } } }
+        phys_set_fuel(b->fuel_target > 0 ? b->fuel_target : veh_of(b)->cap);
         b->fuel = phys_fuel();
     }
     park_home(b, "garage-service");
@@ -1318,7 +1318,7 @@ void begin_stop(Bot *b) {
     b->svc_flow = target > b->fuel;
     b->svc_flow_t0 = g_ai_clock + b->svc_flow_dt;
     if (target < b->fuel) {
-        { float t19v = target; phys_set_fuel(t19v); { static int d; if (d < 16) { char b[130]; snprintf(b, sizeof(b), "t19clob: SET pits target=%.2f", (double)t19v); glview_log(b); d++; } } }
+        phys_set_fuel(target);
         b->fuel = phys_fuel();
     }
     stop_crew_times(b);

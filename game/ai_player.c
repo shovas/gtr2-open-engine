@@ -474,7 +474,7 @@ int ai_player_give(int *limiter, float *service_left) {
         phys_state_load(b->car);
         /* At its stall the tank is what the flow has put in so far: the rest flows on, the player's side (race.c), as
            the game's service goes on whatever the type. */
-        if (stop ? !b->svc_flow : b->need_fuel) { float t19v = b->fuel_target > 0 ? b->fuel_target : g_veh0.cap; phys_set_fuel(t19v); { static int d; if (d < 16) { char b[130]; snprintf(b, sizeof(b), "t19clob: SET pits target=%.2f", (double)t19v); glview_log(b); d++; } } }
+        if (stop ? !b->svc_flow : b->need_fuel) phys_set_fuel(b->fuel_target > 0 ? b->fuel_target : g_veh0.cap);
         /* The tyres and the repair: done at the service's start (service_start). */
         if (b->svc_jacks) {
             static const float down[4] = {0, 0, 0, 0};
@@ -495,6 +495,33 @@ int ai_player_give(int *limiter, float *service_left) {
     if (limiter) *limiter = lim;
     if (service_left) *service_left = left;
     return 1;
+}
+
+void ai_player_state_persist(void) {
+    Bot *b = &g_bot[PL_ID];
+    /* While the AI drives the player the live car is only the copy tick_end made of g_bot[PL_ID].car ("the live car
+       back", ai_tick.c): the next tick_end reloads that buffer over it, so a one-shot write made from the race layer
+       vanishes unless it is saved back here (proven: the pittest's placement ran while the player kept racing —
+       evidence/journey/t19_preregister.md). While the player drives it the live car is what the tick's setup saves
+       into g_hold (ai_tick.c), so saving it here does the same at once. Reads need no bracket: at race-layer time
+       the live car is the fresh copy of the player's state (the same tick_end load). Invariant: the race layer runs
+       outside the tick, where g_cp is the live copy (phys_state_release at tick_end). */
+    if (g_pl_ai && b->car) phys_state_save(b->car);
+    else if (g_hold) phys_state_save(g_hold);
+}
+
+/* T19 (the placed path): the test's placement landed on the physics state — the bot's record follows it (pull_car:
+   pos, ref and fuel from the live car) and the placement's own handling runs: pl_reset's at-stall branch (in the lane
+   at its stall with the stop asked: state ST_PIT, not outbound, the lane's waypoint — the state approach_on then takes
+   to the stall's approach and begin_stop, the service). want_pit is set after it (pl_reset clears it) so pit_ai_object
+   keeps the stop's states. Returns the bot's state after it (-1 when it does not run). */
+int ai_player_placed(int pit_state, double clock) {
+    Bot *b = &g_bot[PL_ID];
+    if (!g_pl_ai || !b->car || !g_bytes) return -1;
+    pull_car(b);
+    pl_reset(b, pit_state, 0, 0, clock);
+    b->want_pit = 1;
+    return b->state;
 }
 
 int ai_player_driven(void) {

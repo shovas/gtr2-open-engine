@@ -474,6 +474,7 @@ static void autotest_pit(void) {
         int k;
         phys_set_fuel(5.0f);
         for (k = 0; k < 4; k++) phys_set_tyre_wear(k, wear[k]);
+        ai_player_state_persist();  /* T19: these one-shot writes must land on the player's car (ai_player.c). */
         g_pittest_page = 1;
         log_line("pittest: tyres worn, vehicle status page");
         /* "pitcall": the stop asked now, 8 s before the car is on its box (the crew comes out first, crew.h). */
