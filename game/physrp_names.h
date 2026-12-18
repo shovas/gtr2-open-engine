@@ -436,6 +436,7 @@
 #define phys_fuel rp_phys_fuel
 #define phys_fuel_burn rp_phys_fuel_burn
 #define phys_fuel_capacity rp_phys_fuel_capacity
+#define phys_fuel_set_gen rp_phys_fuel_set_gen
 #define phys_fx rp_phys_fx
 #define phys_fx_places rp_phys_fx_places
 #define phys_gear rp_phys_gear
