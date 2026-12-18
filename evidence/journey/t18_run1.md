@@ -1,0 +1,67 @@
+# T18 run 1 — the first pinned-condition launch capture (2026-12-18 00:55–01:14 host)
+
+Pre-registration: `t18_preregister.md`. Pinned conditions: `run/t18_run/CONDITIONS.txt` —
+HEAD `740650e`, the baseline config byte-identical (sha `9f726f171119e834`, + the `rfmap`
+telemetry word as the one recorded delta), display :96, **fps 25.4**, game cap 400 s,
+telemread 20 Hz (`run/t18_run/telem.csv`, 7,182 rows, `mapped+filled … vehicle=03064_NGT_PORSCHE_GT3`).
+
+## The run
+
+11 launch events (carlog y crossing 50 upward), max y **724.8 m**, 33 relocations —
+including **the player at the primary target origin: car −1 crossing at t=26.0,
+(269.9, −334.9)** (present in both prior runs). Conditions-dependence confirmed again: the
+same config class produced 843 / 1044 / 725 m maxima across three runs (fps 10 / 23.8 / 25.4).
+
+## The primary origin — the climb, time-resolved (telem.csv, the player)
+
+| et (s) | position | y | state |
+|---|---|---|---|
+| 10.85 | (351.6, −348.7) | −24.86 | rolling 13.4 m/s, **gear 0 (neutral), rpm 2467→1175 (idle), thr=brk=steer=0** |
+| 11.47 | (344.4, −351.2) | −25.23 | 13.6 m/s, idle, no inputs |
+| 11.82 | (340.4, −352.5) | −26.39 | 15.1 m/s — **the climb starts** |
+| 11.88–12.57 | (339.5→331.9, −352.8→−354.5) | −25.17→**−19.15** | a steady **41° rise** (6.6 m up over 7.4 m horizontal) |
+| 25.15 | (270.8, −340.2) | +15.76 | airborne, neutral/idle, no inputs |
+| 25.75 | (270.0, −336.0) | **+51.24** | **vy ≈ 63 m/s upward**, speed 56 m/s |
+
+The HAT under the whole climb is **flat at −26.67…−26.70** (one 28–49 m input triangle,
+`input#875`, ter=0) — the car rises up to 7.5 m above it. **No collision geometry within
+8 m** of the climb path: the only CollTarget triangles there are TRACK02's flat road faces
+(normal (0,−1,0), y −26.68). No wall face explains the 41° line.
+
+The y profile is a slow climb for ~13 s then a violent upward acceleration near et 25.5
+(vy 5→63 m/s) — a runaway, not a ballistic arc (it never falls).
+
+## Discriminator status (per `t18_preregister.md`)
+
+1. **Surface material** — LIVE data unavailable on the port (below); offline via the hatdump
+   tag + the input-mesh mapping is ready (the origin is TRACK02 road, ter=0).
+2. **Wall normals** — measured: none within 8 m (the next probe widens the radius and adds
+   the port's `g_walls` list rather than the scene parse).
+3. **Suspension** — LIVE data unavailable on the port (below).
+4. **Placement yaw** — OPEN and now leading-adjacent: the carlog carries **two interleaved
+   series with two different grid formations** (grid A: player (384.3,−339.3) + cars 0–5 at
+   (393.7…433.3, −334…−338), 8 m spacing; grid B: all seven at (322.5…351.2, −359…−366),
+   ~4.7 m spacing) — the same parked cars logged at both within 0.1 s, and the player's live
+   track interleaved with a parked grid-slot track. Cross-links to the grid-placement topic
+   (T14's ~0.3° yaw item) and the `Grid Walkthrough=1` profile keys.
+5. **AI inputs** — the player's physical inputs are 0 the whole climb (expected: `thr` is
+   `unfilteredThrottle` = the device input, not the AI's); the AI's own inputs are in the
+   `aitoggle:` lines for the rivals (all parked, v=0, through carlog t≈12.1).
+
+## Telemetry finding (bounded, port-side)
+
+The port's `rfmap` leaves the wheel block and the accelerations unpopulated: in **every**
+port CSV `grip_fl = 0.000` constantly, `surf_fl = 0.0` only, `sus_fl ≈ 0`, and `ax/ay/az`
+are noise (T17's known 5.33 m/s² corner shows ay mean 0.4, sd 2.0 — no signal). The
+**original's plugin writes the same fields with real values** (`am_diff/original/run1/telem.csv`:
+`grip_fl` 0.000..1.000, `surf_fl` ∈ {0.0, 2.0, 5.0}). So discriminators 1 and 3 are
+available on the original side but not the port's — a bounded rfmap fidelity gap to file
+(the shared-map spec's wheel@319 and localAccel@164 are not filled by `game/rfmap.c`).
+
+## Next (run 2+)
+
+- Widen the geometry probe (the port's own `g_walls` dump) around the climb path.
+- Resolve the carlog dual-series/two-grid anomaly (grid A vs B — the placement's re-slotting?
+  `Grid Walkthrough`?) — it may BE discriminator 4's answer.
+- Trace the y-runaway in the physics (the contact/penetration response with the wheel fields
+  reading no contact) — one cause at a time per the pre-registration.
