@@ -435,7 +435,7 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Claimed files: `docs/agent-board.md` (this section + my unit table), `scripts/am_diff.sh` (T17), the T17/T15 evidence files, `game/*` (T15's pittest/placement diagnostics — committed)
 - Locks (TEST/RUNTIME/CONVERSION/RELEASE/EVIDENCE/none): none (T17's batch done, no run in flight; the evidence mirror completed 22:49, verify OK)
 - Started: 2026-12-17 08:55 −0500
-- Status: ACTIVE (T17 closed with the bounded-negative verdict; **6 commits unpushed** since the 21:56 push (`03d5c6e..ceebb86`, 70 commits) — no fresh push prompt since)
+- Status: ACTIVE (T17 DONE — the bounded-negative verdict; T16 DONE — the coverage root cause + the parity proof, the change reverted with the reason; **13 commits unpushed** since the 21:56 push (`03d5c6e..ceebb86`, 70 commits) — no fresh push prompt since)
 - Work units (§5.1; only DONE is reviewable): the table above — T1–T15 DONE (T15 PARTIAL), T12 DONE, T9/T13 DONE; **T17 DONE (bounded negative: original 0.753 g vs port 0.679 g, Δ +10.9 % within the ±34 % spread; evidence mirrored)**; T16 PLANNED (next per guidance #21.2 — ACTIVE at its first commit per the §5.1 amendment)
 - Notes / handoff: this section exists because the planner's cadence reads the unit TABLE + the latest session sections — the T17 row sat at PLANNED through 9 batches (a §5.1 update miss, corrected here) and my session header was stale since 12-16; both made completed work invisible. Guidance #21 (the T15 review): next units after T17 = the clobber engine-fix unit + the two placed-path gaps filed as engine issues, then the scripted player entry.
 
