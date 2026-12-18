@@ -39,6 +39,7 @@ BRAKE_AT=15.5    # brake keydown (s) — 0.5 s after release, car still >100 km/
 BRAKE_HOLD=6     # brake hold (s)
 MODE=brake       # brake (100->0, T6) | coast (150->130 after release, T7/AM2 row 3)
 TRACK_COAST=4Monza  # the long straight: Imola's grid->T1 is 160 m (a coast hits the wall)
+COAST_GEAR=neutral   # neutral (T24) | ingear (T7) — in-gear keeps drivetrain drag
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -50,6 +51,7 @@ while [ $# -gt 0 ]; do
     --brake-at) BRAKE_AT="$2"; shift 2;;
     --brake-hold) BRAKE_HOLD="$2"; shift 2;;
     --mode) MODE="$2"; shift 2;;
+    --coast-gear) COAST_GEAR="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -83,12 +85,8 @@ for i in $(seq "$START" "$((START + N - 1))"); do
     if [ "$MODE" = brake ]; then echo "cmd=Brake@${BRAKE_AT}+${BRAKE_HOLD}"; fi
     # T24 (the neutral coast): auto-shift OFF before neutral, then neutral 0.5 s before the
     # release (held 1.5 s) so the coast window is gear 0 from its first sample.
-    # Auto Shifting is control index 63 ("#63"; NOT #81 — that is Quick Chat #8; the internal
-    # number is 81 but controls_find takes the control index). One press cycles the aid
-    # 3(full)->0(off) (race.c k_aid). Without this the auto re-engages 1st from neutral at
-    # the throttle lift (run4: gear 0->1 at 18.77, rpm 7341->8987 = engine brake). Toggle at
-    # 17.0 is after the last auto upshift (3->4 ~16.5) and before neutral.
-    if [ "$MODE" = coast ]; then
+    # T7 in-gear coast uses COAST_GEAR=ingear (no neutral, no auto-shift toggle).
+    if [ "$MODE" = coast ] && [ "$COAST_GEAR" = neutral ]; then
       echo "cmd=#63@17.00+0.20"
       NEU_AT=$(awk -v p="$PRESS" -v h="$HOLD" 'BEGIN{printf "%.2f", p+h-0.5}')
       echo "cmd=Neutral@${NEU_AT}+1.5"

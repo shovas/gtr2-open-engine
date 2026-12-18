@@ -25,6 +25,8 @@ X="$SCRATCH/xdotool/usr/bin/xdotool"
 export LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 MODE=accel   # accel (row 1, default) | brake (row 2 / T6: 100->0) | corner (row 5 / T17)
+COAST_GEAR=neutral     # neutral (T24) | ingear (T7)
+export COAST_GEAR
 # T17 corner mode: accelerate ~4 s to ~65 km/h, release, Steer Left held 4 s — the fixed-input
 # circle at the adhesion limit (pre-registration evidence/am_brake/t17_preregister.md).
 CORNER_ACC=5.5 CORNER_STEER_AT=15.5 CORNER_STEER_HOLD=4
@@ -344,6 +346,7 @@ while [ $# -gt 0 ]; do
     --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
     --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0) | corner (T17) | fixedgear (T22, analysis-only)
+    --coast-gear) COAST_GEAR="$2"; shift 2;;    # neutral (T24) | ingear (T7)
     --analyze) shift; analyze_fixedgear "$@"; exit $?;;  # T22: parse the given telem.csv files, no game runs
     --analyze-start) shift; analyze_start "$@"; exit $?;;  # T23: the standing-start decomposition, no game runs
     --analyze-coast) shift; analyze_coast "$@"; exit $?;;  # T24: the neutral-coast window, no game runs
@@ -744,6 +747,7 @@ for pat, new in edits:
 p.write_bytes(data)
 import sys
 import pathlib
+import os
 
 # T24 (the neutral coast): bind Neutral to N (DIK 49). The blocker (runs 20-22) was the
 # 0.6 s Manual Shift Override Time: N engaged at the peak but the auto box re-engaged 5th
@@ -751,7 +755,9 @@ import pathlib
 # Shift Mode=3 (auto) so accel upshifts, but extend Manual Shift Override Time to 30 s so
 # the neutral manual request is not overridden during the coast window. Auto Shift Override
 # Time=0.0 so the neutral press is never refused right after an auto upshift.
-if mode == "coast":
+# COAST_GEAR=ingear (T7) skips the neutral/override setup.
+coast_gear = os.environ.get('COAST_GEAR', 'neutral')
+if mode == "coast" and coast_gear != 'ingear':
     _plr = pathlib.Path(sys.argv[1])
     _txt = _plr.read_text(errors="replace")
     _changed = False
@@ -973,20 +979,22 @@ PYEOF
       # lands ~210 m like the port's and the 165->145 band completes ~305 m — 36 m BEFORE
       # the wall on the original's drifted line. Then RELEASE AND NOTHING ELSE: the coast
       # deceleration 165->145 km/h is the metric.
-      # T24: hold A ${COAST_HOLD}s (default 8.6 per #30 pilot: 171.9@9s, 194.2@11s => ~11 km/h/s;
-      # 8.6s targets ~168 km/h peak so 165 is reached ~0.3s after release and the window
-      # completes before Monza pit-entry wall). Port uses 11 s (am_brake.sh). #29 root cause:
-      # Manual Shift Override Time 0.6s expired -> fixed to 30s in PLR. Press N after release
-      # (+${COAST_N_DELAY}s, default 0.15) so thr=0 but before 165 crossing; re-tap once.
+      # T24/T7: hold A ${COAST_HOLD}s. Neutral coast (default) presses N after release;
+      # in-gear coast (COAST_GEAR=ingear, T7) releases and coasts in gear.
       COAST_HOLD="${COAST_HOLD:-8.6}"
       COAST_N_DELAY="${COAST_N_DELAY:-0.15}"
+      COAST_GEAR="${COAST_GEAR:-neutral}"
       orig_key a "$COAST_HOLD" &
       wait $!
-      sleep "$COAST_N_DELAY"
-      orig_key n 0.3
-      sleep 0.2
-      orig_key n 8.0
-      say "run $i: coast sequence done (A ${COAST_HOLD}s, release, N@+${COAST_N_DELAY}s tap+hold 8 s, no brake)"
+      if [ "$COAST_GEAR" = "ingear" ]; then
+        say "run $i: coast-ingear sequence done (A ${COAST_HOLD}s, release, no N, no brake)"
+      else
+        sleep "$COAST_N_DELAY"
+        orig_key n 0.3
+        sleep 0.2
+        orig_key n 8.0
+        say "run $i: coast sequence done (A ${COAST_HOLD}s, release, N@+${COAST_N_DELAY}s tap+hold 8 s, no brake)"
+      fi
       # WAIT for the coast before parsing: the press block ends AT the release, and the
       # identity kill right after would stop the reader there — validation run 4's csv froze
       # at the release (thr=1.000, 193 km/h, NO_COAST seg=0). The 165->145 band needs ~5 s
