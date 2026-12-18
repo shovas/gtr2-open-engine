@@ -675,7 +675,7 @@ Status: DONE
 - Locks: RUNTIME LOCK wine-gtr2 RELEASED (runs finished). EVIDENCE MIRROR: pending sync.
 - Started: 2026-12-18 16:55:00 -0500
 - Status: DONE (commits: 5c9ad73,d387633,1de1cf1,3484484,a691f83,05ee15a,6188061 + this closeout)
-- Notes / handoff: #30 executed. Offline replay reproduced findings. Analyzer upgraded (gates+calibration+gear-mode). Pilot run29 clean (A 8.6s/N@+0.15s, 165-145 no wall). run30 clean, run31 invalid (peak 59.5), run32 clean => n=3 valid (3.357/3.295/3.257 s). Port neutral 3.300/3.333/3.300. delta_neutral +0.24% vs delta_ingear +5.30% (T7) => outcome (b) drivetrain-dominated. T7 in-gear recheck partial (port raw fails new ay gate at end-of-window spike; original T7 raw missing). Next: planner review / next #15.4 row or AO3 per handoff.
+- Notes / handoff: #30 executed. Offline replay reproduced findings. Analyzer upgraded (gates+calibration+gear-mode). Pilot run29 clean (A 8.6s/N@+0.15s, 165-145 no wall). run30 clean, run31 invalid (peak 59.5), run32 clean => n=3 valid (3.357/3.295/3.257 s). Port neutral 3.300/3.333/3.300. delta_neutral +0.24% vs delta_ingear +5.30% (T7) => outcome (b) drivetrain-dominated. T7 in-gear recheck partial (port raw fails new ay gate at end-of-window spike; original T7 raw missing). Next: planner review / next #15.4 row or AO3 per handoff. Step 2 (handoff): replicating in-gear coast on ordinary GT (Porsche GT3-RS, 4Monza) started; orig run34 valid (1.500s, hold=11s, --max-decel-kmhs 20). Port GT ingear pilot tuning shift taps (run12 retry in progress). Not complete.
 
 ## Planner session 2026-12-18 17:58:19 -0500
 Status: DONE
