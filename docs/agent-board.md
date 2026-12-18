@@ -663,3 +663,16 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
 Status: DONE
 - Review recent history and write the next fidelity plan. Claims: docs/agent-board.md (own section), docs/MISSION.md, docs/fidelity-handoff.md. No scratch or locks.
 - Ended 2026-12-18 16:53:49 -0500. Integrated #30 into docs/MISSION.md (Worker handoff through ff83fff). Released unused docs/fidelity-handoff.md claim. No runtime or WIP review. Quick docs 0 errors (0.291 s), asset guard OK. Next worker resumes T24 with offline replay. No locks held.
+
+## Worker session 2026-12-18 16:55:00 -0500
+
+- Role: Worker
+- Prompt classification: implied by request type (execute planner guidance / commit a1b504d handoff)
+- Previous hat: none (continuation of same session; prior T24 work committed b72a932..9f2842d)
+- Sole-agent mode: none (planner session 16:52:22 present; no other ACTIVE worker observed)
+- Task: T24 resume per review #30 / MISSION handoff (a1b504d) — offline replay, analyzer upgrade, then pilot neutral-coast run
+- Claimed files: `scripts/am_diff.sh` (analyzer/harness), `evidence/am_brake/t24_result.md`, `docs/agent-board.md` (this section + T24 row), `docs/MISSION.md` (status only if needed)
+- Locks: RUNTIME LOCK wine-gtr2 (display :99 / prefix ${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2) — to be acquired for pilot; EVIDENCE MIRROR none
+- Started: 2026-12-18 16:55:00 -0500
+- Status: ACTIVE
+- Notes / handoff: Step 2 done (offline replay reproduced #30 findings). Step 3 done (analyzer upgraded, 5c9ad73). Step 4 pilot next.
