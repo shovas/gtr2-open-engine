@@ -676,3 +676,33 @@ seven flips trace port-only → hole → port-only exactly). Evidence and the fu
 gaps / 6 solid). The before-baseline for any ground-build fix: `t11_dry` 64 relocs / 51 flips
 / player max_y 327; `m5_wet10` 42/19/424. This elevates AC5's "extra surface" open item from
 a coverage note to a **launch defect** — AO1's shipped-HAT alignment is the fix direction.
+
+## T16 — the port-only coverage root cause + the parity proof (2026-12-18)
+
+**Root cause of the 13 Monza port-only points (T13's mosaic): `TERRAIN01/03/04.GMT`, material
+`TERRAIN01NEW`.** The shipped `4Monza.hat` predates those meshes (the material's `NEW` name;
+they are the scene's last HATTarget instances, `4Monza.trk` L3001–3013; sampled-centroid
+coverage vs the shipped: TERRAIN01–04 = **0–1/12**, every other HATTarget mesh = 6–12/12).
+Monza has no TDF anywhere in the install (nor in the local ISI-motor/agentshare trees), so the
+port's no-TDF `terrain_for()` default (ter=0 for *every* material) keeps all 62 meshes while
+the shipped file — the original's actual ground — never got the new meshes. Method (reusable):
+map hatdump inputs to meshes by cumulative per-mesh triangle counts (validated: the counts
+sum to `n_in` exactly), then point-test each mesh's sampled centroids against the shipped file
+(`v4_hole_check.py`'s readers). The centroid test also *chose the cull rule*: centroid-uncov
+ered culls all 13 points' covering inputs, any-vertex-covered only 7.
+
+**Parity proof (original-side artifact):** the original's runtime `UserData/Log/HAT/4MONZA.hat`
+(2026-12-17 07:24) is a read-round-trip of the shipped file (same payload size + declared
+counts, sha1 differs only by float low-bit noise — AO1's Imola pattern) and returns **0 ground
+at TERRAIN points** with identical heights at the controls. The original's real Monza ground
+has no TERRAIN surface: the port's pre-cull build carried surface the original does not have.
+
+**Outcome: the alignment change (the centroid cull in `ground_gather`, `HAT_VERSION` 3) passed
+the three coverage checks and was REVERTED (`8eb3540`+`4ae75d3`) because the row's behavioral
+gate failed — the >50 m launches persist at sites covered by BOTH engines in BOTH builds (nine
+origins tabled in `evidence/journey/t16_runs.md`), so the launches are not coverage-caused;
+the cull did halve the mosaic flip-walks (crash-flip 51→24) but grew the fall class (crash-track
+5→102) at the removed surface. Open: the launch mechanism at both-covered sites (leads: the
+port↔shipped fallback boundary of `902c685`'s id-offset hint path; the nose-dive at *any*
+coverage edge; CrashRecovery interaction) and AC5's Zhuhai deck (the same class — the method
+identifies its source mesh directly). Full record: `evidence/journey/t16_runs.md`.
