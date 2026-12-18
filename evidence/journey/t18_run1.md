@@ -458,3 +458,17 @@ pre-registration outcome is **"cause + fix"** — pending: the original-side par
 (rule 3: bounded — the original's `spec_controle_ia` behavior for the player's car in a
 non-race green is the reference; the original's Monza attrition remains unmeasured) and the
 planner's review.
+
+## Review #24.2 — the GTR2 normal gate (04:14 host): PASS 3/3
+
+`./scripts/smoke_gtr2_wine.sh --mode normal --timeout 150 --jobs 1` → `result pass=3 fail=0
+total=3 elapsed_s=451` (rc=0), with the `9ccd5a3` fix and the rfmap/doc changes in the tree:
+
+| case | result | key figures |
+|---|---|---|
+| `donington_viper` (3Donington) | PASS | green=1, ai_lap_max=1, crash_per_km 1.62 (gate 25), player-crash=0, nan-pose=0 |
+| `barcelona_bmw` (3Barcelona) | PASS | green=1, ai_lap_max=1, crash_per_km 1.12 (gate 27), player-crash=0 |
+| `dubai_porsche` (4Dubai) | PASS | green=1, crash_per_km 0.00 (gate 26), player-crash=0 (ai_lap_max=0 = a lap longer than the window, expected) |
+
+Three other tracks green with the shared-AI change in — the regression tier of review #24.2
+is satisfied and recorded.
