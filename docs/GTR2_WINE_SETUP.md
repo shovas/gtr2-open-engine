@@ -19,6 +19,7 @@ _Status: verified 2026-12-16/18 on this host (GTR2 reaches its main menu and rac
 - `GTR2.exe` reaches the main menu and can enter and race a session.
 - `GTR2Config.exe` (the video setup tool the game starts itself on a first-ever setup) opens, accepts OK, and saves the adapter GUID.
 - This is the **original game** on Wine: a clean-room observation environment for a legally owned copy. Never modify or redistribute the original install, and never copy its assets or code into a project.
+- Measured versions: Wine 11.23, DXVK 3.2.1 (x32), GTR2 1.1000 (the version in the game's crash dialog), VC++2010 SP1 x86.
 
 ## 2. Prerequisites
 
@@ -101,7 +102,7 @@ tar -xzf "$SCRATCH/dxvk.tar.gz" -C "$SCRATCH"
 cp "$SCRATCH/dxvk-3.2.1/x32/d3d9.dll" "$SCRATCH/game-installs/GTR2Steam/"
 ```
 
-Why: GTR2Config reads the adapter's VRAM. WineD3D/llvmpipe reports 0 and the tool shows **"Hardware Error: video memory"** and refuses; DXVK reports the real GPU VRAM through Vulkan and the gate clears. It also gives hardware rendering on the GPU. DXVK writes `GTR2_d3d9.log` in the game directory (`DXVK_LOG_LEVEL=info` for detail) - read it when the game shows a black screen.
+Why: GTR2Config reads the adapter's VRAM. WineD3D/llvmpipe reports 0 and the tool shows **"Hardware Error: video memory"** and refuses; DXVK reports the real GPU VRAM through Vulkan and the gate clears. It also gives hardware rendering on the GPU. DXVK writes `GTR2_d3d9.log` in the game directory (`DXVK_LOG_LEVEL=info` for detail) - read it when the game shows a black screen. The game and GTR2Config are 32-bit (`file GTR2.exe` → `PE32 ... Intel 80386`): copy DXVK's **x32** `d3d9.dll` - an x64 DLL next to a 32-bit exe is simply ignored. To verify the renderer actually in use, run with `DXVK_HUD=1` or read the log's device line; do not assume the GPU is active.
 
 **5b. Native d3dx9 (game-local).** Extract `d3dx9_41.dll` and `d3dx9_31.dll` (x86) from Microsoft's `directx_Jun2010_redist.exe` (sha256 `053f76dc…` verified by our setup script) and copy them next to `GTR2.exe`. Wine's builtin d3dx9 lacks `HLSL_IR_LOOP`, which crashes GTR2 at **`GTR2.exe+0x207C8A`** on the Race Weekend summary and black-boxes textures (Proton #3343 recommends both DLLs).
 
@@ -115,7 +116,7 @@ VIDEOGUID=<your adapter GUID>
 
 - **`VIDEOMODE` is an index into the mode list the current graphics stack enumerates.** A saved index is valid only against the list of the environment that saved it; a mismatch crashes at **`GTR2.exe+0x19D46C`** (`GetAt(index)` returns NULL and is dereferenced). Under this DXVK setup, index **0** is the entry that works. The full index-history (including the Windows `DWM8And16BitMitigation` compatibility-layer puzzle, where the same 1280x720 mode is index 72 with the layer and 18 without) is in the reference toolkit's `crash-and-compat-layer.md`; the lesson is the same everywhere: **never move a `VIDEOMODE` between environments - re-pick it there.**
 - `WINDOWEDMODE=1` avoids fullscreen mode switches on Xvfb.
-- Under Wine this setup the game reads the **install-root** `Config.ini` (the prefix's `Documents` has no `GTR2` folder); on native Windows it reads `Documents\GTR2\Config.ini`. Do not mix the two.
+- Under Wine this setup the game reads the **install-root** `Config.ini` (the prefix's `Documents` has no `GTR2` folder; and the game's own default is fullscreen, while our runs are windowed from this file); on native Windows it reads `Documents\GTR2\Config.ini`. Do not mix the two. The file is CRLF - keep the line endings when editing (the setup script writes `\r`).
 
 ## 6. Sound: ALSA null default
 
