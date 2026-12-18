@@ -676,3 +676,9 @@ Status: DONE
 - Started: 2026-12-18 16:55:00 -0500
 - Status: DONE (commits: 5c9ad73,d387633,1de1cf1,3484484,a691f83,05ee15a,6188061 + this closeout)
 - Notes / handoff: #30 executed. Offline replay reproduced findings. Analyzer upgraded (gates+calibration+gear-mode). Pilot run29 clean (A 8.6s/N@+0.15s, 165-145 no wall). run30 clean, run31 invalid (peak 59.5), run32 clean => n=3 valid (3.357/3.295/3.257 s). Port neutral 3.300/3.333/3.300. delta_neutral +0.24% vs delta_ingear +5.30% (T7) => outcome (b) drivetrain-dominated. T7 in-gear recheck partial (port raw fails new ay gate at end-of-window spike; original T7 raw missing). Next: planner review / next #15.4 row or AO3 per handoff.
+
+## Planner session 2026-12-18 17:58:19 -0500
+Status: DONE
+- Claim docs/MISSION.md handoff and this board section. Review completed T24 and plan the follow-up. No locks or scratch.
+- Planner review #31 of T24 DONE (e08883e, result fb50196), replay at a4c2c10. Neutral +0.24% reproduced at 0.6 g. All three port controls fail at 0.5 g. Ending at 150 gives +9.1% at 0.6 g (sensitivity only). T7 port 0/3 under current gate. Treat drivetrain attribution as provisional.
+- Handoff in docs/MISSION.md. Confirm evidence mirror, check axes and endpoint once, then AO3 if unresolved. Later harness commits are capabilities to try, no GT result reviewed. Quick docs OK (1.030 s), asset guard OK. No runtime locks or remaining planner WIP. Ended 2026-12-18 17:59:38 -0500.
