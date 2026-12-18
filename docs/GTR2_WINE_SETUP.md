@@ -1,12 +1,12 @@
 # Running the original GTR2 (and GTR2Config) under Wine
 
-_Status: verified 2026-12-16/17 on this host (GTR2 reaches its main menu and races; GTR2Config needs one OK on a first-ever setup). This is the reproducible recipe behind `scripts/original_gtr2_launch.sh`, `scripts/gtr2_env_setup.sh` and `scripts/wine_doctor.sh`. Machine-local paths are written as `${TMPDIR:-/tmp}/…` (scratch) and `$HOME/…` (home), never as absolute host paths._
+_Status: verified 2026-12-16/18 on this host (GTR2 reaches its main menu and races; GTR2Config needs one OK on a first-ever setup). This is the reproducible recipe behind `scripts/original_gtr2_launch.sh`, `scripts/gtr2_env_setup.sh` and `scripts/wine_doctor.sh`. Machine-local paths are written as `${TMPDIR:-/tmp}/…` (scratch) and `$HOME/…` (home), never as absolute host paths._
 
 **Audience:** another project or session that has a legally owned GTR2 install and wants the game, not our port, running under Wine. It assumes no access to our checkout: everything needed is spelled out here, and the scripts are just the automated form of it.
 
 ## 0. TL;DR - the working recipe
 
-1. **Wine 11.23** (amd64-wow64), binary at `$HOME/wine/bin/wine`; a **win64 prefix**.
+1. **Wine 11.23** (64-bit with WoW64), binary at `$HOME/wine/bin/wine`; a **win64 prefix**.
 2. **Writable copy** of the GTR2 install (the original stays read-only).
 3. **DXVK 3.2.1 x32 `d3d9.dll`** next to `GTR2.exe` - clears GTR2Config's VRAM gate and gives hardware Vulkan rendering.
 4. **Native Microsoft `d3dx9_41.dll` + `d3dx9_31.dll`** next to `GTR2.exe`, with `DllOverrides` set to `native` **in the 32-bit registry view** - fixes the Race Weekend summary crash and black textures.
@@ -25,10 +25,10 @@ _Status: verified 2026-12-16/17 on this host (GTR2 reaches its main menu and rac
 | Need | Notes |
 |---|---|
 | Linux x86_64 host | This host: shared machine, no root assumed. |
-| Wine | **11.23** (Kron4ek amd64-wow64 build recorded in `knowledge/topics/wine-setup.md`), at `$HOME/wine`. Any recent Wine 11 should do, but the version below is the one measured. |
+| Wine | **11.23**, 64-bit with WoW64 (32-bit games run through `syswow64`), at `$HOME/wine`. Any recent Wine 11 should do, but 11.23 is the measured one. |
 | Vulkan GPU + driver | DXVK needs it. Verify with `nvidia-smi` (or your vendor tool) and `vulkaninfo --summary` - do not assume. |
 | X server | `Xvfb` is enough (the game runs windowed). `xdpyinfo` to verify. |
-| GUI automation (optional) | `xdotool` for clicking GTR2Config's OK; ImageMagick `import`/`identify` for screenshots; `tesseract` for OCR. |
+| GUI automation (optional) | `xdotool` for clicking GTR2Config's OK (a rootless install is possible without root: `dnf download` + `rpm2cpio`); ImageMagick `import`/`identify` for screenshots; `tesseract` for OCR. |
 | Fetch/extract (optional) | `curl`, `7z`, `sha256sum` for DXVK and the DirectX redist. |
 | GTR2 install | A legally owned copy, e.g. `../isimotor/GTR2Steam` in this project's layout. Keep it **read-only**. |
 | Disk | The install copy plus prefix; ~10-15 GB is plenty. |
@@ -55,6 +55,8 @@ export WINEPREFIX="${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2"
 $HOME/wine/bin/wineboot -u
 ```
 
+The first `wine` call on a new prefix runs part of wineboot's initialization inline - give it time (a first launch can take ~80 s before the game's menu renders; do not judge a black screen early).
+
 Then set the pieces the game needs:
 
 **4a. X11 graphics driver** (headless Xvfb):
@@ -71,14 +73,22 @@ T=$(mktemp -d "${TMPDIR:-/tmp}/vc10x.XXXXXX")
 # check: $WINEPREFIX/drive_c/windows/syswow64/mfc100.dll exists
 ```
 
-**4c. Native d3dx9 overrides, 32-bit view.** GTR2 is a 32-bit process: a 64-bit view write looks successful and changes nothing. Use `/reg:32`:
+**4c. Native d3dx9 overrides, 32-bit view.** GTR2 is a 32-bit process, so target the 32-bit view. Use `/reg:32`:
 
 ```sh
 $HOME/wine/bin/wine reg add 'HKCU\Software\Wine\DllOverrides' /v d3dx9_41 /d native /f /reg:32
 $HOME/wine/bin/wine reg add 'HKCU\Software\Wine\DllOverrides' /v d3dx9_31 /d native /f /reg:32
 ```
 
-**Gotcha:** `wineserver` flushes `user.reg` asynchronously. A verify immediately after `reg add` can fail on a prefix that is correct seconds later - wait and re-read (bounded) before concluding it failed.
+**Measured caveat (2026-12-18):** on this Wine build `HKCU\Software\Wine` happens to be shared between the 32- and 64-bit views (a query with `/reg:32` and `/reg:64` returns the same values), but that is not a guarantee - other keys and other Wine versions redirect through `Wow6432Node`, and a 64-bit-view write can look successful while the 32-bit game never sees it. Always write and verify with `/reg:32`.
+
+A per-run alternative that needs no registry change:
+
+```sh
+export WINEDLLOVERRIDES="d3dx9_41,d3dx9_31=native"
+```
+
+**Gotcha:** `wineserver` flushes `user.reg` asynchronously. A verify immediately after `reg add` can fail on a prefix that is correct seconds later - wait and re-read (bounded), or force it with `wineserver -k`, before concluding it failed.
 
 ## 5. Graphics stack
 
@@ -91,7 +101,7 @@ tar -xzf "$SCRATCH/dxvk.tar.gz" -C "$SCRATCH"
 cp "$SCRATCH/dxvk-3.2.1/x32/d3d9.dll" "$SCRATCH/game-installs/GTR2Steam/"
 ```
 
-Why: GTR2Config reads the adapter's VRAM. WineD3D/llvmpipe reports 0 and the tool shows **"Hardware Error: video memory"** and refuses; DXVK reports the real GPU VRAM through Vulkan and the gate clears. It also gives hardware rendering on the GPU.
+Why: GTR2Config reads the adapter's VRAM. WineD3D/llvmpipe reports 0 and the tool shows **"Hardware Error: video memory"** and refuses; DXVK reports the real GPU VRAM through Vulkan and the gate clears. It also gives hardware rendering on the GPU. DXVK writes `GTR2_d3d9.log` in the game directory (`DXVK_LOG_LEVEL=info` for detail) - read it when the game shows a black screen.
 
 **5b. Native d3dx9 (game-local).** Extract `d3dx9_41.dll` and `d3dx9_31.dll` (x86) from Microsoft's `directx_Jun2010_redist.exe` (sha256 `053f76dc…` verified by our setup script) and copy them next to `GTR2.exe`. Wine's builtin d3dx9 lacks `HLSL_IR_LOOP`, which crashes GTR2 at **`GTR2.exe+0x207C8A`** on the Race Weekend summary and black-boxes textures (Proton #3343 recommends both DLLs).
 
@@ -132,9 +142,11 @@ export DISPLAY=:99
 timeout 3 xdpyinfo -display :99 >/dev/null || echo "display failed"
 ```
 
-Two independent runs must not share a display: the game pauses when its window loses X focus (`NoFocusPause` is off by default; our port has an option for it, the original does not), and a shared Wine prefix across two X servers crashes with `X BadWindow` on `X_UnmapWindow`. One display **and** one prefix per slot (see `knowledge/topics/wine-setup.md` for the measured details).
+Two independent runs must not share a display: the game pauses when its window loses X focus (`NoFocusPause` is off by default; our port has an option for it, the original does not), and a shared Wine prefix across two X servers crashes with `X BadWindow` on `X_UnmapWindow`. One display **and** one prefix per slot (see `knowledge/topics/wine-setup.md` for the measured details). Before starting Xvfb, check the display number is free or already yours - a stale `/tmp/.X<N>-lock` owned by another user makes that number unstartable.
 
 ## 8. Profile and controls
+
+On a first-ever setup the game creates a placeholder profile (`PlayerNameNeverUsed`, Driver Name "Safety Marshal", Imola, safety car) and exiting may force an "ENTER DRIVER NAME" box - type a name and confirm it (Esc does not dismiss it). A real profile is created from PROFILES → NEW in the menu. Typing into the game needs real key events: `xdotool key` works under Wine; on Windows `SendKeys`/`WM_CHAR` do nothing and hardware scancodes are required.
 
 The game writes `UserData/<name>/<name>.PLR`. For keyboard driving set, in that profile (game closed - it rewrites the file on exit):
 
@@ -147,7 +159,7 @@ A car needs ignition (T) **and** starter (S) before throttle moves it. If keyboa
 
 ## 9. First run and GTR2Config
 
-On a first-ever setup (or when the adapter GUID is missing), `GTR2.exe` starts **`GTR2Config.exe` itself**. It is the video setup tool: pick the video driver, resolution, refresh rate, shader level, tick Windowed Mode, press OK. OK saves the adapter `VIDEOGUID` (and a `VIDEOMODE`) into `Config.ini`, and later runs skip the tool.
+On a first-ever setup (or when the adapter GUID is missing), `GTR2.exe` starts **`GTR2Config.exe` itself**. It is the video setup tool: pick the video driver, resolution, refresh rate, shader level, tick Windowed Mode, press OK. OK saves the adapter `VIDEOGUID` (and a `VIDEOMODE`) into `Config.ini`, and later runs skip the tool. If `Config.ini` is missing entirely, the game writes a default (fullscreen) one and starts the tool - that is the normal first-run path.
 
 - It needs a working display and a graphics stack that reports VRAM (DXVK, §5a) - otherwise "Hardware Error: video memory".
 - Automate the click if you like (`xdotool search --name "GTR2 Configuration"`), but the dialog's OK is a one-time step; our launch script deliberately only reports `VERDICT=CONFIG` and leaves the click to the operator/automation.
@@ -164,6 +176,8 @@ DXVK_LOG_LEVEL=info timeout 150 $HOME/wine/bin/wine GTR2.exe -trace=100
 ```
 
 `-trace=100` writes `UserData/Log/trace.txt` (useful: the last successful calls, not the crash - decode a minidump for the fault; see `knowledge/topics/gtr2-binary-reverse.md`). The main menu appears in a window; the first launch on a fresh prefix also pays wineboot's initialization, so allow ~80 s before judging a black screen.
+
+If the shell's process/thread limit is low, raise it for the run (`ulimit -u 2048` or the hard limit): a fork failure during start-up can look like a crash (this project's crash post-mortem).
 
 Kill stale instances between runs: `pkill -x GTR2.exe; pkill -x GTR2Config.exe` (exact names only - never `pkill -f` with a self-matching pattern).
 
@@ -190,7 +204,7 @@ scripts/wine_doctor.sh --mode normal
 | Concurrent runs crash with `X BadWindow` | One prefix shared across two X servers | One prefix per slot (§7) |
 | "No free display" on a machine with idle Xvfb | Selection only looked for empty slots | Reuse alive project displays / kill your own stale Xvfb (§7) |
 | Crashes are silent, no minidump | `UserData` inherited read-only | `chmod -R u+w UserData` (§3) |
-| `reg add` "works" but overrides do not apply | Wrote the 64-bit view | `/reg:32` (§4c) |
+| `reg add` "works" but overrides do not apply | Wrong registry view or key for this Wine build | `/reg:32`, then verify with `/reg:32` (§4c) |
 | `reg add` verify fails on a fresh prefix | wineserver flushes `user.reg` late | Bounded wait and re-read (§4c) |
 | No sound device and game aborts at start | ALSA default unusable | null PCM (§6) |
 | Black screen on first run | wineboot init still running | Wait ~80 s on a fresh prefix |
