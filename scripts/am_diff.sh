@@ -122,6 +122,7 @@ parse_corner() {
 import re, sys, math, pathlib, os, csv
 src, fmt, outdir = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
 rows = []  # (t, x, z, v)
+steers, thrs = [], []   # CSV-only columns (empty for carlog -> no auto-onset)
 if fmt == "carlog":
     for line in pathlib.Path(src).read_text(errors="replace").splitlines():
         m = re.match(r"carlog: t ([\d.]+) car -1 ([\d.]+) m/s at ([-\d.]+) [-\d.]+ ([-\d.]+)", line)
@@ -129,11 +130,12 @@ if fmt == "carlog":
             t, v, x, z = (float(g) for g in m.groups())
             rows.append((t, x, z, v))  # the shared (t, x, z, v) order — batch1 appended (t, v, x, z)
 else:
-    steers = []
+    steers, thrs = [], []
     with open(src, newline="") as f:
         for r in csv.DictReader(f):
             rows.append((float(r["et"]), float(r["x"]), float(r["z"]), float(r["speed"])))
             steers.append(float(r["steer"]))
+            thrs.append(float(r["thr"]))
     # Per-run clock alignment (batch 3): the CSV's et runs ~1.5 s ahead of the session
     # clock — shift the CSV rows INTO the session clock by matching positions against the
     # sibling carlog (the offset varies with the stream start; a constant would be another
@@ -182,15 +184,30 @@ HALF_W = float(os.environ.get("CORNER_HALFW", "6.0"))
 # ensure duration — the fixed value then swept the whole run (probe 9: window 72..100, a
 # straight fit). Use the sustained steer input's release + 0.3 s when the column shows one
 # (the same rule on both engines; the port's empirical 16.3 = its release 16 + 0.3).
-if steers:
-    thr = 0.05
-    press = next((i for i, sv in enumerate(steers) if abs(sv) > thr), None)
-    if press is not None:
-        # press + LEAD (0.75 s): the port's banked window started at 16.35 with its steer
-        # press at 15.55 — i.e. INSIDE the hold. A release-based onset lands in the exit
-        # straight (re-parse of port run1: SINGULAR_FIT), so the lead is from the press.
-        lead = float(os.environ.get("CORNER_ONSET_LEAD", "0.75"))
-        ONSET = rows[press][0] + lead
+# Auto-onset is OPT-IN (CORNER_ONSET_AUTO=1): the port keeps its fixed 16.3 (press+0.75,
+# banked runs stay exactly reproducible — re-parse verified run1 byte-for-byte). The
+# original needs it because its CSV clock starts at the reader's first row (et~72) and the
+# sequence start drifts with the ensure duration. Anchor = the THROTTLE press (a sharp
+# 0->1 event, unlike the analog steer ramp whose 0.05-crossing varied +-0.3 s run-to-run
+# and shifted the port's short windows off their fits); gap = the script's deterministic
+# throttle->steer spacing (A 5.5 s + sleep 2 = 7.5 s), lead = 0.75 s into the hold (the
+# same rule both engines express: the window starts 0.75 s into the steer hold).
+if os.environ.get("CORNER_ONSET_AUTO") and thrs:
+    sustain = float(os.environ.get("CORNER_ONSET_SUSTAIN", "3.0"))
+    gap = float(os.environ.get("CORNER_ONSET_GAP", "7.5"))
+    lead = float(os.environ.get("CORNER_ONSET_LEAD", "0.75"))
+    nreq = max(2, int(sustain * 20))          # the CSV streams at 20 Hz
+    run = 0; press_i = None
+    for i, tv in enumerate(thrs):
+        if tv >= 0.9:
+            run += 1
+            if run >= nreq:
+                press_i = i - run + 1
+                break
+        else:
+            run = 0
+    if press_i is not None:
+        ONSET = rows[press_i][0] + gap + lead
 rows = [(t, x, z, v) for t, x, z, v in rows]   # the fit below keeps 4-tuples
 seg = [r for r in rows if r[0] >= ONSET]
 if len(seg) < 8:
@@ -635,7 +652,8 @@ PYEOF
       orig_key comma 4   # DIK 51 = the PLR's "Control - Steer Left=(0, 51)" — NOT the arrow key
       say "run $i: corner sequence done (A 5.5 s -> release, Left 4 s)"
       sleep 4
-      CORNER_ONSET=9.5 CORNER_HALFW=6.0 parse_corner "$EV/original/run$i/telem.csv" csv "$EV/original/run$i"
+      CORNER_ONSET_AUTO=1 CORNER_ONSET_GAP=7.5 CORNER_ONSET_LEAD=0.75 CORNER_HALFW=6.0 \
+        parse_corner "$EV/original/run$i/telem.csv" csv "$EV/original/run$i"
     else
       mkdir -p "$EV/original/frames_run$i"
       ffmpeg -loglevel error -f x11grab -video_size 1280x1024 -framerate 30 -i "$D" \
