@@ -195,3 +195,34 @@ Safety was checked before cutting: all **73 EXPO-only mesh names** are `_EXPO` /
   `rf1_smoke_normal_summary.txt`, `k12_gtr2_normal.txt` (pre-fix)
 - `dist/rfpc/run/log*.txt` (stage probes), `dist/rfpc/run/hatdump.bin` (HAT dump)
 - Commits `38433ff` (probes + root-cause analysis), `23f6a2d` (fix)
+
+## The green gate that left the player's bot on the grid (T18, 2026-12-18)
+
+**Finding (port code, spec_controle_ia family):** `control_green` (`game/ai_tick.c:958`)
+released a grid car with `leave_slot` only when `g_race.race || !ctl->is_pl` — for the
+**player's car** that meant only in a race session. The journey's weekend sessions
+(practice/qualifying/warmup) are not races, so after the session-transition re-plant
+(`to_start()` → `gridstage … after_plant` → `ST_GRID`, `wp = ahead_of(start_branch())`,
+e.g. wp=5 at Monza) the player's bot was **never released at the green** while the journey's
+AI controller drove the car anyway: the state/output desync (`st=0` with `thr_out=1.00`,
+`cmd.steer` slamming ±1.0, no upshifts at the limiter), the stale grid waypoint held (the
+rivals' `wp` advanced 1225+, the player's stayed 5), the weave off the line, and finally the
+vault. The safety nets missed it too: the phase-3 formation branch needs `g_form`, and the
+phase-5 `pl_reset` had already been consumed before the re-plant.
+
+**Mechanism at the launch site (the evidence chain in `evidence/journey/t18_run1.md`):**
+the slightly off-line car (lat −10…+18) meets **FENCE01** — a vertical catch-fence face
+(8.4 m, normal ny = 0.00 exactly) beside the grid-area line (the AIW's `[GRID]` sits at
+(320…351, −359…−366), the placement's other plant sequence at (384…433, −334…−338)); the
+contact below the CG pitches the nose up, the car rides the face (the energy accounting:
+½mv² ≈ mgh over the 45 m rise) and flies off the top (y up to 594 m in one run). T13's
+"wall normal" suspect is refined: the normal has no vertical component — the launch comes
+from the moment of a base contact.
+
+**Fix `9ccd5a3`** — `… || g_pl_ai` added to the gate (the AI-driven player's car joins the
+release like a rival's; a human-driven car is still never grabbed). Verified on the pinned
+config: the player's launches 1→0 (max y 131.8→0.0), the field 8→3, the bot
+`ST_GRID`→`ST_TRACK` with `wp` advancing along the lap (runs 3→4; fps 13.5 vs 19.0 — the
+state/wp evidence is fps-independent). Open/visible: run 1's climb site (340,−352) has no
+fence within 8 m (its own instance, not folded into the fix); the original's non-race green
+behavior for the player's car is the bounded parity reference (its Monza attrition unmeasured).
