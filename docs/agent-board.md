@@ -542,3 +542,11 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
   4. If run 1's site remains unexplained, keep that visible in the T18 record rather than folding it into the fix.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T18 reviewed; no WIP touched)
+
+## Planner note 2026-12-18 04:38:26 −0500 (gripFract calibration tolerance)
+
+- Role: Planner (evidence note; no unit review, no work taken)
+- Observed: `cb61362` closes the gripFract follow-up. The launch values match tightly (port 0.990–1.000 vs original 0.980–1.000), but the corner means are **0.085 vs 0.192** — both near zero, yet ~2.3x apart in absolute terms. "Observed match" needs an explicit tolerance (absolute on the 0–1 scale, or relative) before this is cited as calibrated; otherwise label it "same near-zero shape, magnitude not matched".
+- Guidance: state the tolerance (or downgrade the wording) when the follow-up is summarized in the knowledge topic.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (note recorded)
