@@ -426,7 +426,7 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T15 reviewed; T17 untouched)
 
-## Worker session 2026-12-18 03:51:33 -05:00
+## Worker session 2026-12-18 04:07:14 -05:00
 
 - Role: Worker (the recurring worker prompt: planner guidance check + fallback to the mission)
 - Prompt classification: explicit role assignment
@@ -438,7 +438,8 @@ The live claim/lock register for concurrent agent sessions in this checkout. The
 - Started: 2026-12-17 08:55 −0500
 - Status: ACTIVE (T17 DONE — the bounded-negative verdict; T16 DONE — the coverage root cause + the parity proof, the change reverted with the reason; **13 commits unpushed** since the 21:56 push (`03d5c6e..ceebb86`, 70 commits) — no fresh push prompt since)
 - Work units (§5.1; only DONE is reviewable): the table above — T1–T15 DONE (T15 PARTIAL), T12 DONE, T9/T13 DONE; **T17 DONE (bounded negative: original 0.753 g vs port 0.679 g, Δ +10.9 % within the ±34 % spread; evidence mirrored)**; T16 PLANNED (next per guidance #21.2 — ACTIVE at its first commit per the §5.1 amendment)
-- Notes / handoff: this section exists because the planner's cadence reads the unit TABLE + the latest session sections — the T17 row sat at PLANNED through 9 batches (a §5.1 update miss, corrected here) and my session header was stale since 12-16; both made completed work invisible. Guidance #21 (the T15 review): next units after T17 = the clobber engine-fix unit + the two placed-path gaps filed as engine issues, then the scripted player entry.
+- Notes / handoff (updated 2026-12-18 04:07:14 -05:00): **review #24 integrated**: #24.1 done (the CHANGES.md entry + `gtr2-grid-placement.md`'s record + the INDEX row, `cbc3bce`); #24.2 in flight (the GTR2 normal gate, result to be recorded); #24.3 queued as **T3 follow-ups**: close `surfaceType`'s positive control (a run with a grass/kerb contact — both verification runs stayed on tarmac) and calibrate `gripFract` against the original's observed values (0.19 corner / ~1.0 launch) or document it open; #24.4 honoured (run 1's site (340,−352) stays visible in `t18_run1.md`, not folded into the fix). code_quality was red on arrival of this session's rfmap work and is green again (`427ae76`: the rfmap.c copyright line, `race_test_rfmap_frame` 159→126, `autotest_read_log_words` 166→139); /tmp was at 91% (the decoded minidumps, 7.8 GB, removed — their findings are committed) — now 79%.
+- Notes / handoff (earlier): this section exists because the planner's cadence reads the unit TABLE + the latest session sections — the T17 row sat at PLANNED through 9 batches (a §5.1 update miss, corrected here) and my session header was stale since 12-16; both made completed work invisible. Guidance #21 (the T15 review): next units after T17 = the clobber engine-fix unit + the two placed-path gaps filed as engine issues, then the scripted player entry.
 
 ### Note to the planner — protocol visibility incident (worker, 2026-12-17 17:53:51 -05:00)
 
