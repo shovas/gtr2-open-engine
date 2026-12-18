@@ -666,22 +666,44 @@ p.write_bytes(data)
 import sys
 import pathlib
 
-# T24 (the neutral coast): bind Neutral to the free N key (DIK 49) — the placeholder
-# (0, 89) is the shared gear-select default and no keyboard path reaches it (Shift Down
-# is device 1). Coast mode only. NOTE: do NOT force Shift Mode="0" here — manual mode
-# prevents the accel phase from shifting at all (runs 23-25 stayed in neutral, peak 0.1).
-# Auto-shift stays on (3) for the accel; the F7 toggle + long N hold in the key sequence
-# handle the coast.
+# T24 (the neutral coast): bind Neutral to N (DIK 49). The blocker (runs 20-22) was the
+# 0.6 s Manual Shift Override Time: N engaged at the peak but the auto box re-engaged 5th
+# 0.54 s later when the override expired (planner review #29, raw run20). Fix: hold
+# Shift Mode=3 (auto) so accel upshifts, but extend Manual Shift Override Time to 30 s so
+# the neutral manual request is not overridden during the coast window. Auto Shift Override
+# Time=0.0 so the neutral press is never refused right after an auto upshift.
 if mode == "coast":
     _plr = pathlib.Path(sys.argv[1])
     _txt = _plr.read_text(errors="replace")
+    _changed = False
     if 'Control - Neutral="(0, 49)"' not in _txt:
         if 'Control - Neutral="(0, 89)"' in _txt:
             _txt = _txt.replace('Control - Neutral="(0, 89)"', 'Control - Neutral="(0, 49)"', 1)
         else:
             _txt += '\nControl - Neutral="(0, 49)"\n'
-        _plr.write_text(_txt, errors="replace")
+        _changed = True
         print("  [fix] Neutral bound to DIK 49 (N) for the coast run")
+    import re as _re
+    # ensure auto-shift on (accel needs it); run 25 left Shift Mode=0 in the install
+    _new_txt, _n = _re.subn(r'Shift Mode="[0-9]+"', 'Shift Mode="3"', _txt, count=1)
+    if _n and _new_txt != _txt:
+        _txt = _new_txt; _changed = True
+        print("  [fix] Shift Mode set to 3 (auto) for the coast run")
+    elif not _n:
+        _txt += '\nShift Mode="3"\n'; _changed = True
+        print("  [fix] Shift Mode appended as 3 (auto) for the coast run")
+    # extend manual-shift override so neutral holds through the coast window (was 0.6 s)
+    _new_txt, _n = _re.subn(r'Manual Shift Override Time="[0-9.]+"', 'Manual Shift Override Time="30.00000"', _txt, count=1)
+    if _n and _new_txt != _txt:
+        _txt = _new_txt; _changed = True
+        print("  [fix] Manual Shift Override Time set to 30.0 s for the coast run")
+    # let the neutral request through even right after an auto upshift
+    _new_txt, _n = _re.subn(r'Auto Shift Override Time="[0-9.]+"', 'Auto Shift Override Time="0.00000"', _txt, count=1)
+    if _n and _new_txt != _txt:
+        _txt = _new_txt; _changed = True
+        print("  [fix] Auto Shift Override Time set to 0.0 s for the coast run")
+    if _changed:
+        _plr.write_text(_txt, errors="replace")
 
 PYEOF
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
@@ -872,20 +894,20 @@ PYEOF
       # lands ~210 m like the port's and the 165->145 band completes ~305 m — 36 m BEFORE
       # the wall on the original's drifted line. Then RELEASE AND NOTHING ELSE: the coast
       # deceleration 165->145 km/h is the metric.
-      # T24: hold A 11 s (release at 11 -> peak ~175 so speed still >=165 at throttle-zero,
-      # the pre-reg top-of-window gate; run4 peaked only 167.5 at 9 s) and force MANUAL before
-      # neutral: F7 = Auto Shifting (DIK 65 = 0x41, bound Control - Auto Shifting (0,65) in the
-      # Controller.ini) cycles 3(full)->0(off) in one press (race.c k_aid). Without this the
-      # auto re-engages 1st from neutral at the lift (run4's gear 0->1 engine-brake). Toggle at
-      # 9.0 s (after the 3->4 upshift, before neutral). N (DIK 49, bound in the PLR) at 10.5 s
-      # = 0.5 s before release, held 1.5 s, so every coast-window sample is gear 0.
+      # T24: hold A 11 s (release at 11 -> peak ~175 so speed still >=165 at throttle-zero).
+      # Planner #29 root cause (run20 raw): N was accepted but the auto box re-engaged 5th
+      # 0.54 s later when Manual Shift Override Time (0.6 s) expired — NOT an F7 issue (F7
+      # never took effect; accel still upshifted). Fix: the PLR sets Manual Shift Override
+      # Time=30 s (keeps auto-shift=3 for the accel) so neutral holds through the window.
+      # Press N AFTER the release (+0.8 s) so throttle is 0 (run20 held N at thr=1.0 and the
+      # engine revved to ~7000 rpm) and re-tap once (neutral is edge-triggered, no retry).
       orig_key a 11 &
-      sleep 9.0
-      orig_key F7 0.2
-      sleep 1.3
-      orig_key n 8.0
       wait $!
-      say "run $i: coast sequence done (A 11 s, F7@9.0, N@10.5 held 8 s -> release, no brake)"
+      sleep 0.8
+      orig_key n 0.3
+      sleep 0.2
+      orig_key n 8.0
+      say "run $i: coast sequence done (A 11 s, release, N@+0.8s tap+hold 8 s, no brake)"
       # WAIT for the coast before parsing: the press block ends AT the release, and the
       # identity kill right after would stop the reader there — validation run 4's csv froze
       # at the release (thr=1.000, 193 km/h, NO_COAST seg=0). The 165->145 band needs ~5 s

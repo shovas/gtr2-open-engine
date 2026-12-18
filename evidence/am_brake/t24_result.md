@@ -3,6 +3,7 @@
 - Pre-reg: `evidence/am_brake/t24_preregister.md` (`d31c256`).
 - Harness: `scripts/am_brake.sh --mode coast` (port) + `scripts/am_diff.sh --mode coast --veh SafetyCar.car --veh-name "2003 SafetyCar"` (original) + `--analyze-coast` (the descending-165 crossing, T7's 165->145 km/h window). Fixes landed in `daca17a` (neutral+toggle), `1c510d2` (analyzer crossing), `e1b3e70`/`6074df7` (original Shift Mode revert; see blocker).
 - Window: 165->145 km/h, 4Monza, 2003 SafetyCar (identity asserted on the original), accel 8+12 / release at 20 (port) and A 11 s / N@10.5 s (original). Gates: gear==0 every window sample, thr<=0.02, mono fall, R²>=0.99, span>=15.
+- Unit (review #29): `telem.csv` `speed` is **m/s** (the analyzer multiplies by 3.6); e.g. run20 52.34 m/s = 188.4 km/h matches `result.txt`. No data-integrity issue.
 
 ## Port (valid, n=3)
 
