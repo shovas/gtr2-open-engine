@@ -99,6 +99,9 @@ static rfShared g_rfmap_buf;
 static float g_rfmap_lv0[3];      /* the previous local velocity, for the accel estimate */
 static double g_rfmap_lv_t;
 static int g_rfmap_have_lv;
+static float g_rfmap_lv_w0[3];      /* the accel window's oldest local velocity */
+static double g_rfmap_lv_wt;        /* its clock */
+static int g_rfmap_lv_w0_set;
 
 void race_test_rfmap(int on) {
     g_rfmap_on = on;
@@ -145,13 +148,31 @@ void race_test_rfmap_frame(void) {
     lv[1] = r[1] * v[0] + r[4] * v[1] + r[7] * v[2];
     lv[2] = r[2] * v[0] + r[5] * v[1] + r[8] * v[2];
     g_rfmap_buf.localVel = (rfVec3){ lv[0], lv[1], lv[2] };
-    /* accel estimate: the local velocity's difference over the session clock */
-    if (g_rfmap_have_lv && g_clock > g_rfmap_lv_t) {
-        float dt = (float)(g_clock - g_rfmap_lv_t);
-        if (dt > 0.0f && dt < 1.0f) {
-            acc[0] = (lv[0] - g_rfmap_lv0[0]) / dt;
-            acc[1] = (lv[1] - g_rfmap_lv0[1]) / dt;
-            acc[2] = (lv[2] - g_rfmap_lv0[2]) / dt;
+    /* accel estimate: the local velocity's change over a ~0.2 s window (rf_shared schema:
+       localAccel in the car's axes). The first version differentiated against the PREVIOUS
+       WRITE, which amplified the frame-to-frame orientation jitter into +-20 m/s2 noise and
+       buried the real signal (the original's plugin writes a clean lateral 13.45 m/s2 through
+       its 0.769 g corner where this estimate showed mean -1.9 sd 21.7). The window keeps the
+       oldest sample within 0.2 s and differentiates against it; samples older than 1 s are
+       dropped (a pause/relocation: the estimate restarts). */
+    if (g_rfmap_have_lv) {
+        double dt = g_clock - g_rfmap_lv_t;
+        if (dt > 0.0 && dt < 1.0) {
+            if (dt >= 0.2 || !g_rfmap_lv_w0) {
+                g_rfmap_lv_w0[0] = g_rfmap_lv0[0]; g_rfmap_lv_w0[1] = g_rfmap_lv0[1]; g_rfmap_lv_w0[2] = g_rfmap_lv0[2];
+                g_rfmap_lv_wt = g_rfmap_lv_t;
+                g_rfmap_lv_w0_set = 1;
+            }
+            if (g_rfmap_lv_w0_set) {
+                float wdt = (float)(g_clock - g_rfmap_lv_wt);
+                if (wdt > 1e-4f) {
+                    acc[0] = (lv[0] - g_rfmap_lv_w0[0]) / wdt;
+                    acc[1] = (lv[1] - g_rfmap_lv_w0[1]) / wdt;
+                    acc[2] = (lv[2] - g_rfmap_lv_w0[2]) / wdt;
+                }
+            }
+        } else if (dt >= 1.0) {
+            g_rfmap_lv_w0_set = 0;   /* a pause or a relocation: restart the window */
         }
     }
     g_rfmap_lv0[0] = lv[0]; g_rfmap_lv0[1] = lv[1]; g_rfmap_lv0[2] = lv[2];
@@ -194,6 +215,12 @@ void race_test_rfmap_frame(void) {
         w->lateralForce = pr.wheel_lat[i];
         w->brakeTemp = pr.brake_temp[i];
         w->pressure = pr.pressure[i];
+        /* SurfaceType (rf_shared.h: 0 dry, 1 wet, 2 grass, 3 dirt, 4 gravel, 5 kerb): the port's
+           TERRAIN_SOUND_* runs DRY, WET, GRASS, DIRT, GRAVEL, RUMBLE in the same order, so 0..5
+           copy through; -1 (in the air) and the wall/object classes (>= 6, never a tyre's ground
+           in normal running) write dry rather than an out-of-schema value. The original's plugin
+           writes the same enum (its runs observe {0, 2, 5}). */
+        w->surfaceType = (unsigned char)(pr.surface[i] >= 0 && pr.surface[i] <= 5 ? pr.surface[i] : 0);
         w->temperature[0] = pr.tread_zone[i][0];
         w->temperature[1] = pr.tread_zone[i][1];
         w->temperature[2] = pr.tread_zone[i][2];
