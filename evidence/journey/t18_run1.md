@@ -218,3 +218,22 @@ the climb are **blocked on the port until the rfmap writes grip/surface and fixe
 dt** — a bounded shared-map parity fix (the spec fields exist; the original's plugin is the
 reference). The original-side CSVs carry all of it, but the original's attrition is unmeasured,
 so the launch forces must come from a fixed port map.
+
+### Fix scope (the rfmap parity gap) — ready to implement
+
+`PhysProbe` (`game/physics.h:1216–1239`) already carries the needed quantities:
+`int surface[4]` (TERRAIN_SOUND_* under the tyre, −1 in the air), `float wheel_slip[4]`
+(the slip angle's sine), `wheel_defl[4]` (m), `wheel_load[4]` (N). The fix in
+`game/rfmap.c`'s wheel loop (:190–201) is therefore:
+1. `w->surfaceType = ` a mapping from `pr.surface[i]` to the shared schema's enum 0..5
+   (telemread's comment: "enum 0..5, not a float"; the original's observed values {0, 2, 5}
+   — the mapping must be derived from the spec/`TERRAIN_SOUND_*` names before writing, or
+   the data would lie);
+2. `w->gripFract = ` the grip usage 0..1 — the source to confirm against the spec
+   (`wheel_slip` is the slip angle, not the grip fraction; the physics' "under 0.985 grip"
+   quantity at `physics.h:317` is the likely right one — find its accessor);
+3. the `localAccel` dt: accumulate over a stable interval (or use the frame dt) instead of
+   the sub-frame `g_clock` difference (`rfmap.c:151–159`).
+
+After this, T18's discriminators 1 (the live surface at the origins) and 3 (the suspension
+under load) and a trustworthy force trace of the climb become available on the port side.
