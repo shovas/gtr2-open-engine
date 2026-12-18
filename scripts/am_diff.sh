@@ -112,6 +112,7 @@ EOF
       if [ -s "$rundir/telem.csv" ]; then CORNER_ONSET=16.3 CORNER_HALFW=6.0 parse_corner "$rundir/telem.csv" csv "$rundir"
       else CORNER_ONSET=16.3 CORNER_HALFW=6.0 parse_corner "$rundir/log.txt" carlog "$rundir"; fi
     else parse_port "$rundir"; fi
+    emit_meta "$rundir/result.txt" port
   done
 }
 
@@ -741,7 +742,37 @@ parse_original() { # $1=run i -> scene-motion t0 + labeled digit contact sheet +
 frames=$(find "$full" -maxdepth 1 -name 'full*.png' -type f | wc -l) t0=$t0 t100=NEEDS_READ t0_100=NEEDS_READ
 sheet=$EV/original/sheet_run$i.png tiles=$ntiles tile0_time=$start tile_dt=0.25 row_major_10_per_row
 EOF
+  emit_meta "$EV/original/run$i/result.txt" original
   say "run $i: t0=$t0 s; sheet_run$i.png has $ntiles tiles (tile0=$start s, +0.25 s each) — read t100"
+}
+
+# T21 / guidance #15.5: the per-experiment metadata block, appended to a run's result.txt so
+# every experiment record carries its conditions (vehicle, track, mode, the profile's assists and
+# race conditions, the setup gallery, the initial fuel/tyres). Facts only: where no session key
+# exists the block says so instead of inventing a value; the profile/gal values come from the
+# same UserData both sides run against.
+emit_meta() { # $1=result.txt $2=engine label (port|original)
+  local out="$1" eng="$2" plr="$ROOT/UserData/Shovas/Shovas.PLR"
+  {
+    printf 'meta: veh=%s track=%s mode=%s engine=%s\n' "$VEH" "$TRACK" "$MODE" "$eng"
+    if [ -f "$plr" ]; then
+      printf 'meta: assists: '
+      awk '/^\[ DRIVING AIDS \]/{f=1;next} /^\[/{f=0} f && /=/{sub(/ \/\/.*/,""); printf "%s; ", $0}' "$plr"
+      printf '\nmeta: race-conditions: '
+      awk '/^\[ Race Conditions \]/{f=1;next} /^\[/{f=0} f && /=/{sub(/ \/\/.*/,""); printf "%s; ", $0}' "$plr"
+      printf '\n'
+    else
+      printf 'meta: profile: %s not found\n' "$plr"
+    fi
+    local gal_entries
+    gal_entries=$(grep -rh "AutoLoadEntry" "$ROOT/UserData" 2>/dev/null | head -4)
+    if [ -n "$gal_entries" ]; then
+      printf '%s\n' "$gal_entries" | sed 's/^/meta: gallery: /'
+    else
+      printf 'meta: gallery: no AutoLoadEntry (the game/series default setup applies)\n'
+    fi
+    printf 'meta: initial: fuel=default tyres=default (no session fuel/tyre keys in [ Race Conditions ]; the series/game default applies)\n'
+  } >> "$out"
 }
 
 # ---------------------------------------------------------------- report

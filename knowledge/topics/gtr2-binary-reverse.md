@@ -155,3 +155,6 @@ Open: whether the crash is the gallery/class state, the series' opponent filter 
 `GenerateOpponents` warning precedes it), or a specific `plrfile.cpp:3833` check — the
 next probe would be a profile whose driver block matches the dummy class while the car
 stays a GT car (needs the game's own selection flow to build a consistent state).
+
+**Consolidated with the selection facts in `knowledge/topics/gtr2-car-selection.md` (T21,
+2026-12-18)** — the candidate-cause table there carries this question's status (OPEN).
