@@ -164,3 +164,33 @@ spin_front_z(0))`) — the handover plants/moves the car above the ground or wit
 component, and the physics never re-seats it (the wheel fields can't confirm contact on the
 port — the rfmap gap). Discriminator 4 (placement yaw/pose) and 5 (AI inputs) now point at
 this path; discriminators 1–3 remain blocked/exonerated as recorded above.
+
+## The toggle-necessity data from existing runs (02:01 host)
+
+Per-car maxima from the existing run logs (the launch is not uniformly tied to the toggle):
+
+| run | config | car −1 (player) max y | rivals' max y |
+|---|---|---|---|
+| `brake1/2/3` (Monza) | `race drive cmd=Accelerate…`, opponents=0 | **0** | — (no AI racing) |
+| `t3_roundtrip` (Imola) | `race drive cmd=Accelerate…` | **0** | 0 |
+| `t9_imola_ctrl` (Imola) | `race drive` — **no toggle** | ≤74 | **car 2 = 610**, car 8 = 129 |
+| `car_03004_GT_VIPER` (Dubai) | `race drive cmd=Toggle_AI_Control@20` | **38** | **car 11 = 572**, car 2 = 245 |
+| `car_04142_M3GTR` (Dubai) | `race drive cmd=Toggle_AI_Control@20` | **434** | car 1 = 110 |
+| the journey runs (Monza) | the journey's internal toggles | **843 / 1044 / 725** | up to 843 |
+
+Conclusions drawn (and bounded):
+- **AI rivals launch during AI racing with no toggle at all** (`t9_imola_ctrl`: car 2 to 610 m;
+  `car_03004`: cars 11/2) — the `Toggle_AI_Control` is NOT necessary for the rivals' launches.
+- **The player launches only where the player's car is AI-driven** (the journeys; `car_04142`
+  with the toggle) — but `car_03004` has the same toggle and its player never left 38 m, so
+  the toggle alone is not sufficient either (run duration/track/car differ — Dubai both, so
+  the car or the timing differs).
+- Non-racing runs (`brake*`, `t3_roundtrip`) never launch anything — **AI racing is
+  necessary**; the handover remains a candidate for the player-specific instance only.
+
+So the mechanism is likely **generic to the AI-driving/placement path** (the rivals prove it
+without any handover), with the player's session-handover elevation (the segment pattern) as
+one visible instance. Next: read the AI's placement/drive path that applies to every car
+(`ai_field.c`'s plant/snap at :1051/:1184, `phys_place_aiw`, and what the AI does with the
+pose right after planting) — and/or a same-track A/B run: `race drive` + opponents=6 + AI
+racing vs the journey, on Monza, to isolate the journey's extras.
