@@ -65,3 +65,39 @@ available on the original side but not the port's — a bounded rfmap fidelity g
   `Grid Walkthrough`?) — it may BE discriminator 4's answer.
 - Trace the y-runaway in the physics (the contact/penetration response with the wheel fields
   reading no contact) — one cause at a time per the pre-registration.
+
+## Addendum — the 5.03 s cycle identified: the journey's session transitions (01:40–01:46 host)
+
+The `aitoggle` cycle in the log is **the journey's Race Weekend session ticks**, not a bug
+loop: `journey: session 1 -> 5`, `5 -> 6`, `6 -> 7` (practice→qualifying→warmup→race), each
+firing the session-boundary path — `journey: session kind N ended, next pressed` →
+`to_start()` (`game/race_session.c:88–120`, called at :256/:975) → `ai_drop()` → the message
+`aitoggle: the car back to the player without a transfer (placed again)`
+(`game/race_control.c:331–333`) → the re-placement (`track_garage`/`track_teleport`/
+`track_grid` + `phys_place_aiw(pos, yaw, spin_front_z(0))`), then
+`aitoggle: to the AI at t X` (`race_control.c:221`). The transfers land at
+**t = 5.02/5.05, 10.02/10.08, 15.07/15.12, 20.10/20.15** in BOTH the baseline and the T18 run
+(a 5.03 s cadence), each logging the car's speed at takeover (**6.4–18.5 m/s — the cars are
+re-placed while moving**).
+
+**The climb correlates with the second boundary in both runs**: the T18 player's y-departure
+at carlog t≈12.07 (telem et 11.82) — ~2 s after the t=10.08 give-back — culminating in the
+y>50 crossing at t=26.0 (a **14.7 s climb-to-launch**); the baseline's first player crossing
+at t=25.28 with the same ~14.7 s duration implies the same start ≈ t=10.5 (its transfers:
+5.017/10.017). Every car is re-placed at each boundary (the grid re-plant), which fits the
+multi-car launches (all 6 rivals launch in the T18 run at t=53–201); the launches recurring
+long after the last boundary (baseline t=40.5/888.7/1064.5; T18 t=53.9…201.6) remain open —
+either the bad state persists per car or there is a second class.
+
+**Exonerated for the climb path** (both methods): the HAT (flat −26.67, `input#875`), the
+collision geometry (centroid search AND bbox-overlap search within 1 m of the path: only
+TRACK02's flat floor faces — no wall, no ramp), the inputs (zero throughout), the gear
+(neutral/idle throughout). The wheel telemetry that could show contact is unavailable on the
+port (the rfmap gap recorded above).
+
+**Named code paths for the next probe**: `to_start()`'s placement pose (what `pos/yaw` it
+plants for a car that is moving — `track_garage` vs `track_grid`), `phys_place_aiw` +
+`spin_front_z(0)`, the `ai_field.c:1051/1184` snap/plant, and the dual gridstage sequences
+(A straight-line at (393…433,−334…−338); B staggered at (328…351,−359…−366), where the
+`ai0 …` state lines sit) — `to_start` places to the GARAGE (`track_garage`) unless none,
+which may explain two formations.
