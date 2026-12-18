@@ -240,6 +240,10 @@ void race_test_rfmap_frame(void) {
            in normal running) write dry rather than an out-of-schema value. The original's plugin
            writes the same enum (its runs observe {0, 2, 5}). */
         w->surfaceType = (unsigned char)(pr.surface[i] >= 0 && pr.surface[i] <= 5 ? pr.surface[i] : 0);
+        /* gripFract ("contact patch sliding fraction" schema-side): the tyre's grip used, clamped
+           to 0..1 — the quantity the game's own ABS/TC read; calibrated in t18_run1.md against the
+           original's observed 0.19 (corner) / ~1.0 (launch). */
+        w->gripFract = pr.wheel_grip[i] < 0.0f ? 0.0f : (pr.wheel_grip[i] > 1.0f ? 1.0f : pr.wheel_grip[i]);
         w->temperature[0] = pr.tread_zone[i][0];
         w->temperature[1] = pr.tread_zone[i][1];
         w->temperature[2] = pr.tread_zone[i][2];

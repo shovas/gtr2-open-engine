@@ -405,6 +405,7 @@ void probe_car(const Car *c, PhysProbe *out) {
         }
         out->wheel_lat[i] = w->lat_force;
         out->wheel_slip[i] = w->slip_sin;
+        out->wheel_grip[i] = w->grip_used;
         out->pressure[i] = w->pressure;
         out->roll_radius[i] = w->roll_radius;
         out->surface[i] = w->contact && w->terrain ? w->terrain->sound : -1;

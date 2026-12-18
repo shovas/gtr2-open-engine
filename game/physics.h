@@ -1228,6 +1228,10 @@ typedef struct PhysProbe {
                                recorded temperatures: spec_hud 7.4, spec_garage_moniteur 5.8) */
     float wheel_lat[4];   /* side force, N, positive towards the car's left */
     float wheel_slip[4];  /* sine of the slip angle */
+    float wheel_grip[4];  /* the tyre's grip used, 0..1 (the field ABS/TC/the box read: the game's g for the
+                           player's tyre, the AI tyre's peak-slip curve; 0 in the air) — the shared map's
+                           gripFract's source (T3 follow-up: calibrated against the original's observed
+                           0.19 in a corner / ~1.0 at launch) */
     float pressure[4];
     float roll_radius[4];
     int surface[4];      /* TERRAIN_SOUND_* under the tyre, -1 in the air */

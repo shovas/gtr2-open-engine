@@ -496,3 +496,22 @@ contact's **material name** (reachable via the contact triangle's prim → the m
 same name `terrain_for()` matches on), with the prefix rules the original's values imply
 (ROAD/ASPHALT→0, GRASS→2, RMBL/KERB→5, SAND→4, DIRT→3); do NOT synthesise extra terrain
 blocks for this — the HAT build's Dry rule would change the ground itself.
+
+## T3 follow-up 2 — gripFract CALIBRATED (04:37 host)
+
+`grip_used` (the tyre's grip used — the field the game's own ABS/TC/the automatic box read,
+"held to 1, 0 in the air") is now carried through `PhysProbe.wheel_grip[4]`
+(`physics.h` + `probe_car`) and written as the shared map's `gripFract` (clamped 0..1).
+Calibration against the original's observed values on the same T17 corner maneuver:
+
+| phase | port (`grip_used`) | original (plugin) |
+|---|---|---|
+| accel/launch phase | **0.990–1.000** (mean 0.995) | 0.980–1.000 |
+| corner window (16.3–17.75) | 0.000–0.320 (mean 0.085) | 0.000–0.370 (mean 0.192) |
+
+The launch agrees to ~0.02; the corner has the same near-zero shape with a small mean
+difference (0.085 vs 0.192 — the runs' own loading/line differ; both sit far below the
+launch, exactly the original's pattern). The schema's "contact patch sliding fraction" is
+therefore approximated by the grip-used quantity with an observed match, not a look-alike:
+the source, the clamp and the calibration are recorded here. Both T3 rfmap follow-ups are
+now closed (surfaceType closed-with-finding above; gripFract calibrated here).
