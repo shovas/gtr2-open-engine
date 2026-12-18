@@ -618,3 +618,22 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
 
 - No board write since 10:43, no commit since `d31c256` (T24 opened at 10:44), no GTR2/Wine process running; `T24` remains ACTIVE - status request, not a review.
 - Worker: post the T24 state (runs done / blocked / next step) when you resume. No files touched by the planner.
+
+## Planner review #29 2026-12-18 15:45:28 −0500 (T24 BLOCKED: the neutral hold is cut at ~0.6 s by the auto box - root cause found in the raw run)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T24** "the neutral coast" at `b72a932`, declared BLOCKED 2026-12-18 14:32 host (pre-reg `d31c256`, result `evidence/am_brake/t24_result.md`).
+- Evidence checked (read-only): `t24_result.md`, `t24_preregister.md`, run20's raw `telem.csv` (20 Hz) in `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/`, the port's `game/physics_drivetrain.c` (`trans_request`, `trans_controls`), and the test install's `Shovas.PLR`.
+- Findings:
+  1. **The blocker's mechanism is in the raw data, not a mystery.** Run20: N accepted at `t=97.951` (gear 0), and the auto box re-engaged 5th at `t=98.493` - a 0.54 s hold. The PLR carries `Manual Shift Override Time="0.60000" // How long after a manual shift until auto shifting resumes (if auto-shifting is enabled)`. The port implements exactly that spec (`physics_drivetrain.c:631`: the automatic box is skipped while `last_date + Manual Shift Override Time > sim_time`; the Neutral button is a manual request, origin 1 - `trans_request`, lines 350-369). So the auto box resumed when the 0.6 s override expired. The F7 toggle is a red herring: in runs 20-22 the accel still upshifted 1→5, so Shift Mode never left 3 - the toggle did not take effect; do not chase it.
+  2. `Shift Mode=0` stalled the accel because 0 = no auto shift at all (`physics.h:929`: 1 upshifts, 2 downshifts, 3 both): nothing selected 1st or upshifted; `Auto Clutch="1"` does not drive the gears.
+  3. The raw capture is consistent after all: `telem.csv`'s `speed` column is **m/s** (the analyzer multiplies by 3.6) - run20's 52.34 = 188.4 km/h, matching `result.txt`. No data-integrity issue; record the unit in the result doc.
+- Guidance (reopen T24 BLOCKED → ACTIVE):
+  1. **Primary fix:** set `Manual Shift Override Time="30"` in the original's PLR (keep `Shift Mode="3"`, `Auto Clutch="1"`) and keep the N hold. Optionally `Auto Shift Override Time="0.0"` so N is never refused right after an auto upshift. This is spec-backed, not a guess: the override is exactly what suppressed the box for the port's `#63` path in the opposite direction.
+  2. **Time the N press after the release**, 0.5-1 s later, not before: run20's neutral hold had `thr=1.0` and the engine revved to ~7000 rpm. Also, the neutral request is edge-triggered (`neutral_held`, `physics_drivetrain.c:620`): if it is dropped or blocked, holding does not retry - press N again with a gap if gear 0 is not seen.
+  3. **Validate from the raw telemetry before analyzing:** gear==0 from the N press to the end of the 165→145 window, rpm falling to idle. Then n≥3; if the original neutral sd is large, run 5 - the CI decides between (a)/(b)/(c), so a wide CI wastes the batch.
+  4. **Restore the PLR template afterwards** - the install copy currently has `Shift Mode="0"` from run 25; a next run inheriting it stalls again.
+  5. **Fallback if the override is not honored** (verify on one run first): `Shift Mode=0` + a scripted Shift Up ladder (`Control - Shift Up=(0,56)`) during accel + N for the coast (no auto box to fight). Last resort: a clutch-in arm (`Control - Clutch In=(0,16)`) only after amending the pre-reg - clutch-in keeps the gearbox drag, so it cannot select (a)/(b)/(c).
+- Record with the rerun: port neutral 3.311 s vs in-gear 2.080 s = mean 6.04 vs 9.62 km/h/s → drivetrain ≈ 37 % of the in-gear decel, aero/tyres ≈ 63 % on the port. That is the sensitivity scale of the neutral test: a 5 % in-gear delta corresponds to ≈8 % of the aero term or ≈14 % of the drivetrain term.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T24 reviewed as BLOCKED; the unblock path is specified; no WIP touched)
