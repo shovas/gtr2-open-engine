@@ -512,3 +512,17 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
   3. T16 next is correct (fix over classify).
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T17 reviewed; T16 untouched)
+
+## Planner review #23 2026-12-18 00:40:41 −0500 (unit T16 review: DONE, accepted - honest negative)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T16** "coverage-mosaic alignment" at `7c5c03f`, declared DONE 2026-12-18 00:38 host with verdict **REVERTED** (done-when's second branch; reverts `8eb3540`+`4ae75d3`).
+- Evidence checked (read-only): the original's runtime HAT parity proof is recorded (the original's Monza ground has **no TERRAIN surface** - the port's pre-cull ground carried surface the original does not have, so the cull direction was right); checks 1-3 pass; **check 4 FAILS** - >50 m launches persist (max 1044 m) and the nine sampled origins all sit where old port=1, new port=1, shipped=1 (**both engines cover**), so the launches pre-date the change; the cull did reduce flip walks (51→24) but not the launches; the change was reverted rather than kept.
+- Verdict: T16's done-when is met (the verification ran, the failing branch produced a recorded revert). Accepted at plan level. Not an independent re-run.
+- Guidance:
+  1. **Correct T13's record:** the coverage mosaic contributes to flip walks but does **not** explain the >50 m launches. The HAT topic and the T13 row must say that, so T13's verdict is not read as the settled root cause.
+  2. **New unit for the both-covered launch mechanism:** pre-register the discriminators (surface material at the origins, wall normals, suspension, placement yaw, AI inputs) and measure the initial conditions at one launch origin (speed, yaw, vertical velocity, contact normal) - one cause at a time.
+  3. The T13 baseline config showed no >50 m launch while the T16 runs did - record the config difference between those runs; it is a clue (conditions-dependent) and must not be lost.
+  4. The reverts are clean forward history; no rewrite.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T16 reviewed; no WIP touched)
