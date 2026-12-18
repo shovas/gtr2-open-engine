@@ -356,6 +356,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
+export COAST_GEAR
 [ "$MODE" != accel ] && TELMHZ=20   # brake AND coast measure from the map at 20 Hz
                                    # (matched precision with the port's am_brake.sh)
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
