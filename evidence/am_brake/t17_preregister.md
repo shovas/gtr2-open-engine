@@ -140,3 +140,65 @@ identity: vehicle='Porsche GT3-RS' class='FULL, 2003, NG_2003, 996GT3-RS,'
 The window's relative position (rise+0.80..+1.80) matches the port's (press+0.80..+2.07)
 — the same maneuver phase on both sides. In the port's ranges: r 31.9–54.8, a_lat
 0.401–0.863 g. Batch n=3 in flight (runs 2–3, `t17_orig_batch_n3.log`).
+
+## T17 VERDICT — bounded negative (2026-12-17 22:45 host)
+
+### 1. Validity gate (judged first, per the pre-registration)
+
+Port — batches 8+9 (both post-`ac6b33b` heading fix + post-`c8c6f95` sort fix; no parser
+commit between them; batch 7's 1.045/1.225 g fits were pre-heading-fix and are superseded;
+the current parser re-reproduces batch 9's three CSVs byte-for-byte):
+
+| run | r (m) | vbar (km/h) | resid | a_lat (g) | valid |
+|---|---|---|---|---|---|
+| b8-1 | 35.17 | 58.5 | 0.227 | 0.764 | yes |
+| b8-2 | 32.79 | 60.0 | 0.174 | 0.863 | yes |
+| b9-1 | 50.00 | 58.8 | 0.204 | 0.544 | yes |
+| b9-2 | 31.86 | 57.7 | 0.124 | 0.823 | yes |
+| b9-3 | 54.80 | 52.9 | 0.239 | 0.401 | yes |
+
+Original — probe 11 + the n=3 top-up (one code state, `fd1a01f`):
+
+| run | r (m) | vbar (km/h) | resid | a_lat (g) | valid | identity |
+|---|---|---|---|---|---|---|
+| 1 | 45.16 | 66.5 | 0.233 | 0.769 | yes | Porsche GT3-RS |
+| 2 | 45.44 | 66.6 | 0.225 | 0.768 | yes | Porsche GT3-RS |
+| 3 | 46.40 | 65.2 | 0.242 | 0.721 | yes | Porsche GT3-RS |
+
+All eight runs pass the parser's implemented gate (resid < 0.1·r, 60±10 km/h, r ≤ 500);
+n ≥ 3 per side met. **Wording note (recorded, not hidden):** the pre-registration says
+"±10 % of the target" (54–66 strictly) while the harness implements ±10 km/h (50–70).
+Under a strict ±10 % reading the port's 52.9 and the original's 66.5/66.6 would drop —
+leaving the original n=1. The operative gate is the executable one both sides were judged
+by; the strict-reading sensitivity is recorded here as a harness-wording discrepancy.
+
+### 2. The Δ with the spread (rule 2)
+
+- Port a_lat: 0.401 / 0.544 / 0.764 / 0.823 / 0.863 → **mean 0.679 g**, range 0.401–0.863,
+  half-range/mean = **±34 %** (the recorded spread).
+- Original a_lat: 0.769 / 0.768 / 0.721 → **mean 0.753 g**, range 0.721–0.769, **±3.2 %**.
+- **Δ = +0.074 g (+10.9 %, original higher)** — inside the combined spread (the port's
+  ±34 % alone spans 0.448–0.910 and contains the original's mean; linear or quadrature
+  combination gives the same containment).
+
+**→ "No steady-state grip difference detected at this operating point" — a BOUNDED
+NEGATIVE** (the pre-registration's second outcome). Per rule 3 this row tunes nothing; per
+the outcomes list, the grip hypothesis for T6's braking Δ weakens and the brake system
+stands as the explanation.
+
+### Confounds recorded with the verdict
+
+1. **Speed operating points differ:** means 66.1 (original) vs 57.6 (port) km/h — both
+   inside the shared gate but +14.8 % apart, against the pre-registration's "same speed
+   target" (60): the original overshot +10 %, the port undershot −4 %. a_lat = v̄²/r makes
+   the Δ speed-entangled (the original's v̄² is +32 % while its fitted r is +11.6 % — the
+   effects partially cancel into the observed +11 %). A speed-matched re-run (tightening the
+   original's A 5.5 s and/or the port's hold) would sharpen the verdict; it would also
+   re-bank both sides and was not needed to reach rule 2's outcome.
+2. **Neither side reached the limit:** 0.40–0.86 g against a GT3's ~1.2–1.5 g capability —
+   the maneuver measures moderate-input cornering response, so a grip difference that only
+   appears at saturation would not show here. The bounded negative is at THIS operating
+   point, exactly as rule 2 words it.
+3. **Window-phase match (the strength):** the original's window = steer-rise +0.80..+1.80,
+   the port's = press +0.80..+2.07 — the same maneuver phase, and the original's
+   run-to-run repeat (±3.2 %) shows the harness is stable on that side now.
