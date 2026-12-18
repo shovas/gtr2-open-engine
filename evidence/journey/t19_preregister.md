@@ -49,3 +49,43 @@ placed-path gaps.
 - If the primary check cannot be made to pass without breaking the AI's own driving state
   (the sync's legitimacy), record the ownership conflict as the classified outcome with the
   exact interleaving (which frame, which field, both writers).
+
+## Probe results — the mechanism CORRECTED (2026-12-18 05:40 host, runs `t19_clobprobe`)
+
+Bounded interleaving probes (14 `state_load` sites in ai.c, the four `phys_set_fuel` call
+sites, and the `phys_set_fuel` primitive itself — the forward-declared `glview_log` avoiding
+the poisoned gfx layer the physics must not include):
+
+1. **The writer is CORRECT and its writes PERSIST.** The forcepit's service fill runs
+   (16 `SET fuelflow target=10.00` events) and `phys_set_fuel`'s own result probe shows
+   `arg == result` at 9.57/9.85/6.50… — the value lands and nothing reverts it. The
+   `state_load` probes fired **0 times** — no save/restore path touches the fuel.
+2. **The reader is the mismatch.** The pittest's log (the check's measurement path) reads
+   **49.4 and declining** throughout — because `phys_probe_full` is documented as
+   *"the live car, or the model frozen while the AI drives (Toggle AI Control)"* and reads
+   `g_pl_on ? &g_pl_full : &g_car` — the **frozen full model** — while the service writes
+   the **live object**. The two models carry different fuels for the whole window; they
+   converge at the switch-back (`phys_player_from_ai` takes the object's fuel and tread,
+   spec 3.2/10.3), so the service's work is not lost — it is *invisible to that reader*.
+3. **Premise corrections recorded:** guidance #21.1 named the mechanism as "the AI's
+   per-tick `phys_state` sync" clobbering the writes — the instrumentation shows the sync
+   never runs in this window (0 `state_load` events); and T15's "overwritten within a
+   frame" inference was the same reader artifact: **no overwrite occurs — the observation
+   read a different model.** (The values T15 saw, 49.5–49.8 declining, are the frozen
+   model's burn.)
+4. **Sub-check A reproduced live:** `pitobj: t=42.57 the car's waypoint 6 (branch 0) is not
+   a lane point: the lane left (stop 2 -> 0)` — the placed car's lane-waypoint seeding
+   fails exactly as `race_pits.c:344-351` describes (T15 saw waypoint 64, this run 6 —
+   same class).
+5. **Sub-check B not exercised in this run:** the player's pittest stayed `state=none`
+   (the forcepit's fill ran without the arrival) — the arrival path needs its own run.
+
+**Outcome shape (per the pre-registration):** the primary check fails *as written* (the
+observed log values do not show the service) — with the ownership conflict now classified
+to the exact field and both models: the writer (live object, correct, persistent) vs the
+reader (frozen full model, documented, blind to the service). Fix candidates: (a) the
+service-state readers (the pittest's state line, the HUD's pit view) read the live car
+during `aid=1`; (b) the full model follows the service's writes during `aid=1` — the
+choice needs the original's Toggle-AI-Control-with-a-stop behaviour as the parity reference
+(the bounded original-side observation), or the spec's reading of which model the pit
+object's state view is defined on (spec_stands/spec_controle_ia).

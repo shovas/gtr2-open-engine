@@ -2,6 +2,7 @@
 /* Copyright (c) 2026 retromodding90 and the Open-rFactor contributors */
 /* The AI's tick (spec_tick): the wakes, the passes on the worker threads, the braking walks started ahead, the dry
    line, the remote cars and the tick itself, its cost line and the general pass. */
+#include "glview.h"   /* T19 interleaving probe (bounded, removed after the check) */
 #include "ai.h"
 
 #include "apps.h"
@@ -1146,7 +1147,7 @@ static int control_serviced(CarControl *ctl, const TickArgs *tick) {
         phys_ai_jacks(lift);
         if (b->svc_flow && g_clock_s > b->svc_flow_t0) {
             /* The fuel's flow: FuelTime[0] L/s from its start, up to the target. */
-            phys_set_fuel(sim_fminf(b->fuel_target > 0 ? b->fuel_target : AV->cap, b->svc_from + (g_clock_s - b->svc_flow_t0) * AV->fill));
+            { float t19v = sim_fminf(b->fuel_target > 0 ? b->fuel_target : AV->cap, b->svc_from + (g_clock_s - b->svc_flow_t0) * AV->fill); phys_set_fuel(t19v); { static int d; if (d < 16) { char b[130]; snprintf(b, sizeof(b), "t19clob: SET fuelflow target=%.2f", (double)t19v); glview_log(b); d++; } } }
             b->fuel = phys_fuel();
         }
         memset(&ctl->in, 0, sizeof(ctl->in));

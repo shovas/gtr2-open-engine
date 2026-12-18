@@ -2,6 +2,7 @@
 /* Copyright (c) 2026 retromodding90 and the Open-rFactor contributors */
 /* The player's car under the AI (Toggle AI Control; spec_controle_ia): its bot made, synchronised, reset, taken
    and given back, and what the game reads of it. */
+#include "glview.h"   /* T19 interleaving probe (bounded, removed after the check) */
 #include "ai.h"
 
 #include "apps.h"
@@ -473,7 +474,7 @@ int ai_player_give(int *limiter, float *service_left) {
         phys_state_load(b->car);
         /* At its stall the tank is what the flow has put in so far: the rest flows on, the player's side (race.c), as
            the game's service goes on whatever the type. */
-        if (stop ? !b->svc_flow : b->need_fuel) phys_set_fuel(b->fuel_target > 0 ? b->fuel_target : g_veh0.cap);
+        if (stop ? !b->svc_flow : b->need_fuel) { float t19v = b->fuel_target > 0 ? b->fuel_target : g_veh0.cap; phys_set_fuel(t19v); { static int d; if (d < 16) { char b[130]; snprintf(b, sizeof(b), "t19clob: SET pits target=%.2f", (double)t19v); glview_log(b); d++; } } }
         /* The tyres and the repair: done at the service's start (service_start). */
         if (b->svc_jacks) {
             static const float down[4] = {0, 0, 0, 0};

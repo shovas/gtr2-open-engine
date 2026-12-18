@@ -50,6 +50,8 @@ static void ai_update_ticks(float dt, int release, float pit_vp, double clock, c
 /* The session's tables hold g_cap AI cars (ai_capacity: the game's 103 at most, the port's ~Max Opponents on the
    console; spec_nombre_adversaires): AI index 0 .. g_cap - 1, then PL_ID the player in the opponent tables (an
    opponent's id, a car followed or drafted), then the safety car's bot SC_I. Set when ai_start makes the tables. */
+static int t19_dbg;   /* T19 interleaving probe: bounded events (removed after the check) */
+
 int g_cap;
 
 /* The field (g_cap bots), an unused bot at PL_ID (the player is no bot), then the safety car at SC_I: g_cap + 2 bots,
