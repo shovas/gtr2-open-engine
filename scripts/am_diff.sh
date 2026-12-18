@@ -951,24 +951,20 @@ PYEOF
       # lands ~210 m like the port's and the 165->145 band completes ~305 m — 36 m BEFORE
       # the wall on the original's drifted line. Then RELEASE AND NOTHING ELSE: the coast
       # deceleration 165->145 km/h is the metric.
-      # T24: hold A 9 s (T7-proven for original: peaks ~175, 165->145 completes before the
-      # Monza pit-entry wall; A 11 overshot to 194 and hit the wall — run 26). Port uses 11 s
-      # (am_brake.sh) because the port peaks lower; both meet the >=165-at-release gate.
-      # Planner #29 root cause (run20 raw): N was accepted but the auto box re-engaged 5th
-      # 0.54 s later when Manual Shift Override Time (0.6 s) expired — NOT an F7 issue (F7
-      # never took effect; accel still upshifted). Fix: the PLR sets Manual Shift Override
-      # Time=30 s (keeps auto-shift=3 for the accel) so neutral holds through the window.
-      # Press N AFTER the release (+0.3 s) so throttle is 0 (run20 held N at thr=1.0 and the
-      # engine revved to ~7000 rpm) but BEFORE the 165 crossing (A 9 s peaks only ~172, so
-      # 165 arrives ~0.7 s after release; +0.8 s was too late — run 27 had 3 gear-4 samples in
-      # the window). Re-tap once (neutral is edge-triggered, no retry).
-      orig_key a 9 &
+      # T24: hold A ${COAST_HOLD}s (default 8.6 per #30 pilot: 171.9@9s, 194.2@11s => ~11 km/h/s;
+      # 8.6s targets ~168 km/h peak so 165 is reached ~0.3s after release and the window
+      # completes before Monza pit-entry wall). Port uses 11 s (am_brake.sh). #29 root cause:
+      # Manual Shift Override Time 0.6s expired -> fixed to 30s in PLR. Press N after release
+      # (+${COAST_N_DELAY}s, default 0.15) so thr=0 but before 165 crossing; re-tap once.
+      COAST_HOLD="${COAST_HOLD:-8.6}"
+      COAST_N_DELAY="${COAST_N_DELAY:-0.15}"
+      orig_key a "$COAST_HOLD" &
       wait $!
-      sleep 0.3
+      sleep "$COAST_N_DELAY"
       orig_key n 0.3
       sleep 0.2
       orig_key n 8.0
-      say "run $i: coast sequence done (A 9 s, release, N@+0.3s tap+hold 8 s, no brake)"
+      say "run $i: coast sequence done (A ${COAST_HOLD}s, release, N@+${COAST_N_DELAY}s tap+hold 8 s, no brake)"
       # WAIT for the coast before parsing: the press block ends AT the release, and the
       # identity kill right after would stop the reader there — validation run 4's csv froze
       # at the release (thr=1.000, 193 km/h, NO_COAST seg=0). The 165->145 band needs ~5 s
