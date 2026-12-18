@@ -318,6 +318,13 @@ data = p.read_bytes()
 edits = [
     (re.compile(rb'\nVehicle File="[^"]*"'), b'\nVehicle File="' + rel.encode("ascii") + b'"'),
     (re.compile(rb'\nDriver Name="[^"]*"'),   b'\nDriver Name="' + drv.encode("utf-8") + b'"'),
+    # T17 GT-car: the [ DRIVER ] block has THREE vehicle keys. A pair-only edit (Vehicle
+    # File + Driver Name) is reverted by the game at the CONTINUE/save — the trace shows the
+    # session then building only SAFETYCAR.CAS with class 2009,NotAI while the summary
+    # displayed the GT3 class. Profile Vehicle File was "" (no profile car) and Reserved
+    # Vehicle File stayed on the SafetyCar; make the whole block consistent.
+    (re.compile(rb'\nProfile Vehicle File="[^"]*"'), b'\nProfile Vehicle File="' + rel.encode("ascii") + b'"'),
+    (re.compile(rb'\nReserved Vehicle File="[^"]*"'), b'\nReserved Vehicle File="' + rel.encode("ascii") + b'"'),
 ]
 if mode != "accel":
     # T6/T7: an EMPTY field on the original, matched with the port's opponents=0 — with 15 AI
