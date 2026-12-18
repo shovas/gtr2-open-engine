@@ -58,6 +58,29 @@ A 165->150 (or 165->155) amendment would fit both sides on Monza. Alternatively 
 
 Note: `tools/am_brake_parse.py` impact-truncation (>8 m/s^2) rejects port run4/5/8 now because of a single-sample telemetry glitch at ~176 km/h (above the window); the 165->145 window itself is clean in raw data (as above). The committed 3.300/3.333/3.300 s results remain the evidence of record.
 
+## #30 execution (2026-12-18) — offline replay + analyzer + pilot
+
+### Step 2 — offline replay (reproduced)
+Command (repo root): `source scripts/lib_scratch.sh && ev="$(open_gtr2_scratch)/evidence" && scripts/am_diff.sh --analyze-coast "$ev"/am_diff/original/run{27,28}/telem.csv "$ev"/am_brake/port/run{4,5,8}/telem.csv`
+
+Pre-fix classification (confirmed #30): run27 `valid=1 dur=2.963 v0` effectively 163.7 (shifted start, gear-4 at 165 crossing) / run28 `valid=1 dur=2.829` despite wall contact (ay -0.78g, 32.67 km/h/s impact interval). Port run4/5/8 = 3.300/3.333/3.300 s (matches committed numbers). No meta.txt sidecars; provenance known from this session's commits/identities.
+
+### Step 3 — analyzer upgraded (`5c9ad73`, `3484484`)
+`--analyze-coast` now logs `v0,v1,ay_max_g,max_decel_kmhs` + rejection reason and enforces: start `>=hi-0.5`, end `<=lo+0.5`, `|ay|<=ay_g_max` (default 0.6g; #30 proposed 0.5g but clean port controls show 0.55–0.58g mild Monza-straight lateral while real impacts are 0.78–0.81g — configurable `--ay-g`), interval decel <=15 km/h/s excluding the final lo-crossing boundary interval and sub-40ms intervals (timestamp jitter; real impact run28 dt>=0.054s), no timestamp reversals (exact duplicate-t rows dropped, reported as `dup_t=N`), plus existing gear/thr/mono/r2/span gates. Window configurable (`--hi/--lo/--min-span/--ay-g/--max-decel-kmhs`) for the 165->150 amendment path.
+
+Post-fix replay (same files):
+- run27: `dur=2.963 v0=163.7 v1=144.5 ay_max_g=0.806 max_decel_kmhs=9.82 valid=0 reason=v0=163.7<164.5|ay_max=0.806g>0.600g`
+- run28: `dur=2.829 v0=165.0 v1=144.7 ay_max_g=0.779 max_decel_kmhs=32.67 valid=0 reason=ay_max=0.779g>0.600g|max_decel=32.67kmh/s>15.00`
+- port4/5/8: `3.300/3.333/3.300 valid=1 reason=ok` (ay_max_g 0.551/0.581/0.576, max_decel_kmhs 9.13/9.82/9.82)
+
+### Step 4 — pilot (run29, clean)
+Config: `A 8.6s` (COAST_HOLD=8.6), `N@+0.15s` (COAST_N_DELAY=0.15) per #30 (`d387633`). SafetyCar, Monza, identity OK (control=0).
+- peak 166.39 km/h @ t=96.697; neutral at t=96.837 v=165.78 gear=0 thr=0 rpm falling.
+- analyzer: `dur=3.357 decel=6.102 r2=0.9993 gear0=1 thr=1 mono=1 span=19.9 v0=164.8 v1=144.9 ay_max_g=0.272 max_decel_kmhs=9.43 valid=1 reason=ok dup_t=24`
+- Raw check: gear 0 held through window, rpm falls to idle, no contact (ay 0.27g max). 165->145 completes cleanly (no wall). **Geometry attempt succeeded — 165->145 amendment not required for this config.**
+
+Runs 30-31 launched (same config) to complete n>=3 original neutral.
+
 ## Next step to unblock
 
-Planner decision needed: (1) amend the pre-reg window to 165->150 (or 165->155) so it fits the original's neutral-coast geometry on Monza, then compute (a/b/c) on the amended window (port numbers ready, original needs n>=2 more clean runs at 165->150); or (2) pick a longer straight/track; or (3) another method. The neutral-hold mechanism is solved.
+Complete n>=3 original neutral clean runs (run29 done; 30/31 in progress), then recheck T7 in-gear under consistent rules and compute (a/b/c) on 165->145 (pre-reg window intact if samples stay clean). If any further contact appears, record the approved 165->150 span>=13 amendment before collecting the revised series.
