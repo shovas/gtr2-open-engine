@@ -83,3 +83,30 @@ original's (0.085 vs 0.527), and the original's gear-1 windows are valid while t
 are not (the launch phase differs in shape — a future discriminative row if wanted).
 
 No tuning done (rule); the `fixedgear` analyzer is committed for reuse on future runs.
+
+## #28.3 — the same gates across all gears (free, no new runs), 2026-12-18 10:15 host
+
+Every window of every matched run, gears 1–4 (the analyzer output, all windows):
+
+| side | gear 1 | gear 2 | gear 3 | gear 4 |
+|---|---|---|---|---|
+| original | 12 windows / **4 valid** | 8 / **0 valid** | 8 / **4 valid** | 4 / 0 valid |
+| port | 6 / **0 valid** | 6 / **3 valid** | 6 / **3 valid** | 3 / 0 valid |
+
+**Only gear 3 is shared (≥3 valid windows per side) — the parity claim stays scoped to
+gear 3** and is NOT broadened. The per-gear failure reasons (same gates, no relaxations):
+
+- **port gear 1 (0 valid):** the long windows (0 → 81 km/h over 5.08–5.17 s) fail
+  **R² = 0.826–0.830 < 0.90** — the shape is non-linear (a hold/slip phase at the launch);
+  the fragments (0.39–0.59 s) fail the duration gate. The original's gear-1 windows are
+  linear (R² 0.984–0.991) and reach 78–82 km/h in 3.1–3.2 s. **The asymmetry is
+  window-quality/launch-shape evidence for outcome (b), not a powertrain statement** — and
+  not yet a launch-difference claim (a pre-launch hold in the port's window would produce
+  the same signature; separating them is T23's job).
+- **original gear 2 (0 valid):** the accel segments are 0.79 s < 1.0 s (the original's
+  quick 2nd at this sample rate) — the duration gate.
+- **gear 4 (both sides):** the windows are the coast/decel (falling or flat speed) — the
+  rise/mono gates.
+
+So the broadened citation the guidance asked about is **not available from this data**: the
+honest statement remains "in-gear parity at gear 3, 114–143 km/h, matched SafetyCar".
