@@ -37,6 +37,27 @@ Mechanism (runs 20-22): DIK 49 (N) Neutral binding worked (gear goes to 0 at the
 
 What IS established (port-side only, informative but NOT the pre-registered answer): port neutral 3.311 s (sd 0.019, n=3) vs port in-gear (T7) 2.080 s (sd 0.036, n=5) = **+1.231 s (+59.2%) longer in neutral** — i.e. on the port, engine braking/drivetrain drag is a large share of the in-gear coast decel. This does NOT answer whether the port-vs-original -5.3% in-gear delta is aero/tyres or drivetrain, because the original-neutral term is missing.
 
+## Review #29 fix — neutral hold SOLVED, new geometric blocker (2026-12-18)
+
+Harness fixed per #29 (`b57d190`, `8ab3125`, `5d35921`): Shift Mode=3 + Manual Shift Override Time=30 s + Auto Shift Override Time=0.0; N pressed after release (tap+re-tap, edge-triggered). Original neutral-hold now works (confirmed by raw telemetry).
+
+| run | identity | peak (km/h) | 165-145 | gear0 (full 165-145) | outcome |
+|---:|:---|---:|:---|:---:|:---|
+| 26 | SafetyCar OK | 194.2 | BAND_MISSING (wall) | yes (held neutral, rpm->idle) | A 11 s overshot -> hit Monza pit-entry wall in window (sudden 152->149->141 km/h). Neutral hold validated; speed/distance invalid. |
+| 27 | SafetyCar OK | 171.7 | 3.072 s (analyzer) | **NO** (3 gear-4 samples at 165.0-164.3) | N at +0.8 s engaged late (163.7 km/h) — window contaminated at top. Discarded per pre-reg gear==0 gate. |
+| 28 | SafetyCar OK | 171.9 | MISS (impact @145.0 km/h) | yes (from 169.8 down) | Pure neutral held through window but original hit the pit-entry wall at ~145.0 km/h (9.07 m/s^2 decel at 100.673 s, 146.8->145.0 in 0.05 s). 165->145 cannot complete. |
+
+**Geometric constraint (original, Monza, pure neutral):** neutral decel is ~5.8 km/h/s (port) so 165->145 takes ~3.3 s ≈ 133 m, plus ~44 m to reach 165 from the 172 km/h peak = ~177 m from peak. T7 notes peak lands ~210 m from grid and the pit-entry wall is at ~341 m; in-gear completed 36 m before the wall, but neutral needs ~46 m more and the original's grid-yaw drift (T7 measured) carries it into the pit-entry wall right at ~145 km/h. The port completes 165->145 on Monza (different line) — confirmed by raw data (run4/5/8 gear0/thr0 clean, 3.329/3.327/3.323 s by direct crossing).
+
+**Amendment candidates (planner decision required; NOT pre-reg):** shorter windows that fit the original on Monza (from raw, direct crossing, gear0/thr0 checked):
+- original run28 (pure neutral, valid): 165->150 = 2.401 s (n=49, gear0=True), 165->155 = 1.571 s (n=32, gear0=True).
+- original run27 (contaminated at top, reference only): 165->150 = 2.336 s (gear0=False).
+- port run4/5/8 (pure neutral, valid): 165->150 = 2.639/2.645/2.648 s (mean 2.644 s); 165->155 = 1.718/1.721/1.721 s (mean 1.720 s).
+
+A 165->150 (or 165->155) amendment would fit both sides on Monza. Alternatively a different track/segment with more run-off. I cannot amend the pre-reg unilaterally.
+
+Note: `tools/am_brake_parse.py` impact-truncation (>8 m/s^2) rejects port run4/5/8 now because of a single-sample telemetry glitch at ~176 km/h (above the window); the 165->145 window itself is clean in raw data (as above). The committed 3.300/3.333/3.300 s results remain the evidence of record.
+
 ## Next step to unblock
 
-Find a reliable way to keep the original in neutral for the coast window without breaking the accel phase: e.g. confirm the F7/Auto-Shifting DIK binding actually toggles on this original install (and why it didn't here), or bind a keyboard Shift-Down and script a counted downshift ladder into neutral after the accel, or use a gear-select strategy the original honors. Then re-run n>=3 original neutral coasts and compute (a)/(b)/(c).
+Planner decision needed: (1) amend the pre-reg window to 165->150 (or 165->155) so it fits the original's neutral-coast geometry on Monza, then compute (a/b/c) on the amended window (port numbers ready, original needs n>=2 more clean runs at 165->150); or (2) pick a longer straight/track; or (3) another method. The neutral-hold mechanism is solved.
