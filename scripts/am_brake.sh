@@ -93,13 +93,12 @@ for i in $(seq "$START" "$((START + N - 1))"); do
       echo "cmd=Neutral@${NEU_AT}+1.5"
     fi
     # GT cars may not auto-upshift in the default port config; ensure gears engage for ingear coast.
+    # Spaced 2.5s apart to avoid over-shifting (run12: 6 taps in 7.5s -> 6th at 66 km/h).
     if [ "$MODE" = coast ] && [ "$COAST_GEAR" = ingear ]; then
-      echo "cmd=Shift_Up@9.5+0.2"
-      echo "cmd=Shift_Up@11.0+0.2"
+      echo "cmd=Shift_Up@10.0+0.2"
       echo "cmd=Shift_Up@12.5+0.2"
-      echo "cmd=Shift_Up@14.0+0.2"
-      echo "cmd=Shift_Up@15.5+0.2"
-      echo "cmd=Shift_Up@17.0+0.2"
+      echo "cmd=Shift_Up@15.0+0.2"
+      echo "cmd=Shift_Up@17.5+0.2"
     fi
   } > "$RUN/autotest.txt"
   if [ "$MODE" = coast ]; then
