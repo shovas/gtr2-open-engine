@@ -124,3 +124,29 @@ runtime HAT came from a single-car run).
 Evidence: this file; `dist/rfpc/run/hatdump_4Monza_t16/` (the culled dump + log),
 `dist/rfpc/run/t16_repro/` (the reproduction run), the baseline `dist/rfpc/run/t11_dry/`,
 `knowledge/topics/gtr2-ground-hat.md` §T16.
+
+## Addendum — the baseline-vs-T16 run-condition differences (planner guidance #23.3)
+
+The two runs' **configs are byte-identical** (`t16_repro/autotest.txt` is a copy of
+`t11_dry/autotest.txt`: track=4Monza, veh=03064, journey, sesmins=0.2, laps=7, opponents=6,
+weather=0, wseed=0x20261217, timescale=10, tyrelist, carlog; `rfpc.ini` with NoFocusPause=1
+is global to the dist). The differences are **run conditions**, and they are material:
+
+| condition | baseline t11_dry (Dec 17 13:22) | T16 repro |
+|---|---|---|
+| rendering fps | **10.0** | **23.8** |
+| sim time reached | 1611 s | 696 s (900 s timeout hit) |
+| renderer startup | 0.53 s (warm shader cache) | **41–49 s** (no shared cache in the run dir) |
+| sim-s per wall-s | ≈10 (timescale=10 at 10 fps) | ≈0.8 (the run advanced far slower overall) |
+| ground build | pre-cull (73,127 tris) | culled (53,074 tris) — the only *intended* difference |
+
+**Premise stated precisely (guidance #23.3):** both runs launch cars >50 m — the baseline's
+maximum is **843 m** (car 4; the player 327 m, recorded in `t13_preregister.md`'s own baseline
+line) and the T16 repro's is **1044 m**; T13's *own* planned reproduction never ran
+(`t13_runs.md`: "no new run needed" — no run dir exists in its 13:54+ window). So the
+difference is not presence-vs-absence of launches but their **magnitude and the run
+conditions** — and the condition table above is the clue: the launch metric is
+**conditions-dependent** (same sites, magnitudes 843 → 1044 across runs of identical config),
+which is also why check 4's absolute "no car launched >50 m" is a fragile gate for a chaotic
+vault event. Any future launch-count gate should pin the fps/display conditions or compare
+within a single run's phases.
