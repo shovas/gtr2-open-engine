@@ -1431,9 +1431,8 @@ void ship_hat_load(const char *scn, const float *dry, const float *sink) {
             hat_build(&g_hat_ship, w.in, w.in_n, dry, sink, g_ter_count, 0, 0, hat_alloc) && g_hat_ship.count > 0) {
             g_hat_ship_ok = 1;
             snprintf(line, sizeof(line),
-                     "ship HAT: HAT_Dedicated/%s.hat, %d of %d triangles kept, %u KiB - the reference the port's "
-                     "build is culled to, and the ground where the port's build has none", stem, g_hat_ship.count,
-                     w.in_n, (unsigned)(hat_bytes(&g_hat_ship) / 1024u));
+                     "ship HAT: HAT_Dedicated/%s.hat, %d of %d triangles kept, %u KiB - used only where the port's "
+                     "ground has none", stem, g_hat_ship.count, w.in_n, (unsigned)(hat_bytes(&g_hat_ship) / 1024u));
         } else {
             snprintf(line, sizeof(line), "ship HAT: HAT_Dedicated/%s.hat not usable (%d triangles parsed%s)",
                      scn, w.in_n, w.bad ? ", framing broken" : ")");
