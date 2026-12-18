@@ -894,20 +894,22 @@ PYEOF
       # lands ~210 m like the port's and the 165->145 band completes ~305 m — 36 m BEFORE
       # the wall on the original's drifted line. Then RELEASE AND NOTHING ELSE: the coast
       # deceleration 165->145 km/h is the metric.
-      # T24: hold A 11 s (release at 11 -> peak ~175 so speed still >=165 at throttle-zero).
+      # T24: hold A 9 s (T7-proven for original: peaks ~175, 165->145 completes before the
+      # Monza pit-entry wall; A 11 overshot to 194 and hit the wall — run 26). Port uses 11 s
+      # (am_brake.sh) because the port peaks lower; both meet the >=165-at-release gate.
       # Planner #29 root cause (run20 raw): N was accepted but the auto box re-engaged 5th
       # 0.54 s later when Manual Shift Override Time (0.6 s) expired — NOT an F7 issue (F7
       # never took effect; accel still upshifted). Fix: the PLR sets Manual Shift Override
       # Time=30 s (keeps auto-shift=3 for the accel) so neutral holds through the window.
       # Press N AFTER the release (+0.8 s) so throttle is 0 (run20 held N at thr=1.0 and the
       # engine revved to ~7000 rpm) and re-tap once (neutral is edge-triggered, no retry).
-      orig_key a 11 &
+      orig_key a 9 &
       wait $!
       sleep 0.8
       orig_key n 0.3
       sleep 0.2
       orig_key n 8.0
-      say "run $i: coast sequence done (A 11 s, release, N@+0.8s tap+hold 8 s, no brake)"
+      say "run $i: coast sequence done (A 9 s, release, N@+0.8s tap+hold 8 s, no brake)"
       # WAIT for the coast before parsing: the press block ends AT the release, and the
       # identity kill right after would stop the reader there — validation run 4's csv froze
       # at the release (thr=1.000, 193 km/h, NO_COAST seg=0). The 165->145 band needs ~5 s
