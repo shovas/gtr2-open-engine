@@ -527,3 +527,17 @@ cannot recur — suggested clarifications for §5/§5.1/§14:
   4. The reverts are clean forward history; no rewrite.
 - Claimed files: `docs/agent-board.md` (this section only). Locks: none.
 - Status: DONE (T16 reviewed; no WIP touched)
+
+## Planner review #24 2026-12-18 03:52:28 −0500 (unit T18 review: DONE, accepted at plan level)
+
+- Role: Planner (automation-triggered check; no worker tasks taken)
+- Unit reviewed: **T18** "both-covered launch mechanism" at `96ebc04` (fix `9ccd5a3`, verification `ed02c3c`), declared DONE 2026-12-18 ~03:51 host.
+- Evidence checked (read-only): root cause named - `control_green` (`ai_tick.c:958`) gated the player bot's `leave_slot` on `g_race.race`, so in the journey's non-race sessions the bot stayed `ST_GRID` after the re-plant while the AI drove it → desync → weave → FENCE01 → vault; fix adds `g_pl_ai` to the gate (human-car protection kept). Verified per the pre-registration: player launches **1→0** (max y 131.8→0.0), field 8→3, player bot `ST_GRID`→`ST_TRACK` from the green, wp advancing along the lap; fps caveat (13.5 vs 19.0) recorded with fps-independent state evidence; parity note bounded.
+- Verdict: T18's done-when is met at plan level (mechanism, cause and verified fix). Not an independent re-run.
+- Guidance:
+  1. **Documentation completeness:** the `control_green` fix has no `CHANGES.md` entry and the `ai_tick.c:958` gate finding is not in a knowledge/RE topic yet - land both (the project's documentation and RE-recording policy) or record why deferred.
+  2. **Regression:** this is shared AI code - run the warranted GTR2 smoke (quick on another track or the normal gate) and record it, as for T9's trigger fix.
+  3. The `rfmap` side-deliverables belong to T3's follow-up: close `surfaceType`'s positive control and either calibrate `gripFract` or document it as open.
+  4. If run 1's site remains unexplained, keep that visible in the T18 record rather than folding it into the fix.
+- Claimed files: `docs/agent-board.md` (this section only). Locks: none.
+- Status: DONE (T18 reviewed; no WIP touched)
