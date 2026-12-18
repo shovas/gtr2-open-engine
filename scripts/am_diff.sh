@@ -102,6 +102,108 @@ for path in sys.argv[1:]:
 PYEOF
 }
 
+# T23 / review #28.1: the standing-start decomposition — the launch (gear 1's onset/slip vs
+# its linear core), the upshift gaps (kinematic: the gear field's rise, not window-gated —
+# the pre-measurement amendment) and the matched 0->100 time. Same data, no runs.
+analyze_start() {
+  [ $# -ge 1 ] || { echo "usage: am_diff.sh --analyze-start telem.csv [telem.csv ...]" >&2; return 2; }
+  python3 - "$@" <<'PYEOF'
+import csv, sys
+
+KMH = 3.6
+def f(r, k): return float(r[k])
+
+for path in sys.argv[1:]:
+    with open(path, newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r.get("gear") is not None]
+    try:
+        # the onset: throttle pinned and the car moving
+        on = next(i for i, r in enumerate(rows)
+                  if f(r, "thr") >= 0.95 and f(r, "speed") * KMH >= 1.1)
+    except StopIteration:
+        print(f"start: file={path} NO_ONSET"); continue
+    # The LAUNCH onset: the last stationary (< 1.1 km/h) sample before the first 40 km/h —
+    # the raw thr-onset misfires on a formation-creep (the original's press precedes the green
+    # by ~14 s; kept visible as prehold, a harness note, not a launch metric).
+    i40raw = next((i for i in range(on, len(rows)) if f(rows[i], "speed") * KMH >= 40.0), None)
+    if i40raw is None:
+        print(f"start: file={path} NO_40"); continue
+    on2 = max((i for i in range(on, i40raw) if f(rows[i], "speed") * KMH < 1.1), default=on)
+    t0 = f(rows[on2], "et")
+    prehold = t0 - f(rows[on], "et")
+    def first_at(kmh, frm=on2):
+        for i in range(frm, len(rows)):
+            if f(rows[i], "speed") * KMH >= kmh:
+                return i, f(rows[i], "et") - t0
+        return None, float("nan")
+    i40, t40 = first_at(40.0)
+    i100, t100 = first_at(100.0)
+    # gear 1 of the ACCEL phase only (the launch onset -> the first 100 km/h): the post-brake
+    # gear-1 segments are linear decel and must not win the core search.
+    accel_end = i100 if i100 is not None else len(rows) - 1
+    g1 = [i for i in range(on2, accel_end + 1) if int(float(rows[i]["gear"])) == 1]
+    hold_end = next((i for i in g1 if f(rows[i], "speed") * KMH >= 1.1), g1[-1] if g1 else on)
+    hold = f(rows[hold_end], "et") - t0
+    # the maximal gear-1 run with R^2 >= 0.98: every start, extended while it holds.
+    core = []
+    for a in range(len(g1)):
+        run = []
+        for b in range(a, len(g1)):
+            trial = g1[a:b + 1]
+            if len(trial) < 4:
+                run = trial; continue
+            t = [f(rows[j], "et") for j in trial]
+            v = [f(rows[j], "speed") * KMH for j in trial]
+            mt, mv = sum(t)/len(t), sum(v)/len(v)
+            sst = sum((x-mt)**2 for x in t); ssv = sum((x-mv)**2 for x in v)
+            if sst <= 0 or ssv <= 0:
+                break
+            cov = sum((t[j]-mt)*(v[j]-mv) for j in range(len(v)))
+            if cov*cov/(sst*ssv) >= 0.98:
+                run = trial
+            else:
+                break
+        if len(run) > len(core): core = run
+    core_slope = float("nan"); core_r2 = float("nan"); core_v0 = float("nan")
+    if len(core) >= 4:
+        t = [f(rows[j], "et") for j in core]
+        v = [f(rows[j], "speed") * KMH for j in core]
+        mt, mv = sum(t)/len(t), sum(v)/len(v)
+        sst = sum((x-mt)**2 for x in t); ssv = sum((x-mv)**2 for x in v)
+        cov = sum((t[j]-mt)*(v[j]-mv) for j in range(len(v)))
+        core_slope = cov/sst; core_r2 = cov*cov/(sst*ssv); core_v0 = v[0]
+    slip = (f(rows[core[0]], "et") - t0) if core else float("nan")
+    # the upshift gaps (kinematic): gear G -> G+1 inside the accel phase (before 100 or the first peak)
+    gaps = {}
+    end = i100 if i100 is not None else len(rows) - 1
+    i = on
+    while i <= end:
+        g = int(float(rows[i]["gear"]))
+        if g >= 1:
+            j = i
+            while j + 1 < len(rows) and int(float(rows[j+1]["gear"])) == g:
+                j += 1
+            # tolerate the neutral/blip samples the 20 Hz side catches and the 5 Hz side
+            # misses: the first G+1 sample within 0.5 s of the last G (the blip is part of
+            # the gap — it is the shift's own neutral time).
+            k = j + 1
+            while (k < len(rows) and int(float(rows[k]["gear"])) != g + 1
+                   and f(rows[k], "et") - f(rows[j], "et") <= 0.5):
+                k += 1
+            if g + 1 <= 4 and k < len(rows) and int(float(rows[k]["gear"])) == g + 1:
+                gap = f(rows[k], "et") - f(rows[j], "et")
+                dv = (f(rows[k], "speed") - f(rows[j], "speed")) * KMH
+                drpm = f(rows[k], "rpm") - f(rows[j], "rpm")
+                gaps[f"{g}->{g+1}"] = (gap, dv, drpm)
+                i = k; continue
+        i += 1
+    gs = " ".join(f"{k}=[{v[0]:.2f}s dv={v[1]:+.1f} drpm={v[2]:+.0f}]" for k, v in sorted(gaps.items()))
+    print(f"start: file={path} onset_to_40={t40:.2f} onset_to_100={t100:.2f} "
+          f"prehold={prehold:.2f} gear1_hold={hold:.2f} slip_to_core={slip:.2f} core_v0={core_v0:.1f} "
+          f"core_slope={core_slope:.2f} core_r2={core_r2:.4f} shifts: {gs}")
+PYEOF
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --engine) ENGINE="$2"; shift 2;;
@@ -111,6 +213,7 @@ while [ $# -gt 0 ]; do
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
     --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0) | corner (T17) | fixedgear (T22, analysis-only)
     --analyze) shift; analyze_fixedgear "$@"; exit $?;;  # T22: parse the given telem.csv files, no game runs
+    --analyze-start) shift; analyze_start "$@"; exit $?;;  # T23: the standing-start decomposition, no game runs
     --veh) VEH="$2"; shift 2;;                  # the .car BOTH sides race (M2 same-content)
     --veh-name) VEH_NAME="$2"; shift 2;;        # its telemetry display name, asserted on the original
     --report) ENGINE=report; shift;;
