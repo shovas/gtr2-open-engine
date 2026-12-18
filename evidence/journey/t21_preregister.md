@@ -34,3 +34,43 @@
 - No CAR-tab navigation rework (its flaked flow is recorded as OPEN, not fixed here).
 - The crash's exact rejecting check stays OPEN (the probe needs the game's own selection
   flow — recorded, not attempted).
+
+## Deliverables (2026-12-18 09:50 host)
+
+1. **`knowledge/topics/gtr2-car-selection.md`** — the consolidated record: the five-fact
+   mechanism chain (the pair revert → the pair edit sticking → the `PlayerFile::Restart`
+   rejection with the five-config bisect → the CAR-tab as the game's consistent selector →
+   am_diff's fix-stack path), the #15.5 candidate-cause table with per-row evidence status
+   (profile CONFIRMED as the fallback's vehicle; runtime CONFIRMED as the failure site with
+   the exact check OPEN; series/class filters CORRELATED not isolated; championship OPEN;
+   CAR-tab flow OPEN), the open probe spelled out, and the identity-assert usage
+   (`--veh-name "Porsche GT3-RS"` for GT runs; T2 proved the assert path 3/3, T17 recorded
+   the GT3-RS identity). INDEX row + the cross-link from `gtr2-binary-reverse.md`'s open
+   question. No cause claimed beyond the observed runs (the record says so explicitly).
+2. **`am_diff.sh`'s `emit_meta`** — the `meta:` block on both sides' `result.txt`:
+   `veh/track/mode/engine`, the profile's `[ DRIVING AIDS ]` and `[ Race Conditions ]`
+   blocks verbatim (comments stripped), the gallery's `AutoLoadEntry` (or its absence, said
+   so), and `fuel=tyres=default` with the reason (no session keys exist). **Standalone
+   demonstration** (extracted function, no game run) on the real install root:
+
+```
+meta: veh=03064_NGT_PORSCHE_GT3.car track=4Imol mode=corner engine=original
+meta: assists: Steering Help="1"; Steering Help Functionality="1"; Throttle Control="2"; ...
+meta: race-conditions: Run Practice1="0"; ... Race Start Hour="13"; ...
+meta: gallery: no AutoLoadEntry (the game/series default setup applies)
+meta: initial: fuel=default tyres=default (no session fuel/tyre keys in [ Race Conditions ]; ...)
+```
+
+   `bash -n` + `shellcheck -x` clean (0 findings — the T20 gate stays green).
+
+## Status: the done-when met; the `ci_preflight --mode normal` (review #26.1) runs before
+the closeout claim — T21 changed a shared script again.
+
+## Closeout — `ci_preflight --mode normal` (review #26.1), 2026-12-18 09:54 host
+
+`./scripts/ci_preflight.sh --mode normal` → **"every step green (mode=normal)"** — the full
+step set: code_quality, doc_refs, compileall, gen_physrp, check_docs, tracked assets,
+shellcheck (with T20's two file-wide accepts visible in the files), check_build 166 s, and
+all six fuzz steps (netfuzz/filefuzz × standalone/libFuzzer/ASan+UBSan). The shared-script
+changes of T20 + T21 are validated at the normal tier — the gate claim is no longer
+quick-only.
