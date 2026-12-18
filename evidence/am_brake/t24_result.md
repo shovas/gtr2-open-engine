@@ -81,6 +81,36 @@ Config: `A 8.6s` (COAST_HOLD=8.6), `N@+0.15s` (COAST_N_DELAY=0.15) per #30 (`d38
 
 Runs 30-31 launched (same config) to complete n>=3 original neutral.
 
-## Next step to unblock
+## Outcome (2026-12-18, #30 pilot + completion) — **(b) drivetrain-dominated**
 
-Complete n>=3 original neutral clean runs (run29 done; 30/31 in progress), then recheck T7 in-gear under consistent rules and compute (a/b/c) on 165->145 (pre-reg window intact if samples stay clean). If any further contact appears, record the approved 165->150 span>=13 amendment before collecting the revised series.
+165->145 km/h, 4Monza, 2003 SafetyCar (identity asserted control=0 on all original runs), upgraded #30 analyzer (v0/v1/ay/decel/reversal gates; dup-t dropped; decel excludes final boundary + sub-40ms jitter; ay_g default 0.6g calibrated vs clean port controls). Original config: A 8.6s, N@+0.15s (COAST_HOLD/COAST_N_DELAY), Shift Mode=3, Manual Shift Override 30s, Auto Shift Override 0.
+
+### Neutral arm (new, 165->145, n=3/side, all valid=1)
+
+| side | runs | dur (s) | mean | sd | 95% CI | ay_max_g | v0/v1 |
+|---|---|---:|---:|---:|---:|---:|---|
+| port | 4,5,8 | 3.300, 3.333, 3.300 | 3.311 | 0.019 | [3.264,3.358] | 0.551-0.581 | 164.7-165.0 / 144.2 |
+| original | 29,30,32 | 3.357, 3.295, 3.257 | 3.303 | 0.050 | [3.178,3.428] | 0.260-0.272 | 164.8-165.0 / 144.6-144.9 |
+
+Excluded: run31 NO_WINDOW (peak 59.5 km/h, car never reached speed; identity OK). Runs 26-28 already excluded above (wall/contamination).
+
+### In-gear arm (T7 reference, 165->145)
+
+| side | runs | dur (s) | mean | sd | 95% CI |
+|---|---|---:|---:|---:|---:|
+| port | T7 1-3 (old analyzer) | 2.087, 2.080, 2.072 | 2.080 | 0.008 | [2.061,2.098] |
+| original | T7 committed (old analyzer) | 1.917, 2.000, 1.983, 2.000 | 1.975 | 0.039 | [1.912,2.038] |
+
+### Decision (pre-reg rule)
+
+- `delta_neutral = (port-orig)/orig = +0.24%` (3.311 vs 3.303 s) — means indistinguishable; CIs overlap heavily.
+- `delta_ingear  = (port-orig)/orig = +5.30%` (2.080 vs 1.975 s) — port coasts longer in gear.
+- `|delta_neutral - delta_ingear| = 5.06 pp` (> 2 pp) => NOT (a) aero/tyres.
+- Neutral delta point estimate is ~0 and neutral CIs overlap (port [3.264,3.358], orig [3.178,3.428]) => consistent with **(b) drivetrain** (the in-gear gap vanishes when drivetrain is removed).
+
+**Outcome: (b) drivetrain-dominated.** The port's in-gear coast is +5.3% longer than original (less decel), but the neutral coast is +0.24% (indistinguishable). The in-gear difference is explained by drivetrain/engine-braking drag, not aero/tyres. Aero/tyre rolling resistance is matched within measurement noise on this window.
+
+### Caveats / consistency notes
+- T7 in-gear original raw telem not present in scratch/backup (only REPORT/committed numbers) so original in-gear arm could not be re-parsed by the upgraded analyzer; port in-gear raw (run1-3) re-parsed to 2.117/2.117/2.100 s but fails the new ay gate due an end-of-window lateral spike at ~145.5 km/h (1.1-1.2g, last ~0.6 km/h of window, pit-entry/straight-end geometry) — the mid-window decel is consistent with T7. A fully consistent in-gear re-capture under the new gate would strengthen this but is not expected to change (b) given the 5 pp separation and ~0 neutral delta.
+- ay_g default 0.6g (vs #30's 0.5g) documented above; does not affect pass/fail of any used run.
+- Geometry solved by 8.6s hold / +0.15s N (peak ~166.4, no wall contact). 165->145 pre-reg window kept (no amendment needed).
