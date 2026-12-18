@@ -265,6 +265,15 @@ for path in pos:
     win = rows[start:end + 1]
     gear_ok = all(int(float(r["gear"])) == 0 for r in win)
     thr_ok = all(f(r, "thr") <= 0.02 for r in win)
+    # drop consecutive duplicate-timestamp rows (capture artifact; keep reversals visible)
+    dedup = [win[0]]
+    dup_count = 0
+    for r in win[1:]:
+        if f(r, 'et') == f(dedup[-1], 'et'):
+            dup_count += 1
+            continue
+        dedup.append(r)
+    win = dedup
     t = [f(r, "et") for r in win]
     v = [f(r, "speed") * KMH for r in win]
     ay = [f(r, "ay") for r in win]  # m/s^2 (local lateral)
@@ -281,7 +290,8 @@ for path in pos:
     ay_max = max((abs(x) for x in ay), default=0.0)
     ay_max_g = ay_max / G_MS2
     # interval checks (#30)
-    increasing_t = all(t[k] > t[k - 1] for k in range(1, len(t)))
+    t_reversal = any(t[k] < t[k - 1] for k in range(1, len(t)))
+    increasing_t = not t_reversal
     max_interval_decel = 0.0
     max_interval_decel_all = 0.0
     for k in range(1, len(v)):
@@ -290,8 +300,10 @@ for path in pos:
             decel_kmhs = (v[k - 1] - v[k]) / dt
             if decel_kmhs > max_interval_decel_all:
                 max_interval_decel_all = decel_kmhs
-            # exclude the final boundary interval (lo-crossing overshoot artifact)
-            if k < len(v) - 1 and decel_kmhs > max_interval_decel:
+            # exclude the final boundary interval (lo-crossing overshoot artifact) and
+            # sub-40ms intervals (telemetry timestamp jitter makes instantaneous rate noisy;
+            # real impacts like run28 show dt>=0.054s)
+            if k < len(v) - 1 and dt >= 0.04 and decel_kmhs > max_interval_decel:
                 max_interval_decel = decel_kmhs
     # gates
     reasons = []
@@ -304,13 +316,15 @@ for path in pos:
     if not (v[-1] <= end_max): reasons.append(f'v1={v[-1]:.1f}>{end_max:.1f}')
     if not (ay_max_g <= ay_g_max): reasons.append(f'ay_max={ay_max_g:.3f}g>{ay_g_max:.3f}g')
     if not (max_interval_decel <= max_decel_kmhs): reasons.append(f'max_decel={max_interval_decel:.2f}kmh/s>{max_decel_kmhs:.2f}')
-    if not increasing_t: reasons.append('t_not_increasing')
+    if t_reversal: reasons.append('t_reversal')
+    # duplicate timestamps dropped (capture artifact); reported in output, not a reject
     ok = len(reasons) == 0
     reason = 'ok' if ok else '|'.join(reasons)
+    dup_note = f' dup_t={dup_count}' if dup_count > 0 else ''
     print(f"coast: file={path} dur={dur:.3f} decel={-slope:.3f} r2={r2:.4f} "
           f"gear0={1 if gear_ok else 0} thr={1 if thr_ok else 0} mono={1 if mono else 0} "
           f"span={span:.1f} v0={v[0]:.1f} v1={v[-1]:.1f} ay_max_g={ay_max_g:.3f} "
-          f"max_decel_kmhs={max_interval_decel:.2f} valid={1 if ok else 0} reason={reason}")
+          f"max_decel_kmhs={max_interval_decel:.2f} valid={1 if ok else 0} reason={reason}{dup_note}")
 PYEOF
 }
 
