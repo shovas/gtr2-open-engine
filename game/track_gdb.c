@@ -875,7 +875,6 @@ void ground_load(const char *scn, const MeshReq *reqs, int count, GmtMesh *mesh)
     g_ground_key = key;
     /* The shipped file loads FIRST now: the gather is culled to it (ship_centre_covers), so it must exist before
        the scene's triangles are read in. Same condition as before the move (Always Rebuild HAT reads nothing). */
-    if (!rebuild) ship_hat_load(scn, dry, sink);
     g_ship_culled = 0;
     if (!g_hat_dump && !rebuild && ground_cache_read(scn, key)) {
         cached = ok = 1;
@@ -920,4 +919,6 @@ void ground_load(const char *scn, const MeshReq *reqs, int count, GmtMesh *mesh)
     free(g_hat_in);
     g_hat_in = 0;
     g_hat_in_n = g_hat_in_cap = 0;
+    /* The shipped file, unless the PLR asks for the game's own rebuild-every-load behaviour (which skips the file). */
+    if (!rebuild) ship_hat_load(scn, dry, sink);
 }
