@@ -129,3 +129,29 @@ this run's fill was a rival's legitimate stop (the player's own service never en
 B** still unexercised. The fix for the reader/writer determinism: bracket the pittest's
 fuel access with the established save/load borrow of the player's car (ai.c's pattern) —
 the next implementation step.
+
+## Correction to the classification above (2026-12-18 06:40 host — the bot-index probe)
+
+The fuelflow probe with the bot index settles "whose fill": **`bot=0 is_pl=0` — a RIVAL's
+own pit stop** (`PL_ID = g_cap`, not 0). So in the verified run:
+
+- **the fill (10.8 declining) was bot 0's legitimate service** — the writer is correct and
+  the burn-rebase fix keeps any fill from being yanked (verified on its own terms);
+- **the pittest's read (49.x declining) was the player's real fuel** — the player never
+  stopped in this run (`state=none` throughout) — also correct.
+
+**Two correct values for two different cars — no two-state defect was demonstrated in this
+run.** The `3ccbc38` classification ("the shared borrow-prone g_car" as the proven root)
+**over-reached**: the borrow confusion remains a *hypothesis* that would explain T15's
+original write-then-read discrepancy (the pittest's own `phys_set_fuel(5.0)` followed by a
+49.5 read — a write and a read landing in different states), but it is **unproven** — the
+scenario needs a run where the *player's* service writes while the pittest reads, which is
+exactly what sub-check B (the arrival) currently blocks. What stands with evidence:
+
+1. the burn's stale-base mechanism (code analysis) + the rebase fix (the persistence check:
+   fills survive at ~10.8 with the correct small burn);
+2. sub-check A reproduced (the lane-waypoint seeding, `race_pits.c:344`);
+3. the player's service path never engages in these runs (`state=none`/the aborted
+   approach) — **sub-check B is the gate for the primary check**, so the order is: fix the
+   placed-path gaps (A/B) → the player's service runs → the primary check with the
+   write-vs-read question measured in the same run.
