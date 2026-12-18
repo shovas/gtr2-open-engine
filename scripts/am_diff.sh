@@ -27,7 +27,7 @@ export LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64${LD_LIBRARY_PATH:+:$LD_LIBRAR
 MODE=accel   # accel (row 1, default) | brake (row 2 / T6: 100->0) | corner (row 5 / T17)
 # T17 corner mode: accelerate ~4 s to ~65 km/h, release, Steer Left held 4 s — the fixed-input
 # circle at the adhesion limit (pre-registration evidence/am_brake/t17_preregister.md).
-CORNER_ACC=5.5 CORNER_GAP=2 CORNER_STEER_AT=15.5 CORNER_STEER_HOLD=4
+CORNER_ACC=5.5 CORNER_STEER_AT=15.5 CORNER_STEER_HOLD=4
 TELMHZ=5     # telemread rate: accel's legacy 5 Hz; brake measures from the map at 20 Hz
 
 D=:99
@@ -358,7 +358,7 @@ run_original() {
     # BOTH keys of the [ DRIVER ] block must match: run13 proved a lone Vehicle File edit is
     # reverted (the game fell back to the consistent SafetyCar+"Safety Marshal" pair and saved
     # it back) — the driver must belong to the car.
-    python3 - "$ROOT/UserData/Shovas/Shovas.PLR" "$car_rel" "$car_drv" "$MODE" <<'PYEOF'
+    python3 - "$ROOT/UserData/Shovas/Shovas.PLR" "$car_rel" "$car_drv" "$MODE" <<'PYEOF' || fail "run $i: PLR [ DRIVER ] block edit failed"
 import re, shutil, sys, pathlib
 p = pathlib.Path(sys.argv[1]); rel = sys.argv[2]; drv = sys.argv[3]; mode = sys.argv[4]
 data = p.read_bytes()
@@ -439,7 +439,6 @@ for pat, new in edits:
     print("  [fix]", new.decode("latin1").strip(), "(backup:", bak.name + ")")
 p.write_bytes(data)
 PYEOF
-    [ $? -eq 0 ] || fail "run $i: PLR [ DRIVER ] block edit failed"
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
     bash "$REPO/scripts/original_gtr2_launch.sh" --timeout 900 --keep --display "$D" \
       > "$EV/original/launcher_run$i.log" 2>&1 &
@@ -460,12 +459,12 @@ PYEOF
       orig_key Return; sleep 2.5
       mv_ 420 665; clk; sleep 3
       orig_shot "$EV/original/run${i}_summary.png"
-      if ocrw "$EV/original/run${i}_summary.png" | tr 'A-Z' 'a-z' | grep -q distance; then
+      if ocrw "$EV/original/run${i}_summary.png" | tr '[:upper:]' '[:lower:]' | grep -q distance; then
         say "run $i: on summary (attempt $attempt)"; break
       fi
       say "run $i: not on summary (attempt $attempt) — retrying"
     done
-    ocrw "$EV/original/run${i}_summary.png" | tr 'A-Z' 'a-z' | grep -q distance \
+    ocrw "$EV/original/run${i}_summary.png" | tr '[:upper:]' '[:lower:]' | grep -q distance \
       || fail "run $i: not on summary after 3 attempts"
     # untick EVERY extra session (practice x2, qualifying x2, warmup) so the RACE is the
     # first session -> standing grid start on the main straight (0-100 needs a straight line;
@@ -493,7 +492,7 @@ PYEOF
     say "run $i: opponents stepped down via the summary slider (opponents.png)"
     mv_ 1170 881; clk; sleep 7
     orig_shot "$EV/original/run${i}_monitor.png"
-    if ocrw "$EV/original/run${i}_monitor.png" | tr 'A-Z' 'a-z' | grep -q distance; then
+    if ocrw "$EV/original/run${i}_monitor.png" | tr '[:upper:]' '[:lower:]' | grep -q distance; then
       mv_ 1170 881; clk; sleep 7
       orig_shot "$EV/original/run${i}_monitor.png"
     fi
@@ -501,7 +500,7 @@ PYEOF
     convert "$EV/original/run${i}_monitor.png" -crop 200x60+1080+190 +repage \
       "$EV/original/run${i}_sessname.png" 2>/dev/null
     local sess
-    sess=$(tesseract "$EV/original/run${i}_sessname.png" stdout --psm 7 2>/dev/null | tr 'A-Z' 'a-z')
+    sess=$(tesseract "$EV/original/run${i}_sessname.png" stdout --psm 7 2>/dev/null | tr '[:upper:]' '[:lower:]')
     say "run $i: monitor session name: '$sess'"
     case "$sess" in
       *qualifying*|*practice*|*warmup*) fail "run $i: first session is '$sess' — unticks did not take";;
@@ -737,9 +736,9 @@ parse_original() { # $1=run i -> scene-motion t0 + labeled digit contact sheet +
     -vf fps=4,crop=140:95:1135:895 -y "$full/t%03d.png"
   montage -tile 10x -geometry 140x95+2+2 -background '#404040' "$full"/t*.png \
     "$EV/original/sheet_run$i.png" 2>/dev/null
-  local ntiles; ntiles=$(ls "$full"/t*.png 2>/dev/null | wc -l)
+  local ntiles; ntiles=$(find "$full" -maxdepth 1 -name 't*.png' -type f 2>/dev/null | wc -l)
   cat > "$EV/original/run$i/result.txt" <<EOF
-frames=$(ls "$full"/full*.png | wc -l) t0=$t0 t100=NEEDS_READ t0_100=NEEDS_READ
+frames=$(find "$full" -maxdepth 1 -name 'full*.png' -type f | wc -l) t0=$t0 t100=NEEDS_READ t0_100=NEEDS_READ
 sheet=$EV/original/sheet_run$i.png tiles=$ntiles tile0_time=$start tile_dt=0.25 row_major_10_per_row
 EOF
   say "run $i: t0=$t0 s; sheet_run$i.png has $ntiles tiles (tile0=$start s, +0.25 s each) — read t100"

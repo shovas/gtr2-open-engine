@@ -62,7 +62,6 @@ if [ "$MODE" = coast ]; then
 fi
 
 mkdir -p "$EV/port"
-X="$SCRATCH/xdotool/usr/bin/xdotool"
 
 for i in $(seq "$START" "$((START + N - 1))"); do
   RUN="$REPO/dist/rfpc/run/brake$i"

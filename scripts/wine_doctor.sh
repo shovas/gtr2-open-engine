@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2015
+# Accepted per guidance #25.1 (2026-12-18): the reporting idiom throughout this file,
+# `test && ok "..." || warn "..."`, is deliberate — ok()/warn() only printf (never fail), so the
+# || branch runs exactly when the test fails; the one (A || B) && C || D line (xdotool) is the
+# intended either-form-present check.
 # wine_doctor.sh — validate the Open-GTR2 Wine test environment (guidance §4: doctor/setup/run).
 # Read-only checks; prints PASS/FAIL per item and exits non-zero if anything critical fails.
 # usage: scripts/wine_doctor.sh [--mode quick|normal]   (default quick; quick = fast checks only)

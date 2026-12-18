@@ -42,10 +42,13 @@ elif command -v xdotool >/dev/null 2>&1; then
 else
   fix "installing xdotool rootless (dnf download + rpm2cpio, no root)"
   T=$(mktemp -d "${TMPDIR:-/tmp}/xdotool-fetch.XXXXXX")
-  (cd "$T" && dnf download --disablerepo='cuda*' --destdir=. xdotool libxdo >/dev/null 2>&1 \
+  if (cd "$T" && dnf download --disablerepo='cuda*' --destdir=. xdotool libxdo >/dev/null 2>&1 \
     && for r in *.rpm; do rpm2cpio "$r" | cpio -idmu --quiet; done \
-    && mkdir -p "$SCRATCH/xdotool" && cp -r usr/* "$SCRATCH/xdotool/") \
-    && ok "xdotool installed rootless" || fail "xdotool fetch failed (needs network + dnf)"
+    && mkdir -p "$SCRATCH/xdotool" && cp -r usr/* "$SCRATCH/xdotool/"); then
+    ok "xdotool installed rootless"
+  else
+    fail "xdotool fetch failed (needs network + dnf)"
+  fi
   rm -rf "$T"
 fi
 
@@ -104,6 +107,7 @@ else
   # with "no driver could be loaded" / "explorer process failed to start" and installs nothing.
   # shellcheck source=scripts/lib_xdisplay.sh
   . "$(dirname "$0")/lib_xdisplay.sh"
+  # shellcheck disable=SC2119  # deliberately no args: this script's own display selection, not its "$@"
   DV=$(open_gtr2_display) || DV=""
   if [ -n "$DV" ]; then
     timeout 3 xdpyinfo -display "$DV" >/dev/null 2>&1 || { Xvfb "$DV" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
@@ -126,6 +130,7 @@ fi
 
 # --- 3. ALSA null default (no audio device on this host) ---------------------------
 if grep -q "type null" "$HOME/.asoundrc" 2>/dev/null; then
+  # shellcheck disable=SC2088  # display text: "~/.asoundrc" is the message label, not a path in use
   ok "~/.asoundrc ALSA null default present"
 else
   fix "writing ~/.asoundrc (ALSA null default — Miles AIL needs a device; +0x148FB1 without it)"
@@ -142,6 +147,7 @@ ctl.!default {
     type null
 }
 EOF
+  # shellcheck disable=SC2088  # display text: "~/.asoundrc" is the message label, not a path in use
   ok "~/.asoundrc written"
 fi
 
@@ -152,7 +158,7 @@ if [ -f "$PLR" ]; then
     fail "GTR2.exe is running — close it before the profile step (it rewrites the PLR on exit)"
     exit 1
   fi
-  python3 - "$PLR" <<'PYEOF'
+  python3 - "$PLR" <<'PYEOF' || { fail "profile edit failed (pattern mismatch — see above)"; exit 1; }
 import shutil, sys, pathlib
 p = pathlib.Path(sys.argv[1])
 data = p.read_bytes()
@@ -184,7 +190,6 @@ if changed:
     p.write_bytes(data)
     print("  [fix] profile written (backup:", bak.name + ")")
 PYEOF
-  [ $? -eq 0 ] || { fail "profile edit failed (pattern mismatch — see above)"; exit 1; }
 else
   echo "  [FAIL] $PLR missing" >&2; exit 1
 fi
@@ -207,7 +212,7 @@ if [ "$RECORD" = 1 ]; then
     echo "GPU:           $(nvidia-smi --query-gpu=name,driver_version --format=csv,noheader 2>/dev/null)"
     echo "Vulkan:        $(timeout 20 vulkaninfo --summary 2>/dev/null | grep -m1 deviceName | sed 's/.*= *//')"
     echo "ALSA default:  $(timeout 6 aplay -D default -f U8 -r 8000 -c 1 -d 1 /dev/zero >/dev/null 2>&1 && echo opens || echo FAILS)"
-    echo "xdotool:       $(LD_LIBRARY_PATH=$SCRATCH/xdotool/usr/lib64 $SCRATCH/xdotool/usr/bin/xdotool version 2>&1 | head -1)"
+    echo "xdotool:       $(LD_LIBRARY_PATH="$SCRATCH/xdotool/usr/lib64" "$SCRATCH/xdotool/usr/bin/xdotool" version 2>&1 | head -1)"
     echo "tesseract:     $(tesseract --version 2>&1 | head -1)"
     echo "ffmpeg:        $(ffmpeg -version 2>/dev/null | head -1 | cut -c1-60)"
     echo "profile:       keyboard bindings + Start Mode=0 (see scripts/gtr2_env_setup.sh)"

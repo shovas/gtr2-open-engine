@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # lib_xdisplay.sh — shared X-display selection for this user's automation.
 # Leftover project Xvfb displays are OURS to reap/reuse (AGENTS.md); never another session's
 # display (:X0 belongs to someone else). Sourced, not executed.
