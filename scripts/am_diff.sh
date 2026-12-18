@@ -129,9 +129,11 @@ if fmt == "carlog":
             t, v, x, z = (float(g) for g in m.groups())
             rows.append((t, x, z, v))  # the shared (t, x, z, v) order — batch1 appended (t, v, x, z)
 else:
+    steers = []
     with open(src, newline="") as f:
         for r in csv.DictReader(f):
             rows.append((float(r["et"]), float(r["x"]), float(r["z"]), float(r["speed"])))
+            steers.append(float(r["steer"]))
     # Per-run clock alignment (batch 3): the CSV's et runs ~1.5 s ahead of the session
     # clock — shift the CSV rows INTO the session clock by matching positions against the
     # sibling carlog (the offset varies with the stream start; a constant would be another
@@ -175,6 +177,19 @@ if not rows:
     (outdir/"result.txt").write_text("NO_ROWS" + chr(10)); print("  NO_ROWS"); sys.exit(0)
 ONSET = float(os.environ.get("CORNER_ONSET", "14.5"))
 HALF_W = float(os.environ.get("CORNER_HALFW", "6.0"))
+# Auto-onset (T17): the fixed ONSET assumed the CSV clock starts at the maneuver, but the
+# original's reader first row is et~72 (session load) and the sequence start drifts with the
+# ensure duration — the fixed value then swept the whole run (probe 9: window 72..100, a
+# straight fit). Use the sustained steer input's release + 0.3 s when the column shows one
+# (the same rule on both engines; the port's empirical 16.3 = its release 16 + 0.3).
+if steers:
+    thr = 0.05
+    press = next((i for i, sv in enumerate(steers) if abs(sv) > thr), None)
+    if press is not None:
+        release = next((i for i in range(press, len(steers)) if abs(steers[i]) <= thr), None)
+        if release is not None and release > press:
+            ONSET = rows[release][0] + 0.3
+rows = [(t, x, z, v) for t, x, z, v in rows]   # the fit below keeps 4-tuples
 seg = [r for r in rows if r[0] >= ONSET]
 if len(seg) < 8:
     (outdir/"result.txt").write_text(f"SHORT_WINDOW n={len(seg)}" + chr(10)); print(f"  SHORT_WINDOW n={len(seg)}"); sys.exit(0)
@@ -615,7 +630,7 @@ PYEOF
       sleep "$PRESS_OFFSET"
       orig_key a 5.5
       sleep 2
-      orig_key Left 4
+      orig_key comma 4   # DIK 51 = the PLR's "Control - Steer Left=(0, 51)" — NOT the arrow key
       say "run $i: corner sequence done (A 5.5 s -> release, Left 4 s)"
       sleep 4
       CORNER_ONSET=9.5 CORNER_HALFW=6.0 parse_corner "$EV/original/run$i/telem.csv" csv "$EV/original/run$i"
