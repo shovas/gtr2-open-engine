@@ -433,3 +433,28 @@ spec-reading fix; (b) re-derive the player's bot's state when the session is alr
 its release at plant time. Parity note: the original's `spec_controle_ia`-family behavior for
 the player's car in a non-race session's green is the reference — the bounded original-side
 observation still outstanding.
+
+## Rule 2 — the fix VERIFIED (03:49 host, runs 3 → 4)
+
+Fix `9ccd5a3`: `control_green` now releases the player's bot at the green when the AI
+drives it (`… || g_pl_ai`), leaving the human-car protection intact.
+
+| metric | before (run3, pre-fix) | after (run4, fixed) |
+|---|---|---|
+| player y>50 crossings | **1** at t=24.7 (300,−366) — the fence | **0** |
+| player max y | **131.8 m** | **0.0 m** |
+| all cars y>50 crossings | 8 | 3 |
+| player-bot state | `st=0` (**ST_GRID**) for the whole climb | **`st=4` (ST_TRACK)** from the green on |
+| player's wp | stuck at 5 | **advancing along the line** (1109→1110→1114, then 1…48…1114 around the lap) |
+
+The mechanism-level evidence (the state and the wp behavior) is fps-independent; the run
+conditions differed in host load (13.5 vs 19.0 fps) — recorded as the one non-identical
+condition. The remaining 3 launches in run 4 are rivals' (the rivals' release was never
+gated — their launch class is a separate, smaller instance; the player's weave-driven
+secondary launches may account for part of the 8→3 field drop).
+
+With the cause named (rule 1) and the fix verified on pinned conditions (rule 2), T18's
+pre-registration outcome is **"cause + fix"** — pending: the original-side parity note
+(rule 3: bounded — the original's `spec_controle_ia` behavior for the player's car in a
+non-race green is the reference; the original's Monza attrition remains unmeasured) and the
+planner's review.
