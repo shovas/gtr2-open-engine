@@ -709,6 +709,10 @@ int race_test_pit_line(char *out, size_t cap) {
     float wear[4];
     static const char *const states[5] = {"none", "requested", "approach", "service", "leaving"};
     if (!g_active) return 0;
+    {   /* T19: the value the pittest line reports, with its sequence (the two-state check) */
+        static int d;
+        if (d < 40) { char b[130]; snprintf(b, sizeof(b), "t19clob: PITTEST reads fuel=%.2f n=%d", (double)phys_fuel(), d); glview_log(b); d++; }
+    }
     phys_tyre_wear(wear, 0);
     snprintf(out, cap, "pittest t=%.1f state=%s fuel=%.2f to=%.2f wear=%.3f %.3f %.3f %.3f mask=%d repair=%d damaged=%d dmgline=%d timer=%.1f release=%.1f "
              "lines=%d tyres_end=%.2f jacks=%.3f %.3f %.3f %.3f aid=%d desc=%s | msg=%s",

@@ -45,6 +45,15 @@ float phys_fuel(void) {
     return g_car.fuel;
 }
 
+/* T19 (the pit-service clobber fix): a count of the external fuel sets (the pit service's
+   writes), so a consumer that captured a base before one (the AI pass's burn rescale, ai_tick)
+   can rebase onto the new value instead of pulling the fill back toward its stale base. */
+static unsigned g_fuel_set_gen;
+
+unsigned phys_fuel_set_gen(void) {
+    return g_fuel_set_gen;
+}
+
 /* The Starter key (spec_freins_moteur 2.6): the starter with its delay, when the engine is alive, has fuel and
    ignition, and the car has an OnboardStarter or stands in the pit lane. */
 void phys_starter(void) {
@@ -216,10 +225,11 @@ void glview_log(const char *line);   /* T19 probe: forward-declared (the header 
 void phys_set_fuel(float litres) {
     Car *c = &g_car;
     c->fuel = sim_fmaxf(0.0f, sim_fminf(litres, phys_fuel_capacity()));
+    g_fuel_set_gen++;
     {   /* T19: the value ACTUALLY set on the live object — only service-range writes (the burn also
           calls this with the tank's current level and would eat the bound) */
         static int d;
-        if (litres < 15.0f && d < 24) { char b[130]; snprintf(b, sizeof(b), "t19clob: SET   object_fuel=%.2f arg=%.2f", (double)c->fuel, (double)litres); glview_log(b); d++; }
+        if (litres < 15.0f && d < 24) { char b[140]; snprintf(b, sizeof(b), "t19clob: SET   object_fuel=%.2f arg=%.2f n=%d", (double)c->fuel, (double)litres, d); glview_log(b); d++; }
     }
     c->mass = c->body_mass + c->ballast + c->fuel * FUEL_DENSITY;
     /* The player's tank at the next step: this fuel and the penalties (spec_freins_moteur 5). */

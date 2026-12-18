@@ -89,3 +89,43 @@ during `aid=1`; (b) the full model follows the service's writes during `aid=1` �
 choice needs the original's Toggle-AI-Control-with-a-stop behaviour as the parity reference
 (the bounded original-side observation), or the spec's reading of which model the pit
 object's state view is defined on (spec_stands/spec_controle_ia).
+
+## The classified outcome — the ownership conflict, exactly (2026-12-18 06:21 host)
+
+The two-state probe (bounded sequence-stamped probes in `phys_set_fuel` and
+`race_test_pit_line`) in ONE run:
+
+```
+t19clob: SET   object_fuel=10.84 arg=10.84 n=0 … 10.74 n=23     (the writer's g_car)
+t19clob: PITTEST reads fuel=49.86 n=0  … 49.71 n=15            (the reader's phys_fuel())
+```
+
+**Both functions are `physics_service.c`'s plain `phys_fuel()`/`phys_set_fuel()` over the
+single shared `g_car` — yet they see different cars in the same process.** The root: the
+physics globals are a **shared working state swapped per borrow** (the established pattern —
+`phys_state_use`/the pass code load a bot's state into `g_car`, act, save back, restore:
+`ai.c`'s save/load pairs, `ai_tick`'s `phys_state_use(b->car)`). Code that reads or writes
+"the player's fuel" through the plain `phys_*` functions **without its own borrow lands in
+whatever car's state was last loaded**:
+
+- **the reader defect**: `race_test_pit_line` reads `phys_fuel()` unbracketed → this run it
+  consistently saw a borrowed state (~49.9 declining — a rival's tank burning) while the
+  fill's write hit another;
+- **T15's write side** (the original "clobber"): the pittest's `phys_set_fuel(5.0)` likewise
+  landed unbracketed — the write and the read hit different states, which T15 recorded as
+  "overwritten within a frame";
+- **the burn's stale base** (guidance #21.1's premise) was a real third effect: the AI
+  pass's rescale from `pass->before` pulled a mid-tick fill back toward its pre-fill base —
+  **fixed in this branch** (`pass->fuel_gen` rebase; verified: the written value now persists
+  at ~10.8 with only the correct small burn, 10.84→10.74 over 24 samples, instead of being
+  yanked to ~49).
+
+**Check status per the pre-registration:** the writer's persistence — **PASS** (the fix
+verified). The primary check *as written* ("measured from the run's own log values") — still
+failing on the reader until the pittest's access is bracketed by the player's borrow; and
+this run's fill was a rival's legitimate stop (the player's own service never engaged:
+`state=none` throughout), so the player-service path needs the bracketed re-run.
+**Sub-check A** stands reproduced (the lane-waypoint seeding, `race_pits.c:344`); **sub-check
+B** still unexercised. The fix for the reader/writer determinism: bracket the pittest's
+fuel access with the established save/load borrow of the player's car (ai.c's pattern) —
+the next implementation step.

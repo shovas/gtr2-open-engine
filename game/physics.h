@@ -853,6 +853,10 @@ void phys_set_failure_scale(float s);
 int phys_dnf_reason(void);
 /* Pit stops. */
 float phys_fuel(void);
+/* T19 (the pit-service clobber fix): the count of the external fuel sets (the pit service's
+   writes) — a consumer that captured a fuel base before one rebases onto the new value instead
+   of pulling the fill back toward its stale base. */
+unsigned phys_fuel_set_gen(void);
 /* Engine start (spec_freins_moteur 2.6). The car is loaded with its engine stopped and the driver getting in starts
    it after StarterTiming (phys_place). phys_starter is the Starter key: the starter with its delay, if the engine is
    alive, has fuel and ignition, and the car has an OnboardStarter or stands in the pit lane. phys_engine_start

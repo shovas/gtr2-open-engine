@@ -42,6 +42,10 @@
 
 #include "ai_internal.h"
 
+/* T19 (the pit-service clobber fix): the external-fuel-set count, defined in physics_service.c —
+   declared here because the generated physrp.c defines every phys_* name physics.h declares. */
+unsigned phys_fuel_set_gen(void);
+
 /* g7: the mean of a car's two wake samples (world, m/s; spec_aero_joueur 10.4), index -1 the player's; read by the
    cockpit's vibration (spec_retros_cockpit 6) while the steps do not run. */
 void ai_wake_mean(int index, float out[3]) {
@@ -695,6 +699,7 @@ typedef struct CarPass {
     int is_sc, is_pl;
     PhysInput in;            /* its controller's inputs */
     float before;            /* its fuel before its passes */
+    unsigned fuel_gen;       /* T19: phys_fuel_set_gen() at the base's capture */
     uint64_t aip_c0, aip_c1; /* its cost's clocks: the pass's start and the end of its passes */
 } CarPass;
 
@@ -1620,6 +1625,7 @@ static void pass_run(CarPass *pass, const TickArgs *tick) {
     memcpy(b->prev, b->pos, sizeof(b->pos));
     b->prev_valid = 1;
     pass->before = b->fuel0;
+    pass->fuel_gen = phys_fuel_set_gen();
     /* The safety car meets the others with Safety Car Collidable, as an AI car; it takes nothing from them
        (spec_contact 16.7). */
     if (pass->is_sc && settings_value("Safety Car Collidable", 1.0f) < 1.0f) phys_set_rivals(0, 0);
@@ -1769,6 +1775,14 @@ static void pass_rules(CarPass *pass, const TickArgs *tick) {
            runs for slots 0 to 103 only, spec_replacements 8.1): broken under a caution it stays where it stands. */
         if (g_ai_crash && !pass->is_sc) crash_recovery(b);
         if (!pass->is_sc) bot_removal(b, tick->release);
+    }
+    /* T19: an external set (the pit service's fill) between the base's capture and here makes the
+       rescale pull the fill back toward the stale base (the clobber: fuel0-basis x small rate every
+       tick). Rebase onto the new value first — the fill then survives the tick and the rescale
+       continues correctly from the serviced level. */
+    if (pass->fuel_gen != phys_fuel_set_gen()) {
+        pass->before = phys_fuel();
+        pass->fuel_gen = phys_fuel_set_gen();
     }
     if ((pass->is_pl ? AV->burn1 : AV->burn) >= 0 && (pass->is_pl ? AV->burn1 : AV->burn) != 1.0f && pass->before > phys_fuel()) {
         phys_set_fuel(pass->before - (pass->before - phys_fuel()) * (pass->is_pl ? AV->burn1 : AV->burn));
