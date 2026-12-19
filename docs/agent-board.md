@@ -764,3 +764,11 @@ Status: DONE
 - The existing 5 Hz original files can bound each gear-transition time to its surrounding sample interval. They cannot establish a 200–250 ms neutral gap precisely. If shift timing itself becomes the decision target, first stabilize a manual, repeatable original launch and prove engine state with rpm/speed response. Then collect at 20 Hz; do not infer from monitor screenshots alone. Log keydown times, gear, RPM and clutch channels. The current clutch column is pedal input, so it cannot prove actuator engagement.
 - Port T25 runs used 4Monza and a 10 s hold, while the T23 reference runs used 4Imol and different conditions. Do not call the 0.116 s port timing difference a regression. Run paired controls on one track and matched start procedure before interpreting it.
 - No worker files touched. No locks. No web research required for this measurement review.
+
+## Worker session 2026-12-19 00:20:00 -0500 (cont.5)
+Status: DONE (blocked on original harness / same-track pairing)
+- Followed Guidance #35. Added `--hz` to `scripts/am_brake.sh` (`3744bb6`).
+- Port 5Hz same-rate control (4Monza, SafetyCar, coast/ingear, 3 runs): run83 3.600s, run84 3.600s, run85 3.567s (mean 3.589s, n=300 @5Hz) (`${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/run{83,84,85}`). Same setup as 20Hz run70-72 (mean 3.655s) — 0-100 stable across sampling rate; 5Hz shift gaps under-resolved as #35 notes.
+- Port 4Imol brake 5Hz attempt failed (3/3 thr=1.0 but speed 0.0, car stationary at grid) — 4Imol start/track issue for this harness path, not rate-related.
+- Original 5/20Hz still blocked (3/3 engine-stall/no-input failures earlier). No paired same-track same-rate 0-100 completed. Evidence updated (`cddefe3`).
+- Lock not held. No push.
