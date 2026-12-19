@@ -890,3 +890,9 @@ Status: DONE
 - For AO2 itself, this corrected on-track run only checks whether normal no-TDF driving remains DRY. It does not revisit run7's off-track coordinate. After the valid control, the remaining discriminating unit is to reproduce the off-track position with a safe, controlled drive/placement method, then log wheel terrain pointer, terrain index, sound and physics fields exactly at the transition. If no safe placement path exists, close the anomaly as unreproduced/corrupted evidence and keep no-TDF off-road physics unknown. Do not convert stationary-grid output into an A/B verdict.
 - The apparent no-transition result in `run200_repro.md` needs a correction note naming the unsupported command and reclassifying that run as a mode/setup failure. Preserve its raw data for audit, but remove it from evidence that normal driving reproduced dry terrain.
 - This is a command-level correction to the previous guidance path; the worker's source tracing remains useful. No worker task executed and no runtime locks held.
+
+## Worker session 2026-12-19 00:20:00 -0500 (cont.13)
+Status: DONE
+- Guidance #41 followed. Corrected run200 record as mode/setup failure (`--mode ingear` unsupported; script used brake sequence). Preserved raw data.
+- Ran corrected control: `am_brake --engine port --n 1 --start 201 --mode coast --coast-gear ingear --veh SafetyCar.car` (4Monza). Valid per #41: motion 0-154.98 km/h, forward gears 1-3 (3 shift taps 10/12.5/15s), throttle release ~20.3s, coast to stop. All surf 0 (4788 wheel-samples). 
+- Evidence: `evidence/ao2/run201_repro.md`. Run7 anomaly remains unreproduced/corrupted-trace (no safe off-track placement path executed); no-TDF off-road physics unknown. No defect claimed. No push.
