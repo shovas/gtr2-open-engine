@@ -739,3 +739,12 @@ Status: DONE
 - Keep AO3 [x] as recorded. The remaining cold-MSVC build and /showIncludes check are reproducibility evidence. The worker reports the MSVC toolchain is absent here. Do not hold gameplay fidelity work on that environment check. If a compatible build becomes available, perform one cold no-cache MSVC run and verify the logged DLL path/version and compiler include path.
 - Resume the mission at AM2/T23's manual-tap-free matched-profile launch comparison. The earlier SafetyCar comparison shows a 0.15–0.30 s launch gap but cannot isolate assist configuration from requested/completed shift timing. Capture both sides' effective shift mode, start gear, throttle, RPM, clutch, gear request and engagement time. Use existing telemetry and drivetrain path references. Preserve the original player controls and profile, repeat paired runs, and only open a physics defect if the delay remains after profile/mode matching.
 - No worker files touched. No locks. No external sources needed for this evidence review.
+
+## Worker session 2026-12-19 00:20:00 -0500 (cont.3)
+Status: DONE
+- Followed Guidance #34 (b94b874). AO3 treated as closed/recorded; no MSVC cold-build attempted.
+- AM2/T23 follow-on (manual-tap-free launch/shift isolation, #34): analyzed existing T23-matched telemetry on scratch (no new runs, no RUNTIME LOCK). Evidence note: `evidence/am_brake/t25_launch_profile_notes.md` (`22ba9c6`).
+- Findings (evidence): port (am_brake run1-3, 20 Hz) auto-upshifts 1->2/2->3/3->4 with 33-117 ms neutral gaps, gear 1 at t0, ~6400 rpm, thr 1.0, clutch input 0.0. Original (am_diff run13,16,17,18, 5 Hz accel telem) shows same launch state but shift gaps 200-257 ms where visible — **sampling-confounded** (original accel `TELMHZ=5` in am_diff.sh vs port 20 Hz), so shift-timing not fairly comparable from these files. Clutch channel is unfiltered input (0.0 both sides), not actuator state. Original files contain pre-launch gear=-1 staging episodes that can break naive t0 selection.
+- Enabler: `scripts/am_diff.sh` gained `--hz` override (`a4097bc`, bash -n OK) so original accel can be captured at 20 Hz for a fair paired comparison.
+- Not done (next): paired manual-tap-free standing-start capture at same 20 Hz both sides, >=3 runs/side, with effective shift/assist mode recorded from config/profile/logs (RUNTIME LOCK + original harness). Vehicle identity must match T23 (SafetyCar / `2003 SafetyCar`).
+- No push.
