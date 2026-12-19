@@ -372,7 +372,8 @@ for _gl_inc in \
   fi
 done
 if [ "${_gl_real:-0}" != "1" ]; then
-  log "WARN: real glslang 16.7.0 headers not found; using zinc stub (WRONG layout for runtime compile, AO3) — set a source with glslang/Include/glslang_c_interface.h"
+  log "ERROR: real glslang 16.7.0 headers not found; refusing to build with zinc stub (WRONG glslang_input_t layout => runtime compile produces no code, AO3). Provide glslang/Include/glslang_c_interface.h under one of: \$SCRATCH/glslangpkg/mingw64/include \$SCRATCH/vulkansdk/Include build/pc-linux/release/_deps/glslang-src \$SCRATCH/glslang"
+  exit 1
 fi
 
 # some code uses strings.h
