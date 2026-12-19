@@ -396,6 +396,9 @@ uint32_t *vk_spirv(const char *text, int stage, int hlsl, const char *entry, siz
     in.resource = &g_res;
     sh = p_glslang_shader_create(&in);
     if (!sh) {
+        pc_log("vulkan: shader create failed: stage=%d hlsl=%d entry='%s' text=%p in.code=%p &in=%p msg=0x%x res=%p ver=%d prof=%d spv=%d",
+               (int)st, hlsl, entry ? entry : "(null)", (void *)text, (void *)in.code, (void *)&in,
+               (unsigned)in.messages, (void *)in.resource, in.default_version, (int)in.default_profile, in.target_language_version);
         free(key);
         return 0;
     }
