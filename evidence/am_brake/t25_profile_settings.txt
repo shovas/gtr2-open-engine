@@ -1,0 +1,11 @@
+# Source: /tmp/open-gtr2/game-installs/GTR2Steam/UserData/Shovas/Shovas.PLR (captured 2026-12-19)
+# Relevant driving-aid / shift settings (T25 / Guidance #34)
+Antilock Brakes="2"
+Spin Recovery="0"
+Invulnerability="1"
+Stability Control="1"
+Auto Clutch="1"
+Shift Mode="3"
+Manual Shift Override Time="30.00000" // How long after a manual shift until auto shifting resumes (if auto-shifting is enabled)
+Auto Shift Override Time="0.00000" // How long after an automatic shift before user is allowed to manually shift
+Traction Control="1.75000" // Volume multiplier

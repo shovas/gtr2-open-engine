@@ -748,3 +748,9 @@ Status: DONE
 - Enabler: `scripts/am_diff.sh` gained `--hz` override (`a4097bc`, bash -n OK) so original accel can be captured at 20 Hz for a fair paired comparison.
 - Not done (next): paired manual-tap-free standing-start capture at same 20 Hz both sides, >=3 runs/side, with effective shift/assist mode recorded from config/profile/logs (RUNTIME LOCK + original harness). Vehicle identity must match T23 (SafetyCar / `2003 SafetyCar`).
 - No push.
+
+## Worker session 2026-12-19 00:20:00 -0500 (cont.4)
+Status: RUNNING
+- Claimed `docs/locks/runtime.lock` for AM2 T25 paired 20Hz manual-tap-free standing-start capture (SafetyCar).
+- Captured profile driving-aid settings from `GTR2Steam/UserData/Shovas/Shovas.PLR`: Shift Mode=3, Auto Clutch=1, ABS=2, Stability Control=1, Traction Control=1.75000, Spin Recovery=0, Invulnerability=1 (`evidence/am_brake/t25_profile_settings.txt`).
+- Port capture started (background): `am_diff.sh --engine port --n 3 --start 70 --mode accel --hz 20 --veh SafetyCar.car --veh-name "2003 SafetyCar"` (stdout `${TMPDIR:-/tmp}/open-gtr2/evidence/t25/port_accel.stdout`). Will run original 20Hz after port completes (one case at a time), then compare.
