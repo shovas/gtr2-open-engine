@@ -1803,6 +1803,9 @@ float ai_upshift_rpm(void);
    with gravity and the other efforts), the transmission, the solver (rows and free accelerations, M^-1 J and assembly,
    factorisation and substitution, reactions), the stages (with the repose and the ratio), after the step (wear,
    temperatures, head) and the collision pass. */
+/* T24 diagnostic: coast engine-state CSV (no behavior change). */
+extern int g_coast_diag;
+
 #ifdef PHYS_HARNESS
 double harness_us(void);
 #endif

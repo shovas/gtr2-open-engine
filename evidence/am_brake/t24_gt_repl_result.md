@@ -33,10 +33,10 @@ Valid original n=3: 1.500, 1.543, 1.480 s — mean **1.508 s**, sd 0.032, 95% CI
 
 Valid port n=3: 1.816, 1.850, 1.867 s — mean **1.844 s**, sd 0.026, 95% CI [1.780, 1.909].
 
-## Result
-- GT in-gear delta (port-orig)/orig = **+22.33%** (port 1.844 s vs orig 1.508 s) — port coasts much longer in gear.
-- SafetyCar reference (T7/T24): in-gear **+5.30%** (2.080 vs 1.975 s), neutral **+0.24%** (3.311 vs 3.303 s, CIs overlap).
-- **Interpretation:** The in-gear “port coasts longer” symptom reproduces on an ordinary GT car and is larger in magnitude (+22% vs +5.3%). Combined with T24 outcome (b) (neutral matched on SafetyCar => drivetrain/engine-braking, not aero/tyres), this points the next engine investigation at drivetrain/engine-braking drag (not aero/tyres). GT neutral was not run (would be a confirming follow-up); in-gear replication alone is consistent and does not contradict (b).
+## Result (INVALIDATED for engine attribution — gear confound)
+- Measured delta (as-run): port 1.844 s vs orig 1.508 s (+22.33%), but **gear was mismatched**: original ran the 165->145 window in **gear 3** (rpm ~7000->6300, mean ~6735; run34/36/37 telem) while port ran in **gear 4** (rpm ~6230->5470, mean ~5840; run12/14/16/20 telem). Higher gear = less engine braking = longer coast, which explains the delta direction/magnitude without an engine-physics difference.
+- SafetyCar reference (T7/T24): in-gear **+5.30%** (2.080 vs 1.975 s, original raw gear unverified), neutral **+0.24%** (3.311 vs 3.303 s, CIs overlap, gear 0 both sides). T24 (b) neutral match remains valid.
+- **Status:** CONFOUNDED. Do not use +22.33% as an engine delta. Rerun required with matched gear (force port gear 3, or match original's observed gear) before any engine attribution.
 
 ## Caveats
 - `--max-decel-kmhs 20` relaxed vs default 15 (GT3 in-gear decel exceeds 15 km/h/s on both sides); symmetric, documented.

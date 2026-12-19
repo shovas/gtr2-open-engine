@@ -26,3 +26,21 @@ Status: investigation only (no engine/physics change). Baseline evidence from T2
 - At 165 km/h (45.83 m/s) in 4th: rpm ~ v/r*overall*9.549 = ~6378 rpm. Coast t0 (Porsche36rs.eng) interpolated ~ -190 Nm.
 - Engine-braking-only decel ~ |t0|*overall/(r*m) ~ 190*4.809/(0.33*1300) ~ 2.13 m/s^2 = 7.7 km/h/s. Observed GT3 in-gear window total decel ~13.5 km/h/s (analyzer) so engine braking is ~57% of total; remaining ~5.8 km/h/s is aero+rolling+driveline friction (neutral SC measured ~6.1 km/h/s decel equivalent at similar band, different car).
 - This is a rough computed baseline (radius/mass approximate); a harness/log measuring actual gamma/te/omega/gear in-window would be the precise target.
+
+## Runtime measured baseline (GT3 port, 4Monza, 165->145 in-gear, run20 diag)
+- Diagnostic: `coastdiag` autotest word logs et,gear,gamma,eng_omega_rads,rpm,t0_Nm,te_Nm,ratio,throttle_in,speed_mps per mb_drive (no behavior change; g_coast_diag default 0). Build: `scripts/build_pc_linux.sh --mode release`.
+- Window (telem 165->145): et 21.883-23.683 (1.800s), v 164.05->144.47 km/h, 1368 diag samples, gear=4 ratio=4.81034 (36/29*31/8), throttle_in=0.000 throughout.
+- Measured: gamma mean=0.0282 (min 0.0265 max 0.0301), rpm mean=5813 (5443-6209), t0 mean=-159.80 Nm (-175.0..-142.7), te mean=-143.40 Nm (-156.9..-127.9). te/t0=0.897 (gamma floor costs 16.4 Nm = 10.3% of engine braking).
+- Gamma source confirmed by data: Porsche36rs.eng EngineBrakingMapRange=(0.0,0.00025,6) Setting=2 => v=0.0005; q=v*rpm/100=0.02906 @5813rpm => gamma=q/(1+q)=0.02824 (matches). Same mechanism applies to original (same car data) so this is not a port-vs-original delta by itself.
+- Remaining unexplained: ~22% longer in-gear coast on GT3 (+5.3% SafetyCar) after accounting for map. Next measured comparison: capture original-side equivalent (rpm/gear/speed vs time) to see if original achieves same rpm/decel per speed band, or instrument port for trans_friction/diff torque contribution in-window.
+
+## Critical confound found (2026-12-18 19:30 host)
+Comparing rpm/gear in the 165->145 in-gear window:
+- Original GT3 (run34/36/37, valid): **gear 3**, rpm ~7070->6296 (mean ~6735).
+- Port GT3 (run12/14/16/20): **gear 4**, rpm ~6230->5470 (mean ~5840), ratio 4.81034.
+
+The port was manually shifted to 4th (fixed Shift_Up taps); the original auto-shifted to 3rd during the same speed window. This is a gear/condition mismatch, not an engine-physics difference, and **confounds the T24 step2 +22.33% GT delta** (higher gear => lower rpm, less engine braking, longer coast). Step 2 must be treated as INVALID for engine attribution until rerun with matched gear.
+
+SafetyCar check: port in-gear T7 runs 1-3 are in gear 4 (rpm ~5430->4760, mean ~5090). Original T7 in-gear raw telem is missing (only committed numbers), so gear match is unverified for SC in-gear. SC neutral runs are gear 0 on both sides (valid). T24 outcome (b) rests on neutral match (valid) vs in-gear delta (gear-match unverified).
+
+**No engine change justified.** Next step: rerun GT in-gear with matched gear (force port to gear 3, or confirm original gear choice and match), then re-measure.

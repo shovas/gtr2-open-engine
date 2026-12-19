@@ -17,6 +17,9 @@
 #include "lang.h"
 #include "loadbar.h"
 #include "main_internal.h"
+
+/* T24 diagnostic: coast engine-state CSV (no behavior change). */
+int g_coast_diag = 0;
 #include "movie.h"
 #include "net.h"
 #include "netgate.h"
@@ -566,6 +569,10 @@ static void autotest_read_words_setup(const char *text) {
         /* The cameras' real frame time with it: the frames' own N/60 s, as the cameras' manager takes them in the car. */
         race_test_camera_frame(g_fixed_steps > 0 ? (float)g_fixed_steps / 60.0f : 0.0f);
         sky_post_test_frame(g_fixed_steps > 0 ? (float)g_fixed_steps / 60.0f : 0.0f);
+    }
+    {
+        /* T24 diagnostic: coast engine-state CSV (no behavior change). */
+        if (strstr(text, "coastdiag")) g_coast_diag = 1;
     }
 }
 

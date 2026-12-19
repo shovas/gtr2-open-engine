@@ -7,6 +7,9 @@
 #include "gamerand.h"
 
 #include "common.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include "deform.h"
 #include "mbody.h"
 #include "fsutil.h"
@@ -1496,6 +1499,37 @@ static void mb_eval(Car *c, const StepCtl *ctl, double clock) {
    -B (the brake: anti-dive through the arms), the housing (the axle, or the body) -q T_g of each driven wheel, the body
    z (T_e + F - T_g) of the turning parts, and on a driven rigid axle the driveshaft's torque taken off the axle about z
    and given to the body. */
+/* Diagnostic (T24 step2b): coast-window engine state log. No behavior change. */
+static FILE *g_coast_diag_fp;
+static int g_coast_diag_header;
+static void coast_diag_close(void) { if (g_coast_diag_fp) { fclose(g_coast_diag_fp); g_coast_diag_fp = NULL; } g_coast_diag_header = 0; }
+static void coast_diag_row(const Car *c, preal te) {
+    preal t0, d, ratio;
+    const char *p;
+    if (!g_coast_diag) return;
+    if (!g_coast_diag_fp) {
+        char path[512];
+        p = getenv("COAST_DIAG_PATH");
+        if (!p || !*p) p = "coast_diag.csv";
+        strncpy(path, p, sizeof(path) - 1);
+        path[sizeof(path) - 1] = 0;
+        g_coast_diag_fp = fopen(path, "w");
+        g_coast_diag_header = 0;
+        if (!g_coast_diag_fp) return;
+    }
+    if (!g_coast_diag_header) {
+        fprintf(g_coast_diag_fp, "et,gear,gamma,eng_omega_rads,rpm,t0_Nm,te_Nm,ratio,throttle_in,speed_mps,engine_brake_map\n");
+        g_coast_diag_header = 1;
+    }
+    engine_parts(c, c->pl_eng_omega, &t0, &d);
+    ratio = (c->gear != 0) ? trans_ratio(c, c->gear) : 0;
+    fprintf(g_coast_diag_fp, "%.4f,%d,%.6f,%.4f,%.2f,%.4f,%.4f,%.6f,%.4f,%.4f,%.8f\n",
+            (double)c->pl_sim_time, c->gear, (double)c->gamma, (double)c->pl_eng_omega,
+            (double)(c->pl_eng_omega * 9.549296585513721), (double)t0, (double)te, (double)ratio,
+            (double)g_throttle_in, (double)PR_SQRT(PDOT3(c->pl_vel, c->pl_vel)),
+            (double)c->engine_brake_map);
+}
+
 static void mb_drive(Car *c, const StepCtl *ctl, preal a) {
     MbCar *m = &g_mb;
     MbSys *s = &m->s;
@@ -1516,6 +1550,7 @@ static void mb_drive(Car *c, const StepCtl *ctl, preal a) {
         ti.tb[i] = ctl->tb[i];
     }
     ti.te = engine_torque(c, c->pl_eng_omega, c->gamma);
+    coast_diag_row(c, ti.te);
     ti.fr = trans_friction(c);
     trans_pass(c, a, &ti, &to);
     for (i = 0; i < 4; i++) {
