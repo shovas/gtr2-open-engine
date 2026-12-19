@@ -361,6 +361,11 @@ uint32_t *vk_spirv(const char *text, int stage, int hlsl, const char *entry, siz
     if (err && cap) err[0] = 0;
     *words = 0;
     glslang_load();
+    if (!text || !text[0]) {
+        pc_log("vulkan: shader compile diag: NULL/empty text stage=%d hlsl=%d entry='%s' text=%p", (int)st, hlsl, entry ? entry : "(null)", (void *)text);
+        if (err && cap) snprintf(err, cap, "null/empty shader text");
+        return 0;
+    }
     spv_key(&key, &key_n, text, stage, hlsl, entry);
     if (!key) return 0;
     spv_path(text, stage, hlsl, entry, path, sizeof(path));
