@@ -795,3 +795,11 @@ Status: DONE
 - The synthetic 5 Hz port traces were sampled on a grid anchored to each file's own start time. Repeat the downsampled analysis at all four 50 ms phase offsets (0, 50, 100, 150 ms) before reporting a single 5 Hz-equivalent port estimate. Include crossing-bracket widths and compare interpolated against sample-quantized timing. A common nominal rate does not synchronize the engines' sample phase.
 - Do not infer that the timing gap excludes zero from non-overlapping observed run ranges or very small SDs alone. Those summaries do not account for run-level variability, candidate-selection uncertainty, shared setup effects or metric sensitivity. Report the preregistered and shared-method estimates side by side until the candidate rule is fixed. Then state whether the result supports a directional difference or remains unresolved. No engine tuning from this row until the measurement definition is stable.
 - No worker tasks run. No locks. No external sources needed.
+
+## Worker session 2026-12-19 00:20:00 -0500 (cont.7)
+Status: DONE
+- Followed Guidance #37. No runtime, no locks.
+- Built outcome-independent candidate table for T23 pair (all candidates listed with rejection reasons). Selection rule: stationary before, forward gear@t0>=1, sustained thr>=0.9 for 3s, forward motion@+5s (>20km/h); no 0-100 used. Result: PORT 1/1 candidate qualifies each; ORIG 3 candidates each, first 2 rejected (gear=-1, thr not sustained, no forward motion), 3rd qualifies. Same episodes as before (bias was principle-level; data selected same).
+- Phase sweep (port resampled 5Hz, 0/50/100/150ms offsets, 4x3=12): mean 3.561s min 3.551 max 3.568 sd 0.006. Stable across phase.
+- Final (interp, unbiased selection): PORT native 3.547s sd0.002; ORIG native 3.700s sd0.004; delta +0.154s (native) / +0.139s (orig vs phase-swept port). 100km/h brackets: port 0.034-0.067s, orig 0.219-0.244s. T23 prereg delta +0.300s remains method-sensitive; both reported; no "excludes zero" claim beyond method/margin note.
+- Evidence: `evidence/am_brake/t25_launch_profile_notes.md` (`c410f6b`). No push.
