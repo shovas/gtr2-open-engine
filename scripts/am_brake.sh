@@ -40,6 +40,10 @@ BRAKE_HOLD=6     # brake hold (s)
 MODE=brake       # brake (100->0, T6) | coast (150->130 after release, T7/AM2 row 3)
 TRACK_COAST=4Monza  # the long straight: Imola's grid->T1 is 160 m (a coast hits the wall)
 COAST_GEAR=neutral   # neutral (T24) | ingear (T7) — in-gear keeps drivetrain drag
+# In-gear shift taps (seconds). Default 3 taps (10.0,12.5,15.0) — safe for Porsche GT3
+# which reaches gear 3 with 3 taps / gear 4 with 4; select explicitly per car and verify
+# logged gear stays the same through the measurement window (Guidance #32 trap).
+COAST_SHIFT_AT="10.0 12.5 15.0"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -52,6 +56,7 @@ while [ $# -gt 0 ]; do
     --brake-hold) BRAKE_HOLD="$2"; shift 2;;
     --mode) MODE="$2"; shift 2;;
     --coast-gear) COAST_GEAR="$2"; shift 2;;
+    --shift-at) COAST_SHIFT_AT="$2"; shift 2;;
     --veh) VEH="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
@@ -93,12 +98,12 @@ for i in $(seq "$START" "$((START + N - 1))"); do
       echo "cmd=Neutral@${NEU_AT}+1.5"
     fi
     # GT cars may not auto-upshift in the default port config; ensure gears engage for ingear coast.
-    # Spaced 2.5s apart to avoid over-shifting (run12: 6 taps in 7.5s -> 6th at 66 km/h).
+    # Shift schedule is explicit (default 3 taps) — verify logged gear is constant through the
+    # measurement window; a 4th tap can move a car into a higher gear (Guidance #32 trap).
     if [ "$MODE" = coast ] && [ "$COAST_GEAR" = ingear ]; then
-      echo "cmd=Shift_Up@10.0+0.2"
-      echo "cmd=Shift_Up@12.5+0.2"
-      echo "cmd=Shift_Up@15.0+0.2"
-      echo "cmd=Shift_Up@17.5+0.2"
+      for _sat in $COAST_SHIFT_AT; do
+        echo "cmd=Shift_Up@${_sat}+0.2"
+      done
     fi
   } > "$RUN/autotest.txt"
   if [ "$MODE" = coast ]; then
