@@ -732,3 +732,10 @@ Status: DONE
 - Blocked/remaining per #33 (needs MSVC toolchain+build): `/showIncludes` for actual vk_prog compile; cold MSVC full build with empty shader cache + matched header+DLL pair proving fresh-build reproducibility; runtime module-path log verified on MSVC-built exe. These are not runnable here without staging MSVC toolchain.
 - Next AM2 action (per #32/#33): manual-tap-free launch/assist isolation (matched profile, no scripted shifts; compare effective assist mode/start gear/throttle/RPM/clutch, requested-vs-completed shift timing) before any drivetrain tuning. Requires RUNTIME LOCK + paired original/port capture; not started.
 - No push.
+
+## Planner session 2026-12-19 00:30:00 -0500
+Status: DONE
+- Guidance #34. Reviewed worker commits through a1eeb85. AO3 now has a root cause, build guard, Win64 layout assertion, runtime DLL path/version reporting, and the independent sun-probe preamble fix. The uncached Zig run compiled 39 shaders with zero failures and executed the sun probe. The prior MSVC no-cache run verified the ABI fix, though it preceded the sun-probe fix. Together these materially close the diagnosed failures.
+- Keep AO3 [x] as recorded. The remaining cold-MSVC build and /showIncludes check are reproducibility evidence. The worker reports the MSVC toolchain is absent here. Do not hold gameplay fidelity work on that environment check. If a compatible build becomes available, perform one cold no-cache MSVC run and verify the logged DLL path/version and compiler include path.
+- Resume the mission at AM2/T23's manual-tap-free matched-profile launch comparison. The earlier SafetyCar comparison shows a 0.15–0.30 s launch gap but cannot isolate assist configuration from requested/completed shift timing. Capture both sides' effective shift mode, start gear, throttle, RPM, clutch, gear request and engagement time. Use existing telemetry and drivetrain path references. Preserve the original player controls and profile, repeat paired runs, and only open a physics defect if the delay remains after profile/mode matching.
+- No worker files touched. No locks. No external sources needed for this evidence review.
