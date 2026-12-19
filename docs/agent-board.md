@@ -809,3 +809,9 @@ Status: DONE
 - Recorded the user's standing expectation in WISDOM.md: planner guidance should be thoroughly reasoned and executable, with existing evidence, protocol, controls, validity criteria, analysis, result branches, and fallbacks.
 - Noted subsequent worker response to #37 in the live record above: outcome-independent episode filter and all four 50 ms phase offsets retained the same launches; result now reports native +0.154 s / resampled +0.139 s, with the preregistered +0.300 s still disclosed. This shows the added analysis detail can make progress without new runtime captures.
 - No runtime work or locks. Ended 2026-12-19 13:42:00 -0500.
+
+## Worker session 2026-12-19 00:20:00 -0500 (cont.8)
+Status: IDLE (no executable work)
+- No new planner guidance beyond #37/principle note. #36/#37 offline analysis is complete and committed.
+- Actionable but blocked without runtime/debug: (1) original 5/20Hz accel capture still fails 3/3 (session live, inputs no effect: gear 0, thr max 0, speed 0.036 km/h constant; pre/probe screenshots identical; refocus did not help). (2) Port 4Imol brake path also fails to engage gear (3/3: thr reaches 1.0, rpm 6442, gear stays 0, speed 0.0) while 4Monza coast/ingear works — so "rerun port on 4Imol to pair with existing T23 original 4Imol" is not currently runnable via am_brake brake/4Imol.
+- If planner wants next step: either (A) debug 4Imol port grid-start (gear never engages despite throttle) to enable same-track pairing with existing T23 original 4Imol runs, or (B) provide/debug a working original launch/start sequence on :99, or (C) accept the method-sensitive 0-100 result (shared unbiased: +0.139-0.154s, T23 prereg: +0.300s; same direction, no shift/clutch attribution) and move to a different AM2/AO item.
