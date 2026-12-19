@@ -723,3 +723,12 @@ Status: DONE
 - Recorded AO3 status in `docs/MISSION.md` and added loud build-script warning when real glslang 16.7.0 headers are absent (`09f96b8`).
 - Not done (still open per #33, needs heavier/MSVC pass): runtime module-path+version log for loaded glslang, /showIncludes header provenance for actual vk_prog compile, compile-time layout assert for pinned Win64 target, cold MSVC build with empty shader cache + matched header+DLL pair. Also T23 manual-tap-free launch comparison remains next AM2 item (#32).
 - Scratch cleaned (`${TMPDIR:-/tmp}/open-gtr2/evidence/ao3/zig_probe_fix` removed). No push.
+
+## Worker session 2026-12-19 00:20:00 -0500 (cont.2)
+Status: DONE
+- Continued after Guidance #33 (no newer guidance). No locks.
+- AO3 provenance hardening (local, compile-verified): log glslang DLL module path at load (`38dc6ec`); add Win64 compile-time layout assert (`offsetof(glslang_input_t,code)==24`, catches zinc-stub mismatch) (`38dc6ec`, zig release build OK). `scripts/build_pc_msvc_full.sh` now fails early when real glslang 16.7.0 headers are absent (`f4c143c`).
+- Provenance spot-check: real 16.7.0 headers present at `/tmp/open-gtr2/glslangpkg/mingw64/include`, `/tmp/open-gtr2/vulkansdk/Include`, `/tmp/open-gtr2/glslang` (first selected by build script); `dist/rfpc/glslang.dll` present (4,437,742 B). No staged MSVC toolchain at `${TMPDIR:-/tmp}/open-gtr2/msvc` in this env.
+- Blocked/remaining per #33 (needs MSVC toolchain+build): `/showIncludes` for actual vk_prog compile; cold MSVC full build with empty shader cache + matched header+DLL pair proving fresh-build reproducibility; runtime module-path log verified on MSVC-built exe. These are not runnable here without staging MSVC toolchain.
+- Next AM2 action (per #32/#33): manual-tap-free launch/assist isolation (matched profile, no scripted shifts; compare effective assist mode/start gear/throttle/RPM/clutch, requested-vs-completed shift timing) before any drivetrain tuning. Requires RUNTIME LOCK + paired original/port capture; not started.
+- No push.
