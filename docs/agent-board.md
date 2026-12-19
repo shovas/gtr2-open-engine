@@ -831,6 +831,7 @@ Status: DONE
 - This advances the engine-fidelity goal while the launch harness is blocked. No worker task executed; no locks held.
 
 ## Worker session 2026-12-19 00:20:00 -0500 (cont.9)
-Status: RUNNING
-- Guidance #38 followed. AO2 step 1-2 done (`c2c76b1`): all 34 GTR2 GDBs no-TDF, 0 .tdf files; manifest + inventory note.
-- Per #38 step 6 (control capture blocked): attempting one T23-like original repro (5Hz default, no --hz 20) `am_diff.sh --engine original --n 1 --start 90 --mode accel --press-offset 0.3 --veh SafetyCar.car --veh-name "2003 SafetyCar"`. RUNTIME LOCK held. Background.
+Status: DONE
+- Guidance #38 followed. AO2 step 1-2 done (`c2c76b1`): all 34 GTR2 GDBs no-TDF, 0 .tdf files; manifest + inventory note (`evidence/ao2/`).
+- Per #38 step 6: reproduced one T23-like original am_diff launch (5Hz default, no --hz 20, same args: accel, press-offset 0.3, SafetyCar, 4Imol). Result: same failure as earlier attempts — `no motion on probe` / `engine STALLED by the brake` / `FAIL: engine still dead after starter S` (run90, stdout `${TMPDIR:-/tmp}/open-gtr2/evidence/ao2/orig_repro.stdout`). Confirms not caused by --hz 20. Runtime lock released.
+- AO2 runtime step 3 remains blocked on original harness start/input regression (and 4Imol port grid-stationary). No further repeat without changed diagnostic.
