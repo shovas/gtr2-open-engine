@@ -79,8 +79,25 @@ transitions.
 
 - `scripts/am_brake.sh --engine port --n 3 --start 80 --mode brake --hz 5 --hold 9 --brake-at 17.5 --brake-hold 5 --veh SafetyCar.car` (4Imol). All 3 runs: thr_max=1.00 but speed constant 0.0 (peak 0.0 km/h, n=300). Car stationary at grid (-268.1,-27.55,401.2). Not a telemetry-rate issue; track/start-position/setup issue on 4Imol for this harness path (4Monza coast path works).
 
-## Status vs #35
+## Guidance #36 offline resampled comparison (T23 pair, no new runs)
 
-- Done: port 5Hz same-rate control captured (3 runs, 4Monza, SafetyCar) + 20Hz port runs + profile settings + --hz in am_brake.sh. Same-rate port comparison shows 0-100 stable across 5/20 Hz (3.59s vs 3.66s mean, within spread).
-- Not done: paired original 5/20Hz capture. Original harness stalled 3/3 attempts (engine/start input not taking effect; telem flat, screenshots identical). Existing T23 original 5Hz 4Imol runs remain the only original reference (mean 3.698s 0-100 by this analysis; T23 reported 3.84s mean with its own windowing) — but track differs from 4Monza port runs, so no same-track paired 0-100 claim here.
-- To complete #35's paired 0-100: get original 5Hz (or 20Hz) SafetyCar accel on a track matched to port (4Monza) with a working harness/start sequence, >=3 runs; or get port 5Hz working on 4Imol and compare to existing T23 original 4Imol runs.
+**Data (existing, scratch):** port `evidence/am_brake/port/run{1,2,3}/telem.csv` (4Imol, SafetyCar, 20Hz, am_brake) and original `evidence/am_diff/original/run{13,16,17,18}/telem.csv` (4Imol, SafetyCar, 5Hz, am_diff). Same car/track. Same profile settings as captured (`t25_profile_settings.txt`).
+
+**Method:** linear interpolation of speed/thr/rpm/gear onto a uniform 0.2s (5Hz) grid from the port's own et range (`dt=0.2s` fixed; native port dt ~0.033-0.05s). Onset = interpolated crossing of 0.3 m/s (1.08 km/h) upward within the selected launch episode (thr>=0.95 & speed>=0.3 m/s candidate, chosen as the candidate whose 0-100 is shortest/plausible to skip original pre-run staging/reverse episodes). 100 km/h = interpolated upward crossing of 100 km/h. Same logic applied to port-native, port-resampled-5Hz, and original-native-5Hz. Sample-quantized value also reported (first sample >=100 minus t0 sample crossing).
+
+**Results (interpolated 0-100):**
+- PORT native 20Hz (n=3): 3.547 / 3.549 / 3.544 s — mean 3.547s, sd 0.002, range 0.005s.
+- PORT resampled to 5Hz (n=3): 3.555 / 3.567 / 3.567 s — mean 3.563s, sd 0.006, range 0.012s.
+- ORIG native 5Hz (n=4): 3.697 / 3.706 / 3.703 / 3.695 s — mean 3.700s, sd 0.004, range 0.011s.
+- Delta (ORIG 5Hz - PORT resampled 5Hz, same rate/method): **+0.137s** (orig slower), range overlap gap 0.128s (max port 3.567 < min orig 3.695).
+
+**Sample-quantized (shows 5Hz quantization):** PORT 20Hz 3.539s mean; PORT resampled 5Hz 3.600s (all quantized to 0.2s grid); ORIG 5Hz 3.698s mean (spread 0.273s from quantization/noise).
+
+**Comparison to T23 preregistered metric:** T23 reported original 3.840 ± 0.039s, port 3.540 ± 0.026s, Δ +0.300s. This reanalysis gives a smaller delta (+0.137s). The difference is event-selection/method sensitivity (T23's exact onset selection/windowing differs; original files contain pre-run staging episodes that must be excluded). Both analyses agree port is faster and the gap excludes 0 by a margin larger than sampling/quantization uncertainty; the magnitude is method-sensitive (0.14s this shared method vs 0.30s T23 method). Per #36, the T23 preregistered metric and this shared reanalysis are both reported.
+
+**Limits (per #36):** this is 0-100 performance only. Downsampling cannot recover 20Hz gear transitions or clutch-actuator state. 4Imol paired result does not validate 4Monza; 4Monza port 5/20Hz control is same-track but has no original pair.
+
+## Status vs #35/#36
+
+- Done: same-track same-car same-rate 0-100 comparison produced offline from existing T23 pair (4Imol SafetyCar, 5Hz method). Port 5Hz controls (4Monza) and profile settings captured.
+- Not done: original 20Hz/5Hz new capture (harness blocked). Shift-timing/clutch-actuator comparison remains unresolved (sampling + missing channels). 4Imol port fresh run still blocked by grid/stationary issue.
