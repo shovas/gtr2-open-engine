@@ -54,14 +54,21 @@ transitions.
   meaning not established here (could be reverse-gear encoding or staging artifact). Does
   not affect the real launch window but is a trap for naive t0 selection.
 
-## Next step to satisfy #34
+## Port 20 Hz capture (this turn, executed)
 
-A new paired manual-tap-free standing-start capture at **same telemetry rate (20 Hz) on
-both sides**, same car/profile/track, no scripted shifts, repeated (>=3/side), with:
-- port: `am_diff.sh --engine port` (or brake harness equivalent) but ensure telemread hz=20
-  and record config/profile shift/assist settings in evidence.
-- original: equivalent capture with telemread hz=20 (am_diff original path uses 5 Hz for
-  accel; needs an explicit hz override or a dedicated capture).
-- compare: effective shift/assist mode (config), start gear, throttle/RPM/clutch trace,
-  gear transition timing (resolved at 20 Hz), and 0-100.
-This requires RUNTIME LOCK + original+port runtime. Not run in this turn.
+- Harness: `scripts/am_brake.sh --engine port --n 3 --start 70 --mode coast --coast-gear ingear --veh SafetyCar.car --hold 10` (20 Hz telemread). Track reported by harness: 4Monza. Profile: `UserData/Shovas/Shovas.PLR` (captured in `t25_profile_settings.txt`: Shift Mode=3 auto, Auto Clutch=1, ABS=2, Stability Control=1, Traction Control=1.75000, Spin Recovery=0, Invulnerability=1).
+- Runs (valid 0-100): run70 3.633s (peak 155.0 km/h), run71 3.617s, run72 3.716s (mean 3.655s). `am_brake.sh` parser reported `BAND_MISSING` for the 165->145 coast band (peak 155 < 165) — coast-metric failure only; 0-100/launch telem is valid (1197 samples each).
+- Launch signature (all 3): gear 0->1 at t0-0.35..0.37s, gear 1 at t0, rpm ~6400-6410, thr 1.00, clutch input 0.000, speed ~1.1-1.5 km/h at t0. t0+0.5s ~11-13 km/h rpm ~6340. t0+1.0s ~27-29 km/h rpm ~2400-2930. No scripted shifts.
+- Upshifts (auto, 20 Hz): 1->N->2 at ~57-59 km/h (t0+2.00..2.17s, gap 33-150ms, rpm ~4000-4350 -> 3313-3567). 2->N->3 at ~121 km/h (t0+4.55..4.73s, gap 50-150ms). Reached 155 km/h (no 4th recorded before release/peak in this window).
+- Compared to T23 port runs (am_brake run1-3, 4Imol, 0-100 mean 3.539s): 0-100 is +0.116s slower on mean here; shift points are earlier/lower-rpm (58 km/h / ~4000 rpm vs 83 km/h / ~6000 rpm). Same car/profile/auto-shift mode. Track differs (4Monza here vs 4Imol earlier) and hold differed; cause of shift-point difference not isolated (not claimed as regression).
+
+## Original 20 Hz capture (this turn, blocked)
+
+- Attempted: `scripts/am_diff.sh --engine original --n 1 --start 70 --mode accel --hz 20 --press-offset 0.3 --veh SafetyCar.car --veh-name "2003 SafetyCar"`.
+- Result: harness stall both attempts (run70, run71). Symptom: "engine STALLED by the brake — starter S (ignition still on)" then `FAIL: engine still dead after starter S`. GTR2 killed after each failure. No 20 Hz original telemetry produced.
+- Blocker: original GTR2 menu/engine-start harness flake in this environment/profile (not a port issue). Needs harness/start-sequence debug or a different capture path (e.g. manual/adjusted harness, or running from a known-good original state). Not resolved here.
+
+## Status vs #34
+
+- Done: profile shift/assist settings captured; port 20 Hz manual-tap-free 3-run capture completed with 0-100/launch/shift evidence; --hz enabler added.
+- Not done: paired original 20 Hz capture (blocked by harness stall). The sampling confound identified earlier remains: existing original accel telem is 5 Hz, so original-vs-port shift timing is not fairly comparable at 20 Hz yet.

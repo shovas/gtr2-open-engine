@@ -750,7 +750,9 @@ Status: DONE
 - No push.
 
 ## Worker session 2026-12-19 00:20:00 -0500 (cont.4)
-Status: RUNNING
-- Claimed `docs/locks/runtime.lock` for AM2 T25 paired 20Hz manual-tap-free standing-start capture (SafetyCar).
+Status: DONE (partial - original 20Hz blocked)
+- Claimed `docs/locks/runtime.lock` for AM2 T25 paired 20Hz manual-tap-free standing-start capture (SafetyCar); released after attempts.
 - Captured profile driving-aid settings from `GTR2Steam/UserData/Shovas/Shovas.PLR`: Shift Mode=3, Auto Clutch=1, ABS=2, Stability Control=1, Traction Control=1.75000, Spin Recovery=0, Invulnerability=1 (`evidence/am_brake/t25_profile_settings.txt`).
-- Port capture started (background): `am_diff.sh --engine port --n 3 --start 70 --mode accel --hz 20 --veh SafetyCar.car --veh-name "2003 SafetyCar"` (stdout `${TMPDIR:-/tmp}/open-gtr2/evidence/t25/port_accel.stdout`). Will run original 20Hz after port completes (one case at a time), then compare.
+- Port 20Hz capture (am_brake coast/ingear, 4Monza, SafetyCar, hold 12s) completed: run70 0-100=3.633s, run71 3.617s, run72 3.716s (mean 3.655s), peak 155 km/h, 1197 samples @20Hz (`${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/run{70,71,72}/telem.csv`). Coast-band parser reported BAND_MISSING (165->145) only; 0-100 telem valid. First attempt via `am_diff.sh --engine port` was invalid (peak 7.2 km/h, player stationary) and removed.
+- Original 20Hz capture blocked: `am_diff.sh --engine original --n 1 --start 70/71 --mode accel --hz 20 --press-offset 0.3 --veh SafetyCar.car --veh-name "2003 SafetyCar"` failed twice with `engine STALLED by the brake — starter S` / `engine still dead after starter S` (harness flake). No original 20Hz telem produced.
+- Evidence updated: `evidence/am_brake/t25_launch_profile_notes.md`. Remaining for #34: original 20Hz paired capture (or harness fix/alternate path) for fair shift-timing comparison. Lock released.
