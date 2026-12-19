@@ -349,6 +349,28 @@ typedef struct glslang_resource_s {
 static inline const glslang_resource_t* glslang_default_resource(void){ static glslang_resource_t r; return &r; }
 #endif
 H
+# Prefer real glslang 16.7.0 headers (matching shipped glslang.dll) over the stub.
+# The stub's glslang_input_t layout differs (code offset 40 vs real 24) which makes
+# the real DLL read code=NULL => "produces no code" at runtime (AO3 root cause).
+for _gl_inc in \
+  "$SCRATCH/glslangpkg/mingw64/include" \
+  "$SCRATCH/vulkansdk/Include" \
+  "$ROOT_DIR/build/pc-linux/release/_deps/glslang-src" \
+  "$SCRATCH/glslang"; do
+  if [ -f "$_gl_inc/glslang/Include/glslang_c_interface.h" ]; then
+    mkdir -p "$ZINC/glslang/Include" "$ZINC/glslang/Public" "$ZINC/glslang/MachineIndependent"
+    # copy full glslang include surface (c_interface pulls in c_shader_types etc.)
+    for _d in Include Public MachineIndependent; do
+      if [ -d "$_gl_inc/glslang/$_d" ]; then
+        mkdir -p "$ZINC/glslang/$_d"
+        cp -f "$_gl_inc/glslang/$_d/"*.h "$ZINC/glslang/$_d/" 2>/dev/null || true
+      fi
+    done
+    log "glslang headers: real ($_gl_inc)"
+    break
+  fi
+done
+
 # some code uses strings.h
 cat > "$ZINC/strings.h" <<'H'
 #ifndef _STRINGS_H
