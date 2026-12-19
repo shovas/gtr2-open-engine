@@ -367,9 +367,13 @@ for _gl_inc in \
       fi
     done
     log "glslang headers: real ($_gl_inc)"
+    _gl_real=1
     break
   fi
 done
+if [ "${_gl_real:-0}" != "1" ]; then
+  log "WARN: real glslang 16.7.0 headers not found; using zinc stub (WRONG layout for runtime compile, AO3) — set a source with glslang/Include/glslang_c_interface.h"
+fi
 
 # some code uses strings.h
 cat > "$ZINC/strings.h" <<'H'
