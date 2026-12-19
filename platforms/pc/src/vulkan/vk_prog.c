@@ -38,6 +38,7 @@
 #include <windows.h>
 
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,6 +54,14 @@
 #define GL_DECL(f) static __typeof__(&f) p_##f;
 GLSLANG_FUNCS(GL_DECL)
 #undef GL_DECL
+
+/* AO3: real glslang 16.7.0 Win64 C interface has glslang_input_t.code at
+ * offset 24. The zinc stub had it at 40, making the real DLL read code=NULL.
+ * Catch stub/wrong-header layout at compile time on the pinned Win64 target. */
+#ifdef _WIN64
+typedef char opengtr2_glslang_input_layout_check[
+    (offsetof(glslang_input_t, code) == 24) ? 1 : -1];
+#endif
 
 static int g_glslang = -1; /* -1 not tried, 0 missing, 1 loaded */
 static char g_glslang_version[64];
@@ -228,9 +237,18 @@ static int glslang_load(void) {
     p_glslang_initialize_process();
     {
         glslang_version_t v;
+        char mpath[512];
+        mpath[0] = 0;
+#ifdef _WIN32
+        {
+            DWORD n = GetModuleFileNameA(m, mpath, (DWORD)sizeof(mpath));
+            if (n == 0 || n >= sizeof(mpath)) mpath[0] = 0;
+        }
+#endif
         p_glslang_get_version(&v);
         snprintf(g_glslang_version, sizeof(g_glslang_version), "glslang %d.%d.%d%s%s", v.major, v.minor, v.patch, v.flavor && v.flavor[0] ? "-" : "",
                  v.flavor ? v.flavor : "");
+        if (mpath[0]) pc_log("vulkan: glslang module: %s", mpath);
     }
     resources();
     pc_log("vulkan: %s loaded (programs written as GLSL and mods' HLSL made into SPIR-V at run time)", g_glslang_version);
