@@ -57,9 +57,11 @@ Analyzer: `--gear-mode ingear --max-decel-kmhs 20` (same as before).
 | 25 | 1.483 | 164.0 | 144.7 | 3 | 6725 | 13.085 | 0.9996 | no | v0<164.5 boundary |
 | 26 | 1.484 | 164.3 | 145.0 | 3 | 6743 | 13.089 | 0.9996 | no | v0<164.5 boundary |
 | 27 | 1.517 | 164.9 | 145.0 | 3 | 6746 | 13.115 | 0.9996 | yes | ok |
+| 28 | 1.533 | 164.2 | 144.2 | 3 | 6730 | 13.030 | 0.9997 | no | v0<164.5 boundary |
+| 29 | 1.567 | 165.0 | 144.5 | 3 | 6706 | 13.114 | 0.9996 | yes | ok |
 
-Strict-valid (n=2): 1.550, 1.517 (mean 1.534). All 6 (same gear/rpm, in-family, v0 boundary-only rejects): mean **1.511 s** (min 1.483 max 1.550). Original gear-3 strict-valid (n=3): 1.500, 1.543, 1.480 mean **1.508 s**.
+Strict-valid (n=3): 1.550, 1.517, 1.567 mean **1.545 s** (sd 0.025, 95% CI [1.482,1.608]). All 8 in-family (gear 3, rpm ~6730): mean **1.521 s** (sd 0.029). Original gear-3 strict-valid (n=3): 1.500, 1.543, 1.480 mean **1.508 s** (sd 0.032, 95% CI [1.428,1.588]).
 
-**Matched-gear delta (GT3, gear 3): +0.2% to +1.7% depending on subset; effectively 0% (means 1.511 vs 1.508).** This confirms the +22.33% was caused by gear mismatch (port gear 4 vs original gear 3), not engine/drivetrain physics.
+**Matched-gear delta (GT3, gear 3): strict +2.45% (1.545 vs 1.508, CIs overlap heavily); all-in-family +0.87%.** Both are within noise and far below the gear-confounded +22.33% (and below SC in-gear +5.30% whose original gear was unverified). This confirms the +22.33% was caused by gear mismatch (port gear 4 vs original gear 3), not engine/drivetrain physics.
 
-**Engine-fix conclusion:** no drivetrain/engine-braking fix justified for GT3 in-gear coast once gear is matched. The port matches original within noise on this case.
+**Engine-fix conclusion:** no drivetrain/engine-braking fix justified for GT3 in-gear coast once gear is matched. Port matches original within noise. SC in-gear +5.30% (T7) remains unverified for gear match (original raw missing) — treat as inconclusive, not an engine-fix target.
