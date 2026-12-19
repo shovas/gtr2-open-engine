@@ -401,12 +401,23 @@ uint32_t *vk_spirv(const char *text, int stage, int hlsl, const char *entry, siz
         p_glslang_shader_set_source_entry_point(sh, entry ? entry : "main");
     }
     g_compiled++;
-    if (!p_glslang_shader_preprocess(sh, &in) || !p_glslang_shader_parse(sh, &in)) {
-        if (err && cap) snprintf(err, cap, "%s", p_glslang_shader_get_info_log(sh));
-        p_glslang_shader_delete(sh);
-        free(key);
-        g_failed++;
-        return 0;
+    {
+        int pre_ok = p_glslang_shader_preprocess(sh, &in);
+        int parse_ok = pre_ok ? p_glslang_shader_parse(sh, &in) : 0;
+        if (!pre_ok || !parse_ok) {
+            const char *ilog = p_glslang_shader_get_info_log(sh);
+            size_t tlen = text ? strlen(text) : 0;
+            pc_log("vulkan: shader compile diag: stage=%d hlsl=%d pre=%d parse=%d entry='%s' text=%p len=%lu msg=0x%x res=%p ver=%d/%d spv=%d log='%s'",
+                   (int)st, hlsl, pre_ok, parse_ok, entry ? entry : "(null)", (void *)text,
+                   (unsigned long)tlen, (unsigned)in.messages, (void *)in.resource,
+                   in.default_version, (int)in.default_profile, in.target_language_version,
+                   ilog ? ilog : "(null)");
+            if (err && cap) snprintf(err, cap, "%s", ilog ? ilog : "");
+            p_glslang_shader_delete(sh);
+            free(key);
+            g_failed++;
+            return 0;
+        }
     }
     pr = p_glslang_program_create();
     p_glslang_program_add_shader(pr, sh);
