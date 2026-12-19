@@ -21,6 +21,8 @@ typedef struct GlslText {
 void glsl_put(GlslText *s, const char *fmt, ...);
 /* What every program shares: buffer references to the parameter blocks, the push constants, the bindless maps. */
 void glsl_prelude(GlslText *s, int fragment, int basic);
+/* SSR/WMV march defines required by k_sun_funcs (wet-march preamble). */
+void glsl_put_wet_march(GlslText *s);
 /* The sun shadows' reading (sun_term and the functions it calls), for the programs of the screen's passes. */
 extern const char k_sun_funcs[];
 

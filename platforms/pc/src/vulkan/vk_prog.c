@@ -1638,6 +1638,7 @@ VkPipeline vk_probe_pipeline(void) {
     if (!module_of(s.p, 0, "the sun's probe", &g_probe_vs, 0, 0)) g_probe_failed = 1;
     s.n = 0;
     glsl_prelude(&s, 1, 0);
+    glsl_put_wet_march(&s); /* SSR_STEPS/WMV_* required by k_sun_funcs */
     glsl_put(&s, "%s", k_sun_funcs);
     glsl_put(&s, "layout(location = 0) out vec4 outColor;\n"
             "void main() {\n"

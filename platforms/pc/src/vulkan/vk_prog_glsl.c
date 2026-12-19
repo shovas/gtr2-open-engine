@@ -1044,7 +1044,7 @@ static const char k_car_rain[] =
    steps, each step's growth and its addition. ~Wet Reflection Steps keeps every k-th place of the full march (28 steps,
    t' = 1.3 t + 0.12; the mirror view's 24, t' = 1.35 t + 0.1): k steps at once, t' = g^k t + a (g^k - 1) / (g - 1),
    as far with fewer reads. */
-static void put_wet_march(GlslText *s) {
+void glsl_put_wet_march(GlslText *s) {
     float want = port_value(PORT_WET_REFLECTION_STEPS);
     int k = want > 0.0f && want <= 7.0f ? 4 : want > 0.0f && want <= 14.0f ? 2 : 1;
     double g1 = pow(1.3, k), g2 = pow(1.35, k);
@@ -1054,7 +1054,7 @@ static void put_wet_march(GlslText *s) {
 
 static void put_sun_funcs(GlslText *s) {
     const char *at = sky_true_cloud_shadows_on() ? strstr(k_sun_funcs, k_cloud_one) : 0;
-    put_wet_march(s);
+    glsl_put_wet_march(s);
     if (g_text_rain) {
         /* the text with the rain on the cars: car_rain before sun_wet_in, its call at its head */
         size_t cap = sizeof(k_sun_funcs) + sizeof(k_cloud_disc) + sizeof(k_car_rain) + sizeof(k_wet_first_rain) + 64;
