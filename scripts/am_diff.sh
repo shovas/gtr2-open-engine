@@ -898,6 +898,9 @@ PYEOF
         && say "run $i: WARNING prompt still visible"
     fi
 
+    # refocus before key input (monitor/crop/OCR can let focus drift; without focus
+    # the probe keys do nothing and telemetry stays flat -> false "engine dead")
+    timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     # --- engine ensure BEFORE view search (a lit dash needs the engine): short probe tap;
     #     brake back to standstill if it moved, ignition+starter if it didn't ---
     orig_shot "$EV/original/run${i}_pre.png"

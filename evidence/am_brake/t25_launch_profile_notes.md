@@ -64,9 +64,10 @@ transitions.
 
 ## Original 20 Hz capture (this turn, blocked)
 
-- Attempted: `scripts/am_diff.sh --engine original --n 1 --start 70 --mode accel --hz 20 --press-offset 0.3 --veh SafetyCar.car --veh-name "2003 SafetyCar"`.
-- Result: harness stall both attempts (run70, run71). Symptom: "engine STALLED by the brake — starter S (ignition still on)" then `FAIL: engine still dead after starter S`. GTR2 killed after each failure. No 20 Hz original telemetry produced.
-- Blocker: original GTR2 menu/engine-start harness flake in this environment/profile (not a port issue). Needs harness/start-sequence debug or a different capture path (e.g. manual/adjusted harness, or running from a known-good original state). Not resolved here.
+- Attempted: `scripts/am_diff.sh --engine original --n 1 --start 70/71/72 --mode accel --hz 20 --press-offset 0.3 --veh SafetyCar.car --veh-name "2003 SafetyCar"`.
+- Result: harness stall all 3 attempts (run70,71,72). Symptom: `engine STALLED by the brake — starter S (ignition still on)` then `FAIL: engine still dead after starter S`. GTR2 killed after each failure. No 20 Hz original telemetry produced.
+- Diagnosis (run71): telemread captured 2794 rows over ~22s but speed constant 0.036 km/h, gear 0, thr max 0.0; `run71_pre/probe/indrive/monitor` screenshots pixel-identical (compare AE 0). Monitor OCR shows "RETTIFILO / MONZA GP (2004)" (session was live on monitor page). Inputs did not take effect. A refocus-before-probe fix was added to `scripts/am_diff.sh` (harmless robustness) but run72 failed with the same symptom.
+- Blocker: original GTR2 accel harness could not produce a driving run in this environment/profile (engine/start/input state). Needs manual/debugged capture path or harness fix beyond refocus. Not resolved here.
 
 ## Status vs #34
 
