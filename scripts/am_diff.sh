@@ -31,6 +31,7 @@ export COAST_GEAR
 # circle at the adhesion limit (pre-registration evidence/am_brake/t17_preregister.md).
 CORNER_ACC=5.5 CORNER_STEER_AT=15.5 CORNER_STEER_HOLD=4
 TELMHZ=5     # telemread rate: accel's legacy 5 Hz; brake measures from the map at 20 Hz
+TELMHZ_SET=0 # 1 when --hz explicitly set (overrides mode default)
 
 D=:99
 TRACK=4Imol
@@ -352,13 +353,15 @@ while [ $# -gt 0 ]; do
     --analyze-coast) shift; analyze_coast "$@"; exit $?;;  # T24: the neutral-coast window, no game runs
     --veh) VEH="$2"; shift 2;;                  # the .car BOTH sides race (M2 same-content)
     --veh-name) VEH_NAME="$2"; shift 2;;        # its telemetry display name, asserted on the original
+    --hz) TELMHZ="$2"; TELMHZ_SET=1; shift 2;;  # telemread sample rate (default 5 accel, 20 brake/coast)
     --report) ENGINE=report; shift;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
 export COAST_GEAR
-[ "$MODE" != accel ] && TELMHZ=20   # brake AND coast measure from the map at 20 Hz
-                                   # (matched precision with the port's am_brake.sh)
+if [ "$TELMHZ_SET" = 0 ] && [ "$MODE" != accel ]; then
+  TELMHZ=20   # brake AND coast measure from the map at 20 Hz (matched precision with the port's am_brake.sh)
+fi
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
