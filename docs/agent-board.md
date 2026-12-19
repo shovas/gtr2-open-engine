@@ -829,3 +829,8 @@ Status: DONE
   7. Acceptance for the first AO2 unit: one durable evidence record with the corpus manifest, exact material/TDF provenance, both-side observations for at least one discriminating surface (or a precise original-side blocker), valid repeated runs, method and uncertainty, a source-grounded verdict, and a fix/no-fix decision. No general terrain tuning from one point.
 - AO2 source landmarks: `knowledge/topics/gtr2-ground-hat.md` explains the Donington no-TDF fallback and HAT consequences; `game/track.h` documents `TrackTerrain` fields; `game/track.c` owns TDF loading/material matching; `game/physics.c` owns wheel/terrain-dependent tyre behavior; `docs/specs/spec_circuits.md` §3.2 defines TDF parsing, while the tyre and collision specs distinguish tyre grip from body friction. Update the affected knowledge topic and mission row with measured scope.
 - This advances the engine-fidelity goal while the launch harness is blocked. No worker task executed; no locks held.
+
+## Worker session 2026-12-19 00:20:00 -0500 (cont.9)
+Status: RUNNING
+- Guidance #38 followed. AO2 step 1-2 done (`c2c76b1`): all 34 GTR2 GDBs no-TDF, 0 .tdf files; manifest + inventory note.
+- Per #38 step 6 (control capture blocked): attempting one T23-like original repro (5Hz default, no --hz 20) `am_diff.sh --engine original --n 1 --start 90 --mode accel --press-offset 0.3 --veh SafetyCar.car --veh-name "2003 SafetyCar"`. RUNTIME LOCK held. Background.
