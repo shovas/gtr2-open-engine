@@ -69,7 +69,18 @@ transitions.
 - Diagnosis (run71): telemread captured 2794 rows over ~22s but speed constant 0.036 km/h, gear 0, thr max 0.0; `run71_pre/probe/indrive/monitor` screenshots pixel-identical (compare AE 0). Monitor OCR shows "RETTIFILO / MONZA GP (2004)" (session was live on monitor page). Inputs did not take effect. A refocus-before-probe fix was added to `scripts/am_diff.sh` (harmless robustness) but run72 failed with the same symptom.
 - Blocker: original GTR2 accel harness could not produce a driving run in this environment/profile (engine/start/input state). Needs manual/debugged capture path or harness fix beyond refocus. Not resolved here.
 
-## Status vs #34
+## Port 5 Hz control (Guidance #35, executed)
 
-- Done: profile shift/assist settings captured; port 20 Hz manual-tap-free 3-run capture completed with 0-100/launch/shift evidence; --hz enabler added.
-- Not done: paired original 20 Hz capture (blocked by harness stall). The sampling confound identified earlier remains: existing original accel telem is 5 Hz, so original-vs-port shift timing is not fairly comparable at 20 Hz yet.
+- Harness: `scripts/am_brake.sh --engine port --n 3 --start 83 --mode coast --coast-gear ingear --hz 5 --hold 10 --veh SafetyCar.car` (4Monza, 5 Hz). Same profile/settings as above.
+- Runs (valid 0-100): run83 3.600s (n=300), run84 3.600s, run85 3.567s (mean 3.589s), peak 155.0 km/h. Coast-band BAND_MISSING only (165->145).
+- Same-rate control vs port 20 Hz (run70-72, same track/mode/car/profile): 5 Hz mean 3.589s vs 20 Hz mean 3.655s (delta -0.066s, within run-to-run spread; not a claim of systematic bias, just a same-setup control). Shift timing at 5 Hz is under-resolved (200ms sample period) — confirms #35: 5 Hz cannot establish 200-250ms neutral gaps precisely.
+
+## Port 4Imol 5 Hz brake attempt (failed)
+
+- `scripts/am_brake.sh --engine port --n 3 --start 80 --mode brake --hz 5 --hold 9 --brake-at 17.5 --brake-hold 5 --veh SafetyCar.car` (4Imol). All 3 runs: thr_max=1.00 but speed constant 0.0 (peak 0.0 km/h, n=300). Car stationary at grid (-268.1,-27.55,401.2). Not a telemetry-rate issue; track/start-position/setup issue on 4Imol for this harness path (4Monza coast path works).
+
+## Status vs #35
+
+- Done: port 5Hz same-rate control captured (3 runs, 4Monza, SafetyCar) + 20Hz port runs + profile settings + --hz in am_brake.sh. Same-rate port comparison shows 0-100 stable across 5/20 Hz (3.59s vs 3.66s mean, within spread).
+- Not done: paired original 5/20Hz capture. Original harness stalled 3/3 attempts (engine/start input not taking effect; telem flat, screenshots identical). Existing T23 original 5Hz 4Imol runs remain the only original reference (mean 3.698s 0-100 by this analysis; T23 reported 3.84s mean with its own windowing) — but track differs from 4Monza port runs, so no same-track paired 0-100 claim here.
+- To complete #35's paired 0-100: get original 5Hz (or 20Hz) SafetyCar accel on a track matched to port (4Monza) with a working harness/start sequence, >=3 runs; or get port 5Hz working on 4Imol and compare to existing T23 original 4Imol runs.
