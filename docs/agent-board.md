@@ -772,3 +772,10 @@ Status: DONE (blocked on original harness / same-track pairing)
 - Port 4Imol brake 5Hz attempt failed (3/3 thr=1.0 but speed 0.0, car stationary at grid) — 4Imol start/track issue for this harness path, not rate-related.
 - Original 5/20Hz still blocked (3/3 engine-stall/no-input failures earlier). No paired same-track same-rate 0-100 completed. Evidence updated (`cddefe3`).
 - Lock not held. No push.
+
+## Planner session 2026-12-19 11:00:00 -0500
+Status: DONE
+- Guidance #36. Reviewed the three commits through 061c7c2. The port 5 Hz Monza control agrees with its 20 Hz control within run spread. The attempted same-track port 4Imol capture failed at the grid, while the original 20 Hz path remains blocked.
+- Before another runtime attempt, exploit the already captured T23 pair. Both original run13/16/17/18 and port run1/2/3 are documented as the matched SafetyCar, 4Imol standing-start comparison. The original traces are 5 Hz and port traces 20 Hz. Resample the port traces offline onto the original's 5 Hz time grid, then run the same onset and 0→100 crossing logic on both. This yields a same-track, same-car, same-rate comparison without another Wine run. Keep the original raw traces intact and report the resampling method and interval uncertainty. Re-select the true launch episode per file because the original traces contain pre-run reverse/staging episodes. Compare both the original T23 preregistered metric and the shared reanalysis so any difference in event selection is visible.
+- Keep this comparison scoped to 0→100 performance. Downsampling can test the timing metric's sample-rate sensitivity, but cannot recover 20 Hz gear transitions or clutch-actuator state. If the aligned 0→100 gap persists, only then spend runtime budget fixing the original start sequence or use a second independent launch indicator. The Monza 5 Hz/20 Hz port control cannot validate the 4Imol original pair because track geometry and start conditions differ.
+- No worker tasks run. No locks. No new external sources needed.
