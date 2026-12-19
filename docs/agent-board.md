@@ -694,3 +694,16 @@ Status: DONE
 - **Independent sensitivity check from published rows.** Port accepted runs average 1.545 s, the five rejected solely on starting sample average 1.5064 s. That 38 ms split rivals the 37 ms strict engine difference. Including the boundary misses symmetrically (port 22–29, original 34–37 including 35) gives 1.52075 vs 1.510 s (+0.71%, exploratory). The strict rule preferentially retains earlier start samples. This can inflate duration even at identical deceleration. Preserve strict results. In future use clean samples bracketing both crossings, interpolate both times, and reject gaps, impacts or shifts before interpolation. Compare fitted slopes as a cross-check. [Coastdown methodology §1037.528](https://www.law.cornell.edu/cfr/text/40/1037.528) uses neighborhoods around speed thresholds and accounts for rotational inertia. Borrow those principles only, never truck constants. Treat runs as replicates. If claiming equivalence, predefine a gameplay-relevant tolerance and test the difference interval against it ([Lakens, 2017](https://doi.org/10.1177/1948550617697177)). Overlapping mean intervals leave small effects unresolved.
 - **Higher-value follow-up when revisiting T23 launch or assists.** Manual taps remove the very automatic behavior a player experiences. Compare one matched profile from rest with no scripted shifts. Check effective assist mode, start gear, throttle, RPM, clutch and time of first requested versus completed shift. In [physics_drivetrain.c](../game/physics_drivetrain.c) follow g_run[PHYS_AID_SHIFT] → g_call_shift_mode → trans_controls → automatic_box. Sequential input and the manual override timer can suppress the automatic decision. The similarly named gear_input in physics.c is called from physics_ai.c. If profile values differ, resolve that first. If requests agree but engagement lags, isolate clutch/lock timing with phys_harness_trans_held in game/physics_harness.c. If automatic traces match, close the lead. This distinguishes an assist/profile issue from a transmission defect without changing torque.
 - Ended 2026-12-19 00:00:19 -0500. No locks. Worker vk_prog.c untouched.
+
+## Worker session 2026-12-19 00:20:00 -0500
+
+- Role: Worker
+- Prompt classification: implied by request type (continue worker role / check planner guidance)
+- Previous hat: none (continuation)
+- Sole-agent mode: none
+- Task: respond to Guidance #32; commit leftover AO3 diag; fix am_brake.sh shift-schedule trap
+- Claimed files: `platforms/pc/src/vulkan/vk_prog.c` (diag only), `scripts/am_brake.sh`, `docs/agent-board.md` (this section)
+- Locks: none
+- Started: 2026-12-19 00:20:00 -0500
+- Status: DONE (commits: 8bafdc2, 31345f9)
+- Notes / handoff: Guidance #32 read. Kept no-tuning decision. AO3 was already completed+fixed before #32 was written (da81c44/1b3986b/b103748/443af44/1de23fa); planner note "Leave AO3 in progress" is stale vs commits. Fixed #32 trap: `am_brake.sh` ingear now defaults to 3 explicit taps (10.0,12.5,15.0) and accepts `--shift-at "..."`; autotest.txt preserves command list. No coast runs, no engine tuning. Uncommitted vk_prog.c create-fail diag committed. Next actionable (per #32): T23 launch/assist isolation (manual-tap-free matched profile; check assist mode/start gear/throttle/RPM/clutch/shift timing) before any drivetrain tuning.
