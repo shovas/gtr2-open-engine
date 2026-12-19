@@ -44,3 +44,22 @@ The port was manually shifted to 4th (fixed Shift_Up taps); the original auto-sh
 SafetyCar check: port in-gear T7 runs 1-3 are in gear 4 (rpm ~5430->4760, mean ~5090). Original T7 in-gear raw telem is missing (only committed numbers), so gear match is unverified for SC in-gear. SC neutral runs are gear 0 on both sides (valid). T24 outcome (b) rests on neutral match (valid) vs in-gear delta (gear-match unverified).
 
 **No engine change justified.** Next step: rerun GT in-gear with matched gear (force port to gear 3, or confirm original gear choice and match), then re-measure.
+
+## Matched-gear rerun (GT3 port, 3 Shift_Up taps => gear 3, rpm ~6730)
+Config: 3 taps (10.0/12.5/15.0s) gives gear 3 in 165->145 window (matches original gear 3, rpm mean ~6735).
+Analyzer: `--gear-mode ingear --max-decel-kmhs 20` (same as before).
+
+| run | dur s | v0 | v1 | gear | rpm mean | decel kmh/s | r2 | valid | reason |
+|---:|---:|---:|---:|:---:|---:|---:|---:|:---:|---|
+| 22 | 1.516 | 164.4 | 144.6 | 3 | 6734 | 13.063 | 0.9997 | no | v0<164.5 boundary |
+| 23 | 1.550 | 164.8 | 144.5 | 3 | 6734 | 13.083 | 0.9996 | yes | ok |
+| 24 | 1.516 | 164.3 | 144.5 | 3 | 6719 | 13.057 | 0.9997 | no | v0<164.5 boundary |
+| 25 | 1.483 | 164.0 | 144.7 | 3 | 6725 | 13.085 | 0.9996 | no | v0<164.5 boundary |
+| 26 | 1.484 | 164.3 | 145.0 | 3 | 6743 | 13.089 | 0.9996 | no | v0<164.5 boundary |
+| 27 | 1.517 | 164.9 | 145.0 | 3 | 6746 | 13.115 | 0.9996 | yes | ok |
+
+Strict-valid (n=2): 1.550, 1.517 (mean 1.534). All 6 (same gear/rpm, in-family, v0 boundary-only rejects): mean **1.511 s** (min 1.483 max 1.550). Original gear-3 strict-valid (n=3): 1.500, 1.543, 1.480 mean **1.508 s**.
+
+**Matched-gear delta (GT3, gear 3): +0.2% to +1.7% depending on subset; effectively 0% (means 1.511 vs 1.508).** This confirms the +22.33% was caused by gear mismatch (port gear 4 vs original gear 3), not engine/drivetrain physics.
+
+**Engine-fix conclusion:** no drivetrain/engine-braking fix justified for GT3 in-gear coast once gear is matched. The port matches original within noise on this case.
