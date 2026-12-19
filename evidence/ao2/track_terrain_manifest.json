@@ -1,0 +1,274 @@
+[
+  {
+    "gdb": "Anderstorp/3Anderstorp.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Anderstorp/SAnderstorp.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Barcelona/3Barcelona.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Barcelona/NBarcelona.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Brno/3Brno.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Brno/4Brno.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Donington/3Donington.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Donington/4Donington.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Donington/nDonington.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Dubai/4Dubai.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Dubai/CDubai.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Dubai/IDubai.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Dubai/NDubai.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Enna/3Enna.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Estoril/3Estoril.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Hockenheim/GPHockenheim.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Hockenheim/NTHockenheim.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Hockenheim/SHHockenheim.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Imola/4Imol.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Magny-Cours/3Magny.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Magny-Cours/4Magny.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Magny-Cours/NTMagny.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Monza/3Monza.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Monza/4Monza.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Monza/JNMonza.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Oschersleben/3Oschersleben.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Oschersleben/4BOschersleben.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Oschersleben/4Oschersleben.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Spa/3Spa.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Spa/4Spa.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Valencia/4GPValencia.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Valencia/4NAValencia.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Valencia/4NGValencia.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  },
+  {
+    "gdb": "Zhuhai/4Zhuhai.gdb",
+    "tdf": "",
+    "tdf_exists": false,
+    "feedback_n": 0,
+    "materials": [],
+    "blocks": []
+  }
+]
