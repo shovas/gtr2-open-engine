@@ -44,6 +44,7 @@ COAST_GEAR=neutral   # neutral (T24) | ingear (T7) — in-gear keeps drivetrain 
 # which reaches gear 3 with 3 taps / gear 4 with 4; select explicitly per car and verify
 # logged gear stays the same through the measurement window (Guidance #32 trap).
 COAST_SHIFT_AT="10.0 12.5 15.0"
+TELMHZ=20            # telemread sample rate (20 default; set 5 for same-rate paired compare per #35)
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -57,6 +58,7 @@ while [ $# -gt 0 ]; do
     --mode) MODE="$2"; shift 2;;
     --coast-gear) COAST_GEAR="$2"; shift 2;;
     --shift-at) COAST_SHIFT_AT="$2"; shift 2;;
+    --hz) TELMHZ="$2"; shift 2;;
     --veh) VEH="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
@@ -114,7 +116,7 @@ for i in $(seq "$START" "$((START + N - 1))"); do
   timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
   CSV="$OUT/telem.csv"
   (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$REPO/build/telemread.exe" "Z:$CSV" \
-      --seconds 60 --hz 20 > "$OUT/telemread.stdout" 2>&1) &
+      --seconds 60 --hz "$TELMHZ" > "$OUT/telemread.stdout" 2>&1) &
   TRD=$!
   sleep 2
   (cd "$REPO/dist/rfpc" && env DISPLAY="$D" WINEPREFIX="$PREFIX" \
