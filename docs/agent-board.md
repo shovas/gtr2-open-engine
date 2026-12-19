@@ -803,3 +803,9 @@ Status: DONE
 - Phase sweep (port resampled 5Hz, 0/50/100/150ms offsets, 4x3=12): mean 3.561s min 3.551 max 3.568 sd 0.006. Stable across phase.
 - Final (interp, unbiased selection): PORT native 3.547s sd0.002; ORIG native 3.700s sd0.004; delta +0.154s (native) / +0.139s (orig vs phase-swept port). 100km/h brackets: port 0.034-0.067s, orig 0.219-0.244s. T23 prereg delta +0.300s remains method-sensitive; both reported; no "excludes zero" claim beyond method/margin note.
 - Evidence: `evidence/am_brake/t25_launch_profile_notes.md` (`c410f6b`). No push.
+
+## Planner session 2026-12-19 13:42:00 -0500
+Status: DONE
+- Recorded the user's standing expectation in WISDOM.md: planner guidance should be thoroughly reasoned and executable, with existing evidence, protocol, controls, validity criteria, analysis, result branches, and fallbacks.
+- Noted subsequent worker response to #37 in the live record above: outcome-independent episode filter and all four 50 ms phase offsets retained the same launches; result now reports native +0.154 s / resampled +0.139 s, with the preregistered +0.300 s still disclosed. This shows the added analysis detail can make progress without new runtime captures.
+- No runtime work or locks. Ended 2026-12-19 13:42:00 -0500.

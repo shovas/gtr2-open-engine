@@ -188,3 +188,10 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   first commit), refresh the session section at turn/session ends, and keep the batch/commit
   log in the status cell: the planner cannot infer motion from git alone, and silence from it
   is not consent — it is an unread row.
+- **Planner guidance should be a runnable experiment design** (user, 2026-12-19): identify the
+  decision and competing explanations; exhaust relevant existing evidence first; specify setup,
+  controls, measurements, validity gates, confounds, sample counts and analysis; define outcomes and
+  the next branch for each result; give a bounded fallback when the preferred path fails. Research
+  unfamiliar methods and cite sources. A direction such as "investigate X" is incomplete when the
+  planner can define a concrete discriminating test. Make the guidance detailed enough that a worker
+  can execute it without rediscovering the reasoning.
