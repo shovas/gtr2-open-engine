@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 36,
+  "revision": 37,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -119,6 +119,16 @@
       "role": "planner",
       "started": "2026-12-20 04:51:06 +0000",
       "task": "Decide the G001 section 3.2 blocker (no material-to-triangle join needed)"
+    },
+    "planner-ao2-g001d-20261219": {
+      "claims": [
+        "docs/planner-guidance/G001-20261219-ao2-material-classification.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 05:04:29 +0000",
+      "task": "Review the 4Imol named-material probe; add the prefix-family rows to G001"
     },
     "worker-ao2-am2-20261219b": {
       "claims": [],
