@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 35,
+  "revision": 36,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -145,8 +145,11 @@
     },
     "worker-g001-s32b-20261219": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 05:03:21 +0000",
+      "notes": [
+        "G001 §3.2 DONE (bounded port runtime): temp probe in ground_gather logged 37 named 4Imol material centroids (ROAD*, GRASSA-E, GRASSEDGE4/5, GRASSTERRA, GRASSVA/VB, SANDO, ROADPIT*, GREENWATER etc.). All ter=0 = g_ter[0] default no-TDF DRY (sound=0 dry=1 wet=1 res=0 bump=0). Evidence: evidence/ao2/g001_s32_4imol_material_point_probe.md (commit 1f16d06). Probe reverted, dist rebuilt clean, runtime lock released. Kerb-named HAT tri not in first sample but same code path applies. §3.3 (name-based fallback, no-TDF path only) is next actionable engine change per G001.",
+        "G001 §3.2 measured pre-fix evidence committed (1f16d06). Runtime lock released, source clean. Next: §3.3 name-based fallback implementation (engine code)."
+      ],
       "role": "worker",
       "started": "2026-12-20 04:54:45 +0000",
       "task": "G001 §3.2: bounded port runtime probe on 4Imol to capture named-material ground points (temp probe, revert+rebuild)"
