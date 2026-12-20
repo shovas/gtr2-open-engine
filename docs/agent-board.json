@@ -2,9 +2,9 @@
   "budgets": {},
   "handoffs": {},
   "locks": {},
-  "next_unit": 3,
+  "next_unit": 4,
   "reservations": {},
-  "revision": 17,
+  "revision": 18,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -33,12 +33,15 @@
       "task": "Synchronize MACP protocol and persistent plan with reviewed helper fixes"
     },
     "macp-doc-worker-20261219": {
-      "claims": [],
-      "closed": "2026-12-20 03:59:32 +0000",
+      "claims": [
+        "tests/test_planner_guidance.py"
+      ],
+      "closed": null,
       "notes": [
         "Reviewer handoff: add helper-supported budget creation/adjustment with source evidence and Planner/Reviewer ownership; keep accounting separate from authorization. Complete adapted guidance tests for exact metadata, row/file status and active-guidance consistency. Current tests/test_planner_guidance.py has review WIP.",
         "Handing off a focused guidance test WIP and protocol synchronization to Reviewer. tests/test_planner_guidance.py is dirty and validates the source metadata, experiment README contract, budget accounting boundary, and globally unique runtime slot wording. WU-2 remains HANDED OFF until integrated tests pass.",
-        "Budget helper implementation committed and its 41 helper tests pass; integrated guidance test awaits protocol synchronization."
+        "Budget helper implementation committed and its 41 helper tests pass; integrated guidance test awaits protocol synchronization.",
+        "Resumed 2026-12-20 04:02:03 +0000 after 2026-12-20 03:59:32 +0000: Reviewer committed protocol/plan synchronization as d88ae2d; continue WU-2 to finish guidance tests and integrated verification."
       ],
       "role": "worker",
       "started": "2026-12-20 03:54:57 +0000",
@@ -151,16 +154,29 @@
     "WU-2": {
       "blockers": [],
       "commits": [
-        "acf05a9"
+        "acf05a9",
+        "d88ae2d"
       ],
       "cycles": [],
       "evidence": [
-        "Planner-controlled budget add/update, role checks, per-scenario concurrent reservations, and globally unique runtime slots implemented; 41 helper unit tests pass."
+        "Planner-controlled budget add/update, role checks, per-scenario concurrent reservations, and globally unique runtime slots implemented; 41 helper unit tests pass.",
+        "Budget helper and protocol constraints aligned; completing guidance index contract tests and targeted suite."
       ],
       "owner": "macp-doc-worker-20261219",
       "review": null,
       "scope": "Planner-controlled budget accounting plus complete Planner guidance metadata/index validation",
-      "status": "handed_off",
+      "status": "in_progress",
+      "verification": null
+    },
+    "WU-3": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "macp-doc-worker-20261219",
+      "review": null,
+      "scope": "Complete source-contract tests for guidance metadata/index, experiment practice, helper budget and runtime slot wording; run targeted MACP checks.",
+      "status": "in_progress",
       "verification": null
     }
   }
