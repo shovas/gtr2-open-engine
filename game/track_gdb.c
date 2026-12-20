@@ -577,21 +577,37 @@ void tdf_load(const char *gdb_path) {
     }
     n_gdb = nv;
     if (!(name[0] && walk_find(dir, name, path, sizeof(path))) && !walk_find(dir, "terrain.tdf", path, sizeof(path))) {
-        /* Some GTR2 installs/tracks ship no TDF. Provide a minimal default terrain so HATTarget ground can be built
-           (otherwise all materials map to TER_NONE and hat_build discards everything, a degenerate 1-triangle ground). */
+        /* Some GTR2 installs/tracks ship no TDF. Provide name-classified fallback terrains so grass/gravel/kerb
+           materials do not get road-like physics (AO2/G001). Values are explicit assumptions (not original parity):
+           road/default keeps the prior dry=1 wet=1 res=0 bump=0; grass/gravel/kerb use conservative rFactor-style
+           magnitudes (lower grip, higher resistance/bumps) to make the surface class visible. Result is PARTIAL. */
         TrackTerrain t;
+        /* 0: default / road / pit / concrete / unknown */
         memset(&t, 0, sizeof(t));
-        t.wear = 1.0f;
-        t.fx_block = -1;
-        t.bump_len = 0.1f;
-        t.top_speed = 1.0f / 104.0f;
-        t.dry = 1.0f;
-        t.wet = 1.0f;
-        t.legal = 1;
-        ter_sound(&t, TERRAIN_SOUND_DRY);
+        t.wear = 1.0f; t.fx_block = -1; t.bump_len = 0.1f; t.top_speed = 1.0f / 104.0f;
+        t.dry = 1.0f; t.wet = 1.0f; t.legal = 1; ter_sound(&t, TERRAIN_SOUND_DRY);
         g_ter[0] = t;
-        g_ter_count = 1;
-        glview_log("tdf: no TerrainDataFile found; using default terrain for ground");
+        /* 1: grass (assumption) */
+        memset(&t, 0, sizeof(t));
+        t.wear = 1.0f; t.fx_block = -1; t.bump_len = 2.0f; t.top_speed = 1.0f / 104.0f;
+        t.dry = 0.6f; t.wet = 0.35f; t.resistance = 2.0f; t.bump_amp = 0.02f; t.bump_len = 2.0f;
+        t.legal = 0; ter_sound(&t, TERRAIN_SOUND_GRASS);
+        g_ter[1] = t;
+        /* 2: gravel / sand (assumption) */
+        memset(&t, 0, sizeof(t));
+        t.wear = 1.0f; t.fx_block = -1; t.bump_len = 1.5f; t.top_speed = 1.0f / 104.0f;
+        t.dry = 0.55f; t.wet = 0.35f; t.resistance = 6.0f; t.bump_amp = 0.03f; t.bump_len = 1.5f;
+        t.legal = 0; ter_sound(&t, TERRAIN_SOUND_GRAVEL);
+        g_ter[2] = t;
+        /* 3: kerb / rumble (assumption) */
+        memset(&t, 0, sizeof(t));
+        t.wear = 1.0f; t.fx_block = -1; t.bump_len = 0.5f; t.top_speed = 1.0f / 104.0f;
+        t.dry = 0.95f; t.wet = 0.80f; t.resistance = 0.5f; t.bump_amp = 0.015f; t.bump_len = 0.5f;
+        t.legal = 1; ter_sound(&t, TERRAIN_SOUND_RUMBLE);
+        g_ter[3] = t;
+        g_ter_count = 4;
+        /* g_ter_match_count stays 0: terrain_for() uses name-family classification for no-TDF tracks. */
+        glview_log("tdf: no TerrainDataFile found; using name-classified fallback terrains (road/grass/gravel/kerb)");
         return;
     }
     if (!read_file(path, &text, &size)) return;
@@ -666,6 +682,38 @@ void tdf_load(const char *gdb_path) {
     }
 }
 
+static int notdf_name_has(const char *hay, const char *needle) {
+    size_t n = strlen(needle), i, j;
+    if (!hay || !needle || !n) return 0;
+    for (i = 0; hay[i]; i++) {
+        for (j = 0; j < n; j++) {
+            char a = hay[i + j], b = needle[j];
+            if (!a) return 0;
+            if (a >= 'A' && a <= 'Z') a = (char)(a - 'A' + 'a');
+            if (b >= 'A' && b <= 'Z') b = (char)(b - 'A' + 'a');
+            if (a != b) break;
+        }
+        if (j == n) return 1;
+    }
+    return 0;
+}
+
+/* No-TDF fallback (GTR2): classify common surface names. Order matters; values are explicit assumptions (PARTIAL). */
+static uint8_t notdf_terrain_for(const char *material) {
+    if (!material || !material[0]) return 0;
+    /* kerb/rumble before road (names may contain both) */
+    if (notdf_name_has(material, "kerb") || notdf_name_has(material, "curb") || notdf_name_has(material, "rumble")) return 3;
+    if (notdf_name_has(material, "gravel") || notdf_name_has(material, "sand")) return 2;
+    if (notdf_name_has(material, "grass")) return 1;
+    /* "green" is ambiguous (ROADGREEN is road, GREENWATER/grass-green is not road) - prefer road when road markers present */
+    if (notdf_name_has(material, "green") &&
+        !notdf_name_has(material, "road") && !notdf_name_has(material, "pit") &&
+        !notdf_name_has(material, "asphalt") && !notdf_name_has(material, "tarmac") &&
+        !notdf_name_has(material, "concrete")) return 1;
+    /* road/pit/concrete/asphalt/tarmac/default */
+    return 0;
+}
+
 /* First FEEDBACK whose Materials entry starts the material name, in file order. */
 uint8_t terrain_for(const char *material) {
     int i;
@@ -673,9 +721,9 @@ uint8_t terrain_for(const char *material) {
         size_t n = strlen(g_ter_match[i].prefix);
         if (n && strncasecmp(material, g_ter_match[i].prefix, n) == 0) return g_ter_match[i].ter;
     }
-    /* No TDF terrain definitions (e.g. some GTR2 installs ship no .tdf): fall back to a single default
-       road-like terrain so HATTarget ground can still be built. */
-    if (g_ter_count > 0 && g_ter_match_count == 0) return 0;
+    /* No TDF terrain definitions (e.g. some GTR2 installs ship no .tdf): name-classified fallback
+       (AO2/G001). g_ter_match_count==0 is the no-TDF sentinel; TDF path is unaffected. */
+    if (g_ter_count > 0 && g_ter_match_count == 0) return notdf_terrain_for(material);
     return TER_NONE;
 }
 

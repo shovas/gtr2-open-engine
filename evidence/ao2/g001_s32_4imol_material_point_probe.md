@@ -55,3 +55,50 @@ From code (`game/track_gdb.c` no-TDF fallback): `sound=0 (DRY) dry=1.0 wet=1.0 r
 - Real 4Imol ground materials spanning road, pit, grass, sand/gravel-name, and green-named families all resolve to **ter=0 default DRY** on the no-TDF track.
 - This is the measured pre-fix state requested by G001 §3.2 (named material points + same default terrain). No kerb/curb-named HAT triangle appeared in the first-200-name sample; kerb family exists in MAS names (inventory) and would map to ter=0 by the same code path.
 - Confirms §3.1 mechanism on real loaded geometry: no-TDF -> `terrain_for` returns 0 for all materials -> uniform road-like physics.
+
+## Post-fix (G001 §3.3 name-based no-TDF fallback) — same points
+
+Same probe method, after §3.3 code (`track_gdb.c`: no-TDF creates 4 terrains road/grass/gravel/kerb; `terrain_for` uses name-family classification when `g_ter_match_count==0`; TDF path unchanged).
+
+| material name | ter (pre) | ter (post) | class |
+|---|---:|---:|---|
+| ROADGAR | 0 | 0 | road/default |
+| ROADGRD1 | 0 | 0 | road/default |
+| ROADPITCEMENT | 0 | 0 | road/default |
+| ROADPITYELLOW | 0 | 0 | road/default |
+| ROADPITARROW1 | 0 | 0 | road/default |
+| B3ROAD | 0 | 0 | road/default |
+| ROADGRD2 | 0 | 0 | road/default |
+| ROADPITYELLOW1 | 0 | 0 | road/default |
+| ROADPITARROW | 0 | 0 | road/default |
+| ROADPITPLAIN | 0 | 0 | road/default |
+| GRASSA | 0 | 1 | grass |
+| GRASSD | 0 | 1 | grass |
+| GRASSE | 0 | 1 | grass |
+| ROAD | 0 | 0 | road/default |
+| ROAD4 | 0 | 0 | road/default |
+| ROAD2 | 0 | 0 | road/default |
+| ROAD3 | 0 | 0 | road/default |
+| B2ROAD | 0 | 0 | road/default |
+| B1ROAD | 0 | 0 | road/default |
+| GRASSB | 0 | 1 | grass |
+| GRASSC | 0 | 1 | grass |
+| ROADGRIDBLEND | 0 | 0 | road/default |
+| SANDO | 0 | 2 | gravel/sand |
+| LGROAD | 0 | 0 | road/default |
+| B1ROAD3 | 0 | 0 | road/default |
+| LGROAD4 | 0 | 0 | road/default |
+| ROADPATCH | 0 | 0 | road/default |
+| ROADGREEN | 0 | 0 | road/default |
+| ROADWHITE | 0 | 0 | road/default |
+| LGROAD3 | 0 | 0 | road/default |
+| GRASSEDGE4 | 0 | 1 | grass |
+| GRASSEDGE5 | 0 | 1 | grass |
+| ROADPIT | 0 | 0 | road/default |
+| GRASSTERRA | 0 | 1 | grass |
+| GREENWATER | 0 | 1 | green (no road marker) |
+| GRASSVA | 0 | 1 | grass |
+| GRASSVB | 0 | 1 | grass |
+
+Result: grass-named materials -> ter 1 (grass, sound=GRASS dry=0.6 wet=0.35 res=2.0 bump_amp=0.02 bump_len=2.0), SANDO -> ter 2 (gravel/sand, sound=GRAVEL dry=0.55 wet=0.35 res=6.0 bump_amp=0.03 bump_len=1.5), road/pit names remain ter 0 (default DRY). ROADGREEN stays road (contains "road"). GREENWATER classified as green/grass (no road marker) - heuristic assumption.
+Values are explicit assumptions (PARTIAL, not original parity). TDF path untouched.
