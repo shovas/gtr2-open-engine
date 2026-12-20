@@ -117,6 +117,7 @@ The live coordination state is `docs/agent-board.json`. `docs/agent-board.md` is
 
 - Read with `python3 macp_board.py status`, `summary`, `pending`, or `doctor`.
 - Make changes with `python3 macp_board.py update <session-id> <revision> '<JSON actions>' --apply`. Omit `--apply` to preview. Updates validate a single revision and commit only the board file under the shared primary-worktree lock.
+- Add or adjust scenario accounting with the helper's `budget` action; only a Planner/Reviewer may set the limit and must cite its source. A board budget records an already-authorized ceiling; it never authorizes a test, runtime attempt, or resource spend by itself. Reserve/launch/finish/cancel actions account against that ceiling.
 - Open one session per role/turn. Declare role, task, claimed paths, budget, test/runtime plan, and previous hat in session notes. Update claims, units, locks, handoffs, reservations, and outcomes through the helper. Close the session and release claims when done.
 - The board is durable and revision-bound. Never hand-edit it, copy source-project state into it, or infer completion from a commit, silence, or elapsed time.
 - The helper reads the guidance index at the same committed primary snapshot as the JSON board. Draft guidance is not active. Guidance is advertised only after the complete file, metadata, index row, links, evidence, and knowledge-index entry are committed together.
@@ -195,6 +196,8 @@ Claim locks with the board helper before launching work; release with an outcome
 
 Scratch is governed by `AGENTS.md` and `scripts/check_limits.sh`, not an exclusive lock: use random per-run directories under `${TMPDIR:-/tmp}/open-gtr2`, respect 32/64 GiB limits, and clean only your own stale files. The helper supports multiple explicitly named Wine slots; it prevents `TEST` from overlapping any runtime lock. The helper does not allocate the project-wide `--jobs` budget: record the allocation in the session and obey the host-wide cap.
 
+Scenario attempt budgets are entered and adjusted through the helper, with a source citation in the budget record. The `budgets` and `reservations` tables are an audit ledger; mission/user authorization and pre-registration rules remain controlling.
+
 A lock with no board update for **>2 hours** and no corresponding process (`pgrep -u $UID`, exact names only) may be declared stale by another agent with a dated board note and evidence. Age alone never releases it.
 
 ## 10. Handoffs
@@ -250,6 +253,8 @@ Open and claim through the helper. Example action batch:
 ```
 
 The session ID is the helper's actor argument. Use the current board revision from `python3 macp_board.py status`; preview updates first, then apply. Work-unit evidence records commit hashes, verification evidence, blockers, and independent review.
+
+Example scenario accounting action: `{"op":"budget","scenario":"AO2-point-query","limit":1,"source":"Mission card AO2, user-approved attempt ceiling"}`. This records a ceiling and does not grant authorization to launch.
 
 ## Appendix B — Planner review and bump records
 
