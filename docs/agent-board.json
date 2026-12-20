@@ -4,18 +4,21 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 9,
+  "revision": 10,
   "schema_version": 3,
   "sessions": {
     "macp-migration-reviewer-20261219": {
       "claims": [],
-      "closed": "2026-12-20 02:32:49 +0000",
+      "closed": "2026-12-20 02:33:50 +0000",
       "notes": [
         "Sole-agent review: independence is limited. Reconciled WU-1 commit list, current board, helper behavior, guidance index, and recorded 39-test/docs evidence. Source-to-source comparison is not possible because supplied protocol file is absent.",
         "Accepted with limited independence; source protocol comparison remains unavailable.",
         "Resumed 2026-12-20 02:32:49 +0000 after 2026-12-20 02:31:07 +0000: Worker reopened WU-1 to correct the live-board test expectation and supplied a new 41-test passing commit.",
         "Second sole-agent review of 2f3a201; independence remains limited. Confirmed the changed test distinguishes the empty bootstrap fixture from current non-empty board state and reran the targeted suite: 41 passed.",
-        "Accepted after follow-up with limited independence; source protocol comparison remains unavailable."
+        "Accepted after follow-up with limited independence; source protocol comparison remains unavailable.",
+        "Resumed 2026-12-20 02:33:50 +0000 after 2026-12-20 02:32:49 +0000: Worker completed the final plan-accuracy update at fc92656 with 41-test results and the source limitation recorded.",
+        "Final sole-agent review of fc92656; independence remains limited. The plan now reflects the corrected 41-test result, no pending helper work, and the missing source protocol limitation.",
+        "Final plan update accepted with limited independence; source-to-source comparison remains unavailable."
       ],
       "role": "reviewer",
       "started": "2026-12-20 02:31:07 +0000",
@@ -91,7 +94,13 @@
         "Persistent plan records final 41-test outcome and source limitation; 41 targeted tests pass; docs quick checks 210 files with zero errors; helper reports no pending work and a healthy board."
       ],
       "owner": "macp-migration-worker-20261219",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 02:33:50 +0000",
+        "board_revision": 10,
+        "commit": "fc92656",
+        "evidence": "Accepted at fc92656. Persistent plan accurately records the final 41-test pass, 210-file quick docs check, helper validation/healthy state, no full/runtime jobs, and the unavailable source protocol. Sole-agent self-review with limited independence.",
+        "verdict": "accepted"
+      },
       "scope": "Structured board, helper, versioned guidance, bump lifecycle, project pointers and validation",
       "status": "complete",
       "verification": {
