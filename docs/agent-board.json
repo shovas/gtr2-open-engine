@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 43,
+  "revision": 44,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -132,11 +132,12 @@
       "task": "Review the 4Imol named-material probe; add the prefix-family rows to G001"
     },
     "planner-ao2-g001e-20261219": {
-      "claims": [
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md"
+      "claims": [],
+      "closed": "2026-12-20 05:26:00 +0000",
+      "notes": [
+        "G001 section 3d at 88a5ada: completed unit ea30f47..4e9b655 reviewed - mechanism accepted (no-TDF-only table, measured mapping, GTR2 gate 3/3 451 s), changes requested: drive check (concrete recipe: place= word via race_test_put + walldrive, grass vs road, pre-registered), ground query at a grass centroid, drop the bare green rule (GREENWATER), document substring precedence, keep legal=1 until traced, bump HAT_VERSION or classifier version in ground_key (cache trap), record the HAT count invariant, update CAPABILITIES/MISSION AO2, and register the follow-up as a board unit. G001 stays ACTIVE. No worker WIP touched.",
+        "Completed AO2 unit reviewed; follow-up specified in G001 3d"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-20 05:25:21 +0000",
       "task": "Review the completed AO2 no-TDF unit; record the follow-up in G001"
