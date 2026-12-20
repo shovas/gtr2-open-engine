@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 40,
+  "revision": 41,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -142,6 +142,14 @@
       "role": "worker",
       "started": "2026-12-20 04:36:11 +0000",
       "task": "Check new planner plans (none); investigate original harness stall (run90 engine-still-dead) offline to unblock AM2/AO2; report blocker if no actionable fix"
+    },
+    "worker-g001-cap-20261220": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-20 05:24:47 +0000",
+      "task": "G001: add PARTIAL CAPABILITIES note for no-TDF name-based terrain fallback"
     },
     "worker-g001-s32-20261219": {
       "claims": [],
