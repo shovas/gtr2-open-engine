@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 21,
+  "revision": 22,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -170,7 +170,13 @@
         "47 targeted MACP tests pass across test_macp_board and test_planner_guidance, including guidance metadata/index synchronization, source experiment-record rules, budget roles, and runtime slot wording. macp_board validate/pending/doctor are healthy; pending has no reviews, handoffs, reservations, or stale locks."
       ],
       "owner": "macp-doc-worker-20261219",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 04:04:23 +0000",
+        "board_revision": 22,
+        "commit": "cd058dc",
+        "evidence": "Reviewed commits acf05a9, d88ae2d, and cd058dc. The Planner/Reviewer budget operation, role checks, budget-floor validation, reservation rules and runtime keys match protocol; 47 targeted MACP tests pass and docs quick reports 210 files with zero errors. This is a sole-agent review with limited independence.",
+        "verdict": "accepted"
+      },
       "scope": "Planner-controlled budget accounting plus complete Planner guidance metadata/index validation",
       "status": "complete",
       "verification": {
@@ -191,7 +197,13 @@
         "47 targeted MACP tests pass; experiment contract assertions match the supplied README, and protocol assertion checks the actual case-insensitive unique-slot wording."
       ],
       "owner": "macp-doc-worker-20261219",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 04:04:23 +0000",
+        "board_revision": 22,
+        "commit": "cd058dc",
+        "evidence": "Reviewed cd058dc and the focused source-contract assertions. The guidance metadata/index, experiment-record source rules, and synchronized protocol wording are covered; the combined targeted suite passes all 47 tests. This is a sole-agent review with limited independence.",
+        "verdict": "accepted"
+      },
       "scope": "Complete source-contract tests for guidance metadata/index, experiment practice, helper budget and runtime slot wording; run targeted MACP checks.",
       "status": "complete",
       "verification": {
