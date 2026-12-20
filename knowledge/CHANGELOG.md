@@ -11,7 +11,8 @@
   specifies source naming and one-writer/evidence rules; the AGENTS pointer
   directly identifies the current mission. The source binding protocol remains
   absent from the supplied bundle, so exact source-to-source comparison is
-  still unavailable.
+  still unavailable. All 47 targeted MACP tests pass, and the helper's
+  validate/pending/doctor checks report a healthy board.
 
 ## 2026-12-19 21:29:10 -0500
 
