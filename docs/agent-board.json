@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 46,
+  "revision": 47,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -143,11 +143,12 @@
       "task": "Review the completed AO2 no-TDF unit; record the follow-up in G001"
     },
     "planner-ao2-g001f-20261219": {
-      "claims": [
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md"
+      "claims": [],
+      "closed": "2026-12-20 05:35:23 +0000",
+      "notes": [
+        "G001 section 3e at cb923a3: the f61ca93 blocker (drive-check window undefined) is answered in full - fixed setup, grass and road lines from the measured centroids, ground pre-validation, the place= word reusing race_test_put, walldrive input, two runs per arm with strict-separation acceptance, and failure interpretation. CAPABILITIES f4d742b accepted. Remaining 3d items listed in the guidance. No files or resources held.",
+        "Drive-check pre-registration published; worker blocker answered"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-20 05:34:49 +0000",
       "task": "Answer the drive-check blocker with a full pre-registration"
