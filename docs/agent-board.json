@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 20,
+  "revision": 21,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -21,12 +21,16 @@
       "task": "Audit MACP migration against plan and supplied source; identify and fix gaps"
     },
     "macp-doc-review-followup-20261219": {
-      "claims": [],
-      "closed": "2026-12-20 04:01:48 +0000",
+      "claims": [
+        "docs/MACP_MIGRATION_PLAN.md",
+        "knowledge/CHANGELOG.md"
+      ],
+      "closed": null,
       "notes": [
         "Worker committed acf05a9 and handed off WU-2. Protocol needs the globally unique RUNTIME_SLOT naming, multiple per-scenario reservations, and helper budget accounting boundaries; test_planner_guidance.py remains Worker-owned dirty WIP and will not be edited in this Reviewer turn.",
         "Reviewed and committed d88ae2d: protocol now matches globally unique runtime slots, cross-scenario reservations, and Planner/Reviewer budget constraints. Quick docs check passed (210 files, 0 errors); tracked-asset guard passed. Source binding protocol remains absent. Worker-owned guidance test WIP remains untouched.",
-        "Reviewer documentation fixes committed as d88ae2d; handed off WU-2 test completion to Worker."
+        "Reviewer documentation fixes committed as d88ae2d; handed off WU-2 test completion to Worker.",
+        "Resumed 2026-12-20 04:03:40 +0000 after 2026-12-20 04:01:48 +0000: Worker completed cd058dc with 47 passing targeted MACP tests. Update persistent plan to final results and verify documentation consistency."
       ],
       "role": "reviewer",
       "started": "2026-12-20 03:59:51 +0000",
