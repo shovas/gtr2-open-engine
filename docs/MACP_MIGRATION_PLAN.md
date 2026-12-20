@@ -38,7 +38,7 @@ The source directory still does not contain the referenced binding `docs/multi-a
 
 ## Follow-up review findings
 
-The post-migration reviews found eight fixable gaps in the local adaptation:
+The post-migration reviews found ten fixable gaps in the local adaptation:
 
 1. The guidance README described required metadata but did not enumerate the
    exact source fields, and the adapted test checked only the empty index. The
@@ -71,3 +71,10 @@ The post-migration reviews found eight fixable gaps in the local adaptation:
    management capabilities that are deployment-specific. It now directs
    sessions to inspect currently exposed tools and states the live-session
    fallback when automation management is unavailable.
+9. The anti-pattern list prohibited all simultaneous runtime work, while the
+   resource table allows distinct runtime slots under the project-wide job
+   cap. It now prohibits conflicting locks and over-capacity work while
+   retaining explicitly permitted parallel slots.
+10. The evidence section required index/changelog/manifest updates after every
+    verified change, including unrelated changes. It now calls for updates only
+    to impacted records and scopes the docs check to documentation changes.
