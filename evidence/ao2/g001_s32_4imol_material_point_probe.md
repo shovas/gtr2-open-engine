@@ -102,3 +102,8 @@ Same probe method, after §3.3 code (`track_gdb.c`: no-TDF creates 4 terrains ro
 
 Result: grass-named materials -> ter 1 (grass, sound=GRASS dry=0.6 wet=0.35 res=2.0 bump_amp=0.02 bump_len=2.0), SANDO -> ter 2 (gravel/sand, sound=GRAVEL dry=0.55 wet=0.35 res=6.0 bump_amp=0.03 bump_len=1.5), road/pit names remain ter 0 (default DRY). ROADGREEN stays road (contains "road"). GREENWATER classified as green/grass (no road marker) - heuristic assumption.
 Values are explicit assumptions (PARTIAL, not original parity). TDF path untouched.
+
+## G001 §3.4 gate (post-fix)
+
+- GTR2 normal gate: `scripts/smoke_gtr2_wine.sh --mode normal --timeout 150 --jobs 1` => **PASS 3/3** (donington_viper, barcelona_bmw, dubai_porsche), `result pass=3 fail=0 total=3 elapsed_s=451`, EXIT 0. Track logs show `4 terrains` on no-TDF tracks (was 1). Log: `${TMPDIR:-/tmp}/open-gtr2/evidence/ao2/g001_s33_gate.stdout`.
+- Drive-check (pre-registered direction: grass/sand should show higher resistance/lower effective grip than road after fix): not run in this session (would need a dedicated off-road drive setup). Mechanism evidence is in place (grass ter=1 res=2.0 dry=0.6 vs road ter=0 res=0 dry=1.0; gravel ter=2 res=6.0 dry=0.55); physical response difference is implied by terrain coefficients but not measured as a timed drive here.
