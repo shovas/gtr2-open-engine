@@ -4,9 +4,20 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 3,
+  "revision": 4,
   "schema_version": 3,
   "sessions": {
+    "macp-migration-reviewer-20261219": {
+      "claims": [],
+      "closed": "2026-12-20 02:31:07 +0000",
+      "notes": [
+        "Sole-agent review: independence is limited. Reconciled WU-1 commit list, current board, helper behavior, guidance index, and recorded 39-test/docs evidence. Source-to-source comparison is not possible because supplied protocol file is absent.",
+        "Accepted with limited independence; source protocol comparison remains unavailable."
+      ],
+      "role": "reviewer",
+      "started": "2026-12-20 02:31:07 +0000",
+      "task": "Review completed MACP migration unit"
+    },
     "macp-migration-worker-20261219": {
       "claims": [],
       "closed": "2026-12-20 02:30:53 +0000",
@@ -31,7 +42,13 @@
         "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch."
       ],
       "owner": "macp-migration-worker-20261219",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 02:31:07 +0000",
+        "board_revision": 4,
+        "commit": "1471be7",
+        "evidence": "Accepted within the explicit adoption-prompt scope: structured schema-3 board and pointer, adapted main-branch helper and project resource locks, fresh versioned guidance index, optional experiment records, protocol guidance and bump lifecycle, preserved old-board archive, and AGENTS/WISDOM/index updates. 39 targeted tests and quick docs/asset checks passed. This is a sole-agent self-review, not independent verification; exact comparison to the missing source protocol remains unavailable.",
+        "verdict": "accepted"
+      },
       "scope": "Structured board, helper, versioned guidance, bump lifecycle, project pointers and validation",
       "status": "complete",
       "verification": {
