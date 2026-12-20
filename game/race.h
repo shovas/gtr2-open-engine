@@ -317,6 +317,8 @@ double race_since_green(void);
 /* Next Session: a qualifying is first simulated to its end and gives the race grid; the session is closed (results
    written) and the next one begins. 0 when there is none. */
 int race_next_session(void);
+/* Close the current session (results written) if one is active. Idempotent. */
+void race_close_session(void);
 /* Finish Session: the rest of the session simulated (AI laps, retirements drawn), the session over; it stays. */
 void race_finish_session(void);
 /* Restart Race (the session closed, the race again) and Restart Weekend (the first session again). */

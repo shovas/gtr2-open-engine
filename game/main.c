@@ -2528,6 +2528,8 @@ int main(void) {
 
     TRACE(2, "Entered leave()");
     theme_shutdown();
+    /* Close an active session so results XML is written on clean exit (AN2/M3). Idempotent. */
+    race_close_session();
     /* A session still loaded is left as the game leaves it when it closes (DynMan::Post: the weekend's gains). */
     if (race_active()) leave_session();
     /* the multiplayer's session closed and the router's ports given back before the program ends */

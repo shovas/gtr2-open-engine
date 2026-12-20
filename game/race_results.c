@@ -1181,6 +1181,10 @@ void race_finish_session(void) {
 /* NEXT SESSION (spec_menus_seance_options 2.6): a qualifying session is first run to its end (the grid needs times) and
    gives the race grid; the session is closed (results) and the next one ticked begins (the sessions not ticked are not
    in the weekend). */
+void race_close_session(void) {
+    session_close();
+}
+
 int race_next_session(void) {
     if (!g_active || g_session + 1 >= g_session_count) {
         return 0;
