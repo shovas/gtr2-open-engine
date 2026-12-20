@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 23,
+  "revision": 24,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -86,6 +86,14 @@
       "role": "worker",
       "started": "2026-12-20 02:27:55 +0000",
       "task": "Complete Open-GTR2 MACP migration"
+    },
+    "worker-ao2-am2-20261219b": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-20 04:36:11 +0000",
+      "task": "Check new planner plans (none); investigate original harness stall (run90 engine-still-dead) offline to unblock AM2/AO2; report blocker if no actionable fix"
     }
   },
   "units": {
