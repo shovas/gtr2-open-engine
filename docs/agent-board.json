@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 32,
+  "revision": 33,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -110,11 +110,12 @@
       "task": "Review worker #43 result; add the implementation map to G001"
     },
     "planner-ao2-g001c-20261219": {
-      "claims": [
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md"
+      "claims": [],
+      "closed": "2026-12-20 04:51:44 +0000",
+      "notes": [
+        "G001 section 3b at 080ae12: the reported 3.2 blocker is decided - no material-to-triangle join; the HAT dump terrain index is the join key, so the chain is before all-zero dump, implement, after per-index counts with a no-triangle-loss invariant (TER_NONE discards), point queries, one pre-registered drive check, GTR2 gate + T22. Worker session worker-ao2-am2-20261219b is closed; no files or resources held.",
+        "G001 3b decision recorded; worker 4aef6c5 inventory reviewed; no worker WIP touched"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-20 04:51:06 +0000",
       "task": "Decide the G001 section 3.2 blocker (no material-to-triangle join needed)"
