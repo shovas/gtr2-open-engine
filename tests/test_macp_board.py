@@ -30,6 +30,12 @@ class BoardTest(unittest.TestCase):
             act("lock", resource="TEST")])
         self.board = m.transition(self.board, "b", [act("open", role="worker", task="Other")])
 
+    def test_empty_schema3_shape(self):
+        self.assertEqual(empty_board(), dict(schema_version=3, revision=1, next_unit=1,
+                                             sessions={}, units={}, handoffs={}, locks={},
+                                             budgets={}, reservations={}))
+        m.validate(empty_board())
+
     def test_schema(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             m.loads('{"units":{"WU-1":{},"WU-1":{}}}')

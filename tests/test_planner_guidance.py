@@ -18,14 +18,14 @@ class PlannerGuidanceTest(unittest.TestCase):
         cls.board = (ROOT / macp_board.BOARD).read_text(encoding="utf-8")
         cls.pointer = (ROOT / "docs/agent-board.md").read_text(encoding="utf-8")
 
-    def test_new_install_has_valid_empty_guidance_and_board(self):
+    def test_live_board_schema_and_guidance_index_are_valid(self):
         board = macp_board.loads(self.board)
         macp_board.validate(board)
-        self.assertEqual(board, {
-            "schema_version": 3, "revision": 1, "next_unit": 1,
-            "sessions": {}, "units": {}, "handoffs": {}, "locks": {},
-            "budgets": {}, "reservations": {},
-        })
+        self.assertEqual(set(board), {"schema_version", "revision", "next_unit",
+                                     "sessions", "units", "handoffs", "locks",
+                                     "budgets", "reservations"})
+        self.assertEqual(board["schema_version"], 3)
+        self.assertGreaterEqual(board["revision"], 1)
         self.assertEqual(macp_board.active_guidance(self.readme), [])
 
     def test_guidance_index_and_pointer_links(self):
