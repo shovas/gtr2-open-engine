@@ -4,27 +4,15 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 2,
+  "revision": 3,
   "schema_version": 3,
   "sessions": {
     "macp-migration-worker-20261219": {
-      "claims": [
-        "AGENTS.md",
-        "WISDOM.md",
-        "docs/MACP_MIGRATION_PLAN.md",
-        "docs/multi-agent-protocol.md",
-        "docs/agent-board.md",
-        "docs/agent-board-archive-20261219.md",
-        "docs/experiment-records/README.md",
-        "macp_board.py",
-        "tests/test_macp_board.py",
-        "tests/test_planner_guidance.py",
-        "knowledge/CHANGELOG.md",
-        "knowledge/INDEX.md"
-      ],
-      "closed": null,
+      "claims": [],
+      "closed": "2026-12-20 02:30:53 +0000",
       "notes": [
-        "Worker migration commit c819e4f. Targeted MACP suite: 39 tests passed; docs quick: 210 files, zero errors; tracked asset guard passed. No runtime or full-tier work. Supplied source bundle still lacks standalone multi-agent-protocol.md; exact source comparison remains unavailable."
+        "Worker migration commit c819e4f. Targeted MACP suite: 39 tests passed; docs quick: 210 files, zero errors; tracked asset guard passed. No runtime or full-tier work. Supplied source bundle still lacks standalone multi-agent-protocol.md; exact source comparison remains unavailable.",
+        "MACP adoption implemented and targeted checks passed; exact source-protocol comparison remains unavailable because that file is absent from the supplied source directory."
       ],
       "role": "worker",
       "started": "2026-12-20 02:27:55 +0000",
@@ -34,14 +22,25 @@
   "units": {
     "WU-1": {
       "blockers": [],
-      "commits": [],
+      "commits": [
+        "c819e4f",
+        "1471be7"
+      ],
       "cycles": [],
-      "evidence": [],
+      "evidence": [
+        "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch."
+      ],
       "owner": "macp-migration-worker-20261219",
       "review": null,
       "scope": "Structured board, helper, versioned guidance, bump lifecycle, project pointers and validation",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 02:30:53 +0000",
+        "board_revision": 3,
+        "commit": "1471be7",
+        "evidence": "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch.",
+        "result": "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch."
+      }
     }
   }
 }
