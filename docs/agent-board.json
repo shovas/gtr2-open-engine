@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 37,
+  "revision": 38,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -163,6 +163,14 @@
       "role": "worker",
       "started": "2026-12-20 04:54:45 +0000",
       "task": "G001 §3.2: bounded port runtime probe on 4Imol to capture named-material ground points (temp probe, revert+rebuild)"
+    },
+    "worker-g001-s33-20261219": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-20 05:05:03 +0000",
+      "task": "G001 §3.3: name-based no-TDF fallback terrain (port code), keep TDF path untouched"
     }
   },
   "units": {
