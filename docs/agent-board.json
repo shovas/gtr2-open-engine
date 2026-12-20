@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 41,
+  "revision": 42,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -145,8 +145,11 @@
     },
     "worker-g001-cap-20261220": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 05:25:15 +0000",
+      "notes": [
+        "Added PARTIAL CAPABILITIES.md note for AO2/G001 no-TDF name-classified terrain fallback (commit f4d742b).",
+        "G001 CAPABILITIES PARTIAL note committed (f4d742b)."
+      ],
       "role": "worker",
       "started": "2026-12-20 05:24:47 +0000",
       "task": "G001: add PARTIAL CAPABILITIES note for no-TDF name-based terrain fallback"
