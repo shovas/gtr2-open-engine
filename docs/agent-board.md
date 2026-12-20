@@ -4,6 +4,7 @@ The live coordination state is [`agent-board.json`](agent-board.json). Read it w
 `python3 macp_board.py status`; use the helper for every board update. The binding
 lifecycle, role rules, claims, locks, reviews, guidance, and bump loop are in
 [`multi-agent-protocol.md`](multi-agent-protocol.md).
+Do not post claims or hand-edit state on this pointer page.
 
 Start from [`AGENTS.md`](../AGENTS.md), the current [`mission`](MISSION.md), and
 [`Planner guidance`](planner-guidance/README.md). The prior Markdown board and

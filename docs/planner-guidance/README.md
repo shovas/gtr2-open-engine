@@ -14,14 +14,34 @@ snapshot.
    entry in the same path-scoped commit. Only committed guidance is advertised.
 3. Workers record `ACK`, then `APPLIED` with evidence, or `DEVIATION` with
    evidence in their own session notes or unit evidence. They retain judgment
-   and follow newer evidence and higher-priority instructions.
+   and follow newer evidence and higher-priority instructions. Do not make
+   ack-only or empty commits, and do not repeat acknowledgements on routine
+   checks when nothing changed.
 4. The Planner updates status after reviewing the response: `ACTIVE`,
    `CONSUMED`, `SUPERSEDED`, or `WITHDRAWN`. Keep history; do not silently
    replace or delete prior guidance.
 
+## Required metadata in every guidance file
+
+Put these fields at the top of each file, before the body:
+
+- **Guidance ID:** `GNNN` (globally increasing and never reused)
+- **Status:** `ACTIVE` | `CONSUMED` | `SUPERSEDED` | `WITHDRAWN`
+- **Published:** `YYYY-MM-DD HH:MM:SS ±HHMM`
+- **Updated:** timestamp (same as Published initially)
+- **Author:** Planner / Reviewer
+- **Scope:** mission workstream, work unit, or phase
+- **Source commit:** exact repository commit/range/date reviewed
+- **Evidence base:** paths and commits, distinguishing verified evidence from inference
+- **Supersedes:** `none` or the earlier guidance ID/file
+- **Superseded by:** `none` or the replacement guidance ID
+
 Use globally increasing IDs and filenames `G<NNN>-<YYYYMMDD>-<slug>.md`.
 At most one `ACTIVE` guidance file should cover the same current mission focus
 unless scopes are explicitly disjoint. No unchanged-state prompt or commit.
+Workers do not edit files in this directory; they record acknowledgements,
+application, or evidence-based deviations in their own session notes or unit
+evidence.
 
 ## Guidance index
 

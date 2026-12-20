@@ -35,3 +35,21 @@
 ## Remaining source limitation
 
 The source directory still does not contain the referenced binding `docs/multi-agent-protocol.md`. The project protocol implements all explicit behavior stated in the adoption prompt. Exact source-specific clauses or additional constraints cannot be verified until that file is available; no source-to-source equivalence check is claimed.
+
+## Follow-up review findings
+
+The post-migration review found three fixable gaps in the local adaptation:
+
+1. The guidance README described required metadata but did not enumerate the
+   exact source fields, and the adapted test checked only the empty index. The
+   README now lists the metadata contract and the test validates any future
+   guidance file against its index row and status.
+2. The helper supported budget reservations but had no helper operation to add
+   or adjust a budget on the required fresh empty board. A Planner-controlled
+   budget operation and lifecycle tests are being added; budget accounting
+   remains separate from user authorization.
+3. The `AGENTS.md` MACP pointer did not name the current mission directly. It
+   now links `docs/MISSION.md` in the shared-checkout instruction.
+4. The adapted experiment README omitted the source filename convention,
+   one-writer rule, and warning against overstating linked evidence. These are
+   restored with the Open-GTR2 evidence-path and resource-budget adaptations.
