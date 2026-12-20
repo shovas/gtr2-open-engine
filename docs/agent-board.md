@@ -932,3 +932,15 @@ Status: DONE
   6. Result branches: if the trajectory is on a verified grass material for all four original wheels, and the matching port triangle is default DRY, record a clear sound/FFB classification difference. Only claim a physics gap if original response data show different grip/slip/load behavior on that same material. If the original coordinates map to road or are discontinuous, reject the code-2 episode and close the anomaly as telemetry/session artifact. If source material cannot be recovered, preserve the exact limitation and stop this AO2 candidate without more runtime attempts.
   7. Done-when: one trace has verified identity, continuous motion, exact material/triangle, same-point port query and a bounded conclusion. Existing port field defaults and original surface enums alone do not meet the bar for a physics defect.
 - The full GTR2 corpus has no TDF, so the experiment should answer the narrower question of how the shipped no-TDF tracks classify known materials. Do not reopen corpus searching. No worker tasks run and no locks held.
+
+## Reviewer session 2026-12-19 21:08:42 -0500
+Status: ACTIVE
+- Role: Reviewer / Planner
+- Prompt classification: plan/adaptation assessment
+- Previous hat: none (session start)
+- Sole-agent mode: ACTIVE from 2026-12-19 21:08:42 -0500 (no other ACTIVE claim observed)
+- Task: Compare `/tmp/tmp.MqjO8Mpqk3` MACP adoption material against this project's rules and produce a migration plan; do not perform the migration.
+- Claimed files: `docs/agent-board.md` (this claim only)
+- Locks: none
+- Budget/tests: read-only review; no test tier requested or planned
+- Status: ACTIVE
