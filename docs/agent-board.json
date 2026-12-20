@@ -4,9 +4,33 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 10,
+  "revision": 11,
   "schema_version": 3,
   "sessions": {
+    "macp-doc-review-20261219": {
+      "claims": [
+        "AGENTS.md",
+        "WISDOM.md",
+        "docs/MACP_MIGRATION_PLAN.md",
+        "docs/multi-agent-protocol.md",
+        "docs/agent-board.md",
+        "docs/agent-board-archive-20261219.md",
+        "docs/planner-guidance/README.md",
+        "docs/experiment-records/README.md",
+        "macp_board.py",
+        "tests/test_macp_board.py",
+        "tests/test_planner_guidance.py",
+        "knowledge/CHANGELOG.md",
+        "knowledge/INDEX.md"
+      ],
+      "closed": null,
+      "notes": [
+        "Review scope: compare migration plan and all available supplied source files against current MACP docs. User explicitly authorized fixes; findings and fixes will be recorded before switching to Worker."
+      ],
+      "role": "reviewer",
+      "started": "2026-12-20 03:49:26 +0000",
+      "task": "Audit MACP migration against plan and supplied source; identify and fix gaps"
+    },
     "macp-migration-reviewer-20261219": {
       "claims": [],
       "closed": "2026-12-20 02:33:50 +0000",
