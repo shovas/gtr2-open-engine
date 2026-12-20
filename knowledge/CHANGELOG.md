@@ -1,6 +1,6 @@
 # Knowledge Changelog
 
-## 2026-12-19 23:17:00 -0500
+## 2026-12-19 23:27:00 -0500
 
 - Second and third MACP passes found five protocol-to-runtime gaps: the board
   JSON was listed as claimable despite helper-enforced exclusion; the helper
@@ -10,6 +10,11 @@
   evidence section called for unrelated index/manifest updates. The protocol
   now aligns those rules with the helper, project-wide job cap, and impacted-doc
   policy. The migration plan records the findings.
+
+- The final pass found that helper session IDs and roles are caller-supplied,
+  so board checks are not authentication or a security boundary. The protocol
+  now states that MACP is cooperative bookkeeping and must not protect secrets
+  or substitute for repository/platform access controls.
 
 ## 2026-12-19 23:10:00 -0500
 

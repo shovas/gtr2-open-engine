@@ -1,6 +1,6 @@
 # Multi-Agent Cooperation Protocol (Open-GTR2)
 
-_Status: **binding** for concurrent agent sessions in this checkout. v4, 2026-12-20. Owner: the user. Live state: [`agent-board.json`](agent-board.json), updated through [`macp_board.py`](../macp_board.py)._
+_Status: **binding** for concurrent agent sessions in this checkout. v5, 2026-12-20. Owner: the user. Live state: [`agent-board.json`](agent-board.json), updated through [`macp_board.py`](../macp_board.py)._
 
 **Read this at the start of every session, before any task.** Several AI agent sessions (and the human user) may work in this project at the same time, in the same checkout, with separate chats and no visibility into each other's context. This file is the durable shared memory for that: what each role may do, how to claim work, what must not run twice, how to commit, resolve conflicts and hand off. `AGENTS.md` stays the summary; this file is the binding detail.
 
@@ -15,6 +15,13 @@ This protocol governs **cooperation mechanics only**. It never weakens, and is a
 5. [`WISDOM.md`](../WISDOM.md) (judgment, preferences, aspirations).
 
 A conflict with 1–3 is resolved in their favour and noted on the board. Nothing here grants a new authorization: push, full test tiers, deletions, tags and version bumps keep their own gates.
+
+MACP state is cooperative coordination, not access control. The caller chooses
+the helper's `actor` session ID, and role records live in the repository; the
+helper cannot authenticate the caller, enforce filesystem permissions, or
+prevent a participant with repository write access from bypassing it. Never
+rely on MACP claims, roles, locks, or reviews to protect secrets or enforce
+security boundaries.
 
 ### Project map
 
@@ -134,7 +141,7 @@ Work units are separate from guidance and bump exchanges. A Worker creates a uni
 
 - Use one unit per coherent deliverable, with scope, commits, evidence, and blockers recorded in the board. A unit marked `complete` has a revision-bound verification record and must cite a fresh commit and evidence.
 - A Planner/Reviewer records a verdict (`accepted`, `changes_requested`, or `rejected`) against the completed unit and its verified commit. Review only units whose files are committed and clean. Do not issue corrective review for a unit still in progress or blocked.
-- Independence is about reviewer context, not distinct session IDs. Per `docs/AGENT_EXECUTION_DISCIPLINE.md` §9, a separate agent or a session with fresh context can provide independent review. Reusing the implementer's context in another session is self-review; label its limited independence in the evidence and do not describe it as independent verification. The helper enforces a different session ID but cannot establish fresh context.
+- Independence is about reviewer context, not distinct session IDs. Per `docs/AGENT_EXECUTION_DISCIPLINE.md` §9, a separate agent or a session with fresh context can provide independent review. Reusing the implementer's context in another session is self-review; label its limited independence in the evidence and do not describe it as independent verification. The helper checks only the submitted session IDs and roles; it cannot authenticate the reviewer or establish fresh context.
 - Reopening a reviewed unit starts another verification cycle; preserve the earlier verification/review history.
 - Idleness is not completion. A blocked unit remains blocked until evidence supports reopening or handoff.
 

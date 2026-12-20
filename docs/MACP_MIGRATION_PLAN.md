@@ -38,7 +38,7 @@ The source directory still does not contain the referenced binding `docs/multi-a
 
 ## Follow-up review findings
 
-The post-migration reviews found ten fixable gaps in the local adaptation:
+The post-migration reviews found eleven fixable gaps in the local adaptation:
 
 1. The guidance README described required metadata but did not enumerate the
    exact source fields, and the adapted test checked only the empty index. The
@@ -78,3 +78,7 @@ The post-migration reviews found ten fixable gaps in the local adaptation:
 10. The evidence section required index/changelog/manifest updates after every
     verified change, including unrelated changes. It now calls for updates only
     to impacted records and scopes the docs check to documentation changes.
+11. The helper accepts caller-supplied session IDs and roles, so its checks
+    coordinate cooperative participants but cannot authenticate them or enforce
+    security. The protocol now states this boundary and forbids relying on MACP
+    state to protect secrets or access.
