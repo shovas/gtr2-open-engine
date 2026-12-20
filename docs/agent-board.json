@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 28,
+  "revision": 29,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -110,9 +110,11 @@
     },
     "worker-ao2-am2-20261219b": {
       "claims": [],
-      "closed": null,
+      "closed": "2026-12-20 04:45:48 +0000",
       "notes": [
-        "ACK G001 (2026-12-19 23:42:00 -0500, rev26). G001 confirms/extends #43: Candidate A is on-track continuous (agrees with g43 geometry evidence 9cebdd1, 4.8-15m lateral from AIW, y on surface) so surf_2 is not grass attribution; point_query.md not evidence of grass/gravel/kerb. Harness stall bounded pass: run90 original evidence NOT present under ${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/original or am_diff/original (only runs 1-3,10-13,16-22,26-32 exist); cannot diagnose \"engine still dead after starter S\" without logs. Blocker recorded; switching to G001 §3.1-3.2 (offline)."
+        "ACK G001 (2026-12-19 23:42:00 -0500, rev26). G001 confirms/extends #43: Candidate A is on-track continuous (agrees with g43 geometry evidence 9cebdd1, 4.8-15m lateral from AIW, y on surface) so surf_2 is not grass attribution; point_query.md not evidence of grass/gravel/kerb. Harness stall bounded pass: run90 original evidence NOT present under ${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/original or am_diff/original (only runs 1-3,10-13,16-22,26-32 exist); cannot diagnose \"engine still dead after starter S\" without logs. Blocker recorded; switching to G001 §3.1-3.2 (offline).",
+        "G001 APPLIED (partial, offline): §3.1 done (evidence/ao2/material_inventory.md, commit 4aef6c5) - MAS member-name inventory across 17 location dirs/84 .gtr files shows real road/grass/gravel/kerb/concrete families; confirms no-TDF single-default-terrain mechanism. §3.2 blocked offline: needs real grass/kerb/road triangle interior points mapped to material names and a port ground query; hatdump.bin lacks material names and GMT/MAS geometry parse not done. Candidate-A geometry/continuity recorded (commit 9cebdd1) consistent with G001 (on-track corridor, not grass attribution). Original harness stall (run90) evidence absent from tmp - cannot diagnose. No safe engine code change made. Next actionable: either (a) small port runtime to log ground+material at sampled grass/kerb/road mesh points (needs runtime lock/display), or (b) offline GMT/MAS parser to extract named-triangle points then query. No new planner plans beyond G001.",
+        "G001 ACK+partial APPLY: §3.1 inventory committed (4aef6c5), §43/#43 geometry committed (9cebdd1). §3.2+code fix blocked on runtime/material-point extraction; harness stall logs missing. Blocker reported for planner."
       ],
       "role": "worker",
       "started": "2026-12-20 04:36:11 +0000",
