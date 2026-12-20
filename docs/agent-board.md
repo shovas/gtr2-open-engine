@@ -934,7 +934,7 @@ Status: DONE
 - The full GTR2 corpus has no TDF, so the experiment should answer the narrower question of how the shipped no-TDF tracks classify known materials. Do not reopen corpus searching. No worker tasks run and no locks held.
 
 ## Reviewer session 2026-12-19 21:08:42 -0500
-Status: ACTIVE
+Status: DONE (plan only; source protocol file unavailable)
 - Role: Reviewer / Planner
 - Prompt classification: plan/adaptation assessment
 - Previous hat: none (session start)
@@ -943,4 +943,6 @@ Status: ACTIVE
 - Claimed files: `docs/agent-board.md` (this claim only)
 - Locks: none
 - Budget/tests: read-only review; no test tier requested or planned
-- Status: ACTIVE
+- Result: identified helper branch/resource-lock mismatches, need to preserve current board history, project-specific guidance reset/migration decisions, and the absent standalone source `docs/multi-agent-protocol.md`. Exact lifecycle mapping awaits that source file; current repo protocol is v1 and has no explicit Worker–Planner bump lifecycle.
+- Commit: `27ab7c8` (board claim/closeout only)
+- Status: DONE
