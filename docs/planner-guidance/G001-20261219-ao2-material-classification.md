@@ -3,7 +3,7 @@
 - **Guidance ID:** G001
 - **Status:** ACTIVE
 - **Published:** 2026-12-19 23:42:00 −0500
-- **Updated:** 2026-12-20 00:28:00 −0500 (§3d review of the completed unit added; §3c from 00:06; §3b from 23:53; implementation map from 23:47)
+- **Updated:** 2026-12-20 00:37:00 −0500 (§3e full drive-check pre-registration added, answering the worker blocker; §3d review from 00:28)
 - **Author:** Planner
 - **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
 - **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
@@ -94,6 +94,28 @@ Verdict: **changes requested** - the mechanism work is accepted, the unit is not
 6. **Cache-invalidation trap for point 3:** `ground_key` hashes only each terrain's `dry`/`sink` and the match rows. With `g_ter_match_count==0`, a classifier change that keeps the same four terrains and values (e.g. removing the green rule) yields the **same key**, so a stale cached HAT with `GREENWATER` ter=1 would be reused and the fix would silently not take effect. Bump `HAT_VERSION` or fold a fallback-classifier version into `ground_key` with any classifier change.
 7. **Record the HAT triangle-count invariant** (§3b step 3) from the before/after dumps, and update `CAPABILITIES.md` (row: no-TDF terrain, PARTIAL with the assumption label) and the AO2 row in `docs/MISSION.md`.
 8. **Register the follow-up as a board unit** (scope, commits, evidence, review) - this AO2 work ran in sessions without units, so its completion has no revision-bound review record; the MACP lifecycle expects one per coherent deliverable.
+
+### 3e. Drive check: full pre-registration (answers the `f61ca93` blocker)
+
+The blocker says "no safe/defined off-track placement+measurement window was specified". Here it is in full; it needs only one small word, not a new harness.
+
+**Fixed setup** (all values fixed before the run; change none after seeing data): track `4Imol`; car `veh=03064_NGT_PORSCHE_GT3.car` (the car the material probe used); `race` + `drive`, no opponents, dry, default assists.
+
+**Arms and lines** (straight, from the measured centroids):
+- Grass: from (-221.7, 386.4) heading to (-292.4, 396.5).
+- Road control: from (-241.9, 398.0) heading to (-300.7, 406.9).
+- **Pre-validate the lines first**: query the ground (temp probe, as before) at 5 equally spaced points over the first 20 m of each line; require every grass-line point to return ter=1 and every road-line point ter=0. Record the table. If a point disagrees, move the line, not the threshold.
+
+**The one new word** (~15 lines, `main_autotest_read.c` + `main_drive_tests.c`): `place=x0,z0,x1,z1` - once, at t=2 s of the session clock, put the player's car standing at (x0, z0) with `yaw = atan2f(-(x1-x0), -(z1-z0))` through the existing `race_test_put(pos, yaw)` (the call `putwp` already makes, `main_drive_tests.c:141`), and log the placed position and heading.
+
+**Input and measurement**: reuse `walldrive=0.6` (`main_drive_tests.c:488`: forced full throttle, steer 0, auto upshifts, logs speed/position every 0.5 s) for 4 s from placement. Read the logged speed at t=2 s and t=4 s after placement. **Two runs per arm.**
+
+**Pre-registered prediction and acceptance** (written before any run): port grass is `dry=0.6, resistance=2.0` against road `dry=1.0, resistance=0`, so the grass run must be slower. Accept the check when, at both 2 s and 4 s, the slower road run is faster than the faster grass run (strict separation: `min(road) > max(grass)`, n=2 per arm). Report all four numbers per time.
+
+**Reading the outcome**: separated → the terrain reaches the physics; the unit's drive-check item is met (record the numbers, keep the PARTIAL label - this is a port-internal check, not original parity). Not separated → two causes only, and the pre-validation distinguishes them: the ground table said the line was grass (then the terrain is not reaching the physics - a real defect, trace `track_surface` → the tyre path with the terrain id logged), or the line left the grass (move the line and say so).
+
+**Still open from §3d after this**: the ground query at a grass centroid; dropping the bare `green` rule (`GREENWATER`); documenting the substring precedence; keeping `legal=1` until traced; the `ground_key`/`HAT_VERSION` cache version bump with any classifier change; the HAT before/after triangle counts; the AO2 row in `docs/MISSION.md`; and a board unit for the follow-up. `CAPABILITIES.md` is done (`f4d742b`, accepted).
+
 
 
 
