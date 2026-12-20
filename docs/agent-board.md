@@ -946,3 +946,15 @@ Status: DONE (plan only; source protocol file unavailable)
 - Result: identified helper branch/resource-lock mismatches, need to preserve current board history, project-specific guidance reset/migration decisions, and the absent standalone source `docs/multi-agent-protocol.md`. Exact lifecycle mapping awaits that source file; current repo protocol is v1 and has no explicit Worker–Planner bump lifecycle.
 - Commit: `27ab7c8` (board claim/closeout only)
 - Status: DONE
+
+## Reviewer session 2026-12-19 21:14:12 -0500
+Status: ACTIVE
+- Role: Reviewer / Planner
+- Prompt classification: persist plan, then execute migration
+- Previous hat: none (new prompt/session)
+- Sole-agent mode: ACTIVE from 2026-12-19 21:14:12 -0500 (no other ACTIVE claim observed)
+- Task: Record and execute the MACP migration plan using `/tmp/tmp.MqjO8Mpqk3` as source material.
+- Claimed files: `AGENTS.md`, `docs/MACP_MIGRATION_PLAN.md`, `docs/multi-agent-protocol.md`, `docs/agent-board.md`, `docs/agent-board.json`, `docs/planner-guidance/README.md`, `docs/experiment-records/README.md`, `macp_board.py`, `tests/test_macp_board.py`, `tests/test_planner_guidance.py`, `knowledge/INDEX.md`
+- Locks: none
+- Budget/tests: doc/helper migration; no full test tier; targeted validation only if permitted
+- Plan first: record durable plan; then switch to Worker for implementation.
