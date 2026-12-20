@@ -1,6 +1,6 @@
 # Multi-Agent Cooperation Protocol (Open-GTR2)
 
-_Status: **binding** for concurrent agent sessions in this checkout. v2, 2026-12-19. Owner: the user. Live state: [`agent-board.json`](agent-board.json), updated through [`macp_board.py`](../macp_board.py)._
+_Status: **binding** for concurrent agent sessions in this checkout. v3, 2026-12-20. Owner: the user. Live state: [`agent-board.json`](agent-board.json), updated through [`macp_board.py`](../macp_board.py)._
 
 **Read this at the start of every session, before any task.** Several AI agent sessions (and the human user) may work in this project at the same time, in the same checkout, with separate chats and no visibility into each other's context. This file is the durable shared memory for that: what each role may do, how to claim work, what must not run twice, how to commit, resolve conflicts and hand off. `AGENTS.md` stays the summary; this file is the binding detail.
 
@@ -33,10 +33,15 @@ A conflict with 1–3 is resolved in their favour and noted on the board. Nothin
 | Push gate | `.githooks/pre-push` refuses unless `OPENGTR2_PUSH_OK=1`, set only after a fresh explicit push prompt |
 | Session launch | Separate OpenCode sessions in this checkout. This deployment exposes `automation.*` tools (see §14); no repo-level launcher exists |
 
-### Hot files (single writer at a time; claim before editing)
+### Hot files (single writer at a time; claim before editing, except helper-managed board state)
 
 **Mission and agent instructions** — edit with the smallest possible hunk, never rewrite with `write`:
-`docs/MISSION.md`, `AGENTS.md`, `WISDOM.md`, `docs/multi-agent-protocol.md`, `docs/agent-board.md`, `docs/agent-board.json`, `docs/planner-guidance/README.md`.
+`docs/MISSION.md`, `AGENTS.md`, `WISDOM.md`, `docs/multi-agent-protocol.md`, `docs/agent-board.md`, `docs/planner-guidance/README.md`.
+
+`docs/agent-board.json` is helper-managed shared state, not a claimable work
+file. Never include it in `claim`/`release`; update it only through
+`macp_board.py`, which serializes and commits board changes under the shared
+primary-worktree lock.
 
 **Indexes, status and changelogs** — keep both entries on conflict; preserve newest-first order where the file already uses it:
 `knowledge/INDEX.md`, `knowledge/SUMMARY.md`, `knowledge/SOURCES.md`, `knowledge/CHANGELOG.md`, `CHANGES.md`, `README.md`, `FEATURES.md`, `CAPABILITIES.md`, `DEPENDENCIES.md`, `docs/PLAN.md`, `docs/ROADMAP.md`.
@@ -109,7 +114,7 @@ Anti-patterns: waiting for another agent; endless planning without execution; ex
 2. Run `git status --short -uall`, `git log --oneline -5`, and `git rev-list --count origin/main..HEAD`. Note unpushed commits; never push without a fresh prompt.
 3. Run `python3 macp_board.py status` and inspect active sessions, claims, units, handoffs, locks, reservations, and active guidance. Check whether intended files/resources are claimed.
 4. If no other ACTIVE claim exists, declare sole-agent mode (§3).
-5. Open a session and claim files/resources through `python3 macp_board.py update ... --apply` before editing. Use the helper for every structured board update; never edit the JSON directly.
+5. Open a session and claim editable files/resources through `python3 macp_board.py update ... --apply` before editing. Do not claim `docs/agent-board.json`; use the helper for every structured board update and never edit the JSON directly.
 
 ## 5. Structured board and Planner guidance
 
@@ -117,6 +122,7 @@ The live coordination state is `docs/agent-board.json`. `docs/agent-board.md` is
 
 - Read with `python3 macp_board.py status`, `summary`, `pending`, or `doctor`.
 - Make changes with `python3 macp_board.py update <session-id> <revision> '<JSON actions>' --apply`. Omit `--apply` to preview. Updates validate a single revision and commit only the board file under the shared primary-worktree lock.
+- Do not claim or directly edit `docs/agent-board.json`. The helper owns its writes and serializes them with the shared primary-worktree lock; claim the files and other resources the task changes.
 - Add or adjust scenario accounting with the helper's `budget` action; only a Planner/Reviewer may set the limit and must cite its source. A board budget records an already-authorized ceiling; it never authorizes a test, runtime attempt, or resource spend by itself. Reserve/launch/finish/cancel actions account against that ceiling.
 - Open one session per role/turn. Declare role, task, claimed paths, budget, test/runtime plan, and previous hat in session notes. Update claims, units, locks, handoffs, reservations, and outcomes through the helper. Close the session and release claims when done.
 - The board is durable and revision-bound. Never hand-edit it, copy source-project state into it, or infer completion from a commit, silence, or elapsed time.
@@ -127,7 +133,8 @@ The live coordination state is `docs/agent-board.json`. `docs/agent-board.md` is
 Work units are separate from guidance and bump exchanges. A Worker creates a unit for the task scope; statuses are `in_progress`, `blocked`, `parked`, `handed_off`, and `complete`.
 
 - Use one unit per coherent deliverable, with scope, commits, evidence, and blockers recorded in the board. A unit marked `complete` has a revision-bound verification record and must cite a fresh commit and evidence.
-- A Planner/Reviewer records an independent verdict (`accepted`, `changes_requested`, or `rejected`) against the completed unit and its verified commit. Review only units whose files are committed and clean. Do not issue corrective review for a unit still in progress or blocked.
+- A Planner/Reviewer records a verdict (`accepted`, `changes_requested`, or `rejected`) against the completed unit and its verified commit. Review only units whose files are committed and clean. Do not issue corrective review for a unit still in progress or blocked.
+- Independence is about reviewer context, not distinct session IDs. Per `docs/AGENT_EXECUTION_DISCIPLINE.md` §9, a separate agent or a session with fresh context can provide independent review. Reusing the implementer's context in another session is self-review; label its limited independence in the evidence and do not describe it as independent verification. The helper enforces a different session ID but cannot establish fresh context.
 - Reopening a reviewed unit starts another verification cycle; preserve the earlier verification/review history.
 - Idleness is not completion. A blocked unit remains blocked until evidence supports reopening or handoff.
 
@@ -153,7 +160,7 @@ No agent edits or commits another agent's unclaimed work. A board claim coordina
 
 ## 6. File claims, dirty WIP, worktrees
 
-One writer per file at a time: claim before editing, release by commit + board update. Claims are advisory; the dirty-tree check is the real signal — always `git status -uall` here (untracked files are hidden by default in this environment).
+One writer per editable file at a time: claim before editing, release by commit + board update. The helper-managed board JSON is excluded from file claims. Claims are advisory; the dirty-tree check is the real signal — always `git status -uall` here (untracked files are hidden by default in this environment).
 
 - Hot files are listed in §0. Changelogs keep both entries newest-first on conflict; status docs get the smallest hunk (never a full rewrite); counts are never copied between docs (re-measure or cite a dated report; the integrator re-measures at merge).
 - **A dirty file you did not create:** work elsewhere first. If you must touch it, read the diff, classify it as another's WIP, then either leave it and escalate via board/user, or (owner's claim absent or released) **explicitly adopt it** on the board with a diff summary. Adoption means you own finishing or reverting it, with recorded reasons. Never silently overwrite.

@@ -38,7 +38,7 @@ The source directory still does not contain the referenced binding `docs/multi-a
 
 ## Follow-up review findings
 
-The post-migration review found five fixable gaps in the local adaptation:
+The post-migration reviews found seven fixable gaps in the local adaptation:
 
 1. The guidance README described required metadata but did not enumerate the
    exact source fields, and the adapted test checked only the empty index. The
@@ -60,3 +60,10 @@ The post-migration review found five fixable gaps in the local adaptation:
    `RUNTIME_SLOT_<slot>` keys and records engine, display, and Wine prefix.
    Scenario reservations may coexist across distinct scenarios; the helper
    still does not allocate the project-wide job cap.
+6. The protocol listed `docs/agent-board.json` among files to claim, but the
+   helper rejects claims for that path and serializes its own writes. The hot
+   file list and claim instructions now exclude it explicitly.
+7. The protocol required a different session for formal review, but neither
+   that requirement nor the helper proves fresh reviewer context. It now uses
+   the execution-discipline definition (separate agent or fresh-context
+   session) and requires limited self-review to be labelled accurately.

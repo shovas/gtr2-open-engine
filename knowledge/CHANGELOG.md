@@ -1,6 +1,15 @@
 # Knowledge Changelog
 
-## 2026-12-20 04:10:00 -0500
+## 2026-12-19 23:13:00 -0500
+
+- Second MACP pass found two protocol-to-helper gaps: the board JSON was listed
+  as claimable despite helper-enforced exclusion, and the helper requires a
+  different session ID without verifying fresh reviewer context. The protocol
+  now excludes board JSON from claims and defines review independence by
+  agent/fresh context, with limited self-review labelled accurately. The
+  migration plan records both findings.
+
+## 2026-12-19 23:10:00 -0500
 
 - Follow-up MACP review restored the full Planner-guidance metadata contract
   and added checks that guidance files, statuses, links, and index rows agree.
