@@ -58,7 +58,7 @@ binding rule), record it here with its date and origin. If it hardens into a rul
 
 ## Best practice (how work actually goes here)
 
-- **Cooperation is memory, not chatter** (2026-12-16): with several agent sessions in one checkout, the durable file is the shared memory. Read [`docs/multi-agent-protocol.md`](docs/multi-agent-protocol.md), claim your section in [`docs/agent-board.md`](docs/agent-board.md) before any task, edit only your own section, and leave the next session a 30-second accurate entry (claims, locks, status, hashes) instead of a stale elaborate one.
+- **Cooperation is memory, not chatter** (2026-12-16; structured-board update 2026-12-19): with several agent sessions in one checkout, the durable shared memory is the protocol, the helper-validated JSON board, and committed guidance. Read [`docs/multi-agent-protocol.md`](docs/multi-agent-protocol.md), inspect [`docs/agent-board.json`](docs/agent-board.json) with `python3 macp_board.py status`, and claim files/resources through the helper before editing. Keep claims, locks, work-unit state, guidance responses, and handoffs current.
 - **End-to-end ownership:** investigate → implement → verify, with evidence saved in the same task
   that produces it (the shared `/tmp` is purged on a schedule; acceptance-critical artifacts must be
   copied into the repo or `../` immediately).
@@ -179,15 +179,13 @@ binding rule), record it here with its date and origin. If it hardens into a rul
 - **`trace.txt` shows the last SUCCESS, not the crash** (2026-12-16): with `-trace=100`, the final
   lines are the last calls that completed — the fault is elsewhere. Decode the minidump for the real
   faulting instruction, then use the trace only to establish what had already succeeded.
-- **In the two-agent loop, status is the channel — commits are not** (2026-12-17): the
-  planner's cadence reads the board's unit table and session sections (protocol §5/§5.1/§14),
-  and commits on a `PLANNED`/`ACTIVE` row are explicitly not review triggers. Nine completed
-  harness batches stayed invisible for two hours because the row was never flipped to
-  `ACTIVE` and the session header was stale from the previous day — the user had to report
-  "the planner doesn't see much work being done". Flip the status at unit START (before the
-  first commit), refresh the session section at turn/session ends, and keep the batch/commit
-  log in the status cell: the planner cannot infer motion from git alone, and silence from it
-  is not consent — it is an unread row.
+- **In the two-agent loop, status is the channel — commits are not** (2026-12-17; structured
+  board update 2026-12-19): the Planner reads committed JSON session/unit state and evidence
+  through the helper; commits on an `in_progress` unit are not completion-review triggers.
+  Nine completed harness batches once stayed invisible for two hours because the unit was
+  never marked active and the session summary was stale. Set unit state at the start of work,
+  refresh session notes at turn boundaries, and record the commit/evidence trail. The Planner
+  cannot infer meaningful progress from Git alone, and silence is not consent.
 - **Planner guidance should be a runnable experiment design** (user, 2026-12-19): identify the
   decision and competing explanations; exhaust relevant existing evidence first; specify setup,
   controls, measurements, validity gates, confounds, sample counts and analysis; define outcomes and
@@ -195,3 +193,4 @@ binding rule), record it here with its date and origin. If it hardens into a rul
   unfamiliar methods and cite sources. A direction such as "investigate X" is incomplete when the
   planner can define a concrete discriminating test. Make the guidance detailed enough that a worker
   can execute it without rediscovering the reasoning.
+- **Forward guidance, completion review, and bump exchanges have separate jobs** (user, 2026-12-19): publish complete, versioned Planner guidance before advertising it; Workers record acknowledgement, application, or evidence-based deviation. Review only completed work units. When a Worker is blocked, commit the blocker report; when a Planner has no meaningful new progress and the Worker could benefit, commit a responsive bump plan. The other role reviews and responds. A bump does not complete or review the work unit.

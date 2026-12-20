@@ -1,5 +1,15 @@
 # Knowledge Changelog
 
+## 2026-12-19 21:26:14 -0500
+
+- Migrated the MACP reference from a Markdown-only live board to a helper-validated
+  schema-3 JSON board while preserving the prior board history as an archive.
+  Added the project-specific Planner guidance index, bounded experiment-record
+  practice, and the Worker–Planner blocker/bump lifecycle. The supplied source
+  bundle did not include its referenced standalone protocol file, so the local
+  protocol was adapted from the adoption prompt's explicit invariants; no
+  source-to-source equivalence check is claimed.
+
 ## 2026-12-17 08:53:00 -0500
 
 - **Unit T8 — M5 wet journey: PARTIAL 3/4, M5 not claimed (the blocker recorded as the card

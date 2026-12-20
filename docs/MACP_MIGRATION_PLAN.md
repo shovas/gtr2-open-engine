@@ -2,7 +2,7 @@
 
 **Purpose:** migrate Open-GTR2's cooperation protocol to the supplied MACP version while preserving this repository's mission, safety, resource, test and Git rules.
 
-**Status:** execution in progress. The supplied source set currently lacks its standalone `docs/multi-agent-protocol.md`; the repository's existing v1 protocol is not a substitute for that version. Implementations that depend on details beyond the adoption prompt's stated invariants must wait for the authoritative source file or be explicitly recorded as a local adaptation.
+**Status:** execution in progress. The supplied source set lacks its standalone `docs/multi-agent-protocol.md`; the repository's existing v1 protocol is the local baseline. The explicit adoption-prompt invariants have been adapted. A source-to-source comparison remains unavailable until the referenced binding file is added to the supplied set.
 
 ## Guardrails
 
@@ -17,10 +17,10 @@
    - Finding: this checkout is on `main`, currently a single worktree. The supplied helper hardcodes `master`, uses POSIX `fcntl`, and supports only `TEST`, `RUNTIME`, and `ARCHIVE` locks. Open-GTR2 also needs conversion, release, evidence-mirror, scratch, Wine-target, and project-wide runtime/job coordination.
    - Finding: the supplied adoption prompt requires a binding protocol file, but that file is absent from the supplied source directory. The current repository protocol is v1 and does not define the explicit Worker–Planner bump lifecycle.
 2. **Persist the plan — complete.** This file is the durable migration checklist and status record.
-3. **Protocol and project pointer — pending source review.** Adapt the binding protocol to preserve the existing authority hierarchy and add versioned Planner guidance, Worker acknowledgement/application/deviation, and the blocker-report ↔ responsive-bump exchange. Keep bump exchanges separate from work-unit completion and review. Update only the MACP pointer in `AGENTS.md`.
-4. **Structured board and helper — pending.** Adapt the schema/helper for `main`, the actual primary-worktree and lock model, Open-GTR2 claims/resources/budgets, and the lifecycle defined by the authoritative protocol. Keep updates durable, validated, revision-bound, and path-scoped. Initialize a fresh schema-3 board only after preserving the old Markdown board and reconciling any live state.
-5. **Guidance index and board pointer — pending.** Create a fresh guidance index; do not import source-project prompts. Review this repository's latest planner material and migrate only guidance still applicable to the current mission. Make `agent-board.md` a pointer to the JSON board/helper and relevant project mission/guidance.
-6. **Experiment records — pending.** Adopt the README's bounded, preregistered experiment practice selectively because it fits differential gameplay research. Adapt paths and resource limits; do not create records for every exploratory thought or invent retrospective ceilings.
+3. **Protocol and project pointer — implemented from the adoption prompt.** Preserved the authority hierarchy and added versioned Planner guidance, Worker acknowledgement/application/deviation, and the blocker-report ↔ responsive-bump exchange. Bumps remain separate from work-unit completion/review. Updated the concise `AGENTS.md` pointer. Exact comparison to the absent source protocol remains unavailable.
+4. **Structured board and helper — implemented; integration validation pending.** Adapted the schema/helper for `main`, linked worktrees, project resource locks and explicit Wine slots. Preserved the old Markdown board as an archive and initialized the exact fresh schema-3 empty shape.
+5. **Guidance index and board pointer — implemented; consistency validation pending.** Created a fresh index with no source-project prompts. Historical project guidance remains in the archived board; no old entry was promoted without mission review. `agent-board.md` points to the JSON board/helper, mission, guidance, archive and plan.
+6. **Experiment records — implemented.** Adopted the bounded, preregistered practice selectively, adapted evidence paths and budgets, and made clear that records do not replace board claims, locks or review.
 7. **Tests and checks — pending.** Adapt helper/guidance tests only where needed to validate the adopted lifecycle. Do not copy the project-specific docs-consistency test. Run only permitted targeted validation; no full test tier without explicit authorization. Check schema, helper behavior, links, paths, and consistency; report anything blocked or unrun.
 8. **Finish — pending.** Update this checklist, relevant knowledge index, board status, and commit only related files in logical slices. Do not push.
 
@@ -32,6 +32,6 @@
 - Keep experiment records optional and evidence-focused. Their per-file ownership and resource ceiling complement, but do not replace, board claims, formal review, or mission status.
 - Keep `tests/test_docs_consistency.py` project-specific. No source-project live state or machine-local absolute paths enter tracked files.
 
-## Open dependency
+## Remaining source limitation
 
-The source directory does not currently contain the referenced binding `docs/multi-agent-protocol.md`. The adoption prompt and helper establish some requirements, but exact responsibilities, transition rules, and validation semantics for the bump loop must be checked against that file before claiming a complete migration.
+The source directory still does not contain the referenced binding `docs/multi-agent-protocol.md`. The project protocol now implements all explicit behavior stated in the adoption prompt. Exact source-specific clauses or additional constraints cannot be verified until that file is available; do not claim a source-to-source equivalence check was performed.
