@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 30,
+  "revision": 31,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -120,6 +120,14 @@
       "role": "worker",
       "started": "2026-12-20 04:36:11 +0000",
       "task": "Check new planner plans (none); investigate original harness stall (run90 engine-still-dead) offline to unblock AM2/AO2; report blocker if no actionable fix"
+    },
+    "worker-g001-s32-20261219": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-20 04:49:53 +0000",
+      "task": "G001 §3.2: bounded port probe to capture real 4Imol grass/kerb/road material points and ground-query results (temp code probe, reverted)"
     }
   },
   "units": {
