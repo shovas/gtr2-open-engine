@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 25,
+  "revision": 26,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -88,12 +88,12 @@
       "task": "Complete Open-GTR2 MACP migration"
     },
     "planner-ao2-g001-20261219": {
-      "claims": [
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md",
-        "docs/planner-guidance/README.md"
+      "claims": [],
+      "closed": "2026-12-20 04:41:24 +0000",
+      "notes": [
+        "G001 ACTIVE at 28ff1e9: AO2 re-scoped - candidate A rejected by AIW geometry (on-track at 5-12 m, continuous), surf_* channel unusable for material attribution, port point queries were on-road; next unit is the material-name inventory plus name-based fallback terrain. Worker worker-ao2-am2-20261219b is running; no files or resources held by the planner.",
+        "G001 published and indexed; AO2 re-scoped; no worker WIP touched"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-20 04:40:03 +0000",
       "task": "Re-scope AO2 after candidate-A geometry cross-check; publish G001"
