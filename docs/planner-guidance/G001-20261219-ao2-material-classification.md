@@ -3,7 +3,7 @@
 - **Guidance ID:** G001
 - **Status:** ACTIVE
 - **Published:** 2026-12-19 23:42:00 −0500
-- **Updated:** 2026-12-19 23:47:00 −0500 (implementation map added after reviewing the worker's #43 result `9cebdd1`)
+- **Updated:** 2026-12-19 23:53:00 −0500 (§3.2 blocker decided after the worker's partial apply; implementation map from 23:47)
 - **Author:** Planner
 - **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
 - **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
@@ -51,6 +51,20 @@ The original-side route is now exhausted for material attribution: the surf code
 - `game/track_gdb.c:736-748` `ground_key` already hashes every terrain's `dry`/`sink` and every match row's prefix+index, so a changed table invalidates the cached ground automatically - do not delete caches by hand.
 - `TrackTerrain` (`game/track.h:184-204`) is the field set: `dry`/`wet` grip multipliers, `resistance`, `bump_amp`/`bump_len`, `legal`, `coll_frict`, `sound` (`TERRAIN_SOUND_*`), `wear`, `top_speed`. Set values you can justify per row and cite the justification in the evidence note.
 - Note `game/track.h:182-183`: in the TDF path a material with no block keeps the port's road (`Dry 1, Wet 0.8`) and the game's behavior there is not known - the no-TDF table should not silently claim more certainty than that.
+
+### 3b. §3.2 decided: do not build the material→triangle join
+
+The worker's partial apply (`4aef6c5` inventory, session closed 2026-12-19 23:45) is correct that `hatdump`/`gmtsurvey` do not print material names per triangle. **The join is not needed** - do not write a second GMT/MAS geometry parser and do not add material logging to the engine. The HAT dump already carries the join key: `hat_dump` (`game/track_build.c:577-595`) writes every input and output triangle with its **terrain index** (`HatIn`, and the `ter/flag/pit` tag per output triangle; `tools/hatcheck.py` reads the format). Validation is an index-based chain:
+
+1. **Before:** one load-only port run on `4Imol` with the `hatdump` word (autotest `track=4Imol` + `hatdump`, no `race`/`drive`, following `scripts/gmtsurvey_check.sh`'s invocation pattern; claim the runtime lock, Xvfb display, bounded timeout). Record: triangle counts and that every triangle's terrain index is 0.
+2. Implement the no-TDF table (§3a).
+3. **After:** the same run. Record the per-index triangle counts. **Required invariant: the after HAT keeps at least the before triangle count** - `hat_build` discards `TER_NONE`, so if unmatched materials stop falling to the default the ground silently loses triangles (cars could drop through grass). Keep the catch-all (see §3a's `terrain_for` point) and prove it with the count.
+4. **Point query** at one triangle of each new index (x/z from the dump): each returns its named terrain with the fields the table set; the road control unchanged.
+5. **Drive check** (pre-registered): low-speed or coast over a grass triangle vs the adjacent road, same car/conditions, showing a real deceleration/grip difference and the bump/sound fields changing.
+6. **Regression:** GTR2 normal gate 3/3 (`--mode normal --timeout 150 --jobs 1`) + the T22 third-gear control.
+
+The inventory (`evidence/ao2/material_inventory.md`) already justifies the name prefixes; exact per-triangle material names add nothing to this chain because the dump's terrain index is the join key.
+
 
 
 ## 4. For the current worker session (`worker-ao2-am2-20261219b`)
