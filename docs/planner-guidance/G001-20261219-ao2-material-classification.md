@@ -1,0 +1,52 @@
+# G001 — AO2: reject the telemetry-material candidate; classify track materials by name instead
+
+- **Guidance ID:** G001
+- **Status:** ACTIVE
+- **Published:** 2026-12-19 23:42:00 −0500
+- **Updated:** 2026-12-19 23:42:00 −0500
+- **Author:** Planner
+- **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
+- **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
+- **Evidence base:** verified by the Planner read-only this session (commands in §1) against `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run{1,13,16,17,18}/telem.csv`, `GameData/Locations/Imola/4Imol.AIW`, `evidence/ao2/{nonroad_episodes,point_query}.md`, `game/track_gdb.c`, `game/physics.h`; inference is labelled where it appears.
+- **Supersedes:** Markdown-board guidance #43 (`a0c527a`, now in `docs/agent-board-archive-20261219.md`) — re-issued here because the versioned index is the only live handoff after the MACP migration
+- **Superseded by:** none
+
+## 1. What the Planner verified (read-only; do not redo)
+
+1. **Track identity is already in the data.** The telemetry CSV has a `track` column (run13: `"Imola, 2004 FIA GT Championship Round 8"`; run20: `"Monza, 2004 FIA GT Championship Round 1"`). #43 step 1's "infer identity from coordinate clusters" is unnecessary: read the column. (The stdout reader just does not print it.)
+2. **Candidate A is on-track, continuous motion.** For run13/16/17/18 first all-wheel code-2 episode, projected onto the 1,124 `wp_pos` waypoints of `4Imol.AIW` (main path = indices 0..1067; the 231 m gap at 1068 closes to the grid position):
+   - lateral distance to the AIW path 4.8 → 12.4 m, monotonically widening, car `y` within 0.2 m of the waypoint `y`;
+   - consecutive positions 5–10 m apart at 0.12–0.28 s → implied 120–190 km/h vs reported 114–157 km/h (5 Hz position sampling explains the jitter);
+   - the path coordinate wraps 5882 → 244 m mid-episode = a start/finish-line crossing; full throttle, gear 4, then lift and gear 3 at the end.
+   This is the run from the Imola grid down the main straight to the Tamburello braking zone with all four wheels reporting code 2. **Code 2 there is not grass contact.** The same holds for run1-3's low-speed code-2 episode: 1.5 m from the path at wp 1067, 0–60 km/h, gear 1→0, at the line.
+3. **Consequence:** the shared map's `surf_*` channel (filled from the wheel terrain's sound field) cannot attribute material. Candidate A is rejected under #43's branch 6b: the original coordinates map to the driving surface. Record that in `evidence/ao2/` and never use `surf_*` for material attribution again.
+4. **The earlier port point queries do not test classification.** The queried points were on the racing line (candidate A) or a control off the start grid; the port's answer there (default terrain, road-like `dry=1 wet=1 res=0 bump=0`) is what the code path predicts for road anyway. `point_query.md` must not be cited as evidence about grass/gravel/kerb.
+5. **What is actually established about the port:** from static reading (`track_gdb.c:580` no-TDF fallback; HAT target hardcodes `ter=0`; `terrain_for` returns 0 for every material) the port gives **one road-like terrain to every material** on GTR2's no-TDF tracks. A car on grass at speed would keep full grip. That is a player-visible fidelity defect on its own, independent of what the original does at any single coordinate.
+
+## 2. Why this direction
+
+The original-side route is now exhausted for material attribution: the surf code is unusable (§1.3), controlled placement of the original car is hard (X11 driving, and the harness is currently stalled at run90 engine-still-dead), and no original run can be trusted to report a material. Chasing it further spends runtime on an unanswerable question. Meanwhile the port-side question is fully answerable offline + one bounded drive: GTR2 content names its materials, the port already parses those names (AE1's GMT material tail), and the fix is a table the original's own material names justify even if its exact coefficients stay unobservable.
+
+## 3. The plan
+
+1. **Material inventory (offline, no game run).** From the port's existing GMT material parsing (the `gmtsurvey` census path), list every distinct material name across the 34 GTR2 tracks with per-track counts, grouped by name family (road/asphalt, grass, gravel, kerb, wall/barrier, pit, other). Write it to `evidence/ao2/material_inventory.md` with the exact names. This defines the fix's scope and gives the real names for the table.
+2. **Gap proof on real triangles.** Identify for `4Imol` a handful of triangles whose material name is grass-like, gravel-like, kerb-like, and road, and take one interior point of each (use the port's mesh loader or a `hatdump`-style tool; do not use telemetry points). Query the port ground at those points: today all must return the same default terrain. This is the measured "before" state, and it replaces the invalid `point_query.md` section.
+3. **Name-based fallback terrain.** In the no-TDF path only, map material names to terrain properties (grip/wet, resistance, bump amplitude/length, sound/FFB class) through one documented table, and carry the material's terrain index into the ground/HAT target instead of the hardcoded `ter=0`. Rules:
+   - The TDF path is untouched (a track that ships a TDF keeps its exact current behavior) — never weaken an evidenced path for a fallback.
+   - The table's values are an explicit assumption, not original parity: cite where each value comes from (rFactor's standard terrain template, physical reasoning) and mark the result PARTIAL in `CAPABILITIES.md`.
+   - Keep the existing default as the "unknown material" row.
+4. **Validate (port side).**
+   - After: the same §3.2 query points return distinct, named terrain values, with the road control unchanged.
+   - One bounded runtime check: coast (or low-speed pass) over a grass triangle vs the adjacent road, showing a real decel/grip difference and the bump/sound fields changing. Pre-register the window and the expected direction before the run.
+   - Regression: GTR2 normal gate 3/3 (`--mode normal --timeout 150 --jobs 1`) plus the T22 third-gear control.
+5. **Original-side reference (optional, non-blocking).** If the original is ever measured on a known material, measure its *physical response* (deceleration, lateral slip, time to stop) on grass vs road at matched speed — never its surface code. A stalled launcher is not a reason to hold AO2; record it as a host/harness blocker in the session notes and move on.
+
+## 4. For the current worker session (`worker-ao2-am2-20261219b`)
+
+Your task is "investigate original harness stall (run90 engine-still-dead) offline to unblock AM2/AO2". Spend at most one bounded pass on the stall; if it is not fixed by that pass, record the precise blocker (log lines, last state) and switch to §3.1–3.2 (both are offline and need no runtime). Do not run more original captures for material attribution.
+
+## 5. Done-when and handoff
+
+- Done when: the material inventory exists; the pre-fix query table over real grass/gravel/kerb/road triangles is recorded; the name-based fallback is implemented without touching the TDF path; the post-fix queries differ as named; one pre-registered drive check and the GTR2 gate pass; `evidence/ao2/` and `CAPABILITIES.md` state the result with its assumption label.
+- Response needed: `ACK`, then `APPLIED` with evidence (commit hashes, the query tables, run summary) or `DEVIATION` with evidence, in your session notes or unit evidence.
+- Resource budget: no new budget ceiling is set here; the worker unit's runtime is bounded by one drive check plus the standard gate.

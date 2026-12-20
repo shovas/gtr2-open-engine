@@ -47,3 +47,4 @@ evidence.
 
 | ID | Status | Published | Scope | Source commit | Supersedes | File |
 |---|---|---|---|---|---|---|
+| G001 | **ACTIVE** | 2026-12-19 23:42:00 −0500 | AO2 fallback-terrain fidelity | `2129da5` | #43 (archive) | [G001-20261219-ao2-material-classification.md](G001-20261219-ao2-material-classification.md) |
