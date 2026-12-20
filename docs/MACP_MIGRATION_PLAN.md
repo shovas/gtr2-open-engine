@@ -38,7 +38,7 @@ The source directory still does not contain the referenced binding `docs/multi-a
 
 ## Follow-up review findings
 
-The post-migration reviews found twelve fixable gaps in the local adaptation:
+The post-migration reviews found thirteen fixable gaps in the local adaptation:
 
 1. The guidance README described required metadata but did not enumerate the
    exact source fields, and the adapted test checked only the empty index. The
@@ -85,3 +85,7 @@ The post-migration reviews found twelve fixable gaps in the local adaptation:
 12. Sole-agent mode was keyed to the absence of file claims, despite the board
     separately tracking open sessions. It now treats any other open session as
     active and makes clear that stale sessions do not expire by age alone.
+13. Dirty-WIP adoption was allowed when an owner's claim was merely absent or
+    released, conflicting with the source rule against editing or committing
+    another agent's unclaimed work. Adoption now requires explicit owner handoff
+    or user-directed reassignment before the new owner claims the path.

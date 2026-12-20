@@ -1,6 +1,6 @@
 # Multi-Agent Cooperation Protocol (Open-GTR2)
 
-_Status: **binding** for concurrent agent sessions in this checkout. v6, 2026-12-20. Owner: the user. Live state: [`agent-board.json`](agent-board.json), updated through [`macp_board.py`](../macp_board.py)._
+_Status: **binding** for concurrent agent sessions in this checkout. v7, 2026-12-20. Owner: the user. Live state: [`agent-board.json`](agent-board.json), updated through [`macp_board.py`](../macp_board.py)._
 
 **Read this at the start of every session, before any task.** Several AI agent sessions (and the human user) may work in this project at the same time, in the same checkout, with separate chats and no visibility into each other's context. This file is the durable shared memory for that: what each role may do, how to claim work, what must not run twice, how to commit, resolve conflicts and hand off. `AGENTS.md` stays the summary; this file is the binding detail.
 
@@ -174,7 +174,7 @@ No agent edits or commits another agent's unclaimed work. A board claim coordina
 One writer per editable file at a time: claim before editing, release by commit + board update. The helper-managed board JSON is excluded from file claims. Claims are advisory; the dirty-tree check is the real signal — always `git status -uall` here (untracked files are hidden by default in this environment).
 
 - Hot files are listed in §0. Changelogs keep both entries newest-first on conflict; status docs get the smallest hunk (never a full rewrite); counts are never copied between docs (re-measure or cite a dated report; the integrator re-measures at merge).
-- **A dirty file you did not create:** work elsewhere first. If you must touch it, read the diff, classify it as another's WIP, then either leave it and escalate via board/user, or (owner's claim absent or released) **explicitly adopt it** on the board with a diff summary. Adoption means you own finishing or reverting it, with recorded reasons. Never silently overwrite.
+- **A dirty file you did not create:** work elsewhere first. A missing or released claim does not transfer ownership. Leave it untouched unless the owner explicitly hands it off or the user directs reassignment. After that authorization, record the exact diff and reason, claim the path through the helper, and own finishing or reverting it. Never silently overwrite or commit another agent's unclaimed work.
 - **Worktree mode** is preferred with ≥3 agents or parallel work on the same subsystem: `git worktree add ../project-<role> -b <role>/<task>` (same directory depth, so `../Open-rFactor` and `../isimotor` still resolve), one branch per role/task, integrator merges after the warranted tests, branch deleted after merge. The scratch root and the locks are shared across worktrees.
 
 ## 7. Committing in a shared tree

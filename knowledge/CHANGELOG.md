@@ -20,6 +20,11 @@
   claims, overlooking other open sessions with no claimed files. It now keys
   off open sessions and states that stale sessions do not expire automatically.
 
+- Final source-contract review found that dirty-WIP adoption could proceed
+  solely because an owner's claim was absent or released. The protocol now
+  requires explicit owner handoff or user-directed reassignment before another
+  agent claims and changes that work.
+
 ## 2026-12-19 23:10:00 -0500
 
 - Follow-up MACP review restored the full Planner-guidance metadata contract
