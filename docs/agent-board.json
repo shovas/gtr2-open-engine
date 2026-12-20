@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 26,
+  "revision": 27,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -101,7 +101,9 @@
     "worker-ao2-am2-20261219b": {
       "claims": [],
       "closed": null,
-      "notes": [],
+      "notes": [
+        "ACK G001 (2026-12-19 23:42:00 -0500, rev26). G001 confirms/extends #43: Candidate A is on-track continuous (agrees with g43 geometry evidence 9cebdd1, 4.8-15m lateral from AIW, y on surface) so surf_2 is not grass attribution; point_query.md not evidence of grass/gravel/kerb. Harness stall bounded pass: run90 original evidence NOT present under ${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/original or am_diff/original (only runs 1-3,10-13,16-22,26-32 exist); cannot diagnose \"engine still dead after starter S\" without logs. Blocker recorded; switching to G001 §3.1-3.2 (offline)."
+      ],
       "role": "worker",
       "started": "2026-12-20 04:36:11 +0000",
       "task": "Check new planner plans (none); investigate original harness stall (run90 engine-still-dead) offline to unblock AM2/AO2; report blocker if no actionable fix"
