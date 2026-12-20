@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 38,
+  "revision": 39,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -121,11 +121,12 @@
       "task": "Decide the G001 section 3.2 blocker (no material-to-triangle join needed)"
     },
     "planner-ao2-g001d-20261219": {
-      "claims": [
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md"
+      "claims": [],
+      "closed": "2026-12-20 05:05:06 +0000",
+      "notes": [
+        "G001 section 3c at c9503f0: the worker probe 1f16d06 is reviewed - 37 named 4Imol ground materials (road/pit/grass/sand/green) all ter=0 pre-fix, the measured section 3.2 state. Added the prefix rows (GRASS*/SAND*/KERB* families; road/pit names keep the default), the no-bare-GREEN caution (GREENWATER is not grass), the keep-unmatched-on-default rule for the HAT count invariant, and drive-check coordinates (GRASSA centroid vs ROAD controls). Worker session closed; no files or resources held.",
+        "G001 3c recorded; probe evidence reviewed; no worker WIP touched"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-20 05:04:29 +0000",
       "task": "Review the 4Imol named-material probe; add the prefix-family rows to G001"
