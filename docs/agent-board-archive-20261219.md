@@ -948,7 +948,7 @@ Status: DONE (plan only; source protocol file unavailable)
 - Status: DONE
 
 ## Reviewer session 2026-12-19 21:14:12 -0500
-Status: ACTIVE
+Status: DONE (plan recorded and handed to Worker)
 - Role: Reviewer / Planner
 - Prompt classification: persist plan, then execute migration
 - Previous hat: none (new prompt/session)
@@ -957,15 +957,18 @@ Status: ACTIVE
 - Claimed files: `AGENTS.md`, `docs/MACP_MIGRATION_PLAN.md`, `docs/multi-agent-protocol.md`, `docs/agent-board.md`, `docs/agent-board.json`, `docs/planner-guidance/README.md`, `docs/experiment-records/README.md`, `macp_board.py`, `tests/test_macp_board.py`, `tests/test_planner_guidance.py`, `knowledge/INDEX.md`
 - Locks: none
 - Budget/tests: doc/helper migration; no full test tier; targeted validation only if permitted
-- Plan first: recorded in `docs/MACP_MIGRATION_PLAN.md` and indexed in `knowledge/INDEX.md`; switching to Worker for implementation.
+- Plan: recorded in `docs/MACP_MIGRATION_PLAN.md` and indexed in `knowledge/INDEX.md`; then switched to Worker.
+- Completed: 2026-12-19 21:29:10 -0500.
 
 ## Worker session 2026-12-19 21:14:12 -0500
-Status: ACTIVE
+Status: DONE (continued on structured JSON board)
 - Role: Worker / Executor
 - Prompt classification: implement the recorded MACP migration plan
 - Previous hat: Reviewer / Planner closed after plan was recorded and indexed
-- Task: Adapt the supplied MACP files to Open-GTR2 constraints while preserving current board history and project policies.
+- Task: Adapt the user-supplied MACP files to Open-GTR2 constraints while preserving current board history and project policies.
 - Claimed files: `AGENTS.md`, `docs/MACP_MIGRATION_PLAN.md`, `docs/multi-agent-protocol.md`, `docs/agent-board.md`, `docs/agent-board.json`, `docs/planner-guidance/README.md`, `docs/experiment-records/README.md`, `macp_board.py`, `tests/test_macp_board.py`, `tests/test_planner_guidance.py`, `knowledge/INDEX.md`
 - Locks: none
 - Budget/tests: targeted MACP validation only; no full test tier
-- Status: ACTIVE
+- Migrated to the live structured board: session `macp-migration-worker-20261219`, unit `WU-1`.
+- Completed: 2026-12-19 21:29:10 -0500.
+- Status: DONE

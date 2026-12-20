@@ -2,7 +2,7 @@
 
 **Purpose:** migrate Open-GTR2's cooperation protocol to the supplied MACP version while preserving this repository's mission, safety, resource, test and Git rules.
 
-**Status:** execution in progress. The supplied source set lacks its standalone `docs/multi-agent-protocol.md`; the repository's existing v1 protocol is the local baseline. The explicit adoption-prompt invariants have been adapted. A source-to-source comparison remains unavailable until the referenced binding file is added to the supplied set.
+**Status:** adoption implemented and validated against the supplied adoption prompt. A source-to-source comparison remains unavailable because the supplied set lacks its referenced standalone binding protocol.
 
 ## Guardrails
 
@@ -18,11 +18,11 @@
    - Finding: the supplied adoption prompt requires a binding protocol file, but that file is absent from the supplied source directory. The current repository protocol is v1 and does not define the explicit Worker–Planner bump lifecycle.
 2. **Persist the plan — complete.** This file is the durable migration checklist and status record.
 3. **Protocol and project pointer — implemented from the adoption prompt.** Preserved the authority hierarchy and added versioned Planner guidance, Worker acknowledgement/application/deviation, and the blocker-report ↔ responsive-bump exchange. Bumps remain separate from work-unit completion/review. Updated the concise `AGENTS.md` pointer. Exact comparison to the absent source protocol remains unavailable.
-4. **Structured board and helper — implemented; integration validation pending.** Adapted the schema/helper for `main`, linked worktrees, project resource locks and explicit Wine slots. Preserved the old Markdown board as an archive and initialized the exact fresh schema-3 empty shape.
-5. **Guidance index and board pointer — implemented; consistency validation pending.** Created a fresh index with no source-project prompts. Historical project guidance remains in the archived board; no old entry was promoted without mission review. `agent-board.md` points to the JSON board/helper, mission, guidance, archive and plan.
+4. **Structured board and helper — implemented and validated.** Adapted the schema/helper for `main`, linked worktrees, project resource locks and explicit Wine slots. Preserved the old Markdown board as an archive and initialized the exact fresh schema-3 empty shape. Helper lifecycle and concurrent-slot behavior are covered by targeted tests.
+5. **Guidance index and board pointer — implemented and validated.** Created a fresh index with no source-project prompts. Historical project guidance remains in the archived board; no old entry was promoted without mission review. `agent-board.md` points to the JSON board/helper, mission, guidance, archive and plan. Quick docs validation found no broken links.
 6. **Experiment records — implemented.** Adopted the bounded, preregistered practice selectively, adapted evidence paths and budgets, and made clear that records do not replace board claims, locks or review.
-7. **Tests and checks — pending.** Adapt helper/guidance tests only where needed to validate the adopted lifecycle. Do not copy the project-specific docs-consistency test. Run only permitted targeted validation; no full test tier without explicit authorization. Check schema, helper behavior, links, paths, and consistency; report anything blocked or unrun.
-8. **Finish — pending.** Update this checklist, relevant knowledge index, board status, and commit only related files in logical slices. Do not push.
+7. **Tests and checks — complete for the supplied prompt.** Adapted helper and guidance tests; did not copy the project-specific docs-consistency test. The targeted MACP suite passed 39 tests. `macp_board.py status`/`validate` passed against the committed fresh board. `check_docs --mode quick` checked 210 files with zero errors; the tracked-asset guard passed. No full test tier or runtime job ran.
+8. **Finish — implementation complete; source comparison remains blocked.** This checklist and the knowledge index/changelog are current. Related changes are committed in logical slices; no push was made. Final board completion and sole-agent self-review remain to be recorded in the live board, with independence explicitly limited.
 
 ## Migration decisions
 
@@ -34,4 +34,4 @@
 
 ## Remaining source limitation
 
-The source directory still does not contain the referenced binding `docs/multi-agent-protocol.md`. The project protocol now implements all explicit behavior stated in the adoption prompt. Exact source-specific clauses or additional constraints cannot be verified until that file is available; do not claim a source-to-source equivalence check was performed.
+The source directory still does not contain the referenced binding `docs/multi-agent-protocol.md`. The project protocol implements all explicit behavior stated in the adoption prompt. Exact source-specific clauses or additional constraints cannot be verified until that file is available; no source-to-source equivalence check is claimed.

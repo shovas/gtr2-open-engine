@@ -1,6 +1,6 @@
 # Knowledge Changelog
 
-## 2026-12-19 21:26:14 -0500
+## 2026-12-19 21:29:10 -0500
 
 - Migrated the MACP reference from a Markdown-only live board to a helper-validated
   schema-3 JSON board while preserving the prior board history as an archive.
