@@ -3,7 +3,7 @@
 - **Guidance ID:** G001
 - **Status:** ACTIVE
 - **Published:** 2026-12-19 23:42:00 −0500
-- **Updated:** 2026-12-19 23:53:00 −0500 (§3.2 blocker decided after the worker's partial apply; implementation map from 23:47)
+- **Updated:** 2026-12-20 00:06:00 −0500 (§3c prefix-family rows added after the worker's measured 4Imol probe `1f16d06`; §3b from 23:53; implementation map from 23:47)
 - **Author:** Planner
 - **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
 - **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
@@ -64,6 +64,21 @@ The worker's partial apply (`4aef6c5` inventory, session closed 2026-12-19 23:45
 6. **Regression:** GTR2 normal gate 3/3 (`--mode normal --timeout 150 --jobs 1`) + the T22 third-gear control.
 
 The inventory (`evidence/ao2/material_inventory.md`) already justifies the name prefixes; exact per-triangle material names add nothing to this chain because the dump's terrain index is the join key.
+
+### 3c. The table's rows (from the measured probe `1f16d06`)
+
+Reviewed: the worker's bounded 4Imol probe sampled 37 real ground-material centroids - road/pit, grass, sand, green-named - and every one resolved to `ter=0` with the default road-like fields. That is the §3.2 pre-fix state, measured on loaded geometry, and it replaces the invalid `point_query.md` reading.
+
+Observed names to build the rows from (case-insensitive prefixes):
+- grass family: `GRASS` (`GRASSA-E`, `GRASSTERRA`, `GRASSVA/VB`, `GRASSEDGE4/5`) → a grass terrain;
+- sand/gravel family: `SAND` (`SANDO`), plus `GRAVEL`/`GRAV` if the wider inventory has them → a gravel terrain;
+- kerb family: `KERB`, `CURB`, `RUMBLE` → a kerb terrain (the probe's first-200-name sample had none; the MAS inventory lists `KERBS01-23.GMT`, so verify the *material* names exist before relying on the row);
+- road/pit family: `ROAD` (`ROAD`, `ROADGRD1/2`, `ROADGAR`, `ROADWHITE`, `ROADPATCH`, `ROADPIT*`, `ROADGRIDBLEND`, ...), `B1/B2/B3ROAD`, `LGROAD*`, `ASPHALT`, `TARMAC`, `CONCRETE`, `PIT` → keep the default `ter=0`.
+
+**Caution that decides the table's shape:** do not use a bare `GREEN` prefix - `GREENWATER` was sampled and is not grass. Match the narrower families above and leave everything unmatched on the default, so the HAT keeps its triangle count (§3b step 3). Keep `g_ter[0]` first in the match order only if a broad prefix could shadow a narrow one; with these prefixes no shadowing exists, but state the order in the evidence note.
+
+For the drive check (§3 step 5) the probe gives ready coordinates: a `GRASSA` centroid at (-221.7, 386.4) and road controls `ROADGRD1` (-241.9, 398.0) / `ROAD` (-374.5, 410.9), all at y ≈ -27.6 on the same flat area - a short straight pass there keeps car and conditions constant.
+
 
 
 
