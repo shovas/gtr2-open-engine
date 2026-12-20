@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 29,
+  "revision": 30,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -99,11 +99,12 @@
       "task": "Re-scope AO2 after candidate-A geometry cross-check; publish G001"
     },
     "planner-ao2-g001b-20261219": {
-      "claims": [
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md"
+      "claims": [],
+      "closed": "2026-12-20 04:46:16 +0000",
+      "notes": [
+        "G001 updated at ec68efc after reviewing worker 9cebdd1 (#43 geometry): result is consistent with the Planner cross-check; candidate A stays rejected for material attribution. Added an implementation map: the fix is localized to track_gdb.c:579-596 (no-TDF branch), ground_gather already plumbs per-material terrain into the HAT, and ground_key already hashes the table so cached ground invalidates itself. Worker session worker-ao2-am2-20261219b is executing G001 section 3.1-3.2; no files or resources held.",
+        "G001 updated with the implementation map; worker #43 result reviewed; no worker WIP touched"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-20 04:45:34 +0000",
       "task": "Review worker #43 result; add the implementation map to G001"
