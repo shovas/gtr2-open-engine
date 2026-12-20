@@ -188,15 +188,15 @@ Claim locks with the board helper before launching work; release with an outcome
 | Lock | Guards | Rules in this project |
 |---|---|---|
 | `TEST` | Full test tier or smoke sweep | One at a time project-wide. GTR2 gate remains `--mode normal --timeout 150 --jobs 1`. Cheap targeted checks may share the host only when no runtime lock is held. `TEST` and runtime locks are mutually exclusive. |
-| `RUNTIME_GTR2_SLOT_<slot>` / `RUNTIME_RF1_SLOT_<slot>` | Wine game runs, original reference runs, or multiplayer instances | Each live slot names its X display and Wine prefix in session notes. Slots are per-agent unique; total `--jobs` remains a project-wide cap, not a per-agent allowance. |
+| `RUNTIME_SLOT_<slot>` | Wine game runs, original reference runs, or multiplayer instances on either engine | Slot keys are globally unique across agents and target engines. Each live slot names its engine, X display, and Wine prefix in session notes. Total `--jobs` remains a project-wide cap, not a per-agent allowance. |
 | `CONVERSION` | Stocklist/physics regeneration, HAT dumps, extraction, conversion | One writer; project-wide job budget. |
 | `RELEASE_DIST` | Release/package/verify and `dist/` manifests | Integrator only; `dist/` is single-writer. |
 | `EVIDENCE_MIRROR` | `scripts/sync_evidence_backup.sh` and its destination | One writer; refresh by the script, never hand-edit the mirror. |
 | `ARCHIVE` | Shared archive/index mutation | One writer when such a shared archive is being changed. |
 
-Scratch is governed by `AGENTS.md` and `scripts/check_limits.sh`, not an exclusive lock: use random per-run directories under `${TMPDIR:-/tmp}/open-gtr2`, respect 32/64 GiB limits, and clean only your own stale files. The helper supports multiple explicitly named Wine slots; it prevents `TEST` from overlapping any runtime lock. The helper does not allocate the project-wide `--jobs` budget: record the allocation in the session and obey the host-wide cap.
+Scratch is governed by `AGENTS.md` and `scripts/check_limits.sh`, not an exclusive lock: use random per-run directories under `${TMPDIR:-/tmp}/open-gtr2`, respect 32/64 GiB limits, and clean only your own stale files. The helper supports multiple explicitly named Wine slots; it prevents `TEST` from overlapping any runtime lock. The helper does not allocate the project-wide `--jobs` budget: record the allocation in the session and obey the host-wide cap. A scenario may have one active attempt reservation, while distinct scenarios may reserve attempts concurrently; reservations account against their scenario ceiling and do not allocate host-wide runtime capacity.
 
-Scenario attempt budgets are entered and adjusted through the helper, with a source citation in the budget record. The `budgets` and `reservations` tables are an audit ledger; mission/user authorization and pre-registration rules remain controlling.
+Scenario attempt budgets are entered and adjusted through the Planner/Reviewer-only `budget` helper operation, with a source citation in the budget record. The operation rejects a limit below already used or reserved attempts. The `budgets` and `reservations` tables are an audit ledger; they never authorize a test, runtime launch, or resource spend. Mission/user authorization and pre-registration rules remain controlling.
 
 A lock with no board update for **>2 hours** and no corresponding process (`pgrep -u $UID`, exact names only) may be declared stale by another agent with a dated board note and evidence. Age alone never releases it.
 

@@ -1,5 +1,18 @@
 # Knowledge Changelog
 
+## 2026-12-20 04:10:00 -0500
+
+- Follow-up MACP review restored the full Planner-guidance metadata contract
+  and added checks that guidance files, statuses, links, and index rows agree.
+  Added a Planner/Reviewer-only helper operation for cited scenario budgets,
+  with limits protected against lowering below used or reserved attempts.
+  Distinct scenarios can reserve concurrently, and runtime lock keys are now
+  globally unique across RF1 and GTR2 slots. The experiment-record README again
+  specifies source naming and one-writer/evidence rules; the AGENTS pointer
+  directly identifies the current mission. The source binding protocol remains
+  absent from the supplied bundle, so exact source-to-source comparison is
+  still unavailable.
+
 ## 2026-12-19 21:29:10 -0500
 
 - Migrated the MACP reference from a Markdown-only live board to a helper-validated

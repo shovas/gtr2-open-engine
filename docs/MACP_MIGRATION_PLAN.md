@@ -38,18 +38,25 @@ The source directory still does not contain the referenced binding `docs/multi-a
 
 ## Follow-up review findings
 
-The post-migration review found three fixable gaps in the local adaptation:
+The post-migration review found five fixable gaps in the local adaptation:
 
 1. The guidance README described required metadata but did not enumerate the
    exact source fields, and the adapted test checked only the empty index. The
    README now lists the metadata contract and the test validates any future
    guidance file against its index row and status.
 2. The helper supported budget reservations but had no helper operation to add
-   or adjust a budget on the required fresh empty board. A Planner-controlled
-   budget operation and lifecycle tests are being added; budget accounting
-   remains separate from user authorization.
+   or adjust a budget on the required fresh empty board. The Planner/Reviewer-only
+   `budget` operation now requires a source citation and refuses limits below
+   used or reserved attempts. Tests cover role ownership, adjustment, and
+   reservations across distinct scenarios. Budget accounting remains separate
+   from user authorization.
 3. The `AGENTS.md` MACP pointer did not name the current mission directly. It
    now links `docs/MISSION.md` in the shared-checkout instruction.
 4. The adapted experiment README omitted the source filename convention,
    one-writer rule, and warning against overstating linked evidence. These are
    restored with the Open-GTR2 evidence-path and resource-budget adaptations.
+5. The runtime lock table used different prefixes for GTR2 and RF1 even though
+   both can target the same host display. It now uses globally unique
+   `RUNTIME_SLOT_<slot>` keys and records engine, display, and Wine prefix.
+   Scenario reservations may coexist across distinct scenarios; the helper
+   still does not allocate the project-wide job cap.
