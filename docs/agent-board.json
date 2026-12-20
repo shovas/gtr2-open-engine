@@ -4,15 +4,18 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 6,
+  "revision": 7,
   "schema_version": 3,
   "sessions": {
     "macp-migration-reviewer-20261219": {
       "claims": [],
-      "closed": "2026-12-20 02:31:07 +0000",
+      "closed": "2026-12-20 02:32:49 +0000",
       "notes": [
         "Sole-agent review: independence is limited. Reconciled WU-1 commit list, current board, helper behavior, guidance index, and recorded 39-test/docs evidence. Source-to-source comparison is not possible because supplied protocol file is absent.",
-        "Accepted with limited independence; source protocol comparison remains unavailable."
+        "Accepted with limited independence; source protocol comparison remains unavailable.",
+        "Resumed 2026-12-20 02:32:49 +0000 after 2026-12-20 02:31:07 +0000: Worker reopened WU-1 to correct the live-board test expectation and supplied a new 41-test passing commit.",
+        "Second sole-agent review of 2f3a201; independence remains limited. Confirmed the changed test distinguishes the empty bootstrap fixture from current non-empty board state and reran the targeted suite: 41 passed.",
+        "Accepted after follow-up with limited independence; source protocol comparison remains unavailable."
       ],
       "role": "reviewer",
       "started": "2026-12-20 02:31:07 +0000",
@@ -66,7 +69,13 @@
         "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state."
       ],
       "owner": "macp-migration-worker-20261219",
-      "review": null,
+      "review": {
+        "at": "2026-12-20 02:32:49 +0000",
+        "board_revision": 7,
+        "commit": "2f3a201",
+        "evidence": "Accepted after the follow-up: WU-1 is complete at 2f3a201; the helper-level fixture asserts the exact empty schema-3 shape, the live-board test validates its current schema, all 41 targeted MACP tests pass, and prior quick docs/helper/asset checks remain green. Sole-agent self-review; independence limited. The source protocol file remains unavailable, so no source-to-source equivalence claim is made.",
+        "verdict": "accepted"
+      },
       "scope": "Structured board, helper, versioned guidance, bump lifecycle, project pointers and validation",
       "status": "complete",
       "verification": {
