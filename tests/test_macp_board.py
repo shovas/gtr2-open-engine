@@ -113,7 +113,7 @@ class BoardTest(unittest.TestCase):
                          ["quick planned", "quick passed at first check", "second check passed"])
 
     def test_exclusive_resources(self):
-        runtime = act("lock", resource="RUNTIME_GTR2_SLOT_1")
+        runtime = act("lock", resource="RUNTIME_SLOT_1")
         for actor in ("a", "b"):
             with self.assertRaisesRegex(ValueError, "mutually exclusive"):
                 m.transition(self.board, actor, [runtime])
@@ -128,9 +128,9 @@ class BoardTest(unittest.TestCase):
 
     def test_project_resource_locks_and_runtime_slots(self):
         held = m.transition(self.board, "a", [act("unlock", resource="TEST", outcome="done"),
-                                               act("lock", resource="RUNTIME_GTR2_SLOT_display1")])
-        held = m.transition(held, "b", [act("lock", resource="RUNTIME_GTR2_SLOT_display2")])
-        self.assertEqual(set(held["locks"]), {"RUNTIME_GTR2_SLOT_display1", "RUNTIME_GTR2_SLOT_display2"})
+                                               act("lock", resource="RUNTIME_SLOT_display1")])
+        held = m.transition(held, "b", [act("lock", resource="RUNTIME_SLOT_display2")])
+        self.assertEqual(set(held["locks"]), {"RUNTIME_SLOT_display1", "RUNTIME_SLOT_display2"})
         for resource in ("CONVERSION", "EVIDENCE_MIRROR", "ARCHIVE"):
             with self.subTest(resource=resource):
                 board = m.transition(self.board, "b", [act("lock", resource=resource)])
@@ -231,15 +231,17 @@ class BoardTest(unittest.TestCase):
         reserve = act("reserve", scenario="cell", evidence="authorized test fixture")
         with self.assertRaisesRegex(ValueError, "unknown budget"):
             m.transition(self.board, "a", [reserve])
+        self.board = m.transition(self.board, "planner", [
+            act("open", role="planner", task="budget setup"),
+            act("budget", scenario="cell", limit=1, source="test fixture")])
         self.board = m.transition(self.board, "a", [act("unlock", resource="TEST", outcome="done")])
-        self.board["budgets"]["cell"] = dict(used=0, limit=1, source="fixture")
         with self.assertRaisesRegex(ValueError, "reservation"):
             m.transition(self.board, "a", [reserve])
-        held = m.transition(self.board, "a", [act("lock", resource="RUNTIME_GTR2_SLOT_1"), reserve])
+        held = m.transition(self.board, "a", [act("lock", resource="RUNTIME_SLOT_1"), reserve])
         launch = act("launch", scenario="cell")
         cancel = act("cancel", scenario="cell", proof="never launched")
         with self.assertRaisesRegex(ValueError, "separately"):
-            m.transition(self.board, "a", [act("lock", resource="RUNTIME_GTR2_SLOT_1"), reserve, launch])
+            m.transition(self.board, "a", [act("lock", resource="RUNTIME_SLOT_1"), reserve, launch])
         with self.assertRaisesRegex(ValueError, "separately"):
             m.transition(held, "a", [launch, act("finish", scenario="cell", outcome="done")])
         with self.assertRaisesRegex(ValueError, "separately"):
@@ -252,6 +254,45 @@ class BoardTest(unittest.TestCase):
         spent = m.transition(started, "a", [act("finish", scenario="cell", outcome="crashed")])
         with self.assertRaisesRegex(ValueError, "exhausted"):
             m.transition(spent, "a", [reserve])
+
+    def test_budget_management_is_planner_owned_and_preserves_reservations(self):
+        action = act("budget", scenario="trial", limit=2, source="mission card")
+        with self.assertRaisesRegex(ValueError, "Planner/Reviewer"):
+            m.transition(self.board, "a", [action])
+        configured = m.transition(self.board, "planner", [
+            act("open", role="reviewer", task="budget setup"), action])
+        self.assertEqual(configured["budgets"]["trial"],
+                         dict(limit=2, used=0, source="mission card"))
+        for invalid in (dict(action, limit=True), dict(action, limit=-1),
+                        dict(action, source=" ")):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                m.transition(configured, "planner", [invalid])
+        held = m.transition(configured, "a", [
+            act("unlock", resource="TEST", outcome="done"),
+            act("lock", resource="RUNTIME_SLOT_display1")])
+        reserved = m.transition(held, "a", [act("reserve", scenario="trial",
+                                                evidence="attempt preregistered")])
+        reserved = m.transition(reserved, "planner", [
+            act("budget", scenario="other-trial", limit=1, source="another mission card")])
+        reserved = m.transition(reserved, "b", [act("lock", resource="RUNTIME_SLOT_display2")])
+        reserved = m.transition(reserved, "b", [act("reserve", scenario="other-trial",
+                                                      evidence="second attempt preregistered")])
+        self.assertEqual(set(reserved["reservations"]), {"trial", "other-trial"})
+        with self.assertRaisesRegex(ValueError, "reserved"):
+            m.transition(reserved, "planner", [dict(action, limit=0)])
+        used = m.transition(reserved, "a", [act("launch", scenario="trial")])
+        with self.assertRaisesRegex(ValueError, "attempts used"):
+            m.transition(used, "planner", [dict(action, limit=0)])
+
+    def test_planner_cannot_acquire_runtime_slot_or_reserve_attempt(self):
+        planner = m.transition(empty_board(), "p", [act("open", role="planner", task="plan")])
+        with self.assertRaisesRegex(ValueError, "Worker/Specialist"):
+            m.transition(planner, "p", [act("lock", resource="RUNTIME_SLOT_display1")])
+        configured = m.transition(planner, "p", [act("budget", scenario="trial", limit=1,
+                                                       source="mission card")])
+        with self.assertRaisesRegex(ValueError, "Worker/Specialist"):
+            m.transition(configured, "p", [act("reserve", scenario="trial",
+                                                evidence="attempt plan")])
 
     def test_close(self):
         with self.assertRaises(ValueError):

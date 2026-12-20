@@ -45,6 +45,7 @@ ACTIONS = {
     "accept": "id",
     "withdraw": "id reason",
     "decline": "id reason",
+    "budget": "scenario limit source",
     "reserve": "scenario evidence",
     "launch": "scenario",
     "finish": "scenario outcome",
@@ -100,11 +101,11 @@ def identifier(value):
 
 def valid_resource(value):
     return (value in RESOURCES or
-            bool(re.fullmatch(r"RUNTIME_(?:GTR2|RF1)_SLOT_[A-Za-z0-9][A-Za-z0-9._-]*", value)))
+            bool(re.fullmatch(r"RUNTIME_SLOT_[A-Za-z0-9][A-Za-z0-9._-]*", value)))
 
 
 def is_runtime_resource(value):
-    return value.startswith("RUNTIME_")
+    return value.startswith("RUNTIME_SLOT_")
 
 
 def active_guidance(index):
@@ -260,7 +261,6 @@ def validate(board, now=None):
         require(all(type(budget[k]) is int for k in ("limit", "used")) and
                 0 <= budget["used"] <= budget["limit"] and string(budget["source"]),
                 f"{scenario}: invalid budget")
-    require(len(board["reservations"]) <= 1, "only one runtime reservation")
     for scenario, reservation in board["reservations"].items():
         fields(reservation, "owner ordinal launched evidence", scenario)
         owner(reservation)
@@ -362,6 +362,9 @@ def transition(before, actor, operations, now=None):
                 if resource == "RELEASE_DIST":
                     require(sessions[actor]["role"] == "integrator",
                             "RELEASE_DIST requires Integrator role")
+                if is_runtime_resource(resource):
+                    require(sessions[actor]["role"] in ("worker", "specialist"),
+                            "runtime slots require Worker/Specialist role")
                 require(resource not in locks, f"{resource} already held")
                 locks[resource] = dict(owner=actor, since=stamp)
             else:
@@ -402,6 +405,23 @@ def transition(before, actor, operations, now=None):
                 claims.append(path)
             notes.append(f"Accepted {key} from {offer['owner']}: {offer['evidence']}")
             del offers[key]
+        elif op == "budget":
+            scenario = args["scenario"]
+            require(identifier(scenario) and type(args["limit"]) is int and
+                    args["limit"] >= 0 and string(args["source"]),
+                    "budget needs a scenario, nonnegative integer limit, and source")
+            require(sessions[actor]["role"] in ("planner", "reviewer"),
+                    "only Planner/Reviewer may set a budget")
+            previous = result["budgets"].get(scenario)
+            used = previous["used"] if previous else 0
+            reservation = reservations.get(scenario)
+            require(args["limit"] >= used and
+                    (reservation is None or reservation["ordinal"] <= args["limit"]),
+                    "budget limit is below attempts used or reserved")
+            result["budgets"][scenario] = dict(limit=args["limit"], used=used,
+                                                source=args["source"])
+            notes.append(f"{stamp} budget {scenario}: limit {args['limit']} "
+                         f"(used {used}); source: {args['source']}")
         elif op in ("reserve", "launch", "cancel", "finish"):
             require(runtime_action is None,
                     f"commit {runtime_action} separately before {op}")
@@ -410,7 +430,10 @@ def transition(before, actor, operations, now=None):
             require(identifier(scenario) and scenario in result["budgets"], "unknown budget")
             budget = result["budgets"][scenario]
             if op == "reserve":
-                require(not reservations and budget["used"] < budget["limit"], "busy or exhausted")
+                require(sessions[actor]["role"] in ("worker", "specialist"),
+                        "runtime reservation requires Worker/Specialist role")
+                require(scenario not in reservations and budget["used"] < budget["limit"],
+                        "scenario already reserved or exhausted")
                 reservations[scenario] = dict(owner=actor, ordinal=budget["used"] + 1,
                                               launched=False, evidence=args["evidence"])
             else:
@@ -535,7 +558,7 @@ def summary(view, now=None):
         "held_resources": board["locks"],
         "runtime_slots_in_use": sorted(name for name in board["locks"]
                                         if is_runtime_resource(name)),
-        "runtime_slot_policy": "one unique X display and Wine prefix per slot; jobs cap is project-wide",
+        "runtime_slot_policy": "globally unique slot keys; one X display and Wine prefix per slot; jobs cap is project-wide",
         "pending_reviews": sorted(uid for uid, u in board["units"].items()
                                   if u["status"] == "complete" and u["review"] is None),
         "open_units": sorted(uid for uid, u in board["units"].items()
