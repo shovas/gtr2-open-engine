@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 34,
+  "revision": 35,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -142,6 +142,14 @@
       "role": "worker",
       "started": "2026-12-20 04:49:53 +0000",
       "task": "G001 §3.2: bounded port probe to capture real 4Imol grass/kerb/road material points and ground-query results (temp code probe, reverted)"
+    },
+    "worker-g001-s32b-20261219": {
+      "claims": [],
+      "closed": null,
+      "notes": [],
+      "role": "worker",
+      "started": "2026-12-20 04:54:45 +0000",
+      "task": "G001 §3.2: bounded port runtime probe on 4Imol to capture named-material ground points (temp probe, revert+rebuild)"
     }
   },
   "units": {
