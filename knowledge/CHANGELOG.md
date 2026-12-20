@@ -1,6 +1,6 @@
 # Knowledge Changelog
 
-## 2026-12-19 23:27:00 -0500
+## 2026-12-19 23:30:00 -0500
 
 - Second and third MACP passes found five protocol-to-runtime gaps: the board
   JSON was listed as claimable despite helper-enforced exclusion; the helper
@@ -15,6 +15,10 @@
   so board checks are not authentication or a security boundary. The protocol
   now states that MACP is cooperative bookkeeping and must not protect secrets
   or substitute for repository/platform access controls.
+
+- Final lifecycle review found sole-agent mode was triggered by absence of
+  claims, overlooking other open sessions with no claimed files. It now keys
+  off open sessions and states that stale sessions do not expire automatically.
 
 ## 2026-12-19 23:10:00 -0500
 

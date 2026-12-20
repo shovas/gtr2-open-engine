@@ -1,6 +1,6 @@
 # Multi-Agent Cooperation Protocol (Open-GTR2)
 
-_Status: **binding** for concurrent agent sessions in this checkout. v5, 2026-12-20. Owner: the user. Live state: [`agent-board.json`](agent-board.json), updated through [`macp_board.py`](../macp_board.py)._
+_Status: **binding** for concurrent agent sessions in this checkout. v6, 2026-12-20. Owner: the user. Live state: [`agent-board.json`](agent-board.json), updated through [`macp_board.py`](../macp_board.py)._
 
 **Read this at the start of every session, before any task.** Several AI agent sessions (and the human user) may work in this project at the same time, in the same checkout, with separate chats and no visibility into each other's context. This file is the durable shared memory for that: what each role may do, how to claim work, what must not run twice, how to commit, resolve conflicts and hand off. `AGENTS.md` stays the summary; this file is the binding detail.
 
@@ -105,13 +105,17 @@ Mixed prompts: sequence the hats in the implied order, close/open at each bounda
 
 ## 3. Sole-agent mode
 
-An agent that finds no other active agent must not idle waiting for a planner. Declare sole-agent mode in its session notes through the helper:
+An agent that finds no other active agent must not idle waiting for a planner. Use the board's active-session list: any other session with `closed: null` counts as open, even if it has no file claims. Declare sole-agent mode in its session notes through the helper only when no other session is open:
 
-`Sole-agent mode: ACTIVE from <YYYY-MM-DD HH:MM:SS ±HHMM> (no other ACTIVE claim observed)`
+`Sole-agent mode: ACTIVE from <YYYY-MM-DD HH:MM:SS ±HHMM> (no other open session observed)`
+
+An old open session does not expire automatically. If it appears abandoned,
+request that its owner or the user close/reconcile it; age or missing claims
+alone do not establish that no agent is active.
 
 Then loop: **Planner phase** (select the single highest-value next task from `docs/MISSION.md` with explicit done-when, budget and files; record it in a session/unit; do not manufacture new plan docs) → announce the switch → **Worker phase** (one coherent change, warranted test tier, docs/changelog updates, `[worker]` commit) → labelled self-verification ("self-verified; sole agent; independence limited") → **planner re-audit** and next selection.
 
-Stop only when the objective is met or every remaining item is genuinely user-gated (fresh push prompt, explicit full-tier prompt, missing corpus, deletion approval) and report that short list. Re-check `git status` and the board at every switch: if another agent's fresh claim, commits or dirty WIP appear, exit sole-agent mode immediately, close the session through the helper, yield claims and resume single-hat discipline. A direct prompted task collapses the planner phase to a one-line board selection; never bounce an implementation prompt back as "awaiting planner".
+Stop only when the objective is met or every remaining item is genuinely user-gated (fresh push prompt, explicit full-tier prompt, missing corpus, deletion approval) and report that short list. Re-check `git status` and the board at every switch: if another session opens, or another agent's fresh claim, commits or dirty WIP appear, exit sole-agent mode immediately, close the session through the helper, yield claims and resume single-hat discipline. A direct prompted task collapses the planner phase to a one-line board selection; never bounce an implementation prompt back as "awaiting planner".
 
 Anti-patterns: waiting for another agent; endless planning without execution; executing without a selection; claiming independent verification; continuing in sole mode after another claim appears; assigning yourself an unbounded task with no done-when or budget.
 
@@ -120,7 +124,7 @@ Anti-patterns: waiting for another agent; endless planning without execution; ex
 1. Read `AGENTS.md`, this protocol, [`docs/agent-board.md`](agent-board.md), `docs/MISSION.md` (header + current queue), applicable Planner guidance, and `knowledge/INDEX.md` for project facts.
 2. Run `git status --short -uall`, `git log --oneline -5`, and `git rev-list --count origin/main..HEAD`. Note unpushed commits; never push without a fresh prompt.
 3. Run `python3 macp_board.py status` and inspect active sessions, claims, units, handoffs, locks, reservations, and active guidance. Check whether intended files/resources are claimed.
-4. If no other ACTIVE claim exists, declare sole-agent mode (§3).
+4. If no other session is open, declare sole-agent mode (§3). An open session without claims is still an open session.
 5. Open a session and claim editable files/resources through `python3 macp_board.py update ... --apply` before editing. Do not claim `docs/agent-board.json`; use the helper for every structured board update and never edit the JSON directly.
 
 ## 5. Structured board and Planner guidance
