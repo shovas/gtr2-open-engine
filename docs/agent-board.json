@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 4,
+  "revision": 5,
   "schema_version": 3,
   "sessions": {
     "macp-migration-reviewer-20261219": {
@@ -19,11 +19,17 @@
       "task": "Review completed MACP migration unit"
     },
     "macp-migration-worker-20261219": {
-      "claims": [],
-      "closed": "2026-12-20 02:30:53 +0000",
+      "claims": [
+        "tests/test_macp_board.py",
+        "tests/test_planner_guidance.py"
+      ],
+      "closed": null,
       "notes": [
         "Worker migration commit c819e4f. Targeted MACP suite: 39 tests passed; docs quick: 210 files, zero errors; tracked asset guard passed. No runtime or full-tier work. Supplied source bundle still lacks standalone multi-agent-protocol.md; exact source comparison remains unavailable.",
-        "MACP adoption implemented and targeted checks passed; exact source-protocol comparison remains unavailable because that file is absent from the supplied source directory."
+        "MACP adoption implemented and targeted checks passed; exact source-protocol comparison remains unavailable because that file is absent from the supplied source directory.",
+        "Resumed 2026-12-20 02:32:21 +0000 after 2026-12-20 02:30:53 +0000: Final validation found a test that incorrectly expected the live board to remain empty after bootstrap; reopening WU-1 for test correction.",
+        "2026-12-20 02:32:21 +0000 reopened WU-1; archived verification/review cycle 1",
+        "Reopened WU-1 for the live-board assertion correction. The exact schema-3 empty shape is now asserted in the helper-level fixture; the live-board test validates schema and lifecycle instead."
       ],
       "role": "worker",
       "started": "2026-12-20 02:27:55 +0000",
@@ -37,27 +43,32 @@
         "c819e4f",
         "1471be7"
       ],
-      "cycles": [],
+      "cycles": [
+        {
+          "review": {
+            "at": "2026-12-20 02:31:07 +0000",
+            "board_revision": 4,
+            "commit": "1471be7",
+            "evidence": "Accepted within the explicit adoption-prompt scope: structured schema-3 board and pointer, adapted main-branch helper and project resource locks, fresh versioned guidance index, optional experiment records, protocol guidance and bump lifecycle, preserved old-board archive, and AGENTS/WISDOM/index updates. 39 targeted tests and quick docs/asset checks passed. This is a sole-agent self-review, not independent verification; exact comparison to the missing source protocol remains unavailable.",
+            "verdict": "accepted"
+          },
+          "verification": {
+            "at": "2026-12-20 02:30:53 +0000",
+            "board_revision": 3,
+            "commit": "1471be7",
+            "evidence": "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch.",
+            "result": "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch."
+          }
+        }
+      ],
       "evidence": [
         "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch."
       ],
       "owner": "macp-migration-worker-20261219",
-      "review": {
-        "at": "2026-12-20 02:31:07 +0000",
-        "board_revision": 4,
-        "commit": "1471be7",
-        "evidence": "Accepted within the explicit adoption-prompt scope: structured schema-3 board and pointer, adapted main-branch helper and project resource locks, fresh versioned guidance index, optional experiment records, protocol guidance and bump lifecycle, preserved old-board archive, and AGENTS/WISDOM/index updates. 39 targeted tests and quick docs/asset checks passed. This is a sole-agent self-review, not independent verification; exact comparison to the missing source protocol remains unavailable.",
-        "verdict": "accepted"
-      },
+      "review": null,
       "scope": "Structured board, helper, versioned guidance, bump lifecycle, project pointers and validation",
-      "status": "complete",
-      "verification": {
-        "at": "2026-12-20 02:30:53 +0000",
-        "board_revision": 3,
-        "commit": "1471be7",
-        "evidence": "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch.",
-        "result": "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch."
-      }
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
