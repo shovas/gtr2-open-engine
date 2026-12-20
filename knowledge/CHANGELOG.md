@@ -2,12 +2,14 @@
 
 ## 2026-12-19 23:13:00 -0500
 
-- Second MACP pass found two protocol-to-helper gaps: the board JSON was listed
+- Second MACP pass found three protocol-to-runtime gaps: the board JSON was listed
   as claimable despite helper-enforced exclusion, and the helper requires a
-  different session ID without verifying fresh reviewer context. The protocol
-  now excludes board JSON from claims and defines review independence by
-  agent/fresh context, with limited self-review labelled accurately. The
-  migration plan records both findings.
+  different session ID without verifying fresh reviewer context; the project
+  map also named obsolete/deployment-specific automation capabilities. The
+  protocol now excludes board JSON from claims, defines review independence by
+  agent/fresh context, labels limited self-review accurately, and checks actual
+  automation capabilities before relying on them. The migration plan records
+  these findings.
 
 ## 2026-12-19 23:10:00 -0500
 

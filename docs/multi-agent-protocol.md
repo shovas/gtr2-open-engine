@@ -31,7 +31,7 @@ A conflict with 1–3 is resolved in their favour and noted on the board. Nothin
 | Test tiers | `./scripts/sanity.sh --mode quick\|normal\|full`, `./scripts/ci_preflight.sh --mode quick\|normal\|full`, the smoke scripts |
 | Doc checks | `python3 scripts/check_docs.py --mode quick\|normal\|full`, `scripts/check_tracked_assets.sh` |
 | Push gate | `.githooks/pre-push` refuses unless `OPENGTR2_PUSH_OK=1`, set only after a fresh explicit push prompt |
-| Session launch | Separate OpenCode sessions in this checkout. This deployment exposes `automation.*` tools (see §14); no repo-level launcher exists |
+| Session launch | Deployment-specific; use separate sessions where available. No repo-level launcher exists. |
 
 ### Hot files (single writer at a time; claim before editing, except helper-managed board state)
 
@@ -235,7 +235,7 @@ Record verified reality, and label experimental / partial / unsupported / planne
 
 ## 14. Planner–Worker coordination and automation
 
-The Planner–Worker loop may use two live sessions or bounded scheduled prompts. It must never target one session with both roles or create work on unchanged state.
+The Planner–Worker loop may use two live sessions or bounded scheduled prompts. It must never target one session with both roles or create work on unchanged state. Session and schedule-management capabilities vary by deployment; inspect the tools actually exposed for the current session and do not assume a namespace or a create/update capability from an earlier environment. If automation management is unavailable, coordinate with live sessions and record the limitation instead of promising a schedule change.
 
 - **Planner progress check:** inspect committed board changes, unit status, worker evidence, and the per-unit review baseline. Review only newly complete units. Separately, if a Worker is blocked or lacks meaningful progress and could benefit from help, use the bump loop (§5.3). No new progress and no open need means no post and no commit.
 - **Worker guidance check:** read the guidance index and applicable active guidance. Record ACK, APPLIED, or evidence-based DEVIATION in the Worker session/unit. No new guidance means no action.

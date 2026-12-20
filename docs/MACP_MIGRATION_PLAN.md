@@ -38,7 +38,7 @@ The source directory still does not contain the referenced binding `docs/multi-a
 
 ## Follow-up review findings
 
-The post-migration reviews found seven fixable gaps in the local adaptation:
+The post-migration reviews found eight fixable gaps in the local adaptation:
 
 1. The guidance README described required metadata but did not enumerate the
    exact source fields, and the adapted test checked only the empty index. The
@@ -67,3 +67,7 @@ The post-migration reviews found seven fixable gaps in the local adaptation:
    that requirement nor the helper proves fresh reviewer context. It now uses
    the execution-discipline definition (separate agent or fresh-context
    session) and requires limited self-review to be labelled accurately.
+8. The project map named an `automation.*` namespace and implied schedule
+   management capabilities that are deployment-specific. It now directs
+   sessions to inspect currently exposed tools and states the live-session
+   fallback when automation management is unavailable.
