@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 8,
+  "revision": 9,
   "schema_version": 3,
   "sessions": {
     "macp-migration-reviewer-20261219": {
@@ -22,10 +22,8 @@
       "task": "Review completed MACP migration unit"
     },
     "macp-migration-worker-20261219": {
-      "claims": [
-        "docs/MACP_MIGRATION_PLAN.md"
-      ],
-      "closed": null,
+      "claims": [],
+      "closed": "2026-12-20 02:33:40 +0000",
       "notes": [
         "Worker migration commit c819e4f. Targeted MACP suite: 39 tests passed; docs quick: 210 files, zero errors; tracked asset guard passed. No runtime or full-tier work. Supplied source bundle still lacks standalone multi-agent-protocol.md; exact source comparison remains unavailable.",
         "MACP adoption implemented and targeted checks passed; exact source-protocol comparison remains unavailable because that file is absent from the supplied source directory.",
@@ -36,7 +34,8 @@
         "Corrected the live-state test expectation; all 41 targeted MACP tests pass.",
         "Resumed 2026-12-20 02:33:20 +0000 after 2026-12-20 02:32:37 +0000: Final board validation is complete; updating the persistent plan with the corrected 41-test result and explicit closeout status.",
         "2026-12-20 02:33:20 +0000 reopened WU-1; archived verification/review cycle 2",
-        "Reopened WU-1 for a plan accuracy update: record that the first 39-test pass was followed by a failed live-board assumption, then the corrected final 41-test pass."
+        "Reopened WU-1 for a plan accuracy update: record that the first 39-test pass was followed by a failed live-board assumption, then the corrected final 41-test pass.",
+        "Persistent plan finalized with 41-test result, board status and source limitation."
       ],
       "role": "worker",
       "started": "2026-12-20 02:27:55 +0000",
@@ -49,7 +48,8 @@
       "commits": [
         "c819e4f",
         "1471be7",
-        "2f3a201"
+        "2f3a201",
+        "fc92656"
       ],
       "cycles": [
         {
@@ -87,13 +87,20 @@
       ],
       "evidence": [
         "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch.",
-        "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state."
+        "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state.",
+        "Persistent plan records final 41-test outcome and source limitation; 41 targeted tests pass; docs quick checks 210 files with zero errors; helper reports no pending work and a healthy board."
       ],
       "owner": "macp-migration-worker-20261219",
       "review": null,
       "scope": "Structured board, helper, versioned guidance, bump lifecycle, project pointers and validation",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 02:33:40 +0000",
+        "board_revision": 9,
+        "commit": "fc92656",
+        "evidence": "Persistent plan records final 41-test outcome and source limitation; 41 targeted tests pass; docs quick checks 210 files with zero errors; helper reports no pending work and a healthy board.",
+        "result": "Persistent plan records final 41-test outcome and source limitation; 41 targeted tests pass; docs quick checks 210 files with zero errors; helper reports no pending work and a healthy board."
+      }
     }
   }
 }
