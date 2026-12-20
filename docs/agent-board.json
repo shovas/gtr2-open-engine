@@ -2,9 +2,9 @@
   "budgets": {},
   "handoffs": {},
   "locks": {},
-  "next_unit": 2,
+  "next_unit": 3,
   "reservations": {},
-  "revision": 13,
+  "revision": 14,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -19,6 +19,20 @@
       "role": "reviewer",
       "started": "2026-12-20 03:49:26 +0000",
       "task": "Audit MACP migration against plan and supplied source; identify and fix gaps"
+    },
+    "macp-doc-worker-20261219": {
+      "claims": [
+        "macp_board.py",
+        "tests/test_macp_board.py",
+        "tests/test_planner_guidance.py"
+      ],
+      "closed": null,
+      "notes": [
+        "Reviewer handoff: add helper-supported budget creation/adjustment with source evidence and Planner/Reviewer ownership; keep accounting separate from authorization. Complete adapted guidance tests for exact metadata, row/file status and active-guidance consistency. Current tests/test_planner_guidance.py has review WIP."
+      ],
+      "role": "worker",
+      "started": "2026-12-20 03:54:57 +0000",
+      "task": "Fix MACP helper budget lifecycle and source-contract tests"
     },
     "macp-migration-reviewer-20261219": {
       "claims": [],
@@ -123,6 +137,17 @@
         "evidence": "Persistent plan records final 41-test outcome and source limitation; 41 targeted tests pass; docs quick checks 210 files with zero errors; helper reports no pending work and a healthy board.",
         "result": "Persistent plan records final 41-test outcome and source limitation; 41 targeted tests pass; docs quick checks 210 files with zero errors; helper reports no pending work and a healthy board."
       }
+    },
+    "WU-2": {
+      "blockers": [],
+      "commits": [],
+      "cycles": [],
+      "evidence": [],
+      "owner": "macp-doc-worker-20261219",
+      "review": null,
+      "scope": "Planner-controlled budget accounting plus complete Planner guidance metadata/index validation",
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
