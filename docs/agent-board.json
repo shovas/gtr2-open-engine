@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 48,
+  "revision": 49,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -154,11 +154,12 @@
       "task": "Answer the drive-check blocker with a full pre-registration"
     },
     "planner-mission-update-20261220": {
-      "claims": [
-        "docs/MISSION.md"
+      "claims": [],
+      "closed": "2026-12-20 23:14:47 +0000",
+      "notes": [
+        "Mission update at bcd1720: the stale 2026-12-18 handoff is replaced by the current state (T24 closed, no tuning; T25 inconclusive and method-sensitive; AO3/M6 advanced; AO2 in flight via G001; MACP adopted) and a prioritized queue (AO2 tail, original-harness robustness, cornering grip row, then AO5 vs Driving School). AO2 workstream row updated. No worker WIP touched.",
+        "Mission status and next queue refreshed in docs/MISSION.md"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-20 23:14:11 +0000",
       "task": "Mission update: refresh the handoff with the current state and next queue"
