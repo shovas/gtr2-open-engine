@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 33,
+  "revision": 34,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -134,8 +134,11 @@
     },
     "worker-g001-s32-20261219": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 04:52:17 +0000",
+      "notes": [
+        "Attempted G001 §3.2: added temp probe in ground_gather to log material-name/centroid/ter for grass/kerb/road families, built ok, but reverted+rebuilt clean before runtime (no display/runtime-lock taken in this turn). §3.2 still needs one bounded port run on 4Imol to capture AO2_MAT points + ground-query terrain properties (dry/wet/res/bump/sound) for grass/kerb/road/concrete named triangles. This is a port runtime (not original harness). Code-static proof remains: terrain_for returns 0 for all materials when no TDF (track_gdb.c), so all ground tris get ter=0 default regardless of material name.",
+        "G001 §3.2 not completed (no runtime taken). Temp probe reverted, dist clean. Next: run bounded port probe on 4Imol with runtime lock to capture named-material point queries."
+      ],
       "role": "worker",
       "started": "2026-12-20 04:49:53 +0000",
       "task": "G001 §3.2: bounded port probe to capture real 4Imol grass/kerb/road material points and ground-query results (temp code probe, reverted)"
