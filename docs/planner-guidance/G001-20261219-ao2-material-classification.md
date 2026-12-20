@@ -3,7 +3,7 @@
 - **Guidance ID:** G001
 - **Status:** ACTIVE
 - **Published:** 2026-12-19 23:42:00 −0500
-- **Updated:** 2026-12-20 00:06:00 −0500 (§3c prefix-family rows added after the worker's measured 4Imol probe `1f16d06`; §3b from 23:53; implementation map from 23:47)
+- **Updated:** 2026-12-20 00:28:00 −0500 (§3d review of the completed unit added; §3c from 00:06; §3b from 23:53; implementation map from 23:47)
 - **Author:** Planner
 - **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
 - **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
@@ -78,6 +78,23 @@ Observed names to build the rows from (case-insensitive prefixes):
 **Caution that decides the table's shape:** do not use a bare `GREEN` prefix - `GREENWATER` was sampled and is not grass. Match the narrower families above and leave everything unmatched on the default, so the HAT keeps its triangle count (§3b step 3). Keep `g_ter[0]` first in the match order only if a broad prefix could shadow a narrow one; with these prefixes no shadowing exists, but state the order in the evidence note.
 
 For the drive check (§3 step 5) the probe gives ready coordinates: a `GRASSA` centroid at (-221.7, 386.4) and road controls `ROADGRD1` (-241.9, 398.0) / `ROAD` (-374.5, 410.9), all at y ≈ -27.6 on the same flat area - a short straight pass there keeps car and conditions constant.
+
+### 3d. Review of the completed unit (`ea30f47`..`4e9b655`, session closed)
+
+Verdict: **changes requested** - the mechanism work is accepted, the unit is not complete against this guidance's done-when. What is accepted: the no-TDF-only table (road/grass/gravel/kerb) with the TDF path untouched, the measured post-fix mapping (grass names → 1, `SANDO` → 2, road/pit → 0), and the **GTR2 normal gate PASS 3/3** (451 s, 4 terrains logged on no-TDF tracks, was 1). What is missing or wrong:
+
+1. **The drive check was not run** and its absence is the one thing the gate cannot cover. The gate proves nothing crashes; it does not prove the car feels the grass. Do not close on "implied by coefficients" - the project's rule is that implementation is not acceptance. A concrete recipe that needs one small, generally useful word:
+   - Add an autotest placement word (`place=X,Z[,yaw]`, ~15 lines in `main_autotest_read.c` + `main_drive_tests.c`) calling the existing `race_test_put(pos, yaw)` (`main_drive_tests.c:141`, already used by `putwp`).
+   - Then reuse the existing forced-input driver `walldrive` (`main_drive_tests.c:488`, full throttle, steer 0, auto upshifts, logs speed/position every 0.5 s): `place=-221.7,386.4,<yaw toward -292,396>` + `walldrive=0.6`, then the same on a road control (`ROADGRD1` -241.9,398.0). Same car, same heading convention, same duration.
+   - Pre-register the expectation before running: from standstill at equal throttle, the grass run's speed (or distance) at t = 2 s and 4 s is clearly lower than the road's, beyond the run-to-run spread (n = 2 per arm is enough at this effect size: dry 0.6 vs 1.0 plus resistance 2.0).
+2. **A ground query at a grass centroid is still missing.** The probe recorded `terrain_for()`'s answer, not `track_surface()`'s. Query the ground at `GRASSA` (the same temp-probe method already used) and print the returned `TrackTerrain` fields - this proves the HAT carries ter=1 to the physics, not just that the classifier returns it.
+3. **`GREENWATER` is classified as grass**, against §3c's evidence (it was sampled and is not grass). Drop the bare `green` rule; keep `GRASS*` only.
+4. **Substring order hazard:** `notdf_name_has` matches anywhere, so a compound name containing both families resolves by check order (`sand` is tested before `grass`). Decide and document the precedence (grass before sand is the physically safer choice for a name like `GRASSAND...`), or match provided families as an explicit ordered list in the evidence note.
+5. **`legal=0` on grass/gravel is an unmeasured rules change.** Keep `legal=1` (the pre-fix default) until its use is traced (`grep legal game/` into the penalty path) - grip/resistance already gives the visible effect, and a new penalty behavior would be a separate, evidenced change.
+6. **Cache-invalidation trap for point 3:** `ground_key` hashes only each terrain's `dry`/`sink` and the match rows. With `g_ter_match_count==0`, a classifier change that keeps the same four terrains and values (e.g. removing the green rule) yields the **same key**, so a stale cached HAT with `GREENWATER` ter=1 would be reused and the fix would silently not take effect. Bump `HAT_VERSION` or fold a fallback-classifier version into `ground_key` with any classifier change.
+7. **Record the HAT triangle-count invariant** (§3b step 3) from the before/after dumps, and update `CAPABILITIES.md` (row: no-TDF terrain, PARTIAL with the assumption label) and the AO2 row in `docs/MISSION.md`.
+8. **Register the follow-up as a board unit** (scope, commits, evidence, review) - this AO2 work ran in sessions without units, so its completion has no revision-bound review record; the MACP lifecycle expects one per coherent deliverable.
+
 
 
 
