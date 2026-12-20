@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 24,
+  "revision": 25,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -86,6 +86,17 @@
       "role": "worker",
       "started": "2026-12-20 02:27:55 +0000",
       "task": "Complete Open-GTR2 MACP migration"
+    },
+    "planner-ao2-g001-20261219": {
+      "claims": [
+        "docs/planner-guidance/G001-20261219-ao2-material-classification.md",
+        "docs/planner-guidance/README.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-20 04:40:03 +0000",
+      "task": "Re-scope AO2 after candidate-A geometry cross-check; publish G001"
     },
     "worker-ao2-am2-20261219b": {
       "claims": [],
