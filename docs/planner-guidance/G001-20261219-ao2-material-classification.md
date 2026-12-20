@@ -3,7 +3,7 @@
 - **Guidance ID:** G001
 - **Status:** ACTIVE
 - **Published:** 2026-12-19 23:42:00 −0500
-- **Updated:** 2026-12-19 23:42:00 −0500
+- **Updated:** 2026-12-19 23:47:00 −0500 (implementation map added after reviewing the worker's #43 result `9cebdd1`)
 - **Author:** Planner
 - **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
 - **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
@@ -23,6 +23,8 @@
 4. **The earlier port point queries do not test classification.** The queried points were on the racing line (candidate A) or a control off the start grid; the port's answer there (default terrain, road-like `dry=1 wet=1 res=0 bump=0`) is what the code path predicts for road anyway. `point_query.md` must not be cited as evidence about grass/gravel/kerb.
 5. **What is actually established about the port:** from static reading (`track_gdb.c:580` no-TDF fallback; HAT target hardcodes `ter=0`; `terrain_for` returns 0 for every material) the port gives **one road-like terrain to every material** on GTR2's no-TDF tracks. A car on grass at speed would keep full grip. That is a player-visible fidelity defect on its own, independent of what the original does at any single coordinate.
 
+6. **The worker's #43 result (`9cebdd1`) agrees and is reviewed.** It finds the same candidate-A picture (continuous, 4.8–15 m lateral, `y` on the surface, not a reset path) and the same content fact: `4Imol.gtr` carries grass/kerb/road-named GMTs while the port maps every material to the default terrain. Keep candidate A rejected for material attribution; the "material unknown" caveat does not reopen it, because the surf channel cannot attribute material even if the material were known. Do not spend more runs on it.
+
 ## 2. Why this direction
 
 The original-side route is now exhausted for material attribution: the surf code is unusable (§1.3), controlled placement of the original car is hard (X11 driving, and the harness is currently stalled at run90 engine-still-dead), and no original run can be trusted to report a material. Chasing it further spends runtime on an unanswerable question. Meanwhile the port-side question is fully answerable offline + one bounded drive: GTR2 content names its materials, the port already parses those names (AE1's GMT material tail), and the fix is a table the original's own material names justify even if its exact coefficients stay unobservable.
@@ -40,6 +42,16 @@ The original-side route is now exhausted for material attribution: the surf code
    - One bounded runtime check: coast (or low-speed pass) over a grass triangle vs the adjacent road, showing a real decel/grip difference and the bump/sound fields changing. Pre-register the window and the expected direction before the run.
    - Regression: GTR2 normal gate 3/3 (`--mode normal --timeout 150 --jobs 1`) plus the T22 third-gear control.
 5. **Original-side reference (optional, non-blocking).** If the original is ever measured on a known material, measure its *physical response* (deceleration, lateral slip, time to stop) on grass vs road at matched speed — never its surface code. A stalled launcher is not a reason to hold AO2; record it as a host/harness blocker in the session notes and move on.
+
+### 3a. Implementation map (verified by the Planner; saves you the discovery)
+
+- `game/track_gdb.c:579-596` is the no-TDF branch: it installs exactly one `TrackTerrain` (`dry=wet=1`, `legal=1`, `bump_len=0.1`, sound DRY), sets `g_ter_count=1` and returns with `g_ter_match_count=0`. The fix is localized here: install a small built-in set instead of one entry and fill `g_ter_match[]` with name prefixes. Keep today's entry as `g_ter[0]`, the unknown-material fallback.
+- `game/track_gdb.c:670-680` `terrain_for`: case-insensitive prefix match over `g_ter_match`, else 0 when `g_ter_count>0 && g_ter_match_count==0`, else `TER_NONE`. Once match rows exist, unmatched materials fall to `TER_NONE` (not 0) - decide explicitly whether unknown materials should keep the road default (add a catch-all row or keep the `==0` shortcut) rather than letting it change silently.
+- `game/track_gdb.c:682-706` `ground_gather` already carries each primitive's per-material terrain into `hat_in_add`: **no HAT schema or plumbing change is needed**.
+- `game/track_gdb.c:736-748` `ground_key` already hashes every terrain's `dry`/`sink` and every match row's prefix+index, so a changed table invalidates the cached ground automatically - do not delete caches by hand.
+- `TrackTerrain` (`game/track.h:184-204`) is the field set: `dry`/`wet` grip multipliers, `resistance`, `bump_amp`/`bump_len`, `legal`, `coll_frict`, `sound` (`TERRAIN_SOUND_*`), `wear`, `top_speed`. Set values you can justify per row and cite the justification in the evidence note.
+- Note `game/track.h:182-183`: in the TDF path a material with no block keeps the port's road (`Dry 1, Wet 0.8`) and the game's behavior there is not known - the no-TDF table should not silently claim more certainty than that.
+
 
 ## 4. For the current worker session (`worker-ao2-am2-20261219b`)
 
