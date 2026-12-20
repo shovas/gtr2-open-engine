@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 39,
+  "revision": 40,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -167,8 +167,11 @@
     },
     "worker-g001-s33-20261219": {
       "claims": [],
-      "closed": null,
-      "notes": [],
+      "closed": "2026-12-20 05:19:48 +0000",
+      "notes": [
+        "G001 §3.3+§3.4 (partial): implemented no-TDF name-based fallback in game/track_gdb.c (road/grass/gravel/kerb; TDF path untouched; g_ter_match_count==0 sentinel). Post-fix probe: GRASS*/GRASSEDGE*/GRASSTERRA/GRASSV*/GREENWATER->ter1, SANDO->ter2, all ROAD*/B1ROAD/LGROAD/ROADGREEN->ter0. Evidence evidence/ao2/g001_s32_4imol_material_point_probe.md; commits ea30f47 (code+postfix table), 4e9b655 (gate note). GTR2 gate PASS 3/3 (--mode normal --timeout 150 --jobs 1, 451s, 4 terrains logged). Drive-check (off-road coast/grip delta) NOT run. CAPABILITIES.md not updated yet. Values are explicit assumptions (PARTIAL).",
+        "G001 §3.1-§3.3 done with evidence; §3.4 gate PASS 3/3. Remaining: pre-registered off-road drive-check, CAPABILITIES.md partial note, planner review."
+      ],
       "role": "worker",
       "started": "2026-12-20 05:05:03 +0000",
       "task": "G001 §3.3: name-based no-TDF fallback terrain (port code), keep TDF path untouched"
