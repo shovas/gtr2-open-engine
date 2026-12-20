@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 5,
+  "revision": 6,
   "schema_version": 3,
   "sessions": {
     "macp-migration-reviewer-20261219": {
@@ -19,17 +19,16 @@
       "task": "Review completed MACP migration unit"
     },
     "macp-migration-worker-20261219": {
-      "claims": [
-        "tests/test_macp_board.py",
-        "tests/test_planner_guidance.py"
-      ],
-      "closed": null,
+      "claims": [],
+      "closed": "2026-12-20 02:32:37 +0000",
       "notes": [
         "Worker migration commit c819e4f. Targeted MACP suite: 39 tests passed; docs quick: 210 files, zero errors; tracked asset guard passed. No runtime or full-tier work. Supplied source bundle still lacks standalone multi-agent-protocol.md; exact source comparison remains unavailable.",
         "MACP adoption implemented and targeted checks passed; exact source-protocol comparison remains unavailable because that file is absent from the supplied source directory.",
         "Resumed 2026-12-20 02:32:21 +0000 after 2026-12-20 02:30:53 +0000: Final validation found a test that incorrectly expected the live board to remain empty after bootstrap; reopening WU-1 for test correction.",
         "2026-12-20 02:32:21 +0000 reopened WU-1; archived verification/review cycle 1",
-        "Reopened WU-1 for the live-board assertion correction. The exact schema-3 empty shape is now asserted in the helper-level fixture; the live-board test validates schema and lifecycle instead."
+        "Reopened WU-1 for the live-board assertion correction. The exact schema-3 empty shape is now asserted in the helper-level fixture; the live-board test validates schema and lifecycle instead.",
+        "WU-1 reopened after reviewer caught an incorrect test assumption; corrected and reran all 41 targeted MACP tests successfully.",
+        "Corrected the live-state test expectation; all 41 targeted MACP tests pass."
       ],
       "role": "worker",
       "started": "2026-12-20 02:27:55 +0000",
@@ -41,7 +40,8 @@
       "blockers": [],
       "commits": [
         "c819e4f",
-        "1471be7"
+        "1471be7",
+        "2f3a201"
       ],
       "cycles": [
         {
@@ -62,13 +62,20 @@
         }
       ],
       "evidence": [
-        "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch."
+        "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch.",
+        "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state."
       ],
       "owner": "macp-migration-worker-20261219",
       "review": null,
       "scope": "Structured board, helper, versioned guidance, bump lifecycle, project pointers and validation",
-      "status": "in_progress",
-      "verification": null
+      "status": "complete",
+      "verification": {
+        "at": "2026-12-20 02:32:37 +0000",
+        "board_revision": 6,
+        "commit": "2f3a201",
+        "evidence": "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state.",
+        "result": "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state."
+      }
     }
   }
 }
