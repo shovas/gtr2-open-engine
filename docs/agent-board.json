@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 18,
+  "revision": 19,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -160,7 +160,8 @@
       "cycles": [],
       "evidence": [
         "Planner-controlled budget add/update, role checks, per-scenario concurrent reservations, and globally unique runtime slots implemented; 41 helper unit tests pass.",
-        "Budget helper and protocol constraints aligned; completing guidance index contract tests and targeted suite."
+        "Budget helper and protocol constraints aligned; completing guidance index contract tests and targeted suite.",
+        "Resumed WU-2 after Reviewer synchronized docs; separate WU-3 tracks the remaining guidance contract test deliverable."
       ],
       "owner": "macp-doc-worker-20261219",
       "review": null,
