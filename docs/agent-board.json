@@ -4,29 +4,17 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 12,
+  "revision": 13,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
-      "claims": [
-        "AGENTS.md",
-        "WISDOM.md",
-        "docs/MACP_MIGRATION_PLAN.md",
-        "docs/multi-agent-protocol.md",
-        "docs/agent-board.md",
-        "docs/agent-board-archive-20261219.md",
-        "docs/planner-guidance/README.md",
-        "docs/experiment-records/README.md",
-        "macp_board.py",
-        "tests/test_macp_board.py",
-        "tests/test_planner_guidance.py",
-        "knowledge/CHANGELOG.md",
-        "knowledge/INDEX.md"
-      ],
-      "closed": null,
+      "claims": [],
+      "closed": "2026-12-20 03:54:45 +0000",
       "notes": [
         "Review scope: compare migration plan and all available supplied source files against current MACP docs. User explicitly authorized fixes; findings and fixes will be recorded before switching to Worker.",
-        "Findings: source bundle still lacks the binding protocol; guidance README omitted source metadata fields and adapted tests failed to validate future rows/files; board helper had no budget create/update action despite reservation support; AGENTS MACP pointer omitted an explicit mission link; experiment README omitted filename convention, one-writer rule, and evidence-status caveat. Fixed documentation/test-contract items are in progress; helper budget action remains for Worker."
+        "Findings: source bundle still lacks the binding protocol; guidance README omitted source metadata fields and adapted tests failed to validate future rows/files; board helper had no budget create/update action despite reservation support; AGENTS MACP pointer omitted an explicit mission link; experiment README omitted filename convention, one-writer rule, and evidence-status caveat. Fixed documentation/test-contract items are in progress; helper budget action remains for Worker.",
+        "Reviewer findings recorded in docs/MACP_MIGRATION_PLAN.md; doc corrections committed as 7c937e4/d62b3f1. Uncommitted tests/test_planner_guidance.py changes are handed off to Worker for metadata/index validation. Next Worker change: helper budget operation, lifecycle tests, then review/verify.",
+        "Completed source comparison for available files; found and corrected documentation contract gaps; handed helper budget and tests to Worker."
       ],
       "role": "reviewer",
       "started": "2026-12-20 03:49:26 +0000",
