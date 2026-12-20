@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 2,
   "reservations": {},
-  "revision": 7,
+  "revision": 8,
   "schema_version": 3,
   "sessions": {
     "macp-migration-reviewer-20261219": {
@@ -22,8 +22,10 @@
       "task": "Review completed MACP migration unit"
     },
     "macp-migration-worker-20261219": {
-      "claims": [],
-      "closed": "2026-12-20 02:32:37 +0000",
+      "claims": [
+        "docs/MACP_MIGRATION_PLAN.md"
+      ],
+      "closed": null,
       "notes": [
         "Worker migration commit c819e4f. Targeted MACP suite: 39 tests passed; docs quick: 210 files, zero errors; tracked asset guard passed. No runtime or full-tier work. Supplied source bundle still lacks standalone multi-agent-protocol.md; exact source comparison remains unavailable.",
         "MACP adoption implemented and targeted checks passed; exact source-protocol comparison remains unavailable because that file is absent from the supplied source directory.",
@@ -31,7 +33,10 @@
         "2026-12-20 02:32:21 +0000 reopened WU-1; archived verification/review cycle 1",
         "Reopened WU-1 for the live-board assertion correction. The exact schema-3 empty shape is now asserted in the helper-level fixture; the live-board test validates schema and lifecycle instead.",
         "WU-1 reopened after reviewer caught an incorrect test assumption; corrected and reran all 41 targeted MACP tests successfully.",
-        "Corrected the live-state test expectation; all 41 targeted MACP tests pass."
+        "Corrected the live-state test expectation; all 41 targeted MACP tests pass.",
+        "Resumed 2026-12-20 02:33:20 +0000 after 2026-12-20 02:32:37 +0000: Final board validation is complete; updating the persistent plan with the corrected 41-test result and explicit closeout status.",
+        "2026-12-20 02:33:20 +0000 reopened WU-1; archived verification/review cycle 2",
+        "Reopened WU-1 for a plan accuracy update: record that the first 39-test pass was followed by a failed live-board assumption, then the corrected final 41-test pass."
       ],
       "role": "worker",
       "started": "2026-12-20 02:27:55 +0000",
@@ -62,6 +67,22 @@
             "evidence": "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch.",
             "result": "39 MACP targeted tests passed; macp_board.py status/validate passed on main; check_docs quick checked 210 files with zero errors; tracked-asset guard passed; no full test tier or runtime launch."
           }
+        },
+        {
+          "review": {
+            "at": "2026-12-20 02:32:49 +0000",
+            "board_revision": 7,
+            "commit": "2f3a201",
+            "evidence": "Accepted after the follow-up: WU-1 is complete at 2f3a201; the helper-level fixture asserts the exact empty schema-3 shape, the live-board test validates its current schema, all 41 targeted MACP tests pass, and prior quick docs/helper/asset checks remain green. Sole-agent self-review; independence limited. The source protocol file remains unavailable, so no source-to-source equivalence claim is made.",
+            "verdict": "accepted"
+          },
+          "verification": {
+            "at": "2026-12-20 02:32:37 +0000",
+            "board_revision": 6,
+            "commit": "2f3a201",
+            "evidence": "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state.",
+            "result": "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state."
+          }
         }
       ],
       "evidence": [
@@ -69,22 +90,10 @@
         "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state."
       ],
       "owner": "macp-migration-worker-20261219",
-      "review": {
-        "at": "2026-12-20 02:32:49 +0000",
-        "board_revision": 7,
-        "commit": "2f3a201",
-        "evidence": "Accepted after the follow-up: WU-1 is complete at 2f3a201; the helper-level fixture asserts the exact empty schema-3 shape, the live-board test validates its current schema, all 41 targeted MACP tests pass, and prior quick docs/helper/asset checks remain green. Sole-agent self-review; independence limited. The source protocol file remains unavailable, so no source-to-source equivalence claim is made.",
-        "verdict": "accepted"
-      },
+      "review": null,
       "scope": "Structured board, helper, versioned guidance, bump lifecycle, project pointers and validation",
-      "status": "complete",
-      "verification": {
-        "at": "2026-12-20 02:32:37 +0000",
-        "board_revision": 6,
-        "commit": "2f3a201",
-        "evidence": "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state.",
-        "result": "41 targeted MACP tests passed after the live-board assertion fix; schema-3 empty bootstrap shape is tested separately from non-empty live state."
-      }
+      "status": "in_progress",
+      "verification": null
     }
   }
 }
