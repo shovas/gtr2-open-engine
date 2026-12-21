@@ -861,15 +861,23 @@ PYEOF
     # untick EVERY extra session (practice x2, qualifying x2, warmup) so the RACE is the
     # first session -> standing grid start on the main straight (0-100 needs a straight line;
     # the pit-exit start drove into the wall at ~58 km/h in all three first attempts).
-    local ry px
-    for ry in 443 492 612 663 783; do
-      convert "$EV/original/run${i}_summary.png" -crop 40x40+445+$((ry-20)) +repage \
-        "$EV/original/run${i}_radio.png" 2>/dev/null
-      px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
-      if echo "$px" | grep -qE 'srgb\((2[0-9][0-9]|1[5-9][0-9]),(2[0-9][0-9]|1[5-9][0-9]),([0-9]|[1-9][0-9])\)'; then
-        say "run $i: session row y=$ry ticked ($px) -> untick"
-        mv_ 465 "$ry"; clk; sleep 1
-      fi
+    local ry px _try _any
+    # Observe-and-retry (G003 spirit: do not assume the click landed): run114's single
+    # untick click did not register and the monitor still opened on qualifying 2. Re-read
+    # the live screen after each round and click again while any row is still ticked.
+    for _try in 1 2 3; do
+      _any=0
+      for ry in 443 492 612 663 783; do
+        convert "$EV/original/run${i}_summary.png" -crop 40x40+445+$((ry-20)) +repage \
+          "$EV/original/run${i}_radio.png" 2>/dev/null
+        px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
+        if echo "$px" | grep -qE 'srgb\((2[0-9][0-9]|1[5-9][0-9]),(2[0-9][0-9]|1[5-9][0-9]),([0-9]|[1-9][0-9])\)'; then
+          say "run $i: session row y=$ry ticked ($px) -> untick (round $_try)"
+          mv_ 465 "$ry"; clk; sleep 1.5; _any=1
+        fi
+      done
+      [ "$_any" = 0 ] && break
+      orig_shot "$EV/original/run${i}_summary.png"
     done
     # T17 / GT-car: the summary's OPPONENTS slider does NOT read CURNT/FRACE (still 15,
     # rendered RED = an invalid grid for the GT3 class) — a red count at the session start
