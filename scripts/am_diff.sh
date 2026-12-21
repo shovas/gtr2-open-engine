@@ -1098,7 +1098,15 @@ PYEOF
       orig_down a
       _t0=$(date +%s)
       while :; do
-        _v=$(tail -1 "$EV/original/run$i/telem.csv" 2>/dev/null | awk -F, 'NF>=9 && $9 ~ /^[0-9.]+$/ {print $9}')
+        # the track field is QUOTED and holds commas ("Imola, 2004 ..."): awk -F, would
+        # shift the columns (a first version read 1444 km/h), so parse with the csv module
+        _v=$(tail -1 "$EV/original/run$i/telem.csv" 2>/dev/null | python3 -c 'import sys,csv
+try:
+    r=next(csv.reader(sys.stdin))
+    v=float(r[8])
+    print(v if 0.0<=v<120.0 else "")
+except Exception:
+    print("")' 2>/dev/null)
         if [ -n "$_v" ] && awk -v v="$_v" -v k="$ORIG_CORNER_KMH" 'BEGIN{exit !(v*3.6>=k)}'; then break; fi
         if [ $(( $(date +%s) - _t0 )) -ge 30 ]; then
           say "run $i: WARNING speed never reached $ORIG_CORNER_KMH km/h before the steer (last '$_v')"
