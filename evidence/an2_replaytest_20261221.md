@@ -25,3 +25,12 @@ original-side .Vcr comparison is claimed here).
 - First attempt (timeout 320 s) was cut before the playback half; the file had already been written
   then too (2216 bytes), so the timeout was the only difference.
 - The leftover `_vcr1.tmp` is noted, not investigated.
+
+## The leftover `_vcr1.tmp` (bounded investigation)
+
+`game/replay.c` writes each replay through a working copy `_vcrN.tmp` and renames it to the final
+`<name> <n>.Vcr` (`replay_file.c`, plat_rename); `replay_clean_temp` (replay.c) removes `_vcr*.tmp`
+older than 2 days at startup, and `replay_list` reaps a finished save job before listing. The test
+run was force-killed by the harness timeout while the file was being written again with its
+timeline, so an unfinished working copy beside the complete `.Vcr` is the expected state, not a
+defect - it is cleaned up on a later start.
