@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 56,
+  "revision": 57,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -198,11 +198,12 @@
       "task": "Resolve the surf==2 transient by telemetry+AIW analysis; review G001 S3.4 windows and AM2 progress; update G001/G002 and the mission queue"
     },
     "planner-review-tvr-20261220": {
-      "claims": [
-        "docs/MISSION.md"
+      "claims": [],
+      "closed": "2026-12-21 02:32:32 +0000",
+      "notes": [
+        "Reviewed TVR T400R coast baseline 5f9f93f and verified its numbers against runs 605-607 raw telemetry (155->135 3.208 m/s2, 150->130 3.081, all surf 0.0 pre-chicane). Mission updated: TVR coast recorded, the in-flight RSR brake unit treated as the last breadth car (no sixth), and a top-of-mission Worker start-here callout added for G003 with the exact script lines.",
+        "TVR coast verified; mission updated with G003 worker callout"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-21 02:31:59 +0000",
       "task": "Review TVR coast baseline; add worker-start callout and stop-breadth wording to the mission"
