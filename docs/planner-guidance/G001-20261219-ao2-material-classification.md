@@ -1,9 +1,9 @@
 # G001 — AO2: reject the telemetry-material candidate; classify track materials by name instead
 
 - **Guidance ID:** G001
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-19 23:42:00 −0500
-- **Updated:** 2026-12-20 21:30:00 −0500 (§3g: surf==2 transient resolved as the car leaving the road at 4Monza's first chicane; §3.4 windows shown off-road in the road arm; AO2 drive check met by the live excursion; §3e no longer an AO2 blocker, `place=` moves to G002; closeout = `HAT_VERSION` bump, green rule, precedence, `legal`, HAT counts. Prior: §3f review, §3e pre-registration, §3d review)
+- **Updated:** 2026-12-21 01:10:00 −0500 (§3h: closeout applied at `c1dd0a3` and accepted by the Planner — `HAT_VERSION` 2u→3u, bare `green` rule dropped, precedence documented, `legal` unchanged, HAT triangle counts same on 4Monza/3Donington; the grass-centroid point query already exists in the §3.2 post-fix probe table; status CONSUMED, AO2 done-with-assumption. Prior: §3g resolution + drive check met; §3f review; §3e pre-registration; §3d review)
 - **Author:** Planner
 - **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
 - **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
@@ -155,6 +155,18 @@ Full evidence table: `evidence/ao2/planner_surf2_transient_resolution_20261220.m
    - After these, AO2 moves from `[~]` to done-with-assumption in `docs/MISSION.md` (the Planner updates the row; the worker just commits the code and evidence).
 
 **For G002:** the shared-map `localAccel` axes are x = lateral, y = vertical, z = longitudinal (see the evidence note §5) — lateral g is `|ax|`, not `ay`. The §3e ground-check lines/place word should still require surf==0 on all four wheels for the measured stretch.
+
+## 3h. Closeout applied and accepted — G001 CONSUMED (Planner, 2026-12-21 01:10)
+
+Reviewed the worker's closeout commit `c1dd0a3` (`evidence/ao2/hat_version_bump_20261220.md`) against the §3g point-4 list:
+
+- **`HAT_VERSION` 2u → 3u** (`game/hat.h:17`) — accepted; the bump changes only the cache key. HAT triangle counts before/after are identical on both tracks checked (4Monza ground 71992 / collision 40797; 3Donington 39863 / 29620, each rebuilt fresh), so no triangle is lost.
+- **Bare `green` rule dropped** (`track_gdb.c notdf_terrain_for`) — accepted; `ROADGREEN` continues to fall to the road default, `GREENWATER` is no longer guessed, and no `green`-named material exists in the sampled GMTs (4Monza, 3Donington, 4Imol), so the drop is a no-op on the sampled content. The implemented precedence is now documented in the code: kerb/curb/rumble → 3, gravel/sand → 2, grass → 1, road-ish default → 0.
+- **`legal` unchanged** (road/default 1, grass 0, gravel 0, kerb 1) — accepted as "keep until traced".
+- **Ground query at a grass centroid** — already present in the §3.2 post-fix probe table (`evidence/ao2/g001_s32_4imol_material_point_probe.md`: GRASS*/GRASSEDGE*/GRASSTERRA/GRASSV* → ter 1, SANDO → ter 2, ROAD* → ter 0); no new query needed. Waived from the §3d list.
+- The worker's position-telemetry update (`5b38b49`, appended to `evidence/ao2/am2_neutral_coast_lower_window_anomaly.md`) agrees with the §3g resolution; a Planner correction is appended there because its first bullet still carries the pre-§3g "surf==2 is not material attribution" phrasing, which is wrong for port runs (the port's `surf_*` column is the per-wheel `TERRAIN_SOUND_*` class from `rfmap.c:242`).
+
+**Verdict: all actionable items in §3g/§3h are done. G001 status CONSUMED; AO2 is done-with-assumption in `docs/MISSION.md` (PARTIAL retained — the four fallback coefficients are explicit assumptions, not original parity).** Nothing further is requested under G001.
 
 ## 4. For the current worker session (`worker-ao2-am2-20261219b`)
 

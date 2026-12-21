@@ -35,3 +35,7 @@ Consequences (same bounded reading as before - per G001 surf==2 is not material 
 - Lower-speed 4Monza coast windows are unusable for AM2 baselines in any car/condition: every run eventually crosses this region.
 - The wet runs hit it even sooner in the speed band (wet decel is low): the `--hold 18` wet probe (run 640) had the impact spike already at 171 km/h.
 - Wet/dry comparisons restricted to windows verified surf-0 before the region (145->135 etc.) remain valid.
+
+## Planner correction (2026-12-21, G001 §3g/§3h)
+
+The first bullet list above ("Per G001, surf==2 is **not** material attribution ...") predates the §3g analysis and is wrong for **port** runs: the port's shared-map `surf_*` columns are the per-wheel `TERRAIN_SOUND_*` class written from `PhysProbe.surface[]` (`game/rfmap.c:242`, `game/physics.h:1241`) — `2` = GRASS, `4` = GRAVEL, `5` = RUMBLE/kerb. The G001 caution about material attribution concerns the *original*-side shared-map channel only. The position evidence in the Update matches the Planner's `4Monza.AIW` check (main-path waypoint at lap 533 m, (-211.0, -311.9); road half-widths 5.0/3.2 m; car offset 4.3 m — past the edge), and run545's decel jump while the right wheels read GRASS is the grass terrain reaching the tyres (G001 §3g). Not a defect; lower-speed 4Monza coast windows are off-road and unusable.

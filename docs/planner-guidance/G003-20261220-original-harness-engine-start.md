@@ -3,7 +3,7 @@
 - **Guidance ID:** G003
 - **Status:** ACTIVE
 - **Published:** 2026-12-20 20:55:00 −0500
-- **Updated:** 2026-12-20 20:55:00 −0500
+- **Updated:** 2026-12-21 01:10:00 −0500 (added **F0 — observe the dash, don't poke the car**: the existing view loop already detects a lit speedo by orange pixels, so the throttle-tap probe + brake-back is unnecessary on the healthy path; Planner-verified environment inventory 2026-12-21 00:40; G003 remains the top of the mission queue)
 - **Author:** Planner
 - **Scope:** `scripts/am_diff.sh` original-arm engine ensure (lines ~904-948); unblocks T25, all AM2 original rows, G002's original arm, AO5 and AO4 original captures
 - **Source commit:** `84aff56` (board revision 51 opened at `c53e908`)
@@ -19,6 +19,9 @@ Two beliefs the worker holds are wrong, and both are checkable:
 
 - **"Blocked offline."** The failing path is in `scripts/am_diff.sh`, our own editable script, and the original game itself runs under Wine here - T24 obtained n=3 original runs through this very harness. The flake is intermittent, not structural.
 - **"Only the restart path fails."** Correct, and that is the clue: T24's runs all took the *healthy* path ("engine already ran - braking back"). The flake appears only when the engine stalls on the brake-back step. The protocol *provokes* the failure it then fails to recover from (see H4).
+- **The probe is self-inflicted (new, F0).** On the healthy path the engine is already running at the grid after the formation-lap skip (that is why T24's runs took "engine already ran"); the script then presses `a` 0.4 s only to *check* that the engine is alive, has to brake to a standstill (`z` 2 s) because the car moved, and that standstill is the documented stall trigger. The view loop just below (`am_diff.sh:953-980`) already detects a lit speedo by orange pixels in the speed box - a **read-only** engine-alive test that moves nothing. So on the healthy path, do not poke the car at all (see F0).
+
+**Environment (Planner-verified 2026-12-21 00:40, not a blocker):** the original harness assets are present - `$HOME/wine/bin/wine`; `game-installs/GTR2Steam` and `wineprefix-gtr2` under `${TMPDIR:-/tmp}/open-gtr2`; `/tmp/open-gtr2/xdotool/usr/bin/xdotool` (the script's `X` path); `build/telemread.exe`; Xvfb, xwininfo, ImageMagick, tesseract present; `/tmp` has ~30 GB free (scratch ~21 GB of the 32 GB soft limit). Start with one smoke original run to confirm the game still launches, then Phase 1.
 
 ## 2. What the code actually does, and the three untested assumptions
 
@@ -47,6 +50,7 @@ The failure message asserts things the script never observed:
 
 **Phase 2 - one factor at a time, in this order, N=3 each:**
 
+- **F0 (do this first — the simplest and likely sufficient fix): observe the dash, don't poke the car.** In `am_diff.sh`'s engine-ensure block (904-948), replace the throttle-tap probes and the `z` brake-back on the healthy path with the existing read-only speed-box orange-pixel check: after `windowfocus --sync` and the formation-lap skip, run the view loop (953-980) first. If any of the 10 views shows a lit speedo box, the engine is running and the car has not moved - go straight to the timed sequence. Only if all 10 views are dark: press `t` (ignition), wait ~1 s, `s` 2 s (starter), wait, then re-run the view loop. (Verify in the smoke run that Shift_L still changes camera views with the engine off; if it does not, keep the old probe as the fallback only when the first view is dark.) This removes the stall source (brake to standstill) and the motion-screenshot false negatives (focus loss) instead of recovering from them; expect the 5/5 acceptance on the first try. Keep Phase 1 logging if the first fix does not take.
 - **F1** re-focus before probe2/probe3 (if Phase 1 shows `focus-lost`).
 - **F2** conditional ignition: press `t` before `s` **only when the dash crop reads dark** (pixel test on the saved crop), never blindly. This repairs A2 without toggle risk.
 - **F3** starter + throttle together (hold `a`, then `s` 2 s).
