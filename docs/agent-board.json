@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 58,
+  "revision": 59,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -209,15 +209,12 @@
       "task": "Review TVR coast baseline; add worker-start callout and stop-breadth wording to the mission"
     },
     "planner-review-wet-20261221": {
-      "claims": [
-        "docs/MISSION.md",
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md",
-        "docs/planner-guidance/G003-20261220-original-harness-engine-start.md",
-        "evidence/am_brake/planner_brake_entry_confound_20261221.md",
-        "evidence/ao2/am2_neutral_coast_lower_window_anomaly.md"
+      "claims": [],
+      "closed": "2026-12-21 05:56:00 +0000",
+      "notes": [
+        "Reviewed the overnight campaign at 475520d (~21 worker commits) and closed AO2: G001 CONSUMED after c1dd0a3 (HAT_VERSION 2u->3u, bare green rule dropped, precedence documented, legal left, HAT counts identical; grass-centroid query already in the 3.2 probe table); AO2 row done-with-assumption (PARTIAL). Planner corrected the anomaly note (port surf_* is the per-wheel TERRAIN_SOUND_* class). Wet/AM2: wcond semantics (rain=(C-0.70)/0.30) and wet coast ~flat (2 cars) accepted; wet-brake ratios 1.09-1.16 and the GT3/F360 wetness curves are confounded by brake thermal history. Analysis in evidence/am_brake/planner_brake_entry_confound_20261221.md: dry GT3 100->0 2.757 s from 110 km/h vs 2.402 s from 177 km/h (same gear/rpm, tyres only +0.8% phi), GTR2 HDV BrakeOptimumTemp 450 C / BrakeFadeRange 450 C -> cold fade f(20 C)=0.50 rising with BrakeHeating; recommend exposing rfWheel.brakeTemp in telemread (1-line) for a hold-7 vs hold-12 check and braking at the measurement speed (100 km/h, cold brakes) in every wet/dry arm. Only TVR ratio is entry-matched; F360 755d8a4 shape claim waits. G003 updated with F0 (read-only orange-pixel dash check replacing the throttle probe + brake-back on the healthy path) and the verified environment inventory (xdotool, wine, install, prefix, telemread, Xvfb, 30 GB free). Mission queue: G003 top, finish the wet/brake unit cleanly then stop port-only rows, G002 cornerdrive, reassessment choice.",
+        "Review complete; AO2 closed (G001 CONSUMED); cold-brake-fade analysis + G003 F0 + mission queue committed at 475520d"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-21 05:52:15 +0000",
       "task": "Review AO2 closeout + wet/brake series; analyze the brake entry confound; G001 CONSUMED; G003 F0; mission queue"
