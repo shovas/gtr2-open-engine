@@ -60,6 +60,7 @@ while [ $# -gt 0 ]; do
     --shift-at) COAST_SHIFT_AT="$2"; shift 2;;
     --hz) TELMHZ="$2"; shift 2;;
     --veh) VEH="$2"; shift 2;;
+    --track) TRACK="$2"; TRACK_COAST="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -99,10 +100,11 @@ for i in $(seq "$START" "$((START + N - 1))"); do
       NEU_AT=$(awk -v p="$PRESS" -v h="$HOLD" 'BEGIN{printf "%.2f", p+h-0.5}')
       echo "cmd=Neutral@${NEU_AT}+1.5"
     fi
-    # GT cars may not auto-upshift in the default port config; ensure gears engage for ingear coast.
+    # GT cars may not auto-upshift in the default port config; ensure gears engage.
     # Shift schedule is explicit (default 3 taps) — verify logged gear is constant through the
     # measurement window; a 4th tap can move a car into a higher gear (Guidance #32 trap).
-    if [ "$MODE" = coast ] && [ "$COAST_GEAR" = ingear ]; then
+    # Applied for ingear coast and for brake mode (brake mode needs motion too).
+    if { [ "$MODE" = coast ] && [ "$COAST_GEAR" = ingear ]; } || [ "$MODE" = brake ]; then
       for _sat in $COAST_SHIFT_AT; do
         echo "cmd=Shift_Up@${_sat}+0.2"
       done
