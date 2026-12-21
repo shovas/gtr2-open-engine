@@ -30,6 +30,7 @@ ENGINE=port
 N=3
 START=1
 PRESS=8          # throttle keydown (session clock, s)
+HOLD_GIVEN=0     # 1 when --hold was passed (coast mode otherwise forces its 12 s)
 HOLD=7           # throttle hold (s)  -> release at 15, ~105-110 km/h
                  #   (the grid->T1 straight is only ~160 m — measured by batch 2 run 1's
                  #    impact at (-428.7, 426): a 170 km/h run cannot stop before T1 without
@@ -53,7 +54,7 @@ while [ $# -gt 0 ]; do
     --n) N="$2"; shift 2;;
     --start) START="$2"; shift 2;;
     --press) PRESS="$2"; shift 2;;
-    --hold) HOLD="$2"; shift 2;;
+    --hold) HOLD="$2"; HOLD_GIVEN=1; shift 2;;
     --brake-at) BRAKE_AT="$2"; shift 2;;
     --brake-hold) BRAKE_HOLD="$2"; shift 2;;
     --mode) MODE="$2"; shift 2;;
@@ -71,8 +72,9 @@ say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 [ "$ENGINE" = port ] || { echo "original mode not yet: the xdotool A/X press sequence is the next step" >&2; exit 2; }
 if [ "$MODE" = coast ]; then
   TRACK="$TRACK_COAST"   # long straight for the coast band (165->145 km/h, T24)
-  HOLD=12                # T24: release at 20 -> peak ~175 so speed is still >=165 when the
-                         # throttle finishes its ~0.25 s ramp (the pre-reg top-of-window gate)
+  [ "$HOLD_GIVEN" = 1 ] || HOLD=12  # T24: release at 20 -> peak ~175 so speed is still >=165 when the
+                         # throttle finishes its ~0.25 s ramp (the pre-reg top-of-window gate);
+                         # --hold overrides (wet needs longer accel: grip limits it, AO4)
 fi
 
 mkdir -p "$EV/port"
