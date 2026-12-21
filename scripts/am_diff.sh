@@ -908,7 +908,7 @@ PYEOF
     done
     if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
       # shortest race: the DISTANCE slider's far left (clamps at the minimum)
-      for _k in 1 2 3 4 5; do mv_ 790 444; clk; sleep 0.4; done
+      for _k in $(seq 1 "${ORIG_DIST_CLICKS:-5}"); do mv_ 790 444; clk; sleep 0.4; done
       say "run $i: distance slider to its minimum (AI finish race)"
     fi
     # T17 / GT-car: the summary's OPPONENTS slider does NOT read CURNT/FRACE (still 15,
@@ -972,7 +972,7 @@ PYEOF
       say "run $i: AI debug shots taken (ai0, ai1_after_m, ai2_after_i, ai3_after_i2)"
     fi
     if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
-      orig_key i 0.2   # Control - Toggle AI Control = (0, 23)
+      for _k in $(seq 1 "${ORIG_AI_PRESSES:-1}"); do orig_key i 0.2; sleep 3; done  # Control - Toggle AI Control = (0, 23)
       say "run $i: AI control toggled - waiting ${ORIG_AI_FINISH_WAIT:-240}s for the race to finish"
       sleep "${ORIG_AI_FINISH_WAIT:-240}"
       orig_shot "$EV/original/run${i}_finish.png"
