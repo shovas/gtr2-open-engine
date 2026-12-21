@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
                "ax,ay,az,fuel,phase,w_fl,w_fr,w_rl,w_rr,"
                "grip_fl,grip_fr,grip_rl,grip_rr,surf_fl,surf_fr,surf_rl,surf_rr,"
                "sus_fl,sus_fr,sus_rl,sus_rr,wear_fl,wear_fr,wear_rl,wear_rr,"
-               "tfl_c,tfr_c,trl_c,trr_c,nveh,ambient,tracktemp\n");
+               "tfl_c,tfr_c,trl_c,trr_c,bt_fl,bt_fr,bt_rl,bt_rr,nveh,ambient,tracktemp\n");
     double period = 1000.0 / hz;
     DWORD t0 = GetTickCount();
     while ((double)(GetTickCount() - t0) / 1000.0 < seconds) {
@@ -113,7 +113,8 @@ int main(int argc, char **argv) {
             "%.3f,%d,%d,%.2f,\"%.64s\",%.2f,%.2f,%.2f,%.2f,%d,%.0f,%.3f,%.3f,%.3f,%.3f,"
             "%.2f,%.2f,%.2f,%.1f,%u,"
             "%.1f,%.1f,%.1f,%.1f,%.2f,%.2f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,"
-            "%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f\n",
+            "%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,"
+            "%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f\n",
             snap.currentET, (int)snap.session, (int)snap.lapNumber, snap.lapDist, snap.trackName,
             snap.pos.x, snap.pos.y, snap.pos.z, snap.speed, (int)snap.gear, snap.engineRPM,
             snap.unfilteredThrottle, snap.unfilteredBrake, snap.unfilteredSteering,
@@ -127,6 +128,7 @@ int main(int argc, char **argv) {
             w[2].suspensionDeflection, w[3].suspensionDeflection,
             w[0].wear, w[1].wear, w[2].wear, w[3].wear,
             w[0].temperature[1], w[1].temperature[1], w[2].temperature[1], w[3].temperature[1],
+            w[0].brakeTemp, w[1].brakeTemp, w[2].brakeTemp, w[3].brakeTemp,
             snap.numVehicles, snap.ambientTemp, snap.trackTemp);
         fflush(f);
         Sleep((DWORD)period);
