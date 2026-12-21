@@ -61,3 +61,9 @@ Runs 151-153 only exercised `i` = **Control - Toggle AI Control** (`spec_command
 - `docs/launcher-and-config.md:122`: a whole Imola race through the launcher (3 laps, no opponents, Race Weekend with only the race ticked) then a **clean exit** wrote `UserData\Log\Results\raceresults.txt` and nothing crashed.
 
 So the PlayerFile::Restart trace at the end of run 153 is not established as a blocker for the standings file: the reference setup differs (race only — no practice/qualifying; no opponents; End the race through results-page navigation rather than killing it / toggling AI), and it exits cleanly. Try the **pause-menu Autopilot row** route before declaring the standings blocked. The dedicated server remains the fallback. Category/classes still stays empty until the standings are captured.
+
+## Update 2026-12-21: AI drives, the race still never yields standings (run 157)
+
+After the green (the earlier toggles were pre-green) and a 3 s pre-launch, the AI DOES drive the player car (run 156 identity: control=1 laps=1). A 480 s wait then let it race (run 157): the game exited during the wait ("game died after DRIVE"; no finish.png), trace.txt again ends at `plrfile.cpp 3833: Entered PlayerFile::Restart()`, and `raceresults.txt` still holds only [Header]/[Race] (written at entry, 17:53:12).
+
+So even with the AI driving, the session-end path dies at the documented restart before any standings section is written. The classes mapping stays blocked on that crash; no further AI-toggle runs are planned.
