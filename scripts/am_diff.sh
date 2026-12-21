@@ -960,6 +960,17 @@ PYEOF
     # two delayed shots tell a live stuck countdown from a static frame, and whether the
     # in-car transition ever happens (the ensure below compares screenshots, so it must
     # know it is looking at a car, not a menu).
+    if [ "${ORIG_AI_DEBUG:-0}" = 1 ]; then
+      # Is the key DELIVERED at all? m (Change View, DIK 42) is visibly observable; then i.
+      orig_shot "$EV/original/run${i}_ai0.png"
+      orig_key m 0.2; sleep 2
+      orig_shot "$EV/original/run${i}_ai1_after_m.png"
+      orig_key i 0.2; sleep 10
+      orig_shot "$EV/original/run${i}_ai2_after_i.png"
+      orig_key i 0.2; sleep 5
+      orig_shot "$EV/original/run${i}_ai3_after_i2.png"
+      say "run $i: AI debug shots taken (ai0, ai1_after_m, ai2_after_i, ai3_after_i2)"
+    fi
     if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
       orig_key i 0.2   # Control - Toggle AI Control = (0, 23)
       say "run $i: AI control toggled - waiting ${ORIG_AI_FINISH_WAIT:-240}s for the race to finish"
