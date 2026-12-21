@@ -28,3 +28,11 @@ Consequences:
   every available original file: the race is killed rather than finished, so the mapping stays
   blocked until an original results file with standings is produced (a finished or properly exited
   original race).
+
+## Update 2026-12-21 later: AI-finish attempt (run 151) - standings still not written
+
+Tried to make the original write a results file WITH standings: `No AI Control=0` in the profile (applied - `[fix] No AI Control="0"`), the summary DISTANCE slider clicked to its minimum (10 % -> 6 %), then key `i` (Control - Toggle AI Control = DIK 23) after entering the cockpit, 240 s wait.
+
+Outcome: the car never moved (finish.png: still at the grid, dash 3:53.5, race running); `raceresults.txt` was rewritten at session ENTRY (16:34:42) with `Race Length=0.060` but still only `[Header]`/`[Race]` - no standings section. The AI toggle did not take (reason unknown; the key press may be ignored outside multiplayer, or the binding differs).
+
+Conclusion: the standings section needs a genuinely finished race (6 % of the race at ~100 s/lap is ~10 min with the AI actually driving) or the dedicated server; both are larger units. The mapping stays blocked with the format gap already recorded (XML vs INI).
