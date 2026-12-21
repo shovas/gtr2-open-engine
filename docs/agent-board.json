@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 62,
+  "revision": 63,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -190,7 +190,9 @@
       "claims": [
         "docs/MISSION.md",
         "docs/planner-guidance/G002-20261220-cornering-grip-row.md",
-        "evidence/am_brake/t_g002_original_result.md"
+        "evidence/am_brake/t_g002_original_result.md",
+        "docs/planner-guidance/G004-20261221-an2-results-format.md",
+        "docs/planner-guidance/README.md"
       ],
       "closed": null,
       "notes": [],
