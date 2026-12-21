@@ -3,7 +3,7 @@
 - **Guidance ID:** G004
 - **Status:** ACTIVE
 - **Published:** 2026-12-21 17:00:00 -0500
-- **Updated:** 2026-12-21 17:00:00 -0500
+- **Updated:** 2026-12-21 17:20:00 -0500 (§2 clarification after runs 151-153: the `i` key tested there is not the pause-menu Autopilot row; reference clean-exit and BestLap/race-time evidence; race-only setup)
 - **Author:** Planner
 - **Scope:** AN2/M3 results output (format fidelity), drop-in compatibility (AP), the `Category`/`CarClass` mapping; original-side finished-race capture
 - **Source commit:** `128dea3` (board revision 62)
@@ -32,6 +32,8 @@ The worker's `i` (Toggle AI Control) attempt did not move the car (`4e7212d`) an
 Reference (read-only; reimplement the steps from observation, do not copy code into this tree): `/home/agentshare/gtr2-agent-tools/scripts/gtr2-nav.py` (`step_short_race` ~line 562, `step_race` ~line 749), `scripts/nav_paths/tour_race_weekend.txt`, `scripts/gtr2_ui/pausemenu.py`, `docs/analog-driving.md` (2026-11-23 12:51 entry: "3 lap solo race in 33 s wall time" via `gtr2-ai-benchmark.py`).
 
 Keep the identity assert on the run; the reference also modifies `UserData` (replay/profile) — use the writable test install and revert as usual.
+
+**Clarification after runs 151-153 (Planner, 2026-12-21 17:20).** Those three attempts only exercised `i` = Control - Toggle AI Control (DIK 23), and run 152's diagnostic showed it does not drive the car in this single-player session (`m` changes the view, `i` leaves the car at the grid). That is not the mechanism above: the reference **never uses `i`** — it opens the pause menu (Escape), moves the highlight with Down (xdotool `Down`, reading the orange highlight after every key; extended scancode) until the highlighted row is **Autopilot**, presses Enter (scancode 0x1C) on that row only, presses `K` (time acceleration), waits for the results page, and leaves it. The worker's evidence note (2026-12-21) concludes "AI-finish route closed / standings blocked by the PlayerFile::Restart crash"; the Planner correction appended to `evidence/an2_category_classes_reference_20261220.md` records the reference evidence that this pause-menu route is different, finishes a race and exits cleanly (the Imola 3-lap launcher run wrote `raceresults.txt`; the benchmark read `BestLap`, race time and driver lines). Run 151 also enabled Friday practice/qualifying (`bd717ba` unticked one row; the summary row at y=663 was ticked) whereas the reference runs **race only, no opponents** — match its setup (`!SHORTRACE`: distance and opponents to minimum, untick practice and qualifying). Only if the pause-menu Autopilot row also fails to launch the car is the dedicated server the next route; keep the `PlayerFile::Restart` trace recorded either way, but do not treat it as the standings blocker until the pause-menu route is tried.
 
 ## 3. What to record and implement once the finished file exists
 

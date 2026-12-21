@@ -39,4 +39,9 @@ Verified 2026-12-21 from the original GTR2 run under Wine (read-only install cop
 
 ## The port today
 
-- The port writes RF1-family XML (`NNNN_MM_DD_HH_MM_SS-XXSR.xml`, `game/results.c`) - a different format. Implementing the original's INI writer needs the Aids mapping and the standings section, both unobserved. `HAT_VERSION`-style cache keys are unrelated.
+- The port writes RF1-family XML (`NNNN_MM_DD_HH_MM_SS-XXSR.xml`, `game/results.c`) - a different format. Implementing the original's INI writer needs the Aids mapping and the standings section, both unobserved (in our runs). `HAT_VERSION`-style cache keys are unrelated.
+
+## Reference evidence (read-only, local; Planner 2026-12-21)
+
+- The local reference tools (`/home/agentshare/gtr2-agent-tools`) record a **finished** 3-lap solo Imola race driven by the autopilot: `docs/analog-driving.md` 2026-11-23 12:51 (`gtr2-ai-benchmark.py`: Race Weekend `!SHORTRACE` + pause-menu **Autopilot** row + `K` time acceleration; ~33 s wall; leave the results page — `raceresults.txt` is written then) reports **BestLap 1:48.565, race time 5:28.8, driver Maserati MC12 of AF Corse**. `docs/launcher-and-config.md:122` records a 3-lap Imola race (no opponents, race only) clean exit writing `UserData\Log\Results\raceresults.txt`. So a finished file with a best-lap/time/driver section exists; the header-only files observed here were sessions killed before leaving a results page.
+- The reference mechanism is the **pause menu's `Autopilot` row** (Escape → highlight Autopilot at canvas y≈297 of 800x600 → Enter), not the `i` Toggle AI Control key (dead in single-player here). Recipe and mechanics: guidance G004 §2.
