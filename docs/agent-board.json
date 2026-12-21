@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 53,
+  "revision": 54,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -185,6 +185,19 @@
       "role": "planner",
       "started": "2026-12-21 01:54:51 +0000",
       "task": "Review AM2 breadth + G001 drive-check; publish G003 harness-flake plan; refresh mission queue"
+    },
+    "planner-review-surf2-20261220": {
+      "claims": [
+        "docs/MISSION.md",
+        "docs/planner-guidance/G001-20261219-ao2-material-classification.md",
+        "docs/planner-guidance/G002-20261220-cornering-grip-row.md",
+        "evidence/ao2/planner_surf2_transient_resolution_20261220.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 02:21:06 +0000",
+      "task": "Resolve the surf==2 transient by telemetry+AIW analysis; review G001 S3.4 windows and AM2 progress; update G001/G002 and the mission queue"
     },
     "worker-ao2-am2-20261219b": {
       "claims": [],
