@@ -149,6 +149,19 @@ static void autotest_read_pit_crew_ai_words(const char *text) {
         g_auto.ai_at = t ? (float)atof(t + 5) : 0.0f;
     }
     {
+        /* "cornerdrive=K,ENTRY_KMH,THROTTLE,STEER,HOLD[,T[,GEAR]]" (port tool, AM2 row 4 cornering grip). */
+        const char *t = strstr(text, "cornerdrive=");
+        g_cornerdrive = -1;
+        if (t) {
+            int k = -1, n;
+            g_cornerdrive_at[4] = 2.0f;
+            g_cornerdrive_at[5] = 1.0f;
+            n = sscanf(t + 12, "%d,%f,%f,%f,%f,%f,%f", &k, &g_cornerdrive_at[0], &g_cornerdrive_at[1], &g_cornerdrive_at[2],
+                       &g_cornerdrive_at[3], &g_cornerdrive_at[4], &g_cornerdrive_at[5]);
+            if (n >= 5) g_cornerdrive = k;
+        }
+    }
+    {
         const char *t = strstr(text, "aipart=");
         int n = t ? sscanf(t + 7, "%f,%f,%f,%f,%f,%f,%f", &g_auto.aipart_at[0], &g_auto.aipart_at[1], &g_auto.aipart_at[2], &g_auto.aipart_at[3],
                            &g_auto.aipart_at[4], &g_auto.aipart_at[5], &g_auto.aipart_at[6]) : 0;

@@ -145,6 +145,143 @@ void putwp_step(void) {
     }
 }
 
+/* Test word "cornerdrive=K,ENTRY_KMH,THROTTLE,STEER,HOLD[,T[,GEAR]]" (port tool, AM2 row 4 cornering grip): at T s of
+   the session's clock (2 without), once, the player's car put standing on point K of the AI's path, heading on the point
+   after it (race_test_put, as putwp); then full throttle in GEAR (1 without) until ENTRY_KMH, then THROTTLE and STEER
+   (signed, + left) held HOLD s. Every 0.1 s a line: the time, speed, gear, revs, the lateral and longitudinal
+   accelerations (g), the four wheels' surfaces, the place and its distance from the path. The lines stop when HOLD ends,
+   a wheel leaves the dry surface or the car is 3 m off the path. */
+int g_cornerdrive = -1;
+float g_cornerdrive_at[6] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f};
+
+void cornerdrive_step(RaceInput *in) {
+    static int placed, corner, stop, hint = -1, frame;
+    static float last_t, last_spd, last_psi, t_corner;
+    TrackPoint a, b;
+    PhysProbe pb;
+    float pos[3], rot[9], vel[3], spd, psi, dpsi;
+    char line[360];
+    if (g_cornerdrive < 0 || !race_driving() || !race_green()) return;
+    phys_body(pos, rot, vel);
+    spd = 3.6f * sqrtf(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
+    psi = atan2f(-rot[6], -rot[8]);
+    if (!placed) {
+        if (race_clock() < (double)g_cornerdrive_at[4]) return;
+        if (!track_line(g_cornerdrive, &a) || !track_line(a.next >= 0 ? a.next : g_cornerdrive + 1, &b)) {
+            log_line("cornerdrive: no such point of the AI's path");
+            return;
+        }
+        {
+            float p[3] = {a.x, a.y, a.z}, yaw = atan2f(-(b.x - a.x), -(b.z - a.z));
+            race_test_put(p, yaw);
+            snprintf(line, sizeof(line), "cornerdrive: t %.2f the player's car put on the path's point %d (%.1f %.2f %.1f), heading %.3f",
+                     race_clock(), g_cornerdrive, p[0], p[1], p[2], yaw);
+            log_line(line);
+        }
+        placed = 1;
+        last_t = (float)race_clock();
+        last_spd = 0;
+        last_psi = psi;
+        hint = -1;
+        return;
+    }
+    if (stop) return;
+    in->forced = 1;
+    in->brake = 0;
+    in->handbrake = 0;
+    in->select_gear = (int)g_cornerdrive_at[5];
+    if (!corner) {
+        /* The entry keeps the car on the line (a plain P steer on the heading error to the next
+           path point), so the corner starts on-line at the asked speed. */
+        /* Pure pursuit: aim at the path point ~10 m along from the nearest one (the
+           along distances order the points), which pulls the lateral offset in as well
+           as the heading; the nearest point may belong to a branch running the other
+           way, so the a -> b direction must agree with the heading or the walk goes
+           backwards. */
+        int nwp = track_nearest_wp(pos, hint, 0), err_known = 0;
+        float des = 0, err;
+        if (nwp >= 0 && track_line(nwp, &a)) {
+            int target = a.next >= 0 ? a.next : nwp + 1, k, guard;
+            hint = nwp;
+            if (track_line(target, &b)) {
+                int back = 0;
+                err = atan2f(-(b.x - a.x), -(b.z - a.z)) - psi;
+                while (err > 3.14159265f) err -= 6.2831853f;
+                while (err < -3.14159265f) err += 6.2831853f;
+                if (err > 1.5707963f || err < -1.5707963f) back = 1;
+                k = back ? nwp : target;
+                for (guard = 0; guard < 80; guard++) {
+                    TrackPoint kp;
+                    if (!track_line(k, &kp) || fabsf(kp.along - a.along) >= 10.0f) break;
+                    k = back ? kp.prev : kp.next;
+                    if (k < 0) break;
+                }
+                if (k < 0) k = nwp;
+                if (track_line(k, &b)) {
+                    des = atan2f(-(b.x - a.x), -(b.z - a.z));
+                    err_known = 1;
+                }
+            }
+        }
+        if (err_known) {
+            err = des - psi;
+            while (err > 3.14159265f) err -= 6.2831853f;
+            while (err < -3.14159265f) err += 6.2831853f;
+            in->steer = err * 3.5f;
+            if (in->steer > 0.7f) in->steer = 0.7f;
+            if (in->steer < -0.7f) in->steer = -0.7f;
+        } else {
+            in->steer = 0;
+        }
+        in->throttle = 1.0f;
+        if (spd >= g_cornerdrive_at[0] || race_clock() - (double)g_cornerdrive_at[4] > 30.0) {
+            corner = 1;
+            t_corner = (float)race_clock();
+            snprintf(line, sizeof(line), "cornerdrive: entry %.1f km/h at t %.2f (asked %.1f)", spd, race_clock(), g_cornerdrive_at[0]);
+            log_line(line);
+        }
+    } else {
+        in->throttle = g_cornerdrive_at[1];
+        in->steer = g_cornerdrive_at[2];
+    }
+    frame++;
+    if (frame % 6) return;
+    {
+        float now = (float)race_clock(), dt = now - last_t;
+        int i, nwp, off = 0;
+        float lat = 0, lon = 0, dist = -1;
+        if (dt > 0.001f) {
+            dpsi = psi - last_psi;
+            while (dpsi > 3.14159265f) dpsi -= 6.2831853f;
+            while (dpsi < -3.14159265f) dpsi += 6.2831853f;
+            lat = (spd / 3.6f) * dpsi / dt / 9.81f;
+            lon = ((spd - last_spd) / 3.6f) / dt / 9.81f;
+        }
+        phys_probe(&pb);
+        for (i = 0; i < 4; i++) off |= pb.surface[i] != 0;
+        nwp = track_nearest_wp(pos, hint, 0);
+        if (nwp >= 0) {
+            hint = nwp;
+            if (track_line(nwp, &a)) dist = sqrtf((pos[0] - a.x) * (pos[0] - a.x) + (pos[2] - a.z) * (pos[2] - a.z));
+        }
+        snprintf(line, sizeof(line),
+                 "cornerdrive: t %.2f%s %.1f km/h gear %d rpm %.0f steer %.2f lat %.2f g lon %.2f g surf %d/%d/%d/%d at (%.1f %.2f %.1f) off %.2f m",
+                 now, corner ? " (corner)" : "", spd, phys_gear(), phys_rpm(), in->steer, lat, lon, pb.surface[0], pb.surface[1],
+                 pb.surface[2], pb.surface[3], pos[0], pos[1], pos[2], dist);
+        log_line(line);
+        last_t = now;
+        last_spd = spd;
+        last_psi = psi;
+        if ((corner && (now - t_corner >= g_cornerdrive_at[3] || off || dist > 3.0f)) || (!corner && dist > 5.0f && now - (float)g_cornerdrive_at[4] > 3.0f)) {
+            snprintf(line, sizeof(line), "cornerdrive: stop at t %.2f (%s)", now,
+                     !corner ? "5 m off the path before the corner"
+                     : now - t_corner >= g_cornerdrive_at[3] ? "hold done" : off ? "wheel off the dry surface" : "3 m off the path");
+            log_line(line);
+            stop = 1;
+        }
+    }
+}
+
 void limitdrive_step(RaceInput *in) {
     static int frame, placed;
     static float next_line = -1.0f, shifted = -10.0f;

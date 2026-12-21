@@ -516,6 +516,7 @@ static float drive_hud_input(const ControlState *cs, RaceInput *in, HudInput *hi
     fxdrive_step(in);
     limitdrive_step(in);
     walldrive_step(in);
+    cornerdrive_step(in);
     cartool_input(in);
     geardrive_step(in);
     if (g_mppilot > 0 && !g_mppitswap_on) race_test_pilot(g_mppilot, g_mppilot_slot, in);
