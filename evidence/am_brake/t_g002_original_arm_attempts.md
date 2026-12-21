@@ -27,3 +27,16 @@ and entry speed before calling any original corner number. Do not compare 0.605 
 0.729 g: the original windows are invalid by their own gate.
 
 Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/g002_orig_corner_smoke{,2,3}.stdout`.
+
+## Update: run113 (calibration, ORIG_CORNER_GAP=5 ORIG_CORNER_ACC=9)
+
+| run | result | telemetry |
+|---|---|---|
+| 113 | maneuver executed, valid=NO | steer begins at 114.0 km/h (et 81.52), surf 0/0/0/0; steer ramps to -1.000 (full lock, the key is binary); speed rises to ~128 km/h during the hold (A still held); circle fit n=21 r=64.33 m resid=0.297 vbar=128.8 km/h a_lat=2.03 g |
+
+Why it still cannot be called a grip number:
+- The original's steer key is **full lock** (steer -1.000), not a 0.35 angle: the held-steer quantity differs by construction (G002 anticipated this as the steering-model answer, not a grip answer).
+- A held gives a **rising-speed spiral** (114 -> 128 km/h), so v²/r overstates lateral g; the previous runs (111/112) were worse (steer at ~175 km/h, already off-track).
+- Matching the port's condition needs a constant-speed technique on the original (pulsed throttle, since a key is binary) and a parser gate for the G002 maneuver (the current gate expects ~60 km/h from the old release-then-steer design).
+
+The port arm remains the only valid corner datum: 0.729 g (n=3, last-1-s mean, surf-clean).
