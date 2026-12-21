@@ -972,6 +972,10 @@ PYEOF
       say "run $i: AI debug shots taken (ai0, ai1_after_m, ai2_after_i, ai3_after_i2)"
     fi
     if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
+      if [ -n "${ORIG_AI_GREEN_WAIT:-}" ]; then
+        say "run $i: waiting ${ORIG_AI_GREEN_WAIT}s for the green before the AI toggle"
+        sleep "$ORIG_AI_GREEN_WAIT"
+      fi
       if [ -n "${ORIG_AI_PRE_A:-}" ]; then
         # the AI may not launch a player car from a standstill in neutral: give it motion first
         orig_key a "$ORIG_AI_PRE_A"; sleep 1
