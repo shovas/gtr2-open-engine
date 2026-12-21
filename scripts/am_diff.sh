@@ -637,6 +637,31 @@ PYEOF
 ocrw() { tesseract "$1" stdout 2>/dev/null; }
 orig_key() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; sleep "${2:-0.15}"; timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
 orig_shot() { timeout 20 import -display "$D" -window "$GWID" "$1" 2>/dev/null; }
+# G003 F0: the read-only engine-alive test - the speed-digit box's orange pixels in each
+# camera view (the old view loop's own test), without touching the car. Sets SPEEDVIEW to
+# the first view whose box is lit (empty: none). i, EV, D, X and GWID are the caller's.
+# (tesseract cannot read this stylized font - every engine/PSM/inversion was tried; the
+#  orange-pixel test is the digit method, and t100 is read from a labeled contact sheet
+#  in parse_original.)
+scan_speedview() {
+  local v orange
+  SPEEDVIEW=""
+  for v in $(seq 1 10); do
+    orig_shot "$EV/original/run${i}_view$v.png"
+    # ImageMagick needs the x+Y geometry form (the colon form tiles the image!)
+    convert "$EV/original/run${i}_view$v.png" -crop 140x95+1135+895 +repage \
+      "$EV/original/run${i}_box$v.png" 2>/dev/null
+    [ -f "$EV/original/run${i}_box$v.png" ] || { say "run $i view $v: crop failed"; orig_key Shift_L; sleep 1.2; continue; }
+    orange=$(convert "$EV/original/run${i}_box$v.png" -colorspace RGB \
+      -fx "(r>0.7)&&(g>0.35)&&(g<0.8)&&(b<0.35)?1:0" -format "%[fx:mean]" info: 2>/dev/null)
+    say "run $i view $v: orange=$orange"
+    if awk -v o="$orange" 'BEGIN{exit !(o>0.02)}'; then
+      SPEEDVIEW=$v
+      return
+    fi
+    orig_key Shift_L; sleep 1.2
+  done
+}
 
 run_original() {
   local i TREAD_PID ident
@@ -901,78 +926,72 @@ PYEOF
     # refocus before key input (monitor/crop/OCR can let focus drift; without focus
     # the probe keys do nothing and telemetry stays flat -> false "engine dead")
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
-    # --- engine ensure BEFORE view search (a lit dash needs the engine): short probe tap;
-    #     brake back to standstill if it moved, ignition+starter if it didn't ---
-    orig_shot "$EV/original/run${i}_pre.png"
-    orig_key a 0.4
-    orig_shot "$EV/original/run${i}_probe.png"
-    if ! compare -metric AE -fuzz 5% "$EV/original/run${i}_pre.png" "$EV/original/run${i}_probe.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
-      say "run $i: no motion on probe — ignition T + starter S"
+    # G003 F0: observe the dash first - do not poke the car. The view loop's orange-pixel
+    # test is read-only; the throttle-tap probes and the brake-back (the documented stall
+    # trigger) are only for a dark dash, so the healthy path never moves the car.
+    scan_speedview
+    if [ -z "$SPEEDVIEW" ]; then
+      say "run $i: dash dark in every view - ignition T + starter S"
       orig_key t; sleep 1; orig_key s; sleep 2.5
-    else
-      say "run $i: engine already ran (probe moved) — braking back to standstill"
-      orig_key z 2; sleep 1.5
+      scan_speedview
     fi
-    # --- engine-SURVIVAL re-probe (AM2): GTR2 can stall on the brake-to-standstill, and a
-    # stalled engine auto-cranks ~1.2 s after the next throttle press — the launch then starts
-    # from a just-restarted idle engine (runs 1-3: green flags long lit, throttle key down for
-    # 1.2 s with the RPM arc never rising, motion only at t0=2.7). A RUNNING engine must be
-    # verified before the timed run, or the original's launch is soft for a harness reason. ---
-    orig_shot "$EV/original/run${i}_pre2.png"
-    orig_key a 0.3
-    orig_shot "$EV/original/run${i}_probe2.png"
-    if compare -metric AE -fuzz 5% "$EV/original/run${i}_pre2.png" "$EV/original/run${i}_probe2.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
-      say "run $i: engine alive after brake (re-probe moved) — braking back"
-      orig_key z 0.8; sleep 1.2
-    else
-      say "run $i: engine STALLED by the brake — starter S (ignition still on)"
-      # T17: hold the starter 2 s (the default 0.15 s tap never needed to crank before —
-      # every passing run took the "engine already ran" path; the corner batches are the
-      # first to exercise this restart, and a 0.15 s crank does not start the engine).
-      # No ignition-T here: T is a TOGGLE and the message says the ignition is already on.
-      orig_key s 2; sleep 2.5
-      orig_shot "$EV/original/run${i}_pre3.png"
+    speedview="$SPEEDVIEW"
+    if [ -z "$speedview" ]; then
+      # Fallback, only when the dash stayed dark (Shift_L may not change views with the
+      # engine off): the old probe path, unchanged.
+      # --- engine ensure BEFORE view search (a lit dash needs the engine): short probe tap;
+      #     brake back to standstill if it moved, ignition+starter if it didn't ---
+      orig_shot "$EV/original/run${i}_pre.png"
+      orig_key a 0.4
+      orig_shot "$EV/original/run${i}_probe.png"
+      if ! compare -metric AE -fuzz 5% "$EV/original/run${i}_pre.png" "$EV/original/run${i}_probe.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
+        say "run $i: no motion on probe — ignition T + starter S"
+        orig_key t; sleep 1; orig_key s; sleep 2.5
+      else
+        say "run $i: engine already ran (probe moved) — braking back to standstill"
+        orig_key z 2; sleep 1.5
+      fi
+      # --- engine-SURVIVAL re-probe (AM2): GTR2 can stall on the brake-to-standstill, and a
+      # stalled engine auto-cranks ~1.2 s after the next throttle press — the launch then starts
+      # from a just-restarted idle engine (runs 1-3: green flags long lit, throttle key down for
+      # 1.2 s with the RPM arc never rising, motion only at t0=2.7). A RUNNING engine must be
+      # verified before the timed run, or the original's launch is soft for a harness reason. ---
+      orig_shot "$EV/original/run${i}_pre2.png"
       orig_key a 0.3
-      # T17: the stalled engine AUTO-CRANKS ~1.2 s after the throttle press (the brake
-      # section's own note) — the shot right after the tap raced the crank and reported
-      # "engine still dead" twice on the corner batch. Wait it out before the shot.
-      sleep 1.5
-      orig_shot "$EV/original/run${i}_probe3.png"
-      if compare -metric AE -fuzz 5% "$EV/original/run${i}_pre3.png" "$EV/original/run${i}_probe3.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
-        say "run $i: restarted OK (probe3 moved) — braking back"
+      orig_shot "$EV/original/run${i}_probe2.png"
+      if compare -metric AE -fuzz 5% "$EV/original/run${i}_pre2.png" "$EV/original/run${i}_probe2.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
+        say "run $i: engine alive after brake (re-probe moved) — braking back"
         orig_key z 0.8; sleep 1.2
       else
-        fail "run $i: engine still dead after starter S — protocol cannot continue"
+        say "run $i: engine STALLED by the brake — starter S (ignition still on)"
+        # T17: hold the starter 2 s (the default 0.15 s tap never needed to crank before —
+        # every passing run took the "engine already ran" path; the corner batches are the
+        # first to exercise this restart, and a 0.15 s crank does not start the engine).
+        # No ignition-T here: T is a TOGGLE and the message says the ignition is already on.
+        orig_key s 2; sleep 2.5
+        orig_shot "$EV/original/run${i}_pre3.png"
+        orig_key a 0.3
+        # T17: the stalled engine AUTO-CRANKS ~1.2 s after the throttle press (the brake
+        # section's own note) — the shot right after the tap raced the crank and reported
+        # "engine still dead" twice on the corner batch. Wait it out before the shot.
+        sleep 1.5
+        orig_shot "$EV/original/run${i}_probe3.png"
+        if compare -metric AE -fuzz 5% "$EV/original/run${i}_pre3.png" "$EV/original/run${i}_probe3.png" null: 2>&1 | awk '{exit !($1>5000)}'; then
+          say "run $i: restarted OK (probe3 moved) — braking back"
+          orig_key z 0.8; sleep 1.2
+        else
+          fail "run $i: engine still dead after starter S — protocol cannot continue"
+        fi
       fi
+      scan_speedview
+      speedview="$SPEEDVIEW"
     fi
-
-    # find the view whose speed-digit box shows the lit dash: orange digits AND a parseable
-    # number in the box (full-frame OCR misses the small "SPEED" label — don't rely on it)
-    # find the view whose speed-digit box shows the lit dash: orange pixels in the box.
-    # (tesseract cannot read this stylized font — every engine/PSM/inversion was tried;
-    #  t100 is read from a labeled contact sheet in parse_original instead.)
-    local v speedview=""
-    for v in $(seq 1 10); do
-      orig_shot "$EV/original/run${i}_view$v.png"
-      # ImageMagick needs the x+Y geometry form (the colon form tiles the image!)
-      convert "$EV/original/run${i}_view$v.png" -crop 140x95+1135+895 +repage \
-        "$EV/original/run${i}_box$v.png" 2>/dev/null
-      [ -f "$EV/original/run${i}_box$v.png" ] || { say "run $i view $v: crop failed"; orig_key Shift_L; sleep 1.2; continue; }
-      local orange
-      orange=$(convert "$EV/original/run${i}_box$v.png" -colorspace RGB \
-        -fx "(r>0.7)&&(g>0.35)&&(g<0.8)&&(b<0.35)?1:0" -format "%[fx:mean]" info: 2>/dev/null)
-      say "run $i view $v: orange=$orange"
-      if awk -v o="$orange" 'BEGIN{exit !(o>0.02)}'; then
-        speedview=$v; break
-      fi
-      orig_key Shift_L; sleep 1.2
-    done
     if [ -z "$speedview" ]; then
       if [ "$MODE" != accel ]; then
-        # brake/coast modes measure from the shared map — the speedo view is accel's digit method
-        say "run $i: no lit speedo view — fine for $MODE (the shared map is the instrument)"
+        # brake/coast modes measure from the shared map - the speedo view is accel's digit method
+        say "run $i: no lit speedo view - fine for $MODE (the shared map is the instrument)"
       else
-        fail "run $i: no view with a lit speedo — dump run${i}_view*.png exist"
+        fail "run $i: no view with a lit speedo - dump run${i}_view*.png exist"
       fi
     else
       say "run $i: speed dash found in view $speedview"
