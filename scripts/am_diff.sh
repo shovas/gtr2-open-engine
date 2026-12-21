@@ -909,7 +909,21 @@ PYEOF
     esac
     mv_ 1216 941; clk; sleep 10    # DRIVE
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
-    orig_shot "$EV/original/run${i}_indrive.png"
+    # Observe the result (runs 110 and 115: the click did not enter the car and the monitor
+    # stayed, its race clock running - the engine ensure then scanned a menu). The RACE
+    # button's red pixel (srgb(198,15,23) on the monitor, an orange cockpit view otherwise)
+    # says the monitor is still up: click again, bounded.
+    local _px
+    for _k in 1 2 3 4; do
+      orig_shot "$EV/original/run${i}_indrive.png"
+      _px=$(convert "$EV/original/run${i}_indrive.png" -format "%[pixel:p{1216,941}]" info: 2>/dev/null)
+      if echo "$_px" | grep -qE 'srgb\((1[5-9][0-9]|2[0-9][0-9]),([0-9]|[1-9][0-9]),([0-9]|[1-9][0-9])\)'; then
+        say "run $i: still on the monitor (RACE button $_px) - clicking again ($_k)"
+        mv_ 1216 941; clk; sleep 8
+      else
+        break
+      fi
+    done
     # T17 diagnostic: batch 5/6 sat at the monitor with the preview reading -00:01.000 —
     # two delayed shots tell a live stuck countdown from a static frame, and whether the
     # in-car transition ever happens (the ensure below compares screenshots, so it must
