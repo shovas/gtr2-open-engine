@@ -647,6 +647,29 @@ ocrw() { tesseract "$1" stdout 2>/dev/null; }
 orig_key() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; sleep "${2:-0.15}"; timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
 orig_down() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; }
 orig_up() { timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
+# G002/G003: wait until the running reader CSV shows OSPEED (m/s) at $2 km/h or more,
+# bounded at 30 s (ORIG_CORNER/... callers say what a timeout means). CSV-aware: the
+# quoted track field holds commas, so awk -F, would shift the columns.
+orig_wait_speed() { # $1=run i $2=km/h
+  local _t0 _v=""
+  _t0=$(date +%s)
+  while :; do
+    _v=$(tail -1 "$EV/original/run$1/telem.csv" 2>/dev/null | python3 -c 'import sys,csv
+try:
+    r=next(csv.reader(sys.stdin))
+    v=float(r[8])
+    print(v if 0.0<=v<120.0 else "")
+except Exception:
+    print("")' 2>/dev/null)
+    if [ -n "$_v" ] && awk -v v="$_v" -v k="$2" 'BEGIN{exit !(v*3.6>=k)}'; then break; fi
+    if [ $(( $(date +%s) - _t0 )) -ge 30 ]; then
+      say "run $1: WARNING speed never reached $2 km/h (last '$_v')"
+      break
+    fi
+    sleep 0.1
+  done
+  OSPEED="$_v"
+}
 orig_shot() { timeout 20 import -display "$D" -window "$GWID" "$1" 2>/dev/null; }
 # G003 F0: the read-only engine-alive test - the speed-digit box's orange pixels in each
 # camera view (the old view loop's own test), without touching the car. Sets SPEEDVIEW to
@@ -1072,10 +1095,15 @@ PYEOF
       # A 9 s: the original's lights delay is absorbed (its green lands ~4-5 s in, ~4 s of
       # driving -> ~105-110, matched with the port's release-at-15); verified per run from
       # the CSV peak (>=100) and t100 >= release in the judgment.
-      orig_key a 9
-      sleep 1
+      # G002/planner clean protocol: brake AT the measurement speed (100 km/h) so every
+      # arm starts with cold discs (the entry-speed effect was brake thermal history:
+      # evidence/am_brake/brake_temp_check_20261221.md). Live speed from the running CSV.
+      ORIG_BRAKE_KMH="${ORIG_BRAKE_KMH:-100}"
+      orig_down a
+      orig_wait_speed "$i" "$ORIG_BRAKE_KMH"
+      orig_up a
       orig_key z 6
-      say "run $i: brake sequence done (A 9 s -> Z 6 s)"
+      say "run $i: brake sequence done (A until $(awk -v v="${OSPEED:-0}" 'BEGIN{printf "%.1f", v*3.6}') km/h -> Z 6 s)"
       parse_original_brake "$i"
     elif [ "$MODE" = corner ]; then
       # T17 / AM2 row 5: matched with the port's Accelerate@8+2.5 -> Steer_Left@12 (drive
@@ -1096,25 +1124,8 @@ PYEOF
       # states. ORIG_CORNER_KMH is the target; ORIG_CORNER_GAP is only the timeout guard.
       ORIG_CORNER_KMH="${ORIG_CORNER_KMH:-100}"
       orig_down a
-      _t0=$(date +%s)
-      while :; do
-        # the track field is QUOTED and holds commas ("Imola, 2004 ..."): awk -F, would
-        # shift the columns (a first version read 1444 km/h), so parse with the csv module
-        _v=$(tail -1 "$EV/original/run$i/telem.csv" 2>/dev/null | python3 -c 'import sys,csv
-try:
-    r=next(csv.reader(sys.stdin))
-    v=float(r[8])
-    print(v if 0.0<=v<120.0 else "")
-except Exception:
-    print("")' 2>/dev/null)
-        if [ -n "$_v" ] && awk -v v="$_v" -v k="$ORIG_CORNER_KMH" 'BEGIN{exit !(v*3.6>=k)}'; then break; fi
-        if [ $(( $(date +%s) - _t0 )) -ge 30 ]; then
-          say "run $i: WARNING speed never reached $ORIG_CORNER_KMH km/h before the steer (last '$_v')"
-          break
-        fi
-        sleep 0.1
-      done
-      say "run $i: steer at $(awk -v v="${_v:-0}" 'BEGIN{printf "%.1f", v*3.6}') km/h (asked $ORIG_CORNER_KMH)"
+      orig_wait_speed "$i" "$ORIG_CORNER_KMH"
+      say "run $i: steer at $(awk -v v="${OSPEED:-0}" 'BEGIN{printf "%.1f", v*3.6}') km/h (asked $ORIG_CORNER_KMH)"
       orig_down comma   # DIK 51 = the PLR's "Control - Steer Left=(0, 51)" — NOT the arrow key
       # G002: the throttle is a BINARY key on the original - pulse it (0.1 s on / 0.2 s off,
       # ~33 %) during the hold so the speed stays roughly constant instead of building
