@@ -636,6 +636,8 @@ PYEOF
 # ---------------------------------------------------------------- original mode
 ocrw() { tesseract "$1" stdout 2>/dev/null; }
 orig_key() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; sleep "${2:-0.15}"; timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
+orig_down() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; }
+orig_up() { timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
 orig_shot() { timeout 20 import -display "$D" -window "$GWID" "$1" 2>/dev/null; }
 # G003 F0: the read-only engine-alive test - the speed-digit box's orange pixels in each
 # camera view (the old view loop's own test), without touching the car. Sets SPEEDVIEW to
@@ -1050,11 +1052,23 @@ PYEOF
       # (1.5) through the launch + 2.5 s of driving (release ~7), 2 s gap, ArrowLeft 4 s
       # (9->13); CORNER_ONSET=9.5 for the csv clock (the port uses 12.5). The validity
       # gate (vbar within 60+-10 km/h, the fit residual) catches a launch-timing mismatch.
+      # G002 design: throttle held THROUGH the corner (the original has no partial throttle
+      # from a key), steer held for the hold. Timings by env (defaults a first calibration):
+      # ORIG_CORNER_ACC s of A before the steer, ORIG_CORNER_GAP s from A down to the steer,
+      # ORIG_CORNER_HOLD s of steer.
+      ORIG_CORNER_ACC="${ORIG_CORNER_ACC:-12}"
+      ORIG_CORNER_GAP="${ORIG_CORNER_GAP:-10}"
+      ORIG_CORNER_HOLD="${ORIG_CORNER_HOLD:-4}"
       sleep "$PRESS_OFFSET"
-      orig_key a 5.5
-      sleep 2
-      orig_key comma 4   # DIK 51 = the PLR's "Control - Steer Left=(0, 51)" — NOT the arrow key
-      say "run $i: corner sequence done (A 5.5 s -> release, Left 4 s)"
+      orig_down a
+      sleep "$ORIG_CORNER_GAP"
+      orig_down comma   # DIK 51 = the PLR's "Control - Steer Left=(0, 51)" — NOT the arrow key
+      sleep "$ORIG_CORNER_HOLD"
+      orig_up comma
+      sleep "$(awk -v d="$ORIG_CORNER_ACC" -v g="$ORIG_CORNER_GAP" 'BEGIN{printf "%.2f", d-g}')"
+      orig_up a
+      orig_key z 1.5
+      say "run $i: corner sequence done (A held ${ORIG_CORNER_ACC}s, Left from +${ORIG_CORNER_GAP}s for ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
       sleep 4
       CORNER_ONSET_AUTO=1 CORNER_ONSET_GAP=7.5 CORNER_ONSET_LEAD=0.75 CORNER_HALFW=6.0 \
         parse_corner "$EV/original/run$i/telem.csv" csv "$EV/original/run$i"
