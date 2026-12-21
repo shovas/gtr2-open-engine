@@ -48,3 +48,27 @@ The steer now fires at a live 100 km/h crossing of the running CSV (CSV-aware re
 0.850, 0.864, 0.899, 1.071, 1.106, 1.203, 1.315 g (7 windows, mean 1.044 g, spread 0.465).
 Port arm (0.35 steer, 50->75 km/h): 0.729 g, spread 0.011 g.
 The arms remain not comparable (speed, binary full-lock steer, metric); no grip verdict.
+
+## More anchored repeats (runs 134-136) and a low-speed probe (137-139)
+
+Speed-anchored at 100 km/h, runs 134-136: 0.775 / 0.629 / 0.887 g (all valid; r 76.1-93.0 m).
+
+All six anchored windows (123-125, 134-136): 0.899, 0.864, 1.106, 0.775, 0.629, 0.887 g
+-> **mean 0.860 g, median 0.881 g, spread 0.477 g**. The scatter is repeat noise, not one
+outlier; full lock at ~100 km/h is at or over the limit, where the fitted radius (63-93 m)
+is chaotic.
+
+Low-speed probe (ORIG_CORNER_KMH=60, runs 137-139): all three windows INVALID - 9 s long,
+mean speed 12-14 km/h, vspan > 1.3: the car does not hold a circle at full lock from
+60 km/h either (the window is a stopped/off-track tail, not a corner). Not usable.
+
+## Corner arm: honest state
+
+| arm | operating point | value | spread |
+|---|---|---|---:|
+| port | 0.35 steer, 50->75 km/h | 0.729 g | 0.011 |
+| original | binary full lock, ~100 km/h onset | 0.860 g (mean) / 0.881 (median) | 0.477 |
+
+The original's full-lock maneuver is too scattered for a tight number; the arms remain
+different operating points. A tighter original number would need a partial-steer
+technique (the key is binary) - a future unit, not a tuning decision.
