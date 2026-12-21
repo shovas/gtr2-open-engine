@@ -1091,8 +1091,22 @@ PYEOF
       ORIG_CORNER_GAP="${ORIG_CORNER_GAP:-10}"
       ORIG_CORNER_HOLD="${ORIG_CORNER_HOLD:-4}"
       sleep "$PRESS_OFFSET"
+      # G002: anchor the steer to a LIVE speed crossing (the reader's CSV, 20 Hz) instead of
+      # a fixed sleep - the first n=3 spread (0.353 g) came from steering at different car
+      # states. ORIG_CORNER_KMH is the target; ORIG_CORNER_GAP is only the timeout guard.
+      ORIG_CORNER_KMH="${ORIG_CORNER_KMH:-100}"
       orig_down a
-      sleep "$ORIG_CORNER_GAP"
+      _t0=$(date +%s)
+      while :; do
+        _v=$(tail -1 "$EV/original/run$i/telem.csv" 2>/dev/null | awk -F, 'NF>=9 && $9 ~ /^[0-9.]+$/ {print $9}')
+        if [ -n "$_v" ] && awk -v v="$_v" -v k="$ORIG_CORNER_KMH" 'BEGIN{exit !(v*3.6>=k)}'; then break; fi
+        if [ $(( $(date +%s) - _t0 )) -ge 30 ]; then
+          say "run $i: WARNING speed never reached $ORIG_CORNER_KMH km/h before the steer (last '$_v')"
+          break
+        fi
+        sleep 0.1
+      done
+      say "run $i: steer at $(awk -v v="${_v:-0}" 'BEGIN{printf "%.1f", v*3.6}') km/h (asked $ORIG_CORNER_KMH)"
       orig_down comma   # DIK 51 = the PLR's "Control - Steer Left=(0, 51)" — NOT the arrow key
       # G002: the throttle is a BINARY key on the original - pulse it (0.1 s on / 0.2 s off,
       # ~33 %) during the hold so the speed stays roughly constant instead of building
@@ -1102,10 +1116,9 @@ PYEOF
         orig_down a; sleep 0.1
       done
       orig_up comma
-      sleep "$(awk -v d="$ORIG_CORNER_ACC" -v g="$ORIG_CORNER_GAP" 'BEGIN{printf "%.2f", d-g}')"
       orig_up a
       orig_key z 1.5
-      say "run $i: corner sequence done (A held ${ORIG_CORNER_ACC}s, Left from +${ORIG_CORNER_GAP}s for ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
+      say "run $i: corner sequence done (A from offset until the steer, Left ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
       sleep 4
       CORNER_ONSET_AUTO=1 CORNER_ONSET_GAP=7.5 CORNER_ONSET_LEAD=0.75 CORNER_HALFW=6.0 \
         parse_corner "$EV/original/run$i/telem.csv" csv "$EV/original/run$i"
