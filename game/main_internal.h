@@ -154,6 +154,7 @@ typedef struct AutotestState {
     char track[48]; /* "track=NAME": the circuit to load */
     int opponents;  /* "opponents=N": the AI cars of the race weekend (stage E tests); -1 the profile's */
     int session;    /* "session=N" (without "race"): the weekend's N-th session after the first (the monitor's Next Session) */
+    float quit_after; /* "quitafter=S": exit cleanly after S seconds of session clock (test harness). */
     /* Autocalibrate AI Mode and the kiosk (spec_petits_systemes 2, 9): "testday" a test day with opponents (Private
        Test Day 0, Testing mode), "autocal" the key at 1, "chat=TEXT@T" TEXT typed in the chat at the session clock T
        ("_" for a space, "~" for an underscore: the game's ISI_ words), "kiosk" the run stays in the menus (the main menu's idle counter), "kioskkey=T" a key T s into

@@ -660,6 +660,8 @@ static void autotest_read_log_words(const char *text) {
         g_auto.crew_next = t ? (float)atof(t + 9) : 0;
         t = strstr(text, "nextat=");
         g_auto.next_at = t ? (float)atof(t + 7) : 0;
+        t = strstr(text, "quitafter=");
+        g_auto.quit_after = t ? (float)atof(t + 10) : 0;
         t = strstr(text, "journey");
         g_auto.journey = t ? 1 : 0;
         g_auto.forcepit = strstr(text, "forcepit") != 0;

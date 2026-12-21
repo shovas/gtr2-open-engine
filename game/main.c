@@ -2524,6 +2524,10 @@ int main(void) {
         /* The dedicated program draws nothing. */
         if (ded_on()) continue;
         menus_draw(&state, &frame);
+        if (g_auto.quit_after > 0) {
+            float t = race_active() ? race_clock() : (float)g_auto.frame * (1.0f / 60.0f);
+            if (t >= g_auto.quit_after) { log_line("quitafter: clean exit requested"); break; }
+        }
     }
 
     TRACE(2, "Entered leave()");
