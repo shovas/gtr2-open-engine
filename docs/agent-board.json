@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 61,
+  "revision": 62,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -185,6 +185,18 @@
       "role": "planner",
       "started": "2026-12-21 20:24:05 +0000",
       "task": "Review F0/brake-fade/clean-brake/G002 progress; CONSUME G003; review original corner arm (invalid: off-road + steer sign); update G002 with matched transient design; refresh mission queue"
+    },
+    "planner-review-g002b-20261221": {
+      "claims": [
+        "docs/MISSION.md",
+        "docs/planner-guidance/G002-20261220-cornering-grip-row.md",
+        "evidence/am_brake/t_g002_original_result.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 21:42:01 +0000",
+      "task": "Review G002 new runs (still off-road) + AN2 results-format finding; correct the original-corner evidence; update G002 §8 and mission"
     },
     "planner-review-g003-20261220": {
       "claims": [],
