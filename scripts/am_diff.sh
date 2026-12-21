@@ -729,7 +729,7 @@ run_original() {
     # reverted (the game fell back to the consistent SafetyCar+"Safety Marshal" pair and saved
     # it back) — the driver must belong to the car.
     python3 - "$ROOT/UserData/Shovas/Shovas.PLR" "$car_rel" "$car_drv" "$MODE" <<'PYEOF' || fail "run $i: PLR [ DRIVER ] block edit failed"
-import re, shutil, sys, pathlib
+import os, re, shutil, sys, pathlib
 p = pathlib.Path(sys.argv[1]); rel = sys.argv[2]; drv = sys.argv[3]; mode = sys.argv[4]
 data = p.read_bytes()
 edits = [
