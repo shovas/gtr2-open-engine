@@ -30,3 +30,21 @@ Parser gate: CORNER_VBAR_TARGET=105, TOL=25, spiral rejection (vspan <= 0.15).
 - `e601c59`: A held through the steer, timings by env.
 
 Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/g002_orig_corner_{smoke7,n3}.stdout`.
+
+## Speed-anchored rerun (runs 123-125, `ee42e9c`/`ee432fb`)
+
+The steer now fires at a live 100 km/h crossing of the running CSV (CSV-aware read: the quoted track name had shifted awk's columns and invalidated the first attempt, runs 120-122, all vspan>1 valid=NO).
+
+| run | steer at | r (m) | resid | vbar | a_lat | vspan | valid |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 123 | 100.2 km/h | 69.28 | 0.077 | 89.0 km/h | 0.899 g | 0.036 | yes |
+| 124 | 100.3 km/h | 77.56 | 0.091 | 92.3 km/h | 0.864 g | 0.034 | yes |
+| 125 | 102.8 km/h | 62.77 | 0.043 | 93.9 km/h | 1.106 g | 0.034 | yes |
+
+**n=3 mean 0.956 g, spread 0.242 g** (was 0.353 g with the fixed sleep; the radius still varies 63-78 m, from the car's line/heading at onset, not the onset speed any more).
+
+## All valid original windows so far
+
+0.850, 0.864, 0.899, 1.071, 1.106, 1.203, 1.315 g (7 windows, mean 1.044 g, spread 0.465).
+Port arm (0.35 steer, 50->75 km/h): 0.729 g, spread 0.011 g.
+The arms remain not comparable (speed, binary full-lock steer, metric); no grip verdict.
