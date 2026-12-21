@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 63,
+  "revision": 64,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -187,15 +187,12 @@
       "task": "Review F0/brake-fade/clean-brake/G002 progress; CONSUME G003; review original corner arm (invalid: off-road + steer sign); update G002 with matched transient design; refresh mission queue"
     },
     "planner-review-g002b-20261221": {
-      "claims": [
-        "docs/MISSION.md",
-        "docs/planner-guidance/G002-20261220-cornering-grip-row.md",
-        "evidence/am_brake/t_g002_original_result.md",
-        "docs/planner-guidance/G004-20261221-an2-results-format.md",
-        "docs/planner-guidance/README.md"
+      "claims": [],
+      "closed": "2026-12-21 21:45:38 +0000",
+      "notes": [
+        "Reviewed commits 26fef23..128dea3 (completion at 5e8643b). G002: new original corner runs 134-136 are also off-road (run136 non-DRY +1.2 s), 137-139 +0.76-0.82 s, 140-142 +1.5-2.2 s; Planner correction appended to evidence/am_brake/t_g002_original_result.md; G002 8 addendum gives the exact parser location (am_diff.sh ~470-599) for the DRY gate, the steer-sign proof (port right-left; +0.35 = right vs original Left -1.0), and the Speed Sensitive Steering PLR knob (spec_reglages B.5.3, phi 0.96 at 0.1 vs 0.62 at 1.0 at 100 km/h) as a symmetric partial-lock option; matched full-lock step-steer on the DRY part with one 20 Hz CSV analysis remains the recommended measurement. AN2: original results are INI raceresults.txt (gMa, [Header]/[Race]) written when the results page is left; port writes RF1 XML + BatchTemplate only (game/results.c); new G004 ACTIVE gives the proven local ~35 s Autopilot race recipe (Race Weekend min distance/opponents, no practice/qualifying, DRIVE, Escape -> Autopilot row y~297 + Enter, K time acceleration, results page, leave page) to capture the standings, resolve Category/CarClass, implement the GTR2 INI writer alongside the XML and validate on the port journey. MISSION queue: G002 original-arm repair, G004 results format, T25 20 Hz launch re-capture, wet brake clean protocol + AO4 wxtyre, reassessment.",
+        "Review complete; G002 8 addendum + G004 AN2 results-format guidance + mission queue committed at 5e8643b"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-21 21:42:01 +0000",
       "task": "Review G002 new runs (still off-road) + AN2 results-format finding; correct the original-corner evidence; update G002 §8 and mission"
