@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 59,
+  "revision": 60,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -174,6 +174,21 @@
       "role": "planner",
       "started": "2026-12-20 23:14:11 +0000",
       "task": "Mission update: refresh the handoff with the current state and next queue"
+    },
+    "planner-review-g002-20261221": {
+      "claims": [
+        "docs/MISSION.md",
+        "docs/planner-guidance/G002-20261220-cornering-grip-row.md",
+        "docs/planner-guidance/G003-20261220-original-harness-engine-start.md",
+        "docs/planner-guidance/README.md",
+        "evidence/am_brake/planner_g002_original_arm_review_20261221.md",
+        "evidence/am_brake/planner_brake_entry_confound_20261221.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 20:24:05 +0000",
+      "task": "Review F0/brake-fade/clean-brake/G002 progress; CONSUME G003; review original corner arm (invalid: off-road + steer sign); update G002 with matched transient design; refresh mission queue"
     },
     "planner-review-g003-20261220": {
       "claims": [],
