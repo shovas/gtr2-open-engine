@@ -46,3 +46,7 @@ Conclusion: the standings section needs a genuinely finished race (6 % of the ra
 Retry with two `i` presses (the sequence that left `control=1` in run 152), 12 distance-slider clicks and a 360 s wait: finish.png at race time 5:51.8 still shows the car stationary at the grid (000 km/h), and the game then ended ("game died after DRIVE"). `raceresults.txt` was rewritten at entry (17:01:18) again with only [Header]/[Race].
 
 Verdict: the AI-control toggle does not put the car under AI driving in this single-player configuration (the control flag flips but the car never launches). The standings-file routes left are the dedicated server with AI cars or a properly exited race - both larger units. The Category/classes mapping remains blocked; the format gap (original INI text vs port XML) is recorded and stands.
+
+## The end-state evidence: the known PlayerFile::Restart crash
+
+After run 153, `UserData/Log/trace.txt` ends at `plrfile.cpp 3833: Entered PlayerFile::Restart()` - the documented restart crash signature already recorded in am_diff's comments (minidumps 06:18:08/06:24:18 from earlier probes). The original cannot complete the session-end restart in this setup, so no standings section can be written until that crash is fixed - which is the real blocker, and a separate unit.
