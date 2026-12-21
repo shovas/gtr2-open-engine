@@ -743,6 +743,10 @@ edits = [
     (re.compile(rb'\nProfile Vehicle File="[^"]*"'), b'\nProfile Vehicle File="' + rel.encode("ascii") + b'"'),
     (re.compile(rb'\nReserved Vehicle File="[^"]*"'), b'\nReserved Vehicle File="' + rel.encode("ascii") + b'"'),
 ]
+if os.environ.get("ORIG_AI_FINISH") == "1":
+    # G002/AN2: let the AI take the car (key i) so a short race can FINISH and the results
+    # file gets its standings section (the classes evidence).
+    edits.append((re.compile(rb'\nNo AI Control="[^"]*"'), b'\nNo AI Control="0"'))
 if mode != "accel":
     # T6/T7: an EMPTY field on the original, matched with the port's opponents=0 — with 15 AI
     # the run reaches the field before the maneuver (brake batch 1: t100 before the press).
@@ -902,6 +906,11 @@ PYEOF
       [ "$_any" = 0 ] && break
       orig_shot "$EV/original/run${i}_summary.png"
     done
+    if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
+      # shortest race: the DISTANCE slider's far left (clamps at the minimum)
+      for _k in 1 2 3 4 5; do mv_ 790 444; clk; sleep 0.4; done
+      say "run $i: distance slider to its minimum (AI finish race)"
+    fi
     # T17 / GT-car: the summary's OPPONENTS slider does NOT read CURNT/FRACE (still 15,
     # rendered RED = an invalid grid for the GT3 class) — a red count at the session start
     # precedes the PlayerFile::Restart crash (GTR2.exe+0x11D61F). Step it down through the
@@ -951,6 +960,13 @@ PYEOF
     # two delayed shots tell a live stuck countdown from a static frame, and whether the
     # in-car transition ever happens (the ensure below compares screenshots, so it must
     # know it is looking at a car, not a menu).
+    if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
+      orig_key i 0.2   # Control - Toggle AI Control = (0, 23)
+      say "run $i: AI control toggled - waiting ${ORIG_AI_FINISH_WAIT:-240}s for the race to finish"
+      sleep "${ORIG_AI_FINISH_WAIT:-240}"
+      orig_shot "$EV/original/run${i}_finish.png"
+      say "run $i: results screen shot taken (finish.png)"
+    fi
     sleep 55
     orig_shot "$EV/original/run${i}_delay1.png"
     sleep 5
