@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 50,
+  "revision": 51,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -154,12 +154,12 @@
       "task": "Answer the drive-check blocker with a full pre-registration"
     },
     "planner-mission-deep-20261220": {
-      "claims": [
-        "docs/MISSION.md",
-        "docs/planner-guidance/G002-20261220-cornering-grip-row.md"
+      "claims": [],
+      "closed": "2026-12-21 01:37:48 +0000",
+      "notes": [
+        "Deep mission update at 3162b02: the cornering grip row is now specified as a real measurement rather than a placeholder. G002 (ACTIVE) designs the cornerdrive mode (placement via race_test_put + fixed steer/partial throttle, logging lateral g and speed, stopping on leaving the line), one corner, one entry speed, one steer angle, n>=3 per side, measured as sustained lateral g and speed at hold end; it reuses existing machinery and serves future grip rows, and gives the read-out for all three possible outcomes. Mission queue item 3 updated to reference it. No worker WIP touched.",
+        "Deep mission update integrated; G002 published"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-21 01:37:05 +0000",
       "task": "Deep mission update: integrate the next-stage plan with the harness/cornering analysis"
