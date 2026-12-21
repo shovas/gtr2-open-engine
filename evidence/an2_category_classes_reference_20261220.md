@@ -67,3 +67,7 @@ So the PlayerFile::Restart trace at the end of run 153 is not established as a b
 After the green (the earlier toggles were pre-green) and a 3 s pre-launch, the AI DOES drive the player car (run 156 identity: control=1 laps=1). A 480 s wait then let it race (run 157): the game exited during the wait ("game died after DRIVE"; no finish.png), trace.txt again ends at `plrfile.cpp 3833: Entered PlayerFile::Restart()`, and `raceresults.txt` still holds only [Header]/[Race] (written at entry, 17:53:12).
 
 So even with the AI driving, the session-end path dies at the documented restart before any standings section is written. The classes mapping stays blocked on that crash; no further AI-toggle runs are planned.
+
+## Update 2026-12-21: dedicated-server probe (100 s)
+
+`GTR2Dedicated.exe` launches under Wine (DXVK/Vulkan init logs, no crash within the 100 s timeout), but the probe produced no hosting output and no new files under `UserData/Log_Dedicated/` - nothing that would yield a standings file without a configured server (AI cars or clients) and a full race. Recorded as attempted; the classes mapping stays blocked on the restart crash / unconfigured dedicated route.
