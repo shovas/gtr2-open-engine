@@ -50,3 +50,4 @@ evidence.
 | G001 | **CONSUMED** | 2026-12-19 23:42:00 −0500 | AO2 fallback-terrain fidelity | `2129da5` | #43 (archive) | [G001-20261219-ao2-material-classification.md](G001-20261219-ao2-material-classification.md) |
 | G002 | **ACTIVE** | 2026-12-20 18:20:00 -0500 | AM2 row 4 cornering grip | `bcd1720` | none | [G002-20261220-cornering-grip-row.md](G002-20261220-cornering-grip-row.md) |
 | G003 | **CONSUMED** | 2026-12-20 20:55:00 -0500 | Original harness engine-start flake | `84aff56` | G001 §4 (offline stall pass) | [G003-20261220-original-harness-engine-start.md](G003-20261220-original-harness-engine-start.md) |
+| G004 | **ACTIVE** | 2026-12-21 17:00:00 -0500 | AN2 results format (GTR2 INI vs RF1 XML) | `128dea3` | none | [G004-20261221-an2-results-format.md](G004-20261221-an2-results-format.md) |

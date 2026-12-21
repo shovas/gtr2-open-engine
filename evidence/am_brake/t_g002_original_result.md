@@ -85,3 +85,44 @@ The original corner arm therefore stays at full lock: mean 0.860 g, median 0.881
 0.477 g (n=6). A tighter original number needs an analog steering source (a virtual gamepad
 axis at the Wine level or a steering-lock setup change), a future unit. Port: 0.729 g,
 spread 0.011, at its own (0.35 steer) operating point.
+
+## Planner correction (2026-12-21 16:45, G002 §8 + `planner_g002_original_arm_review_20261221.md`)
+
+**Every original corner value above is invalid — the windows are off-road (GRASS), not repeat
+noise.** Recomputed from the raw CSVs (`${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/`):
+the `surf_*` columns go to `2` (GRASS) within ~0.8-1.5 s of steer onset in every run.
+
+| runs | onset speed | first non-DRY sample after steer onset | non-DRY in the accepted window |
+|---|---:|---:|---|
+| 116-119 | ~113-115 km/h | +1.1 to +1.5 s | 4/21, 6/21, 6/21, 9/22 |
+| 123-125 | ~102-105 km/h | +1.0 s | 12/17, 15/21, 13/21 |
+| 134-136 | ~103 km/h | +1.2 s (run136) | same pattern |
+| 137-139 (60 km/h) | 66-69 km/h | +0.76 to +0.82 s | off-road before the window closes |
+| 140-142 (pulsed steer) | 105-115 km/h | +1.5 to +2.2 s | also off-road in part |
+
+So the 0.629-1.315 g values and the 0.48 g spread are the tarmac->grass transition and grass
+sliding (100 -> 60 km/h in ~0.5 s), not lateral grip. The scatter is the road edge. Withdraw
+the values; the "full lock is at or over the limit so the radius is chaotic" reading is not
+supported by these runs.
+
+**The parser has no surface gate** (`scripts/am_diff.sh` ~470-599: the window grows from ONSET
+until the lateral offset from the initial tangent exceeds `HALF_W=6.0 m`; the Kasa fit gates on
+resid/vbar/r/vspan only). Add: read the four `surf_*` columns per row, end the window at the
+first sample where any wheel is not 0, put `nonDRY=` in `result.txt`, and mark a window with a
+class change inside it invalid.
+
+**The steer sign is opposite between the arms:** original Left key -> CSV `steer = -1.000`
+(negative = left); the port's steering input is right - left (`game/stepin.c`,
+`{SI_STEER_RIGHT, SI_STEER_LEFT}`; forced `in->steer` passes straight to `unfilteredSteering`,
+`main_drive.c:334`, `stepin.c:437`), so `cornerdrive` STEER = +0.35 drove **right**. The
+"(signed, + left)" comment is wrong. Match the direction (port `STEER = -1.0` for the
+original's Left key, or press Right on the original; verify on the track).
+
+**Blocked-by-nothing alternatives to an analog device for a lower-lock steady arc:** the game's
+own `Speed Sensitive Steering` PLR/controller key works on keys as on wheels (`spec_reglages`
+B.5.3: S = 0.95 x key, phi(v) = 1 - S*(1 - cos(pi v / 64))/2; current PLR value 0.1 gives
+phi ~ 0.96 at 100 km/h, key 1.0 gives phi ~ 0.62), and the port reads the same setting
+(`game/physics.c:1307-1322`) — set the **same** value on both engines to scale full lock down
+symmetrically. Otherwise the matched step-steer transient (below) needs no partial steer at
+all. And record the 20 Hz shared-map CSV on the port corner runs too (`measure_n*/` has none;
+use `rfmap` + `telemread`) so both sides are analysed by one script.

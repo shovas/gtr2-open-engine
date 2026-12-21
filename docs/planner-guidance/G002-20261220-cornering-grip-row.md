@@ -3,7 +3,7 @@
 - **Guidance ID:** G002
 - **Status:** ACTIVE
 - **Published:** 2026-12-20 18:20:00 -0500
-- **Updated:** 2026-12-21 16:00:00 -0500 (§8 review: `cornerdrive` built and port arm accepted; original-arm runs 116-119/123-125 are off-road (grass in every accepted window) and the port steered opposite to the original — no valid original datum yet; matched step-steer transient design + common 20 Hz CSV instrument; §5's old brake reading retired — clean-protocol brake now matches)
+- **Updated:** 2026-12-21 16:45:00 -0500 (§8 addendum: runs 134-142 are off-road too — 136 at +1.2 s, 137-139 at +0.76-0.82 s, 140-142 at +1.5-2.2 s; exact parser location for the DRY gate; pulsed-steer failure is not evidence about full lock; `Speed Sensitive Steering` PLR knob as a symmetric partial-lock option; record port `telem.csv`)
 - **Author:** Planner
 - **Scope:** AM2 row 4 (tyre grip under cornering), AM harness, T17 GT car
 - **Source commit:** `bcd1720` (board revision 49)
@@ -127,3 +127,26 @@ landed (`1201fb9`, 5/5) so the original arm runs — the blocker is now the mane
    (lateral response). Take the time to do it right; do not force a number.
 7. **Same car:** original identity = `Porsche GT3-RS` = `03064_NGT_PORSCHE_GT3.CAR` (run134 stdout), same
    as the port arm. Keep the identity assert on every original run.
+8. **Addendum after runs 134-142 (2026-12-21 16:45) — the same defect persists, and the pulsed-steer
+   conclusion rests on off-road runs too.** Recomputed from the CSVs: run136 (anchored 100 km/h) is
+   non-DRY from **+1.2 s** after steer onset; the low-speed 60 km/h probe (runs 137-139) is non-DRY from
+   **+0.76 to +0.82 s** (the window closes as the "9 s stopped tail"); the pulsed-steer runs 140-142 are
+   non-DRY from **+1.5 to +2.2 s**. So the six anchored values (0.629-1.106 g, mean 0.860 g, spread
+   0.477 g) are still the road-edge/grass transition — the "repeat noise"/"at or over the limit" reading
+   is not supported, and the pulsed-steer failure (sawtooth input -> zigzag path -> collapsed Kasa fit)
+   is a real mechanism observation about the key but says nothing about full-lock grip. Withdraw the seven
+   plus six values. The parser fix is exact: `scripts/am_diff.sh` ~470-599 builds `win` from `ONSET` until
+   the lateral offset from the initial tangent passes `HALF_W=6.0 m` and gates on resid/vbar/r/vspan only —
+   read the four `surf_*` columns per row, end the window at the first non-DRY sample, print `nonDRY=`, and
+   reject a window with a class change inside it. Apply the same gate to the pulsed-steer windows if tried
+   again.
+9. **Cheaper than a virtual gamepad for a lower-lock steady arc — the game's own `Speed Sensitive
+   Steering` setting.** It acts on keys exactly as on wheels (`spec_reglages` B.5.3: S = 0.95 x key,
+   phi(v) = 1 - S*(1 - cos(pi v/64))/2; at 100 km/h PLR value 0.1 gives phi ~ 0.96, key 1.0 gives
+   phi ~ 0.62), and the port reads the same setting (`game/physics.c:1307-1322`). Set the **same** value
+   in both profiles (and the same `Steer Ratio Speed`) so full lock yields the same reduced lock on both
+   sides; check with a run whether the car now holds an on-DRY steady arc before using it for a number.
+   Even without that, the matched step-steer transient (§8.5) compares full-lock on-track traces directly
+   and needs no partial steer. Also record the 20 Hz shared-map CSV for the port corner runs (the
+   `measure_n*/` dirs have none — run `rfmap` + `telemread` as in am_brake) and use one offline analysis
+   for both sides.
