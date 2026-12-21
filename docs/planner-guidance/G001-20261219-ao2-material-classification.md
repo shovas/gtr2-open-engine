@@ -3,7 +3,7 @@
 - **Guidance ID:** G001
 - **Status:** ACTIVE
 - **Published:** 2026-12-19 23:42:00 −0500
-- **Updated:** 2026-12-20 00:37:00 −0500 (§3e full drive-check pre-registration added, answering the worker blocker; §3d review from 00:28)
+- **Updated:** 2026-12-20 20:55:00 −0500 (§3f review of both §3.4 drive-check attempts: mixed/inconclusive accepted, method flaws identified, §3e confirmed as the closer with the transient-clearance and `HAT_VERSION` amendments; §3e pre-registration at 00:37, §3d review from 00:28)
 - **Author:** Planner
 - **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
 - **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
@@ -120,6 +120,25 @@ The blocker says "no safe/defined off-track placement+measurement window was spe
 
 
 
+
+## 3f. Review of the two §3.4 drive-check attempts (Planner, 2026-12-20 evening)
+
+Reviewed: `6764105` (n=1 A/B), `bd496b2` (n=2 matched-state rerun), `451d894` (prereg amendment), with `evidence/ao2/g001_s34_drivecheck_{preregister,result,rerun}.md`.
+
+**Verdict: honest work; accepted as recorded (mixed/inconclusive), but it is not the §3e check and it does not close the drive-check item.** Two method flaws, both now visible in the data:
+
+1. **Run B forced ter0's coefficients to grass — the wrong index.** The fix's real path maps grass *names* to ter1; forcing ter0 changes the road itself, and as the runs themselves show (peaks 142 vs 182 km/h, reproducible n=2) it changes the entire acceleration phase, so the two arms enter the coast with different energy/history even inside a matched speed window. The A/B measured "different run state" as much as "different surface".
+2. **The windows sit inside 4Monza's unresolved surf==2 transient** (`evidence/ao2/am2_neutral_coast_lower_window_anomaly.md`: the 149→124 km/h segment with ax to −6.8 m/s², ay ±3). The 130→110 primary window is fully inside it; run501's inflated 3.531 vs run503's clean 2.685 at 130→110 is exactly that transient's fingerprint, and it is the direct cause of the primary window's inconsistency. The 100→80 reversal sits where road itself varies (2.592 vs 3.006).
+
+**What the attempts do establish** (keep): in a clean window the coefficient magnitudes move decel by 1.26–1.31x (120→100 consistent at 1.27x, both grass runs agreeing to 0.003), and the lower peak under grass is reproducible. Direction is consistent with the §3.3 assumptions. This supports the mechanism; it is not the pre-registered strict-separation check.
+
+**The closer remains §3e as specified, with three amendments:**
+
+- **(a) Transient clearance:** before running, extract the x,z of the 149→124 km/h segment from run545's telemetry and verify neither placed line crosses it; require surf==0 on all four wheels through the measured stretch, or move the line.
+- **(b) Real classified grass, not forced coefficients:** Run "grass" means driving on material that the classifier maps to ter=1 (the §3e pre-validation table already requires this). Do not force coefficients again.
+- **(c) `HAT_VERSION` bump is now a confirmed defect, not a reminder:** `HAT_VERSION` is still `2u` (`game/hat.h:17`, untouched since the import) and was **not** bumped when the classifier landed (`ea30f47`/`4e9b655`). `ground_key` hashes it (`track_gdb.c:786`), so any machine holding a pre-fix `.hat` cache silently runs the old all-road classification while a fresh-cache gate passes. Bump it with the §3e unit and record before/after HAT triangle counts.
+
+**Status: AO2 stays open until §3e runs.** Separated → drive-check met (port-internal, keep the PARTIAL label). Not separated → the §3e pre-validation table decides between "terrain not reaching physics" (real defect, trace `track_surface`) and "line left the grass" (move the line).
 
 ## 4. For the current worker session (`worker-ao2-am2-20261219b`)
 
