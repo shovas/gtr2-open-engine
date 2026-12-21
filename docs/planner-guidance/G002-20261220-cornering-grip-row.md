@@ -3,7 +3,7 @@
 - **Guidance ID:** G002
 - **Status:** ACTIVE
 - **Published:** 2026-12-20 18:20:00 -0500
-- **Updated:** 2026-12-20 18:20:00 -0500
+- **Updated:** 2026-12-20 21:30:00 -0500 (axis fix: lateral g is `|ax|` not `ay`; add the surf==0 measurement guard; `place=` word now owned by this unit; AO2 drive check met per G001 §3g)
 - **Author:** Planner
 - **Scope:** AM2 row 4 (tyre grip under cornering), AM harness, T17 GT car
 - **Source commit:** `bcd1720` (board revision 49)
@@ -36,8 +36,10 @@ Add an autotest word `cornerdrive=entry_kmh,throttle,steer,hold_s` (mirroring `w
 
 - At t = 2 s of the session clock, place the player's car on the AI path's point nearest the chosen entry point (reuse `race_test_put`, as `putwp` does at `main_drive_tests.c:141`), heading to the next point.
 - From placement: apply `steer` (constant, signed), `throttle` (constant), no brake, no gear changes (auto clutch on, first gear held by a `select_gear` guard), for `hold_s` seconds.
-- Log every 0.1 s: t, speed, gear, rpm, steer, lateral g (from `ay`), longitudinal g (from `ax`), position, and a "off-line" flag = whether the car is still within 3 m of the AI path's centreline at that distance.
-- Stop logging when either `hold_s` elapses or the off-line flag trips (the car has left the intended corner).
+- Log every 0.1 s: t, speed, gear, rpm, steer, lateral g (from `|ax|`), longitudinal g (from `|az|` or `d(speed)/dt`), the four per-wheel `surf_*` classes, position, and a "off-line" flag = whether the car is still within 3 m of the AI path's centreline at that distance.
+  - **Axis convention (verified):** the shared-map `localAccel` is vehicle-local with **x = lateral, y = vertical, z = longitudinal** (the original's 0.769 g corner reads `ax` 13.45 and `ax`≈0 on the straight, `evidence/journey/t18_run1.md:209`; the port's `az` tracks `dv/dt` on the straight). Use `|ax|` for lateral g; do not use `ay`. The two shared blocks report opposite `az` signs on an equivalent launch (port +9.8, original −8.6 m/s²), so compare longitudinal magnitudes or use `speed`.
+- **Measurement validity guard:** in a port run `surf_*` is the per-wheel `TERRAIN_SOUND_*` class (`0` DRY, `2` GRASS, `4` GRAVEL, `5` RUMBLE/kerb — `rfmap.c:242`, `track.h:168`). Require all four wheels to read `0` (DRY) throughout the measured window, and exclude ±0.5 s around any class change. If any wheel leaves DRY, discard the run and move the corner/entry point — do not average through it. (4Monza's coast-from-grid harness left the road at the first chicane with `steer = 0` after ~25 s; the cornering plan must choose a corner, entry point and hold that fit on the road, and must not inherit the straight-from-grid path.)
+- Stop logging when either `hold_s` elapses, the off-line flag trips, or any wheel's `surf` leaves `0`.
 
 **Pre-registration before any run** (the gate that prevents post-hoc selection): name the corner, the entry point, the steer angle, the throttle, the hold, the arm count (n≥3 each side), and the measured quantity (mean sustained lateral g over the last 1 s of the hold, and speed at the hold's end). Write the prediction direction before running.
 
@@ -64,9 +66,10 @@ Any of the three is a real answer and none requires tuning.
 
 ## 6. Prerequisites and ordering
 
-1. The `cornerdrive` word and the ground-query at a grass centroid (G001 §3e) are independent and can be built in parallel.
-2. The original harness flake (engine-start) must be fixed first or the original arm cannot run - this is the same blocker as T25's. If it cannot be fixed, the row runs port-only and records the original side as blocked, which still gives a partial answer (port grip vs the port's own brake/coast numbers).
-3. Do not start this row until AO2's drive check is closed, so the AO2 result (grass physics) is not conflated with the cornering result.
+1. The `place=` word from G001 §3e (a small autotest word reusing `race_test_put`) now belongs to this unit — it is the placement machinery `cornerdrive` needs, and it is no longer an AO2 blocker (G001 §3g). Build both together.
+2. The original harness flake (engine-start) must be fixed first or the original arm cannot run — this is G003 and the same blocker as T25's. If it is not fixed, the row runs port-only and records the original side as blocked, which still gives a partial answer (port grip vs the port's own brake/coast numbers).
+3. AO2's drive check is met (G001 §3g — the grass terrain reaches the tyres in the live run545 excursion); the remaining AO2 items are offline code hygiene and do not block this row. Do not rerun a grass A/B from this row.
+4. Fill the measurement window only with DRY samples (see the §3 validity guard); the shared-map `surf_*` class is the authoritative per-wheel surface on the port side.
 
 ## 7. What not to do
 

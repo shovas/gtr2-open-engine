@@ -3,7 +3,7 @@
 - **Guidance ID:** G001
 - **Status:** ACTIVE
 - **Published:** 2026-12-19 23:42:00 −0500
-- **Updated:** 2026-12-20 20:55:00 −0500 (§3f review of both §3.4 drive-check attempts: mixed/inconclusive accepted, method flaws identified, §3e confirmed as the closer with the transient-clearance and `HAT_VERSION` amendments; §3e pre-registration at 00:37, §3d review from 00:28)
+- **Updated:** 2026-12-20 21:30:00 −0500 (§3g: surf==2 transient resolved as the car leaving the road at 4Monza's first chicane; §3.4 windows shown off-road in the road arm; AO2 drive check met by the live excursion; §3e no longer an AO2 blocker, `place=` moves to G002; closeout = `HAT_VERSION` bump, green rule, precedence, `legal`, HAT counts. Prior: §3f review, §3e pre-registration, §3d review)
 - **Author:** Planner
 - **Scope:** AO2 (fallback-terrain fidelity) and the AO2/AM2 original-harness thread (`worker-ao2-am2-20261219b`)
 - **Source commit:** `2129da5` (board revision 24 opened at `32f9f22`)
@@ -139,6 +139,22 @@ Reviewed: `6764105` (n=1 A/B), `bd496b2` (n=2 matched-state rerun), `451d894` (p
 - **(c) `HAT_VERSION` bump is now a confirmed defect, not a reminder:** `HAT_VERSION` is still `2u` (`game/hat.h:17`, untouched since the import) and was **not** bumped when the classifier landed (`ea30f47`/`4e9b655`). `ground_key` hashes it (`track_gdb.c:786`), so any machine holding a pre-fix `.hat` cache silently runs the old all-road classification while a fresh-cache gate passes. Bump it with the §3e unit and record before/after HAT triangle counts.
 
 **Status: AO2 stays open until §3e runs.** Separated → drive-check met (port-internal, keep the PARTIAL label). Not separated → the §3e pre-validation table decides between "terrain not reaching physics" (real defect, trace `track_surface`) and "line left the grass" (move the line).
+
+## 3g. The surf==2 transient is resolved; the drive check is met by live observation (Planner, 2026-12-20 late evening)
+
+Full evidence table: `evidence/ao2/planner_surf2_transient_resolution_20261220.md` (read-only analysis of run545's telemetry, 4Monza.AIW waypoints, `track.h:168` and `rfmap.c:242`). This section supersedes the §3f closure condition ("AO2 stays open until §3e runs") and records what the §3f amendments were leading to.
+
+1. **The transient is track geometry, not a defect.** The port's shared-map `surf_*` columns are the per-wheel ground class `TERRAIN_SOUND_*` (`0` DRY, `2` GRASS, `4` GRAVEL, `5` RUMBLE) written from `PhysProbe.surface[]` (`rfmap.c:242`, `physics.h:1241`) — in port runs they are direct surface-class attribution. In run545 the right wheels read GRASS at t=25.98 s, x=-209.1, z=-307.8, lapDist 534.6 m, where the nearest `4Monza.AIW` main-path waypoint is (-211.0, -311.9) at lap 533 m: road half-widths 5.0/3.2 m and the car's perpendicular offset is 4.3 m, i.e. past the 3.2 m edge. The path heading is 175.0° there and turns to 157°/86° by lap 614-634 m (the first chicane); with `steer = 0` the coast run went straight through it, over the tarmac run-off (`0`), onto the grass (`2`) and finally the gravel (`4`) where it stopped. **No port defect exists; the lower-speed neutral-coast windows on 4Monza are simply off-road after t≈25 s.** The surf-clean higher windows already used (175→155, 170→150, SafetyCar 154→145, F360 165→145) are before t≈25 s and stay valid.
+2. **The §3.4 A/B windows were not grass-vs-road in the road arm either.** Runs 500/502/530 left the road at the same chicane: 130→110 has 23/42 (run500) and 31/42 (run502) samples on GRASS; 120→100 is 34/46 and 24/47 grass; 100→80 is on the tarmac run-off (surf 0, ~20-30 m off the path). The §3f second point is therefore stronger than "inconsistent": the pre-registered primary and secondary windows could not isolate the surface in either direction, which is why the result was mixed. The forced-ter0 flaw (§3f point 1) still stands.
+3. **The drive check is met by live observation.** In the standard (no-TDF) build, run545's own excursion shows the terrain reaching the tyres: road neutral-coast decel 1.34 m/s² (165→157 km/h) and 1.27 m/s² (155→150 km/h); as soon as the right wheels read GRASS, 4.06 m/s² at 146→134 km/h (3.2× the road rate at that speed) and 5.81 m/s² at 131→126 km/h; all-wheel grass at 79→59 km/h 0.80 m/s²; gravel stop 0.59 m/s². Same run, same car, the surface class changes at the road edge and the decel jumps at the same instant. **Verdict: G001 §3.4 drive-check: MET (port-internal mechanism evidence; the §3.3 coefficients stay explicit assumptions and the PARTIAL label stays).** Do not run another forced-coefficient A/B and do not treat the §3e straight-line `place=` check as an AO2 blocker. The `place=` word remains useful only as the placement machinery for G002's `cornerdrive` (it moves to that unit).
+4. **Remaining AO2 closeout (offline, small, in this order):**
+   - **Bump `HAT_VERSION` from `2u`** (`game/hat.h:17`) — the confirmed defect: the classifier landed with the cache key unchanged (`ground_key`, `track_gdb.c:786`), so a pre-fix `.hat` cache silently keeps the all-road classification while a fresh-cache gate passes. Do this before any later cache-dependent run; record the before/after HAT triangle counts alongside (keep the catch-all default row so no triangle is lost).
+   - Drop the bare `green` rule (`GREENWATER` is not road); record the substring precedence actually implemented.
+   - Ground query at a grass centroid (table) — now lower priority, the run545 evidence already shows the class in the telemetry.
+   - Keep `legal=1` until traced; note it in the evidence.
+   - After these, AO2 moves from `[~]` to done-with-assumption in `docs/MISSION.md` (the Planner updates the row; the worker just commits the code and evidence).
+
+**For G002:** the shared-map `localAccel` axes are x = lateral, y = vertical, z = longitudinal (see the evidence note §5) — lateral g is `|ax|`, not `ay`. The §3e ground-check lines/place word should still require surf==0 on all four wheels for the measured stretch.
 
 ## 4. For the current worker session (`worker-ao2-am2-20261219b`)
 
