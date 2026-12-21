@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 57,
+  "revision": 58,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -207,6 +207,20 @@
       "role": "planner",
       "started": "2026-12-21 02:31:59 +0000",
       "task": "Review TVR coast baseline; add worker-start callout and stop-breadth wording to the mission"
+    },
+    "planner-review-wet-20261221": {
+      "claims": [
+        "docs/MISSION.md",
+        "docs/planner-guidance/G001-20261219-ao2-material-classification.md",
+        "docs/planner-guidance/G003-20261220-original-harness-engine-start.md",
+        "evidence/am_brake/planner_brake_entry_confound_20261221.md",
+        "evidence/ao2/am2_neutral_coast_lower_window_anomaly.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 05:52:15 +0000",
+      "task": "Review AO2 closeout + wet/brake series; analyze the brake entry confound; G001 CONSUMED; G003 F0; mission queue"
     },
     "worker-ao2-am2-20261219b": {
       "claims": [],
