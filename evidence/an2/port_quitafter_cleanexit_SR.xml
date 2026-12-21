@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE rF [
+<!ENTITY rFEnt "rFactor Entity">
+]>
+<rFactorXML version="1.0">
+<RaceResults>
+<Setting>Race Weekend</Setting>
+<PlayerFile>Shovas</PlayerFile>
+<DateTime>1797814514</DateTime>
+<TimeString>2026/12/20 19:55:14</TimeString>
+<Mod></Mod>
+<Season></Season>
+<TrackVenue>Imola GP, 2004</TrackVenue>
+<TrackCourse>Imola, 2004 FIA GT Championship Round 8</TrackCourse>
+<TrackEvent>Round 8: IMOLA GP</TrackEvent>
+<TrackLength>4920.2</TrackLength>
+<GameVersion>1.255</GameVersion>
+<Dedicated>0</Dedicated>
+<ConnectionType upload="64" download="64">ISDN</ConnectionType>
+<RaceLaps>255</RaceLaps>
+<RaceTime>0</RaceTime>
+<MechFailRate>1</MechFailRate>
+<DamageMult>75</DamageMult>
+<FuelMult>1</FuelMult>
+<TireMult>1</TireMult>
+<VehiclesAllowed>|FULL|2004|G2_2004|24H_2004|BMW|BMW_M3|SPA_2004|2003|NG3_2003|24H_2003|BMW_Z3|SPA_2003|CC002|G2_2003|VETTE|AM|CC003|VERTIGO|CC001|NG3_2004|BB|ELISE|MORGAN|MOSL</VehiclesAllowed>
+<ParcFerme>3</ParcFerme>
+<FixedSetups>0</FixedSetups>
+<FreeSettings>11</FreeSettings>
+<FixedUpgrades>0</FixedUpgrades>
+<Race>
+<DateTime>1797814514</DateTime>
+<TimeString>2026/12/20 19:55:14</TimeString>
+<Laps>255</Laps>
+<Minutes>0</Minutes>
+<Stream>
+</Stream>
+<MostLapsCompleted>0</MostLapsCompleted>
+<Driver>
+<Name>Shovas</Name>
+<Connected>1</Connected>
+<VehFile>03064_NGT_PORSCHE_GT3.CAR</VehFile>
+<UpgradeCode>00000000 00000000</UpgradeCode>
+<VehName>Porsche GT3-RS</VehName>
+<CarType></CarType>
+<CarClass></CarClass>
+<CarNumber>03064</CarNumber>
+<TeamName>AB Motorsport</TeamName>
+<isPlayer>1</isPlayer>
+<GridPos>1</GridPos>
+<Position>1</Position>
+<ClassGridPos>1</ClassGridPos>
+<ClassPosition>1</ClassPosition>
+<Points>0</Points>
+<ClassPoints>0</ClassPoints>
+<LapRankIncludingDiscos>1</LapRankIncludingDiscos>
+<Laps>0</Laps>
+<Pitstops>0</Pitstops>
+<FinishStatus>None</FinishStatus>
+</Driver>
+</Race>
+</RaceResults>
+</rFactorXML>
