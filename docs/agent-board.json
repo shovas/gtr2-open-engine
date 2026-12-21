@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 49,
+  "revision": 50,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -152,6 +152,17 @@
       "role": "planner",
       "started": "2026-12-20 05:34:49 +0000",
       "task": "Answer the drive-check blocker with a full pre-registration"
+    },
+    "planner-mission-deep-20261220": {
+      "claims": [
+        "docs/MISSION.md",
+        "docs/planner-guidance/G002-20261220-cornering-grip-row.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 01:37:05 +0000",
+      "task": "Deep mission update: integrate the next-stage plan with the harness/cornering analysis"
     },
     "planner-mission-update-20261220": {
       "claims": [],
