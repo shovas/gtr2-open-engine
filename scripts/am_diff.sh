@@ -743,6 +743,11 @@ edits = [
     (re.compile(rb'\nProfile Vehicle File="[^"]*"'), b'\nProfile Vehicle File="' + rel.encode("ascii") + b'"'),
     (re.compile(rb'\nReserved Vehicle File="[^"]*"'), b'\nReserved Vehicle File="' + rel.encode("ascii") + b'"'),
 ]
+if os.environ.get("ORIG_KEYBOARD_STEER"):
+    # G002: the keyboard's steer ramp rate - a lower rate reaches a PARTIAL lock in the
+    # short corner hold (the key is binary but the lock ramps at this rate).
+    edits.append((re.compile(rb'\nKeyboard Steering="[^"]*"'),
+                  b'\nKeyboard Steering="' + os.environ["ORIG_KEYBOARD_STEER"].encode() + b'"'))
 if os.environ.get("ORIG_AI_FINISH") == "1":
     # G002/AN2: let the AI take the car (key i) so a short race can FINISH and the results
     # file gets its standings section (the classes evidence).
