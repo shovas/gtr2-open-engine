@@ -1126,15 +1126,13 @@ PYEOF
       orig_down a
       orig_wait_speed "$i" "$ORIG_CORNER_KMH"
       say "run $i: steer at $(awk -v v="${OSPEED:-0}" 'BEGIN{printf "%.1f", v*3.6}') km/h (asked $ORIG_CORNER_KMH)"
-      orig_down comma   # DIK 51 = the PLR's "Control - Steer Left=(0, 51)" — NOT the arrow key
-      # G002: the throttle is a BINARY key on the original - pulse it (0.1 s on / 0.2 s off,
-      # ~33 %) during the hold so the speed stays roughly constant instead of building
-      # (run113: A held gave a 114 -> 128 km/h spiral, its v^2/r gate invalid).
-      for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.3}')"); do
-        orig_up a; sleep 0.2
-        orig_down a; sleep 0.1
+      # G002: the steer key is BINARY (comma = the PLR's "Control - Steer Left=(0, 51)") -
+      # pulse it (0.1 s on / 0.1 s off) for a partial average lock so the tyre stays in its
+      # linear range: full lock at ~100 km/h scattered 0.48 g. A stays down during the hold.
+      for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.2}')"); do
+        orig_down comma; sleep 0.1
+        orig_up comma; sleep 0.1
       done
-      orig_up comma
       orig_up a
       orig_key z 1.5
       say "run $i: corner sequence done (A from offset until the steer, Left ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
