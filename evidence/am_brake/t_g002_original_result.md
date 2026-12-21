@@ -72,3 +72,16 @@ mean speed 12-14 km/h, vspan > 1.3: the car does not hold a circle at full lock 
 The original's full-lock maneuver is too scattered for a tight number; the arms remain
 different operating points. A tighter original number would need a partial-steer
 technique (the key is binary) - a future unit, not a tuning decision.
+
+## Partial steer by pulsing the key: does not work (runs 140-142)
+
+`6c76d23` pulsed the steer key 0.1 s on / 0.1 s off (A held). Result: mean held |steer| 0.163-0.250
+(max 0.42-0.45) but every window invalid - r 12.5-16.9 m, residual 3.8-6.0 m, a_lat 8-10 g,
+vspan ok. The sawtooth steer input makes the car yaw back and forth, so the path is not a
+circular arc and the Kasa fit collapses. The key steering is a rate command with a return
+to centre on release: there is no way to HOLD a partial angle with a binary key.
+
+The original corner arm therefore stays at full lock: mean 0.860 g, median 0.881 g, spread
+0.477 g (n=6). A tighter original number needs an analog steering source (a virtual gamepad
+axis at the Wine level or a steering-lock setup change), a future unit. Port: 0.729 g,
+spread 0.011, at its own (0.35 steer) operating point.
