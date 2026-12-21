@@ -1,9 +1,9 @@
 # G003 - original harness engine-start flake: instrument and prevent, do not retry
 
 - **Guidance ID:** G003
-- **Status:** ACTIVE
+- **Status:** CONSUMED
 - **Published:** 2026-12-20 20:55:00 −0500
-- **Updated:** 2026-12-21 01:10:00 −0500 (added **F0 — observe the dash, don't poke the car**: the existing view loop already detects a lit speedo by orange pixels, so the throttle-tap probe + brake-back is unnecessary on the healthy path; Planner-verified environment inventory 2026-12-21 00:40; G003 remains the top of the mission queue)
+- **Updated:** 2026-12-21 16:00:00 −0500 (§7 review: F0 applied `3361deb`, accepted 5/5 `1201fb9`; status CONSUMED — original runs unblocked)
 - **Author:** Planner
 - **Scope:** `scripts/am_diff.sh` original-arm engine ensure (lines ~904-948); unblocks T25, all AM2 original rows, G002's original arm, AO5 and AO4 original captures
 - **Source commit:** `84aff56` (board revision 51 opened at `c53e908`)
@@ -77,3 +77,20 @@ The failure message asserts things the script never observed:
 - Done when: Phase 1 classification exists for N=5; either the fix sequence passes 5/5 or the deterministic condition + fallback is recorded; the healthy path regression holds; `evidence/am_brake/` holds the record.
 - Response needed: `ACK`, then `APPLIED` (commit hashes + `keys.log` excerpts + the pass counts) or `DEVIATION` with evidence, in your session notes or unit evidence.
 - Resource budget: the ~15-attempt ceiling above; everything else is script edits and offline log reading.
+
+## 7. Review — F0 applied and accepted 5/5; G003 CONSUMED (Planner, 2026-12-21 16:00)
+
+Reviewed `3361deb` (F0 in `scripts/am_diff.sh`: `scan_speedview` + the observe-first flow, old probe kept
+verbatim as the dark-dash fallback) and `1201fb9` (`evidence/am_brake/original_engine_ensure.md`):
+
+- **Acceptance met:** runs 101-105 (5/5 consecutive) found the lit dash in view 2 by the read-only
+  orange-pixel test and ran the timed sequence with **no throttle probe, no brake-back, no protocol
+  abort**, EXIT 0; t0 1.7 s vs 2.8 s on the pre-F0 smoke run 100. The staleness claim in the old
+  protocol is gone: the engine is simply observed.
+- The fallback (ignition `t`, starter `s`, then the old probe path only if still dark) is kept; no port
+  engine change was needed.
+- **Knock-on:** the original harness is usable again — the worker has since run the clean-protocol
+  brake on the original (runs 130-133), the G002 original-arm attempts, and further cornering runs.
+- **Status: CONSUMED.** Done-when is met; no further G003 work is requested. Operational note for later
+  original-run campaigns (not a G003 task): keep the identity assert, and any original-side maneuver
+  must gate on `surf` (the `surf_*` columns are in the original CSV) before a window is called valid.

@@ -3,7 +3,7 @@
 - **Guidance ID:** G002
 - **Status:** ACTIVE
 - **Published:** 2026-12-20 18:20:00 -0500
-- **Updated:** 2026-12-20 21:30:00 -0500 (axis fix: lateral g is `|ax|` not `ay`; add the surf==0 measurement guard; `place=` word now owned by this unit; AO2 drive check met per G001 §3g)
+- **Updated:** 2026-12-21 16:00:00 -0500 (§8 review: `cornerdrive` built and port arm accepted; original-arm runs 116-119/123-125 are off-road (grass in every accepted window) and the port steered opposite to the original — no valid original datum yet; matched step-steer transient design + common 20 Hz CSV instrument; §5's old brake reading retired — clean-protocol brake now matches)
 - **Author:** Planner
 - **Scope:** AM2 row 4 (tyre grip under cornering), AM harness, T17 GT car
 - **Source commit:** `bcd1720` (board revision 49)
@@ -77,3 +77,53 @@ Any of the three is a real answer and none requires tuning.
 - Do not compare AI-driven laps (the AI's line and throttle are not controlled inputs).
 - Do not add a second corner until the first is closed.
 - Do not tune anything from this row alone; it is a measurement, and a tuning decision needs the brake, coast and grip rows together.
+
+## 8. Review of the first original-arm campaign (Planner, 2026-12-21 16:00)
+
+Reviewed `5bfa564` (cornerdrive), `0814219` (port arm), `c160488`..`66e5b3f` (original attempts / results), with
+`evidence/am_brake/planner_g002_original_arm_review_20261221.md` (recomputed from the raw CSVs). G003 F0
+landed (`1201fb9`, 5/5) so the original arm runs — the blocker is now the maneuver, not the harness.
+
+1. **Port arm accepted as a port-internal reference, not a grip number.** `t_g002_port_result.md`:
+   n=3, 0.729 g, spread 0.011, DRY throughout, 50→75.4 km/h, steer 0.35, throttle 0.6, hold 2 s — clean and
+   pre-registered. But lateral g rises with speed over a constant radius ≈ 54 m; it is not the grip limit
+   and it has no counterpart on the original side. Keep the trace; do not call the row measured from it.
+2. **The original-arm values are invalid — do not use them.** Every accepted window of runs 116-119 and
+   123-125 contains GRASS (`surf` 2) samples (4-15 of 17-22 samples; e.g. run116 4/21 from 80.99 s, run118
+   6/21 from 80.83 s, run124 15/21 from 80.00 s); the car leaves the 4Imol straight at full lock ~1.2-1.5 s
+   after steer onset and then decelerates on the grass (100 → 60 km/h in ~0.5 s). The 0.85-1.32 g Kasa fits
+   and their 0.24-0.47 g spread are surface-transition artifacts. **Add the DRY gate to the original parser
+   now** (all four wheels `surf == 0` for every sample in the window; exclude ±0.5 s around any class
+   change; a window failing it is invalid) and a path-distance/road-width gate (the port stops at 3 m off
+   the AI path; the AIW `wp_width` gives the edge for the original too). Withdraw the seven values.
+3. **The arms steered in opposite directions.** Original Left key → `steer = -1.0` (negative = left). The
+   port's steering input is right − left (`game/stepin.c:285-320`, `{SI_STEER_RIGHT, SI_STEER_LEFT}`) and
+   forced `cornerdrive` STEER passes straight through to `unfilteredSteering` (`main_drive.c:334`,
+   `stepin.c:437`), so the port's **+0.35 turned right** despite the "(signed, + left)" comment. Fix the
+   comment; match the direction — port `STEER = -1.0` to match the original's Left key (or press Right),
+   and verify on the track.
+4. **One instrument, one maneuver.** The port cornering runs saved no 20 Hz shared-map CSV
+   (`measure_n1/` has only autotest/log/UserData); the original has `telem.csv` at 20 Hz. Record the port
+   `telem.csv` for corner runs too (the `rfmap` + `telemread` path already used for am_brake) and analyse
+   both sides with one offline script — same smoothing for `a_lat = v·dψ/dt` (or heading from x,z × speed),
+   same DRY and path-distance gates. Do not compare the 10 Hz `cornerdrive` log's `v·dψ/dt` with a 1 s
+   Kasa circle fit.
+5. **Recommended maneuver — matched step-steer transient.** Full lock from ~100 km/h cannot stay on the
+   straight (the original leaves the road in ~1.3 s; the port shares the physics). Run both sides at the
+   same start point and lower speed (try 70-80 km/h), all wheels DRY, full lock applied at the same path
+   point (original: anchor on the CSV speed crossing as in `orig_wait_speed`; port: place + accelerate to
+   the same speed at the same point, then `STEER = -1.0`). Compare the lateral-g trace over the DRY samples
+   from steer onset to the first non-DRY sample: time-to-peak, peak `|a_lat|`, `a_lat` at +0.5 s and +1.0 s,
+   speed loss. If a sustained-corner number is still wanted afterwards, test a **pulsed-steer** duty cycle
+   on the original (as with the pulsed throttle that held speed to ±0.03 m/s) and replay the same pulse
+   pattern in `cornerdrive`, or add a speed-hold to `cornerdrive`; only accept windows all-DRY by the same
+   gate.
+6. **Context change — the row is now a completeness check, not a contradiction resolver.** Under the clean
+   brake protocol (brake at 100 km/h, cold discs) the original-vs-port 100→0 now matches: port 2.752 s
+   (n=3) vs original 2.694 s (n=4, spread 0.054), ratio 1.022 (`am2_brake_clean_protocol_orig_vs_port_20261221.md`).
+   T6's "port ~9 % harder brakes" was an entry-speed/brake-thermal artifact and is retired; the neutral
+   coast was already matched (T24, +0.24 %). So §5's "higher/lower/coast longer" readings are historical;
+   there is no known brake/coast contradiction driving this row — it is the last untested physics area
+   (lateral response). Take the time to do it right; do not force a number.
+7. **Same car:** original identity = `Porsche GT3-RS` = `03064_NGT_PORSCHE_GT3.CAR` (run134 stdout), same
+   as the port arm. Keep the identity assert on every original run.

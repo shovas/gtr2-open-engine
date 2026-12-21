@@ -110,3 +110,23 @@ Either outcome is worth one unit; and the column is useful for every future brak
   supersedes the earlier contaminated attempt.)
 - The F360 wet-vs-dry coast result and the GT3/F360 wetness-coast flatness are unaffected (no brakes) and
   stand. The `--hold`/`--wcond` harness additions are fine.
+
+## 6. Confirmation and consequences (2026-12-21, worker `afb99c6` / `c31a8ee` / `6c13a5f` / `89857cc`)
+
+- **The check was run and confirmed the hypothesis** (`evidence/am_brake/brake_temp_check_20261221.md`,
+  runs 760/761 after adding `bt_fl..bt_rr` to `tools/telemread.c`, `c31a8ee`): GT3 dry hold-7 — disc
+  36.5/33.5 °C at the 100 km/h crossing, 100→0 2.753 s; hold-12 — disc 125.9/101.4 °C, 2.399 s. The
+  predicted ranges (20-40 °C vs 100-150 °C) match; f(36 °C) ≈ 0.505 vs f(126 °C) ≈ 0.59. **Cold-brake
+  fade confirmed; the physics is the game's law, not a defect.**
+- **Clean brake protocol, original vs port** (`evidence/am_brake/am2_brake_clean_protocol_orig_vs_port_20261221.md`):
+  brake pressed at ~100 km/h (cold discs) on both sides — port GT3 2.752 s (n=3, spread 0.012),
+  original GT3-RS 2.694 s (n=4, spread 0.054; runs 130-133 via the `orig_wait_speed` live anchor).
+  Ratio 1.022; the 0.058 s gap is about the original's own spread. **The earlier T6 "port brakes ~9 %
+  harder" is not reproduced — it was an entry-speed/brake-thermal artifact.** Tightening needs more
+  original repeats (n≥6), not a physics change.
+- **Still not clean: the wet/dry ratios.** The "matched-recipe" 1.18-1.28 table
+  (`am2_port_brake_wet_factor_matched_20261220.md`) fixes entry speed but not disc temperature: in wet
+  the car reaches 100 km/h from a lower speed (141 vs 183 km/h), so its discs are colder at the window
+  start. The worker's own `brake_temp_check` note says not to carry these as a wet factor; correct.
+  Use the **brake-at-100 km/h** protocol (cold discs in every arm) for dry and wet, GT3 + one second
+  car, and for the GT3/F360 wetness steps.
