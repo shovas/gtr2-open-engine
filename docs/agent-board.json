@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 65,
+  "revision": 66,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -209,14 +209,12 @@
       "task": "Review AM2 breadth + G001 drive-check; publish G003 harness-flake plan; refresh mission queue"
     },
     "planner-review-g004-20261221": {
-      "claims": [
-        "docs/MISSION.md",
-        "docs/planner-guidance/G004-20261221-an2-results-format.md",
-        "evidence/an2_category_classes_reference_20261220.md",
-        "knowledge/topics/gtr2-results-format.md"
+      "claims": [],
+      "closed": "2026-12-21 22:20:13 +0000",
+      "notes": [
+        "Reviewed 5673aa7..a55d9d0. Accepted the GTR2 results-format knowledge capture (exact INI bytes). Runs 151-153 tested only the i Toggle AI Control key (dead in single player) and the evidence note concluded the AI-finish route closed / standings blocked by the PlayerFile::Restart trace; the reference tools never use i - they drive the autopilot race from the pause menu Autopilot row (Escape, Down highlight to Autopilot, Enter; K time acceleration; results page; leave page writes the file) with race-only/no-opponent setup and record a clean exit (launcher-and-config.md:122; analog-driving.md BestLap/race-time/driver lines). Planner correction appended to the AN2 evidence note; G004 2 clarified (i vs pause-menu Autopilot, race-only setup, the route is still untried); knowledge topic reference note added; mission AN2 bullet and queue item 2 updated. No worker WIP touched.",
+        "Review complete; G004 clarification + reference evidence + results-format knowledge note committed"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-21 22:19:14 +0000",
       "task": "Review AN2 results-format progress; clarify the pause-menu Autopilot recipe vs the dead i-key toggle; correct the standings-blocked claim; update G004 and mission"
