@@ -705,11 +705,9 @@ static uint8_t notdf_terrain_for(const char *material) {
     if (notdf_name_has(material, "kerb") || notdf_name_has(material, "curb") || notdf_name_has(material, "rumble")) return 3;
     if (notdf_name_has(material, "gravel") || notdf_name_has(material, "sand")) return 2;
     if (notdf_name_has(material, "grass")) return 1;
-    /* "green" is ambiguous (ROADGREEN is road, GREENWATER/grass-green is not road) - prefer road when road markers present */
-    if (notdf_name_has(material, "green") &&
-        !notdf_name_has(material, "road") && !notdf_name_has(material, "pit") &&
-        !notdf_name_has(material, "asphalt") && !notdf_name_has(material, "tarmac") &&
-        !notdf_name_has(material, "concrete")) return 1;
+    /* No bare "green" rule (G001 §3g): "green" alone is ambiguous (ROADGREEN is road, GREENWATER is not road) and
+       no evidence says grass. The substring precedence actually implemented is, in order: kerb/curb/rumble (3),
+       gravel/sand (2), grass (1), then the road-ish default (0). */
     /* road/pit/concrete/asphalt/tarmac/default */
     return 0;
 }
