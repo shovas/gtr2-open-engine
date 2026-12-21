@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 64,
+  "revision": 65,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -207,6 +207,19 @@
       "role": "planner",
       "started": "2026-12-21 01:54:51 +0000",
       "task": "Review AM2 breadth + G001 drive-check; publish G003 harness-flake plan; refresh mission queue"
+    },
+    "planner-review-g004-20261221": {
+      "claims": [
+        "docs/MISSION.md",
+        "docs/planner-guidance/G004-20261221-an2-results-format.md",
+        "evidence/an2_category_classes_reference_20261220.md",
+        "knowledge/topics/gtr2-results-format.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-21 22:19:14 +0000",
+      "task": "Review AN2 results-format progress; clarify the pause-menu Autopilot recipe vs the dead i-key toggle; correct the standings-blocked claim; update G004 and mission"
     },
     "planner-review-surf2-20261220": {
       "claims": [],
