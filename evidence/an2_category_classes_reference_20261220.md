@@ -40,3 +40,9 @@ Conclusion: the standings section needs a genuinely finished race (6 % of the ra
 ## Update 2026-12-21: AI toggle is a dead end (run 152, key-delivery diagnostic)
 
 `ORIG_AI_DEBUG=1`: screenshots before/after `m` (Change View, visibly observable) and after two `i` presses. `ai1_after_m` differs from `ai0` (the m key is delivered and changes the view), while `ai2_after_i` shows the car still stationary at the grid (000 km/h, lap 0:06.6) - the Toggle AI Control key does nothing in this single-player session even with `No AI Control=0`. The AI-finish route to a standings file is therefore closed without further guessing; the remaining routes are the dedicated server (needs AI cars configured) or a finished/or properly exited race (a larger unit).
+
+## Update 2026-12-21: AI-finish route closed (run 153)
+
+Retry with two `i` presses (the sequence that left `control=1` in run 152), 12 distance-slider clicks and a 360 s wait: finish.png at race time 5:51.8 still shows the car stationary at the grid (000 km/h), and the game then ended ("game died after DRIVE"). `raceresults.txt` was rewritten at entry (17:01:18) again with only [Header]/[Race].
+
+Verdict: the AI-control toggle does not put the car under AI driving in this single-player configuration (the control flag flips but the car never launches). The standings-file routes left are the dedicated server with AI cars or a properly exited race - both larger units. The Category/classes mapping remains blocked; the format gap (original INI text vs port XML) is recorded and stands.
