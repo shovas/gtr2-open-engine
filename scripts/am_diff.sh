@@ -585,9 +585,18 @@ resid=sum(abs(math.hypot(x-ccx,z-ccz)-r) for _,x,z,_ in win)/n
 vraw=sum(v for *_,v in win)/n
 vbar=vraw/3.6 if vraw>40 else vraw   # carlog m/s; the csv km/h
 a_lat=vbar*vbar/r
-ok = resid<0.1*r and abs(vbar*3.6-60)<=10 and r<=500
+# G002: the gate's speed target is the maneuver's (CORNER_VBAR_TARGET), and a window with
+# a large speed span is a spiral (accelerating or braking through the turn), whose v^2/r
+# overstates the lateral grip - rejected by CORNER_VSPAN_MAX (fraction of the mean).
+vtarget=float(os.environ.get("CORNER_VBAR_TARGET","60"))
+vtol=float(os.environ.get("CORNER_VBAR_TOL","10"))
+vspan_max=float(os.environ.get("CORNER_VSPAN_MAX","0.15"))
+vmean=vraw if vraw>40 else vraw*3.6
+vmin=min(v for *_,v in win); vmax=max(v for *_,v in win)
+vspan=(vmax-vmin)/vmean if vmean>0 else 9
+ok = resid<0.1*r and abs(vbar*3.6-vtarget)<=vtol and r<=500 and vspan<=vspan_max
 out=(f"n={n} window_t={win[0][0]:.2f}..{win[-1][0]:.2f} r={r:.2f} m resid={resid:.3f} "
-     f"vbar={vbar*3.6:.1f} km/h a_lat={a_lat:.3f} m/s2 ({a_lat/9.81:.3f} g) off={off if 'off' in dir() else 0:.2f}s valid={'yes' if ok else 'NO'}")
+     f"vbar={vbar*3.6:.1f} km/h a_lat={a_lat:.3f} m/s2 ({a_lat/9.81:.3f} g) vspan={vspan:.3f} off={off if 'off' in dir() else 0:.2f}s valid={'yes' if ok else 'NO'}")
 (outdir/"result.txt").write_text(out + chr(10)); print("  "+out)
 PYEOF
 }
@@ -1063,7 +1072,13 @@ PYEOF
       orig_down a
       sleep "$ORIG_CORNER_GAP"
       orig_down comma   # DIK 51 = the PLR's "Control - Steer Left=(0, 51)" — NOT the arrow key
-      sleep "$ORIG_CORNER_HOLD"
+      # G002: the throttle is a BINARY key on the original - pulse it (0.1 s on / 0.2 s off,
+      # ~33 %) during the hold so the speed stays roughly constant instead of building
+      # (run113: A held gave a 114 -> 128 km/h spiral, its v^2/r gate invalid).
+      for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.3}')"); do
+        orig_up a; sleep 0.2
+        orig_down a; sleep 0.1
+      done
       orig_up comma
       sleep "$(awk -v d="$ORIG_CORNER_ACC" -v g="$ORIG_CORNER_GAP" 'BEGIN{printf "%.2f", d-g}')"
       orig_up a
