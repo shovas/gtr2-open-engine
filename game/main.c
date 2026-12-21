@@ -2503,6 +2503,10 @@ int main(void) {
             if (race_driving()) {
                 driving_frame(&state, &frame);
                 state.prev_buttons = frame.pad.buttons;
+                if (g_auto.quit_after > 0) {
+                    float t = race_active() ? race_clock() : (float)g_auto.frame * (1.0f / 60.0f);
+                    if (t >= g_auto.quit_after) { log_line("quitafter: clean exit requested"); break; }
+                }
                 continue;
             }
             menus_input(&state, &frame);
