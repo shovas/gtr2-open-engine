@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 52,
+  "revision": 53,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -176,14 +176,12 @@
       "task": "Mission update: refresh the handoff with the current state and next queue"
     },
     "planner-review-g003-20261220": {
-      "claims": [
-        "docs/MISSION.md",
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md",
-        "docs/planner-guidance/G003-20261220-original-harness-engine-start.md",
-        "docs/planner-guidance/README.md"
+      "claims": [],
+      "closed": "2026-12-21 01:58:09 +0000",
+      "notes": [
+        "Reviewed the evening worker campaign at 62283ee: AM2 3-car port baselines accepted as preparation (breadth pauses after the current car; brake 100->0 equalization 2.757 vs 2.741 s flagged as a static scaling question); G001 3f verdict on both drive-check attempts (mixed accepted, method flaws: forced-ter0 wrong index + surf==2-transient windows; HAT_VERSION cache-key defect confirmed unbumped); G003 published - harness engine-start flake is top priority with instrumented classification and prevention-first fix order; mission queue reordered accordingly, Time Trial folded into the reassessment choice.",
+        "Review complete; G001 3f + G003 published; mission queue refreshed at 62283ee"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-21 01:54:51 +0000",
       "task": "Review AM2 breadth + G001 drive-check; publish G003 harness-flake plan; refresh mission queue"
