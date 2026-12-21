@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 54,
+  "revision": 55,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -187,14 +187,12 @@
       "task": "Review AM2 breadth + G001 drive-check; publish G003 harness-flake plan; refresh mission queue"
     },
     "planner-review-surf2-20261220": {
-      "claims": [
-        "docs/MISSION.md",
-        "docs/planner-guidance/G001-20261219-ao2-material-classification.md",
-        "docs/planner-guidance/G002-20261220-cornering-grip-row.md",
-        "evidence/ao2/planner_surf2_transient_resolution_20261220.md"
+      "claims": [],
+      "closed": "2026-12-21 02:25:08 +0000",
+      "notes": [
+        "Reviewed worker evening progress (F360 clean neutral coast, TVR brake 2.691 s, Driving School .dst gap, headlights inventory correction, quitafter driving-frame fix) and resolved two open questions by analysis at 0e19e00. G001 3g: surf==2 is the steer=0 coast leaving the road at 4Monza first chicane (lap 533 m, offset 4.3 m > 3.2 m edge); the port surf_* column is per-wheel TERRAIN_SOUND_*; the live run545 excursion gives 4.06 m/s2 on grass vs 1.27-1.34 on road at the same speed -> AO2 drive check met, no defect, no §3e blocker; the §3.4 windows were off-road in the road arm (23-31/42 grass at 130->110, 34/46 at 120->100, 100->80 on the run-off). G002: lateral g is |ax| not ay, add surf==0 validity guard, place= now owned here, prerequisites updated. Mission queue: G003 first (stop port-only breadth after the in-flight TVR unit), AO2 offline closeout (HAT_VERSION bump, green rule, precedence, ground query, legal, HAT counts), G002 cornerdrive, reassessment choice.",
+        "surf==2 transient resolved; G001 3g + G002 fixes + mission queue committed at 0e19e00"
       ],
-      "closed": null,
-      "notes": [],
       "role": "planner",
       "started": "2026-12-21 02:21:06 +0000",
       "task": "Resolve the surf==2 transient by telemetry+AIW analysis; review G001 S3.4 windows and AM2 progress; update G001/G002 and the mission queue"
