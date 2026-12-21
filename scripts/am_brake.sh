@@ -44,6 +44,7 @@ COAST_GEAR=neutral   # neutral (T24) | ingear (T7) — in-gear keeps drivetrain 
 # which reaches gear 3 with 3 taps / gear 4 with 4; select explicitly per car and verify
 # logged gear stays the same through the measurement window (Guidance #32 trap).
 COAST_SHIFT_AT="10.0 12.5 15.0"
+WCOND=""             # empty = dry; e.g. 1.0 = full wet (autotest wcond=, AO4)
 TELMHZ=20            # telemread sample rate (20 default; set 5 for same-rate paired compare per #35)
 
 while [ $# -gt 0 ]; do
@@ -61,6 +62,7 @@ while [ $# -gt 0 ]; do
     --hz) TELMHZ="$2"; shift 2;;
     --veh) VEH="$2"; shift 2;;
     --track) TRACK="$2"; TRACK_COAST="$2"; shift 2;;
+    --wcond) WCOND="$2"; shift 2;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -85,6 +87,7 @@ for i in $(seq "$START" "$((START + N - 1))"); do
     echo "track=$TRACK"
     echo "veh=$VEH"
     echo "opponents=0"
+    if [ -n "$WCOND" ]; then echo "wcond=$WCOND"; fi
     echo "race"
     echo "drive"
     echo "rfmap"
@@ -112,9 +115,9 @@ for i in $(seq "$START" "$((START + N - 1))"); do
     fi
   } > "$RUN/autotest.txt"
   if [ "$MODE" = coast ]; then
-    say "port run $i: telemread + rfpc (coast: accel ${PRESS}+${HOLD}, release at $((PRESS + HOLD)), track $TRACK)"
+    say "port run $i: telemread + rfpc (coast: accel ${PRESS}+${HOLD}, release at $((PRESS + HOLD)), track $TRACK${WCOND:+, wcond $WCOND})"
   else
-    say "port run $i: telemread + rfpc (accel ${PRESS}+${HOLD}, brake ${BRAKE_AT}+${BRAKE_HOLD})"
+    say "port run $i: telemread + rfpc (accel ${PRESS}+${HOLD}, brake ${BRAKE_AT}+${BRAKE_HOLD}${WCOND:+, wcond $WCOND})"
   fi
   timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
   CSV="$OUT/telem.csv"
