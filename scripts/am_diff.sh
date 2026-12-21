@@ -972,6 +972,11 @@ PYEOF
       say "run $i: AI debug shots taken (ai0, ai1_after_m, ai2_after_i, ai3_after_i2)"
     fi
     if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
+      if [ -n "${ORIG_AI_PRE_A:-}" ]; then
+        # the AI may not launch a player car from a standstill in neutral: give it motion first
+        orig_key a "$ORIG_AI_PRE_A"; sleep 1
+        say "run $i: pre-launch A ${ORIG_AI_PRE_A}s done before the AI toggle"
+      fi
       for _k in $(seq 1 "${ORIG_AI_PRESSES:-1}"); do orig_key i 0.2; sleep 3; done  # Control - Toggle AI Control = (0, 23)
       say "run $i: AI control toggled - waiting ${ORIG_AI_FINISH_WAIT:-240}s for the race to finish"
       sleep "${ORIG_AI_FINISH_WAIT:-240}"
