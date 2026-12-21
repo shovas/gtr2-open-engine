@@ -103,8 +103,9 @@ for i in $(seq "$START" "$((START + N - 1))"); do
     # GT cars may not auto-upshift in the default port config; ensure gears engage.
     # Shift schedule is explicit (default 3 taps) — verify logged gear is constant through the
     # measurement window; a 4th tap can move a car into a higher gear (Guidance #32 trap).
-    # Applied for ingear coast and for brake mode (brake mode needs motion too).
-    if { [ "$MODE" = coast ] && [ "$COAST_GEAR" = ingear ]; } || [ "$MODE" = brake ]; then
+    # Applied for all modes that need acceleration (brake, ingear coast, neutral coast).
+    # Neutral coast still shifts to neutral at NEU_AT after accel.
+    if [ "$MODE" = brake ] || [ "$MODE" = coast ]; then
       for _sat in $COAST_SHIFT_AT; do
         echo "cmd=Shift_Up@${_sat}+0.2"
       done
