@@ -200,3 +200,9 @@ Every captured original file has `Penalty=0`, so its meaning is unobserved. What
 - the multiplayer ballast, written in the XML as `<PenaltyMass>` (`game/results.c:682`).
 
 So `Penalty` could be a penalty time (seconds), a count/type, or the ballast - the name is ambiguous and none is evidenced. The writer keeps 0, which matches every original sample. Settling it needs an ORIGINAL race with a penalty (e.g. a deliberate cut) that reaches the results page - a dedicated experiment, not a guess.
+
+### Penalty experiment (run 205): stays 0
+
+Deliberate off-track excursion (A + full left off the road), then Autopilot finished the 6-lap race and the CONTINUE route wrote the final file: `Penalty=0` again (LapDistanceTravelled 4892.466309, BestLap 1:56.118, RaceTime 0:11:46.943).
+
+So the field is 0 even after an off-track excursion in a finished original race - either the game issued no penalty, the field is not a penalty time, or a single cut is not enough. It stays unobserved non-zero; the port keeps 0 (as every sample shows).
