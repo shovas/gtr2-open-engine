@@ -43,7 +43,7 @@ def load(path):
     return pts
 
 
-def main(paths, hold, vmin):
+def main(paths, hold, vmin, bin_by):
     series = {}
     for path in paths:
         pts = load(path)
@@ -65,23 +65,39 @@ def main(paths, hold, vmin):
             print(f"  {p['et'] - t0:6.2f} {p['v'] * 3.6:6.1f} {p['steer']:6.2f} {p['ax']:+7.3f} {p['hr']:+7.3f}")
     names = list(series)
     if len(names) >= 2:
-        print("\nspeed bins: mean |steer| / mean |lat_hr| / mean |ax| per engine")
-        print(f"{'km/h':>10} " + " ".join(f"{n[:14]:>14}" for n in names))
-        for lo in range(20, 160, 10):
-            cells = []
-            for n in names:
-                s = [p for p in series[n] if lo <= p['v'] * 3.6 < lo + 10]
-                if s:
-                    cells.append(f"{sum(abs(p['steer']) for p in s) / len(s):.2f}/"
-                                 f"{sum(abs(p['hr']) for p in s) / len(s):.2f}/"
-                                 f"{sum(abs(p['ax']) for p in s) / len(s):.2f}")
-                else:
-                    cells.append("-")
-            print(f"{lo:4d}-{lo + 10:<5d} " + " ".join(f"{c:>14}" for c in cells))
+        if bin_by == 'steer':
+            print("\nsteer bins: mean km/h / mean |lat_hr| / mean |ax| per engine")
+            print(f"{'|steer|':>10} " + " ".join(f"{n[:14]:>14}" for n in names))
+            edges = [i / 10.0 for i in range(0, 11)]
+            for lo, hi in zip(edges, edges[1:]):
+                cells = []
+                for n in names:
+                    s = [p for p in series[n] if lo <= abs(p['steer']) < hi]
+                    if s:
+                        cells.append(f"{sum(p['v'] for p in s) / len(s) * 3.6:.0f}/"
+                                     f"{sum(abs(p['hr']) for p in s) / len(s):.2f}/"
+                                     f"{sum(abs(p['ax']) for p in s) / len(s):.2f}")
+                    else:
+                        cells.append("-")
+                print(f"{lo:4.1f}-{hi:<5.1f} " + " ".join(f"{c:>14}" for c in cells))
+        else:
+            print("\nspeed bins: mean |steer| / mean |lat_hr| / mean |ax| per engine")
+            print(f"{'km/h':>10} " + " ".join(f"{n[:14]:>14}" for n in names))
+            for lo in range(20, 160, 10):
+                cells = []
+                for n in names:
+                    s = [p for p in series[n] if lo <= p['v'] * 3.6 < lo + 10]
+                    if s:
+                        cells.append(f"{sum(abs(p['steer']) for p in s) / len(s):.2f}/"
+                                     f"{sum(abs(p['hr']) for p in s) / len(s):.2f}/"
+                                     f"{sum(abs(p['ax']) for p in s) / len(s):.2f}")
+                    else:
+                        cells.append("-")
+                print(f"{lo:4d}-{lo + 10:<5d} " + " ".join(f"{c:>14}" for c in cells))
 
 
 if __name__ == '__main__':
-    hold, vmin = 3.0, 55.0
+    hold, vmin, bin_by = 3.0, 55.0, 'speed'
     args = sys.argv[1:]
     while args and args[0].startswith('--'):
         k, v = args[0][2:].split('=', 1)
@@ -89,7 +105,9 @@ if __name__ == '__main__':
             hold = float(v)
         elif k == 'vmin':
             vmin = float(v)
+        elif k == 'bin':
+            bin_by = v
         else:
             sys.exit(f"unknown option --{k}")
         args = args[1:]
-    main(args, hold, vmin)
+    main(args, hold, vmin, bin_by)
