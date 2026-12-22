@@ -178,3 +178,29 @@ throttle state or hold:
   shift toward positive slip when coasting (original -4.9 -> -0.6/-0.9, port -6.5 -> +1.5/+1.8).
 - A right-turn pair (the other side leaves ~6 m) is the next test of whether a steady window
   is obtainable at all; `ORIG_CORNER_KEY=right` added for it.
+
+## Right-turn pair: a steady full-lock window, and path g matches (2026-12-22)
+
+Turning RIGHT (the side with ~6 m of margin) finally gives a usable window: `ORIG_CORNER_KEY=right`,
+original runs 211-212 (K=0.15, Left/Right 2 s, A held), matched port runs 15-16
+(`cornerdrive=4,60,1.0,+1.0,2.5,2,1,0.15`). Whole-window Kasa circle fit over the all-dry
+full-lock samples at >=70 km/h:
+
+| side | run | n | v km/h | R m | path g | map ax g | slip deg |
+|---|---|---:|---:|---:|---:|---:|---:|
+| original | 211 | 18 | 79.9 | 38.68 | 1.297 | -1.229 | +4.6 |
+| original | 212 | 19 | 82.2 | 40.97 | 1.297 | -1.227 | +4.5 |
+| port | 15 | 6 | 78.3 | 37.91 | 1.272 | -1.094 | +6.0 |
+| port | 16 | 9 | 78.7 | 37.56 | 1.297 | -1.104 | +6.4 |
+
+- **Path lateral g agrees within ~2 %** (original 1.297 both, port 1.272 / 1.297) at matched
+  speed and full lock. The earlier "port ~10 % tighter path / +8 % path g" reading rested on
+  the original's LEFT-turn windows of 4-5 samples over 0.2 s; the right-turn windows are 18-19
+  samples over ~0.9 s. This supersedes that reading on reliability, not by contradicting the
+  raw left-turn fits.
+- **Measured slip: port ~6.2 deg vs original ~4.6 deg** - the port's body slip is ~1.6 deg
+  larger, the one remaining behavioural difference in this pair.
+- **Map ax: port ~1.10 g vs original ~1.23 g** (-10 %), the documented estimator window lag
+  (the original writes the game's instantaneous mLocalAccel).
+- No grip verdict yet (n=2 per side, one track point), but the direction is now "equal path
+  force, slightly more slip in the port", not "port carries more lateral g".

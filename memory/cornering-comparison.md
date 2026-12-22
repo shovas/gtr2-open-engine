@@ -61,6 +61,11 @@
   note's "port 0.95*0.1 vs original 0.1" is wrong. Equal settings do not by themselves
   prove equal road-wheel angle at speed - log the rack/wheel angle if needed. (tested:
   PLR + spec)
+- **Right-turn full-lock pair (tested, 2026-12-22; the steady window):** turning right has
+  ~6 m of margin. Circle fit: path g original 1.297/1.297 g vs port 1.272/1.297 g (equal),
+  map ax original -1.23 vs port -1.10 (window lag), measured slip original +4.6/+4.5 vs port
+  +6.0/+6.4 deg (port ~1.6 deg more). This supersedes the "port ~10 % tighter path" reading on
+  reliability - that came from the original's 4-5 sample left-turn windows.
 - **Pinned repeat (cm5/cm6 at AIW 0):** no material change (map 1.101/1.072 g, path g
   1.29/1.27 g, R 37.1/37.2 m). Path point is not the cause. (tested)
 - **Linear-range pair (tested, 2026-12-22):** original runs 203-204 (K=0.05, Left at ~53 km/h)
