@@ -40,3 +40,14 @@ port 0.267 g (estimate) vs original 0.976 g (game value), at different speeds an
 The row's honest statement: the port corner arm has two internal readings (log heading-rate 0.661 g,
 map estimate 0.267 g) and the original has one (game localAccel 0.976 g); no cross-engine grip verdict
 is possible from these. Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/g002/port_mapax_n{1,2,3}.{csv,stdout}`.
+
+## Entry-speed extension (run port_e70_1)
+
+`cornerdrive=100,70,0.6,0.35,2`: entry 70.8 km/h at t 13.38, corner held to 15.20 (the 3 m guard). Window [14.13, 15.13]:
+
+| entry | log lat g (n) | map abs(ax) (n) | surf |
+|---:|---:|---:|---|
+| 50 km/h | 0.661 g (n=3 mean) | 0.267 g (n=3 mean) | clean |
+| 70 km/h | 0.964 g (5) | 0.742 g (20) | clean |
+
+The map estimate (a local-velocity difference) is much closer to the heading-rate lateral g at higher speed - its bias is speed-dependent, which is another reason not to compare the map column across engines without care.
