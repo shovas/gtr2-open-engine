@@ -89,3 +89,12 @@ INI  Slot000..006:  the same names in the same order
 ```
 
 So the port writes `[SlotNNN]` in the session's position order, the same order as the XML's Driver blocks. Whether the ORIGINAL puts the player first or lists by position is not known (its captured sample had one car) - recorded as the open question, not assumed.
+
+## RaceMode for qualifying/warm-up: not collected (3 attempts, 2026-12-21)
+
+Attempts with `ORIG_KEEP_Y=663` (keep the Sat-4pm qualifying row ticked) and `ORIG_TICK_Y=663` (click it back on; the harness knobs `a24b045`/`bb9ab43`, guard `34a0366`):
+- run190: monitor opened on 'qualifying 2' but the old guard aborted before entering;
+- run191: the game had persisted the weekend state - the kept row was already consumed and the session opened on 'race';
+- run192: row clicked ON yet the session still opened on 'race' (the weekend state machine is past qualifying).
+
+The entry-time `raceresults.txt` therefore only ever showed `RaceMode=3` (race) plus the dedicated-server sample's `5` (practice). The port writes 3 for race and 5 for the other kinds as a documented assumption until an original sample exists.
