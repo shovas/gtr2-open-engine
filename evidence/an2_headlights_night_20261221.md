@@ -27,3 +27,10 @@ The earlier runs were parked (the car was in neutral: with shift taps as in the 
 Result: **`prof lights: 0.00 beams/frame`** at the capture time and **no beam in the captured frame** (the road ahead is lit only by the ambient night lamps; the large red region is the car's hood - it appears identically in the daylight capture).
 
 So: the headlight control and the code path exist, but no beam geometry is drawn in this run at night while moving. This is a recorded open question (a possible AO gap in the beam path - e.g. a condition the car/camera does not meet), NOT a tuning decision, and not yet a defect claim.
+
+## Beam-path investigation (code + tooling reach)
+
+- The beam needs a valid car projector with a texture: `race_capture.c` calls `lights_car(...)` only if `spin_body_projector` returns one (valid + tex), and `lights_car` (lights.c) also drops a car whose `proj->fixed` says off. The projector comes from the loaded model's `SpinProjector`.
+- The model's lamps/projector report (`spin_survey_lamps`, "projector (not made) / at the nose / on the head lamps' faces") is only reachable through `matsurvey`, which in this GTR2 install answers "matsurvey: no catalog or no series" (GTR2 has no series catalog) - so the report cannot be produced this way.
+- The car's GEN/CAS are packed inside the vehicle `.GTR` archives (`03064_tex.gtr`, ...), so the headlight instances cannot be read directly without extracting them.
+- Net: whether the GT3's model provides a valid headlight projector is undetermined from outside; the 0-beams observation stays an open question (model/content condition vs port gap).
