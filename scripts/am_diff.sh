@@ -959,7 +959,12 @@ PYEOF
     sess=$(tesseract "$EV/original/run${i}_sessname.png" stdout --psm 7 2>/dev/null | tr '[:upper:]' '[:lower:]')
     say "run $i: monitor session name: '$sess'"
     case "$sess" in
-      *qualifying*|*practice*|*warmup*) fail "run $i: first session is '$sess' — unticks did not take";;
+      *qualifying*|*practice*|*warmup*)
+        if [ -n "${ORIG_KEEP_Y:-}" ]; then
+          say "run $i: first session '$sess' kept on purpose (ORIG_KEEP_Y)"
+        else
+          fail "run $i: first session is '$sess' — unticks did not take"
+        fi;;
       *race*) ;;
       *) say "run $i: WARNING session name unreadable — proceeding (sheet will show the truth)";;
     esac
