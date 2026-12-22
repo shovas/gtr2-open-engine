@@ -34,6 +34,7 @@ def load(path):
         r = by_t[et]
         out.append({'et': et, 'x': float(r['x']), 'z': float(r['z']), 'v': float(r['speed']),
                     'steer': float(r['steer']), 'ax': float(r['ax']) / 9.81,
+                    'slip': float(r['slip_deg']) if 'slip_deg' in r and r['slip_deg'] else None,
                     'dry': all(float(r[k]) == 0 for k in DRY)})
     return out
 
@@ -102,7 +103,7 @@ def main(paths, vmin, vmax, steer_min, hold, bin_by, lag):
             k = kin(pts, j)
             if k:
                 sel.append({'et': p['et'], 'v': p['v'], 'steer': p['steer'], 'ax': p['ax'],
-                            'path_g': k['path_g'], 'lat': k['lat_signed']})
+                            'path_g': k['path_g'], 'lat': k['lat_signed'], 'slip': p['slip']})
         series[name] = sel
         st = stats([p['ax'] for p in sel])
         sp = stats([p['path_g'] for p in sel])
@@ -112,6 +113,9 @@ def main(paths, vmin, vmax, steer_min, hold, bin_by, lag):
         print(f"{name}: n={st[0]} v={sum(p['v'] for p in sel) / len(sel) * 3.6:.1f} km/h "
               f"steer={sum(abs(p['steer']) for p in sel) / len(sel):.2f} "
               f"path_g={sp[1]:.3f} g  map_ax={st[1]:+.3f} g (sd {st[2]:.3f})  map/path={st[1] / sp[1] if sp[1] else 0:+.3f}")
+        sl = [p['slip'] for p in sel if p['slip'] is not None]
+        if sl:
+            print(f"  slip: mean {sum(sl) / len(sl):+.1f} deg (n={len(sl)}, {min(sl):+.1f}..{max(sl):+.1f})")
         if lag:
             best = None
             for tau10 in range(-30, 31):
