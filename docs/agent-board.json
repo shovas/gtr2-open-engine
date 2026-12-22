@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 66,
+  "revision": 67,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -86,6 +86,37 @@
       "role": "worker",
       "started": "2026-12-20 02:27:55 +0000",
       "task": "Complete Open-GTR2 MACP migration"
+    },
+    "macp-removal-20261222": {
+      "claims": [
+        "AGENTS.md",
+        "WISDOM.md",
+        "docs/MISSION.md",
+        "docs/AGENT_EXECUTION_DISCIPLINE.md",
+        "docs/multi-agent-protocol.md",
+        "docs/agent-board.md",
+        "docs/agent-board-archive-20261219.md",
+        "docs/MACP_MIGRATION_PLAN.md",
+        "docs/planner-guidance/README.md",
+        "docs/planner-guidance/G001-20261219-ao2-material-classification.md",
+        "docs/planner-guidance/G002-20261220-cornering-grip-row.md",
+        "docs/planner-guidance/G003-20261220-original-harness-engine-start.md",
+        "docs/planner-guidance/G004-20261221-an2-results-format.md",
+        "docs/experiment-records/README.md",
+        "knowledge/INDEX.md",
+        "knowledge/CHANGELOG.md",
+        "knowledge/topics/gtr2-ground-hat.md",
+        "macp_board.py",
+        "tests/test_macp_board.py",
+        "tests/test_planner_guidance.py"
+      ],
+      "closed": null,
+      "notes": [
+        "No other open sessions were present at task start. Scope: preserve active G002/G004 instructions and evidence, then remove protocol artifacts; targeted documentation/link/reference verification only."
+      ],
+      "role": "planner",
+      "started": "2026-12-22 16:06:30 +0000",
+      "task": "Remove MACP references and machinery from current project state"
     },
     "planner-ao2-g001-20261219": {
       "claims": [],
