@@ -1,4 +1,4 @@
-# T15 runs — the player-side pit (M4 follow-up, guidance #15.3/#9.1), five iterations, the verdict
+# T15 runs — the player-side pit (M4 follow-up, earlier review note), five iterations, the verdict
 
 Question: is T5's clobber a harness limit / state-ownership issue / sync defect / real
 player-pit defect, and can a real player stop be exercised without the AI takeover?

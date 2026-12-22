@@ -93,7 +93,7 @@ RaceTime=0:11:48.868
   non-zero; the entry-time header-only write the original does at session entry (the port writes at
   close only); dedicated-server format.
 
-## Reference evidence (read-only, local; Planner 2026-12-21)
+## Reference evidence (read-only, local; checked 2026-12-21)
 
 - The local reference tools (`/home/agentshare/gtr2-agent-tools`) record a finished 3-lap solo Imola
   race driven by the autopilot: `docs/analog-driving.md` 2026-11-23 12:51 (`gtr2-ai-benchmark.py`:

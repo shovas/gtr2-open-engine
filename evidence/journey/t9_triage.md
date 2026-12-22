@@ -57,7 +57,7 @@ sector stations? the plane's geometry for the JN-variant pack? a scan bound?).
 M5's completing run (the tyre-stop XML) is blocked behind a race that can finish only if
 laps count; a lap that never counts is either a **port bug** (fix → M5 unblocked) or a
 content/layout fact (record → M5's config changes). Either way the finding stands on its own
-as a candidate engine deficiency (guidance #12.1: it outranks polishing M5).
+as a candidate engine deficiency (earlier review note: it outranks polishing M5).
 
 ## ROOT CAUSE (2026-12-17 10:38) — confirmed by instrumentation + file evidence
 
@@ -164,7 +164,7 @@ the keep-condition change only adds requests where none were kept before.
 The `t9probe:` lines are temporary triage instrumentation (removed after this verification);
 the `scan tested/…/trig_hit` counters ride the existing `ai aiw:` note permanently.
 
-## Regression tier (reviews #13.1, #14.1, guidance #15.2) — ALL GREEN (2026-12-17 12:33, unit T12)
+## Regression tier (reviews #13.1, #14.1, earlier review note) — ALL GREEN (2026-12-17 12:33, unit T12)
 
 | Check | Evidence | Verdict |
 |---|---|---|

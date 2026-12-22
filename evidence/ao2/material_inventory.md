@@ -4,7 +4,7 @@ Method: parsed `GMOTORMAS10` directory member names from all `.gtr` files under
 `/tmp/open-gtr2/game-installs/GTR2Steam/GameData/Locations/` (read-only).
 This is a **member-name inventory** (GMT/texture/object names as stored in MAS),
 NOT the GMT-internal material-name parse from `gmtsurvey` (that requires a runtime port load).
-It is sufficient to show real surface-name families exist; G001 §3.1 gmtsurvey-census form can be produced when a runtime pass is authorized.
+It is sufficient to show real surface-name families exist; AO2 §3.1 gmtsurvey-census form can be produced when a runtime pass is authorized.
 
 Location dirs: 17 (Anderstorp, Barcelona, Brno, Donington, Dubai, Enna, Estoril, HAT_Dedicated, Hockenheim, Imola, Magny-Cours, Monza, Oschersleben, Spa, Valencia, Zhuhai, shared)
 Total .gtr files: 84

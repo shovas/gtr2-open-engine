@@ -2,7 +2,7 @@
 
 **Subject:** how the original GTR2 (ISI/SimBin 2006) selects the player's car for a session,
 why automation lands on the `2003 SafetyCar`, and how the port's harness selects an ordinary
-GT car with a runtime identity assert. Consolidated for guidance #15.5 (T21, 2026-12-18);
+GT car with a runtime identity assert. Consolidated during T21 (2026-12-18);
 the underlying facts were established by T2 (the profile pair), T7/T17 (the Restart crash and
 its bisect) and T17's fix stack (the working automated path).
 
@@ -14,7 +14,7 @@ its bisect) and T17's fix stack (the working automated path).
    `2003 SafetyCar` + `Driver Name="Safety Marshal"` (T2 attempt 1: run13 edited only the car,
    the game restored the pair; `GAMEDATA/TEAMS/TRACKVEHICLES/SAFETYCAR/SAFETYCAR.CAR` in
    `vehicledata.spt` is the third independent source recording the session's car —
-   board T2 record, 2026-12-17 00:01).
+   the session evidence, 2026-12-17 00:01).
 2. **Editing both keys makes the pair stick.** With `Driver=` read from the target `.car`
    (e.g. `Renato Premoli` for the SafetyCar) the pair stays consistent and the selection
    survives the session (T2's follow-up; runs13–15 re-run).
@@ -83,6 +83,6 @@ unobserved in our runs.
 
 - `knowledge/topics/gtr2-binary-reverse.md` — the Restart crash RE (offsets, dumps, bisect).
 - `knowledge/topics/gtr2-shared-telemetry.md` — `vehicleName`, the identity read, telemread.
-- Board: T2 (the pair), T17 (the fix stack + the GT runs), T21 (this record + the meta block).
+- Related runs: T2 (the pair), T17 (the fix stack + the GT runs), T21 (this record + the meta block).
 - `scripts/am_diff.sh` — the fix stack, `--veh`/`--veh-name`, the identity assert, the meta block.
-- Evidence: `evidence/am_brake/t17_preregister.md`, `evidence/telemetry/cartab_*`, board T2.
+- Evidence: `evidence/am_brake/t17_preregister.md`, `evidence/telemetry/cartab_*`, and the T2 session notes.

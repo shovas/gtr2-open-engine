@@ -457,7 +457,7 @@ With the cause named (rule 1) and the fix verified on pinned conditions (rule 2)
 pre-registration outcome is **"cause + fix"** — pending: the original-side parity note
 (rule 3: bounded — the original's `spec_controle_ia` behavior for the player's car in a
 non-race green is the reference; the original's Monza attrition remains unmeasured) and the
-planner's review.
+analysis's review.
 
 ## Review #24.2 — the GTR2 normal gate (04:14 host): PASS 3/3
 
@@ -516,7 +516,7 @@ therefore approximated by the grip-used quantity with an observed match, not a l
 the source, the clamp and the calibration are recorded here. Both T3 rfmap follow-ups are
 now closed (surfaceType closed-with-finding above; gripFract calibrated here).
 
-## Calibration wording correction (planner note 04:38 — accepted)
+## Calibration wording correction (Review note 04:38 — accepted)
 
 The "observed match" phrasing above overclaims the corner. Stated with an explicit tolerance
 on the 0–1 scale:

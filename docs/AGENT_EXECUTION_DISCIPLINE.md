@@ -9,7 +9,7 @@ Concretely, in this repository:
 - **Where knowledge lives:** objective, gates and evidenced state in `docs/MISSION.md`; topic *and document* lookup from `knowledge/INDEX.md` into `knowledge/topics/` and (via its repository-documentation map) `docs/` and the root files; run logs and measurements in the evidence directory named by `docs/MISSION.md` (machine-local, deliberately not committed); prior decisions in the git history. Consult these before investigating (section 4).
 - **What counts as evidence:** reproducible command output, test results, or file contents, cited by the command or path that produced them. Facts, hypotheses and assumptions stay labelled as such (sections 6 and 12).
 - **Blockers:** escalate to the user with the evidence and the realistic options rather than working around them. An external/manual blocker is recorded in `docs/MISSION.md`, never silently absorbed (section 11).
-- **Independent review:** a separate agent or session with a fresh context counts as independent (section 9). Brief it with the objective, the current state and raw measurements — not with your conclusions — and let it disagree.
+- **Independent review:** a separate session with a fresh context counts as independent (section 9). Brief the reviewer with the objective, current state, and raw measurements — not your conclusions — and let it disagree.
 
 ## 1. Fundamental Principle
 
@@ -49,7 +49,7 @@ Ask yourself:
 - Is my current approach producing meaningful progress?
 - Have I overlooked a simpler or fundamentally different approach?
 - Has this problem already been solved or investigated?
-- What would an independent agent reviewing my work recommend?
+- What would an independent reviewer recommend?
 - Given everything I now know, would I choose this approach if starting from scratch?
 
 If the answer to the final question is no, seriously consider changing direction.
@@ -128,7 +128,7 @@ Evaluate:
 
 Distinguish between verified facts, plausible hypotheses, assumptions, and unresolved questions.
 
-Self-review is useful but is not equivalent to genuinely independent review. Where independent agents are available, use them when warranted.
+Self-review is useful but is not equivalent to genuinely independent review. Where a separate fresh-context review is available, use it when warranted.
 
 ## 7. Treat Plans as Living Documents
 
@@ -170,7 +170,7 @@ Continuously ask whether there is a more valuable use of your remaining time and
 
 ## 9. Independent Review and Supervised Autonomy
 
-When available, use a separate agent operating with an independent context to review progress, challenge assumptions, and recommend strategic changes.
+When a separate session with an independent context is available, use it to review progress, challenge assumptions, and recommend strategic changes.
 
 The independent reviewer should have access to:
 
@@ -198,7 +198,7 @@ Appropriate triggers include:
 
 Allow productive execution to continue uninterrupted. Intervene when the evidence indicates that intervention would be beneficial.
 
-If independent review is unavailable, perform a structured strategic reassessment yourself. Do not claim that an independent review occurred.
+If a fresh-context review is unavailable, perform a structured strategic reassessment yourself. Do not claim that an independent review occurred.
 
 The objective is supervised, adaptive autonomy rather than either continuous micromanagement or unrestricted execution.
 

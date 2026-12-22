@@ -1,6 +1,6 @@
 # AM2 Row 2 (T6) — braking 100→0 protocol and triage record
 
-Host clock 2026-12-17, `-0500`. Method (pre-registered on the board at declaration, then
+Host clock 2026-12-17, `-0500`. Method (pre-registered in the run note at declaration, then
 refined twice with evidence — each change below is a triage, not a tuning of the numbers):
 
 **Measurement (unchanged through all batches):** the rfmap shared-memory map (T3's writer)

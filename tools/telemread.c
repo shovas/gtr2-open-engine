@@ -64,14 +64,14 @@ int main(int argc, char **argv) {
     if (!h) die("no $rFactorShared$ map (plugin not loaded?)");
     if (!s) die("MapViewOfFile");
     Sleep(500);   /* let the first full update land */
-    /* round-trip layout assertion (planner review #5): the compiled offsets must be the spec's */
+    /* round-trip layout assertion (layout review): the compiled offsets must be the spec's */
     fprintf(stderr, "telemread: layout sizeof=%u veh_size=%u track@%u speed@%u gear@%u vehicle@%u (spec 39647/304/76/236/240/735)\n",
         (unsigned)sizeof(rfShared), (unsigned)sizeof(rfVehicleInfo),
         (unsigned)offsetof(rfShared, trackName), (unsigned)offsetof(rfShared, speed),
         (unsigned)offsetof(rfShared, gear), (unsigned)offsetof(rfShared, vehicle));
     fprintf(stderr, "telemread: mapped+filled, track=%.64s vehicle=%.64s\n", s->trackName, s->vehicleName);
     /* --vehicles: the per-vehicle identity entries — the authoritative car identification
-     * (Guidance #3.1: the top-level vehicleName alone is not enough; the player's car is the
+     * (Telemetry identity note: the top-level vehicleName alone is not enough; the player's car is the
      * entry with control==0 / isPlayer, plus the top-level plrFileName). */
     if (show_veh) {
         long n = s->numVehicles;

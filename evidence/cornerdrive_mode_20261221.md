@@ -1,4 +1,4 @@
-# G002: cornerdrive mode implemented (port tool, 2026-12-21)
+# cornering: cornerdrive mode implemented (port tool, 2026-12-21)
 
 `cornerdrive=K,ENTRY_KMH,THROTTLE,STEER,HOLD[,T[,GEAR]]` in `game/main_drive_tests.c` (+ parser in
 `main_autotest_read.c`, call in `main_drive.c`, externs in `main_internal.h`).
@@ -28,4 +28,4 @@
 ## Status
 
 Functional; test 8 is the first sustained-corner log. Raw:
-`${TMPDIR:-/tmp}/open-gtr2/evidence/g002/cornerdrive_test{1..8}.stdout`.
+the eight `cornerdrive_test` stdout files (scratch outputs, not retained here).

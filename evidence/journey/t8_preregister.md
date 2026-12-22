@@ -1,7 +1,7 @@
 # T8 (M5) pre-registration — what proves the rain-tyre decision changed stops/grip
 
 Recorded 2026-12-17 07:39 host, **while the wet run is in flight and before its results are
-read** (planner guidance #11.2). Run: `dist/rfpc/run/m5_wet` — `journey`, `sesmins=0.5`,
+read** (analysis earlier review note). Run: `dist/rfpc/run/m5_wet` — `journey`, `sesmins=0.5`,
 `laps=3`, `opponents=6`, `weather=3` (Monsoon), `wseed=0x20261217` (fixed), `timescale=10`
 (the weather evolves 10×), `tyrelist`, `carlog`; **no `forcepit`** (the forcepit gate makes
 the forced tests word-gated — this run's stops must be NATURAL).

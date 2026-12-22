@@ -1,13 +1,13 @@
 # T21 pre-registration — the representative GT car: the fallback record + the per-experiment metadata
 
-**Unit:** guidance #15.5's remainder, queued by #25.3 ("the queue returns to guidance #15").
-**Declared:** 2026-12-18 09:43 host (worker, on the recurring prompt; no new planner guidance).
+**Unit:** earlier review note's remainder, queued by #25.3 ("the queue returns to earlier review note").
+**Declared:** 2026-12-18 09:43 host (implementation, on the recurring prompt; no new analysis guidance).
 
 ## What #15.5 asks and what already exists
 
 | #15.5 clause | state before this unit |
 |---|---|
-| why the original falls back to the SafetyCar (series/class filters, championship, profile, CAR-tab, runtime) | the facts exist but SCATTERED: T2's board record (the `[ DRIVER ]` pair revert), `gtr2-binary-reverse.md` (the `PlayerFile::Restart` NULL crash + the bisect matrix), `gtr2-shared-telemetry.md` (the identity field) — no single record with each candidate's evidence status |
+| why the original falls back to the SafetyCar (series/class filters, championship, profile, CAR-tab, runtime) | the facts exist but SCATTERED: T2's evidence note (the `[ DRIVER ]` pair revert), `gtr2-binary-reverse.md` (the `PlayerFile::Restart` NULL crash + the bisect matrix), `gtr2-shared-telemetry.md` (the identity field) — no single record with each candidate's evidence status |
 | automate one ordinary GT car with a runtime identity assert | **DONE de facto**: `am_diff.sh`'s fix stack races `03064_NGT_PORSCHE_GT3.car` both sides (T17's 8 valid original runs) and asserts at runtime — `--veh-name` fails on mismatch, `control=0` always asserted (line ~691); T17 recorded `identity: vehicle='Porsche GT3-RS' class='FULL, 2003, NG_2003, 996GT3-RS,'` |
 | record vehicle/track/config/assists/setup/initial conditions per experiment | **GAP**: a run's `result.txt` carries identity + track + mode + the sheet metadata, not the assists/setup/initial block |
 

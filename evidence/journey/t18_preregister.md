@@ -1,6 +1,6 @@
 # T18 pre-registration — the both-covered launch mechanism
 
-Recorded 2026-12-18 00:49 host, **before any T18 measurement** (planner guidance #23.2).
+Recorded 2026-12-18 00:49 host, **before any T18 measurement** (analysis earlier review note).
 Context: `evidence/journey/t16_runs.md` (the coverage alignment passed its three coverage
 checks and was reverted because the >50 m launches persist), `evidence/journey/t13_runs.md`
 (the mosaic verdict — now corrected: it explains the flip walks, not the launches), the
@@ -33,7 +33,7 @@ conditions (fps, sim duration, build).
    takeoff (the `aitoggle:` lines carry sw/thr/brk; the shared map has the per-car inputs) —
    e.g. a full-lock steer at speed tipping the car.
 
-## The measurement (guidance #23.2)
+## The measurement (earlier review note)
 
 At **one launch origin** (candidate: the start-straight site (268–322, −333..−365) — present
 in both runs, both-covered, hit by three cars), capture the launching car's **initial

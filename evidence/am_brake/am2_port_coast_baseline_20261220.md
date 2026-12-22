@@ -19,7 +19,7 @@ Source: clean road runs (same harness/settings).
 
 ## Lower windows (surf-mixed, not promoted)
 
-130->110 and 120->100 sample extractions show mixed surf values (right-side surf==2.0 present in large fractions; e.g. run500 23/42 and 36/46 samples). Per G001, surf==2 is **not** material attribution (can occur on-track), so this is not proof of off-road excursion; but it means the windows are not clean-surface-confirmed. Lower-window decel numbers omitted as baseline.
+130->110 and 120->100 sample extractions show mixed surf values (right-side surf==2.0 present in large fractions; e.g. run500 23/42 and 36/46 samples). Per AO2, surf==2 is **not** material attribution (can occur on-track), so this is not proof of off-road excursion; but it means the windows are not clean-surface-confirmed. Lower-window decel numbers omitted as baseline.
 
 100->80 also noisy.
 

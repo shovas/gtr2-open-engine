@@ -49,7 +49,7 @@ Harness fixed per #29 (`b57d190`, `8ab3125`, `5d35921`): Shift Mode=3 + Manual S
 
 **Geometric constraint (original, Monza, pure neutral):** neutral decel is ~5.8 km/h/s (port) so 165->145 takes ~3.3 s ≈ 133 m, plus ~44 m to reach 165 from the 172 km/h peak = ~177 m from peak. T7 notes peak lands ~210 m from grid and the pit-entry wall is at ~341 m; in-gear completed 36 m before the wall, but neutral needs ~46 m more and the original's grid-yaw drift (T7 measured) carries it into the pit-entry wall right at ~145 km/h. The port completes 165->145 on Monza (different line) — confirmed by raw data (run4/5/8 gear0/thr0 clean, 3.329/3.327/3.323 s by direct crossing).
 
-**Amendment candidates (planner decision required; NOT pre-reg):** shorter windows that fit the original on Monza (from raw, direct crossing, gear0/thr0 checked):
+**Amendment candidates (analysis decision required; NOT pre-reg):** shorter windows that fit the original on Monza (from raw, direct crossing, gear0/thr0 checked):
 - original run28 (pure neutral, valid): 165->150 = 2.401 s (n=49, gear0=True), 165->155 = 1.571 s (n=32, gear0=True).
 - original run27 (contaminated at top, reference only): 165->150 = 2.336 s (gear0=False).
 - port run4/5/8 (pure neutral, valid): 165->150 = 2.639/2.645/2.648 s (mean 2.644 s); 165->155 = 1.718/1.721/1.721 s (mean 1.720 s).

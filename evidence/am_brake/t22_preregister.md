@@ -1,13 +1,13 @@
 # T22 pre-registration — fixed-gear rolling accel: does the 0-100 delta live in the powertrain?
 
-**Unit:** guidance #15.4's first discriminative experiment, directed by review #27.2.
-**Declared:** 2026-12-18 10:06 host (worker, on the recurring prompt; no new planner guidance).
+**Unit:** earlier review note's first discriminative experiment, directed by review #27.2.
+**Declared:** 2026-12-18 10:06 host (implementation, on the recurring prompt; no new analysis guidance).
 
 ## The question (given the three known deltas)
 
 The existing deltas: brake ~9 % stronger (T6), coast ~5 % lower resistance (T7),
 0-100 ~4 % quicker (M2/T1 — **car-mismatched**: the port raced the 996 GT3 RS, the original
-the SafetyCar, flagged at board line 141). A standing-start 0-100 conflates the launch
+the SafetyCar, flagged at earlier run note). A standing-start 0-100 conflates the launch
 (clutch/tyre slip), the shifts and the in-gear torque. **A single-gear (rolling) pull
 isolates the powertrain** (the engine torque curve × the final drive) from brake, drag and
 shift artifacts: if the delta persists inside one gear it is the powertrain; if it vanishes,
@@ -49,7 +49,7 @@ it was the launch/shifts.
 ## Standing rules (from #15.4 / #27)
 
 No tuning from this row; the result is attributed, not corrected. The mismatched 0-100 delta
-is superseded (not "fixed") by a valid matched in-gear measurement — board line 141's
+is superseded (not "fixed") by a valid matched in-gear measurement — earlier run note's
 warning is honoured. The brake/coast deltas are context, not re-measured. Record
 vehicle/track/assists/setup/initial conditions via the new `meta:` block on any NEW run.
 
@@ -75,7 +75,7 @@ correctly rejected); gear 2 has no valid original window (0.79 s < 1.0 s)):
 **Attribution (honest scope):** the matched single-gear pulls show the powertrain within
 noise of parity, so the standing-start "+4 % quicker" cannot be a torque-curve/final-drive
 effect. Its remaining explanations are the **launch/shifts** and/or the **car mismatch**
-(board line 141: that delta compared the port's 996 GT3 RS against the original's
+(earlier run note: that delta compared the port's 996 GT3 RS against the original's
 SafetyCar) — this experiment does NOT separate those two; it supersedes the mismatched
 standing-start delta as the accel reference (per the pre-registration's standing rules)
 rather than "fixing" it. Side notes: the port's gear-3 spread is 6× tighter than the

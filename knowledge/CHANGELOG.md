@@ -1,54 +1,5 @@
 # Knowledge Changelog
 
-## 2026-12-19 23:30:00 -0500
-
-- Second and third MACP passes found five protocol-to-runtime gaps: the board
-  JSON was listed as claimable despite helper-enforced exclusion; the helper
-  requires a different session ID without verifying fresh reviewer context;
-  the project map named deployment-specific automation capabilities; the
-  anti-pattern list contradicted permitted parallel runtime slots; and the
-  evidence section called for unrelated index/manifest updates. The protocol
-  now aligns those rules with the helper, project-wide job cap, and impacted-doc
-  policy. The migration plan records the findings.
-
-- The final pass found that helper session IDs and roles are caller-supplied,
-  so board checks are not authentication or a security boundary. The protocol
-  now states that MACP is cooperative bookkeeping and must not protect secrets
-  or substitute for repository/platform access controls.
-
-- Final lifecycle review found sole-agent mode was triggered by absence of
-  claims, overlooking other open sessions with no claimed files. It now keys
-  off open sessions and states that stale sessions do not expire automatically.
-
-- Final source-contract review found that dirty-WIP adoption could proceed
-  solely because an owner's claim was absent or released. The protocol now
-  requires explicit owner handoff or user-directed reassignment before another
-  agent claims and changes that work.
-
-## 2026-12-19 23:10:00 -0500
-
-- Follow-up MACP review restored the full Planner-guidance metadata contract
-  and added checks that guidance files, statuses, links, and index rows agree.
-  Added a Planner/Reviewer-only helper operation for cited scenario budgets,
-  with limits protected against lowering below used or reserved attempts.
-  Distinct scenarios can reserve concurrently, and runtime lock keys are now
-  globally unique across RF1 and GTR2 slots. The experiment-record README again
-  specifies source naming and one-writer/evidence rules; the AGENTS pointer
-  directly identifies the current mission. The source binding protocol remains
-  absent from the supplied bundle, so exact source-to-source comparison is
-  still unavailable. All 47 targeted MACP tests pass, and the helper's
-  validate/pending/doctor checks report a healthy board.
-
-## 2026-12-19 21:29:10 -0500
-
-- Migrated the MACP reference from a Markdown-only live board to a helper-validated
-  schema-3 JSON board while preserving the prior board history as an archive.
-  Added the project-specific Planner guidance index, bounded experiment-record
-  practice, and the Worker–Planner blocker/bump lifecycle. The supplied source
-  bundle did not include its referenced standalone protocol file, so the local
-  protocol was adapted from the adoption prompt's explicit invariants; no
-  source-to-source equivalence check is claimed.
-
 ## 2026-12-17 08:53:00 -0500
 
 - **Unit T8 — M5 wet journey: PARTIAL 3/4, M5 not claimed (the blocker recorded as the card
@@ -214,7 +165,7 @@
 
 ## 2026-12-16 23:40:00 -0500
 
-- **Telemetry PoC part 1 complete + M2 car identity settled (Guidance #2.1/#3.1/#4).** New
+- **Telemetry PoC part 1 complete + M2 car identity settled (T2/T3 evidence).** New
   topic **`topics/gtr2-shared-telemetry.md`** (+ INDEX row): the shipped
   `Plugins/rFactorSharedMemoryMap.dll` = dallongo/rFactorSharedMemoryMap **v2.0.0.0** (PE
   TimeDateStamp 2016-05-12, commit `93f68e2`), mapping `$rFactorShared$`, pack(1),

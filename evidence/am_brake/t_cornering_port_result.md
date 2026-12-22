@@ -1,6 +1,6 @@
-# G002 cornering row, port arm: result (2026-12-21)
+# cornering cornering row, port arm: result (2026-12-21)
 
-Against the pre-registration (`t_g002_preregister.md`), n=3 runs of
+Against the pre-registration (`t_cornering_preregister.md`), n=3 runs of
 `cornerdrive=100,50,0.6,0.35,2` on 4Imol, 03064_NGT_PORSCHE_GT3.
 
 | run | corner window | lines | end speed | mean lat g (last 1 s) | surf != DRY |
@@ -16,5 +16,5 @@ Against the pre-registration (`t_g002_preregister.md`), n=3 runs of
 - Matches the pre-registered expectation (~0.7-0.8 g; lat g rising as speed builds at constant steer).
 
 This is the port arm only. The row's original arm needs the original-side cornerdrive equivalent
-(key-based steer hold through am_diff), a following unit; G003 F0 unblocked original runs.
-Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/g002/measure_n{1,2,3}.stdout`.
+(key-based steer hold through am_diff), a following unit; F0 unblocked original runs.
+Raw: the `measure_n1`–`measure_n3` scratch outputs (not retained here).

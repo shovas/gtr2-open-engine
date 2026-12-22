@@ -1,4 +1,4 @@
-# G001 §3.2 — 4Imol named-material ground points (pre-fix, port probe)
+# AO2 §3.2 — 4Imol named-material ground points (pre-fix, port probe)
 
 Method (bounded, temp, reverted): added a temporary probe in `ground_gather` (`game/track_gdb.c`) logging first centroid per surface-family material name (grass/green/gravel/sand/kerb/curb/rumble/road/asphalt/tarmac/concrete/pit) with its `terrain_for()` result. Built linux normal, loaded 4Imol (`track=4Imol veh=03064_NGT_PORSCHE_GT3.car race drive hatdump`) under Wine/Xvfb with `--root Z:$GTR2Steam --run Z:$RUNDIR`. Captured 37 `AO2_MAT` lines from stdout. Probe reverted and dist rebuilt clean after capture.
 
@@ -50,13 +50,13 @@ Track: Imola 4Imol (no TDF; `track_terrain_manifest.json` confirms 4Imol has no 
 
 From code (`game/track_gdb.c` no-TDF fallback): `sound=0 (DRY) dry=1.0 wet=1.0 resistance=0 bump_amp=0 bump_len=0.1 coll_frict=0 legal=1` (also confirmed by prior `evidence/ao2/point_query.md` ground queries). Since every sampled material resolves to ter=0, every one gets these identical road-like properties.
 
-## Conclusion (G001 §3.2 pre-fix)
+## Conclusion (AO2 §3.2 pre-fix)
 
 - Real 4Imol ground materials spanning road, pit, grass, sand/gravel-name, and green-named families all resolve to **ter=0 default DRY** on the no-TDF track.
-- This is the measured pre-fix state requested by G001 §3.2 (named material points + same default terrain). No kerb/curb-named HAT triangle appeared in the first-200-name sample; kerb family exists in MAS names (inventory) and would map to ter=0 by the same code path.
+- This is the measured pre-fix state requested by AO2 §3.2 (named material points + same default terrain). No kerb/curb-named HAT triangle appeared in the first-200-name sample; kerb family exists in MAS names (inventory) and would map to ter=0 by the same code path.
 - Confirms §3.1 mechanism on real loaded geometry: no-TDF -> `terrain_for` returns 0 for all materials -> uniform road-like physics.
 
-## Post-fix (G001 §3.3 name-based no-TDF fallback) — same points
+## Post-fix (AO2 §3.3 name-based no-TDF fallback) — same points
 
 Same probe method, after §3.3 code (`track_gdb.c`: no-TDF creates 4 terrains road/grass/gravel/kerb; `terrain_for` uses name-family classification when `g_ter_match_count==0`; TDF path unchanged).
 
@@ -103,7 +103,7 @@ Same probe method, after §3.3 code (`track_gdb.c`: no-TDF creates 4 terrains ro
 Result: grass-named materials -> ter 1 (grass, sound=GRASS dry=0.6 wet=0.35 res=2.0 bump_amp=0.02 bump_len=2.0), SANDO -> ter 2 (gravel/sand, sound=GRAVEL dry=0.55 wet=0.35 res=6.0 bump_amp=0.03 bump_len=1.5), road/pit names remain ter 0 (default DRY). ROADGREEN stays road (contains "road"). GREENWATER classified as green/grass (no road marker) - heuristic assumption.
 Values are explicit assumptions (PARTIAL, not original parity). TDF path untouched.
 
-## G001 §3.4 gate (post-fix)
+## AO2 §3.4 gate (post-fix)
 
 - GTR2 normal gate: `scripts/smoke_gtr2_wine.sh --mode normal --timeout 150 --jobs 1` => **PASS 3/3** (donington_viper, barcelona_bmw, dubai_porsche), `result pass=3 fail=0 total=3 elapsed_s=451`, EXIT 0. Track logs show `4 terrains` on no-TDF tracks (was 1). Log: `${TMPDIR:-/tmp}/open-gtr2/evidence/ao2/g001_s33_gate.stdout`.
 - Drive-check (pre-registered direction: grass/sand should show higher resistance/lower effective grip than road after fix): not run in this session (would need a dedicated off-road drive setup). Mechanism evidence is in place (grass ter=1 res=2.0 dry=0.6 vs road ter=0 res=0 dry=1.0; gravel ter=2 res=6.0 dry=0.55); physical response difference is implied by terrain coefficients but not measured as a timed drive here.

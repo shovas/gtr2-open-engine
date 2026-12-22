@@ -1,6 +1,6 @@
-# G001 §3.4 matched-state rerun (n=2 per condition)
+# AO2 §3.4 matched-state rerun (n=2 per condition)
 
-Pre-reg amendment: `evidence/ao2/g001_s34_drivecheck_preregister.md` (primary 130->110 km/h, gear 3, thr=0 brk=0; n=2 per condition).
+Pre-reg amendment: `evidence/ao2/ao2_s34_drivecheck_preregister.md` (primary 130->110 km/h, gear 3, thr=0 brk=0; n=2 per condition).
 
 ## Runs (4Monza, 03064_NGT_PORSCHE_GT3.car, coast in-gear)
 
@@ -29,4 +29,4 @@ Pre-reg amendment: `evidence/ao2/g001_s34_drivecheck_preregister.md` (primary 13
 
 **Mixed/inconclusive for primary pre-registered window (130->110) due to run501/run503 inconsistency; supportive and consistent at 120->100 (1.27x); reversed at 100->80.** Not a clean confirmation of the grass-coefficient mechanism in isolation. The lower peak speed under grass coefficients is consistent/reproducible (142 vs 182 km/h). A definitive test needs a method that holds entry state identical (e.g. teleport car to same speed/position/gear at coast start on classified surface) — not available in current harness.
 
-G001 mechanism evidence remains: §3.2 name->terrain mapping verified, §3.3 coefficients applied by code path, gate PASS 3/3, drive-check directionally supportive but not cleanly conclusive.
+AO2 mechanism evidence remains: §3.2 name->terrain mapping verified, §3.3 coefficients applied by code path, gate PASS 3/3, drive-check directionally supportive but not cleanly conclusive.

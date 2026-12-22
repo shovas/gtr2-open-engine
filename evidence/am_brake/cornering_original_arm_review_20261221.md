@@ -1,7 +1,7 @@
-# Planner review: G002 original corner arm — runs 116-119 / 123-125 are off-road (invalid), steer sign is opposite (2026-12-21)
+# Review: cornering original corner arm — runs 116-119 / 123-125 are off-road (invalid), steer sign is opposite (2026-12-21)
 
-Author: Planner, read-only analysis of `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run{116,117,118,119,123,124,125,134}/telem.csv`
-against `evidence/am_brake/t_g002_original_result.md` and `t_g002_original_arm_attempts.md`.
+Author: reviewer, read-only analysis of `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run{116,117,118,119,123,124,125,134}/telem.csv`
+against `evidence/am_brake/t_cornering_original_result.md` and `t_cornering_original_arm_attempts.md`.
 Also read: `game/stepin.c:285-320, 437` (port steering sign), `game/main_drive.c:332-337` (forced input),
 `game/rfmap.c:215` (what the port writes as `unfilteredSteering`).
 
@@ -11,7 +11,7 @@ The maneuver is full steering lock (the original's Left key gives `steer = -1.00
 start on a 4Imol straight. Full lock at that speed leaves the road within ~1.2-1.5 s: the `surf_*` columns
 (the original plugin's per-wheel surface class, the same enum as the port's: 0 DRY, 2 GRASS) go from
 `0000` to `2000/2225/2222` while the speed collapses (100 -> 60 km/h in ~0.5 s on the grass). Recomputed
-over the exact windows quoted in `t_g002_original_result.md`:
+over the exact windows quoted in `t_cornering_original_result.md`:
 
 | run | window (s) | quoted a_lat / r | non-DRY samples | first non-DRY |
 |---|---|---:|---:|---:|
@@ -29,7 +29,7 @@ the surface transition. **Verdict: no valid original corner datum yet; the seven
 withdrawn.** (Run 134, in flight at 15:17, shows the same pattern: `surf 2222` at steer +1.5 s.)
 
 The parser gate in `am_diff.sh --mode corner` checked speed target and "spiral rejection" (vspan) but
-**not the surface**. Add the same DRY gate the port arm already has (G002 §3): every sample in the fit
+**not the surface**. Add the same DRY gate the port arm already has (cornering §3): every sample in the fit
 window must have all four wheels `surf == 0`, and exclude ±0.5 s around any class change; a window
 failing it is invalid, not "adjust later". A path-distance bound (the port stops at 3 m off the AI
 path; the AIW `wp_width` gives the real road edge) is a useful second gate for the original CSV too.
@@ -50,7 +50,7 @@ the direction on the track, not just the sign).
 
 ## 3. The port arm itself is valid but is not a grip number either
 
-`t_g002_port_result.md`: n=3, 0.729 g, spread 0.011, DRY throughout, 50.0 -> 75.4 km/h, steer 0.35,
+`t_cornering_port_result.md`: n=3, 0.729 g, spread 0.011, DRY throughout, 50.0 -> 75.4 km/h, steer 0.35,
 throttle 0.6, 2 s. This is a clean, pre-registered port-internal arc, but lateral g rises from 0.58 g to
 0.83 g during the hold because the speed rises (v²/R at R ≈ 54 m): it is a kinematics trace of a
 moderate-steer acceleration, not the car's grip limit, and has no counterpart on the original side.
@@ -73,7 +73,7 @@ Keep it as the port reference trace; do not call the row measured from it.
    speed, all wheels DRY, full lock at the same path point; compare the lateral-g trace over the samples
    from steer onset until the first non-DRY sample (time-to-peak, peak |a_lat|, a_lat at +0.5 s / +1.0 s,
    speed loss) — computed identically from x,z + speed. If a sustained number is wanted, test a
-   pulsed-steer duty cycle on the original (the worker's pulsed throttle already held speed to ±0.03)
+   pulsed-steer duty cycle on the original (the implementation's pulsed throttle already held speed to ±0.03)
    and replay the same PWM in `cornerdrive`; or add a speed-hold to `cornerdrive` to sustain a steady
    arc on DRY.
 4. **Same car:** original identity confirms `Porsche GT3-RS` = `03064_NGT_PORSCHE_GT3.CAR` (`run134`

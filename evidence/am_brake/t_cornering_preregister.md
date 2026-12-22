@@ -1,4 +1,4 @@
-# G002 pre-registration: cornering grip row, port arm (2026-12-21)
+# cornering pre-registration: cornering grip row, port arm (2026-12-21)
 
 Written before the runs.
 

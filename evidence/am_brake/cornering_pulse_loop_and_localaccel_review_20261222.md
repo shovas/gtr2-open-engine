@@ -1,10 +1,10 @@
-# Planner review 2026-12-22: G002 — the "oscillating keyboard steering" is the harness pulse loop; and the port's `localAccel` is missing the rotation term
+# Review 2026-12-22: cornering — the "oscillating keyboard steering" is the harness pulse loop; and the port's `localAccel` is missing the rotation term
 
-Author: Planner, read-only analysis of the worker's evidence and raw CSVs at `b68c69e`
-(worker commits `68e5648`..`b0dcdba` for G002). Sources: `scripts/am_diff.sh:1255-1275` (at `b68c69e`),
+Author: reviewer, read-only analysis of the implementation's evidence and raw CSVs at `b68c69e`
+(implementation commits `68e5648`..`b0dcdba` for cornering). Sources: `scripts/am_diff.sh:1255-1275` (at `b68c69e`),
 `git show 6c76d23 -- scripts/am_diff.sh`, `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run162/telem.csv`
 (and 160, 163), `docs/specs/spec_reglages.md` §4.1-4.2, `game/rfmap.c:126-160`,
-`evidence/am_brake/t_g002_accel_metric_both_arms.md`, `t_g002_original_result.md`,
+`evidence/am_brake/t_cornering_accel_metric_both_arms.md`, `t_cornering_original_result.md`,
 `evidence/ao2/rfmap_localaccel_dt0_fix_20261221.md`.
 
 ## 1. The oscillator is the harness, not the game's keyboard steering
@@ -95,7 +95,7 @@ ring (the `phys_body(p, r, v)` vector `rfmap.c` already has) and compute
 `acc_local[k] = dot(R_now[:,k], (v_now − v_old)/wdt)` (equivalently
 `(lv_now − R_nowᵀ R_old lv_old)/wdt`). In the horizontal plane this equals `v·ψ̇ + dv/dt`; then
 the port's `ax` is the same physical quantity the original's `ax` is, the accelerometer becomes a
-valid common metric for G002, and the port's shared-map reader (the plugin's `mLocalAccel` field)
+valid common metric for cornering, and the port's shared-map reader (the plugin's `mLocalAccel` field)
 matches the original for any consumer.
 Verification: after the fix the port's steady 50 km/h corner should read `|ax| ≈ 0.66 g` (not
 0.267), close to the `cornerdrive` log's `v·dψ/dt`.

@@ -1,6 +1,6 @@
 # T16 — the ground-coverage alignment: root cause found, parity proven, the change REVERTED with the reason
 
-Pre-registration (the row's done-when, guidance #20.1): make the port's ground coverage match
+Pre-registration (the row's done-when, earlier review note): make the port's ground coverage match
 the shipped HAT at the 13 Monza port-only points **without widening blindly**; four checks —
 (1) `v4_hole_check` at the 13 points shows no port-only triangles, (2) the 4 inherited holes
 stay 0/0, (3) the 6 solid points stay 1/1 with identical heights, (4) a reproduction run of
@@ -107,7 +107,7 @@ cause.** Keeping the change would also trade the vault class for a fall-churn (6
 relocs) whose attrition parity is unmeasured (no original-side Monza race exists — the
 runtime HAT came from a single-car run).
 
-## Follow-ups (for the planner's re-aim)
+## Follow-ups (for the analysis's re-aim)
 
 1. **The launch mechanism at both-covered sites** — a new unit: T13 exonerated the surface
    quality and the response path and traced the flips to the mosaic, but the >50 m launches
@@ -125,7 +125,7 @@ Evidence: this file; `dist/rfpc/run/hatdump_4Monza_t16/` (the culled dump + log)
 `dist/rfpc/run/t16_repro/` (the reproduction run), the baseline `dist/rfpc/run/t11_dry/`,
 `knowledge/topics/gtr2-ground-hat.md` §T16.
 
-## Addendum — the baseline-vs-T16 run-condition differences (planner guidance #23.3)
+## Addendum — the baseline-vs-T16 run-condition differences (analysis earlier review note)
 
 The two runs' **configs are byte-identical** (`t16_repro/autotest.txt` is a copy of
 `t11_dry/autotest.txt`: track=4Monza, veh=03064, journey, sesmins=0.2, laps=7, opponents=6,
@@ -140,7 +140,7 @@ is global to the dist). The differences are **run conditions**, and they are mat
 | sim-s per wall-s | ≈10 (timescale=10 at 10 fps) | ≈0.8 (the run advanced far slower overall) |
 | ground build | pre-cull (73,127 tris) | culled (53,074 tris) — the only *intended* difference |
 
-**Premise stated precisely (guidance #23.3):** both runs launch cars >50 m — the baseline's
+**Premise stated precisely (earlier review note):** both runs launch cars >50 m — the baseline's
 maximum is **843 m** (car 4; the player 327 m, recorded in `t13_preregister.md`'s own baseline
 line) and the T16 repro's is **1044 m**; T13's *own* planned reproduction never ran
 (`t13_runs.md`: "no new run needed" — no run dir exists in its 13:54+ window). So the

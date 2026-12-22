@@ -75,7 +75,7 @@ def check_results(res_dir: Path, reasons: list) -> list:
 
 
 def check_ini(res_dir: Path, reasons: list) -> dict:
-    """G004: the GTR2 INI results file (raceresults.txt) beside the XML - its structure and the
+    """AN2 results: the GTR2 INI results file (raceresults.txt) beside the XML - its structure and the
     format of the fields the original's captured file defines (evidence/an2/raceresults_finished_20261221.md)."""
     import re as _re
     f = res_dir / "raceresults.txt"

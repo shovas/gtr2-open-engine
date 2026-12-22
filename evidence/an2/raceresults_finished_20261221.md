@@ -53,9 +53,9 @@ inherited `<Category>`/`<CarType>`/`<CarClass>` fields), not a GTR2 feature. The
 `CarType`/`CarClass` stay the inherited RF1 feature; for GTR2 drop-in fidelity the INI writer
 (GTR2's own format) is the artefact that matters, and it has no class field.
 
-## Remaining G004 work
+## Remaining AN2 results work
 
-- Implement the GTR2 INI writer in the port next to the XML (G004 §3.3), at the same trigger
+- Implement the GTR2 INI writer in the port next to the XML (AN2 results §3.3), at the same trigger
   (results page left), with the `[Slot000]` standings per driver.
 - `RaceMode` values: race 3, practice 5 observed; qualifying/warm-up not yet collected.
 - The `Aids` 9 booleans' meaning is still not established.

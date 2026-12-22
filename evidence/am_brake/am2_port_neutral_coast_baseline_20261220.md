@@ -19,7 +19,7 @@ Port-only. Neutral coast to separate drivetrain drag vs rolling/aero (AM2/T7/T24
 Gear=0, thr=0, brk=0, rpm drops to idle during window (confirmed run545).
 
 ## Caveat
-Surf is mixed (right-side surf==2) in this window. Per G001, surf==2 is not material attribution and can occur on-track; therefore this is not labeled off-road contamination, but the window is **not clean-surface-confirmed**. The result is still directionally informative.
+Surf is mixed (right-side surf==2) in this window. Per AO2, surf==2 is not material attribution and can occur on-track; therefore this is not labeled off-road contamination, but the window is **not clean-surface-confirmed**. The result is still directionally informative.
 
 ## Comparison (directional)
 - Ingear 165->145 (same car/track, n=3, surf-clean): mean 1.523s / 3.649 m/s².

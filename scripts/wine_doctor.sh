@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2015
-# Accepted per guidance #25.1 (2026-12-18): the reporting idiom throughout this file,
+# Accepted review finding (2026-12-18): the reporting idiom throughout this file,
 # `test && ok "..." || warn "..."`, is deliberate — ok()/warn() only printf (never fail), so the
 # || branch runs exactly when the test fails; the one (A || B) && C || D line (xdotool) is the
 # intended either-form-present check.

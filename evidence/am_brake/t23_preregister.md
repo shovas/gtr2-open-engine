@@ -2,7 +2,7 @@
 
 **Unit:** review #28.1's chosen option (the free one): use the fixed-gear/window machinery
 across the start to split the launch from the shifts — on the MATCHED SafetyCar data, no new
-runs. **Declared:** 2026-12-18 10:16 host (worker; review #28 integrated).
+runs. **Declared:** 2026-12-18 10:16 host (implementation; review #28 integrated).
 
 ## The question
 

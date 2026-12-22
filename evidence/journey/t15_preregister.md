@@ -1,6 +1,6 @@
-# T15 pre-registration — a real player stop without AI takeover (M4's follow-up, guidance #15.3)
+# T15 pre-registration — a real player stop without AI takeover (M4's follow-up, earlier review note)
 
-Recorded 2026-12-17 14:08 host, **before the run**. The gap (M4's limitation, guidance #9.1):
+Recorded 2026-12-17 14:08 host, **before the run**. The gap (M4's limitation, earlier review note):
 in T5 the player's `pittest` stop ran **under the journey's AI takeover**, and the AI's state
 sync **clobbered the service writes** (`phys_set_fuel`/`phys_set_tyre_wear`: fuel read 49.79
 not 5.0, tread unchanged) — so the player's own service path was never observed.

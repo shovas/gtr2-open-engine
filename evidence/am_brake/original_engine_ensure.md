@@ -1,4 +1,4 @@
-# G003: original harness engine ensure - F0 applied, 5/5 (2026-12-21)
+# F0: original harness engine ensure - F0 applied, 5/5 (2026-12-21)
 
 ## The working sequence (am_diff.sh run_original, after windowfocus --sync)
 

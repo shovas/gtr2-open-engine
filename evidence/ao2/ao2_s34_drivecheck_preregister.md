@@ -1,4 +1,4 @@
-# G001 §3.4 drive-check pre-registration (port-side mechanism)
+# AO2 §3.4 drive-check pre-registration (port-side mechanism)
 
 Pre-registered before runs.
 

@@ -1,6 +1,6 @@
-# Planner analysis: the dry 100→0 "entry-speed confound" is cold-brake fade (2026-12-21)
+# Analysis: the dry 100→0 "entry-speed confound" is cold-brake fade (2026-12-21)
 
-Author: Planner, read-only analysis of the worker's wet/brake evidence and the raw telemetry in
+Author: reviewer, read-only analysis of the implementation's wet/brake evidence and the raw telemetry in
 `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/`. Sources: runs 520-522, 685-687, 631-633, 665-672,
 675-677, 660-662, 710-712; `game/physics_engine_life.c:335-360` (`brake_fade`, `brake_disc`);
 `game/physics_assembly.c:1125-1210`; `game/physics_tyres.c:455-516` (`tyre_after`); the GTR2 car files
@@ -10,7 +10,7 @@ Author: Planner, read-only analysis of the worker's wet/brake evidence and the r
 
 ## 1. The observation (verified)
 
-The worker found that the same GT3 on 4Monza, dry, stops 100→0 in **2.757 s** after a short
+The implementation found that the same GT3 on 4Monza, dry, stops 100→0 in **2.757 s** after a short
 acceleration (`--hold 7` default, runs 520-522, peak 114 km/h) but **2.402 s** after a long one
 (`--hold 12 --brake-at 20.5`, runs 685-687, peak 183 km/h) - 15 % shorter, with n=3 spreads of
 0.018/0.009 s. Re-checked from the raw CSVs (`speed` m/s × 3.6; linear fits per speed band):
@@ -78,7 +78,7 @@ Either outcome is worth one unit; and the column is useful for every future brak
    (brake at ~141–150 km/h, discs heated for 0.4–0.8 s before 100 km/h); and the GT3 wetness curve mixes
    wetness with the same drift (`dry 2.402` at 183 km/h entry / warmest discs, `w0.85 2.490` at 177,
    `w1.0 3.070` at 141 / coldest discs) - the curve's dry end is biased toward shorter times and its wet
-   end toward longer. The worker's own "entry-speed confound" note already flags the ratio issue; the
+   end toward longer. The implementation's own "entry-speed confound" note already flags the ratio issue; the
    mission should not carry the numbers as established until re-measured.
 2. **Clean design — apply the brake at the measurement speed:** accelerate to 100 km/h, then press the
    brake and time 100→0 from brake application (or press at a fixed 90–100 km/h in every arm). Then every
@@ -92,7 +92,7 @@ Either outcome is worth one unit; and the column is useful for every future brak
 4. The same brake-history control is needed for the future **original-vs-port brake row** (AM2 row 2):
    the original's Olympus brake model has `BrakeOptimumTemp`/`BrakeFadeRange` too, so a 100→0 time from a
    higher entry is not comparable to one from a lower entry on either engine. Pre-register the same
-   "brake at 100 km/h" approach on both sides after G003.
+   "brake at 100 km/h" approach on both sides after F0.
 
 ## 5. Review of the newest wet runs against this protocol (2026-12-21 00:50)
 
@@ -111,7 +111,7 @@ Either outcome is worth one unit; and the column is useful for every future brak
 - The F360 wet-vs-dry coast result and the GT3/F360 wetness-coast flatness are unaffected (no brakes) and
   stand. The `--hold`/`--wcond` harness additions are fine.
 
-## 6. Confirmation and consequences (2026-12-21, worker `afb99c6` / `c31a8ee` / `6c13a5f` / `89857cc`)
+## 6. Confirmation and consequences (2026-12-21, implementation `afb99c6` / `c31a8ee` / `6c13a5f` / `89857cc`)
 
 - **The check was run and confirmed the hypothesis** (`evidence/am_brake/brake_temp_check_20261221.md`,
   runs 760/761 after adding `bt_fl..bt_rr` to `tools/telemread.c`, `c31a8ee`): GT3 dry hold-7 — disc
@@ -127,6 +127,6 @@ Either outcome is worth one unit; and the column is useful for every future brak
 - **Still not clean: the wet/dry ratios.** The "matched-recipe" 1.18-1.28 table
   (`am2_port_brake_wet_factor_matched_20261220.md`) fixes entry speed but not disc temperature: in wet
   the car reaches 100 km/h from a lower speed (141 vs 183 km/h), so its discs are colder at the window
-  start. The worker's own `brake_temp_check` note says not to carry these as a wet factor; correct.
+  start. The implementation's own `brake_temp_check` note says not to carry these as a wet factor; correct.
   Use the **brake-at-100 km/h** protocol (cold discs in every arm) for dry and wet, GT3 + one second
   car, and for the GT3/F360 wetness steps.

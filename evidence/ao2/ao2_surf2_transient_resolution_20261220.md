@@ -1,6 +1,6 @@
-# Planner analysis: the 4Monza surf==2 "lower-window anomaly" is the car leaving the road at the first chicane (2026-12-20)
+# Analysis: the 4Monza surf==2 "lower-window anomaly" is the car leaving the road at the first chicane (2026-12-20)
 
-Author: Planner (read-only analysis, no run launched). Sources: port run545 telemetry
+Author: reviewer (read-only analysis, no run launched). Sources: port run545 telemetry
 `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/run545/telem.csv`; runs 500/501/502/503/530 in the same
 tree; `../isimotor/GTR2Steam/GameData/Locations/Monza/4Monza.AIW` (`[Waypoint]` main path);
 `game/track.h:168` (TERRAIN_SOUND_*); `game/rfmap.c:242` (what the port writes into `surf_*`);
@@ -12,7 +12,7 @@ The shared-map `surf_*` columns of a **port** run are the per-wheel ground class
 (`TERRAIN_SOUND_*`): `0` DRY, `1` WET, `2` GRASS, `3` DIRT, `4` GRAVEL, `5` RUMBLE (kerb).
 `game/rfmap.c:242` writes `pr.surface[i]` there, and `pr.surface[i]` is "TERRAIN_SOUND_* under the tyre,
 -1 in the air" (`game/physics.h:1241`). So in port runs `surf` directly attributes the surface class
-under each wheel (the caution recorded in G001 was about the *original*-side shared-map channel, not
+under each wheel (the caution recorded in AO2 was about the *original*-side shared-map channel, not
 this port enum).
 
 ## 2. Where and when the transient happens
@@ -39,7 +39,7 @@ holds `steer = 0` longer than ~25 s on 4Monza. **No port defect is implied**; th
 neutral-coast windows cannot be used on 4Monza. The surf-clean higher windows already used
 (175→155, 170→150, 154→145 for SafetyCar, 165→145 F360) are all before t ≈ 25 s and remain valid.
 
-## 3. The G001 §3.4 A/B "matched-state" windows were off-road in the road arm
+## 3. The AO2 §3.4 A/B "matched-state" windows were off-road in the road arm
 
 Same cause: the runs started from the grid, held `steer = 0`, and left the road at the chicane
 around t = 25.0-26.0 s (from t = 25.5 s at 120 km/h in run500 to 25.67 s in run502). Sample counts
@@ -79,7 +79,7 @@ name-classified grass terrain reaches the tyre contact on 4Monza — the outcome
 strict-separation check was introduced to establish. (Values are the §3.3 assumptions; this is
 port-internal mechanism evidence, not original parity — keep the PARTIAL label.)
 
-## 5. Axis convention (fixes the G002 measurement line)
+## 5. Axis convention (fixes the cornering measurement line)
 
 The shared-map `localAccel` components are vehicle-local: **x = lateral, y = vertical, z = longitudinal**
 (the original's 0.769 g corner reads `ax` mean 13.45 and `ax ≈ 0` on the straight, `evidence/journey/t18_run1.md:209`;

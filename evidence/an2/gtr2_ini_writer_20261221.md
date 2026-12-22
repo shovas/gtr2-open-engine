@@ -1,4 +1,4 @@
-# G004: the port writes the GTR2 INI results file (2026-12-21)
+# AN2 results: the port writes the GTR2 INI results file (2026-12-21)
 
 `game/results.c` `gtr2_ini` (called from `results_session_close` beside the XML; `track_gdb_path` added
 in `game/track.c/.h` for the Scene/AIDB strings).
@@ -32,7 +32,7 @@ inherited XML feature unchanged.
   hypothesis that fits the single captured sample exactly.
 - `RaceMode` for qualifying/warm-up/test day: written as the practice-family 5 until an original sample exists.
 - `LapDistanceTravelled` and `Penalty` are placeholders.
-- Next: the Race Weekend journey validation (G004 §3.4) once a full session with laps is run.
+- Next: the Race Weekend journey validation (AN2 results §3.4) once a full session with laps is run.
 
 ## Update: populated fields from a driven session (`ini_laps3`)
 
@@ -71,7 +71,7 @@ race XML ...SR.xml: 7 drivers, player at P7, grid present
 M3 JOURNEY CHECK: PASS (transitions, finish+menu, XMLs, positions, player)
 ```
 
-- The inherited XML journey assertions still pass alongside the new INI file (G004 §3 requirement).
+- The inherited XML journey assertions still pass alongside the new INI file (AN2 results §3 requirement).
 - The INI holds 7 `[SlotNNN]` entries with driver/vehicle/number/team, and a finished car's
   `RaceTime=0:01:54.320` (so RaceTime is populated when the session records it; the earlier
   0 value was an unfinished car).

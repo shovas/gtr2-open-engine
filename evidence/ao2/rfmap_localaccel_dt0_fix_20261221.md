@@ -22,4 +22,4 @@ A temporary diagnostic in `rfmap_accel_step` (`game/rfmap.c`) printed every ring
 
 Corner samples after the fix: ax -3.39 -> -0.27, az 11.38 -> 13.23 m/s2 while steering 0.35 at 64-69 km/h.
 
-Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/g002/rfmapdiag{1,2}.stdout` and `rfmapfix1.{csv,stdout}`.
+Raw: the `rfmapdiag` and `rfmapfix1` scratch outputs (not retained here).

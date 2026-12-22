@@ -2,11 +2,10 @@
 
 Use one JSON file per bounded experiment when competing explanations and a
 planned discriminator can prevent repeated or inconclusive work. Keep methods
-and Worker instructions in Markdown; use the JSON record for the question,
+and analysis instructions in Markdown; use the JSON record for the question,
 resource ceiling, measured observations, confidence, decision, and conditions
-for reconsideration. Link evidence and work units rather than duplicating them.
-Name a file `EXP-<YYYYMMDD>-<short-topic>.json`; one agent owns each file at a
-time, and Git history preserves revisions.
+for reconsideration. Link evidence rather than duplicating it. One person should
+own edits to a record at a time; Git history preserves revisions.
 
 Records are optional. Do not create one for every exploratory thought, and do
 not invent a retrospective resource ceiling. Use project-relative evidence
@@ -26,11 +25,11 @@ List records with `rg --files docs/experiment-records | sort`.
 - `observations`, `confidence`, `limitations`, and `decision` preserve measured
   results and their actual evidential scope.
 - `reconsider_if` states what new evidence would justify another attempt.
-- `links` point to exact reports, commits, Planner guidance, and work units.
-  Preserve the linked evidence's actual status: an experiment record cannot
-  resolve an open handoff or imply independent review that did not occur.
+- `links` point to exact reports, commits, and related project notes. Preserve
+  the linked evidence's actual status; an experiment record does not imply
+  independent review or approval that did not occur.
 
 Use `planned`, `running`, `complete`, or `stopped` for status and
 `supported`, `refuted`, `mixed`, `inconclusive`, or `not_run` for outcome.
-Experiment records do not replace board claims, locks, guidance lifecycle,
-formal work-unit review, or the authorization rules in `AGENTS.md`.
+Experiment records document reasoning and observations. They do not authorize
+runtime work or replace the project rules in `AGENTS.md`.

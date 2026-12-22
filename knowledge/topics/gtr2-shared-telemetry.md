@@ -52,7 +52,7 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
 - **`tools/telemread.c`** → `build/telemread.exe` (win64, zig): waits for the map *and* for
   `trackName` to fill, streams CSV at `--hz`, `--hex N` dumps raw bytes for layout forensics.
   Build: `python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c`
-- **Reader validation criteria** (pre-registered on the board before the first validated run):
+- **Reader validation criteria** (defined before the first validated run):
   known track anchor; stationary baseline (idle rpm, 0 speed); monotonic 0–100 with in-range
   rpm/gear/throttle; 47 columns per row; `vehicleName` recorded and compared to the selected car.
 - **Port side (next):** `game/rfmap.c` + `plat_telem_map()` (`game/plat.h`, PC impl in
@@ -65,7 +65,7 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
 
 ## Open questions
 
-- **M2 car identity (Guidance #2.1):** the map's `vehicleName` reads `2003 SafetyCar` while the
+- **M2 car identity:** the map's `vehicleName` reads `2003 SafetyCar` while the
   Race Weekend summary says `GrayMTR GT3 RS` (OCR) — both strings exist ONLY inside `GTR2.exe`
   (string table near `UnlockPass`/`*.GDB`/`PORSCHE`), `SafetyCar` is a track vehicle
   (`Teams/TrackVehicles/`, in no class gdb). If the original really drove the SafetyCar, M2's

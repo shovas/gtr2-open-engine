@@ -2,14 +2,14 @@
 
 Recorded 2026-12-17 04:39 host, **while run 1 is at the race's start and before any pit
 result exists** (the trigger itself was committed first, `faf5046` at 04:37, before the run
-launched). Planner guidance #8 items 1–2.
+launched). reviewer earlier review note items 1–2.
 
 ## Why a forced trigger (the natural one cannot fire here)
 
 Abbreviated race: `sesmins=0.5` (practice/quali/warmup 30 s each) and `laps=1` (~150 s race).
 Natural wear/fuel conditions for a stop (fuel below one lap's burn — `ai_pits.c:120` — or tread
 under `AIPitThreshold`) cannot arise in one lap at 50 L and fresh tyres: **the trigger is
-scripted by design**, exactly as guidance #8 allows ("if wear and fuel burn are too slow at this
+scripted by design**, exactly as earlier review note allows ("if wear and fuel burn are too slow at this
 session length … script the trigger").
 
 ## The trigger (pre-registered, committed `faf5046` before the run)
@@ -44,7 +44,7 @@ never ran: 0 `garages:`/`pits:` markers).
    stay green — `scripts/m3_journey_check.py` must still PASS on this run's log).
 
 Anchors: `spec_stands` (pit stops, service), `spec_ia_pneus` (tyres). If a stop cannot be
-triggered, the precise blocker is recorded instead of claiming M4 (guidance #8.2).
+triggered, the precise blocker is recorded instead of claiming M4 (earlier review note).
 
 Runtime: one slot (`display :99` / `wineprefix-gtr2`), lock released after the run, raw
 evidence mirrored (`${TMPDIR}/open-gtr2/evidence/journey/run_m4_1/`), summaries committed —

@@ -1,4 +1,4 @@
-# G002 cornering row, original arm: first valid results (2026-12-21)
+# cornering cornering row, original arm: first valid results (2026-12-21)
 
 am_diff `--mode corner`, GT3-RS, 4Imol, full steering lock (the original's key is binary),
 pulsed throttle (0.1 s on / 0.2 s off), steer from +5 s of A hold, 4 s hold.
@@ -20,7 +20,7 @@ Parser gate: CORNER_VBAR_TARGET=105, TOL=25, spiral rejection (vspan <= 0.15).
 | port (`cornerdrive`) | 0.35 steer, 50->75 km/h hold 2 s, last-1-s mean | 0.729 g | 0.011 g |
 | original (`am_diff`) | full lock, ~101 km/h, pulsed throttle, circle fit | 1.041 g (n=3) | 0.353 g |
 
-**Not a grip verdict.** The two arms differ in speed (75 vs 101 km/h mean), held steer (0.35 vs 1.00 - the original key is binary), metric (last-1-s mean of logged lat g vs Kasa circle fit), and the original's spread (0.353 g) dwarfs any between-arm difference the port's precision could resolve. Per G002's own reading rule, a difference in held steer is a steering-model answer, not a grip answer. The port's corner number is the only tight one; the original's is the first valid original-side evidence but too scattered.
+**Not a grip verdict.** The two arms differ in speed (75 vs 101 km/h mean), held steer (0.35 vs 1.00 - the original key is binary), metric (last-1-s mean of logged lat g vs Kasa circle fit), and the original's spread (0.353 g) dwarfs any between-arm difference the port's precision could resolve. Per cornering's own reading rule, a difference in held steer is a steering-model answer, not a grip answer. The port's corner number is the only tight one; the original's is the first valid original-side evidence but too scattered.
 
 ## Harness fixes that made this possible (committed)
 
@@ -86,7 +86,7 @@ The original corner arm therefore stays at full lock: mean 0.860 g, median 0.881
 axis at the Wine level or a steering-lock setup change), a future unit. Port: 0.729 g,
 spread 0.011, at its own (0.35 steer) operating point.
 
-## Planner correction (2026-12-21 16:45, G002 §8 + `planner_g002_original_arm_review_20261221.md`)
+## Review correction (2026-12-21 16:45, cornering §8 + `cornering_original_arm_review_20261221.md`)
 
 **Every original corner value above is invalid — the windows are off-road (GRASS), not repeat
 noise.** Recomputed from the raw CSVs (`${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/`):
@@ -143,7 +143,7 @@ The setting does scale the lock (0.04 / 0.21 / 1.0), but the held steer oscillat
 
 - `Steering Help=0` applied. The held steer STILL oscillates (samples 0.10 0.19 0.15 0.05 0.01 0.10 ...): the aid is NOT the cause of the oscillation; it is the keyboard steering model itself. Max |steer| 0.349 (the ramp setting works).
 - The geometric circle fit is degenerate on the short window: n=21, r=21.27 m, resid 1.649 m (passes the 10 % gate), a_lat 6.02 g - the gate said valid but 6 g is not credible; a short arc at a small radius does not constrain r.
-- The direct accelerometer reading over the same window (the original's map localAccel x = lateral per G002): mean |ax| = 11.43 m/s² = **1.165 g**, speed 120.7 -> 133.6 km/h. This is the better quantity for the original arm.
+- The direct accelerometer reading over the same window (the original's map localAccel x = lateral per cornering): mean |ax| = 11.43 m/s² = **1.165 g**, speed 120.7 -> 133.6 km/h. This is the better quantity for the original arm.
 
 State: partial lock achievable (~0.35 max, oscillating), accelerometer lat g ~1.17 g at ~127 km/h. A tight original number would use the accelerometer mean (not the geometric fit) over a pre-registered window, with the oscillation recorded as a property of the keyboard steering.
 
@@ -152,7 +152,7 @@ State: partial lock achievable (~0.35 max, oscillating), accelerometer lat g ~1.
 - Recipe: `ORIG_STEERING_HELP=0 ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=100 CORNER_VBAR_TARGET=105 CORNER_VBAR_TOL=30`, am_diff `--mode corner`, GT3-RS, 4Imol, n=3.
 - Steer onset: live 100 km/h crossing (existing `orig_wait_speed`).
 - Window: the parser's own window (`window_t` in the log, onset + 0.75 s lead, ends at the 6 m lateral break).
-- Metric: **mean |ax|** (the original map's lateral acceleration, G002 axis) over that window, plus the window length, mean speed and max held |steer|.
+- Metric: **mean |ax|** (the original map's lateral acceleration, cornering axis) over that window, plus the window length, mean speed and max held |steer|.
 - The held-steer oscillation is recorded as a property of the keyboard steering model (Steering Help off did not remove it), not as a failure.
 - Expected from run 162 (single probe): ~1.1-1.2 g at ~120-135 km/h; the spread is what this arm measures.
 
@@ -182,7 +182,7 @@ The scatter again tracks the held-steer amplitude (max lock 0.19 -> 0.42 gives 0
 the keyboard steering oscillation, not the measurement, sets the spread. More repeats do not
 tighten it - the same conclusion as before, now on 6 runs.
 
-## Planner correction (2026-12-22): the oscillation is the harness pulse loop, not the keyboard model
+## Review correction (2026-12-22): the oscillation is the harness pulse loop, not the keyboard model
 
 `scripts/am_diff.sh:1265-1270` still runs the 0.1 s on / 0.1 s off steer-key pulse introduced in
 `6c76d23` (never restored), so runs 140-142, 160-165 (Keyboard Steering 0.02/0.10/0.15,
@@ -191,4 +191,4 @@ Steering Help=0) and 180-182 were all **pulsed**, not held: run162's raw `steer`
 cycle (`spec_reglages` §4.1: `10·K`/s). Restore the continuous hold; the ramp is then monotone
 (0→1 in 0.67 s at K=0.15) and the acceleration arm becomes deterministic. Details, the
 matched steer-ramp design for `cornerdrive`, and the `localAccel` rotation-term fix:
-`evidence/am_brake/planner_g002_pulse_loop_and_localaccel_20261222.md`.
+`evidence/am_brake/cornering_pulse_loop_and_localaccel_review_20261222.md`.

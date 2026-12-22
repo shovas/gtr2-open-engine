@@ -1,5 +1,5 @@
 # Source: /tmp/open-gtr2/game-installs/GTR2Steam/UserData/Shovas/Shovas.PLR (captured 2026-12-19)
-# Relevant driving-aid / shift settings (T25 / Guidance #34)
+# Relevant driving-aid / shift settings (T25)
 Antilock Brakes="2"
 Spin Recovery="0"
 Invulnerability="1"

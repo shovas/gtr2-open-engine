@@ -1,6 +1,6 @@
 # AO2 closeout: HAT_VERSION bump and bare-green rule drop (2026-12-20)
 
-Per G001 §3g point 4 (planner guidance, 2026-12-20 late evening). Code only, no behaviour change intended.
+Per AO2 §3g point 4 (analysis guidance, 2026-12-20 late evening). Code only, no behaviour change intended.
 
 ## 1. HAT_VERSION 2u -> 3u (`game/hat.h:17`)
 
@@ -27,4 +27,4 @@ The removed rule mapped "green" without road markers to grass. It rested on no e
 
 ## 3. `legal` noted, unchanged
 
-`legal` stays as the fallback sets it (road-ish/default 1, grass 0, gravel 0, kerb 1) until someone traces what the game does with it (G001 §3g: keep legal=1 until traced). Not changed here.
+`legal` stays as the fallback sets it (road-ish/default 1, grass 0, gravel 0, kerb 1) until someone traces what the game does with it (AO2 §3g: keep legal=1 until traced). Not changed here.

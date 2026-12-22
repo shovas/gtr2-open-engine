@@ -1,6 +1,6 @@
 # AM2 row 2, clean brake protocol (brake at 100 km/h): original vs port (2026-12-21)
 
-The planner's protocol (`planner_brake_entry_confound_20261221.md`): press the brake AT the
+The analysis's protocol (`brake_entry_confound_review_20261221.md`): press the brake AT the
 measurement speed (100 km/h) so every arm starts with cold discs (the entry-speed effect was
 brake thermal history - `brake_temp_check_20261221.md`).
 

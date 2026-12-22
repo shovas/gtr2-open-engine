@@ -1,7 +1,7 @@
 # T24 pre-registration — the neutral coast: aero/tyres vs drivetrain in the −5 % resistance delta
 
-**Unit:** guidance #15.4's next row (the neutral-vs-in-gear coast pair). **Declared:**
-2026-12-18 10:43 host (worker, on the recurring prompt; no new planner guidance — last #28).
+**Unit:** earlier review note's next row (the neutral-vs-in-gear coast pair). **Declared:**
+2026-12-18 10:43 host (implementation, on the recurring prompt; no new analysis guidance — last #28).
 
 ## The question
 

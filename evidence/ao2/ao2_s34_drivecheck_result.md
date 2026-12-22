@@ -1,6 +1,6 @@
-# G001 §3.4 drive-check result (port-side mechanism)
+# AO2 §3.4 drive-check result (port-side mechanism)
 
-Pre-reg: `evidence/ao2/g001_s34_drivecheck_preregister.md` (4Monza, 03064_NGT_PORSCHE_GT3.car, same grid, coast decel comparison; A=road default ter0, B=grass-forced ter0).
+Pre-reg: `evidence/ao2/ao2_s34_drivecheck_preregister.md` (4Monza, 03064_NGT_PORSCHE_GT3.car, same grid, coast decel comparison; A=road default ter0, B=grass-forced ter0).
 
 ## Runs
 
@@ -24,4 +24,4 @@ Pre-reg: `evidence/ao2/g001_s34_drivecheck_preregister.md` (4Monza, 03064_NGT_PO
 
 ## Honest status
 
-G001 §3.4 drive-check: **inconclusive/mixed** on the pre-registered fallback window; directionally supportive in upper windows but confounded by different run states. Mechanism evidence (coefficient mapping + ter classification + gate) remains strong; a clean drive-check would need matched entry speed/state (e.g. teleport-to-speed method) or a same-speed coast comparison with controlled gear/RPM.
+AO2 §3.4 drive-check: **inconclusive/mixed** on the pre-registered fallback window; directionally supportive in upper windows but confounded by different run states. Mechanism evidence (coefficient mapping + ter classification + gate) remains strong; a clean drive-check would need matched entry speed/state (e.g. teleport-to-speed method) or a same-speed coast comparison with controlled gear/RPM.

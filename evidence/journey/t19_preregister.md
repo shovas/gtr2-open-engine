@@ -1,6 +1,6 @@
 # T19 pre-registration — the pit-service clobber fix (+ the two placed-path gaps as sub-checks)
 
-Recorded 2026-12-18 04:49 host, **before any T19 run** (planner guidance #21.1/#21.2, from
+Recorded 2026-12-18 04:49 host, **before any T19 run** (analysis earlier review note, from
 review #21). Evidence base: `evidence/journey/t15_runs.md` (the four-way classification:
 **the clobber = the AI state-sync's ownership** — while `aid=1`, the pittest's
 `phys_set_fuel(5.0)` and the placement's `phys_set_fuel`/`set_tyre_wear` writes are
@@ -35,7 +35,7 @@ placed-path gaps.
 2. **Sub-checks A and B:** each judged on its own run evidence (the lane waypoint seeded
    and kept; the arrival reaching the stall and the service starting), or filed as a
    standalone engine issue with the exact code path if a fix is out of this unit's safe
-   scope (the planner's #21.2 allows filing).
+   scope (the analysis's  allows filing).
 3. **No harness special-casing** (T15's lesson): the fix lives in the engine's sync/pit
    code, not in the test words. Regression: the GTR2 normal gate after the change (the same
    tier as T18's fix).
@@ -67,7 +67,7 @@ the poisoned gfx layer the physics must not include):
    the **live object**. The two models carry different fuels for the whole window; they
    converge at the switch-back (`phys_player_from_ai` takes the object's fuel and tread,
    spec 3.2/10.3), so the service's work is not lost — it is *invisible to that reader*.
-3. **Premise corrections recorded:** guidance #21.1 named the mechanism as "the AI's
+3. **Premise corrections recorded:** earlier review note named the mechanism as "the AI's
    per-tick `phys_state` sync" clobbering the writes — the instrumentation shows the sync
    never runs in this window (0 `state_load` events); and T15's "overwritten within a
    frame" inference was the same reader artifact: **no overwrite occurs — the observation
@@ -114,7 +114,7 @@ whatever car's state was last loaded**:
 - **T15's write side** (the original "clobber"): the pittest's `phys_set_fuel(5.0)` likewise
   landed unbracketed — the write and the read hit different states, which T15 recorded as
   "overwritten within a frame";
-- **the burn's stale base** (guidance #21.1's premise) was a real third effect: the AI
+- **the burn's stale base** (earlier review note's premise) was a real third effect: the AI
   pass's rescale from `pass->before` pulled a mid-tick fill back toward its pre-fill base —
   **fixed in this branch** (`pass->fuel_gen` rebase; verified: the written value now persists
   at ~10.8 with only the correct small burn, 10.84→10.74 over 24 samples, instead of being
@@ -173,7 +173,7 @@ player's two-buffer plumbing drops) and their fixes:**
    (`state=ST_PIT, not outbound, branch 1, the stall's waypoint`) — the state `approach_on`
    takes to the stall's approach and `begin_stop` — then `want_pit` (set after `pl_reset`,
    which clears it) keeps `pit_ai_object`'s stop states.
-3. **The burn's stale base** (guidance #21.1's premise — `pass->fuel_gen`, committed earlier):
+3. **The burn's stale base** (earlier review note's premise — `pass->fuel_gen`, committed earlier):
    a fill landing mid-tick is no longer pulled back toward the pre-fill base.
 
 **The verification run** (`t19_clobverify`, the T15 config + `cmd=Toggle AI Control@27`):
@@ -223,7 +223,7 @@ transitions: 9 service, 5 leaving, 106 none   |   "not a lane point": 0
 
 **The primary check and sub-checks A/B all hold on the final tree.**
 
-### Shared-gate note (recorded for the planner, not fixed here)
+### Shared-gate note (recorded for the analysis, not fixed here)
 
 `ci_preflight --mode quick` fails its shellcheck step **at HEAD, on files my work never
 touched**: `scripts/wine_doctor.sh` (15 findings), `scripts/am_diff.sh` (12),

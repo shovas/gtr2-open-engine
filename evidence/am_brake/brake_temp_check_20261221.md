@@ -1,6 +1,6 @@
 # Brake-temperature check: the entry "confound" is cold-brake fade (confirmed, 2026-12-21)
 
-The planner's decisive check (`planner_brake_entry_confound_20261221.md` §3), run after adding
+The analysis's decisive check (`brake_entry_confound_review_20261221.md` §3), run after adding
 `bt_fl..bt_rr` (`rfWheel.brakeTemp`, C) to `tools/telemread.c` (`c31a8ee`).
 
 GT3, 4Monza, dry, n=1 per arm (runs 760 hold-7, 761 hold-12):
@@ -10,7 +10,7 @@ GT3, 4Monza, dry, n=1 per arm (runs 760 hold-7, 761 hold-12):
 | hold-7 (run760) | 16.13 s | 109.3 km/h | **36.5 C** | 33.5 C | 2.753 s |
 | hold-12 (run761) | 21.12 s | 174.0 km/h | **125.9 C** | 101.4 C | 2.399 s |
 
-- Predicted by the planner: hold-12 ~100-150 C and hold-7 ~20-40 C -> **cold-brake fade confirmed**.
+- Predicted by the analysis: hold-12 ~100-150 C and hold-7 ~20-40 C -> **cold-brake fade confirmed**.
   The discs differ by ~90 K exactly at the start of the measured window; with the GTR2 HDV fade
   (BrakeOptimumTemp=450, BrakeFadeRange=450), f(36 C) ~ 0.505 vs f(126 C) ~ 0.59, a ~1.17 torque ratio
   matching the observed decel ratio ~1.15. The physics is the game's law, not a defect.

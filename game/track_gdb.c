@@ -578,7 +578,7 @@ void tdf_load(const char *gdb_path) {
     n_gdb = nv;
     if (!(name[0] && walk_find(dir, name, path, sizeof(path))) && !walk_find(dir, "terrain.tdf", path, sizeof(path))) {
         /* Some GTR2 installs/tracks ship no TDF. Provide name-classified fallback terrains so grass/gravel/kerb
-           materials do not get road-like physics (AO2/G001). Values are explicit assumptions (not original parity):
+           materials do not get road-like physics (AO2). Values are explicit assumptions (not original parity):
            road/default keeps the prior dry=1 wet=1 res=0 bump=0; grass/gravel/kerb use conservative rFactor-style
            magnitudes (lower grip, higher resistance/bumps) to make the surface class visible. Result is PARTIAL. */
         TrackTerrain t;
@@ -705,7 +705,7 @@ static uint8_t notdf_terrain_for(const char *material) {
     if (notdf_name_has(material, "kerb") || notdf_name_has(material, "curb") || notdf_name_has(material, "rumble")) return 3;
     if (notdf_name_has(material, "gravel") || notdf_name_has(material, "sand")) return 2;
     if (notdf_name_has(material, "grass")) return 1;
-    /* No bare "green" rule (G001 §3g): "green" alone is ambiguous (ROADGREEN is road, GREENWATER is not road) and
+    /* No bare "green" rule (AO2 §3g): "green" alone is ambiguous (ROADGREEN is road, GREENWATER is not road) and
        no evidence says grass. The substring precedence actually implemented is, in order: kerb/curb/rumble (3),
        gravel/sand (2), grass (1), then the road-ish default (0). */
     /* road/pit/concrete/asphalt/tarmac/default */
@@ -720,7 +720,7 @@ uint8_t terrain_for(const char *material) {
         if (n && strncasecmp(material, g_ter_match[i].prefix, n) == 0) return g_ter_match[i].ter;
     }
     /* No TDF terrain definitions (e.g. some GTR2 installs ship no .tdf): name-classified fallback
-       (AO2/G001). g_ter_match_count==0 is the no-TDF sentinel; TDF path is unaffected. */
+       (AO2). g_ter_match_count==0 is the no-TDF sentinel; TDF path is unaffected. */
     if (g_ter_count > 0 && g_ter_match_count == 0) return notdf_terrain_for(material);
     return TER_NONE;
 }

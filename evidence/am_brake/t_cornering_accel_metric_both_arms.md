@@ -1,4 +1,4 @@
-# G002: the same window rule on both arms (mean lateral g, 1 s at onset + 0.75 s)
+# cornering: the same window rule on both arms (mean lateral g, 1 s at onset + 0.75 s)
 
 Metric: mean lateral g over [corner onset + 0.75 s, + 1.75 s]; surf 0/0/0/0 required.
 
@@ -11,7 +11,7 @@ Metric: mean lateral g over [corner onset + 0.75 s, + 1.75 s]; surf 0/0/0/0 requ
 - Original values from the shared map's |ax|, one run surf-contaminated (164, excluded -> n=2 mean 0.964, same spread).
 - **Not a grip verdict**: speed, held steer and its stability all differ; the original's spread (0.448) dwarfs the port's (0.015), and the port's steady 0.35 lock at ~70 km/h cannot be compared with the original's oscillating lock at ~128 km/h. What the table now shows is that the metric and window rule are the same on both sides.
 
-## Planner correction (2026-12-22, `planner_g002_pulse_loop_and_localaccel_20261222.md`)
+## Review correction (2026-12-22, `cornering_pulse_loop_and_localaccel_review_20261222.md`)
 
 **The original's "oscillating lock" is the harness, not the game:** `scripts/am_diff.sh:1265-1270`
 still pulses the steer key 0.1 s on / 0.1 s off (introduced in `6c76d23`, never restored), so runs
@@ -27,13 +27,13 @@ the `Steering Help=0` test and the n=6 spread (0.448 g) are pulse artefacts. A h
 the local-frame velocity `lv = Rᵀ v`, which cancels the centripetal term in a steady turn
 (`d(lv)/dt = Rᵀ dv/dt − ω×v`). It is the wrong derivative, not noise. Fix: store world `v`,
 compute `R_nowᵀ (v_now − v_old)/dt` — then the port's `ax` is the same body-frame acceleration the
-original's `mLocalAccel` is (verified quantities and code path in the Planner note).
+original's `mLocalAccel` is (verified quantities and code path in the Review note).
 
 ## Recorded anomaly: the port's map localAccel was ~0 in these runs
 
-The port's shared-map `localAccel` (the rfmap velocity-difference estimate, `game/rfmap.c`) read 0 in 698 of 699 rows of `port_ax_n1.csv`, while speed/steer/position updated normally - unlike the am_brake runs, whose `ax` is well populated (e.g. the neutral-coast anomaly note). The port's lat g above is therefore from the log (heading rate), not the map. The cause is not investigated here; recorded for the planner.
+The port's shared-map `localAccel` (the rfmap velocity-difference estimate, `game/rfmap.c`) read 0 in 698 of 699 rows of `port_ax_n1.csv`, while speed/steer/position updated normally - unlike the am_brake runs, whose `ax` is well populated (e.g. the neutral-coast anomaly note). The port's lat g above is therefore from the log (heading rate), not the map. The cause is not investigated here; recorded for the analysis.
 
-Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/g002/port_ax_n{1,2,3}.{csv,stdout}`.
+Raw: the `port_ax_n1`–`port_ax_n3` scratch outputs (not retained here).
 
 ## localAccel investigation (bounded, no code change)
 
@@ -42,7 +42,7 @@ Facts gathered from the raw CSVs and the code:
 - Map write cadence (from repeated et values between 20 Hz reader rows): am_brake run800 ~11 Hz (650 unique et in 1198 rows); cornerdrive port_ax_n1 >=20 Hz (every row a new et).
 - At ~11 Hz the ring holds samples in the 0.15-0.4 s window and acc populates (run800 max |ax| 53 m/s2 in the surf2 excursion, 887/1198 nonzero rows). At the cornerdrive cadence the estimate stays 0 (698/699 rows), which needs a sample older than 0.15 s but younger than 0.4 s to exist.
 - Hypothesis: at the higher cadence something resets the ring between writes - `game/main_drive.c` calls `race_test_rfmap_frame()` twice (lines 612 and 676); two calls in one frame give the second `dt = 0` and reset the ring to 0 each frame, so it never grows past a few samples. A lower cadence (am_brake's) would leave dt > 0.
-- Confirming it needs an instrumented run (a temporary log of dt and the ring length); not done here - recorded for the planner instead of adding and reverting code in the tree.
+- Confirming it needs an instrumented run (a temporary log of dt and the ring length); not done here - recorded for the analysis instead of adding and reverting code in the tree.
 - The port corner arm already reports the log's heading-rate lateral g (same physical quantity), so the row is not blocked by this.
 
 ## After the rfmap dt==0 fix: the map |ax| populates, but it is a different quantity
@@ -57,7 +57,7 @@ port 0.267 g (estimate) vs original 0.976 g (game value), at different speeds an
 
 The row's honest statement: the port corner arm has two internal readings (log heading-rate 0.661 g,
 map estimate 0.267 g) and the original has one (game localAccel 0.976 g); no cross-engine grip verdict
-is possible from these. Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/g002/port_mapax_n{1,2,3}.{csv,stdout}`.
+is possible from these. Raw: the `port_mapax_n1`–`port_mapax_n3` scratch outputs (not retained here).
 
 ## Entry-speed extension (run port_e70_1)
 

@@ -707,14 +707,14 @@ port↔shipped fallback boundary of `902c685`'s id-offset hint path; the nose-di
 coverage edge; CrashRecovery interaction) and AC5's Zhuhai deck (the same class — the method
 identifies its source mesh directly). Full record: `evidence/journey/t16_runs.md`.
 
-### Correction to T13's verdict (planner guidance #23.1, 2026-12-18)
+### Correction to T13's verdict (2026-12-18)
 
 T13 named "cars vault off this mosaic's edges" as the launch cause. **T16's evidence narrows
 it: the coverage mosaic contributes to the flip walks (the cull halved crash-flip 51→24) but
 does NOT explain the >50 m ballistic launches** — all nine sampled launch origins (both runs)
 sit where old port=1, new port=1, shipped=1, i.e. **both engines cover the ground** and the
 sites launched in the pre-cull baseline too. The >50 m launch mechanism at both-covered sites
-is OPEN (planner guidance #23.2: a bounded unit with pre-registered discriminators — surface
+is OPEN: use a bounded experiment with pre-registered discriminators — surface
 material at the origins, wall normals, suspension, placement yaw, AI inputs — measuring one
 launch origin's initial conditions: speed, yaw, vertical velocity, contact normal, one cause
 at a time). Do not read T13's mosaic verdict as the settled root cause of the launches.

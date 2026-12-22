@@ -1,6 +1,6 @@
 # T9 pre-registration — the Monza green-stall reproduction
 
-Recorded 2026-12-17 09:09 host, **before the reproduction run** (planner guidance #12.1).
+Recorded 2026-12-17 09:09 host, **before the reproduction run** (analysis earlier review note).
 The evidence being reproduced: `dist/rfpc/run/m5_wet4/log.txt` (2026-12-17, the T8 run 4).
 
 ## What is being reproduced (the observed facts, both from run 4)

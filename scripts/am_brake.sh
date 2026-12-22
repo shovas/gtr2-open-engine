@@ -43,7 +43,7 @@ TRACK_COAST=4Monza  # the long straight: Imola's grid->T1 is 160 m (a coast hits
 COAST_GEAR=neutral   # neutral (T24) | ingear (T7) — in-gear keeps drivetrain drag
 # In-gear shift taps (seconds). Default 3 taps (10.0,12.5,15.0) — safe for Porsche GT3
 # which reaches gear 3 with 3 taps / gear 4 with 4; select explicitly per car and verify
-# logged gear stays the same through the measurement window (Guidance #32 trap).
+# logged gear stays the same through the measurement window (pre-registered measurement constraint).
 COAST_SHIFT_AT="10.0 12.5 15.0"
 WCOND=""             # empty = dry; e.g. 1.0 = full wet (autotest wcond=, AO4)
 TELMHZ=20            # telemread sample rate (20 default; set 5 for same-rate paired compare per #35)
@@ -107,7 +107,7 @@ for i in $(seq "$START" "$((START + N - 1))"); do
     fi
     # GT cars may not auto-upshift in the default port config; ensure gears engage.
     # Shift schedule is explicit (default 3 taps) — verify logged gear is constant through the
-    # measurement window; a 4th tap can move a car into a higher gear (Guidance #32 trap).
+    # measurement window; a 4th tap can move a car into a higher gear (pre-registered measurement constraint).
     # Applied for all modes that need acceleration (brake, ingear coast, neutral coast).
     # Neutral coast still shifts to neutral at NEU_AT after accel.
     if [ "$MODE" = brake ] || [ "$MODE" = coast ]; then

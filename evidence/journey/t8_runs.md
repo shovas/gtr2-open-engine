@@ -10,7 +10,7 @@ race XML (same car/track/opponents). All runs: `weather=3`, `wseed=0x20261217`,
 |---|---|---|
 | 1. Decision with causality | **MET** | run 1: the **veto** (`t=207.88 stays out … 2.0 laps left, 20.80 s a lap against the stop's 39.0 s`); run 3: the **execute** (`t=270.64 asks for its stop … 4.0 laps left, 20.81 s against 39.0 s` — the economics flipped exactly as the model predicted at ≥4 laps) |
 | 2. Tyre decision → stop, with `<Pitstops>≥1` in the race XML | **MISSING (the blocker)** | run 3 has the full causal chain in the journal (`asks for its stop` → `t=438.37 at its stall: Wet Compound fitted`) but **timed out before the race finished → no XML**; run 1's XML has `<Pitstops>1` but that stop was **fuel-driven and preceded by no decision**. **No single run has both the tyre-decision and its XML counter** |
-| 3. Wet-vs-dry lap delta | **MET — labeled 'wet-session lap effect', NOT tyre-grip isolation (guidance #12.3): the comparison mixes the wet track + the wet compound; a wet-track/dry-tyre control would isolate grip** | race XMLs both sides: AI field **132.1 s wet vs 117.0 s dry → +15.1 s (+12.9 %)**; player 188.5/159.1/162.7 vs dry 169.6 |
+| 3. Wet-vs-dry lap delta | **MET — labeled 'wet-session lap effect', NOT tyre-grip isolation (earlier review note): the comparison mixes the wet track + the wet compound; a wet-track/dry-tyre control would isolate grip** | race XMLs both sides: AI field **132.1 s wet vs 117.0 s dry → +15.1 s (+12.9 %)**; player 188.5/159.1/162.7 vs dry 169.6 |
 | 4. Compound change | **MET** | run 3: `Wet Compound fitted for Medium Compound (line w 0.800)` — the actual change at the stall (not just a name) |
 
 ## Run-by-run

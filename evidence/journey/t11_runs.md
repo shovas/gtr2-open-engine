@@ -1,7 +1,7 @@
 # T11 runs — the race attrition (wet vs dry), the verdict
 
 Question (review #16.1): 5 of 7 cars DNF'd in `m5_wet10` (wet Monza) — wet-specific or generic?
-Pre-declared on the board: same config dry vs wet, read the DNF reasons + damage/fuel/stall state
+Pre-declared in this note: same config dry vs wet, read the DNF reasons + damage/fuel/stall state
 per car, classify. Runs: **wet** `m5_wet10` (weather=3, laps=7) vs **dry** `t11_dry`
 (weather=0, laps=7, identical otherwise; both journey runs at Monza, `NoFocusPause=1`).
 
@@ -59,7 +59,7 @@ The hatdump: `dist/rfpc/run/hatdump_4Monza/hatdump.bin` (11,316,092 B).
   rollover-threshold question open. Reproduction: any journey run at Monza (wet or dry).
   No parity claim: whether the original's cars roll the same way is unmeasured.
 
-## T14 addendum — the 2 Engine DNFs triaged (guidance #18.2, 2026-12-17 13:42)
+## T14 addendum — the 2 Engine DNFs triaged (earlier review note, 2026-12-17 13:42)
 
 **Not wet-specific either.** The mapping (bot->veh from the aiN tails): ai3=veh4 (Lotus) and
 ai4=veh5 (MC12) are the wet's two `Engine` cars — both end `rpm=0` while `st=4` (dying in

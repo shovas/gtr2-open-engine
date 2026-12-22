@@ -1,9 +1,9 @@
-# T17 pre-registration — AM2 Row 5: steady-state cornering (the grip discriminator, guidance #11.3/#15.4)
+# T17 pre-registration — AM2 Row 5: steady-state cornering (the grip discriminator, earlier review note)
 
 Recorded 2026-12-17 15:45 host, **before any run**. Question: does the port's tyre/road
 grip differ from the original's in steady-state cornering — the discriminator the braking
 Δ (T6: −8.5 %, brake-system) and the coast-down (T7: the port coasts 5.3 % longer,
-passive) could not provide? Guidance #11.3: "the queued steady-state-cornering row remains
+passive) could not provide? earlier review note: "the queued steady-state-cornering row remains
 the grip-specific discriminator"; #15.4's scope: steady-state cornering among the
 physics-differentiation rows, matched conditions, repeated, no single-statistic tuning.
 

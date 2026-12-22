@@ -585,7 +585,7 @@ resid=sum(abs(math.hypot(x-ccx,z-ccz)-r) for _,x,z,_ in win)/n
 vraw=sum(v for *_,v in win)/n
 vbar=vraw/3.6 if vraw>40 else vraw   # carlog m/s; the csv km/h
 a_lat=vbar*vbar/r
-# G002: the gate's speed target is the maneuver's (CORNER_VBAR_TARGET), and a window with
+# cornering: the gate's speed target is the maneuver's (CORNER_VBAR_TARGET), and a window with
 # a large speed span is a spiral (accelerating or braking through the turn), whose v^2/r
 # overstates the lateral grip - rejected by CORNER_VSPAN_MAX (fraction of the mean).
 vtarget=float(os.environ.get("CORNER_VBAR_TARGET","60"))
@@ -647,7 +647,7 @@ ocrw() { tesseract "$1" stdout 2>/dev/null; }
 orig_key() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; sleep "${2:-0.15}"; timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
 orig_down() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; }
 orig_up() { timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
-# G004: the pause menu's highlighted row (orange text) as a 0-based index: the row bands of
+# AN2 results: the pause menu's highlighted row (orange text) as a 0-based index: the row bands of
 # the 1280x1024 menu (Continue 207 + 53 k). Empty when nothing reads orange.
 pause_menu_row() { # $1=shot png
   local shot="$1" k o best=-1 bestv=0
@@ -658,7 +658,7 @@ pause_menu_row() { # $1=shot png
   done
   [ "$best" -ge 0 ] && echo "$best"
 }
-# G002/G003: wait until the running reader CSV shows OSPEED (m/s) at $2 km/h or more,
+# cornering: wait until the running reader CSV shows OSPEED (m/s) at $2 km/h or more,
 # bounded at 30 s (ORIG_CORNER/... callers say what a timeout means). CSV-aware: the
 # quoted track field holds commas, so awk -F, would shift the columns.
 orig_wait_speed() { # $1=run i $2=km/h
@@ -682,7 +682,7 @@ except Exception:
   OSPEED="$_v"
 }
 orig_shot() { timeout 20 import -display "$D" -window "$GWID" "$1" 2>/dev/null; }
-# G003 F0: the read-only engine-alive test - the speed-digit box's orange pixels in each
+# F0: the read-only engine-alive test - the speed-digit box's orange pixels in each
 # camera view (the old view loop's own test), without touching the car. Sets SPEEDVIEW to
 # the first view whose box is lit (empty: none). i, EV, D, X and GWID are the caller's.
 # (tesseract cannot read this stylized font - every engine/PSM/inversion was tried; the
@@ -714,7 +714,7 @@ run_original() {
     say "original run $i: launching + navigating to the session"
     mkdir -p "$EV/original/run$i"
     pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 1
-    # force the SAME car the port runs (M2 content match — planner unit T2/Guidance #5): the
+    # force the SAME car the port runs (M2 content match): the
     # profile's "Vehicle File" decides the original's car because the nav never visits the CAR
     # tab. Byte-preserving + idempotent; the game is closed at this point (just pkilled); the
     # first edit's backup keeps the pre-experiment state (the SafetyCar selection).
@@ -755,16 +755,16 @@ edits = [
     (re.compile(rb'\nReserved Vehicle File="[^"]*"'), b'\nReserved Vehicle File="' + rel.encode("ascii") + b'"'),
 ]
 if os.environ.get("ORIG_STEERING_HELP"):
-    # G002: test whether the steering aid causes the held-steer oscillation
+    # cornering: test whether the steering aid causes the held-steer oscillation
     edits.append((re.compile(rb'\nSteering Help="[^"]*"'),
                   b'\nSteering Help="' + os.environ["ORIG_STEERING_HELP"].encode() + b'"'))
 if os.environ.get("ORIG_KEYBOARD_STEER"):
-    # G002: the keyboard's steer ramp rate - a lower rate reaches a PARTIAL lock in the
+    # cornering: the keyboard's steer ramp rate - a lower rate reaches a PARTIAL lock in the
     # short corner hold (the key is binary but the lock ramps at this rate).
     edits.append((re.compile(rb'\nKeyboard Steering="[^"]*"'),
                   b'\nKeyboard Steering="' + os.environ["ORIG_KEYBOARD_STEER"].encode() + b'"'))
 if os.environ.get("ORIG_AI_FINISH") == "1":
-    # G002/AN2: let the AI take the car (key i) so a short race can FINISH and the results
+    # cornering/AN2: let the AI take the car (key i) so a short race can FINISH and the results
     # file gets its standings section (the classes evidence).
     edits.append((re.compile(rb'\nNo AI Control="[^"]*"'), b'\nNo AI Control="0"'))
 if mode != "accel":
@@ -838,7 +838,7 @@ import os
 
 # T24 (the neutral coast): bind Neutral to N (DIK 49). The blocker (runs 20-22) was the
 # 0.6 s Manual Shift Override Time: N engaged at the peak but the auto box re-engaged 5th
-# 0.54 s later when the override expired (planner review #29, raw run20). Fix: hold
+# 0.54 s later when the override expired (review of raw run20). Fix: hold
 # Shift Mode=3 (auto) so accel upshifts, but extend Manual Shift Override Time to 30 s so
 # the neutral manual request is not overridden during the coast window. Auto Shift Override
 # Time=0.0 so the neutral press is never refused right after an auto upshift.
@@ -909,7 +909,7 @@ PYEOF
     # first session -> standing grid start on the main straight (0-100 needs a straight line;
     # the pit-exit start drove into the wall at ~58 km/h in all three first attempts).
     local ry px _try _any
-    # Observe-and-retry (G003 spirit: do not assume the click landed): run114's single
+    # Observe-and-retry (F0 spirit: do not assume the click landed): run114's single
     # untick click did not register and the monitor still opened on qualifying 2. Re-read
     # the live screen after each round and click again while any row is still ticked.
     for _try in 1 2 3; do
@@ -1001,11 +1001,11 @@ PYEOF
     # in-car transition ever happens (the ensure below compares screenshots, so it must
     # know it is looking at a car, not a menu).
     if [ "${ORIG_AUTOPILOT:-0}" = 1 ]; then
-      # G004 recipe (reference: the pause menu's Autopilot row, NOT the i key): Escape, move
+      # AN2 results recipe (reference: the pause menu's Autopilot row, NOT the i key): Escape, move
       # the highlight to the Autopilot row (verified orange after every key), Enter, then K
       # (time acceleration). The wait and the results-page exit follow in later runs.
       if [ "${ORIG_CUT_FIRST:-0}" = 1 ]; then
-        # G004: drive deliberately off the track first, to earn a cut penalty if the
+        # AN2 results: drive deliberately off the track first, to earn a cut penalty if the
         # original issues one (ORIG_CUT_N bursts), then hand the car to the Autopilot.
         for _k in $(seq 1 "${ORIG_CUT_N:-1}"); do
           orig_down a; sleep 1.5
@@ -1038,7 +1038,7 @@ PYEOF
         orig_shot "$EV/original/run${i}_after_wait.png"
         say "run $i: after-wait screenshot taken"
         # Leaving the results page is what makes the game write the final
-        # raceresults.txt (G004): CONTINUE on the post-race monitor, then the
+        # raceresults.txt (AN2 results): CONTINUE on the post-race monitor, then the
         # menu that follows.
         mv_ 1165 842; clk; sleep 10
         orig_shot "$EV/original/run${i}_postrace1.png"
@@ -1053,7 +1053,7 @@ PYEOF
       continue
     fi
     if [ "${ORIG_PAUSE_SHOT:-0}" = 1 ]; then
-      # G004: the pause menu's rows and colours, as our resolution shows them
+      # AN2 results: the pause menu's rows and colours, as our resolution shows them
       orig_key Escape 0.2; sleep 2
       orig_shot "$EV/original/run${i}_pausemenu.png"
       say "run $i: pause menu screenshot taken (pausemenu.png)"
@@ -1094,7 +1094,7 @@ PYEOF
     # --seconds 140 (was 90): the nav phases (launch+summary+unticks+DRIVE+engine-ensure+view
     # search) eat ~30 s before the press — at 90 s the reader died BEFORE the coast release
     # (validation run 3: NO_COAST seg=0, reader ended 06:59:15 vs release 06:59:19).
-    # identity capture (planner unit T2 / Guidance #5): the session's telemetry records which
+    # identity capture (M2 content match): the session's telemetry records which
     # car THIS run actually loads — asserted after the run (build/telemread.exe, the topic
     # knowledge/topics/gtr2-shared-telemetry.md has the one-line build).
     local TREAD="$REPO/build/telemread.exe"
@@ -1117,7 +1117,7 @@ PYEOF
     # refocus before key input (monitor/crop/OCR can let focus drift; without focus
     # the probe keys do nothing and telemetry stays flat -> false "engine dead")
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
-    # G003 F0: observe the dash first - do not poke the car. The view loop's orange-pixel
+    # F0: observe the dash first - do not poke the car. The view loop's orange-pixel
     # test is read-only; the throttle-tap probes and the brake-back (the documented stall
     # trigger) are only for a dark dash, so the healthy path never moves the car.
     scan_speedview
@@ -1230,7 +1230,7 @@ PYEOF
       # A 9 s: the original's lights delay is absorbed (its green lands ~4-5 s in, ~4 s of
       # driving -> ~105-110, matched with the port's release-at-15); verified per run from
       # the CSV peak (>=100) and t100 >= release in the judgment.
-      # G002/planner clean protocol: brake AT the measurement speed (100 km/h) so every
+      # cornering measurement protocol: brake AT the measurement speed (100 km/h) so every
       # arm starts with cold discs (the entry-speed effect was brake thermal history:
       # evidence/am_brake/brake_temp_check_20261221.md). Live speed from the running CSV.
       ORIG_BRAKE_KMH="${ORIG_BRAKE_KMH:-100}"
@@ -1246,7 +1246,7 @@ PYEOF
       # (1.5) through the launch + 2.5 s of driving (release ~7), 2 s gap, ArrowLeft 4 s
       # (9->13); CORNER_ONSET=9.5 for the csv clock (the port uses 12.5). The validity
       # gate (vbar within 60+-10 km/h, the fit residual) catches a launch-timing mismatch.
-      # G002 design: throttle held THROUGH the corner (the original has no partial throttle
+      # cornering design: throttle held THROUGH the corner (the original has no partial throttle
       # from a key), steer held for the hold. Timings by env (defaults a first calibration):
       # ORIG_CORNER_ACC s of A before the steer, ORIG_CORNER_GAP s from A down to the steer,
       # ORIG_CORNER_HOLD s of steer.
@@ -1254,14 +1254,14 @@ PYEOF
       ORIG_CORNER_GAP="${ORIG_CORNER_GAP:-10}"
       ORIG_CORNER_HOLD="${ORIG_CORNER_HOLD:-4}"
       sleep "$PRESS_OFFSET"
-      # G002: anchor the steer to a LIVE speed crossing (the reader's CSV, 20 Hz) instead of
+      # cornering: anchor the steer to a LIVE speed crossing (the reader's CSV, 20 Hz) instead of
       # a fixed sleep - the first n=3 spread (0.353 g) came from steering at different car
       # states. ORIG_CORNER_KMH is the target; ORIG_CORNER_GAP is only the timeout guard.
       ORIG_CORNER_KMH="${ORIG_CORNER_KMH:-100}"
       orig_down a
       orig_wait_speed "$i" "$ORIG_CORNER_KMH"
       say "run $i: steer at $(awk -v v="${OSPEED:-0}" 'BEGIN{printf "%.1f", v*3.6}') km/h (asked $ORIG_CORNER_KMH)"
-      # G002: the steer key is BINARY (comma = the PLR's "Control - Steer Left=(0, 51)") -
+      # cornering: the steer key is BINARY (comma = the PLR's "Control - Steer Left=(0, 51)") -
       # pulse it (0.1 s on / 0.1 s off) for a partial average lock so the tyre stays in its
       # linear range: full lock at ~100 km/h scattered 0.48 g. A stays down during the hold.
       for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.2}')"); do
@@ -1353,7 +1353,7 @@ EOF
   say "run $i: t0=$t0 s; sheet_run$i.png has $ntiles tiles (tile0=$start s, +0.25 s each) — read t100"
 }
 
-# T21 / guidance #15.5: the per-experiment metadata block, appended to a run's result.txt so
+# T21: the per-experiment metadata block, appended to a run's result.txt so
 # every experiment record carries its conditions (vehicle, track, mode, the profile's assists and
 # race conditions, the setup gallery, the initial fuel/tyres). Facts only: where no session key
 # exists the block says so instead of inventing a value; the profile/gal values come from the
