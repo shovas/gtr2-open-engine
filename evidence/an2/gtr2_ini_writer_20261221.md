@@ -77,3 +77,15 @@ M3 JOURNEY CHECK: PASS (transitions, finish+menu, XMLs, positions, player)
   0 value was an unfinished car).
 - Unverified yet: the multi-car slot ORDER (the original's single-car sample cannot show it) and
   `LapDistanceTravelled`/`Penalty` (placeholders).
+
+## Multi-car slot order (checked 2026-12-21)
+
+The journey's race INI and its race XML list the same 7 drivers in the same order:
+
+```
+XML  Position 1..7: Boris Derichebourg, Arjan van der Zwaan, Walter Lechner,
+                    Christophe Bouchut, Niko Wieth, Alex Caffi, Shovas (player, P7)
+INI  Slot000..006:  the same names in the same order
+```
+
+So the port writes `[SlotNNN]` in the session's position order, the same order as the XML's Driver blocks. Whether the ORIGINAL puts the player first or lists by position is not known (its captured sample had one car) - recorded as the open question, not assumed.
