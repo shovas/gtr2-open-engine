@@ -919,6 +919,10 @@ PYEOF
           "$EV/original/run${i}_radio.png" 2>/dev/null
         px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
         if echo "$px" | grep -qE 'srgb\((2[0-9][0-9]|1[5-9][0-9]),(2[0-9][0-9]|1[5-9][0-9]),([0-9]|[1-9][0-9])\)'; then
+          if [ -n "${ORIG_KEEP_Y:-}" ] && [ "$ry" = "$ORIG_KEEP_Y" ]; then
+            say "run $i: session row y=$ry ticked ($px) -> KEPT (ORIG_KEEP_Y: its RaceMode is the point)"
+            continue
+          fi
           say "run $i: session row y=$ry ticked ($px) -> untick (round $_try)"
           mv_ 465 "$ry"; clk; sleep 1.5; _any=1
         fi
