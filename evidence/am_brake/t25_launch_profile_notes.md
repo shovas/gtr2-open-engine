@@ -106,3 +106,23 @@ The prior "shortest 0-100" selector (flagged by #37 as outcome-biased in princip
 
 - Done: outcome-independent candidate table; phase-swept 5Hz resample (4 offsets); same-rate 0-100 comparison reported with brackets and method sensitivity. Port 5Hz/20Hz controls + profile settings captured.
 - Not done: new original 20Hz/5Hz paired capture (harness blocked); shift-timing/clutch-actuator comparison; 4Imol port fresh run (grid-stationary issue). No engine tuning.
+
+## 20 Hz original capture (2026-12-22) - the method question settled
+
+The F0 harness fix removed the engine-start flake, so the original launch arm was captured at
+20 Hz: `scripts/am_diff.sh --engine original --mode accel --hz 20 --n 3 --start 220 --veh
+03064_NGT_PORSCHE_GT3.car` (runs 220-222, 4Monza, same GT3-RS as the port). The port side is the
+existing 20 Hz capture (am_brake runs 1-3, same car/track).
+
+One method on both: `tools/launch_compare.py` - t0 = first sample with throttle >= 0.95 and
+speed >= 0.3 m/s, t100 = the interpolated 100 km/h crossing.
+
+| side | runs | 0-100 s | mean | spread |
+|---|---|---|---:|---:|
+| original | 220/221/222 | 3.689 / 3.647 / 3.622 | **3.653** | 0.067 |
+| port | 1/2/3 | 3.529 / 3.512 / 3.511 | **3.517** | 0.018 |
+
+**Delta original - port = +0.136 s** (the original is slower; port 3.7 % faster). This
+reproduces the shared-method +0.137 s figure exactly and **retires the +0.300 s T23 metric** -
+that number came from a different method (carlog grid / vision), not from the engines.
+T25 is now settled: no further launch capture is needed unless the method itself changes.

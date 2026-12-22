@@ -6,6 +6,11 @@ run two instances.
 - **Lock:** write `docs/locks/runtime.lock` (`owner=<session>; purpose=...; acquired=<date>`)
   before a game run and remove it after. Check it first (`ls docs/locks`).
 - **Pre-flight:** `scripts/check_limits.sh` (scratch space and process headroom).
+- **Launch arm:** `scripts/am_diff.sh --engine original --mode accel --hz 20 --n 3 --start 220
+  --veh 03064_NGT_PORSCHE_GT3.car` captures the original's standing start at 20 Hz (~7 min per
+  run). Analyze both engines with `tools/launch_compare.py` (t0 = thr>=0.95 & speed>=0.3,
+  t100 interpolated): original 3.653 s vs port 3.517 s = +0.136 s. Do not mix in the older
+  T23 metric (+0.300 s) - it used a different method.
 - **Original corner run** (~7 min per run, mostly load):
   `ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=60 ORIG_CORNER_HOLD=2 scripts/am_diff.sh
   --engine original --mode corner --n 2 --start 201 --hz 20 --veh 03064_NGT_PORSCHE_GT3.car`
