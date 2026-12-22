@@ -98,3 +98,24 @@ Attempts with `ORIG_KEEP_Y=663` (keep the Sat-4pm qualifying row ticked) and `OR
 - run192: row clicked ON yet the session still opened on 'race' (the weekend state machine is past qualifying).
 
 The entry-time `raceresults.txt` therefore only ever showed `RaceMode=3` (race) plus the dedicated-server sample's `5` (practice). The port writes 3 for race and 5 for the other kinds as a documented assumption until an original sample exists.
+
+## Multi-car original race: the SP results list only the player (runs 195-196)
+
+With 5 AI opponents actually in the field (`ORIG_KEEP_OPPONENTS=1`, `fc9799b`; run196's summary kept them), the finished original race still wrote a single `[Slot000]` - the player's car:
+
+```
+[Slot000]
+Driver=Shovas
+Vehicle=Porsche GT3-RS
+VehicleNumber=3064
+Team=AB Motorsport
+Penalty=0
+Laps=6
+LapDistanceTravelled=4892.466309
+BestLap=1:55.356
+RaceTime=0:11:42.211
+[END]
+```
+
+- So the original's single-player `raceresults.txt` carries the PLAYER's entry only; the `[SlotNNN]` ordering convention between cars does not exist there (it may exist for the dedicated server, unobserved). The port currently lists every driver in `[SlotNNN]` in position order - a divergence to weigh when the writer is next touched (the original's SP file has one slot).
+- `LapDistanceTravelled=4892.466309` appears IDENTICALLY in two different races at 4Imol (different BestLap/RaceTime), so it is a track-derived constant (Track Length 4920.2456 - 27.7793), not a measured distance. The port writes 0 (placeholder) until that derivation is understood.
