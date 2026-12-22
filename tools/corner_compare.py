@@ -1,113 +1,175 @@
 #!/usr/bin/env python3
 """One offline corner analysis for both engines' shared-map telem.csv files (AM2 row 5).
 
-  python3 tools/corner_compare.py [--hold=S] [--vmin=KMH] telem.csv [telem.csv ...]
+  python3 tools/corner_compare.py [--vmin=KMH] [--vmax=KMH] [--steer-min=F] [--hold=S]
+                                  [--bin=speed|steer] [--lag] telem.csv [telem.csv ...]
 
 Each CSV is the 20 Hz rfShared reader's output (telemread), the same schema on both sides.
-The window is anchored at the first sample at or above --vmin (the arms' matched entry
-speed), lasts --hold seconds and keeps only samples with all four wheels DRY (surf == 0).
-Per sample: the heading from the x,z positions (0.2 s central difference) times the speed
-is the lateral g the path carries; the map's ax is the engine's own body-frame estimate.
-A per-file table is printed, then a speed-binned cross-engine table so the two are
-compared at matched speed. No game run, no machine-specific path.
+The reader can repeat a sample (exact duplicate `et`), so rows are deduplicated by `et` and
+sorted first. The path kinematics come from a local least-squares quadratic fit of x(t), z(t)
+over a +-0.2 s window of the selected (dry) samples: velocity and acceleration at the
+sample, then curvature k = (vx*az - vz*ax)/|v|^3 and path lateral g = |v|^2*k/9.81.
+The map's ax is the engine's own body-frame estimate; its mean is reported signed (no
+rectified |noise|). --lag fits the time shift tau that best aligns map ax(t) with path g(t-tau),
+which is how the port estimator's window average is separated from a real difference.
 """
 import csv
 import math
 import sys
 
 DRY = ('surf_fl', 'surf_fr', 'surf_rl', 'surf_rr')
+FIT_W = 0.2
 
 
 def load(path):
-    """The CSV's samples with the position-derived heading and the dry flag."""
-    rows = list(csv.DictReader(open(path)))
-    pts = []
-    for i, r in enumerate(rows):
-        if i - 2 < 0 or i + 2 >= len(rows):
+    """Rows deduplicated by et (the last read wins) and sorted."""
+    by_t = {}
+    for r in csv.DictReader(open(path)):
+        try:
+            by_t[round(float(r['et']), 6)] = r
+        except (KeyError, ValueError):
             continue
-        a, b = rows[i - 2], rows[i + 2]
-        dx = float(b['x']) - float(a['x'])
-        dz = float(b['z']) - float(a['z'])
-        pts.append({'et': float(r['et']), 'psi': math.atan2(-dx, -dz), 'v': float(r['speed']),
+    out = []
+    for et in sorted(by_t):
+        r = by_t[et]
+        out.append({'et': et, 'x': float(r['x']), 'z': float(r['z']), 'v': float(r['speed']),
                     'steer': float(r['steer']), 'ax': float(r['ax']) / 9.81,
                     'dry': all(float(r[k]) == 0 for k in DRY)})
-    for j in range(2, len(pts) - 2):
-        p = pts[j]
-        dt = pts[j + 1]['et'] - pts[j - 1]['et']
-        d = pts[j + 1]['psi'] - pts[j - 1]['psi']
-        while d > math.pi:
-            d -= 2 * math.pi
-        while d < -math.pi:
-            d += 2 * math.pi
-        p['hr'] = p['v'] * (d / dt) / 9.81 if dt > 0 else 0.0
-    return pts
+    return out
 
 
-def main(paths, hold, vmin, bin_by):
+def _solve3(a, b):
+    """Gaussian elimination for a 3x3 system (the quadratic fit's normal equations)."""
+    m = [row[:] + [b[i]] for i, row in enumerate(a)]
+    for c in range(3):
+        p = max(range(c, 3), key=lambda r: abs(m[r][c]))
+        if abs(m[p][c]) < 1e-12:
+            return None
+        m[c], m[p] = m[p], m[c]
+        for r in range(3):
+            if r != c:
+                f = m[r][c] / m[c][c]
+                for k in range(c, 4):
+                    m[r][k] -= f * m[c][k]
+    return [m[i][3] / m[i][i] for i in range(3)]
+
+
+def kin(pts, j, w=FIT_W):
+    """Velocity, curvature and path lateral g at pts[j] from a local quadratic fit."""
+    tj = pts[j]['et']
+    win = [p for p in pts if abs(p['et'] - tj) <= w and p['dry']]
+    if len(win) < 4:
+        return None
+    s = [sum((p['et'] - tj) ** k for p in win) for k in range(5)]
+    a = [[s[0], s[1], s[2]], [s[1], s[2], s[3]], [s[2], s[3], s[4]]]
+    cx = _solve3(a, [sum(p['x'] * (p['et'] - tj) ** k for p in win) for k in range(3)])
+    cz = _solve3(a, [sum(p['z'] * (p['et'] - tj) ** k for p in win) for k in range(3)])
+    if not cx or not cz:
+        return None
+    vx, vz, ax, az = cx[1], cz[1], 2 * cx[2], 2 * cz[2]
+    v = math.hypot(vx, vz)
+    if v < 1.0:
+        return None
+    k = (vx * az - vz * ax) / v ** 3
+    return {'v': v, 'k': k, 'path_g': v * v * abs(k) / 9.81, 'lat_signed': v * v * k / 9.81}
+
+
+def stats(vals):
+    n = len(vals)
+    if not n:
+        return None
+    m = sum(vals) / n
+    sd = math.sqrt(sum((x - m) ** 2 for x in vals) / n) if n > 1 else 0.0
+    return n, m, sd
+
+
+def main(paths, vmin, vmax, steer_min, hold, bin_by, lag):
     series = {}
     for path in paths:
-        pts = load(path)
         name = path.split('/')[-2] if '/' in path else path
-        hits = [j for j in range(len(pts)) if pts[j]['v'] * 3.6 >= vmin]
-        if not hits:
+        pts = load(path)
+        j0 = next((j for j, p in enumerate(pts) if p['v'] * 3.6 >= vmin), None)
+        if j0 is None:
             print(f"{name}: never reached {vmin:.0f} km/h")
             continue
-        t0 = pts[hits[0]]['et']
-        w = [p for p in pts[hits[0]:] if p['et'] - t0 <= hold and p['dry'] and p['v'] * 3.6 >= vmin]
-        series[name] = w
-        rat = [abs(p['ax']) / abs(p['hr']) for p in w if abs(p['hr']) > 0.1]
-        print(f"{name}: entry et {t0:.2f} dry samples {len(w)} max|steer| {max(abs(p['steer']) for p in w):.2f}"
-              f" speed {min(p['v'] for p in w) * 3.6:.0f}-{max(p['v'] for p in w) * 3.6:.0f} km/h")
-        if rat:
-            print(f"  mean |ax_map|/|lat_hr| = {sum(rat) / len(rat):.3f}")
-        print(f"  {'t+t0':>6} {'km/h':>6} {'steer':>6} {'ax g':>7} {'hr g':>7}")
-        for p in w[::2]:
-            print(f"  {p['et'] - t0:6.2f} {p['v'] * 3.6:6.1f} {p['steer']:6.2f} {p['ax']:+7.3f} {p['hr']:+7.3f}")
+        t0 = pts[j0]['et']
+        sel = []
+        for j, p in enumerate(pts):
+            if p['et'] < t0 or p['et'] - t0 > hold or not p['dry']:
+                continue
+            if not (vmin <= p['v'] * 3.6 <= vmax) or abs(p['steer']) < steer_min:
+                continue
+            k = kin(pts, j)
+            if k:
+                sel.append({'et': p['et'], 'v': p['v'], 'steer': p['steer'], 'ax': p['ax'],
+                            'path_g': k['path_g'], 'lat': k['lat_signed']})
+        series[name] = sel
+        st = stats([p['ax'] for p in sel])
+        sp = stats([p['path_g'] for p in sel])
+        if not st or not sp:
+            print(f"{name}: no usable samples")
+            continue
+        print(f"{name}: n={st[0]} v={sum(p['v'] for p in sel) / len(sel) * 3.6:.1f} km/h "
+              f"steer={sum(abs(p['steer']) for p in sel) / len(sel):.2f} "
+              f"path_g={sp[1]:.3f} g  map_ax={st[1]:+.3f} g (sd {st[2]:.3f})  map/path={st[1] / sp[1] if sp[1] else 0:+.3f}")
+        if lag:
+            best = None
+            for tau10 in range(-30, 31):
+                tau = tau10 / 100.0
+                errs = []
+                for p in sel:
+                    q = min(sel, key=lambda q: abs(q['et'] - (p['et'] - tau)))
+                    if abs(q['et'] - (p['et'] - tau)) < 0.03:
+                        errs.append((p['ax'] - q['path_g']) ** 2)
+                if len(errs) > 5:
+                    rmse = math.sqrt(sum(errs) / len(errs))
+                    if best is None or rmse < best[1]:
+                        best = (tau, rmse)
+            if best:
+                print(f"  lag: best tau {best[0]:+.2f} s (rmse {best[1]:.3f} g)")
     names = list(series)
-    if len(names) >= 2:
+    if len(names) >= 2 and bin_by:
+        print(f"\n{bin_by} bins: mean km/h / mean path g / mean map ax per engine")
+        print(f"{'bin':>10} " + " ".join(f"{n[:14]:>14}" for n in names))
         if bin_by == 'steer':
-            print("\nsteer bins: mean km/h / mean |lat_hr| / mean |ax| per engine")
-            print(f"{'|steer|':>10} " + " ".join(f"{n[:14]:>14}" for n in names))
             edges = [i / 10.0 for i in range(0, 11)]
-            for lo, hi in zip(edges, edges[1:]):
-                cells = []
-                for n in names:
-                    s = [p for p in series[n] if lo <= abs(p['steer']) < hi]
-                    if s:
-                        cells.append(f"{sum(p['v'] for p in s) / len(s) * 3.6:.0f}/"
-                                     f"{sum(abs(p['hr']) for p in s) / len(s):.2f}/"
-                                     f"{sum(abs(p['ax']) for p in s) / len(s):.2f}")
-                    else:
-                        cells.append("-")
-                print(f"{lo:4.1f}-{hi:<5.1f} " + " ".join(f"{c:>14}" for c in cells))
         else:
-            print("\nspeed bins: mean |steer| / mean |lat_hr| / mean |ax| per engine")
-            print(f"{'km/h':>10} " + " ".join(f"{n[:14]:>14}" for n in names))
-            for lo in range(20, 160, 10):
-                cells = []
-                for n in names:
-                    s = [p for p in series[n] if lo <= p['v'] * 3.6 < lo + 10]
-                    if s:
-                        cells.append(f"{sum(abs(p['steer']) for p in s) / len(s):.2f}/"
-                                     f"{sum(abs(p['hr']) for p in s) / len(s):.2f}/"
-                                     f"{sum(abs(p['ax']) for p in s) / len(s):.2f}")
-                    else:
-                        cells.append("-")
-                print(f"{lo:4d}-{lo + 10:<5d} " + " ".join(f"{c:>14}" for c in cells))
+            edges = [lo / 1.0 for lo in range(20, 160, 10)]
+        for lo, hi in zip(edges, edges[1:]):
+            cells = []
+            for n in names:
+                if bin_by == 'steer':
+                    s = [p for p in series[n] if lo <= abs(p['steer']) < hi]
+                else:
+                    s = [p for p in series[n] if lo <= p['v'] * 3.6 < hi]
+                if s:
+                    cells.append(f"{sum(p['v'] for p in s) / len(s) * 3.6:.0f}/"
+                                 f"{sum(p['path_g'] for p in s) / len(s):.2f}/"
+                                 f"{sum(p['ax'] for p in s) / len(s):+.2f}")
+                else:
+                    cells.append("-")
+            lab = f"{lo:.1f}-{hi:.1f}" if bin_by == 'steer' else f"{lo:.0f}-{hi:.0f}"
+            print(f"{lab:>10} " + " ".join(f"{c:>14}" for c in cells))
 
 
 if __name__ == '__main__':
-    hold, vmin, bin_by = 3.0, 55.0, 'speed'
+    vmin, vmax, steer_min, hold, bin_by, lag = 55.0, 1000.0, 0.0, 3.0, 'speed', False
     args = sys.argv[1:]
     while args and args[0].startswith('--'):
-        k, v = args[0][2:].split('=', 1)
-        if k == 'hold':
-            hold = float(v)
-        elif k == 'vmin':
+        k, v = args[0][2:].split('=', 1) if '=' in args[0] else (args[0][2:], '1')
+        if k == 'vmin':
             vmin = float(v)
+        elif k == 'vmax':
+            vmax = float(v)
+        elif k == 'steer-min':
+            steer_min = float(v)
+        elif k == 'hold':
+            hold = float(v)
         elif k == 'bin':
             bin_by = v
+        elif k == 'lag':
+            lag = True
         else:
             sys.exit(f"unknown option --{k}")
         args = args[1:]
-    main(args, hold, vmin, bin_by)
+    main(args, vmin, vmax, steer_min, hold, bin_by, lag)

@@ -71,7 +71,7 @@ from positions, not from localAccel). It is not yet attributed: the next discrim
 lower-speed, linear-range steer where no tyre saturation is expected - a lock difference would
 show there too, a grip/balance difference only at the limit.
 
-## Linear-range discriminator (2026-12-22)
+## Linear-range discriminator (2026-12-22, re-analyzed with the fixed tool)
 
 Partial lock, matched by the steer command, to separate a lock/geometry difference from a
 limit-behaviour difference:
@@ -79,28 +79,28 @@ limit-behaviour difference:
 - Original runs 203-204: `ORIG_KEYBOARD_STEER=0.05`, Left pressed at 53.6 / 52.7 km/h, held 1.2 s
   (u reaches ~0.53).
 - Port runs 7-8: `cornerdrive=0,53,1.0,-0.6,1.2,2,1,0.05` (both complete the hold, dry).
+- Analysis: `tools/corner_compare.py` after the review's fix (dedupe `et`, local quadratic fit
+  of x(t),z(t) over +-0.2 s of dry samples for path curvature, signed map mean, lag fit).
 
-Steer-binned comparison (mean km/h / heading-rate lat / map ax), bins 0.1-0.6:
+Steer-binned comparison (mean km/h / path g / mean map ax), bins 0.1-0.6:
 
 | |steer| | original 203 / 204 | port 7 / 8 |
 |---|---|---|
-| 0.1-0.2 | 65/0.38/0.33, 64/0.33/0.32 | 64/0.33/0.12, 63/0.30/0.11 |
-| 0.2-0.3 | 70/0.69/0.68, 70/0.67/0.62 | 70/0.79/0.31, 69/0.67/0.29 |
-| 0.3-0.4 | 75/1.08/0.96, 75/0.94/0.95 | 75/1.13/0.64, 74/0.97/0.58 |
-| 0.4-0.5 | 78/1.16/1.12, 78/1.09/1.11 | 80/1.41/1.04, 79/1.30/1.00 |
-| 0.5-0.6 | 80/1.37/1.17, 80/1.07/1.18 | 82/1.21/1.15, 82/1.42/1.15 |
+| 0.1-0.2 | 65/0.35/+0.33, 64/0.33/+0.32 | 64/0.35/+0.12, 63/0.30/+0.11 |
+| 0.2-0.3 | 70/0.68/+0.68, 70/0.59/+0.62 | 70/0.62/+0.31, 69/0.61/+0.29 |
+| 0.3-0.4 | 75/1.09/+0.96, 75/0.94/+0.95 | 75/1.01/+0.64, 74/0.97/+0.58 |
+| 0.4-0.5 | 78/1.14/+1.12, 78/1.09/+1.11 | 80/1.29/+1.04, 79/1.24/+1.00 |
+| 0.5-0.6 | 80/1.28/+1.17, 80/1.27/+1.18 | 82/1.30/+1.15, 82/1.32/+1.15 |
 
-- The **heading-rate** lateral g agrees across the linear range (e.g. 0.1-0.2: original 0.38/0.33
-  vs port 0.33/0.30; 0.3-0.4: original 1.08/0.94 vs port 1.13/0.97) - the yaw response at matched
-  steer and speed is the same, so a steering-lock or steering-geometry difference is **not
-  supported**.
-- The port's **map ax** is systematically low in the rising part (0.2-0.3: original 0.68/0.62 vs
-  port 0.31/0.29) and converges near the top (0.5-0.6: 1.17/1.18 vs 1.15/1.15). That is the
-  estimator's 0.15-0.4 s window average plus the 0.1 s steering filter lag, not a difference in
-  the car's response.
-- Consequence for the full-lock row: the port's higher body-yaw rate there (~1.35 vs ~1.21 g)
-  is **not** a lock artefact; it grows only near full lock, so the open candidate is
-  limit behaviour (slip growth / balance). Still not a grip verdict.
+- **Path g matches at moderate steer** (0.1-0.4, matched speeds within ~1 km/h): 0.35 vs 0.35/0.30,
+  0.68/0.59 vs 0.62/0.61, 1.09/0.94 vs 1.01/0.97. No rack/lock-mapping difference is visible in
+  the linear range.
+- **Above 0.4 the port pulls ahead** (0.4-0.5: 1.24-1.29 vs 1.09-1.14 at 78-80 km/h, ~12 %), the
+  same direction as the full-lock result - it emerges as the tyres approach the limit, which
+  supports limit behaviour over a linear mapping difference. Still n=2 per side, not a verdict.
+- The port's map ax remains below its path g in the ramp (map/path 0.76 vs the original's
+  0.94-1.00), with best lag tau +0.25 / +0.27 s on the port and +0.06 / -0.02 s on the original -
+  the documented window-average lag, not a response difference.
 
 ## What this does and does not say
 

@@ -24,7 +24,9 @@
   consecutive raw rows and `mean |hr|`, giving rectified noise (adjacent full-lock samples
   0.8-1.8 g) and the bogus 1.37 vs 1.21 g. Dedupe `et`, use time-aware fits (circle fit or
   velocity regression), never `mean |noisy|`. (tested: row/interval histograms + robust
-  fit, `evidence/an2/cornering_review_20261222.md`)
+  fit, `evidence/an2/cornering_review_20261222.md`) **Fixed 2026-12-22:** the tool now
+  dedupes `et`, fits x(t),z(t) locally (quadratic, dry samples only) for path curvature,
+  reports signed map means and a lag fit; the `hr` column is gone.
 - **Matched full-lock result (n=3 original / n=5 port; no grip verdict):** at
   |steer|>=0.95, 75-80 km/h, all-dry, map |ax| original 1.196 g vs port 1.110 g (port
   7-8 % lower). But robust circle fit of the positions gives **original R 41.6-41.7 m,
@@ -58,6 +60,12 @@
   PLR + spec)
 - **Pinned repeat (cm5/cm6 at AIW 0):** no material change (map 1.101/1.072 g, path g
   1.29/1.27 g, R 37.1/37.2 m). Path point is not the cause. (tested)
+- **Linear-range pair (tested, 2026-12-22):** original runs 203-204 (K=0.05, Left at ~53 km/h)
+  vs port 7-8 (`cornerdrive=0,53,1.0,-0.6,1.2,2,1,0.05`), fixed tool. Path g matches at moderate
+  steer (bins 0.1-0.4: 0.35 vs 0.35/0.30; 0.68/0.59 vs 0.62/0.61; 1.09/0.94 vs 1.01/0.97) and the
+  port only pulls ahead above 0.4 (1.24-1.29 vs 1.09-1.14 g at 78-80 km/h). No rack/lock-mapping
+  difference in the linear range; the full-lock gap stays a limit-behaviour candidate. Port map
+  lag in the ramp +0.25 s, original ~0.
 - **Next discriminator:** the low-speed linear-range pair (moderate steer, staying on dry
   road) running 2026-12-22. First fix the tool; export orientation/yaw/slip (`oriX/Y/Z`
   are already in both engines' shared maps) and log aid levels + wheel angle. (planned)
