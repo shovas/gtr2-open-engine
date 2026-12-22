@@ -156,3 +156,25 @@ deg inferred from the acceleration-vector rotation: that rotation is dominated b
 forward acceleration under full throttle (port az -5.2..-6.6 m/s2, a_fwd ~0.5-0.7 g), which the
 inference treated as slip. The port's path is still ~8 % tighter with ~8 % more path g at the
 same steer, and its map ax still ~7 % lower (the documented window lag).
+
+## Full-lock dry-window limit and direct slip (2026-12-22)
+
+The original's all-dry full-lock window stays tiny (1-5 samples) whatever the entry speed,
+throttle state or hold:
+
+| pair | recipe | original n | original slip | port n | port path g | port slip |
+|---|---|---:|---:|---:|---:|---:|
+| runs 205/206 vs cm9/10 | 60 km/h, throttle held | 5, 2 | -4.9, -4.9 | 8, 9 | 1.251, 1.267 | -6.4, -6.6 |
+| runs 207/208 vs cm11/12 | 50 km/h, throttle held | 2, 3 | -4.0, -3.9 | 8, 8 | 1.246, 1.262 | -6.3, -6.6 |
+| runs 209/210 vs cm13/14 | 50 km/h, coast (`ORIG_CORNER_COAST=1`) | 1, 3 | -0.6, -0.9 | 6, 6 | 1.338, 1.338 | +1.8, +1.5 |
+
+- Cause of the short original window: the original starts ~2.7 m off the racing line
+  (half-width ~3.2 m), so a LEFT turn has ~0.5 m of tarmac margin. The port is placed on the
+  line. Lower entry speed does not help because the throttle still reaches ~70 km/h before
+  full lock.
+- The original's path g from 1-3 samples is not trustworthy (a 3-parameter fit on 1-3
+  points); only its direct slip column is usable. The port's slip is ~2.3-2.5 deg more
+  negative than the original's in both the throttle and the coast pair, and both engines
+  shift toward positive slip when coasting (original -4.9 -> -0.6/-0.9, port -6.5 -> +1.5/+1.8).
+- A right-turn pair (the other side leaves ~6 m) is the next test of whether a steady window
+  is obtainable at all; `ORIG_CORNER_KEY=right` added for it.
