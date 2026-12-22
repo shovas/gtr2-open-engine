@@ -132,7 +132,12 @@ static void rfmap_accel_step(const float *lv, double clock, float acc[3]) {
     int k;
     if (!g_rfmap_have_lv) return;
     dt = clock - g_rfmap_lv_t;
-    if (dt >= 1.0 || dt <= 0.0) {
+    /* A second call in the same frame (main_drive.c calls the map frame from two places) has
+       dt 0: nothing new to add, and it must NOT reset the ring (measured: every reset had
+       dt 0.00000, which kept the ring at 2-4 samples and localAccel at 0 for the whole run).
+       A rewind (dt < 0) or a pause (dt >= 1 s) still restarts it. */
+    if (dt == 0.0) return;
+    if (dt < 0.0 || dt >= 1.0) {
         g_rfmap_lvn = 0; g_rfmap_lvhd = 0;   /* a pause, a rewind or a relocation: restart */
         return;
     }
