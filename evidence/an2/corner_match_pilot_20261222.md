@@ -244,3 +244,19 @@ Attribution of the slip difference:
   at the same Imola grid pose original `yaw_deg` +80.48 vs port -80.48; flat-car old
   rows match the original, new columns flip yaw to +h. `slip_deg`/`localVel` unaffected.
   Restore the old rows and add a same-pose yaw check.
+
+## Aid-sensitivity arm (2026-12-22)
+
+Cornermatch18 repeats the right-turn full-lock recipe with a **copied UserData PLR in the run
+dir** edited to Stability Control 0, Antilock Brakes 0, Opposite Lock 0, Brake Help 0 (the
+cornerdrive log confirms `abs0 sc0 ol0 bh0`; the TC field still reads 2 - the PLR's
+`Traction Control` is a multiplier, not the level).
+
+| arm | slip deg | path g | map ax g |
+|---|---:|---:|---:|
+| aids on (cm15/16/17) | +5.9 / +6.4 / +6.6 | 1.280 / 1.296 / 1.260 | -1.084 / -1.103 / -1.112 |
+| aids off (cm18) | +6.2 (5.2..7.0) | 1.285 | -1.104 |
+
+The slip is unchanged within spread. **Aid action is not supported as the cause of the port's
++1.5 deg slip against the original** (original +4.8, spread 0.06). The remaining candidate is
+the limit tyre response for GTR2 content - recorded, not established.
