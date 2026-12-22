@@ -34,3 +34,19 @@ So: the headlight control and the code path exist, but no beam geometry is drawn
 - The model's lamps/projector report (`spin_survey_lamps`, "projector (not made) / at the nose / on the head lamps' faces") is only reachable through `matsurvey`, which in this GTR2 install answers "matsurvey: no catalog or no series" (GTR2 has no series catalog) - so the report cannot be produced this way.
 - The car's GEN/CAS are packed inside the vehicle `.GTR` archives (`03064_tex.gtr`, ...), so the headlight instances cannot be read directly without extracting them.
 - Net: whether the GT3's model provides a valid headlight projector is undetermined from outside; the 0-beams observation stays an open question (model/content condition vs port gap).
+
+## Resolved (2026-12-21): the GT3 model never enables its headlight projector
+
+Reading the car's own graphics file `PORSCHE_996GT3RS.cas` (text, in the team folder):
+`Projector=HL_1_PLR` and `Projector=HL_2_PLR` both have **`Active=False`** (Moveable=True, Dyn=True,
+Texmap=HL_*_PLR.DDS), and the file has **no HLIGHTDS / HLIGHTPS instances** (grep finds none).
+
+The port's rule (`game/spin.c:484`: `g_proj.paired = have[0][0] && have[0][1]` - both head lamp
+instances; `game/spin_car.c:468`: `out->fixed = p->paired ? -1 : p->active`) then gives fixed = active
+= False, so `lights_car` (`game/lights.c`) keeps the beam off: the game's own documented behaviour
+("The headlights switch the beam of a car with both head lamp instances; another keeps its Active=",
+spec_phares 6.1).
+
+So the 0-beams observation is a MODEL/CONTENT condition of this car, not a port beam-path gap: the
+headlight control works, the code follows the game's rule, and this car's projector is never enabled.
+Cars whose .cas has HLIGHTDS/HLIGHTPS (paired) would show beams; that is a separate content check.
