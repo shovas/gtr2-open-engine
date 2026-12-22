@@ -33,3 +33,26 @@ inherited XML feature unchanged.
 - `RaceMode` for qualifying/warm-up/test day: written as the practice-family 5 until an original sample exists.
 - `LapDistanceTravelled` and `Penalty` are placeholders.
 - Next: the Race Weekend journey validation (G004 §3.4) once a full session with laps is run.
+
+## Update: populated fields from a driven session (`ini_laps3`)
+
+A port race with the port's own AI driving (`cmd=Toggle_AI_Control@8+0.2`, Donington/Viper, 200 s) closed with:
+
+```
+[Slot000]
+Driver=Shovas
+Vehicle=Chrysler Viper GTS-R
+VehicleNumber=3004
+Team=Force One Festina
+Penalty=0
+Laps=2
+LapDistanceTravelled=0.000000
+BestLap=1:30.125
+RaceTime=0:00:00.000
+```
+
+- `Laps` and `BestLap` are real session values; `BestLap` follows the original's m:ss.mmm format.
+- `RaceTime` stays 0:00:00.000 for a car still running at session close (the original's value was a finished car's total); the format is asserted either way.
+- `LapDistanceTravelled` and `Penalty` remain placeholders (no source plumbed).
+- The `cmd=` parser note: a control name with spaces needs the underscore form (`Toggle_AI_Control`; `name_is` maps `_` to a space) or the longest-match parser (`cb837be`).
+- The journey checker asserts the INI's sections, keys and the BestLap/RaceTime formats (`31d400a`); on this run's results dir it reports `GTR2 INI: raceresults.txt slots=1`.
