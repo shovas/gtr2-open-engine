@@ -1267,6 +1267,11 @@ PYEOF
       # linear 2.0/s at K=0.2, monotone, then -1.000 steady for 4 s). The 0.1 s on / 0.1 s off pulse
       # was a 2026-12-21 experiment (6c76d23) whose duty cycle, not the game, produced the
       # "oscillating steering" and the lateral-g scatter; it stays only on explicit request.
+      # ORIG_CORNER_COAST=1 releases A at the steer instead of holding it through the
+      # corner: with the throttle held the car accelerates to ~70 km/h before full lock
+      # and leaves the road in ~0.2 s, so the all-dry full-lock window is an edge
+      # transient; coasting keeps it slower and on the tarmac longer.
+      if [ "${ORIG_CORNER_COAST:-0}" = 1 ]; then orig_up a; fi
       if [ "${ORIG_CORNER_PULSE:-0}" = 1 ]; then
         for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.2}')"); do
           orig_down comma; sleep 0.1
@@ -1275,7 +1280,7 @@ PYEOF
       else
         orig_down comma; sleep "$ORIG_CORNER_HOLD"; orig_up comma
       fi
-      orig_up a
+      if [ "${ORIG_CORNER_COAST:-0}" != 1 ]; then orig_up a; fi
       orig_key z 1.5
       say "run $i: corner sequence done (A from offset until the steer, Left ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
       sleep 4
