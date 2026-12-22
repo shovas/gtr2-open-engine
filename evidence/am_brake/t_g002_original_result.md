@@ -155,3 +155,15 @@ State: partial lock achievable (~0.35 max, oscillating), accelerometer lat g ~1.
 - Metric: **mean |ax|** (the original map's lateral acceleration, G002 axis) over that window, plus the window length, mean speed and max held |steer|.
 - The held-steer oscillation is recorded as a property of the keyboard steering model (Steering Help off did not remove it), not as a failure.
 - Expected from run 162 (single probe): ~1.1-1.2 g at ~120-135 km/h; the spread is what this arm measures.
+
+## Accelerometer arm result (runs 163-165)
+
+| run | window | mean abs(ax) | mean speed | max abs(steer) | surf bad |
+|---|---:|---:|---:|---:|---:|
+| 163 | 1.32 s | 0.740 g | 131.9 km/h | 0.19 | 0 |
+| 164 | 1.06 s | 0.999 g | 125.4 km/h | 0.28 | 9 (exclude) |
+| 165 | 1.05 s | 1.188 g | 128.0 km/h | 0.42 | 0 |
+
+**n=3 mean 0.976 g, spread 0.448 g** (excluding the surf-contaminated 164: n=2, 0.740/1.188, mean 0.964, spread 0.448).
+
+The scatter tracks the held-steer oscillation's amplitude (max |steer| 0.19-0.42 across runs): the keyboard steering model produces a different effective lock each run, and that is the dominant uncertainty of the original corner arm under every technique tried (fixed sleep, live speed anchor, pulsed keys, lowered Keyboard Steering, Steering Help off, geometric and accelerometer metrics). The port's tight number (0.729 g, spread 0.011, cornerdrive) stands alone; a tight original comparison needs a deterministic steering source (not available here).
