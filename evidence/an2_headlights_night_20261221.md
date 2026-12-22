@@ -16,3 +16,14 @@ Runs: `starttime=1320` (22:00), 4Monza, GT3, `cmd=Headlights@12+0.2`, then a `re
 Runtime headlight beams at night are **not observed working**. The code exists (`game/lights.c`, `CTL_HEADLIGHTS`), the control toggles, but no beam geometry appears in these runs. This is an open question for a real driving run (not a tuning decision): either the parked car does not make beams (expected?) or the beam path has a gap. The driving half must be re-run with the car actually moving (e.g. after the race is green) before any conclusion.
 
 Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/headlights_night{1,2,3}.stdout` and `headlights_night3/rec/night_0001.rgba` (frames converted for inspection).
+
+## Update: the decisive run (night + moving + headlights on)
+
+The earlier runs were parked (the car was in neutral: with shift taps as in the am_brake recipe it launches - `day_ctl3`: 20.9 -> 57.5 km/h). The final run (`headlights_night5`) held all three conditions:
+
+- 22:00 session (`starttime=1320`), car moving at 56.9 km/h, `headlights 1` (t 15.01),
+- frames captured 15.5-15.9 s.
+
+Result: **`prof lights: 0.00 beams/frame`** at the capture time and **no beam in the captured frame** (the road ahead is lit only by the ambient night lamps; the large red region is the car's hood - it appears identically in the daylight capture).
+
+So: the headlight control and the code path exist, but no beam geometry is drawn in this run at night while moving. This is a recorded open question (a possible AO gap in the beam path - e.g. a condition the car/camera does not meet), NOT a tuning decision, and not yet a defect claim.
