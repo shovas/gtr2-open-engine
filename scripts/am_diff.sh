@@ -1272,13 +1272,18 @@ PYEOF
       # and leaves the road in ~0.2 s, so the all-dry full-lock window is an edge
       # transient; coasting keeps it slower and on the tarmac longer.
       if [ "${ORIG_CORNER_COAST:-0}" = 1 ]; then orig_up a; fi
+      # ORIG_CORNER_KEY=right presses period (the PLR's "Control - Steer Right=(0, 52)") instead
+      # of comma: the grid line is ~2.7 m off the racing line, so a LEFT turn has ~0.5 m of
+      # tarmac margin and leaves the road in ~0.2 s; a RIGHT turn has ~6 m.
+      local STEER_KEY=comma
+      if [ "${ORIG_CORNER_KEY:-left}" = right ]; then STEER_KEY=period; fi
       if [ "${ORIG_CORNER_PULSE:-0}" = 1 ]; then
         for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.2}')"); do
-          orig_down comma; sleep 0.1
-          orig_up comma; sleep 0.1
+          orig_down "$STEER_KEY"; sleep 0.1
+          orig_up "$STEER_KEY"; sleep 0.1
         done
       else
-        orig_down comma; sleep "$ORIG_CORNER_HOLD"; orig_up comma
+        orig_down "$STEER_KEY"; sleep "$ORIG_CORNER_HOLD"; orig_up "$STEER_KEY"
       fi
       if [ "${ORIG_CORNER_COAST:-0}" != 1 ]; then orig_up a; fi
       orig_key z 1.5
