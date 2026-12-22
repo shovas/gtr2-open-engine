@@ -101,7 +101,7 @@ static float g_rfmap_lv0[3];      /* the previous local velocity, for the accel 
 static double g_rfmap_lv_t;
 static int g_rfmap_have_lv;
 #define RFMAP_LVN 64                 /* the accel window's sample ring (>1 s at any frame rate) */
-static float g_rfmap_lvb[RFMAP_LVN][3];
+static float g_rfmap_lvb[RFMAP_LVN][3];  /* the window's WORLD velocity samples (projected at estimate time) */
 static double g_rfmap_lvtb[RFMAP_LVN];
 static int g_rfmap_lvn, g_rfmap_lvhd;
 
@@ -123,11 +123,14 @@ static void rfmap_vehicle_name(char *out, size_t cap, const char *path) {
     if (dot && dot != out) *dot = 0;
 }
 
-/* The localAccel estimate's window (T18): the ring of the recent local velocities, the
+/* The localAccel estimate's window (T18): the ring of the recent world velocities, the
    estimate against the oldest sample 0.15..0.4 s old (a longer retention than the window
    made the scan break on an over-age sample and return 0; differentiating against the
-   previous write amplified the orientation jitter into +-20 m/s2 noise). */
-static void rfmap_accel_step(const float *lv, double clock, float acc[3]) {
+   previous write amplified the orientation jitter into +-20 m/s2 noise).
+   The difference is taken in WORLD coordinates and then projected onto the CURRENT car axes
+   (R_now^T (v_now - v_old) / dt): differentiating the local-frame velocity instead cancels the
+   centripetal term of a steady turn, because the local velocity of a steady turn is constant. */
+static void rfmap_accel_step(const float *v, const float *r, double clock, float acc[3]) {
     double dt;
     int k;
     if (!g_rfmap_have_lv) return;
@@ -143,7 +146,7 @@ static void rfmap_accel_step(const float *lv, double clock, float acc[3]) {
     }
     k = (g_rfmap_lvhd + g_rfmap_lvn) % RFMAP_LVN;
     if (g_rfmap_lvn == RFMAP_LVN) { g_rfmap_lvhd = (g_rfmap_lvhd + 1) % RFMAP_LVN; g_rfmap_lvn--; }
-    g_rfmap_lvb[k][0] = lv[0]; g_rfmap_lvb[k][1] = lv[1]; g_rfmap_lvb[k][2] = lv[2];
+    g_rfmap_lvb[k][0] = v[0]; g_rfmap_lvb[k][1] = v[1]; g_rfmap_lvb[k][2] = v[2];
     g_rfmap_lvtb[k] = clock;
     g_rfmap_lvn++;
     while (g_rfmap_lvn > 1 && clock - g_rfmap_lvtb[g_rfmap_lvhd] > 0.4) {
@@ -155,9 +158,14 @@ static void rfmap_accel_step(const float *lv, double clock, float acc[3]) {
         if (age >= 0.15) {
             if (age <= 0.4) {
                 float wdt = (float)age;
-                acc[0] = (lv[0] - g_rfmap_lvb[idx][0]) / wdt;
-                acc[1] = (lv[1] - g_rfmap_lvb[idx][1]) / wdt;
-                acc[2] = (lv[2] - g_rfmap_lvb[idx][2]) / wdt;
+                float dv[3];
+                dv[0] = (v[0] - g_rfmap_lvb[idx][0]) / wdt;
+                dv[1] = (v[1] - g_rfmap_lvb[idx][1]) / wdt;
+                dv[2] = (v[2] - g_rfmap_lvb[idx][2]) / wdt;
+                /* R_now^T dv (mb_to_local): in the horizontal plane this is v*psi_dot + dv/dt */
+                acc[0] = r[0] * dv[0] + r[1] * dv[1] + r[2] * dv[2];
+                acc[1] = r[3] * dv[0] + r[4] * dv[1] + r[5] * dv[2];
+                acc[2] = r[6] * dv[0] + r[7] * dv[1] + r[8] * dv[2];
             }
             break;
         }
@@ -186,19 +194,21 @@ void race_test_rfmap_frame(void) {
     g_rfmap_buf.oriX = (rfVec3){ r[0], r[3], r[6] };
     g_rfmap_buf.oriY = (rfVec3){ r[1], r[4], r[7] };
     g_rfmap_buf.oriZ = (rfVec3){ r[2], r[5], r[8] };
-    /* local velocity = world velocity in car axes (the transpose) */
-    lv[0] = r[0] * v[0] + r[3] * v[1] + r[6] * v[2];
-    lv[1] = r[1] * v[0] + r[4] * v[1] + r[7] * v[2];
-    lv[2] = r[2] * v[0] + r[5] * v[1] + r[8] * v[2];
+    /* local velocity = world velocity in car axes (mb_to_local: R^T v) */
+    lv[0] = r[0] * v[0] + r[1] * v[1] + r[2] * v[2];
+    lv[1] = r[3] * v[0] + r[4] * v[1] + r[5] * v[2];
+    lv[2] = r[6] * v[0] + r[7] * v[1] + r[8] * v[2];
     g_rfmap_buf.localVel = (rfVec3){ lv[0], lv[1], lv[2] };
-    /* accel estimate: the local velocity's change over a ~0.2 s window (rf_shared schema:
-       localAccel in the car's axes). The first version differentiated against the PREVIOUS
-       WRITE, which amplified the frame-to-frame orientation jitter into +-20 m/s2 noise and
-       buried the real signal (the original's plugin writes a clean lateral 13.45 m/s2 through
-       its 0.769 g corner where this estimate showed mean -1.9 sd 21.7). The window keeps the
-       oldest sample within 0.2 s and differentiates against it; samples older than 1 s are
-       dropped (a pause/relocation: the estimate restarts). */
-    rfmap_accel_step(lv, g_clock, acc);
+    /* accel estimate: the world velocity's change over a ~0.2 s window, projected onto the
+       current car axes (rf_shared schema: localAccel in the car's axes). The first version
+       differentiated against the PREVIOUS WRITE, which amplified the frame-to-frame
+       orientation jitter into +-20 m/s2 noise and buried the real signal (the original's
+       plugin writes a clean lateral 13.45 m/s2 through its 0.769 g corner where this estimate
+       showed mean -1.9 sd 21.7). The window keeps the oldest sample within 0.2 s and
+       differentiates against it; samples older than 1 s are dropped (a pause/relocation: the
+       estimate restarts). The projection at the CURRENT orientation is what keeps the
+       centripetal term of a steady turn (see rfmap_accel_step). */
+    rfmap_accel_step(v, r, g_clock, acc);
     g_rfmap_lv0[0] = lv[0]; g_rfmap_lv0[1] = lv[1]; g_rfmap_lv0[2] = lv[2];
     g_rfmap_lv_t = g_clock; g_rfmap_have_lv = 1;
     g_rfmap_buf.localAccel = (rfVec3){ acc[0], acc[1], acc[2] };
