@@ -763,6 +763,11 @@ if os.environ.get("ORIG_WEATHER"):
     # 0 Sunny, 1 Overcast, 2 Raining, 3 Monsoon; the race's key is FRACE)
     edits.append((re.compile(rb'\nFRACE Weather="[^"]*"'),
                   b'\nFRACE Weather="' + os.environ["ORIG_WEATHER"].encode() + b'"'))
+if os.environ.get("ORIG_WEATHER_FILE") == "1":
+    # the forecast file's mode for every session the weekend can start (spec 6.2)
+    for _key in (b'FRACE', b'CURNT', b'PRACT', b'TIMET', b'CHAMP'):
+        edits.append((re.compile(rb'\n' + _key + rb' Weather="[^"]*"'),
+                      b'\n' + _key + b' Weather="' + os.environ.get("ORIG_WEATHER_MODE", "4").encode() + b'"'))
 if os.environ.get("ORIG_RAIN_AMOUNT"):
     # wet-brake protocol: the PLR's [ Race Conditions ] Rain Amount (0 dry..1 full)
     edits.append((re.compile(rb'\nRain Amount="[^"]*"'),
