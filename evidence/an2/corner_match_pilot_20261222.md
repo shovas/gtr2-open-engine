@@ -31,6 +31,24 @@ a verdict.
   0.342): it was designed for the release-then-steer maneuver and counts the pre-ramp
   acceleration; the raw per-sample analysis above is the right instrument for this ramp design.
 
+## n=3 per side (runs original 200-202, port cornermatch2-4)
+
+Same recipe every run; original steer onset 60.8 / 61.6 / 60.9 km/h, port entry 60.3 / 60.8 /
+60.8 km/h; every window all-dry.
+
+At **full lock (|steer| >= 0.95), matched 75-80 km/h**, mean map ax:
+original **1.196 g** (1.194 / 1.188 / 1.207, spread 0.010) vs port **1.110 g** (1.108 / 1.108 /
+1.114, spread 0.003) - the port reads **7.2 % lower**. The same samples' heading-rate lateral g:
+original ~1.21 g mean (1.278 / 1.278 / 1.073, noisy), port ~1.37 g (1.370 / 1.326 / 1.400).
+
+So the three runs repeat the pilot's picture: the port's *map* lateral g is consistently a few
+percent lower, while its *body-yaw* lateral g is consistently higher. Two recorded candidates,
+not a verdict: (1) the port's map ax is a 0.15-0.4 s window average while the original's plugin
+writes the game's instantaneous mLocalAccel, so a rising yaw under-reads in the port by
+construction; (2) the port's car may rotate more than its path curves (slip/oversteer) or its
+steering lock may differ - the lock settings were not compared. The earlier 0.729 g port arc
+remains a moderate-steer number, not a limit number.
+
 ## What this does and does not say
 
 The two engines now agree within ~10 % on the lateral g carried at matched speed and matched
