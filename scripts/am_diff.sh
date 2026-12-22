@@ -758,6 +758,10 @@ if os.environ.get("ORIG_STEERING_HELP"):
     # cornering: test whether the steering aid causes the held-steer oscillation
     edits.append((re.compile(rb'\nSteering Help="[^"]*"'),
                   b'\nSteering Help="' + os.environ["ORIG_STEERING_HELP"].encode() + b'"'))
+if os.environ.get("ORIG_RAIN_AMOUNT"):
+    # wet-brake protocol: the PLR's [ Race Conditions ] Rain Amount (0 dry..1 full)
+    edits.append((re.compile(rb'\nRain Amount="[^"]*"'),
+                  b'\nRain Amount="' + os.environ["ORIG_RAIN_AMOUNT"].encode() + b'"'))
 if os.environ.get("ORIG_KEYBOARD_STEER"):
     # cornering: the keyboard's steer ramp rate - a lower rate reaches a PARTIAL lock in the
     # short corner hold (the key is binary but the lock ramps at this rate).
