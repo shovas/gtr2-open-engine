@@ -71,3 +71,7 @@ So even with the AI driving, the session-end path dies at the documented restart
 ## Update 2026-12-21: dedicated-server probe (100 s)
 
 `GTR2Dedicated.exe` launches under Wine (DXVK/Vulkan init logs, no crash within the 100 s timeout), but the probe produced no hosting output and no new files under `UserData/Log_Dedicated/` - nothing that would yield a standings file without a configured server (AI cars or clients) and a full race. Recorded as attempted; the classes mapping stays blocked on the restart crash / unconfigured dedicated route.
+
+## Resolved 2026-12-21: the original standings have no class field
+
+A finished original race's results file was finally captured (`evidence/an2/raceresults_finished_20261221.md` + `.od.txt`, via the pause-menu Autopilot route of G004): the `[Slot000]` standings carry Driver, Vehicle, VehicleNumber, Team, Penalty, Laps, LapDistanceTravelled, BestLap, RaceTime - and NO Category/Classes/class string anywhere. The mapping question was an RF1-XML artefact of the port's inheritance; there is nothing in GTR2's results to map `classes=` onto. The GTR2 INI writer (G004 §3.3) is the fidelity artefact that matters.
