@@ -192,3 +192,11 @@ Validation (`ini_laps4`, Donington/Viper, AI-driven 2 laps):
 distance, consistent with the surviving derivation.
 
 Fourth attempt (run200, fresh weekend after the finished race): the row click is a TOGGLE on the persisted state, so "clicked ON" can turn an already-on row off; the monitor again opened on 'race' and the entry file again read `RaceMode=3`. Four attempts (190-192, 200) did not produce an entry-time file from a qualifying session: the one qualifying monitor (run190) was aborted before the session opened. Recorded as not obtainable with this harness flow; the port keeps 3 for race and 5 otherwise as a documented assumption.
+
+## The Penalty field: candidates recorded, not guessed (2026-12-21)
+
+Every captured original file has `Penalty=0`, so its meaning is unobserved. What the port already has:
+- the race's penalty queue `g_pen[]` (type stop-go / drive-through / time, seconds `secs`, laps to serve; the flag adds `secs + 25` to the race time, `game/race_results.c` pen_line);
+- the multiplayer ballast, written in the XML as `<PenaltyMass>` (`game/results.c:682`).
+
+So `Penalty` could be a penalty time (seconds), a count/type, or the ballast - the name is ambiguous and none is evidenced. The writer keeps 0, which matches every original sample. Settling it needs an ORIGINAL race with a penalty (e.g. a deliberate cut) that reaches the results page - a dedicated experiment, not a guess.
