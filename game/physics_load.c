@@ -1567,6 +1567,7 @@ static void load_part_files(char *text, const char *hdv_dir, int ai) {
     /* An AI definition's setup file over the HDV's, as the game reads it after loading the vehicle; a file it
        cannot read leaves the HDV's setup. */
     if (ai && D->setup[0] && !garage_vehicle_setup(D->setup)) load_note("AI setup unreadable (%s)", D->setup);
+
 }
 
 static int load_files(const char *veh_path, int ai) {
