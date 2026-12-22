@@ -17,3 +17,8 @@ run two instances.
   run/<name>`; the CSV lands where telemread was pointed.
 - Both use the same `wineprefix-gtr2` and an Xvfb display (`:99` here); the original run
   navigates its own menus, the port reads autotest words.
+- **Forcing weather:** the original's PLR `Rain Amount` and `FRACE Weather` keys had NO effect
+  on a brake run (2.718 / 2.659 s vs dry 2.694 +- 0.054; tested 2026-12-22, runs 214/215) - the
+  race-weekend flow ignores or rewrites them (hypothesis: rewritten at save, unconfirmed). The
+  port has `--wcond` (autotest `wcond=`). Original wet arms need the UI's conditions page or
+  another mechanism; see `evidence/an2/wet_brake_clean_protocol_20261222.md`.
