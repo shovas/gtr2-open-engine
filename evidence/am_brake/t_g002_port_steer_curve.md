@@ -11,3 +11,18 @@ Metric: mean logged lateral g over the last 1 s of the corner hold, surf 0/0/0/0
 - The port's corner response rises from 0.729 to 0.772 g (+0.043 g) for +0.15 steer at a 50 km/h entry; the 0.5-steer windows are short and looser (the car leaves the dry surface sooner), so the second point is less precise.
 - The port arm has no original counterpart at a matched held steer (the original's key is binary full lock, mean 0.860 g at ~100 km/h) - this curve documents the port's own response only.
 - Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/g002/steer05_n{1,2,3}.stdout`.
+
+## Entry-speed x steer grid (with the fixed map, 2026-12-21)
+
+Window rule: corner onset + 0.75 s, 1 s; surf 0/0/0/0.
+
+| entry | steer | log lat g (n) | map abs(ax) (n) |
+|---:|---:|---:|---:|
+| 50 km/h | 0.35 | 0.661 (n=3 mean) | 0.267 (n=3 mean) |
+| 70 km/h | 0.35 | 0.964 (5) | 0.742 (20) |
+| 50 km/h | 0.50 | 0.772 (n=3 mean) | - |
+| 70 km/h | 0.50 | 1.172 (4) | 1.507 (20) |
+
+- Both metrics rise with entry speed and with steer, as expected for the same car.
+- The map estimate and the heading-rate value disagree in a speed-dependent way (map lower at 50 km/h, higher at 70 km/h with 0.5 steer): the map is a local-velocity-difference ESTIMATE with real noise, so the log value stays the primary port number.
+- The entry-70 windows are short (the 3 m guard ends the hold at ~1.4 s), so their n is small; the 50 km/h points have full 2 s holds.
