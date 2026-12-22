@@ -758,6 +758,11 @@ if os.environ.get("ORIG_STEERING_HELP"):
     # cornering: test whether the steering aid causes the held-steer oscillation
     edits.append((re.compile(rb'\nSteering Help="[^"]*"'),
                   b'\nSteering Help="' + os.environ["ORIG_STEERING_HELP"].encode() + b'"'))
+if os.environ.get("ORIG_WEATHER"):
+    # wet-brake protocol: the PLR session Weather (spec_annexes_physique 6.2:
+    # 0 Sunny, 1 Overcast, 2 Raining, 3 Monsoon; the race's key is FRACE)
+    edits.append((re.compile(rb'\nFRACE Weather="[^"]*"'),
+                  b'\nFRACE Weather="' + os.environ["ORIG_WEATHER"].encode() + b'"'))
 if os.environ.get("ORIG_RAIN_AMOUNT"):
     # wet-brake protocol: the PLR's [ Race Conditions ] Rain Amount (0 dry..1 full)
     edits.append((re.compile(rb'\nRain Amount="[^"]*"'),
