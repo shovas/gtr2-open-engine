@@ -229,3 +229,9 @@ M3 JOURNEY CHECK: PASS (transitions, finish+menu, XMLs, positions, player)
 ```
 
 So the SP-only INI listing and its assertion hold end-to-end beside the inherited XML journey checks.
+
+### Repeated cuts (run 206): still Penalty=0
+
+Three off-track bursts (`ORIG_CUT_N=3`, `18be749`) then the Autopilot finish: `Penalty=0` again (Laps=6, BestLap 1:56.200, RaceTime 0:11:52.669).
+
+With one cut and three cuts both at 0, the field is not a cut-penalty counter - it may be a served stop-go/time penalty or the ballast, none of which this flow produced. It stays 0 in the port, as in every original sample; a nonzero sample would need a scenario the game actually penalizes (a served penalty or /setmass), which the harness does not script.
