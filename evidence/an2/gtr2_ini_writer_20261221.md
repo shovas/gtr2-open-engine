@@ -167,3 +167,13 @@ So the derivation remains open: the value is a track constant 27.779 m (Imola) /
 (Monza) below the path length, and the grid-offset candidate is unverified (the two 4Imol
 races both had the player on pole, so their identical value does not rule it out after all -
 the earlier argument against it assumed different grid slots). The port keeps 0.
+
+### Grid-to-line candidate refuted too; the driven-line reading is what survives
+
+Measured from the port's own logs against the AIW:
+- pole grid position (from `gridplace: d=0 ... pos=`) is ON the path: nearest waypoint distance 0.000 m (Imola -265.184,406.973; Monza 320.415,-363.407), 2-3 m from the path's first point;
+- the finish line is at the END of the path (the port logs `line at 4920.1`), so the grid-to-line distance is a full lap, not 27.8/60.1 m.
+
+So both the path-geometry and the grid-offset readings are refuted. What survives: LapDistanceTravelled is the distance the car DROVE in its lap (the racing line, which cuts the AIW centreline), deterministic for the AI's line - which also explains the exact repetition at 4Imol (both races were Autopilot-driven, so the same line): 27.8 m of 4920 at Imola (0.56 %), 60.1 m of 5783 at Monza (1.04 %), both typical racing-line shortenings. The earlier argument that exactness rules this out assumed a human driver; with the same AI line it does not.
+
+Plumbing it in the port is therefore the driven-distance integration over the final lap (still a future unit); the port keeps 0.
