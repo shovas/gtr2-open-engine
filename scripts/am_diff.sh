@@ -1005,6 +1005,15 @@ PYEOF
         sleep "${ORIG_AUTOPILOT_WAIT:-100}"
         orig_shot "$EV/original/run${i}_after_wait.png"
         say "run $i: after-wait screenshot taken"
+        # Leaving the results page is what makes the game write the final
+        # raceresults.txt (G004): CONTINUE on the post-race monitor, then the
+        # menu that follows.
+        mv_ 1165 842; clk; sleep 10
+        orig_shot "$EV/original/run${i}_postrace1.png"
+        say "run $i: CONTINUE clicked on the post-race monitor"
+        mv_ 1165 842; clk; sleep 8
+        orig_shot "$EV/original/run${i}_postrace2.png"
+        say "run $i: second CONTINUE clicked"
       else
         say "run $i: could not reach the Autopilot row"
       fi
