@@ -55,9 +55,11 @@
 - **Candidates, none established:** limit tyre response for GTR2 content; **car setup parity
   was checked 2026-12-22 and the setups DIFFER** (original saved svm: FW 1, RW 9, ARB 10/5,
   toe 19; port factory: FW 3, RW 15, ARB 110000/30000, pressures 160/175, camber -3.7/-2.7,
-  fuel 50 vs 49). The `setupsvm=` test word loads the original's svm (accepted) at load and
-  mid-session, but the corner's settings do not change (a later pass or the setup rules
-  overwrite them; stage unfound) - so the slip gap stays unattributed, possibly setup; **aids are confirmed active at equal levels on the port**
+  fuel 50 vs 49). The `setupsvm=` test word loads the original's svm (index-level trace: FW
+  index=1 from the load onward; an earlier "overwritten" reading compared physical values, not
+  indices - corrected). Setup-matched port runs cm27-29: path 1.258 g, map 1.223 g, slip 6.17
+  deg - the map moves toward the original's (1.242) but the slip does not (original 4.77), so
+  the slip gap is NOT a setup effect; **aids are confirmed active at equal levels on the port**
   (log `tc2 abs2 sc1 ol1 sh0 bh1`, same PLR; their action/SC `k` is not logged); rack/lock
   mapping (linear range matches); grip fractions and wheel speeds similar both sides.
   (inferred/untested)

@@ -207,7 +207,8 @@ void cornerdrive_step(RaceInput *in) {
             int si, sn = phys_setting_count();
             for (si = 0; si < sn; si++) {
                 PhysSetting *ps = phys_setting(si);
-                snprintf(line, sizeof(line), "cornerdrive setup: %s=%g", ps->key, (double)phys_setting_value(ps));
+                snprintf(line, sizeof(line), "cornerdrive setup: %s index=%d value=%g", ps->key, ps->setting,
+                         (double)phys_setting_value(ps));
                 log_line(line);
             }
         }

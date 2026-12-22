@@ -299,10 +299,18 @@ garage set-up (`UserData/Shovas/tempGarage.svm`, written by the original's own r
 So the corner comparison has a **real setup confound**: the original runs the user's saved
 garage set-up, the port the car's factory set-up.
 
-Matching attempt (test word `setupsvm=` added, `game/main_autotest_read.c` + cornerdrive):
-the port's `garage_vehicle_setup()` accepts the original's svm ("test setup applied"), at load
-and again mid-session at the corner's placement followed by `phys_apply_settings()`, but the
-settings the corner reads are unchanged (FW 3, RW 15, ARB 110000/30000). The values are
-overwritten by a later pass or held by the session's setup rules - which stage was not found.
-Setup-matched corner runs are therefore **not available yet**; the +1.5 deg slip difference
-may include a setup effect and stays unattributed.
+Matching (test word `setupsvm=` added, `game/main_autotest_read.c` + cornerdrive):
+`garage_vehicle_setup()` loads the original's svm and `phys_apply_settings()` rebuilds it into
+the car. **CORRECTION (same day):** an earlier reading said the values were overwritten - that
+was wrong: the dump printed `phys_setting_value()` (base + step x index), not the index the svm
+sets. A trace of the index at every `push_phys` shows `FRONTWING.FW index=1` (the original's
+`FWSetting=1`) from the load onward. The dump now prints `index=` and `value=`.
+
+Setup-matched port runs (cm27-29, the original's svm): whole-window circle fit path g
+1.194 / 1.266 / 1.315 g (mean 1.258), map ax 1.225 / 1.223 / 1.222 g (mean 1.223), measured
+slip +6.3 / +6.1 / +6.1 deg (mean 6.17). Against the factory-setup port pair (path 1.279,
+map 1.100, slip 6.30) and the original (path 1.306, map 1.242, slip 4.77):
+
+- the setup match moves the map ax close to the original's (1.223 vs 1.242 g);
+- it does **not** move the slip (6.17 vs 6.30 deg; original 4.77) - so the ~1.4 deg slip
+  difference is **not a setup effect**. Limit tyre response remains the candidate.
