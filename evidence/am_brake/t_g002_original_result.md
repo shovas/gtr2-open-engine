@@ -146,3 +146,12 @@ The setting does scale the lock (0.04 / 0.21 / 1.0), but the held steer oscillat
 - The direct accelerometer reading over the same window (the original's map localAccel x = lateral per G002): mean |ax| = 11.43 m/s² = **1.165 g**, speed 120.7 -> 133.6 km/h. This is the better quantity for the original arm.
 
 State: partial lock achievable (~0.35 max, oscillating), accelerometer lat g ~1.17 g at ~127 km/h. A tight original number would use the accelerometer mean (not the geometric fit) over a pre-registered window, with the oscillation recorded as a property of the keyboard steering.
+
+## Pre-registration: original corner arm, accelerometer metric (2026-12-21, before runs 163-165)
+
+- Recipe: `ORIG_STEERING_HELP=0 ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=100 CORNER_VBAR_TARGET=105 CORNER_VBAR_TOL=30`, am_diff `--mode corner`, GT3-RS, 4Imol, n=3.
+- Steer onset: live 100 km/h crossing (existing `orig_wait_speed`).
+- Window: the parser's own window (`window_t` in the log, onset + 0.75 s lead, ends at the 6 m lateral break).
+- Metric: **mean |ax|** (the original map's lateral acceleration, G002 axis) over that window, plus the window length, mean speed and max held |steer|.
+- The held-steer oscillation is recorded as a property of the keyboard steering model (Steering Help off did not remove it), not as a failure.
+- Expected from run 162 (single probe): ~1.1-1.2 g at ~120-135 km/h; the spread is what this arm measures.
