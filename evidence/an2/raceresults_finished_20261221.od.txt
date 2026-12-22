@@ -1,0 +1,31 @@
+0000000   /   /   [   [   g   M   a   1   .   0   0   0   f       (   c
+0000020   )   2   0   0   4                   ]   ]       [   [  \0  \0
+0000040  \0  \0  \0  \0  \0  \0  \0  \0  \0  \0   ]   ]  \r  \n   [   H
+0000060   e   a   d   e   r   ]  \r  \n   G   a   m   e   =   G   T   R
+0000100   2  \r  \n   V   e   r   s   i   o   n   =   1   .   1   0   0
+0000120  \r  \n   T   i   m   e   S   t   r   i   n   g   =   2   0   2
+0000140   6   /   1   2   /   2   1       2   0   :   4   7   :   2   7
+0000160  \r  \n   A   i   d   s   =   0   ,   1   ,   0   ,   1   ,   0
+0000200   ,   1   ,   1   ,   1   ,   1  \r  \n  \r  \n   [   R   a   c
+0000220   e   ]  \r  \n   R   a   c   e   M   o   d   e   =   3  \r  \n
+0000240   S   c   e   n   e   =   G   A   M   E   D   A   T   A   \   L
+0000260   O   C   A   T   I   O   N   S   \   I   M   O   L   A   \   4
+0000300   I   M   O   L   .   T   R   K  \r  \n   A   I   D   B   =   G
+0000320   A   M   E   D   A   T   A   \   L   O   C   A   T   I   O   N
+0000340   S   \   I   M   O   L   A   \   4   I   M   O   L   .   A   I
+0000360   W  \r  \n   R   a   c   e       L   e   n   g   t   h   =   0
+0000400   .   0   6   0  \r  \n   T   r   a   c   k       L   e   n   g
+0000420   t   h   =   4   9   2   0   .   2   4   5   6  \r  \n  \r  \n
+0000440   [   S   l   o   t   0   0   0   ]  \r  \n   D   r   i   v   e
+0000460   r   =   S   h   o   v   a   s  \r  \n   V   e   h   i   c   l
+0000500   e   =   P   o   r   s   c   h   e       G   T   3   -   R   S
+0000520  \r  \n   V   e   h   i   c   l   e   N   u   m   b   e   r   =
+0000540   3   0   6   4  \r  \n   T   e   a   m   =   A   B       M   o
+0000560   t   o   r   s   p   o   r   t  \r  \n   P   e   n   a   l   t
+0000600   y   =   0  \r  \n   L   a   p   s   =   6  \r  \n   L   a   p
+0000620   D   i   s   t   a   n   c   e   T   r   a   v   e   l   l   e
+0000640   d   =   4   8   9   2   .   4   6   6   3   0   9  \r  \n   B
+0000660   e   s   t   L   a   p   =   1   :   5   6   .   5   1   4  \r
+0000700  \n   R   a   c   e   T   i   m   e   =   0   :   1   1   :   4
+0000720   8   .   8   6   8  \r  \n  \r  \n   [   E   N   D   ]  \r  \n
+0000740
