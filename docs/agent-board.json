@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 68,
+  "revision": 69,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -214,7 +214,9 @@
         "knowledge/topics/gtr2-results-format.md"
       ],
       "closed": null,
-      "notes": [],
+      "notes": [
+        "Reviewed the overnight campaign (e7dcf1f..141eee4, ~67 worker commits). Committed 7ec0331 + 771bf90 (evidence notes + knowledge topic). G002 critical finding: scripts/am_diff.sh:1265-1270 still pulses the steer key 0.1 on/0.1 off (6c76d23, never restored), so runs 140-142/160-165/180-182 measured the pulse envelope; run162 steer bounces 0.0<->0.19 every 0.1 s from the first sample = the 10*K/s linear ramp chopped by the duty cycle. Restore the continuous hold; the oscillation, Steering Help test and the n=6 spread (0.448 g) are pulse artefacts. Port localAccel: rfmap_accel_step differentiates local-frame velocity, cancelling the centripetal term in a steady turn (map 0.267 g vs log 0.661 g at 50 km/h); fix = store world v and project R_now^T (v_now - v_old)/dt on the current car axes, then ax is the same body-frame acceleration as the original mLocalAccel. Matched G002 design: cornerdrive steer-ramp at the same 10*K/s as ORIG_KEYBOARD_STEER (continuous hold), same point/speed, DRY window, same 20 Hz CSV both sides. G004 accepted/CONSUMED (finished original file with [Slot000]; no class field; gtr2_ini writer beside XML; journey PASS; LapDistanceTravelled driven odometer; Penalty 0; residuals recorded in evidence/an2/planner_g004_closeout_20261222.md). AN2 extras reviewed: replay .Vcr verified, camtest 19 steps, aipit crew content-blocked (PITS.MAS lacks STARTBOX.GMT) but AI stops verified in XML, hudtest explained by rFHUD.mas missing (content limit), headlights beams unexercisable (no HLIGHTDS/HLIGHTPS in content), dedicated server probe launches but no hosting. PENDING: docs/MISSION.md, G002/G004 guidance, guidance README cannot be edited/committed while the concurrent macp-removal-20261222 session holds claims on them (docs/MISSION.md already modified in the shared tree by that session). When that session commits, apply: G002 guidance 9 (pulse loop + continuous hold + cornerdrive steer-ramp + localAccel projection fix), G004 CONSUMED with closeout summary, knowledge/topics/gtr2-results-format.md already rewritten, mission status/queue."
+      ],
       "role": "planner",
       "started": "2026-12-22 16:09:15 +0000",
       "task": "Review the overnight G004/G002/AN2 campaign; record the G002 pulse-loop and localAccel findings; refresh results-format knowledge; update mission/G002/G004 when the macp-removal session frees them"
