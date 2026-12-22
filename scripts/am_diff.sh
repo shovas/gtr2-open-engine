@@ -1004,6 +1004,17 @@ PYEOF
       # G004 recipe (reference: the pause menu's Autopilot row, NOT the i key): Escape, move
       # the highlight to the Autopilot row (verified orange after every key), Enter, then K
       # (time acceleration). The wait and the results-page exit follow in later runs.
+      if [ "${ORIG_CUT_FIRST:-0}" = 1 ]; then
+        # G004: drive deliberately off the track first, to earn a cut penalty if the
+        # original issues one, then hand the car to the Autopilot to finish.
+        orig_down a; sleep 2
+        orig_down comma; sleep 3
+        orig_up comma
+        sleep 1
+        orig_up a
+        orig_key z 1
+        say "run $i: deliberate off-track excursion done (cut) before the Autopilot"
+      fi
       orig_key Escape 0.2; sleep 2
       orig_shot "$EV/original/run${i}_menu.png"
       _row=$(pause_menu_row "$EV/original/run${i}_menu.png")
