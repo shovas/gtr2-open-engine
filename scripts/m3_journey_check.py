@@ -74,6 +74,52 @@ def check_results(res_dir: Path, reasons: list) -> list:
     return parsed
 
 
+def check_ini(res_dir: Path, reasons: list) -> dict:
+    """G004: the GTR2 INI results file (raceresults.txt) beside the XML - its structure and the
+    format of the fields the original's captured file defines (evidence/an2/raceresults_finished_20261221.md)."""
+    import re as _re
+    f = res_dir / "raceresults.txt"
+    out = {"file": f.name, "slots": []}
+    if not f.is_file():
+        fail(reasons, f"no GTR2 INI results (raceresults.txt) under {res_dir}", "ENGINE")
+        return out
+    raw = f.read_bytes()
+    text = raw.replace(b"\0", b"").decode("latin-1")
+    lines = text.splitlines()
+    if not lines or not lines[0].startswith("//[[gMa1.000f (c)2004"):
+        fail(reasons, "raceresults.txt: first line is not the gMa header", "ENGINE")
+    if b"\r\n" not in raw:
+        fail(reasons, "raceresults.txt: line endings are not CRLF", "ENGINE")
+    for sec in ("[Header]", "[Race]", "[END]"):
+        if sec not in lines:
+            fail(reasons, f"raceresults.txt: {sec} section missing", "ENGINE")
+    for key in ("Game=GTR2", "Version=1.100", "Aids=", "RaceMode=", "Scene=", "AIDB=",
+                "Race Length=", "Track Length="):
+        if not any(ln.startswith(key) for ln in lines):
+            fail(reasons, f"raceresults.txt: {key} key missing", "ENGINE")
+    slot = {}
+    for ln in lines:
+        if ln.startswith("[Slot"):
+            if slot:
+                out["slots"].append(slot)
+            slot = {"section": ln}
+        elif slot and "=" in ln:
+            k, v = ln.split("=", 1)
+            slot[k] = v
+    if slot:
+        out["slots"].append(slot)
+    for sl in out["slots"]:
+        for key in ("Driver", "Vehicle", "VehicleNumber", "Team", "Penalty", "Laps",
+                    "LapDistanceTravelled", "BestLap", "RaceTime"):
+            if key not in sl:
+                fail(reasons, f"raceresults.txt {sl['section']}: {key} missing", "ENGINE")
+        if not _re.fullmatch(r"\d+:\d\d\.\d\d\d", sl.get("BestLap", "")):
+            fail(reasons, f"raceresults.txt {sl['section']}: BestLap '{sl.get('BestLap')}' is not m:ss.mmm", "ENGINE")
+        if not _re.fullmatch(r"\d+:\d\d:\d\d\.\d\d\d", sl.get("RaceTime", "")):
+            fail(reasons, f"raceresults.txt {sl['section']}: RaceTime '{sl.get('RaceTime')}' is not h:mm:ss.mmm", "ENGINE")
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir", type=Path)
@@ -104,6 +150,8 @@ def main() -> int:
     # 3-5. results XMLs.
     res_dir = a.results or (a.run_dir / "UserData" / "Log" / "Results")
     files = check_results(res_dir, reasons)
+    ini = check_ini(res_dir, reasons)
+    print(f"  GTR2 INI: {ini.get('file')} slots={len(ini.get('slots', []))}")
     print(f"  results XMLs: {len(files)} in {res_dir}")
     for i, xf in enumerate(files):
         drivers = xf["drivers"]
