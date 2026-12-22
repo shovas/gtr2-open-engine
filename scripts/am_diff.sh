@@ -647,6 +647,17 @@ ocrw() { tesseract "$1" stdout 2>/dev/null; }
 orig_key() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; sleep "${2:-0.15}"; timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
 orig_down() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; }
 orig_up() { timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
+# G004: the pause menu's highlighted row (orange text) as a 0-based index: the row bands of
+# the 1280x1024 menu (Continue 207 + 53 k). Empty when nothing reads orange.
+pause_menu_row() { # $1=shot png
+  local shot="$1" k o best=-1 bestv=0
+  for k in 0 1 2 3 4 5 6; do
+    o=$(convert "$shot" -crop "420x53+420+$((207 + k * 53))" +repage -colorspace RGB \
+          -fx "(r>0.7)&&(g>0.3)&&(g<0.8)&&(b<0.3)?1:0" -format "%[fx:mean]" info: 2>/dev/null)
+    if awk -v o="${o:-0}" -v v="$bestv" 'BEGIN{exit !(o>v)}'; then best=$k; bestv=$o; fi
+  done
+  [ "$best" -ge 0 ] && echo "$best"
+}
 # G002/G003: wait until the running reader CSV shows OSPEED (m/s) at $2 km/h or more,
 # bounded at 30 s (ORIG_CORNER/... callers say what a timeout means). CSV-aware: the
 # quoted track field holds commas, so awk -F, would shift the columns.
@@ -969,6 +980,37 @@ PYEOF
     # two delayed shots tell a live stuck countdown from a static frame, and whether the
     # in-car transition ever happens (the ensure below compares screenshots, so it must
     # know it is looking at a car, not a menu).
+    if [ "${ORIG_AUTOPILOT:-0}" = 1 ]; then
+      # G004 recipe (reference: the pause menu's Autopilot row, NOT the i key): Escape, move
+      # the highlight to the Autopilot row (verified orange after every key), Enter, then K
+      # (time acceleration). The wait and the results-page exit follow in later runs.
+      orig_key Escape 0.2; sleep 2
+      orig_shot "$EV/original/run${i}_menu.png"
+      _row=$(pause_menu_row "$EV/original/run${i}_menu.png")
+      say "run $i: pause menu row ${_row:-?} (target 5 = Autopilot)"
+      for _k in $(seq 1 10); do
+        [ "${_row:-x}" = 5 ] && break
+        if [ -z "$_row" ] || [ "$_row" -lt 5 ]; then orig_key Down 0.15; else orig_key Up 0.15; fi
+        sleep 0.7
+        orig_shot "$EV/original/run${i}_menu.png"
+        _row=$(pause_menu_row "$EV/original/run${i}_menu.png")
+        say "run $i: pause menu row ${_row:-?}"
+      done
+      if [ "${_row:-x}" = 5 ]; then
+        orig_key Return 0.15; sleep 2
+        orig_shot "$EV/original/run${i}_autopilot.png"
+        say "run $i: Autopilot row pressed"
+        orig_key k 0.15
+        say "run $i: time acceleration (K) pressed"
+        sleep "${ORIG_AUTOPILOT_WAIT:-100}"
+        orig_shot "$EV/original/run${i}_after_wait.png"
+        say "run $i: after-wait screenshot taken"
+      else
+        say "run $i: could not reach the Autopilot row"
+      fi
+      pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 2
+      continue
+    fi
     if [ "${ORIG_PAUSE_SHOT:-0}" = 1 ]; then
       # G004: the pause menu's rows and colours, as our resolution shows them
       orig_key Escape 0.2; sleep 2
