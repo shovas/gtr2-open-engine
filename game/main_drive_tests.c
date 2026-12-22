@@ -145,14 +145,18 @@ void putwp_step(void) {
     }
 }
 
-/* Test word "cornerdrive=K,ENTRY_KMH,THROTTLE,STEER,HOLD[,T[,GEAR]]" (port tool, AM2 row 4 cornering grip): at T s of
-   the session's clock (2 without), once, the player's car put standing on point K of the AI's path, heading on the point
-   after it (race_test_put, as putwp); then full throttle in GEAR (1 without) until ENTRY_KMH, then THROTTLE and STEER
-   (signed, + left) held HOLD s. Every 0.1 s a line: the time, speed, gear, revs, the lateral and longitudinal
-   accelerations (g), the four wheels' surfaces, the place and its distance from the path. The lines stop when HOLD ends,
-   a wheel leaves the dry surface or the car is 3 m off the path. */
+/* Test word "cornerdrive=K,ENTRY_KMH,THROTTLE,STEER,HOLD[,T[,GEAR[,RAMP_K]]]" (port tool, AM2 row 4 cornering
+   grip): at T s of the session's clock (2 without), once, the player's car put standing on point K of the AI's path,
+   heading on the point after it (race_test_put, as putwp); then full throttle in GEAR (1 without) until ENTRY_KMH, then
+   THROTTLE and STEER held HOLD s. STEER is on the game's steer axis (the shared map's unfilteredSteering, the port's
+   input right - left): NEGATIVE = LEFT, as the original's Left key reads -1.000. With RAMP_K > 0 the steer ramps from 0
+   at 10*RAMP_K/s up to STEER (the original's Keyboard Steering ramp, spec_reglages 4.1) instead of starting at STEER.
+   Every 0.1 s a line: the
+   time, speed, gear, revs, the steer (game convention), the lateral and longitudinal accelerations (g), the four
+   wheels' surfaces, the place and its distance from the path. The lines stop when HOLD ends, a wheel leaves the dry
+   surface or the car is 3 m off the path. */
 int g_cornerdrive = -1;
-float g_cornerdrive_at[6] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f};
+float g_cornerdrive_at[7] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f, 0.0f};
 
 void cornerdrive_step(RaceInput *in) {
     static int placed, corner, stop, hint = -1, frame;
@@ -241,8 +245,17 @@ void cornerdrive_step(RaceInput *in) {
             log_line(line);
         }
     } else {
+        /* The corner's steer command on the game's axis (negative = left, as the original's CSV).
+           RAMP_K > 0 ramps it at 10*RAMP_K/s from 0 to STEER - the original's held-key law
+           (spec_reglages 4.1), so both arms pass through the same intermediate locks at the same times. */
+        float cmd = g_cornerdrive_at[2];
+        if (g_cornerdrive_at[6] > 0.0f) {
+            float mag = 10.0f * g_cornerdrive_at[6] * (float)(race_clock() - t_corner), lim = fabsf(cmd);
+            if (mag > lim) mag = lim;
+            cmd = cmd < 0 ? -mag : mag;
+        }
         in->throttle = g_cornerdrive_at[1];
-        in->steer = g_cornerdrive_at[2];
+        in->steer = cmd;
     }
     frame++;
     if (frame % 6) return;
