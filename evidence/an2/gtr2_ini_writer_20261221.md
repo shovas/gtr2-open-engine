@@ -56,3 +56,24 @@ RaceTime=0:00:00.000
 - `LapDistanceTravelled` and `Penalty` remain placeholders (no source plumbed).
 - The `cmd=` parser note: a control name with spaces needs the underscore form (`Toggle_AI_Control`; `name_is` maps `_` to a space) or the longest-match parser (`cb837be`).
 - The journey checker asserts the INI's sections, keys and the BestLap/RaceTime formats (`31d400a`); on this run's results dir it reports `GTR2 INI: raceresults.txt slots=1`.
+
+## Full Race Weekend journey: PASS with the INI assertions (2026-12-21)
+
+`journey` autotest (4Imol, GT3-RS, `sesmins=0.5 laps=1 opponents=6 carlog`), fresh run dir, then
+`scripts/m3_journey_check.py`:
+
+```
+transitions: ['1->5', '5->6', '6->7']
+GTR2 INI: raceresults.txt slots=7
+results XMLs: 4 in .../Results
+session XML ...S1.xml: 7 drivers   ...SQ.xml: 7 drivers   ...SW.xml: 7 drivers
+race XML ...SR.xml: 7 drivers, player at P7, grid present
+M3 JOURNEY CHECK: PASS (transitions, finish+menu, XMLs, positions, player)
+```
+
+- The inherited XML journey assertions still pass alongside the new INI file (G004 §3 requirement).
+- The INI holds 7 `[SlotNNN]` entries with driver/vehicle/number/team, and a finished car's
+  `RaceTime=0:01:54.320` (so RaceTime is populated when the session records it; the earlier
+  0 value was an unfinished car).
+- Unverified yet: the multi-car slot ORDER (the original's single-car sample cannot show it) and
+  `LapDistanceTravelled`/`Penalty` (placeholders).
