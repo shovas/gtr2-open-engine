@@ -987,11 +987,27 @@ int race_driving(void) {
     return g_driving;
 }
 
+/* The player's driven distance in this lap (an odometer: |v| dt each step), and the last
+   completed lap's when it is taken at the line: the GTR2 results' LapDistanceTravelled. */
+static float g_lap_odo, g_lap_odo_last;
+
+/* The lap's driven distance so far, reset (called at the line by finish_lap). */
+float race_lap_odo_take(void) {
+    g_lap_odo_last = g_lap_odo;
+    g_lap_odo = 0;
+    return g_lap_odo_last;
+}
+
 /* Non-race sessions open at 30 s and take the chequered flag at 30 s + their length; each car then finishes at
    its next line crossing. A timed race runs its length from the green. */
 void session_clock(float dt) {
     const Session *s = session();
     g_clock += dt;
+    if (g_active && g_driving) {
+        float pos[3], rot[9], vel[3];
+        phys_body(pos, rot, vel);
+        g_lap_odo += sqrtf(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]) * dt;
+    }
     g_cin_dt = dt;
     /* A test day is green from the start and never ends; practice, qualifying and warm-up go green at 30 s and end at
        30 s + their length, without a message either time (spec_seances 3.2). A race's session ends with its first flag

@@ -270,6 +270,8 @@ static void finish_lap(double tc) {
     g_lap_spoiled = 0;
     if (counted) {
         float cap = phys_fuel_capacity();
+        /* The lap's driven distance (odometer) for the GTR2 results' LapDistanceTravelled. */
+        results_lap_distance(0, race_lap_odo_take());
         results_cross(0, 0, g_clock, tc, timed ? t : -1.0f, cap > 0 ? phys_fuel() / cap : 0, race_place());
         /* The lap's control and aids (spec_controle_ia 3.4), then a new word for the next lap. */
         results_lap_control(0, g_ctl_word);

@@ -177,3 +177,16 @@ Measured from the port's own logs against the AIW:
 So both the path-geometry and the grid-offset readings are refuted. What survives: LapDistanceTravelled is the distance the car DROVE in its lap (the racing line, which cuts the AIW centreline), deterministic for the AI's line - which also explains the exact repetition at 4Imol (both races were Autopilot-driven, so the same line): 27.8 m of 4920 at Imola (0.56 %), 60.1 m of 5783 at Monza (1.04 %), both typical racing-line shortenings. The earlier argument that exactness rules this out assumed a human driver; with the same AI line it does not.
 
 Plumbing it in the port is therefore the driven-distance integration over the final lap (still a future unit); the port keeps 0.
+
+## LapDistanceTravelled plumbed (2026-12-21)
+
+The driven-lap odometer now reaches the INI: `session_clock` integrates the player's |v| dt
+(`game/race_session.c`, `race_lap_odo_take`), `finish_lap` takes it at the line
+(`game/race_results.c`), `results_lap_distance` stores it per car (`game/results.c/h`) and the
+INI writer prints it.
+
+Validation (`ini_laps4`, Donington/Viper, AI-driven 2 laps):
+`LapDistanceTravelled=3948.669189` for the last completed lap, against the AIW path length
+3987.8853 - 39.2 m shorter (0.98 %), the same magnitude as the original's racing-line offsets
+(0.56 % at Imola, 1.04 % at Monza). So the placeholder is gone and the value is a real driven
+distance, consistent with the surviving derivation.

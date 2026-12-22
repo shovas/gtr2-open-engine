@@ -96,6 +96,8 @@ void results_lap_control_fill(int slot, unsigned word);
 int results_laps(int slot, const ResultsLap **laps);
 /* The car's number (its VEH's Number), "" when the session does not list it (the menu themes' standings). */
 const char *results_car_number(int slot);
+/* The driven distance of the car's last completed lap (m): the GTR2 INI results' LapDistanceTravelled. */
+void results_lap_distance(int slot, float m);
 
 /* A car's final state, in the session's order. */
 typedef struct ResultsDriver {

@@ -455,6 +455,8 @@ const char *race_results_file(void);
 /* Test log: what last started the race again ("" never). */
 const char *race_restart_note(void);
 int race_lap(void);
+/* The player's driven distance in the lap so far, reset (the GTR2 results' LapDistanceTravelled). */
+float race_lap_odo_take(void);
 float race_lap_time(void);   /* running lap, s; negative before the first timed lap */
 float race_last_lap(void);   /* 0 if none */
 float race_best_lap(void);

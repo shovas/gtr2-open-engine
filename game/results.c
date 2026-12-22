@@ -105,6 +105,7 @@ typedef struct ResCar {
     int driver_changes; /* <NumDriverChanges>, written when not 0 */
     unsigned char code[8];    /* <UpgradeCode>: the vehicle's upgrade code */
     float ballast;            /* <PenaltyMass>: the multiplayer's /setmass, written when above 0 (the vehicle's +15812) */
+    float last_lap_dist;      /* the driven distance of its last completed lap, m (the GTR2 INI's LapDistanceTravelled) */
     char drivers[4][64];      /* the vehicle's drivers (results_drivers), the first one first */
     int ndrivers, driver_cur; /* how many, and the one at the wheel */
 } ResCar;
@@ -502,6 +503,12 @@ void results_driver_changes(int slot, int n) {
     c->driver_changes = n;
 }
 
+/* The driven distance of the car's last completed lap (m). */
+void results_lap_distance(int slot, float m) {
+    ResCar *c = car_of(slot);
+    if (c) c->last_lap_dist = m;
+}
+
 const char *results_car_number(int slot) {
     ResCar *c = car_of(slot);
     return c ? c->number : "";
@@ -793,8 +800,8 @@ static void gtr2_ini(Buf *b, const ResultsDriver *d, int n) {
                 i, c->name, c->veh_name, atoi(c->number), c->team);
         /* Penalty, LapDistanceTravelled: no source yet (the original's values 0 and the lap
            distance) - written as 0 until the data is plumbed. */
-        buf_add(b, "Penalty=0\r\nLaps=%d\r\nLapDistanceTravelled=0.000000\r\nBestLap=%s\r\nRaceTime=%s\r\n",
-                d[i].laps, best, rt);
+        buf_add(b, "Penalty=0\r\nLaps=%d\r\nLapDistanceTravelled=%.6f\r\nBestLap=%s\r\nRaceTime=%s\r\n",
+                d[i].laps, (double)c->last_lap_dist, best, rt);
     }
     buf_add(b, "\r\n[END]\r\n");
 }
