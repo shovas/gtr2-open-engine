@@ -136,3 +136,18 @@ so it is a property of the track's line, not of the race.
 To plumb it in the port one would integrate the car's driven distance over the final lap (the
 shared map has a lapDist column; the results data does not keep it yet). The port keeps its 0
 placeholder until then.
+
+### Which derivation? (two candidates, both track-specific)
+
+The value is identical to 6 decimals across two races at the same track (4892.466309 twice at
+4Imol, from races with 0 and 5 opponents), so it is a track-derived constant, not a per-race
+odometer - the "driven line" reading is weakened by that exactness:
+
+1. **Path geometry**: the sum of the AIW waypoint segment lengths (the path's actual length)
+   against the AIW's declared Track Length - a pure track constant.
+2. **Grid to line offset**: the distance from the player's grid slot to the line - also track
+   specific, but slot-dependent, and the two 4Imol races had different fields (P1 vs mid-grid)
+   with the SAME value, which argues against this one.
+
+Reading 1 is the more consistent with the data; it is not yet verified (a port-side sum over
+the loaded path would settle it). The port keeps 0 until then.
