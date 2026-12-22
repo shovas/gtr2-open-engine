@@ -11,6 +11,24 @@ Metric: mean lateral g over [corner onset + 0.75 s, + 1.75 s]; surf 0/0/0/0 requ
 - Original values from the shared map's |ax|, one run surf-contaminated (164, excluded -> n=2 mean 0.964, same spread).
 - **Not a grip verdict**: speed, held steer and its stability all differ; the original's spread (0.448) dwarfs the port's (0.015), and the port's steady 0.35 lock at ~70 km/h cannot be compared with the original's oscillating lock at ~128 km/h. What the table now shows is that the metric and window rule are the same on both sides.
 
+## Planner correction (2026-12-22, `planner_g002_pulse_loop_and_localaccel_20261222.md`)
+
+**The original's "oscillating lock" is the harness, not the game:** `scripts/am_diff.sh:1265-1270`
+still pulses the steer key 0.1 s on / 0.1 s off (introduced in `6c76d23`, never restored), so runs
+140-142, 160-165 and 180-182 all measured the pulse envelope (`Keyboard Steering=0.15` → +0.15 per
+0.1 s on-phase, decaying on the off-phase; run162's raw steer bounces 0.0↔0.19 every 0.1 s from the
+first samples). Restore the continuous hold (`orig_down comma; sleep $ORIG_CORNER_HOLD; orig_up
+comma`) and the steer ramps monotonically at `10·K`/s (`spec_reglages` §4.1) — the oscillation,
+the `Steering Help=0` test and the n=6 spread (0.448 g) are pulse artefacts. A held key cannot
+*hold* a partial lock (it climbs to ±1), so the matched comparison is a **steer ramp on the port
+`cornerdrive` at the same `10·K`/s** from the same point/speed, same 20 Hz CSV on both sides.
+
+**Why the port's map `|ax|` is 0.267 g vs its log 0.661 g:** `rfmap_accel_step` differentiates
+the local-frame velocity `lv = Rᵀ v`, which cancels the centripetal term in a steady turn
+(`d(lv)/dt = Rᵀ dv/dt − ω×v`). It is the wrong derivative, not noise. Fix: store world `v`,
+compute `R_nowᵀ (v_now − v_old)/dt` — then the port's `ax` is the same body-frame acceleration the
+original's `mLocalAccel` is (verified quantities and code path in the Planner note).
+
 ## Recorded anomaly: the port's map localAccel was ~0 in these runs
 
 The port's shared-map `localAccel` (the rfmap velocity-difference estimate, `game/rfmap.c`) read 0 in 698 of 699 rows of `port_ax_n1.csv`, while speed/steer/position updated normally - unlike the am_brake runs, whose `ax` is well populated (e.g. the neutral-coast anomaly note). The port's lat g above is therefore from the log (heading rate), not the map. The cause is not investigated here; recorded for the planner.

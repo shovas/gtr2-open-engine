@@ -181,3 +181,14 @@ All surf-clean windows together (163, 165, 180, 182): 0.740, 1.188, 0.951, 0.987
 The scatter again tracks the held-steer amplitude (max lock 0.19 -> 0.42 gives 0.74 -> 1.19 g):
 the keyboard steering oscillation, not the measurement, sets the spread. More repeats do not
 tighten it - the same conclusion as before, now on 6 runs.
+
+## Planner correction (2026-12-22): the oscillation is the harness pulse loop, not the keyboard model
+
+`scripts/am_diff.sh:1265-1270` still runs the 0.1 s on / 0.1 s off steer-key pulse introduced in
+`6c76d23` (never restored), so runs 140-142, 160-165 (Keyboard Steering 0.02/0.10/0.15,
+Steering Help=0) and 180-182 were all **pulsed**, not held: run162's raw `steer` bounces
+0.0 ↔ 0.19 every 0.1 s from the first samples, which is the linear ramp chopped by the duty
+cycle (`spec_reglages` §4.1: `10·K`/s). Restore the continuous hold; the ramp is then monotone
+(0→1 in 0.67 s at K=0.15) and the acceleration arm becomes deterministic. Details, the
+matched steer-ramp design for `cornerdrive`, and the `localAccel` rotation-term fix:
+`evidence/am_brake/planner_g002_pulse_loop_and_localaccel_20261222.md`.
