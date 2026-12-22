@@ -151,7 +151,7 @@ def main(paths, vmin, vmax, steer_min, hold, bin_by, lag, use_circle):
                 for p in sel:
                     q = min(sel, key=lambda q: abs(q['et'] - (p['et'] - tau)))
                     if abs(q['et'] - (p['et'] - tau)) < 0.03:
-                        errs.append((p['ax'] - q['path_g']) ** 2)
+                        errs.append((abs(p['ax']) - q['path_g']) ** 2)
                 if len(errs) > 5:
                     rmse = math.sqrt(sum(errs) / len(errs))
                     if best is None or rmse < best[1]:

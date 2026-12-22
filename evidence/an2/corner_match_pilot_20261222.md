@@ -260,3 +260,23 @@ cornerdrive log confirms `abs0 sc0 ol0 bh0`; the TC field still reads 2 - the PL
 The slip is unchanged within spread. **Aid action is not supported as the cause of the port's
 +1.5 deg slip against the original** (original +4.8, spread 0.06). The remaining candidate is
 the limit tyre response for GTR2 content - recorded, not established.
+
+## Planner review 2026-12-22b fixes (orientation parity, short accel window)
+
+Both shared-map items from `evidence/an2/planner_review_20261222b.md` are fixed and validated:
+
+1. **Orientation parity restored.** `999dbcd` had transposed `oriX/Y/Z`; the original plugin's
+   convention is the old column mapping `(r0,r3,r6),(r1,r4,r7),(r2,r5,r8)`, restored. Parity
+   check (same grid pose, first stationary CSV rows): **original `yaw_deg` 80.48, port 80.48** -
+   identical. `slip_deg` (from `localVel`) is unaffected either way.
+2. **Accel window shortened.** `rfmap_accel_step` now takes a least-squares slope of the world
+   velocity over the samples of the last 0.10 s instead of the oldest sample 0.15-0.4 s old.
+   Validation (right-turn full lock, 75-85 km/h, cm19): map ax -1.230 g against circle-fit path
+   1.276 g -> magnitude ratio **0.964**, against the original's **0.951** (run211: 1.233 vs
+   1.295). The lag fit gives +0.11 s (port) vs +0.16 s (original) with rmse 0.043 vs 0.334 g -
+   the fit is noise-limited, so the ratio, not the tau, is the evidence.
+
+Still open from the review: **setup parity**. The original's `UserData/Shovas/tempGarage.svm`
+holds a set-up (FrontWing 1, RearWing 9, FrontAntiSway 10, RearAntiSway 5, toe 19...); the port
+loads the car's own set-up unless the run says otherwise. Not compared yet - a real confound
+for the remaining ~1.5 deg slip difference.

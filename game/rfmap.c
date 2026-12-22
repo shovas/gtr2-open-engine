@@ -152,23 +152,30 @@ static void rfmap_accel_step(const float *v, const float *r, double clock, float
     while (g_rfmap_lvn > 1 && clock - g_rfmap_lvtb[g_rfmap_lvhd] > 0.4) {
         g_rfmap_lvhd = (g_rfmap_lvhd + 1) % RFMAP_LVN; g_rfmap_lvn--;
     }
-    for (k = 0; k < g_rfmap_lvn; k++) {
-        int idx = (g_rfmap_lvhd + k) % RFMAP_LVN;
-        double age = clock - g_rfmap_lvtb[idx];
-        if (age >= 0.15) {
-            if (age <= 0.4) {
-                float wdt = (float)age;
-                float dv[3];
-                dv[0] = (v[0] - g_rfmap_lvb[idx][0]) / wdt;
-                dv[1] = (v[1] - g_rfmap_lvb[idx][1]) / wdt;
-                dv[2] = (v[2] - g_rfmap_lvb[idx][2]) / wdt;
-                /* R_now^T dv (mb_to_local): in the horizontal plane this is v*psi_dot + dv/dt */
-                acc[0] = r[0] * dv[0] + r[1] * dv[1] + r[2] * dv[2];
-                acc[1] = r[3] * dv[0] + r[4] * dv[1] + r[5] * dv[2];
-                acc[2] = r[6] * dv[0] + r[7] * dv[1] + r[8] * dv[2];
-            }
-            break;
+    /* Near-instantaneous derivative: a least-squares slope of the world velocity over the
+       samples of the last 0.10 s (2026-12-22 review: the oldest-sample difference over
+       0.15-0.4 s lagged the original's instantaneous mLocalAccel by ~0.1-0.2 s). */
+    {
+        int c, n = 0, have = 0;
+        double st = 0, stt = 0, sv[3] = {0, 0, 0}, svt[3] = {0, 0, 0}, dvel[3], den;
+        for (k = g_rfmap_lvn - 1; k >= 0; k--) {
+            int idx = (g_rfmap_lvhd + k) % RFMAP_LVN;
+            double age = clock - g_rfmap_lvtb[idx], t;
+            if (age > 0.10) break;
+            t = -age;
+            st += t; stt += t * t; n++;
+            for (c = 0; c < 3; c++) { sv[c] += g_rfmap_lvb[idx][c]; svt[c] += g_rfmap_lvb[idx][c] * t; }
         }
+        den = n * stt - st * st;
+        if (n >= 2 && den > 1e-9) {
+            for (c = 0; c < 3; c++) dvel[c] = (n * svt[c] - st * sv[c]) / den;
+            /* R_now^T dvel (mb_to_local): in the horizontal plane this is v*psi_dot + dv/dt */
+            acc[0] = r[0] * dvel[0] + r[1] * dvel[1] + r[2] * dvel[2];
+            acc[1] = r[3] * dvel[0] + r[4] * dvel[1] + r[5] * dvel[2];
+            acc[2] = r[6] * dvel[0] + r[7] * dvel[1] + r[8] * dvel[2];
+            have = 1;
+        }
+        (void)have;
     }
 }
 
@@ -188,12 +195,14 @@ void race_test_rfmap_frame(void) {
     race_hud_car(-1, &hud);
     phys_probe_full(&pr);
 
-    /* Orientation: mb_to_local (mbody.c) is out = R p with R's ROWS = the car's local axes in
-       world coordinates, so the axis vectors oriX/Y/Z are the rows (oriZ = the local Z axis,
-       the row the heading atan2(-Z.x, -Z.z) reads). */
-    g_rfmap_buf.oriX = (rfVec3){ r[0], r[1], r[2] };
-    g_rfmap_buf.oriY = (rfVec3){ r[3], r[4], r[5] };
-    g_rfmap_buf.oriZ = (rfVec3){ r[6], r[7], r[8] };
+    /* Orientation: the original plugin's mOri convention is kept (parity check: at the same
+       grid pose the original's yaw is +80.48 deg with this mapping; the rows mapping gave
+       -80.48, a regression fixed 2026-12-22 - see evidence/an2/planner_review_20261222b.md).
+       Note this is NOT mb_to_local's row layout: the shared map's oriX/Y/Z are the columns of
+       the rotation that takes local to world. */
+    g_rfmap_buf.oriX = (rfVec3){ r[0], r[3], r[6] };
+    g_rfmap_buf.oriY = (rfVec3){ r[1], r[4], r[7] };
+    g_rfmap_buf.oriZ = (rfVec3){ r[2], r[5], r[8] };
     /* local velocity = world velocity in car axes (mb_to_local: R^T v) */
     lv[0] = r[0] * v[0] + r[1] * v[1] + r[2] * v[2];
     lv[1] = r[3] * v[0] + r[4] * v[1] + r[5] * v[2];
