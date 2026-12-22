@@ -26,3 +26,12 @@ Window rule: corner onset + 0.75 s, 1 s; surf 0/0/0/0.
 - Both metrics rise with entry speed and with steer, as expected for the same car.
 - The map estimate and the heading-rate value disagree in a speed-dependent way (map lower at 50 km/h, higher at 70 km/h with 0.5 steer): the map is a local-velocity-difference ESTIMATE with real noise, so the log value stays the primary port number.
 - The entry-70 windows are short (the 3 m guard ends the hold at ~1.4 s), so their n is small; the 50 km/h points have full 2 s holds.
+
+## Entry 60 km/h (run port_e60) and the truncation caveat
+
+`cornerdrive=100,60,0.6,0.35,2`: entry 60.5 km/h at t 13.03, stopped at 14.38 (3 m guard), so the pre-registered 1 s window only has ~0.6 s of data.
+
+Recomputed over the common sub-window [onset+0.75, +1.35] s for all entry speeds (single runs):
+0.624 g (50), 1.078 g (60), 0.940 g (70) - non-monotonic and noisy (n 3-8).
+
+Conclusion: the higher-entry points are not usable as a curve - the 3 m guard truncates the hold and one run is too noisy. The port arm's tight number stays the entry-50 one (0.729 g, n=3, spread 0.011); the map-based metrics are recorded per point in the grid table but should not be read as a curve.
