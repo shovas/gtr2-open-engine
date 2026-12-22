@@ -216,3 +216,16 @@ The journey check asserts exactly one [Slot] section.
 Validation (`ini_laps5`, Donington/Viper, AI-driven): the INI holds
 `[Slot000] Driver=Shovas ... Laps=2 LapDistanceTravelled=3950.689453 BestLap=1:30.133` and `[END]`
 only, and the checker reports `GTR2 INI: raceresults.txt slots=1`.
+
+## Journey rerun with the stricter checker: PASS (2026-12-21/22)
+
+Fresh Race Weekend journey (`journey_ini2`, 4Imol/GT3-RS, 0.5-min sessions, 1 lap, 6 opponents), checker with the exact-one-[Slot] assertion:
+
+```
+transitions: ['1->5', '5->6', '6->7']
+GTR2 INI: raceresults.txt slots=1
+results XMLs: 4 (7 drivers each; race XML player at P7, grid present)
+M3 JOURNEY CHECK: PASS (transitions, finish+menu, XMLs, positions, player)
+```
+
+So the SP-only INI listing and its assertion hold end-to-end beside the inherited XML journey checks.
