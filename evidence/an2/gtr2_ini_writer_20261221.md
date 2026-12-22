@@ -119,3 +119,20 @@ RaceTime=0:11:42.211
 
 - So the original's single-player `raceresults.txt` carries the PLAYER's entry only; the `[SlotNNN]` ordering convention between cars does not exist there (it may exist for the dedicated server, unobserved). The port currently lists every driver in `[SlotNNN]` in position order - a divergence to weigh when the writer is next touched (the original's SP file has one slot).
 - `LapDistanceTravelled=4892.466309` appears IDENTICALLY in two different races at 4Imol (different BestLap/RaceTime), so it is a track-derived constant (Track Length 4920.2456 - 27.7793), not a measured distance. The port writes 0 (placeholder) until that derivation is understood.
+
+## LapDistanceTravelled: track-dependent (second sample)
+
+| track | Track Length (AIW path) | LapDistanceTravelled | difference |
+|---|---:|---:|---:|
+| 4Imol | 4920.2456 | 4892.466309 | 27.779291 |
+| 4Monza | 5782.6401 | 5722.563965 | 60.076135 |
+
+The offset is NOT a constant: it is the track's. The most consistent reading is that
+LapDistanceTravelled is the distance the car actually DROVE in the lap (an odometer along the
+racing line, which cuts the AIW path more on some tracks), while Track Length is the AIW's path
+length. It is identical across races on the same track (two 4Imol races: the same 4892.466309),
+so it is a property of the track's line, not of the race.
+
+To plumb it in the port one would integrate the car's driven distance over the final lap (the
+shared map has a lapDist column; the results data does not keep it yet). The port keeps its 0
+placeholder until then.
