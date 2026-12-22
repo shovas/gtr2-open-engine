@@ -950,7 +950,11 @@ PYEOF
     local _oc
     # probe 5 lesson: 12 clicks only reached 4 — still RED (the modded GT3 class has <=3
     # cars, so any count above it red-flags and the grid build NULLs). Step to the clamp0.
-    for _oc in $(seq 1 30); do mv_ 810 700; clk; sleep 0.25; done
+    if [ -z "${ORIG_KEEP_OPPONENTS:-}" ]; then
+      for _oc in $(seq 1 30); do mv_ 810 700; clk; sleep 0.25; done
+    else
+      say "run $i: opponents kept as the profile has them (ORIG_KEEP_OPPONENTS)"
+    fi
     orig_shot "$EV/original/run${i}_opponents.png"
     say "run $i: opponents stepped down via the summary slider (opponents.png)"
     mv_ 1170 881; clk; sleep 7
