@@ -164,7 +164,7 @@ void cornerdrive_step(RaceInput *in) {
     TrackPoint a, b;
     PhysProbe pb;
     float pos[3], rot[9], vel[3], spd, psi, dpsi;
-    char line[360];
+    char line[480];
     if (g_cornerdrive < 0 || !race_driving() || !race_green()) return;
     phys_body(pos, rot, vel);
     spd = 3.6f * sqrtf(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
@@ -263,6 +263,7 @@ void cornerdrive_step(RaceInput *in) {
         float now = (float)race_clock(), dt = now - last_t;
         int i, nwp, off = 0;
         float lat = 0, lon = 0, dist = -1;
+        float wsteer[4], wroll[4], woff[4][3];
         if (dt > 0.001f) {
             dpsi = psi - last_psi;
             while (dpsi > 3.14159265f) dpsi -= 6.2831853f;
@@ -271,6 +272,7 @@ void cornerdrive_step(RaceInput *in) {
             lon = ((spd - last_spd) / 3.6f) / dt / 9.81f;
         }
         phys_probe(&pb);
+        phys_wheels(wsteer, wroll, woff);
         for (i = 0; i < 4; i++) off |= pb.surface[i] != 0;
         nwp = track_nearest_wp(pos, hint, 0);
         if (nwp >= 0) {
@@ -278,8 +280,12 @@ void cornerdrive_step(RaceInput *in) {
             if (track_line(nwp, &a)) dist = sqrtf((pos[0] - a.x) * (pos[0] - a.x) + (pos[2] - a.z) * (pos[2] - a.z));
         }
         snprintf(line, sizeof(line),
-                 "cornerdrive: t %.2f%s %.1f km/h gear %d rpm %.0f steer %.2f lat %.2f g lon %.2f g surf %d/%d/%d/%d at (%.1f %.2f %.1f) off %.2f m",
-                 now, corner ? " (corner)" : "", spd, phys_gear(), phys_rpm(), in->steer, lat, lon, pb.surface[0], pb.surface[1],
+                 "cornerdrive: t %.2f%s %.1f km/h gear %d rpm %.0f steer %.2f wheel %.2f/%.2f "
+                 "aid tc%d abs%d sc%d ol%d sh%d bh%d lat %.2f g lon %.2f g surf %d/%d/%d/%d at (%.1f %.2f %.1f) off %.2f m",
+                 now, corner ? " (corner)" : "", spd, phys_gear(), phys_rpm(), in->steer, wsteer[0], wsteer[1],
+                 phys_aid_level(PHYS_AID_TC), phys_aid_level(PHYS_AID_ABS), phys_aid_level(PHYS_AID_STABILITY),
+                 phys_aid_level(PHYS_AID_OPPOSITE), phys_aid_level(PHYS_AID_STEERING), phys_aid_level(PHYS_AID_BRAKING),
+                 lat, lon, pb.surface[0], pb.surface[1],
                  pb.surface[2], pb.surface[3], pos[0], pos[1], pos[2], dist);
         log_line(line);
         last_t = now;
