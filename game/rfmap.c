@@ -188,12 +188,12 @@ void race_test_rfmap_frame(void) {
     race_hud_car(-1, &hud);
     phys_probe_full(&pr);
 
-    /* Orientation: phys_body's rot is column-major with the columns = the car's local axes in
-       world coordinates (mbody.c: world = r[0]*lx + r[3]*ly + r[6]*lz), so oriX/Y/Z are the
-       columns — the spec's rows that convert local vectors to world by dot product. */
-    g_rfmap_buf.oriX = (rfVec3){ r[0], r[3], r[6] };
-    g_rfmap_buf.oriY = (rfVec3){ r[1], r[4], r[7] };
-    g_rfmap_buf.oriZ = (rfVec3){ r[2], r[5], r[8] };
+    /* Orientation: mb_to_local (mbody.c) is out = R p with R's ROWS = the car's local axes in
+       world coordinates, so the axis vectors oriX/Y/Z are the rows (oriZ = the local Z axis,
+       the row the heading atan2(-Z.x, -Z.z) reads). */
+    g_rfmap_buf.oriX = (rfVec3){ r[0], r[1], r[2] };
+    g_rfmap_buf.oriY = (rfVec3){ r[3], r[4], r[5] };
+    g_rfmap_buf.oriZ = (rfVec3){ r[6], r[7], r[8] };
     /* local velocity = world velocity in car axes (mb_to_local: R^T v) */
     lv[0] = r[0] * v[0] + r[1] * v[1] + r[2] * v[2];
     lv[1] = r[3] * v[0] + r[4] * v[1] + r[5] * v[2];

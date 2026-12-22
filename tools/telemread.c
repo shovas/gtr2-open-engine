@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
+#include <math.h>
 #include <windows.h>
 
 /* The schema itself lives with the engine that must emit it: one definition, both sides. */
@@ -103,7 +104,8 @@ int main(int argc, char **argv) {
                "ax,ay,az,fuel,phase,w_fl,w_fr,w_rl,w_rr,"
                "grip_fl,grip_fr,grip_rl,grip_rr,surf_fl,surf_fr,surf_rl,surf_rr,"
                "sus_fl,sus_fr,sus_rl,sus_rr,wear_fl,wear_fr,wear_rl,wear_rr,"
-               "tfl_c,tfr_c,trl_c,trr_c,bt_fl,bt_fr,bt_rl,bt_rr,nveh,ambient,tracktemp\n");
+               "tfl_c,tfr_c,trl_c,trr_c,bt_fl,bt_fr,bt_rl,bt_rr,nveh,ambient,tracktemp,"
+               "yaw_deg,slip_deg\n");
     double period = 1000.0 / hz;
     DWORD t0 = GetTickCount();
     while ((double)(GetTickCount() - t0) / 1000.0 < seconds) {
@@ -114,7 +116,8 @@ int main(int argc, char **argv) {
             "%.2f,%.2f,%.2f,%.1f,%u,"
             "%.1f,%.1f,%.1f,%.1f,%.2f,%.2f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,"
             "%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,"
-            "%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f\n",
+            "%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f,"
+            "%.2f,%.2f\n",
             snap.currentET, (int)snap.session, (int)snap.lapNumber, snap.lapDist, snap.trackName,
             snap.pos.x, snap.pos.y, snap.pos.z, snap.speed, (int)snap.gear, snap.engineRPM,
             snap.unfilteredThrottle, snap.unfilteredBrake, snap.unfilteredSteering,
@@ -129,7 +132,11 @@ int main(int argc, char **argv) {
             w[0].wear, w[1].wear, w[2].wear, w[3].wear,
             w[0].temperature[1], w[1].temperature[1], w[2].temperature[1], w[3].temperature[1],
             w[0].brakeTemp, w[1].brakeTemp, w[2].brakeTemp, w[3].brakeTemp,
-            snap.numVehicles, snap.ambientTemp, snap.trackTemp);
+            snap.numVehicles, snap.ambientTemp, snap.trackTemp,
+            /* appended v2 exports: body heading (forward = -Z) and the slip angle of the
+               velocity in the body frame (positive = velocity toward +X), in degrees */
+            atan2f(-snap.oriZ.x, -snap.oriZ.z) * 57.2957795f,
+            atan2f(snap.localVel.x, -snap.localVel.z) * 57.2957795f);
         fflush(f);
         Sleep((DWORD)period);
     }
