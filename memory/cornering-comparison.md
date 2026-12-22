@@ -1,6 +1,7 @@
 # Cornering comparison (AM2 row 5, original vs port)
 
 2026-12-22. Details and numbers: `evidence/an2/corner_match_pilot_20261222.md`,
+`evidence/an2/cornering_review_20261222.md`, `evidence/an2/planner_review_20261222b.md`,
 `evidence/am_brake/cornering_pulse_loop_and_localaccel_review_20261222.md`.
 
 - **Steer axis:** the shared map's `steer` (unfilteredSteering) is right - left; the
@@ -34,27 +35,30 @@
   (map/path 0.85-0.88)**: the port's path is ~10 % tighter and carries ~8-10 % more path
   g. The original's full-lock dry window is tiny (4-5 samples, 0.17-0.20 s, road edge at
   ~79.4 km/h ~0.3 s after full lock) - an edge transient. (tested: circle fit rms 0-3 mm)
-- **Port map `localAccel` lags path acceleration by ~0.1-0.2 s** in the rising-g corner
-  (window 0.15-0.4 s + frame lead): cm2 map ax 0.09/0.59/1.02 g where circle-fit path g is
-  0.45/1.07/1.26 g at 65/72.6/77 km/h; best-fit shift 0.125-0.225 s (rmse 0.10-0.19 g vs
-  0.32 g at zero lag), original no-lag rmse 0.055 g. Compare lag-aligned or at steady
-  state. (tested: cm2/cm3 vs run200)
-- **The port car is sliding at full lock; the original is aligned.** Body-frame map accel
-  (`a_lat=ax`, `a_fwd=-az`) vs path-frame accel (`a_n`, `a_t`) have equal magnitude (port
-  1.27 vs 1.29 g; orig 1.23-1.25 vs 1.19-1.25 g) but the vectors differ by **+18 deg**
-  (sd 1-2) on the port vs **+3-5 deg** on the original; port body-forward 0.52-0.64 g vs
-  path tangent 0.19-0.32 g. Cornerdrive's own body-yaw log `lat` is 1.66-1.71 g vs path
-  heading 1.25-1.30 g (integrated slip growth ~9.5 deg over 13.33->14.12 in cm2). With the
-  lag share (~5 deg) removed the body slip is roughly **10-15 deg, growing** (oversteer),
-  vs original ~3-5 deg. (tested; exact slip needs orientation export) **Measured directly
-  2026-12-22 (yaw/slip CSV columns): port slip -6.4/-6.6 deg (growing to -7.8), original
-  -4.9 deg (n=5/2). The 10-15 deg inference is withdrawn - the vector rotation was mostly
-  the forward acceleration under full throttle. The port slides ~1.5 deg more, not 10.
-- **Candidates, none established:** limit tyre response for GTR2 content; driving aids
-  (PLR has Stability Control 1, Throttle Control 2, Antilock Brakes 2, Opposite Lock 1,
-  Brake Help 1; same PLR read by both, but active aid levels / SC `k` / TC cut are not
-  logged); steering rack/lock mapping. Grip fractions and wheel speeds are similar both
-  sides, so not an obvious wheelspin difference. (inferred/untested)
+- **Port map `localAccel` is an exact ~0.35 s backward difference, not instantaneous.**
+  `rfmap_accel_step` scans from the **oldest** ring sample (age 0.15-0.4 s), so in steady
+  running it uses ~0.35-0.4 s, not 0.15 s. cm15 t=13.900: age 0.35 gives body (-1.099,+0.606)
+  g = map (-1.098,+0.606); ages 0.13/0.22/0.27/0.35/0.42 give angles -69.0/-66.2/-64.3/
+  -61.1/-58.5 deg vs map -61.1. Original matches near-zero lag. This alone explains the
+  -11.4 % map `ax` in the right-turn pair (speed rising ~8-9 km/h/s) and most of the earlier
+  ramp/full-lock vector rotation. It is also a shared-map parity defect for telemetry
+  consumers: replace with a short-window slope (~0.05-0.10 s) or a physics acceleration.
+  (tested: planner_review_20261222b.md; cm15/run211, cm2/run200)
+- **Slip, measured directly (the earlier 10-15 deg inference is withdrawn):** the body-frame
+  map accel vector rotation seen at full lock was the ~0.35 s accel window over a
+  full-throttle turn (forward component 0.5-0.7 g), not a 10-15 deg slip. From the CSV
+  `slip_deg` (`localVel`; both maps have local +x = left) at right-turn full lock: original
+  +4.77 deg (spread 0.06) vs port +6.30 deg (spread 0.71), port ~1.5 deg more and still
+  rising across its 0.25-0.43 s window (original 0.70-0.82 s); left-turn throttle pair
+  port -6.4/-6.6 vs original -4.9; coast pair port +1.5/+1.8 vs original -0.6/-0.9. (tested:
+  runs 211-213 vs cm15-17)
+- **Candidates, none established:** limit tyre response for GTR2 content; **car setup parity
+  is unchecked** (effective tyre pressures/camber/ARB/wing/brake bias; original's
+  `tempGarage.svm`/`Shovas.gal` vs the port's car/series default) - check this before
+  attributing the 1.5 deg slip gap; **aids are confirmed active at equal levels on the port**
+  (log `tc2 abs2 sc1 ol1 sh0 bh1`, same PLR; their action/SC `k` is not logged); rack/lock
+  mapping (linear range matches); grip fractions and wheel speeds similar both sides.
+  (inferred/untested)
 - **Steering settings are identical by construction** (same Shovas.PLR: Speed Sensitive
   Steering 0.10, Steer Ratio Speed 0, Keyboard Steering 0.15 for the pilot, lock from the
   same car content). Both engines apply S = 0.95 x key (`spec_reglages` 5.3); the pilot
@@ -63,23 +67,25 @@
   PLR + spec)
 - **Right-turn full-lock pair (tested, 2026-12-22; the steady window):** turning right has
   ~6 m of margin. n=3 per side (orig 211-213, port 15-17), circle fit: path g original
-  1.306 g (spread 0.018) vs port 1.279 (0.036) - 2.1 % lower; map ax original 1.242 vs port
-  1.100 (window lag); measured slip original 4.77 deg (0.06) vs port 6.30 (0.71). This
-  supersedes the "port ~10 % tighter path" reading on reliability - that came from the
-  original's 4-5 sample left-turn windows. The slip difference (1.5 deg) is recorded as a
-  limit-tyre-response candidate: aid settings are identical, the wheel angle is not exported
-  by the original, and the port makes slightly less lateral g per slip.
+  1.306 g (spread 0.018) vs port 1.279 (0.036) - 2.1 % lower, effectively equal; map ax
+  original 1.242 vs port 1.100 (the ~0.35 s accel window); measured slip original 4.77 deg
+  (0.06) vs port 6.30 (0.71). This supersedes the "port ~10 % tighter path" reading on
+  reliability - that came from the original's 4-5 sample left-turn windows. The slip
+  difference (1.5 deg) is a limit-behaviour candidate, not yet attributable (setup parity
+  unchecked; one car, one corner point, n=3; port slip still rising in its shorter window;
+  the original does not export the wheel angle).
 - **Pinned repeat (cm5/cm6 at AIW 0):** no material change (map 1.101/1.072 g, path g
   1.29/1.27 g, R 37.1/37.2 m). Path point is not the cause. (tested)
 - **Linear-range pair (tested, 2026-12-22):** original runs 203-204 (K=0.05, Left at ~53 km/h)
   vs port 7-8 (`cornerdrive=0,53,1.0,-0.6,1.2,2,1,0.05`), fixed tool. Path g matches at moderate
-  steer (bins 0.1-0.4: 0.35 vs 0.35/0.30; 0.68/0.59 vs 0.62/0.61; 1.09/0.94 vs 1.01/0.97) and the
-  port only pulls ahead above 0.4 (1.24-1.29 vs 1.09-1.14 g at 78-80 km/h). No rack/lock-mapping
-  difference in the linear range; the full-lock gap stays a limit-behaviour candidate. Port map
-  lag in the ramp +0.25 s, original ~0.
-- **Next discriminator:** the low-speed linear-range pair (moderate steer, staying on dry
-  road) running 2026-12-22. First fix the tool; export orientation/yaw/slip (`oriX/Y/Z`
-  are already in both engines' shared maps) and log aid levels + wheel angle. (planned)
+  steer (bins 0.1-0.4: 0.35 vs 0.35/0.30; 0.68/0.59 vs 0.62/0.61; 1.09/0.94 vs 1.01/0.97) -> no
+  rack/lock-mapping difference. The left-turn bins' apparent port pull-ahead above 0.4
+  (1.24-1.29 vs 1.09-1.14 g) is superseded by the right-turn steady pair (path g 1.279 vs
+  1.306). Port map lag in the ramp +0.25 s, original ~0.
+- **Next (planner review 2026-12-22b):** (1) fix the `oriX/Y/Z` transpose regression from
+  `999dbcd` (see memory/shared-map-orientation.md); (2) make map `localAccel` near-instantaneous
+  (short-window slope, not the oldest ~0.35 s sample); (3) verify car setup parity; then record
+  the cornering row (path g equal; slip ~1.5 deg candidate; no grip verdict).
 - **Entry geometry:** the original reaches ~60 km/h at AIW point 4 (lap 12.6 m). The port
   placed standing at point 4 corners ~20 m later on the same straight - acceptable for
   per-sample comparison, but pin the path point before quoting a single number.

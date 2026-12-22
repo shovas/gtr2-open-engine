@@ -12,14 +12,16 @@ map's `localAccel` in m/s2; divide by 9.81 for g).
   ring and project the difference on the current axes. (tested: 0.82-0.83 g after vs
   0.267 g before, against ~0.9 g heading-rate at 50-66 km/h - `evidence/an2/
   rfmap_localaccel_projection_20261222.md`)
-- **The estimate is a 0.15-0.4 s window average** (it uses the oldest ring sample at least
-  0.15 s old) plus frame lead; on a rising-g corner it lags path acceleration by **~0.1-0.2 s**
-  (measured 2026-12-22: cm2 best-fit shift 0.225 s, cm3 0.125 s, rmse 0.10-0.19 g vs 0.32 g
-  at zero lag; the original matches position-derived path g at zero lag, rmse 0.055 g). At
-  cm2 65/72.6/77 km/h map ax is 0.09/0.59/1.02 g where the path g is 0.45/1.07/1.26 g. The
-  original's plugin writes the game's instantaneous `mLocalAccel`. Compare lag-aligned or
-  at steady state - the earlier "~0.1 s" estimate was too small.
-  (`evidence/an2/cornering_review_20261222.md`, tested)
+- **The estimate is the oldest ring sample (~0.35-0.4 s old)**, not a 0.15 s average: the
+  loop scans from the head (oldest) and breaks at the first sample with age >= 0.15, so in
+  steady running it uses whatever is ~0.4 s old. Verified exactly on cm15 t=13.900: the map
+  vector (-1.098,+0.606) g equals the world-velocity difference over 0.35 s projected on the
+  current body axes (-1.099,+0.606); ages 0.13/0.22/0.27/0.35/0.42 give -69.0/-66.2/-64.3/
+  -61.1/-58.5 deg vs map -61.1. The original plugin is near-instantaneous (`run211` matches
+  age ~0.1-0.2, not 0.35). This explains the -11.4 % map ax in the right-turn full-lock pair
+  (speed rising ~8-9 km/h/s) - it is a shared-map parity defect for telemetry consumers, not
+  just a comparison caveat. Fix: short-window (~0.05-0.10 s) slope of world velocity or a
+  physics acceleration. (`evidence/an2/planner_review_20261222b.md` §3, tested)
 - **CSV timestamps are not uniform (port).** Port telem.csv has 46-121 exact duplicate `et`
   rows and mixed 0.033/0.05/0.083 s spacing (map ~24 fps sampled at 20 Hz); original is
   ~0.055 s with 1 dup. Dedupe by `et` and use time-aware fits before differentiating

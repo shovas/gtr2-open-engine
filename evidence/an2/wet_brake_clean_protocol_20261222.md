@@ -39,3 +39,20 @@ recorded as blocked for now; no original-side wet number is claimed.
 
 Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/run78{0..6}/`,
 `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/origwetbrake{214,215}.stdout`.
+
+## Planner correction 2026-12-22b — the original wet arm is not blocked
+
+The PLR edits tried (`Rain Amount`, `FRACE Weather="2"`) are rFactor 1.255 semantics,
+not how GTR2 forces weather. The local read-only reference
+`/home/agentshare/gtr2-agent-tools/docs/ui-navigation.md` (weather-forcing section) and
+`scripts/gtr2-weather.py` document the working mechanism, measured live there: put a
+weekend forecast file at `<install>/UserData/LOG/weather.txt` and set `Weather="0"` for
+`FRACE`, `CURNT`, `PRACT`, `TIMET`, `CHAMP` (Weather=0 reads that file); their sunny file
+gave monitor track/ambient 42/40 vs 31/33 + rain icon for rainy/stormy. Implement an
+opt-in `ORIG_WEATHER_FILE` in `scripts/am_diff.sh` with our own generated scratch weather
+file (Conditions 95-100 for full wet), restore/remove afterwards, and record the
+effective ambient/track temps from telemetry plus a monitor/weather screenshot as the
+positive control before rerunning the original dry/wet brake at 100 with cold discs.
+The scratch PLR's `CURNT Weather` is now 2 (backup had 1) - the game rewrote it, so
+verify effective conditions from telemetry/screenshots, not the PLR. Details:
+`evidence/an2/planner_review_20261222b.md` §4 and `memory/weather-forcing.md`.

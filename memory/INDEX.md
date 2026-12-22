@@ -6,5 +6,7 @@ instructions - check them against the code or data before relying on them.
 | note | read when |
 |---|---|
 | [shared-map-accel.md](shared-map-accel.md) | touching `game/rfmap.c` localAccel/localVel, or reading `ax` from telem.csv |
-| [cornering-comparison.md](cornering-comparison.md) | working the AM2 cornering row, the original corner harness, or comparing lateral g |
+| [shared-map-orientation.md](shared-map-orientation.md) | touching `rfmap.c` oriX/Y/Z, `yaw_deg`, or comparing orientation/slip across engines |
+| [cornering-comparison.md](cornering-comparison.md) | working the AM2 cornering row, the original corner harness, or comparing lateral g/slip |
+| [weather-forcing.md](weather-forcing.md) | forcing rain/wet on the original GTR2 (wet brake, AO4 wet comparisons) |
 | [runtime-runs.md](runtime-runs.md) | starting any Wine game run (port or original) |

@@ -229,3 +229,18 @@ Attribution of the slip difference:
 - the port's slip is 1.5 deg larger at 2 % lower path g, i.e. it produces slightly less
   lateral g per slip - the remaining candidate is the limit tyre response for GTR2 content.
   Recorded as a candidate; no grip verdict (n=3, one track point).
+
+## Planner review 2026-12-22b — `evidence/an2/planner_review_20261222b.md`
+
+- Right-turn n=3 verified independently (orig 211-213 path g 1.296/1.310/1.313, slip
+  4.67/4.84/4.80 deg; port 15-17 1.280/1.296/1.261, slip 5.93/6.44/6.57 deg). The slip
+  gap is ~1.5 deg but setup parity (effective `.svm` tyre pressures/camber/ARB/wing)
+  is unchecked; aids are confirmed active equal on the port (`tc2 abs2 sc1 ol1 sh0 bh1`).
+- The map `ax` deficit (-11.4 %) is the `rfmap` accel estimator: it differentiates
+  against the oldest ring sample (~0.35-0.4 s), matching cm15 t=13.900 to three
+  decimals at age 0.35 s; the original plugin is near-instantaneous. Fix with a
+  short-window slope; this is a shared-map parity defect too.
+- `999dbcd`'s `oriX/Y/Z` change is a transpose regression against the original plugin:
+  at the same Imola grid pose original `yaw_deg` +80.48 vs port -80.48; flat-car old
+  rows match the original, new columns flip yaw to +h. `slip_deg`/`localVel` unaffected.
+  Restore the old rows and add a same-pose yaw check.
