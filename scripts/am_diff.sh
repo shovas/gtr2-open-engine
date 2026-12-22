@@ -969,6 +969,13 @@ PYEOF
     # two delayed shots tell a live stuck countdown from a static frame, and whether the
     # in-car transition ever happens (the ensure below compares screenshots, so it must
     # know it is looking at a car, not a menu).
+    if [ "${ORIG_PAUSE_SHOT:-0}" = 1 ]; then
+      # G004: the pause menu's rows and colours, as our resolution shows them
+      orig_key Escape 0.2; sleep 2
+      orig_shot "$EV/original/run${i}_pausemenu.png"
+      say "run $i: pause menu screenshot taken (pausemenu.png)"
+      orig_key Escape 0.2; sleep 1
+    fi
     if [ "${ORIG_AI_DEBUG:-0}" = 1 ]; then
       # Is the key DELIVERED at all? m (Change View, DIK 42) is visibly observable; then i.
       orig_shot "$EV/original/run${i}_ai0.png"
