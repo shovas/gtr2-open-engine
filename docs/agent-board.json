@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 71,
+  "revision": 72,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -108,7 +108,15 @@
         "knowledge/topics/gtr2-ground-hat.md",
         "macp_board.py",
         "tests/test_macp_board.py",
-        "tests/test_planner_guidance.py"
+        "tests/test_planner_guidance.py",
+        "CAPABILITIES.md",
+        "scripts/am_diff.sh",
+        "scripts/m3_journey_check.py",
+        "game/track_gdb.c",
+        "knowledge/topics/gtr2-car-selection.md",
+        "knowledge/topics/gtr2-results-format.md",
+        "knowledge/topics/gtr2-shared-telemetry.md",
+        "evidence"
       ],
       "closed": null,
       "notes": [
