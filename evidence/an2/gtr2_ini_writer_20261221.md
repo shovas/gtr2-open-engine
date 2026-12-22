@@ -151,3 +151,19 @@ odometer - the "driven line" reading is weakened by that exactness:
 
 Reading 1 is the more consistent with the data; it is not yet verified (a port-side sum over
 the loaded path would settle it). The port keeps 0 until then.
+
+### Path-geometry reading refuted by the port's own path model
+
+The port's AIW load line (e.g. the journey's log) reads
+`ai aiw: keys read, 1124 points, lap 4920.2 m (track.c 4920.2), lines 1, line at 4920.1, sector 1 1349.5, sector 2 3219.2`
+- the main path's length IS the AIW's declared Track Length (4920.2 at Imola), so
+LapDistanceTravelled (4892.47) is not the path's geometric length.
+
+An offline sum over the AIW `[Waypoint]` section cannot separate the branches either: it
+gives 7106.97 m at Imola and 9363.89 at Monza - the main path plus the interleaved pit path
+(~2186 / ~3581 m), which the port's own reader distinguishes (`lines 1`).
+
+So the derivation remains open: the value is a track constant 27.779 m (Imola) / 60.076 m
+(Monza) below the path length, and the grid-offset candidate is unverified (the two 4Imol
+races both had the player on pole, so their identical value does not rule it out after all -
+the earlier argument against it assumed different grid slots). The port keeps 0.
