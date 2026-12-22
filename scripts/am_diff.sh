@@ -1006,14 +1006,15 @@ PYEOF
       # (time acceleration). The wait and the results-page exit follow in later runs.
       if [ "${ORIG_CUT_FIRST:-0}" = 1 ]; then
         # G004: drive deliberately off the track first, to earn a cut penalty if the
-        # original issues one, then hand the car to the Autopilot to finish.
-        orig_down a; sleep 2
-        orig_down comma; sleep 3
-        orig_up comma
-        sleep 1
-        orig_up a
+        # original issues one (ORIG_CUT_N bursts), then hand the car to the Autopilot.
+        for _k in $(seq 1 "${ORIG_CUT_N:-1}"); do
+          orig_down a; sleep 1.5
+          orig_down comma; sleep 2.5
+          orig_up comma; sleep 0.5
+          orig_up a; sleep 0.3
+          say "run $i: off-track burst $_k done"
+        done
         orig_key z 1
-        say "run $i: deliberate off-track excursion done (cut) before the Autopilot"
       fi
       orig_key Escape 0.2; sleep 2
       orig_shot "$EV/original/run${i}_menu.png"
