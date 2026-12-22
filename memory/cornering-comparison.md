@@ -53,9 +53,11 @@
   port -6.4/-6.6 vs original -4.9; coast pair port +1.5/+1.8 vs original -0.6/-0.9. (tested:
   runs 211-213 vs cm15-17)
 - **Candidates, none established:** limit tyre response for GTR2 content; **car setup parity
-  is unchecked** (effective tyre pressures/camber/ARB/wing/brake bias; original's
-  `tempGarage.svm`/`Shovas.gal` vs the port's car/series default) - check this before
-  attributing the 1.5 deg slip gap; **aids are confirmed active at equal levels on the port**
+  was checked 2026-12-22 and the setups DIFFER** (original saved svm: FW 1, RW 9, ARB 10/5,
+  toe 19; port factory: FW 3, RW 15, ARB 110000/30000, pressures 160/175, camber -3.7/-2.7,
+  fuel 50 vs 49). The `setupsvm=` test word loads the original's svm (accepted) at load and
+  mid-session, but the corner's settings do not change (a later pass or the setup rules
+  overwrite them; stage unfound) - so the slip gap stays unattributed, possibly setup; **aids are confirmed active at equal levels on the port**
   (log `tc2 abs2 sc1 ol1 sh0 bh1`, same PLR; their action/SC `k` is not logged); rack/lock
   mapping (linear range matches); grip fractions and wheel speeds similar both sides.
   (inferred/untested)
