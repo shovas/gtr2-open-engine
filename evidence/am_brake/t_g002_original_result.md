@@ -167,3 +167,17 @@ State: partial lock achievable (~0.35 max, oscillating), accelerometer lat g ~1.
 **n=3 mean 0.976 g, spread 0.448 g** (excluding the surf-contaminated 164: n=2, 0.740/1.188, mean 0.964, spread 0.448).
 
 The scatter tracks the held-steer oscillation's amplitude (max |steer| 0.19-0.42 across runs): the keyboard steering model produces a different effective lock each run, and that is the dominant uncertainty of the original corner arm under every technique tried (fixed sleep, live speed anchor, pulsed keys, lowered Keyboard Steering, Steering Help off, geometric and accelerometer metrics). The port's tight number (0.729 g, spread 0.011, cornerdrive) stands alone; a tight original comparison needs a deterministic steering source (not available here).
+
+## Accelerometer arm extended (runs 180-182, same pre-registered recipe)
+
+| run | mean abs(ax) | speed | max abs(steer) | surf bad |
+|---|---:|---:|---:|---:|
+| 180 | 0.951 g | 129.4 km/h | 0.27 | 0 |
+| 181 | 1.244 g | 124.8 km/h | 0.38 | 3 (exclude) |
+| 182 | 0.987 g | 129.0 km/h | 0.23 | 0 |
+
+All surf-clean windows together (163, 165, 180, 182): 0.740, 1.188, 0.951, 0.987 g ->
+**mean 0.967 g, spread 0.448 g** (n=4 clean; 164 and 181 excluded for surf contamination).
+The scatter again tracks the held-steer amplitude (max lock 0.19 -> 0.42 gives 0.74 -> 1.19 g):
+the keyboard steering oscillation, not the measurement, sets the spread. More repeats do not
+tighten it - the same conclusion as before, now on 6 runs.
