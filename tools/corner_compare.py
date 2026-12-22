@@ -75,6 +75,26 @@ def kin(pts, j, w=FIT_W):
     return {'v': v, 'k': k, 'path_g': v * v * abs(k) / 9.81, 'lat_signed': v * v * k / 9.81}
 
 
+def circle(pts):
+    """Kasa circle fit: centre, R, rms of the radial residuals."""
+    n = len(pts)
+    if n < 3:
+        return None
+    sx = sum(p[0] for p in pts); sy = sum(p[1] for p in pts)
+    sxx = sum(p[0] ** 2 for p in pts); syy = sum(p[1] ** 2 for p in pts); sxy = sum(p[0] * p[1] for p in pts)
+    sx3 = sum(p[0] ** 3 for p in pts); sxy2 = sum(p[0] * p[1] ** 2 for p in pts)
+    sx2y = sum(p[0] ** 2 * p[1] for p in pts); sy3 = sum(p[1] ** 3 for p in pts)
+    d, e, f = _solve3([[sxx, sxy, sx], [sxy, syy, sy], [sx, sy, n]],
+                      [-(sx3 + sxy2), -(sx2y + sy3), -(sxx + syy)])
+    cx, cy = -d / 2, -e / 2
+    rr = cx * cx + cy * cy - f
+    if rr <= 0:
+        return None
+    R = math.sqrt(rr)
+    rms = math.sqrt(sum((math.hypot(x - cx, y - cy) - R) ** 2 for x, y in pts) / n)
+    return cx, cy, R, rms
+
+
 def stats(vals):
     n = len(vals)
     if not n:
@@ -84,7 +104,7 @@ def stats(vals):
     return n, m, sd
 
 
-def main(paths, vmin, vmax, steer_min, hold, bin_by, lag):
+def main(paths, vmin, vmax, steer_min, hold, bin_by, lag, use_circle):
     series = {}
     for path in paths:
         name = path.split('/')[-2] if '/' in path else path
@@ -113,6 +133,13 @@ def main(paths, vmin, vmax, steer_min, hold, bin_by, lag):
         print(f"{name}: n={st[0]} v={sum(p['v'] for p in sel) / len(sel) * 3.6:.1f} km/h "
               f"steer={sum(abs(p['steer']) for p in sel) / len(sel):.2f} "
               f"path_g={sp[1]:.3f} g  map_ax={st[1]:+.3f} g (sd {st[2]:.3f})  map/path={st[1] / sp[1] if sp[1] else 0:+.3f}")
+        if use_circle:
+            allpts = {p['et']: p for p in load(path)}
+            arc = [(allpts[p['et']]['x'], allpts[p['et']]['z']) for p in sel if p['et'] in allpts]
+            c = circle(arc)
+            if c:
+                v = sum(p['v'] for p in sel) / len(sel)
+                print(f"  circle: n={len(arc)} R={c[2]:.2f} m (rms {c[3]:.4f}) path_g={v * v / c[2] / 9.81:.3f} g")
         sl = [p['slip'] for p in sel if p['slip'] is not None]
         if sl:
             print(f"  slip: mean {sum(sl) / len(sl):+.1f} deg (n={len(sl)}, {min(sl):+.1f}..{max(sl):+.1f})")
@@ -157,7 +184,7 @@ def main(paths, vmin, vmax, steer_min, hold, bin_by, lag):
 
 
 if __name__ == '__main__':
-    vmin, vmax, steer_min, hold, bin_by, lag = 55.0, 1000.0, 0.0, 3.0, 'speed', False
+    vmin, vmax, steer_min, hold, bin_by, lag, use_circle = 55.0, 1000.0, 0.0, 3.0, 'speed', False, False
     args = sys.argv[1:]
     while args and args[0].startswith('--'):
         k, v = args[0][2:].split('=', 1) if '=' in args[0] else (args[0][2:], '1')
@@ -173,7 +200,9 @@ if __name__ == '__main__':
             bin_by = v
         elif k == 'lag':
             lag = True
+        elif k == 'circle':
+            use_circle = True
         else:
             sys.exit(f"unknown option --{k}")
         args = args[1:]
-    main(args, vmin, vmax, steer_min, hold, bin_by, lag)
+    main(args, vmin, vmax, steer_min, hold, bin_by, lag, use_circle)
