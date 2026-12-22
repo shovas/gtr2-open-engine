@@ -56,3 +56,14 @@ positive control before rerunning the original dry/wet brake at 100 with cold di
 The scratch PLR's `CURNT Weather` is now 2 (backup had 1) - the game rewrote it, so
 verify effective conditions from telemetry/screenshots, not the PLR. Details:
 `evidence/an2/planner_review_20261222b.md` §4 and `memory/weather-forcing.md`.
+
+## Forecast-file attempt (2026-12-22)
+
+`ORIG_WEATHER_FILE=1` writes our own 8-session forecast (Conditions 0.97 monsoon, wetness
+1.00, Ambient/Track 18 deg C) at `UserData/Log/weather.txt` and sets the five session Weather
+keys, restoring both on exit.
+
+- mode 4 (spec_meteo 8: random by that file), run 216: 100->0 = **2.715 s** (dry 2.694) and the
+  telemetry's ambient is **20.0 deg C, not the file's 18** - the forecast was not applied (the
+  game writes that file itself at a track's load, so a pre-seeded one is probably replaced).
+- mode 0 (the planner's documented reading), run 217: pending.
