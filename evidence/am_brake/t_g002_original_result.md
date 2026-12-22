@@ -126,3 +126,15 @@ phi ~ 0.96 at 100 km/h, key 1.0 gives phi ~ 0.62), and the port reads the same s
 symmetrically. Otherwise the matched step-steer transient (below) needs no partial steer at
 all. And record the 20 Hz shared-map CSV on the port corner runs too (`measure_n*/` has none;
 use `rfmap` + `telemread`) so both sides are analysed by one script.
+
+## Partial lock via the profile's Keyboard Steering: not usable yet (runs 160-161)
+
+`Keyboard Steering` is the keyboard's steer ramp rate (`ORIG_KEYBOARD_STEER`, `68e5648`):
+
+| setting | max held abs(steer) | window | valid |
+|---:|---:|---|---|
+| 0.02 | 0.04 | 19 s, r=181.7 m, resid 29.0 | NO |
+| 0.10 | 0.21 | 1.9 s, r=41.2 m, resid 4.1 m (10 %), a_lat 3.55 g | NO |
+| 0.20 (default) | 1.00 (saturated) | ~1 s, r 62-95 m | yes (scattered) |
+
+The setting does scale the lock (0.04 / 0.21 / 1.0), but the held steer oscillates while the key is down (observed 0.022 -> 0.035 -> 0.022 at the 0.02 setting - a centering/aid effect) and at 0.1 the path is not a clean arc (resid 10 % of r). No usable partial-lock original measurement yet; an intermediate setting (~0.15) might reach ~0.35 lock but the oscillation must be understood first.
