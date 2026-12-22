@@ -65,13 +65,30 @@ static void cmdt_parse(const char *p) {
         char name[64], line[120];
         float d = 0;
         int k = 0, cmd;
+        size_t back = 0;
         while (*p > ' ' && *p != ',' && *p != '@' && *p != '+' && k < (int)sizeof(name) - 1) name[k++] = *p++;
         name[k] = 0;
+        /* A control's name may hold spaces ("Toggle AI Control"): take the longest match
+           at word boundaries, and give the rest of the token back for the next one (the
+           old behaviour when nothing matches: the first word only). */
+        cmd = controls_find(name);
+        while (cmd < 0) {
+            char *sp = strrchr(name, ' ');
+            if (!sp) break;
+            back = strlen(sp + 1) + 1;
+            *sp = 0;
+            cmd = controls_find(name);
+        }
+        if (cmd < 0 && strchr(name, ' ')) {
+            char *sp = strchr(name, ' ');
+            back = strlen(sp + 1) + 1;
+            *sp = 0;
+        }
+        if (back) p -= back;
         if (*p == '@') t = (float)strtod(p + 1, (char **)&p);
         if (*p == '+') d = (float)strtod(p + 1, (char **)&p);
         while (*p > ' ' && *p != ',') p++;
         if (*p == ',') p++;
-        cmd = controls_find(name);
         snprintf(line, sizeof(line), "cmd: test item \"%s\" = %s at %.2f s, held %.2f s", name, cmd >= 0 ? controls_name(cmd) : "UNKNOWN", t, d);
         log_line(line);
         cmdt_add(cmd, t, d);
