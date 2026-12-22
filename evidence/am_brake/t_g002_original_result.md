@@ -138,3 +138,11 @@ use `rfmap` + `telemread`) so both sides are analysed by one script.
 | 0.20 (default) | 1.00 (saturated) | ~1 s, r 62-95 m | yes (scattered) |
 
 The setting does scale the lock (0.04 / 0.21 / 1.0), but the held steer oscillates while the key is down (observed 0.022 -> 0.035 -> 0.022 at the 0.02 setting - a centering/aid effect) and at 0.1 the path is not a clean arc (resid 10 % of r). No usable partial-lock original measurement yet; an intermediate setting (~0.15) might reach ~0.35 lock but the oscillation must be understood first.
+
+## Steering Help off + Keyboard Steering 0.15 (run 162, `a8a7aef`)
+
+- `Steering Help=0` applied. The held steer STILL oscillates (samples 0.10 0.19 0.15 0.05 0.01 0.10 ...): the aid is NOT the cause of the oscillation; it is the keyboard steering model itself. Max |steer| 0.349 (the ramp setting works).
+- The geometric circle fit is degenerate on the short window: n=21, r=21.27 m, resid 1.649 m (passes the 10 % gate), a_lat 6.02 g - the gate said valid but 6 g is not credible; a short arc at a small radius does not constrain r.
+- The direct accelerometer reading over the same window (the original's map localAccel x = lateral per G002): mean |ax| = 11.43 m/s² = **1.165 g**, speed 120.7 -> 133.6 km/h. This is the better quantity for the original arm.
+
+State: partial lock achievable (~0.35 max, oscillating), accelerometer lat g ~1.17 g at ~127 km/h. A tight original number would use the accelerometer mean (not the geometric fit) over a pre-registered window, with the oscillation recorded as a property of the keyboard steering.
