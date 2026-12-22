@@ -50,3 +50,12 @@ spec_phares 6.1).
 So the 0-beams observation is a MODEL/CONTENT condition of this car, not a port beam-path gap: the
 headlight control works, the code follows the game's rule, and this car's projector is never enabled.
 Cars whose .cas has HLIGHTDS/HLIGHTPS (paired) would show beams; that is a separate content check.
+
+## Content-wide check (2026-12-21): no car in the install has the switch instances
+
+`grep -rli "HLIGHTDS\|HLIGHTPS" GameData/Teams --include="*.cas"` finds NOTHING: no installed
+car's graphics file declares the head lamp switch instances. With the port's rule
+(`paired = both instances`), no car in this content can turn its headlight projector on, so
+the 0-beams observation is the expected result for every car here, and the beam path cannot
+be exercised with the available content. A car authored with HLIGHTDS/HLIGHTPS would be
+needed to verify the beams (recorded as a content limitation, not a port gap).
