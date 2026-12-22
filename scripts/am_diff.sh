@@ -1261,13 +1261,20 @@ PYEOF
       orig_down a
       orig_wait_speed "$i" "$ORIG_CORNER_KMH"
       say "run $i: steer at $(awk -v v="${OSPEED:-0}" 'BEGIN{printf "%.1f", v*3.6}') km/h (asked $ORIG_CORNER_KMH)"
-      # cornering: the steer key is BINARY (comma = the PLR's "Control - Steer Left=(0, 51)") -
-      # pulse it (0.1 s on / 0.1 s off) for a partial average lock so the tyre stays in its
-      # linear range: full lock at ~100 km/h scattered 0.48 g. A stays down during the hold.
-      for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.2}')"); do
-        orig_down comma; sleep 0.1
-        orig_up comma; sleep 0.1
-      done
+      # cornering: the steer key is BINARY (comma = the PLR's "Control - Steer Left=(0, 51)")
+      # and the game ramps the held key linearly at 10*K/s (Keyboard Steering, spec_reglages 4.1)
+      # then holds +-1: ONE continuous hold is the faithful maneuver (run116's positive control:
+      # linear 2.0/s at K=0.2, monotone, then -1.000 steady for 4 s). The 0.1 s on / 0.1 s off pulse
+      # was a 2026-12-21 experiment (6c76d23) whose duty cycle, not the game, produced the
+      # "oscillating steering" and the lateral-g scatter; it stays only on explicit request.
+      if [ "${ORIG_CORNER_PULSE:-0}" = 1 ]; then
+        for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.2}')"); do
+          orig_down comma; sleep 0.1
+          orig_up comma; sleep 0.1
+        done
+      else
+        orig_down comma; sleep "$ORIG_CORNER_HOLD"; orig_up comma
+      fi
       orig_up a
       orig_key z 1.5
       say "run $i: corner sequence done (A from offset until the steer, Left ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
