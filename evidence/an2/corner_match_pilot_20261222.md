@@ -1,0 +1,47 @@
+# Matched corner pilot: original vs port with the continuous hold and the steer ramp (2026-12-22)
+
+First matched corner run after the harness hold was restored (`scripts/am_diff.sh`: continuous
+hold by default) and `cornerdrive` gained the `RAMP_K` steer ramp. One run per side; a pilot, not
+a verdict.
+
+## Design (same content, same maneuver)
+
+- Original (run200, `--mode corner --veh 03064_NGT_PORSCHE_GT3.car --hz 20`,
+  `ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=60 ORIG_CORNER_HOLD=2`): A held from the grid,
+  Left key pressed at 60.8 km/h, held 2 s, brake. Profile edited to the same car the port runs
+  (Porsche GT3-RS), field 0.
+- Port (`cornerdrive=4,60,1.0,-1.0,2.5,2,1,0.15`): car placed at AI path point 4 (the original's
+  ramp-start point, AIW 4 at (-286.7, 407.0)), full throttle in gear 1 to 60 km/h, then the
+  10*0.15/s steer ramp to full lock, held.
+- Analysis: `tools/corner_compare.py --hold=2.0 --vmin=60` on both 20 Hz CSVs - all-wheels-dry
+  samples only, heading rate from x,z (0.2 s central difference) x speed.
+
+## Result
+
+- **The continuous hold works**: the original's steer ramps -0.04 / -0.21 / -0.49 / -0.78 / -1.00
+  over ~0.7 s = the 10*0.15/s law, then holds -1.000. The port ramps -0.08 / -0.45 / -0.85 /
+  -1.00 over 0.77 s. Both windows are all-dry (original ~0.9 s to 78.7 km/h, port ~1.1 s to
+  80 km/h).
+- **Speed bin 70-80 km/h** (mean |steer| / mean |heading-rate lat| / mean |map ax|):
+  original 0.80 / 1.14 / **1.10 g**; port 0.85 / 1.25 / **0.99 g**.
+- **At full lock, matched speed** (~78 km/h): map ax original 1.167 (77.2) / 1.183 (78.2) /
+  1.207 (78.7) g; port 1.063 (77.4) / 1.135 (78.5) / 1.173 (79.1) g - the port reads ~4-9 %
+  lower over that band.
+- The old circle-fit gate still reports `valid=NO` for the original (vbar 52 km/h, vspan
+  0.342): it was designed for the release-then-steer maneuver and counts the pre-ramp
+  acceleration; the raw per-sample analysis above is the right instrument for this ramp design.
+
+## What this does and does not say
+
+The two engines now agree within ~10 % on the lateral g carried at matched speed and matched
+steer during the ramp - the first same-quantity corner comparison with a deterministic steering
+source on the original. It does **not** establish a grip verdict: n=1 per side, the port corners
+~20 m further down the same straight (placement point 4 at 0 km/h), the steering-lock settings
+were not compared, and the position-derived heading rate is noisy (it swings 0.8-1.5 g between
+samples while the map ax is smooth). The port's body-yaw heading rate at full lock reads higher
+than its own map ax (1.6-1.7 vs ~1.1 g), which the original's window does not show as strongly -
+recorded, not explained.
+
+Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run200/`,
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/cornermatch2/`,
+`${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/origcorner200.stdout`.
