@@ -26,3 +26,17 @@ Facts gathered from the raw CSVs and the code:
 - Hypothesis: at the higher cadence something resets the ring between writes - `game/main_drive.c` calls `race_test_rfmap_frame()` twice (lines 612 and 676); two calls in one frame give the second `dt = 0` and reset the ring to 0 each frame, so it never grows past a few samples. A lower cadence (am_brake's) would leave dt > 0.
 - Confirming it needs an instrumented run (a temporary log of dt and the ring length); not done here - recorded for the planner instead of adding and reverting code in the tree.
 - The port corner arm already reports the log's heading-rate lateral g (same physical quantity), so the row is not blocked by this.
+
+## After the rfmap dt==0 fix: the map |ax| populates, but it is a different quantity
+
+With the fix (`rfmap_localaccel_dt0_fix_20261221.md`), port cornerdrive runs with rfmap give a populated `ax`:
+n=3, window = corner onset + 0.75..+1.75 s, surf 0/0/0/0 => **mean |ax| 0.267 g, spread 0.013** (0.276/0.262/0.264).
+
+But in the SAME window the port's log-derived lateral g is ~0.66 g: the shared map's localAccel is the port's
+ESTIMATE (a local-velocity difference over 0.15-0.4 s, rfmap.c), while the original's plugin writes the
+game's own localAccel. So even with the same column name the two sides are not the same quantity:
+port 0.267 g (estimate) vs original 0.976 g (game value), at different speeds anyway.
+
+The row's honest statement: the port corner arm has two internal readings (log heading-rate 0.661 g,
+map estimate 0.267 g) and the original has one (game localAccel 0.976 g); no cross-engine grip verdict
+is possible from these. Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/g002/port_mapax_n{1,2,3}.{csv,stdout}`.
