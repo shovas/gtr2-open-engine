@@ -1516,6 +1516,12 @@ static int track_scene_broken(const char *scn) {
     return 0;
 }
 
+static char g_gdb_path[PATH_CAP]; /* the last track's .gdb path (results: the GTR2 Scene and AIDB strings) */
+
+const char *track_gdb_path(void) {
+    return g_gdb_path;
+}
+
 int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     MeshReq *reqs;
     static GmtMesh mesh;
@@ -1527,6 +1533,7 @@ int track_load(const char *gdb_path, TrackProgress progress, void *ctx) {
     int count = 0;
     int loaded;
     LoadClocks clk;
+    str_copy(g_gdb_path, sizeof(g_gdb_path), gdb_path);
     clk.t_start = prof_now();
     clk.t_gmt = 0;
     clk.t_screen = 0;

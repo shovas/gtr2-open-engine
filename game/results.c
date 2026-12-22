@@ -11,6 +11,8 @@
 #include "net.h"
 #include "plat.h"
 #include "rfm.h"
+#include "settings.h"
+#include "track.h"
 
 #include <stdarg.h>
 #include <strings.h>
@@ -709,6 +711,94 @@ static void driver(Buf *b, const ResultsDriver *d, const ResCar *c, int race) {
     buf_add(b, "</Driver>\n");
 }
 
+/* ---- the GTR2 INI results file (raceresults.txt) ----
+   The original GTR2 writes INI-style text, not RF1 XML; the layout below is the one captured from a
+   finished original race (evidence/an2/raceresults_finished_20261221.md, od-verified: CRLF, the
+   12 NUL bytes of the first line, a blank line before [END]). It is written beside the XML at the
+   same trigger so the inherited XML feature stays as it was. */
+
+static void ini_bestlap(char *out, size_t cap, float sec) {
+    int ms, m, s;
+    if (!(sec > 0)) { str_copy(out, cap, "0:00.000"); return; }
+    ms = (int)(sec * 1000.0f + 0.5f);
+    m = ms / 60000; ms -= m * 60000;
+    s = ms / 1000; ms -= s * 1000;
+    snprintf(out, cap, "%d:%02d.%03d", m, s, ms);
+}
+
+static void ini_racetime(char *out, size_t cap, float sec) {
+    int ms, h, m, s;
+    if (!(sec > 0)) { str_copy(out, cap, "0:00:00.000"); return; }
+    ms = (int)(sec * 1000.0f + 0.5f);
+    h = ms / 3600000; ms -= h * 3600000;
+    m = ms / 60000; ms -= m * 60000;
+    s = ms / 1000; ms -= s * 1000;
+    snprintf(out, cap, "%d:%02d:%02d.%03d", h, m, s, ms);
+}
+
+/* The original's game path form: from the first "GameData" on, upper case, backslashes, the
+   wanted extension (<root>/GameData/Locations/Monza/4Monza.gdb -> GAMEDATA\LOCATIONS\MONZA\4MONZA.TRK). */
+static void ini_game_path(const char *gdb, char *out, size_t cap, const char *ext) {
+    const char *p = gdb;
+    size_t n = 0;
+    while (*p) {
+        if (strncasecmp(p, "GameData", 8) == 0) break;
+        p++;
+    }
+    if (!*p) p = gdb;
+    while (*p && n + 1 < cap) {
+        char c = *p++;
+        if (c == '.') break;   /* the extension is replaced */
+        if (c == '/' || c == '\\') c = '\\';
+        if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
+        out[n++] = c;
+    }
+    out[n] = 0;
+    strncat(out, ext, cap - n - 1);
+}
+
+static void gtr2_ini(Buf *b, const ResultsDriver *d, int n) {
+    int i;
+    static const char zero[13] = {0};
+    buf_add(b, "//[[gMa1.000f (c)2004    ]] [[%s]]\r\n", zero);
+    buf_add(b, "[Header]\r\nGame=GTR2\r\nVersion=1.100\r\nTimeString=%s\r\n", g_ses.date_str);
+    /* Aids: the profile's [ DRIVING AIDS ] in its file order, as the one captured sample reads it:
+       the first four entries are written one lower than the profile's value (levels stored 1-based
+       there), the last five as they are. A hypothesis from one sample - recorded in the evidence. */
+    buf_add(b, "Aids=%d,%d,%d,%d,%d,%d,%d,%d,%d\r\n",
+            (int)settings_value("Steering Help", 1) - 1, (int)settings_value("Throttle Control", 2) - 1,
+            (int)settings_value("Brake Help", 1) - 1, (int)settings_value("Antilock Brakes", 2) - 1,
+            (int)settings_value("Spin Recovery", 0), (int)settings_value("Invulnerability", 1),
+            (int)settings_value("Autopit", 1), (int)settings_value("Opposite Lock", 1),
+            (int)settings_value("Stability Control", 1));
+    {
+        /* RaceMode: 3 race and 5 practice are the original's observed values; the other kinds
+           write the practice family value until an original sample exists. */
+        int mode = g_ses.kind == 7 ? 3 : 5;
+        const char *gdb = track_gdb_path();
+        char scene[PATH_CAP], aidb[PATH_CAP];
+        ini_game_path(gdb, scene, sizeof(scene), ".TRK");
+        ini_game_path(gdb, aidb, sizeof(aidb), ".AIW");
+        buf_add(b, "\r\n[Race]\r\nRaceMode=%d\r\nScene=%s\r\nAIDB=%s\r\n", mode, scene, aidb);
+        buf_add(b, "Race Length=%.3f\r\nTrack Length=%.4f\r\n", (double)settings_value("Race Length", 0.1f),
+                (double)g_wk.w.track_length);
+    }
+    for (i = 0; i < n; i++) {
+        const ResCar *c = car_of(d[i].slot);
+        char best[32], rt[32];
+        if (!c) continue;
+        ini_bestlap(best, sizeof(best), d[i].best);
+        ini_racetime(rt, sizeof(rt), d[i].finish_t);
+        buf_add(b, "\r\n[Slot%03d]\r\nDriver=%s\r\nVehicle=%s\r\nVehicleNumber=%d\r\nTeam=%s\r\n",
+                i, c->name, c->veh_name, atoi(c->number), c->team);
+        /* Penalty, LapDistanceTravelled: no source yet (the original's values 0 and the lap
+           distance) - written as 0 until the data is plumbed. */
+        buf_add(b, "Penalty=0\r\nLaps=%d\r\nLapDistanceTravelled=0.000000\r\nBestLap=%s\r\nRaceTime=%s\r\n",
+                d[i].laps, best, rt);
+    }
+    buf_add(b, "\r\n[END]\r\n");
+}
+
 static int write_named(const char *dir, const char *suffix, const char *data, size_t size) {
     PlatDate dt;
     char path[PATH_CAP];
@@ -785,6 +875,17 @@ int results_session_close(const ResultsDriver *d, int n, float clock) {
         buf_add(&file, "%s</RaceResults>\n</rFactorXML>\n", block.p);
         rotate(dir, k_suffix[g_ses.kind]);
         wrote = write_named(dir, k_suffix[g_ses.kind], file.p, file.n);
+        {
+            /* The GTR2 INI results file beside the XML (the drop-in artefact): raceresults.txt,
+               the original's fixed name. */
+            Buf ini;
+            char ipath[PATH_CAP];
+            memset(&ini, 0, sizeof(ini));
+            gtr2_ini(&ini, d, n);
+            snprintf(ipath, sizeof(ipath), "%s/raceresults.txt", dir);
+            write_file(ipath, ini.p, ini.n);
+            buf_free(&ini);
+        }
     }
     buf_free(&block);
     buf_free(&batch);

@@ -14,6 +14,8 @@ typedef void (*TrackExtra)(void *ctx);
 int track_load(const char *gdb_path, TrackProgress progress, void *ctx);
 void track_unload(void);
 const char *track_status(void);
+/* The last track's .gdb path ("" before a load). */
+const char *track_gdb_path(void);
 /* AIW [GRID] slot: position and yaw (radians, game convention). */
 int track_grid_count(void);
 int track_grid(int index, float pos[3], float *yaw);
