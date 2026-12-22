@@ -204,3 +204,28 @@ full-lock samples at >=70 km/h:
   (the original writes the game's instantaneous mLocalAccel).
 - No grip verdict yet (n=2 per side, one track point), but the direction is now "equal path
   force, slightly more slip in the port", not "port carries more lateral g".
+
+## Right-turn n=3 per side (2026-12-22) - the corner row's best current number
+
+Original runs 211-213, port runs 15-17, same recipe as above, strict selection
+(|steer| >= 0.95, 75-85 km/h, all four wheels dry), whole-window Kasa circle fit
+(`tools/corner_compare.py --circle`):
+
+| side | runs | v km/h | R m | path g | map ax g | slip deg |
+|---|---|---|---:|---:|---:|---:|
+| original | 211/212/213 | 79.8/81.5/81.4 | 38.64/39.88/39.69 | 1.295/1.310/1.313 | -1.233/-1.250/-1.244 | +4.7/+4.8/+4.8 |
+| port | 15/16/17 | 78.2/78.7/78.6 | 37.60/37.58/38.52 | 1.280/1.296/1.260 | -1.084/-1.103/-1.112 | +5.9/+6.4/+6.6 |
+
+Means: **path g original 1.306 (spread 0.018) vs port 1.279 (spread 0.036) - the port 2.1 %
+lower; map ax original 1.242 vs port 1.100 - 11.4 % lower; measured slip original 4.77 deg
+(spread 0.06) vs port 6.30 deg (spread 0.71) - the port 1.5 deg more.** R averages 39.4 vs
+37.9 m (the port 3.8 % tighter, consistent with its 78.5 vs 80.9 km/h at equal g).
+
+Attribution of the slip difference:
+- aid levels are the same settings on both sides (one PLR: tc2 abs2 sc1 ol1 sh0 bh1), so a
+  difference in their *action* is not excluded but not supported by settings;
+- the road-wheel angle is logged on the port only (0.23-0.25 rad at full lock) - the original
+  does not export it, so a rack difference cannot be checked this way;
+- the port's slip is 1.5 deg larger at 2 % lower path g, i.e. it produces slightly less
+  lateral g per slip - the remaining candidate is the limit tyre response for GTR2 content.
+  Recorded as a candidate; no grip verdict (n=3, one track point).

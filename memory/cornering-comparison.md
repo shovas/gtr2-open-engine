@@ -62,10 +62,13 @@
   prove equal road-wheel angle at speed - log the rack/wheel angle if needed. (tested:
   PLR + spec)
 - **Right-turn full-lock pair (tested, 2026-12-22; the steady window):** turning right has
-  ~6 m of margin. Circle fit: path g original 1.297/1.297 g vs port 1.272/1.297 g (equal),
-  map ax original -1.23 vs port -1.10 (window lag), measured slip original +4.6/+4.5 vs port
-  +6.0/+6.4 deg (port ~1.6 deg more). This supersedes the "port ~10 % tighter path" reading on
-  reliability - that came from the original's 4-5 sample left-turn windows.
+  ~6 m of margin. n=3 per side (orig 211-213, port 15-17), circle fit: path g original
+  1.306 g (spread 0.018) vs port 1.279 (0.036) - 2.1 % lower; map ax original 1.242 vs port
+  1.100 (window lag); measured slip original 4.77 deg (0.06) vs port 6.30 (0.71). This
+  supersedes the "port ~10 % tighter path" reading on reliability - that came from the
+  original's 4-5 sample left-turn windows. The slip difference (1.5 deg) is recorded as a
+  limit-tyre-response candidate: aid settings are identical, the wheel angle is not exported
+  by the original, and the port makes slightly less lateral g per slip.
 - **Pinned repeat (cm5/cm6 at AIW 0):** no material change (map 1.101/1.072 g, path g
   1.29/1.27 g, R 37.1/37.2 m). Path point is not the cause. (tested)
 - **Linear-range pair (tested, 2026-12-22):** original runs 203-204 (K=0.05, Left at ~53 km/h)
