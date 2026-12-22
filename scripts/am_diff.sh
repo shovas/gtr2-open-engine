@@ -743,6 +743,10 @@ edits = [
     (re.compile(rb'\nProfile Vehicle File="[^"]*"'), b'\nProfile Vehicle File="' + rel.encode("ascii") + b'"'),
     (re.compile(rb'\nReserved Vehicle File="[^"]*"'), b'\nReserved Vehicle File="' + rel.encode("ascii") + b'"'),
 ]
+if os.environ.get("ORIG_STEERING_HELP"):
+    # G002: test whether the steering aid causes the held-steer oscillation
+    edits.append((re.compile(rb'\nSteering Help="[^"]*"'),
+                  b'\nSteering Help="' + os.environ["ORIG_STEERING_HELP"].encode() + b'"'))
 if os.environ.get("ORIG_KEYBOARD_STEER"):
     # G002: the keyboard's steer ramp rate - a lower rate reaches a PARTIAL lock in the
     # short corner hold (the key is binary but the lock ramps at this rate).
