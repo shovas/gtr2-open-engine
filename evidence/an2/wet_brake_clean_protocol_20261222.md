@@ -67,3 +67,14 @@ keys, restoring both on exit.
   telemetry's ambient is **20.0 deg C, not the file's 18** - the forecast was not applied (the
   game writes that file itself at a track's load, so a pre-seeded one is probably replaced).
 - mode 0 (the planner's documented reading), run 217: pending.
+- mode 0 (the planner's documented reading), run 217: 100->0 = **2.683 s**, ambient **21.2 deg C**
+  (track 30.3), not the file's 18.
+
+**Root cause observed:** after run 217 the `UserData/Log/weather.txt` present is the GAME's own
+freshly generated forecast (15.6 kB, Conditions 0.00, 239 steps, written 18:50 during the run),
+not the seeded one. The game regenerates that file at the track's load and reads its own
+version, so pre-seeding it cannot force weather. The PLR Weather keys alone do nothing (four
+attempts: `Rain Amount=1.0`, `FRACE Weather=2`, forecast mode 4, forecast mode 0 - all gave
+dry-spread brake times). The remaining lever would be the generation inputs (the GDB's
+Average Rain / Average Day Temp) with mode 4 - noted, not attempted. The original wet arm
+stays BLOCKED on this mechanism; the port-side wet/dry factor 1.124 stands on its own.
