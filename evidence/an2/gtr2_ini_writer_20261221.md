@@ -206,3 +206,13 @@ So `Penalty` could be a penalty time (seconds), a count/type, or the ballast - t
 Deliberate off-track excursion (A + full left off the road), then Autopilot finished the 6-lap race and the CONTINUE route wrote the final file: `Penalty=0` again (LapDistanceTravelled 4892.466309, BestLap 1:56.118, RaceTime 0:11:46.943).
 
 So the field is 0 even after an off-track excursion in a finished original race - either the game issued no penalty, the field is not a penalty time, or a single cut is not enough. It stays unobserved non-zero; the port keeps 0 (as every sample shows).
+
+## SP slot listing aligned with the original (2026-12-21)
+
+`gtr2_ini` now writes only the player's entry as `[Slot000]` when `net_active()` is false (the
+original's single-player behaviour, captured: one [Slot000]); multiplayer keeps every slot.
+The journey check asserts exactly one [Slot] section.
+
+Validation (`ini_laps5`, Donington/Viper, AI-driven): the INI holds
+`[Slot000] Driver=Shovas ... Laps=2 LapDistanceTravelled=3950.689453 BestLap=1:30.133` and `[END]`
+only, and the checker reports `GTR2 INI: raceresults.txt slots=1`.

@@ -108,6 +108,10 @@ def check_ini(res_dir: Path, reasons: list) -> dict:
             slot[k] = v
     if slot:
         out["slots"].append(slot)
+    # The original's single-player file lists the player's car only (captured finished races:
+    # one [Slot000]); the field's entries are the multiplayer case. The journey is single-player.
+    if len(out["slots"]) != 1:
+        fail(reasons, f"raceresults.txt: {len(out['slots'])} [Slot] sections; single-player writes exactly the player's", "ENGINE")
     for sl in out["slots"]:
         for key in ("Driver", "Vehicle", "VehicleNumber", "Team", "Penalty", "Laps",
                     "LapDistanceTravelled", "BestLap", "RaceTime"):

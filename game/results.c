@@ -794,10 +794,13 @@ static void gtr2_ini(Buf *b, const ResultsDriver *d, int n) {
         const ResCar *c = car_of(d[i].slot);
         char best[32], rt[32];
         if (!c) continue;
+        /* The original's single-player file lists the player's car only (captured finished
+           races: one [Slot000]); the field's entries are the multiplayer case. */
+        if (!net_active() && d[i].slot != 0) continue;
         ini_bestlap(best, sizeof(best), d[i].best);
         ini_racetime(rt, sizeof(rt), d[i].finish_t);
         buf_add(b, "\r\n[Slot%03d]\r\nDriver=%s\r\nVehicle=%s\r\nVehicleNumber=%d\r\nTeam=%s\r\n",
-                i, c->name, c->veh_name, atoi(c->number), c->team);
+                net_active() ? i : 0, c->name, c->veh_name, atoi(c->number), c->team);
         /* Penalty, LapDistanceTravelled: no source yet (the original's values 0 and the lap
            distance) - written as 0 until the data is plumbed. */
         buf_add(b, "Penalty=0\r\nLaps=%d\r\nLapDistanceTravelled=%.6f\r\nBestLap=%s\r\nRaceTime=%s\r\n",
