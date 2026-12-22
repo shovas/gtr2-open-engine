@@ -190,3 +190,5 @@ Validation (`ini_laps4`, Donington/Viper, AI-driven 2 laps):
 3987.8853 - 39.2 m shorter (0.98 %), the same magnitude as the original's racing-line offsets
 (0.56 % at Imola, 1.04 % at Monza). So the placeholder is gone and the value is a real driven
 distance, consistent with the surviving derivation.
+
+Fourth attempt (run200, fresh weekend after the finished race): the row click is a TOGGLE on the persisted state, so "clicked ON" can turn an already-on row off; the monitor again opened on 'race' and the entry file again read `RaceMode=3`. Four attempts (190-192, 200) did not produce an entry-time file from a qualifying session: the one qualifying monitor (run190) was aborted before the session opened. Recorded as not obtainable with this harness flow; the port keeps 3 for race and 5 otherwise as a documented assumption.
