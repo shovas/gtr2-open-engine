@@ -935,6 +935,13 @@ PYEOF
       for _k in $(seq 1 "${ORIG_DIST_CLICKS:-5}"); do mv_ 790 444; clk; sleep 0.4; done
       say "run $i: distance slider to its minimum (AI finish race)"
     fi
+    if [ -n "${ORIG_TICK_Y:-}" ]; then
+      # AN2: tick a session row back ON (the game persists the last weekend's ticks, so a
+      # row kept in an earlier run is off now) - with ORIG_KEEP_Y the guard accepts it.
+      mv_ 465 "$ORIG_TICK_Y"; clk; sleep 1.5
+      orig_shot "$EV/original/run${i}_summary.png"
+      say "run $i: session row y=$ORIG_TICK_Y clicked ON"
+    fi
     # T17 / GT-car: the summary's OPPONENTS slider does NOT read CURNT/FRACE (still 15,
     # rendered RED = an invalid grid for the GT3 class) — a red count at the session start
     # precedes the PlayerFile::Restart crash (GTR2.exe+0x11D61F). Step it down through the
