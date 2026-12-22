@@ -22,6 +22,13 @@
   port's body-yaw heading rate is ~13 % HIGHER (1.37 vs 1.21 g). Candidates: the port's
   window-average lag, a different steering lock (not compared), or the port car rotating
   more than its path curves (slip/oversteer). (tested: 3 runs per side)
+- **Steering settings are identical** (tested: settings_load reads the same Shovas.PLR):
+  Speed Sensitive Steering 0.1 both sides (port applies 0.95*0.1), Steer Ratio Speed 0, lock
+  from the same car content. Do not re-open the lock hypothesis without new evidence.
+- **Pinned repeat (2026-12-22):** placing the port at AIW 0 (entry within ~6 m of the
+  original's ramp start) changes nothing: port map ~1.10 g vs original 1.196 g, port yaw rate
+  ~1.35 g vs original ~1.21 g. The yaw gap is a candidate real difference (growing slip at the
+  limit), not a path-point or map artefact. Next discriminator: low-speed linear range.
 - **Entry geometry:** the original reaches ~60 km/h at AIW point 4 (lap 12.6 m). The port
   placed standing at point 4 corners ~20 m later on the same straight - acceptable for
   per-sample comparison, but pin the path point before quoting a single number.

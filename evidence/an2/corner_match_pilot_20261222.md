@@ -49,6 +49,28 @@ construction; (2) the port's car may rotate more than its path curves (slip/over
 steering lock may differ - the lock settings were not compared. The earlier 0.729 g port arc
 remains a moderate-steer number, not a limit number.
 
+## Steering settings check and the pinned repeat (2026-12-22)
+
+**Settings are identical by construction.** The port's `settings_load` reads the same
+`UserData/<player>/<player>.plr` the original does (`game/settings.c:708`),
+so both sides run Speed Sensitive Steering 0.1, Steer Ratio Speed 0 (disabled), and the
+corner runs' Keyboard Steering 0.15 / Steering Help 0. The port's effective coefficient is
+`0.95 * 0.1 = 0.095` against the original's 0.1, and the steering lock comes from the same
+car content. The lock/sensitivity explanation for the yaw-rate gap is therefore closed.
+
+**Pinned path point** (the port placed at AIW 0 so 60 km/h lands by point 4; corner entry
+(-281.6, 409.5) against the original's ramp start (-286.2, 404.3)): 2 more port runs,
+cornermatch5/6. At full lock, 75-80 km/h: map ax 1.101 / 1.072 g, heading-rate 1.362 / 1.321 g.
+Over all five port runs the means are map ax ~1.10 g and heading rate ~1.35 g, against the
+original's 1.196 g map and ~1.21 g heading rate. The picture is unchanged by pinning the point:
+the port's map lateral g is ~8 % lower while its body-yaw rate is ~12 % higher.
+
+The yaw gap is a candidate **real** difference (the port's body rotates faster than its path
+curves at the limit - a growing slip angle / oversteer), not a map-estimator artefact (it comes
+from positions, not from localAccel). It is not yet attributed: the next discriminator is a
+lower-speed, linear-range steer where no tyre saturation is expected - a lock difference would
+show there too, a grip/balance difference only at the limit.
+
 ## What this does and does not say
 
 The two engines now agree within ~10 % on the lateral g carried at matched speed and matched
