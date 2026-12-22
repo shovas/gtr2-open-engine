@@ -85,3 +85,23 @@ recorded, not explained.
 Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run200/`,
 `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/cornermatch2/`,
 `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/origcorner200.stdout`.
+
+## Planner review correction (2026-12-22) — see `cornering_review_20261222.md`
+
+- The 1.21 vs 1.37 g heading-rate / "+12-13 % yaw" numbers above are **withdrawn**: they
+  come from `tools/corner_compare.py`'s `hr`, computed from 4 raw rows without removing
+  duplicate `et` timestamps or weighting uneven spacing (port CSVs have 46-121 duplicate
+  rows), then `mean |hr|` of rectified noise. They are not body-yaw measurements (positions
+  give velocity/path heading).
+- Robust circle fit over the strict dry full-lock window: original R 41.6-41.7 m / path g
+  1.14-1.19 g vs port R 37.1-38.2 m / path g 1.27-1.29 g - the port's path is ~10 % tighter
+  and carries ~8-10 % MORE path g, while its map ax is ~7-8 % lower.
+- The port map `localAccel` lags path acceleration by ~0.1-0.2 s in the ramp; the remaining
+  full-lock difference is a real body-frame rotation: the port's map-vs-path acceleration
+  vector angle is ~+18 deg (implied ~10-15 deg growing body slip) vs ~+3-5 deg on the
+  original, matching the port's own cornerdrive body-yaw log (1.66-1.71 g vs path
+  1.25-1.30 g). The port car is sliding at full lock; the original is aligned. Candidates:
+  limit tyre response, aid action, steering rack mapping - none established.
+- Speed Sensitive Steering uses S = 0.95 x key on **both** sides (`spec_reglages` §5.3):
+  the "port 0.95*0.1 against the original's 0.1" line is wrong. Settings are equal; equal
+  settings do not prove a equal road-wheel angle at speed.
