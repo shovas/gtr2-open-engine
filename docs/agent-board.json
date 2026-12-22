@@ -4,7 +4,7 @@
   "locks": {},
   "next_unit": 4,
   "reservations": {},
-  "revision": 67,
+  "revision": 68,
   "schema_version": 3,
   "sessions": {
     "macp-doc-review-20261219": {
@@ -205,6 +205,19 @@
       "role": "planner",
       "started": "2026-12-20 23:14:11 +0000",
       "task": "Mission update: refresh the handoff with the current state and next queue"
+    },
+    "planner-review-20261222": {
+      "claims": [
+        "evidence/am_brake/planner_g002_pulse_loop_and_localaccel_20261222.md",
+        "evidence/am_brake/t_g002_accel_metric_both_arms.md",
+        "evidence/am_brake/t_g002_original_result.md",
+        "knowledge/topics/gtr2-results-format.md"
+      ],
+      "closed": null,
+      "notes": [],
+      "role": "planner",
+      "started": "2026-12-22 16:09:15 +0000",
+      "task": "Review the overnight G004/G002/AN2 campaign; record the G002 pulse-loop and localAccel findings; refresh results-format knowledge; update mission/G002/G004 when the macp-removal session frees them"
     },
     "planner-review-g002-20261221": {
       "claims": [],
