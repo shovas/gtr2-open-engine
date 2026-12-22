@@ -315,6 +315,7 @@ extern int g_putwp;
 extern float g_putwp_t;
 void putwp_step(void);
 extern int g_cornerdrive;
+extern char g_setupsvm[256];   /* test word setupsvm=: an .svm applied over the player's factory setup */
 extern float g_cornerdrive_at[7];
 void cornerdrive_step(RaceInput *in);
 void limitdrive_step(RaceInput *in);

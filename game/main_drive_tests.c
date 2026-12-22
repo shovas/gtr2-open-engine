@@ -15,6 +15,7 @@
 #include "menu.h"
 #include "objects.h"
 #include "physics.h"
+#include "garage.h"
 #include "plat.h"
 #include "port.h"
 #include "race.h"
@@ -156,6 +157,7 @@ void putwp_step(void) {
    wheels' surfaces, the place and its distance from the path. The lines stop when HOLD ends, a wheel leaves the dry
    surface or the car is 3 m off the path. */
 int g_cornerdrive = -1;
+char g_setupsvm[256];
 float g_cornerdrive_at[7] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f, 0.0f};
 
 void cornerdrive_step(RaceInput *in) {
@@ -187,6 +189,28 @@ void cornerdrive_step(RaceInput *in) {
         last_spd = 0;
         last_psi = psi;
         hint = -1;
+        /* Test word setupsvm=: the original's saved garage set-up applied now, while the car
+           stands (the load-time application is overwritten later in the session start), then the
+           settings rebuilt into the car. */
+        if (g_setupsvm[0]) {
+            if (garage_vehicle_setup(g_setupsvm)) {
+                phys_apply_settings();
+                snprintf(line, sizeof(line), "cornerdrive: setup applied (%s)", g_setupsvm);
+            } else {
+                snprintf(line, sizeof(line), "cornerdrive: setup unreadable (%s)", g_setupsvm);
+            }
+            log_line(line);
+        }
+        /* Once: every loaded set-up value, so the port's set-up can be diffed against the
+           original's saved tempGarage.svm (setup parity for a differential test). */
+        {
+            int si, sn = phys_setting_count();
+            for (si = 0; si < sn; si++) {
+                PhysSetting *ps = phys_setting(si);
+                snprintf(line, sizeof(line), "cornerdrive setup: %s=%g", ps->key, (double)phys_setting_value(ps));
+                log_line(line);
+            }
+        }
         return;
     }
     if (stop) return;

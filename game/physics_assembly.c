@@ -1581,6 +1581,7 @@ void phys_apply_settings(void) {
     setup.ground = 0;
     setup.ride = 0;
     garage_rules();
+
     c->body_mass = hdv_f("GENERAL", "Mass", 0, 1000.0f);
     PR_PL(c->pl_body_mass, hdv_pr("GENERAL", "Mass", 0, PR(1000.0)));
     c->fuel = setup.fuel;

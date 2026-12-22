@@ -149,6 +149,12 @@ static void autotest_read_pit_crew_ai_words(const char *text) {
         g_auto.ai_at = t ? (float)atof(t + 5) : 0.0f;
     }
     {
+        /* "setupsvm=PATH": the .svm applied over the player's factory setup at load (differential
+           tests against the original's saved garage setup). */
+        const char *t = strstr(text, "setupsvm=");
+        if (t) sscanf(t + 9, "%255s", g_setupsvm);
+    }
+    {
         /* "cornerdrive=K,ENTRY_KMH,THROTTLE,STEER,HOLD[,T[,GEAR[,RAMP_K]]]" (port tool, AM2 row 4 cornering grip). */
         const char *t = strstr(text, "cornerdrive=");
         g_cornerdrive = -1;

@@ -280,3 +280,29 @@ Still open from the review: **setup parity**. The original's `UserData/Shovas/te
 holds a set-up (FrontWing 1, RearWing 9, FrontAntiSway 10, RearAntiSway 5, toe 19...); the port
 loads the car's own set-up unless the run says otherwise. Not compared yet - a real confound
 for the remaining ~1.5 deg slip difference.
+
+## Setup parity: the setups DIFFER, and the original's svm does not stick on the port (2026-12-22)
+
+The port's loaded set-up (cornerdrive's one-shot dump, cm20) against the original's saved
+garage set-up (`UserData/Shovas/tempGarage.svm`, written by the original's own runs):
+
+| item | port (factory) | original (saved garage) |
+|---|---|---|
+| front wing | FRONTWING.FW 3 | FWSetting 1 |
+| rear wing | REARWING.RW 15 | RWSetting 9 |
+| front / rear anti-sway | 110000 / 30000 (N/m) | setting 10 / 5 |
+| front toe | -0.1 deg | setting 19 |
+| tyre pressure FL/RL | 160 / 175 kPa | (in the svm's per-wheel block) |
+| camber FL/RL | -3.7 / -2.7 deg | (same block) |
+| fuel | 50 L | 49 L |
+
+So the corner comparison has a **real setup confound**: the original runs the user's saved
+garage set-up, the port the car's factory set-up.
+
+Matching attempt (test word `setupsvm=` added, `game/main_autotest_read.c` + cornerdrive):
+the port's `garage_vehicle_setup()` accepts the original's svm ("test setup applied"), at load
+and again mid-session at the corner's placement followed by `phys_apply_settings()`, but the
+settings the corner reads are unchanged (FW 3, RW 15, ARB 110000/30000). The values are
+overwritten by a later pass or held by the session's setup rules - which stage was not found.
+Setup-matched corner runs are therefore **not available yet**; the +1.5 deg slip difference
+may include a setup effect and stays unattributed.
