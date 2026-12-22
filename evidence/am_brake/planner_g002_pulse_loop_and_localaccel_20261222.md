@@ -44,6 +44,14 @@ orig_up comma` — and keep the pulse only under an explicit env flag (e.g. `ORI
 Verify on one run with `ORIG_KEYBOARD_STEER=0.15 ORIG_STEERING_HELP=default`: `steer` should rise
 monotonically to −1.000 in ≈0.67 s and stay there.
 
+**Direct confirmation of the continuous-hold ramp (run116, before `6c76d23`, default `Keyboard
+Steering` 0.2):** the raw CSV `steer` is a clean linear ramp at 2.0/s = `10·0.2` — dt 0.000:
+−0.060, +0.055: −0.185, +0.115: −0.305, +0.175: −0.425, +0.293: −0.610, +0.385: −0.790, +0.444:
+−0.915, +0.499: −1.000 — then it holds exactly −1.000 for the rest of the 4 s hold. So the CSV
+`steer` column is the post-ramp command `u` obeying `spec_reglages` §4.1, the linear ramp is
+monotone and stable when the key is held, and the oscillation in runs 160-165/180-182 is the
+0.1/0.1 s pulse loop alone.
+
 ## 2. After the fix: the linear ramp cannot *hold* a partial lock — match the ramp on the port
 
 `spec_reglages` §4.1: a held steer key ramps `u` linearly at `10·K`/s to ±1 (0→1 in 1/(10·K) s:
