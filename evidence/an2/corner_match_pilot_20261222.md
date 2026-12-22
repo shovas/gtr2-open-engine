@@ -136,3 +136,23 @@ Raw: `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run200/`,
 - Speed Sensitive Steering uses S = 0.95 x key on **both** sides (`spec_reglages` §5.3):
   the "port 0.95*0.1 against the original's 0.1" line is wrong. Settings are equal; equal
   settings do not prove a equal road-wheel angle at speed.
+
+## Follow-up: slip measured directly (2026-12-22) - the inferred 10-15 deg is withdrawn
+
+`tools/telemread.c` now appends `yaw_deg,slip_deg` (from the map's oriZ and localVel; the
+port's oriX/Y/Z write was also corrected to axis rows, matching `mb_to_local`), and
+`cornerdrive` logs the front wheel angle and aid levels. The original's plugin fills the same
+map fields, so the same reader measures both.
+
+Full lock, 75-80 km/h, all-dry (mean over the selected samples):
+
+| side | runs | n | path g | map ax | slip deg |
+|---|---|---|---|---|---|
+| original | 205, 206 | 5, 2 | 1.134, 1.195 | 1.175, 1.191 | **-4.9, -4.9** (range -5.5..-4.0) |
+| port | 9, 10 | 8, 9 | 1.251, 1.267 | 1.097, 1.108 | **-6.4, -6.6** (range -7.8..-4.7, growing) |
+
+So the port's body slip is ~1.5 deg larger than the original's (and growing), NOT the 10-15
+deg inferred from the acceleration-vector rotation: that rotation is dominated by the large
+forward acceleration under full throttle (port az -5.2..-6.6 m/s2, a_fwd ~0.5-0.7 g), which the
+inference treated as slip. The port's path is still ~8 % tighter with ~8 % more path g at the
+same steer, and its map ax still ~7 % lower (the documented window lag).

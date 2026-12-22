@@ -46,7 +46,10 @@
   path tangent 0.19-0.32 g. Cornerdrive's own body-yaw log `lat` is 1.66-1.71 g vs path
   heading 1.25-1.30 g (integrated slip growth ~9.5 deg over 13.33->14.12 in cm2). With the
   lag share (~5 deg) removed the body slip is roughly **10-15 deg, growing** (oversteer),
-  vs original ~3-5 deg. (tested; exact slip needs orientation export)
+  vs original ~3-5 deg. (tested; exact slip needs orientation export) **Measured directly
+  2026-12-22 (yaw/slip CSV columns): port slip -6.4/-6.6 deg (growing to -7.8), original
+  -4.9 deg (n=5/2). The 10-15 deg inference is withdrawn - the vector rotation was mostly
+  the forward acceleration under full throttle. The port slides ~1.5 deg more, not 10.
 - **Candidates, none established:** limit tyre response for GTR2 content; driving aids
   (PLR has Stability Control 1, Throttle Control 2, Antilock Brakes 2, Opposite Lock 1,
   Brake Help 1; same PLR read by both, but active aid levels / SC `k` / TC cut are not
