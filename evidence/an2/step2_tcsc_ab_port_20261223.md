@@ -46,3 +46,6 @@ Maneuver: 4Imol/996 GT3, setup_orig.svm, opponents 0, standing start, `cornerdri
 - TC3 (aid tc3, port "high" lam=0.90 per code): n=29, mean rpm/v=633.04, mean gripR=0.760, mean az=-7.767 m/s2, peak rpm=8262.
 
 Read: TC3 intervenes more (higher rear grip, lower rpm/v, lower longitudinal accel) than TC2, expected direction. This confirms TC2 and TC3 produce different behavior on port. Combined with planner code evidence (GTR2 TC "2" = High 0.90, port maps TC "2" to medium 0.60), this supports the parity mismatch hypothesis; an original TC=2 vs port TC=3 A/B is still needed to confirm match.
+
+## Original Toggle HUD hook run (run 244)
+Added `ORIG_HUD_TOGGLE=n` to `scripts/am_diff.sh` (presses key '2' n times, 1.5s apart). Ran `... ORIG_HUD_TOGGLE=4 ... --start 244` (exit 0): "HUD toggle done (4 presses)". No per-press frame capture was taken, so the mode cycle remains visually unverified. Next step for a human/agent with image access: rerun with frame captures around each press.
