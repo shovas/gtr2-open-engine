@@ -21,3 +21,19 @@ Run `cm40` (`cornerdrive=4,60,1.0,1.0,2.5,2,1,0.15,6.5`, offpath 6.5 m). Log: `/
 - n=1 port run per case only (planner asked n=3/n=2); more repeats needed for confidence.
 - No telem CSV / circle-fit / force comparison done in this note (log only). 
 - Arm 1A off-path still truncates before hold end; may need dry-only stop or a different line/entry.
+
+## Original Arm 1A attempt (run 240, aids-off) — NOT a usable matched pair
+
+Run: `scripts/am_diff.sh --engine original --mode corner --n 1 --start 240 --hz 20 --veh 03064_NGT_PORSCHE_GT3.car` with `ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=60 ORIG_CORNER_HOLD=2 ORIG_AIDS_OFF=1` (env). Fresh ID 240.
+PLR confirmed: `Throttle Control=0 Stability Control=0 Antilock Brakes=0 Opposite Lock=0 Brake Help=0 Steering Help=0 Spin Recovery=0` (Keyboard Steering=0.15). Steer at 61.1 km/h. Telem: `/tmp/open-gtr2/evidence/am_diff/original/run240/telem.csv`.
+
+Result: original went off the dry surface at full lock (all full-lock samples surf 2.0/2.0/2.0/2.0 = off-track; speed 16.3→10.8 m/s, slip -54→-118 deg, ax spikes). `corner_compare.py --steer-min=0.95` => "no usable samples" (no dry full-lock rows). So no comparable dry window.
+
+## Port cm42 (left, aids-off, telem) — direction-matched to run 240
+`cornerdrive=4,60,1.0,-1.0,2.5,2,1,0.15,6.5` (left). Log: `/tmp/open-gtr2/evidence/an2/cm42/log.txt`, telem: `/tmp/open-gtr2/evidence/an2/cm42/telem.csv`. Aids `tc0..bh0`. Full-lock dry samples exist early (steer -1.0, surf 0, ~21.3 m/s, slip -15 to -30 deg) but car left dry surface later (surf -1/-1/0/0 at t=14.42, stop "wheel off the dry surface"). `corner_compare.py` (steer>=0.95, dry) gives n=9 v=75.4 km/h path_g=1.263 g map_ax=+1.232 g (map/path 0.976) but slip mean -23.5 deg over that small window — reflects the aids-off slide, not a clean steady-state corner.
+
+## Port cm41 (right, aids-off, telem)
+`cornerdrive=4,60,1.0,1.0,2.5,2,1,0.15,6.5` (right). Log/telem: `/tmp/open-gtr2/evidence/an2/cm41/`. Aids-off confirmed. Also off-path truncated.
+
+## Conclusion (this step)
+- Aids-off + 60 km/h full-lock throttle-hold is too aggressive for a clean dry matched pair on both engines (original goes fully off-surface; port also slides/escapes). Step 1 Arm 1A needs either a lower entry speed / smaller steer / no-throttle coast, or a different line, to keep a dry window. Arm 1B (low-speed) is the safer aids-off geometry comparison; port lowg_noaid1/2 done (logs+telem for lowg_noaid1) but original low-speed aids-off pair still not run.

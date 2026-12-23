@@ -777,6 +777,12 @@ if os.environ.get("ORIG_KEYBOARD_STEER"):
     # short corner hold (the key is binary but the lock ramps at this rate).
     edits.append((re.compile(rb'\nKeyboard Steering="[^"]*"'),
                   b'\nKeyboard Steering="' + os.environ["ORIG_KEYBOARD_STEER"].encode() + b'"'))
+if os.environ.get("ORIG_AIDS_OFF") == "1":
+    # Step 1 (planner_review_20261223a): all driving aids off on the original side.
+    # Keep Auto Clutch/Shift Mode as-is; set the 7 aids named in the plan to 0.
+    for _k in (b'Throttle Control', b'Stability Control', b'Antilock Brakes',
+               b'Opposite Lock', b'Brake Help', b'Steering Help', b'Spin Recovery'):
+        edits.append((re.compile(rb'\n' + _k + rb'="[^"]*"'), b'\n' + _k + b'="0"'))
 if os.environ.get("ORIG_AI_FINISH") == "1":
     # cornering/AN2: let the AI take the car (key i) so a short race can FINISH and the results
     # file gets its standings section (the classes evidence).
