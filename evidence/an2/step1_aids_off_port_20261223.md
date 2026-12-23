@@ -37,3 +37,19 @@ Result: original went off the dry surface at full lock (all full-lock samples su
 
 ## Conclusion (this step)
 - Aids-off + 60 km/h full-lock throttle-hold is too aggressive for a clean dry matched pair on both engines (original goes fully off-surface; port also slides/escapes). Step 1 Arm 1A needs either a lower entry speed / smaller steer / no-throttle coast, or a different line, to keep a dry window. Arm 1B (low-speed) is the safer aids-off geometry comparison; port lowg_noaid1/2 done (logs+telem for lowg_noaid1) but original low-speed aids-off pair still not run.
+
+## Arm 1B original low-speed aids-off (run 241) + port repeat — matched pair (speed confound noted)
+
+Original: `ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=15 ORIG_CORNER_HOLD=1.5 ORIG_CORNER_COAST=1 ORIG_CORNER_KEY=right ORIG_AIDS_OFF=1 scripts/am_diff.sh --engine original --mode corner --n 1 --start 241 --hz 20 --veh 03064_NGT_PORSCHE_GT3.car` (exit 0). Aids 0 confirmed. Steer at 19.3 km/h (asked 15). Telem: `/tmp/open-gtr2/evidence/am_diff/original/run241/telem.csv`.
+
+Port: `lowg_noaid1` / `lowg_noaid1_r2` (aids off, steer 1.0, 15 km/h entry, coast, hold 1.5s, ramp 0.15, offpath 6.5). Telem: `/tmp/open-gtr2/evidence/an2/lowg_noaid1/telem.csv`, `/tmp/open-gtr2/evidence/an2/lowg_noaid1_r2/telem.csv`.
+
+Full-lock dry window (|steer|>=0.9, dry surf, speed>1 m/s), Kasa circle:
+- orig241: n=20, t 76.48..77.43, v 6.59..8.59 m/s (mean 27.2 km/h), ay mean -0.072 m/s2 (-0.007g), az mean 2.561 m/s2, slip mean -3.821 deg, R=9.016 m (rms 0.003 m), path_g=v^2/R=0.645g.
+- lowg_noaid1: n=25, t 12.33..13.52, v 5.30..7.29 m/s (mean 22.4 km/h), ay mean -0.062 m/s2 (-0.006g), az 2.054 m/s2, slip mean -5.665 deg, R=9.683 m (rms 0.002 m), path_g=0.408g.
+- lowg_noaid1_r2: n=23, t 12.30..13.42, v 5.05..6.85 m/s (mean 21.1 km/h), ay -0.037 m/s2, az 1.932 m/s2, slip mean -5.726 deg, R=9.659 m (rms 0.003 m), path_g=0.364g.
+
+Read:
+- Radius gap persists aids-off: orig 9.02 m vs port 9.66-9.68 m (+7.1-7.4%, port wider), consistent with the earlier aids-on low-speed pair (~+8.3%). Port repeats tight (9.683 vs 9.659 m).
+- Slip NOT directly comparable: original window is faster (mean 27.2 km/h, path_g 0.64g) than port (~21-22 km/h, path_g 0.36-0.41g); higher speed/load increases slip. A speed-matched comparison is still needed before attributing the slip delta.
+- Both runs aids-off confirmed (tc0 abs0 sc0 ol0 sh0 bh0 on port; PLR 0 on original).
