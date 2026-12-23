@@ -92,6 +92,10 @@ int g_run[AID_COUNT];
 int g_call_auto_clutch = 1, g_call_liftblip, g_call_shift_mode;
 static float g_call_override = 0.6f, g_auto_override = 0.55f;
 int g_repeat_shifts, g_hold_key = 1, g_push_key = 1, g_auto_reverse;
+/* GTR2 has 2 TC levels (Off/Low/High = 0/1/2) where 2 means High (lam 0.90);
+   RF1 has 3 (0/1/2/3 = Off/Low/Medium/High). Map GTR2 level 2 -> internal 3. */
+static int g_gtr2_aids = 0;
+void physics_set_gtr2_aids(int on) { g_gtr2_aids = on != 0; }
 /* The line of the aids, the session's context and Autopit's missed stall (phys_set_line, phys_set_aid_ctx). */
 PhysLine g_line;
 PhysAidCtx g_ctx;
@@ -116,6 +120,8 @@ void aids_read(int direct) {
         int v = (int)settings_value(keys[a], defs[a]);
         lv[a] = v < 0 ? 0 : v > top[a] ? top[a] : v;
     }
+    /* GTR2: 2-level TC (2 = High). RF1: 3-level (2 = Medium, 3 = High). */
+    if (g_gtr2_aids && lv[PHYS_AID_TC] == 2) lv[PHYS_AID_TC] = 3;
     if (direct) {
         for (a = 0; a < AID_COUNT; a++) {
             if (a != PHYS_AID_SHIFT && a != PHYS_AID_CLUTCH && a != PHYS_AID_LIFT && a != PHYS_AID_BLIP) lv[a] = 0;
@@ -145,7 +151,7 @@ void aids_read(int direct) {
 void aids_pass(int autopit) {
     PMEMCPY(g_run, g_aid, sizeof(g_run));
     if (autopit) {
-        g_run[PHYS_AID_TC] = 2;
+        g_run[PHYS_AID_TC] = g_gtr2_aids ? 3 : 2;
         g_run[PHYS_AID_ABS] = 2;
         g_run[PHYS_AID_STABILITY] = 2;
         g_run[PHYS_AID_SHIFT] = 3;

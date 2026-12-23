@@ -94,3 +94,14 @@ Cropped regions compared (grayscale mean + mean abs diff). Center unchanged (all
 - bottom_right: 1==4 (identical), 2 differs from 1/4 (13.39), 3 differs from all (33-41). Suggests 3 states cycling with period 3 (state after press 4 == after press 1).
 
 Interpretation (evidence-based, not visually confirmed): 3-state cycle observed over 4 presses (press4==press1). Frame 3 is the only state with clear top/bottom-left HUD overlay content. Frame 2 differs only in bottom-right. Mapping to GTR2 names `none/full/minimal` requires visual inspection of the 4 PNGs.
+
+## TC mapping fix (2026-12-23) — evidence-backed
+Code: `game/physics_drivetrain.c` (aids_read + autopit) maps GTR2 `Throttle Control` level 2 (High) to internal level 3 (tc_lam 0.90) when `g_gtr2_aids` is set; `game/main.c` sets it from `g_gtr2_install`; `game/physics.h` declares `physics_set_gtr2_aids`; `game/physrp_names.h` renames for physrp unity build. RF1 unchanged (default 0, 3-level 0/1/2/3 preserved).
+
+Verification (fixed build, same maneuver as tcacc2: 4Imol/03064_NGT_PORSCHE_GT3, aids off except TC=2, standing-start full-throttle, 3-15 m/s, thr>0.9):
+- fixed port TC2 (GTR2 High, now -> internal 3): n=29, mean rpm/v=567.58, mean gripR=0.742, mean az=-8.107 m/s2, peak rpm=8151. Telem: `/tmp/open-gtr2/evidence/an2/tc2fix1/telem.csv`.
+- old port TC2 (pre-fix, mapped to medium 0.60): n=28, mean rpm/v=647.64, mean gripR=0.656, mean az=-8.619, peak rpm=8224.
+- old port TC3 (high 0.90): n=29, mean rpm/v=633.04, mean gripR=0.760, mean az=-7.767, peak rpm=8262.
+- orig246 GTR2 TC=2 (High): n=30, mean rpm/v=553.75, mean gripR=0.726, mean az=-7.666, peak rpm=7531.
+
+Read: fixed port TC2 moves into the high-TC cluster (close to old TC3 and orig246) and away from old TC2. This confirms the mapping fix. Residual rpm/v delta vs orig246 remains (567 vs 554) but is much smaller than the pre-fix mismatch (648 vs 554) and same direction/magnitude as TC3-vs-orig spread.

@@ -29,6 +29,7 @@
 #define aid_penalty rp_aid_penalty
 #define aids_pass rp_aids_pass
 #define aids_read rp_aids_read
+#define physics_set_gtr2_aids rp_physics_set_gtr2_aids
 #define aqua_ai_wet rp_aqua_ai_wet
 #define aqua_eval rp_aqua_eval
 #define assemble_segment rp_assemble_segment
