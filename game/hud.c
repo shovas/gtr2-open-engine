@@ -1774,15 +1774,35 @@ static void logo(float screen_h) {
 
 /* ---- GTR2-style fallback overlay ----------------------------------------------------------
    GTR2 content carries none of the RF1 HUD's assets (rFHUD.mas, HUDTEXTURE.TGA), so this draws
-   the overlay the original shows from the port's own primitives: the UI font (FTINGAME01) and
-   plain quads. Layout documented from the original's in-race capture
-   (evidence/an2/gtr2_hud_gap_20261222.md): position/gap cluster top-left, lap cluster
-   top-right, fuel/pit/aids bottom-left, speed/gear bottom-right. */
+   the original's single composite overlay from the port's own primitives: the UI font
+   (FTINGAME01) and plain quads. The GTR2 manual's HUD figure (evidence/an2/
+   gtr2_hud_manual_spec_20261222.md) lists A Position, B Next Car, C Previous Car, D Lap,
+   E Best Lap, F Current Lap, G Split Lap, H Low Fuel, I High Engine Temp, J Pit Indicator,
+   K Speedometer, L Tachometer, M Gear, N Shift Light and the 8 assists (bright when on,
+   greyed when off). It is ONE overlay: there are no MFD pages (the manual's Spacebar is the
+   dashboard LCD's "LCD Mode", not an overlay page key), so the RF1 page model is not used
+   here. Layout from the original's in-race capture (evidence/an2/gtr2_hud_gap_20261222.md):
+   position/gap cluster top-left, lap cluster top-right, fuel/flags/aids bottom-left,
+   speed/gear/tach bottom-right. */
 static void gtr2_time(char *out, size_t cap, float t) {
     int m;
-    if (t < 0) { snprintf(out, cap, "--:--.---"); return; }
+    if (!(t > 0)) { snprintf(out, cap, "--:--.---"); return; }
     m = (int)(t / 60.0f);
     snprintf(out, cap, "%d:%06.3f", m, (double)(t - 60.0f * m));
+}
+
+/* Session time as h:mm:ss (the capture reads "LAP 01/ 0:09:47"). */
+static void gtr2_clock(char *out, size_t cap, float t) {
+    int s;
+    if (t < 0) { snprintf(out, cap, "--:--:--"); return; }
+    s = (int)t;
+    snprintf(out, cap, "%d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
+}
+
+/* The gear as the dial shows it: R, N or the digit ('8' for eighth, the number in full past nine). */
+static void gtr2_gear(char *out, size_t cap, int gear) {
+    if (gear >= 10) snprintf(out, cap, "%d", gear);
+    else snprintf(out, cap, "%c", gear < 0 ? 'R' : gear == 0 ? 'N' : (char)('0' + gear));
 }
 
 static void gtr2_cluster(float x, float y, float w, float lh, int lines) {
@@ -1793,71 +1813,111 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
     /* The capture's 1280x1024 layout mapped to the HUD's 1024x768 design space (the zone's
        g_bsx/g_bsy are the same scales). */
     const unsigned o = RGBA8(255, 150, 0, 255), wh = RGBA8(230, 230, 230, 255);
+    const unsigned dim = RGBA8(110, 110, 110, 255), yel = RGBA8(255, 220, 0, 255), red = RGBA8(255, 60, 60, 255);
     const float kx = 0.8f, ky = 0.75f;
+    const int kph = settings_value("Speed Units", 1) > 0.5f;
+    float y = 16.0f * ky, xr = (sw - 330.0f) * kx, dy = 42.0f * ky, yb = 768.0f * ky - 150.0f * ky;
+    const RaceStanding *st;
+    int i, me, n = standings(&st, &me);
     char t[32], u[32], line[96];
-    float y = 16.0f * ky, xr = (sw - 330.0f) * kx, dy = 42.0f * ky;
     (void)sh;
-    /* top-left: the position cluster (the gaps need the standings and stay dashed) */
-    gtr2_cluster(8, y, 300.0f * kx, 42.0f, 3);
-    snprintf(line, sizeof(line), "POS %02d/%02d", race_place(), ai_count() + 1);
+    me = watched_row(st, n, h->watched_ai);
+
+    /* top-left: A position, B/C the cars ahead/behind with their gaps (the RF1 race page's rule:
+       seconds or whole laps once green, dashes otherwise). */
+    gtr2_cluster(8, y, 330.0f * kx, 42.0f, 3);
+    snprintf(line, sizeof(line), "POS %02d/%02d", race_place(), n > 0 ? n : 1);
     glview_text(16, y, o, line);
-    glview_text(16, y + dy, wh, "NEXT CAR   --:--.---");
-    glview_text(16, y + 2 * dy, wh, "PREV CAR   --:--.---");
-    gtr2_time(t, sizeof(t), h->time_shown);
-    gtr2_time(u, sizeof(u), h->prev_best);
-    gtr2_cluster(xr, y, 320.0f * kx, 42.0f, 4);
-    snprintf(line, sizeof(line), "LAP %02d/%02d", h->laps + 1, h->laps_total);
-    glview_text(xr + 8, y, o, line);
-    glview_text(xr + 190, y, o, t);
-    snprintf(line, sizeof(line), "BEST LAP     %s", u);
-    glview_text(xr + 8, y + dy, wh, line);
-    gtr2_time(u, sizeof(u), h->lap_time);
-    snprintf(line, sizeof(line), "CURRENT LAP  %s", u);
-    glview_text(xr + 8, y + 2 * dy, wh, line);
-    glview_text(xr + 8, y + 3 * dy, wh, "SPLIT GAP    --:--.---");
-    /* bottom-left: fuel and the aid block */
-    gtr2_cluster(8, 768.0f * ky - 150.0f * ky, 300.0f * kx, 42.0f, 3);
-    snprintf(line, sizeof(line), "FUEL %.0f%%", (double)(h->fuel_frac * 100.0f));
-    glview_text(16, 768.0f * ky - 146.0f * ky, o, line);
-    snprintf(line, sizeof(line), "GEAR %d", h->gear);
-    glview_text(16, 768.0f * ky - 104.0f * ky, o, line);
-    snprintf(line, sizeof(line), "%.0f km/h", (double)(h->speed * 3.6f));
-    glview_text(120, 768.0f * ky - 104.0f * ky, o, line);
-    /* bottom-right: the dial's numeric half */
-    snprintf(line, sizeof(line), "%.0f", (double)(h->speed * 3.6f));
-    glview_text(928, 768.0f * ky - 60.0f * ky, o, line);
-    snprintf(line, sizeof(line), "RPM %.0f", (double)h->rpm);
-    glview_text(824, 768.0f * ky - 104.0f * ky, o, line);
-    /* The page model is the port's (hud.c: 0 standard, 1 standings, 2 pit, 3 status, 4 aids,
-       5 extra, 6 race): name the active page so each is distinguishable; the full page
-       contents are the next slice. */
-    if (g_page > 0) {
-        static const char *const k_name[7] = {"STANDARD", "STANDINGS", "PIT", "STATUS", "AIDS", "EXTRA", "RACE"};
-        HudPageText t;
-        int i;
-        snprintf(line, sizeof(line), "PAGE %d: %s", g_page, k_name[g_page]);
-        glview_text(24, y + 4 * dy + 8, o, line);
-        /* The page's own texts: hud_page_text fills them for the watched car (the player's
-           here); the standings window (page 1) is drawn by the HUD's page, so only the
-           label/value lines are shown. */
-        hud_page_text(g_page, h, -1, &t);
-        for (i = 0; i < t.lines && i < 6; i++) {
-            if (!t.line[i].label[0] && !t.line[i].value[0]) continue;
-            snprintf(line, sizeof(line), "%s %s", t.line[i].label, t.line[i].value);
-            glview_text(24, y + (5 + i) * dy + 8, RGBA8(230, 230, 230, 255), line);
-        }
-        /* Page 1: the standings window's rows (place name value), the watched car highlighted. */
-        for (i = 0; i < t.rows && i < 5; i++) {
-            snprintf(line, sizeof(line), "%s %s %s", t.row[i].place, t.row[i].name, t.row[i].value);
-            glview_text(24, y + (5 + i) * dy + 8, t.row[i].watched ? o : RGBA8(230, 230, 230, 255), line);
-        }
-        /* Page 4: the aid icons as their tint squares, in the icons' order. */
-        if (g_page == 4) {
-            for (i = 0; i < 12; i++) {
-                glview_rect(24 + (float)i * 18, y + 5 * dy + 8, 14, 14, t.aid_tint[i]);
+    if (h->yellow_lit) glview_rect(16 + 8 * 8 * (float)strlen(line) + 8, y + 2, 10, 10, yel);
+    for (i = -1; i <= 1; i += 2) {
+        int row = me + i;
+        char name[48] = "--------", gap[24];
+        str_copy(gap, sizeof(gap), i < 0 ? " -----" : " +----");
+        if (h->green && h->finish_status == 0 && row >= 0 && row < n && st[row].status == 0) {
+            float secs = 0;
+            int laps = 0;
+            name_colon(name, sizeof(name), st[row].name);
+            if (i < 0 ? race_gap(&st[row], &st[me], &secs, &laps) : race_gap(&st[me], &st[row], &secs, &laps)) {
+                if (laps > 0) snprintf(gap, sizeof(gap), " %c%d %s", i < 0 ? '-' : '+', laps, lang_tr(laps == 1 ? "LAP" : "LAPS"));
+                else fmt_gap(gap, sizeof(gap), i < 0 ? -fabsf(secs) : fabsf(secs));
             }
         }
+        snprintf(line, sizeof(line), "%s %s %s", i < 0 ? "NEXT CAR" : "PREV CAR", name, gap);
+        glview_text(16, y + (i < 0 ? dy : 2 * dy), wh, line);
     }
+
+    /* top-right: D lap number and session time, E best lap, F current lap (the lap just done for
+       15 s after the line), G the split gap against the best lap. */
+    gtr2_cluster(xr, y, 320.0f * kx, 42.0f, 4);
+    gtr2_clock(t, sizeof(t), h->time_shown);
+    snprintf(line, sizeof(line), "LAP %02d / %s", h->laps + 1, t);
+    glview_text(xr + 8, y, o, line);
+    {
+        float best = h->best_split[0];
+        for (i = 0; i < n && !(best > 0); i++) best = st[i].best;
+        gtr2_time(u, sizeof(u), best);
+        snprintf(line, sizeof(line), "BEST LAP    %s", u);
+    }
+    glview_text(xr + 8, y + dy, wh, line);
+    if (h->since_line < 15.0f && h->last_lap > 0) gtr2_time(u, sizeof(u), h->last_lap);
+    else gtr2_time(u, sizeof(u), h->timed ? h->lap_time : -1);
+    snprintf(line, sizeof(line), "CURRENT LAP %s", u);
+    glview_text(xr + 8, y + 2 * dy, wh, line);
+    str_copy(u, sizeof(u), "--:--.---");
+    {
+        int cur = h->sector;
+        if (h->timed && h->split_now[cur] > 0) {
+            float best = h->best_split[cur];
+            if (cur == 0 && best == h->split_now[0]) best = h->prev_best;
+            if (best > 0) fmt_gap(u, sizeof(u), h->split_now[cur] - best);
+        }
+    }
+    snprintf(line, sizeof(line), "SPLIT GAP   %s", u);
+    glview_text(xr + 8, y + 3 * dy, wh, line);
+
+    /* bottom-left: fuel as litres/laps (the capture "FUEL 49.9/22"), H low fuel, I high engine
+       temperature, J the pit indicator (a pit request or a penalty to serve), the 8 assists. */
+    gtr2_cluster(8, yb, 330.0f * kx, 42.0f, 4);
+    fuel_text(t, sizeof(t), h);
+    snprintf(line, sizeof(line), "FUEL %s", t);
+    glview_text(16, yb + 2, o, line);
+    {
+        float x = 16;
+        glview_text(x, yb + dy + 2, h->pit_state != 0 || h->penalty != 0 ? yel : dim, "PIT");
+        x += 40;
+        if (h->fuel_low) { glview_text(x, yb + dy + 2, red, "FUEL LOW"); x += 72; }
+        if (h->overheat) { glview_text(x, yb + dy + 2, red, "TEMP"); x += 44; }
+        if (h->yellow_lit) glview_rect(x, yb + dy + 4, 10, 10, yel);
+    }
+    {
+        /* Assists 1-8 in the manual's order; the aid's level brightens its mark and label. */
+        static const char *const k_name[8] = {"STEER", "BRAKE", "STAB", "SPIN", "DAMAGE", "SHIFT", "TC", "ABS"};
+        static const int k_aid[8] = {PHYS_AID_STEERING, PHYS_AID_BRAKING, PHYS_AID_STABILITY, PHYS_AID_SPIN,
+                                     PHYS_AID_INVULNERABLE, PHYS_AID_SHIFT, PHYS_AID_TC, PHYS_AID_ABS};
+        for (i = 0; i < 8; i++) {
+            float x = 16 + (float)(i % 4) * 62, yy = yb + (i < 4 ? 2 : 3) * dy + 2;
+            int on = phys_aid_level(k_aid[i]) > 0;
+            glview_rect(x, yy + 2, 8, 8, on ? RGBA8(0, 255, 0, 255) : dim);
+            glview_text(x + 12, yy, on ? wh : dim, k_name[i]);
+        }
+    }
+
+    /* bottom-right: K speed (the unit of Speed Units), M gear, L rpm and the tach scale with N the
+       shift light at the upshift point. */
+    snprintf(line, sizeof(line), "%ld %s", lrintf(fabsf(h->speed) * (kph ? 3.6f : 2.2369363f)), kph ? "KPH" : "MPH");
+    glview_text(880, 768.0f * ky - 60.0f * ky, o, line);
+    gtr2_gear(t, sizeof(t), h->gear);
+    glview_text(960, 768.0f * ky - 100.0f * ky, o, t);
+    snprintf(line, sizeof(line), "RPM %ld", lrintf(h->rpm));
+    glview_text(824, 768.0f * ky - 100.0f * ky, wh, line);
+    if (h->full_rpm > 0) {
+        float f = h->rpm / h->full_rpm;
+        if (f < 0) f = 0;
+        if (f > 1) f = 1;
+        glview_rect(824, 768.0f * ky - 82.0f * ky, 160, 8, RGBA8(40, 40, 40, 180));
+        glview_rect(824, 768.0f * ky - 82.0f * ky, 160 * f, 8, h->up_rpm > 0 && h->rpm >= h->up_rpm ? red : RGBA8(0, 200, 0, 230));
+    }
+    if (h->up_rpm > 0 && h->rpm >= h->up_rpm) glview_rect(992, 768.0f * ky - 100.0f * ky, 12, 12, red);
 }
 
 void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float screen_h) {
@@ -1876,12 +1936,11 @@ void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float 
         return;
     }
     if (!g_loaded) {
-        /* No RF1 HUD assets (GTR2 content): the GTR2-style overlay from the port's primitives. */
+        /* No RF1 HUD assets (GTR2 content): the GTR2 composite overlay from the port's primitives.
+           The RF1 MFD pages and their keys do not exist in GTR2 (its HUD is one overlay; the
+           manual's Spacebar is the dashboard LCD's LCD Mode), so hud_commands is not run here. */
         if (port_on(PORT_GTR2_HUD) && !race_instant_active()) {
             race_hud_car(-1, &h);
-            /* The page/menu keys and the MFD/pit handling are the same as the loaded HUD's:
-               without this the pages could never advance on GTR2 content. */
-            hud_commands(in, visible);
             gtr2_hud_draw(&h, screen_w, screen_h);
         }
         return;
