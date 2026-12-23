@@ -110,3 +110,19 @@ comparisons. Details: `evidence/an2/gtr2_hud_gap_20261222.md`,
   Load at runtime via `mas.c` (same pattern as RF1 `rFHUD.mas`) instead of hand-coding a dial.
 - **Side finding (`AO5`):** `hudoverlay2/frame22.png` also shows **pitch-black Imola asphalt and
   pitch-black sky** + start-light sprite artifacts — elevated to top post-queue priority (`AO5`).
+
+## Update 2026-12-23b — Slice 1B fixes applied (layout anchoring, yellow flag, assist pitch, visible)
+
+Planner review 2026-12-23a defect fixes, applied in `game/hud.c` `gtr2_hud_draw`:
+- **Layout anchored to the screen**: the old kx=0.8/ky=0.75 design mapping mixed design
+  and screen px; the clusters are now placed from `sw`/`sh` (top-left at x=8, top-right
+  at x=sw-338, bottom band at y=sh-184; bottom-left fuel/pit/aids at x=8, bottom-right
+  speed/gear/rpm/tach backed by its own dark backdrop via `gtr2_cluster`).
+- **Yellow flag**: the bogus top-left rect (the `16 + 8*8*strlen` char-width math put
+  it off-box) is removed; the bottom-left (fuel/pit row) one remains.
+- **Assist column pitch** 62 -> 76 px.
+- `hud_frame`'s `!g_loaded` branch now respects `visible` and uses `race_follow_ai()`
+  for the watched car (AI-spectate HUD).
+- Evidence text corrected: STAB is lit (the run's `Shovas.PLR` has `Stability Control="1"`).
+(Frame capture `evidence/an2/hudoverlay3/frame.png` exists; positional verification of
+the new anchors still needs a visual frame check - the model cannot read images.)
