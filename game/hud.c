@@ -1828,6 +1828,14 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
     glview_text(928, 768.0f * ky - 60.0f * ky, o, line);
     snprintf(line, sizeof(line), "RPM %.0f", (double)h->rpm);
     glview_text(824, 768.0f * ky - 104.0f * ky, o, line);
+    /* The page model is the port's (hud.c: 0 standard, 1 standings, 2 pit, 3 status, 4 aids,
+       5 extra, 6 race): name the active page so each is distinguishable; the full page
+       contents are the next slice. */
+    if (g_page > 0) {
+        static const char *const k_name[7] = {"STANDARD", "STANDINGS", "PIT", "STATUS", "AIDS", "EXTRA", "RACE"};
+        snprintf(line, sizeof(line), "PAGE %d: %s", g_page, k_name[g_page]);
+        glview_text(8, y + 4 * dy + 8, o, line);
+    }
 }
 
 void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float screen_h) {
@@ -1849,6 +1857,9 @@ void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float 
         /* No RF1 HUD assets (GTR2 content): the GTR2-style overlay from the port's primitives. */
         if (port_on(PORT_GTR2_HUD) && !race_instant_active()) {
             race_hud_car(-1, &h);
+            /* The page/menu keys and the MFD/pit handling are the same as the loaded HUD's:
+               without this the pages could never advance on GTR2 content. */
+            hud_commands(in, visible);
             gtr2_hud_draw(&h, screen_w, screen_h);
         }
         return;
