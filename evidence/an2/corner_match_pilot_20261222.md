@@ -324,3 +324,22 @@ existing slip data cannot separate "limit-only" from "always": both available pa
 lock, and the port reads 1.5-2.4 deg more in each. The linear-range runs (203/204 vs 7/8) were
 captured before the slip column existed. Needed: one partial-steer pair (K=0.05 ramp,
 ~0.3-0.5 steer, staying on the dry road) with slip exported on both sides.
+
+## Partial-steer slip pair (2026-12-22): the extra slip is NOT limit-only
+
+Original runs 228/229 (K=0.05, Left at 50.9/53.1 km/h, 1.2 s hold) vs port runs 30/31
+(`cornerdrive=0,53,1.0,-0.6,1.2,2,1,0.05`), all-dry selection, slip exported by the same
+reader:
+
+| side | slip mean | path g |
+|---|---|---|
+| original 228 / 229 | -1.0 / -1.4 deg | 0.703 / 0.653 g |
+| port 30 / 31 | -3.1 / -2.9 deg | 0.917 / 0.880 g |
+
+The port's slip is ~1.8 deg more negative at partial lock - the same offset as at full lock
+(~1.5 deg) - so the difference is present through the linear range, not a limit tyre
+response. Steer-binned path g at matched steer matches (e.g. 0.3-0.4: original 0.96/0.92 vs
+port 0.98/0.98 g), so the two cars carry the same lateral g with different slip angles: a
+systematic slip-angle offset (tyre cornering-stiffness distribution, steering rack, or the
+slip definition itself), to attribute next. The "limit tyre response" candidate is dropped
+for lack of support.
