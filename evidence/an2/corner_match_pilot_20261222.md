@@ -418,3 +418,18 @@ From the steer bins above (slip at mean steer 0.25 / 0.35 / 0.45 / 0.55): origin
 ~17 deg per unit steer. The port's slip builds ~40 % faster with steer while its path g and
 front share match, so its understeer/balance response per unit steer differs - the quantity
 to pin next with a proper understeer gradient (needs the path-heading derivative in the tool).
+
+## Understeer gradient (2026-12-22)
+
+Per dry sample (|steer| 0.15-0.8): delta = |steer| * 0.215 rad (the logged rack), kappa from the
+local quadratic fit, y = delta/|kappa| regressed on v^2 (y = L + K v^2):
+
+| engine | n | K rad/(m/s2) | intercept m |
+|---|---:|---:|---:|
+| original 230-232 | 48 | 103e-4 | -0.54 |
+| port 32-34 | 54 | 134e-4 | -2.14 |
+
+The port's understeer gradient is ~30 % higher than the original's - the same direction as
+its ~40 % faster slip build-up. The intercepts are not a wheelbase (negative), so the absolute
+values are not interpretable; only the between-engine K difference is used, and the tool needs
+the path-heading derivative to make this a first-class metric. Recorded, no grip verdict.
