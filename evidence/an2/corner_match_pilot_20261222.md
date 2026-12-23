@@ -314,3 +314,13 @@ map 1.100, slip 6.30) and the original (path 1.306, map 1.242, slip 4.77):
 - the setup match moves the map ax close to the original's (1.223 vs 1.242 g);
 - it does **not** move the slip (6.17 vs 6.30 deg; original 4.77) - so the ~1.4 deg slip
   difference is **not a setup effect**. Limit tyre response remains the candidate.
+
+## Slip attribution: the recorded pairs are all full lock (2026-12-22)
+
+Folding in the coast pair (original runs 209/210: slip -0.6/-0.9 deg; port cm13/14: +1.5/+1.8
+deg at 43-50 km/h): the port reads ~2.4 deg more there too, but that pair is ALSO at full lock
+(port path g 1.34 g at 43 km/h), like the throttle pairs (port +6.3 vs original +4.8). So the
+existing slip data cannot separate "limit-only" from "always": both available pairs are at the
+lock, and the port reads 1.5-2.4 deg more in each. The linear-range runs (203/204 vs 7/8) were
+captured before the slip column existed. Needed: one partial-steer pair (K=0.05 ramp,
+~0.3-0.5 steer, staying on the dry road) with slip exported on both sides.
