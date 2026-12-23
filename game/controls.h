@@ -1,9 +1,11 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* Copyright (c) 2026 retromodding90 and the Open-rFactor contributors */
-/* The 133 commands of the game's controller file ("Control - <name>"), in the file's order (spec_commandes 2,
-   "Fich." column). Each has its number in the game's binding table ("Int.", controls_internal) and its read mode
-   (controls_mode). The port binds none of them by default but its own layout (defaults(), controls.c); every one can be
-   bound on the controls page and reads as in the game. */
+/* The commands of the game's controller file ("Control - <name>"), in the file's order (spec_commandes 2,
+   "Fich." column). The 133 rFactor commands come first; GTR2-only commands (e.g. Toggle HUD,
+   Toggle MoTeC) follow at the end. Each has its number in the game's binding table ("Int.",
+   controls_internal) and its read mode (controls_mode). The port binds none of them by default but
+   its own layout (defaults(), controls.c); every one can be bound on the controls page and reads as
+   in the game. */
 #pragma once
 
 #include "plat.h"
@@ -146,6 +148,10 @@ enum {
     CTL_EXTRA_INFO,
     CTL_RACE_INFO,
     CTL_STANDINGS_DISPLAY,
+    /* GTR2 additions (not in the rFactor 133-command table): bound by name from the
+       controller/PLR file ("Control - Toggle HUD" / "Control - Toggle MoTeC"). */
+    CTL_TOGGLE_HUD,
+    CTL_TOGGLE_MOTEC,
     CTL_COUNT
 };
 
@@ -240,7 +246,7 @@ enum { CTL_FILTER_THROTTLE, CTL_FILTER_BRAKE, CTL_FILTER_HANDBRAKE, CTL_FILTER_S
 void controls_analog_filter(float v[CTL_FILTERS]);
 
 /* ---- the controls list of the options pages (spec_menus_seance_options 6.3, spec_commandes 1.1) ----
-   The 133 commands of the game's controller file, in its order, under the names the game shows; none is hidden (a
+   The commands of the game's controller file, in its order, under the names the game shows; none is hidden (a
    command marked CMD_HIDDEN in controls.c would be: one flag per command). Those the Vita cannot serve (network, plugins,
    voice chat, force feedback) are listed as the game lists them offline. A row is "name<TAB>binding". */
 int controls_rows(void);

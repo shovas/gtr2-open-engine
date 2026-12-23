@@ -1937,10 +1937,25 @@ void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float 
     if (!g_loaded) {
         /* No RF1 HUD assets (GTR2 content): the GTR2 composite overlay from the port's primitives.
            The RF1 MFD pages and their keys do not exist in GTR2 (its HUD is one overlay; the
-           manual's Spacebar is the dashboard LCD's LCD Mode), so hud_commands is not run here. */
-        if (visible && port_on(PORT_GTR2_HUD) && !race_instant_active()) {
-            race_hud_car(race_follow_ai(), &h);
-            gtr2_hud_draw(&h, screen_w, screen_h);
+           manual's Spacebar is the dashboard LCD's LCD Mode), so hud_commands is not run here.
+           GTR2's own HUD toggle/visibility is handled here (PLR: HUD 0=none,1=Full,2=Minimal;
+           "Toggle HUD" cycles it; "Minimal HUD" says whether 2 is in the cycle). */
+        if (port_on(PORT_GTR2_HUD) && !race_instant_active()) {
+            if (in->toggle_hud) {
+                int hud = (int)settings_value("HUD", 1);
+                int minimal = settings_value("Minimal HUD", 1) > 0.5f;
+                if (hud == 0) hud = 1;
+                else if (hud == 1) hud = minimal ? 2 : 0;
+                else hud = 0; /* 2 or any other value -> off */
+                settings_put("HUD", (float)hud);
+            }
+            {
+                int hud = (int)settings_value("HUD", 1);
+                if (visible && hud != 0) {
+                    race_hud_car(race_follow_ai(), &h);
+                    gtr2_hud_draw(&h, screen_w, screen_h);
+                }
+            }
         }
         return;
     }

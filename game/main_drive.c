@@ -509,6 +509,7 @@ static float drive_hud_input(const ControlState *cs, RaceInput *in, HudInput *hi
     hi->toggle_stats = cs->pressed[CTL_TOGGLE_STATS];
     hi->toggle_tach = cs->pressed[CTL_TOGGLE_TACH];
     hi->toggle_mfd = cs->pressed[CTL_CYCLE_MFD];
+    hi->toggle_hud = cs->pressed[CTL_TOGGLE_HUD];
     hi->toggle_labels = cs->pressed[CTL_VEHICLE_LABELS];
     hi->toggle_overlays = cs->pressed[CTL_TOGGLE_OVERLAYS];
     /* "Vehicle Status" opens the aids page and "Driving Aids" the status page, as in the game (spec_hud 6). */

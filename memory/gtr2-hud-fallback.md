@@ -127,13 +127,21 @@ Planner review 2026-12-23a defect fixes, applied in `game/hud.c` `gtr2_hud_draw`
 (Frame capture `evidence/an2/hudoverlay3/frame.png` exists; positional verification of
 the new anchors still needs a visual frame check - the model cannot read images.)
 
-## Update 2026-12-23c — Slice 1B investigation: Toggle HUD key / HUD enum unresolved
+## Update 2026-12-23c — Toggle HUD / HUD enum wired (inferred mapping)
 
 - `Allow HUD in cockpit` is already respected (the fallback draw is gated on the
   `visible` the caller passes; `hud_camera_ok()` reads that setting).
-- The PLR binds `Control - Toggle HUD="(0, 3)"`, but the port's command table
-  (`game/controls.c` `k_cmds` / `controls_internal`) has no command with bind code 3,
-  so the key is not wired; the original's binding code for Toggle HUD is unknown.
-- The PLR's `HUD="1" // 0=none, 1=Full, 2=Minimal` conflicts with the port's mask
-  model of the same setting name (bits for stats/tach/MFD); the GTR2 enum semantics
-  are unverified against the original.
+- `Control - Toggle HUD="(0, 3)"` (DIK_2) confirmed from the GTR2 PLR and from the
+  original's binding-load decomp (`0005f220.cpp` loads "Toggle HUD" / "Toggle MoTeC").
+  Added `CTL_TOGGLE_HUD`/`CTL_TOGGLE_MOTEC` to `controls` (name-bound; internal ids
+  outside the RF1 0-132 permutation) so the PLR binding is read. `hud_frame`'s
+  `!g_loaded` branch handles `toggle_hud` and gates drawing on `visible && HUD!=0`.
+- `HUD` enum implemented per PLR comment: `0=none, 1=Full, 2=Minimal` (enabled);
+  `Minimal HUD` gates whether 2 is in the cycle. **Inferred from PLR comments, not
+  observed on the original.** Mode 2 currently draws the same overlay as 1 (minimal
+  layout undefined). The RF1 loaded-HUD path still uses the bitmask semantics.
+- Multi-car check (opponents=6, `hudmulticar6_log2` instrumented log): `n=7 me=4`
+  and NEXT/PREV rows for rows 3/5 logged — standings/gap code path sees 7 cars and
+  both neighbors. Sampled pre-green frames showed dashes as expected (`green==0`
+  gates gaps). Frame `evidence/an2/hudmulticar6/frame.png` exists but gap text was
+  not visually confirmed in this session (no image input / tesseract OCR failed).

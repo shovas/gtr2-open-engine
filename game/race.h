@@ -9,7 +9,7 @@
 #include <stddef.h>
 
 /* The commands of the game's controller file (controls.h CTL_COUNT; race.c checks they agree). */
-#define RACE_COMMANDS 133
+#define RACE_COMMANDS 135
 
 typedef struct RaceInput {
     /* A test word drives the car (forced): these four as it gives them, in place of the player's (stepin.h). */

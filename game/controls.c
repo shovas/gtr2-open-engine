@@ -194,9 +194,13 @@ static const CmdDef k_cmds[CTL_COUNT] = {
     {"Extra Info", "Extra Info", 130, 0},
     {"Race Info", "Race Info", 131, 0},
     {"Standings Display", "Standings Display", 132, 0},
+    /* GTR2 (not in the rFactor 133-command table). Internal numbers are outside the
+       0-132 permutation; the PLR binds them as Control - Toggle HUD / Toggle MoTeC. */
+    {"Toggle HUD", "Toggle HUD", 133, 0},
+    {"Toggle MoTeC", "Toggle MoTeC", 134, 0},
 };
 
-_Static_assert(CTL_COUNT == 133, "the game's controller file has 133 commands");
+_Static_assert(CTL_COUNT == 135, "the RF1 controller file has 133 commands + 2 GTR2 additions");
 
 static const char *const k_axis_names[AXIS_LAST + 1] = {
     "", "Left Stick Left", "Left Stick Right", "Left Stick Up", "Left Stick Down",
@@ -1101,7 +1105,7 @@ static int read_bindings(const char *path, int *hud) {
     return 1;
 }
 
-/* The port's controller file: the [ Input ] section of the game's controller files, the 133 commands in the file's
+/* The port's controller file: the [ Input ] section of the game's controller files, the commands in the file's
    order (spec_commandes 1.1), each with its pair (the Vita pad's codes, (0, 89) unbound, or what the file had). */
 static int write_bindings(const char *path) {
     size_t cap = 64 + (size_t)CTL_COUNT * 80, n = 0;

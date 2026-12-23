@@ -33,6 +33,7 @@ void hud_clear_messages(void);
 typedef struct HudInput {
     int display_mode;
     int toggle_stats, toggle_tach, toggle_mfd;
+    int toggle_hud; /* GTR2 "Toggle HUD" (Control - Toggle HUD): cycles the HUD enum. */
     int page_key;
     int page_step;
     int menu_up, menu_down, menu_inc, menu_dec;
