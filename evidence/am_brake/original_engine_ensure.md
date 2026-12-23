@@ -34,3 +34,11 @@ read-only path also launches earlier (t0 1.7 vs 2.8 s).
 - The fallback probe path is kept verbatim for a dark dash.
 - Logs: `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/g003_f0_test.stdout` (run 101),
   `g003_f0_test_4more.stdout` (runs 102-105), `g003_original_smoke.stdout` (run 100, pre-F0).
+
+## Recurrence after acceptance (2026-12-22)
+
+Run 223 (brake, continuous corner harness, during a 600 s display capture) failed with
+`engine still dead after starter S - protocol cannot continue`: the dash was never found in the
+cockpit views, the same failure family F0 fixed. Runs 224+ retry. So F0 reduced the flake but
+did not eliminate it (1 failure in the runs since acceptance) - the harness still needs a retry
+or a watchdog rather than treating one attempt as final.
