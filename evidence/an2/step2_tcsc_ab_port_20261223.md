@@ -23,3 +23,11 @@ Attempted a dry throttle-held discriminator: `cornerdrive=4,20,1.0,0.4,2.0,2,1,0
 - tcdisc_tc3 (aid tc3): similar, ended "wheel off the dry surface" (surf -1) at t=13.50. Log `/tmp/open-gtr2/evidence/an2/tcdisc_tc3/log.txt`.
 
 Not a clean discriminator. Both messy at this point/steer; TC level did not produce a clearly interpretable steady-state difference in this probe. The code-level TC mapping mismatch remains evidenced by planner review (`physics_assembly.c` maps GTR2 TC 2 -> RF1 medium 0.60, GTR2 expects high 0.90) — not re-proven by this runtime probe.
+
+## SC A/B (port, dry-window maneuver) — SC2 intervenes strongly vs SC1 (ABS confound)
+Same maneuver as Arm 1A dry-window (30 km/h entry, coast, full lock right, hold 2s, offpath 20m, 4Imol/996 GT3, setup_orig.svm). SC varied; TC/OL/BH/SH/SR set to 0. **Confound:** both runs logged `abs2` despite intended ABS off (PLR key mismatch suspected) — ABS was constant across both, so SC comparison is still directional.
+
+- cm50_sc1 (`Stability Control=1`, aid `tc0 abs2 sc1 ol0 sh0 bh0`): full-lock 35.1->30.7 km/h, lat 0.99->0.81 g, lon -0.24->-0.19 g, surf 0. Log `/tmp/open-gtr2/evidence/an2/cm50_sc1/log.txt`.
+- cm51_sc2 (`Stability Control=2`, aid `tc0 abs2 sc2 ol0 sh0 bh0`): full-lock 36.8->34.4 km/h then 6.4 km/h, lat 0.95->1.03->0.18 g, lon -0.21->-0.18->-2.38 g, surf 0. Log `/tmp/open-gtr2/evidence/an2/cm51_sc2/log.txt`.
+
+Result (directional): SC2 produced a strong deceleration event at ~t=13.58 (speed collapsed to 6.4 km/h, lon -2.38 g) not seen in SC1 (30.7 km/h at similar time). Consistent with port SC2 being more aggressive than SC1 (planner notes SC1 zone 0.08 / SC2 zone 0.04). Not a clean original-matched verification; ABS confound; n=1.
