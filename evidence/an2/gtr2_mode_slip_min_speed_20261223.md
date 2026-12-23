@@ -73,3 +73,10 @@ loadR 6508 N.
   additional GTR2-vs-port cornering difference remains (not isolated in this step).
 - RF1 quick smoke was not re-run in this step (only GTR2 corner/launch verification; RF1 paths are
   compile-gated by `g_gtr2_mode=0` when the install is not GTR2).
+
+## RF1 quick smoke (unchanged RF1 path)
+
+`./scripts/smoke_rf1_wine.sh --mode quick --dist dist/rfpc --timeout 150` -> PASS
+(rc=0, toban_form06, crash-track=0, crash_per_km=0.00, green=1; log
+`/tmp/open-gtr2/evidence/an2/rf1_quick_after_gtr2mode.log`). RF1 keeps `g_gtr2_mode=0`, so its
+3-level TC and `SLIP_MIN_SPEED=13.0` are unchanged.

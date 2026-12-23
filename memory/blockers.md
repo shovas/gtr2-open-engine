@@ -5,11 +5,14 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
 
 ## Session status (2026-12-23, worker recording)
 
-- **CI broken by `a3bab4a` (tested) — active regression, NOT blocked:** `python3 tools/gen_physrp.py --check`
-  fails (`game/physrp_names.h` hand-edited out of order for `physics_set_gtr2_aids`). Fix: unify
-  `g_gtr2_aids` -> `g_gtr2_mode` (`physics_set_gtr2_mode`, propagate in `game/netreplay.c`), add
-  `SLIP_MIN_SPEED=8.0f` for GTR2 in `game/physics_files.c:1104,1150`, fix `game/race.c:1539` +
-  `game/settings.c:89`, then `python3 -I tools/gen_physrp.py` and `./scripts/ci_preflight.sh --mode quick`.
+- **CI `gen_physrp` break FIXED (tested, 2026-12-23):** `120546f` unified `g_gtr2_mode`,
+  `physics_set_gtr2_mode`, `SLIP_MIN_SPEED=8.0` for GTR2, TC UI, netreplay propagation and CG pos
+  export; `aaacb70` extracted `cornerdrive_pursuit` and unquoted heading refs. `gen_physrp --check`
+  passes (734 names) and `./scripts/ci_preflight.sh --mode quick` is every step green.
+- **Arm 1A after SLIP_MIN_SPEED=8.0 — PARTIAL, gap still open (tested):** cm46b/c repeatable slip
+  -3.92..-3.95° (was -5.12..-5.17°, orig -2.20..-2.40°), R 9.19-9.27 m (orig 8.64-8.86), rear-force
+  anchor chatter gone, but ~1.5° slip and ~4-6% radius gap remain. Details:
+  `evidence/an2/gtr2_mode_slip_min_speed_20261223.md`. Needs next planner diagnosis (do not close AM2).
 - **HUD `run245` visual mode-2 — NOT a blocker (tested by planner):** `planner_review_20261223b` solved it
   visually (`1 Full -> 2 Minimal bottom-right box -> 0 Off -> 1 Full`); worker region diffs agree
   (`1==4`, `2` differs bottom-right, `3` differs all; `evidence/an2/step2_tcsc_ab_port_20261223.md`).
