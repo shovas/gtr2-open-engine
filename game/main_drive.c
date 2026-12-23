@@ -498,7 +498,14 @@ static float drive_hud_input(const ControlState *cs, RaceInput *in, HudInput *hi
     prev_hud = now;
     memset(hi, 0, sizeof(*hi));
     hi->page_key = -1;
-    hi->display_mode = cs->pressed[CTL_DISPLAY_MODE];
+    /* The press EDGE derived from the value, not cs->pressed: a held command (the cmd= test
+       harness) has a value but no press edge, and a real key's press is the same rising edge. */
+    {
+        static int display_last;
+        int display_now = cs->value[CTL_DISPLAY_MODE] > 0.5f;
+        hi->display_mode = display_now && !display_last;
+        display_last = display_now;
+    }
     hi->toggle_stats = cs->pressed[CTL_TOGGLE_STATS];
     hi->toggle_tach = cs->pressed[CTL_TOGGLE_TACH];
     hi->toggle_mfd = cs->pressed[CTL_CYCLE_MFD];
