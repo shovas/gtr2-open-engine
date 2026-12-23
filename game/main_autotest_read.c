@@ -164,8 +164,11 @@ static void autotest_read_pit_crew_ai_words(const char *text) {
             g_cornerdrive_at[5] = 1.0f;
             g_cornerdrive_at[6] = 0.0f;
             g_cornerdrive_at[7] = 3.0f;
-            n = sscanf(t + 12, "%d,%f,%f,%f,%f,%f,%f,%f,%f", &k, &g_cornerdrive_at[0], &g_cornerdrive_at[1], &g_cornerdrive_at[2],
-                       &g_cornerdrive_at[3], &g_cornerdrive_at[4], &g_cornerdrive_at[5], &g_cornerdrive_at[6], &g_cornerdrive_at[7]);
+            g_cornerdrive_at[8] = 0.0f;
+            g_cornerdrive_at[9] = 0.0f;
+            n = sscanf(t + 12, "%d,%f,%f,%f,%f,%f,%f,%f,%f,%f,%f", &k, &g_cornerdrive_at[0], &g_cornerdrive_at[1],
+                       &g_cornerdrive_at[2], &g_cornerdrive_at[3], &g_cornerdrive_at[4], &g_cornerdrive_at[5],
+                       &g_cornerdrive_at[6], &g_cornerdrive_at[7], &g_cornerdrive_at[8], &g_cornerdrive_at[9]);
             if (n >= 5) g_cornerdrive = k;
         }
     }

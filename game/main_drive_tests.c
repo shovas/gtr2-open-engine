@@ -158,7 +158,7 @@ void putwp_step(void) {
    surface or the car is more than OFFPATH_M (3 m without) off the path. */
 int g_cornerdrive = -1;
 char g_setupsvm[256];
-float g_cornerdrive_at[8] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f, 0.0f, 3.0f};
+float g_cornerdrive_at[10] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f, 0.0f, 3.0f, 0.0f, 0.0f};
 
 /* Pure-pursuit steering for cornerdrive's entry (a plain P steer on the heading error to the
    path point ~10 m along from the nearest one), pulling the lateral offset in as well as the
@@ -274,11 +274,23 @@ void cornerdrive_step(RaceInput *in) {
         /* The corner's steer command on the game's axis (negative = left, as the original's CSV).
            RAMP_K > 0 ramps it at 10*RAMP_K/s from 0 to STEER - the original's held-key law
            (spec_reglages 4.1), so both arms pass through the same intermediate locks at the same times. */
-        float cmd = g_cornerdrive_at[2];
+        float cmd = g_cornerdrive_at[2], tc = (float)(race_clock() - t_corner);
         if (g_cornerdrive_at[6] > 0.0f) {
-            float mag = 10.0f * g_cornerdrive_at[6] * (float)(race_clock() - t_corner), lim = fabsf(cmd);
+            float rate = 10.0f * g_cornerdrive_at[6], mag = rate * tc, lim = fabsf(cmd);
             if (mag > lim) mag = lim;
             cmd = cmd < 0 ? -mag : mag;
+            /* Optional flick reversal (SC discriminator): from t = FLICK_T ramp toward FLICK_STEER at
+               the same key rate, e.g. keyboard K=0.1714: +0.6 at 0.35 s then down to ~-0.77 by 1.15 s. */
+            if (g_cornerdrive_at[8] > 0.0f && tc > g_cornerdrive_at[8]) {
+                float m1 = rate * g_cornerdrive_at[8], c1, s2 = g_cornerdrive_at[9], st;
+                if (m1 > lim) m1 = lim;
+                c1 = g_cornerdrive_at[2] < 0 ? -m1 : m1;
+                st = rate * (tc - g_cornerdrive_at[8]);
+                if (s2 >= 0) { cmd = c1 + st; if (cmd > s2) cmd = s2; }
+                else { cmd = c1 - st; if (cmd < s2) cmd = s2; }
+                if (cmd > 1.0f) cmd = 1.0f;
+                if (cmd < -1.0f) cmd = -1.0f;
+            }
         }
         in->throttle = g_cornerdrive_at[1];
         in->steer = cmd;

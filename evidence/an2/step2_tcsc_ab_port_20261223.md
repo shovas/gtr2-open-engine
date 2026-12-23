@@ -111,3 +111,50 @@ Read: fixed port TC2 moves into the high-TC cluster (close to old TC3 and orig24
 - scprobe_pt0 point 0 (30 km/h, throttle 0.5, steer 0.8): SC2 also went off-path (off 8.9m) and collapsed (51.3->17.3 km/h). `/tmp/open-gtr2/evidence/an2/scprobe_pt0/log.txt`.
 
 Read: on Imola points 0 and 4 this throttle-on full/medium-steer maneuver either collapses or goes off-path before a stable SC discrimination window. A controllable SC-exciting maneuver needs a planner-chosen point/inputs (or a different track section) that stays on-surface and in a recoverable slip regime. Note: GTR2 Stability Control is 0/1 (checkbox) per planner review 1.2; RF1 has 0/1/2.
+
+## SC flick-reversal discriminator (2026-12-23) — port discriminates SC1/SC2; original SC1 shows no brake asymmetry
+
+Maneuver (planner_review_20261223c §3): wide straight, accelerate to ~80 km/h, **throttle=0 (coast)**,
+steer +0.6 ramped at keyboard rate K=0.1714 (1.714/s) for 0.35 s, then reverse toward -0.8 for 0.8 s.
+Port tool: `cornerdrive` gained optional params 10/11 `FLICK_T,FLICK_STEER` (ramp continues from the
++steer value toward the flick steer at the same rate). Original tool: `ORIG_CORNER_FLICK=1`
+(HOLD1=0.35 s one key, HOLD2=0.8 s opposite key, no gap) + `ORIG_CORNER_MONZA=1` (Imola's fixed
+keyboard line leaves the dry surface at 80 km/h before any steer; Monza straight used for both).
+Launch uses **TC=2** on both (TC=0 launches spin the original car off-line before the steer:
+discarded runs 251/252; port masks it as `tc3`). All flick windows dry (`surf=0000`).
+
+### Port results (Monza, TC=2; repeatable with earlier Imola TC=0 runs)
+
+| run | peak steer | neg. phase (steer<=-0.6) | yaw | az | wheel decel FL/FR/RL/RR | bt ΔL/ΔR @+0.5s | bt ΔL/ΔR @+0.8s |
+|---|---|---|---|---|---|---|---|
+| SC0 (`tc3 abs0 sc0`) | +0.57 @78.2 km/h | v=63.6, az=4.54, ax=10.13, slip=-0.1° | +0.902 | 4.54 | -22/-16/-21/-10 | +0.00/+0.00 | +0.05/+0.05 |
+| SC1 (`tc3 abs2 sc1`) | +0.60 @77.8 km/h | v=63.3, az=4.42, ax=11.88, slip=-0.4° | +0.898 | 4.42 | -21/-17/-20/-12 | **+0.40**/+0.00 | **+0.50**/+0.05 |
+| SC2 (`tc3 abs2 sc2`) | +0.57 @77.3 km/h | v=64.0, az=4.37, ax=11.45, slip=-0.5° | +0.842 | 4.37 | -21/-15/-21/-11 | **+1.15**/+0.00 | **+1.40**/+0.05 |
+
+(Imola TC=0 repeat: SC1 bt +0.35/+0.35, SC2 +1.30/+1.35 — same pattern.)
+Read: port SC1 vs SC2 is cleanly discriminated **only** by left-brake heating (negative k brakes the
+left wheels during the reversal); yaw/az/wheel-decel are essentially unchanged by SC level.
+Telem: `/tmp/open-gtr2/evidence/an2/scflick_m_tc2_sc{0,1,2}/telem.csv` (Monza),
+`/tmp/open-gtr2/evidence/an2/scflick_p{0,1,2}/telem.csv` (Imola TC0).
+
+### Original results (Monza, TC=2)
+
+| run | peak steer | neg. phase | yaw | az | wheel decel | bt ΔL/ΔR @+0.5s | bt ΔL/ΔR @+0.8s |
+|---|---|---|---|---|---|---|---|
+| run253 SC=0 | +0.65 @85.0 km/h | v=77.3, az=3.23, ax=13.21, slip=-3.6° | +1.030 | 3.23 | -29/-28/-20/-18 | +0.00/+0.00 | +0.05/+0.05 |
+| run254 SC=1 | +0.58 @85.8 km/h | v=77.9, az=3.19, ax=12.90, slip=-2.6° | +0.844 | 3.19 | -20/-19/-17/-13 | +0.00/+0.00 | +0.00/+0.00 |
+
+Telem: `/tmp/open-gtr2/evidence/am_diff/original/run253/telem.csv`, `run254/telem.csv`.
+Read: original SC=1 shows **no measurable asymmetric brake heating** (L-R stays 295.20/295.20), unlike
+port SC1 (+0.35..0.40 K left). Yaw in the negative phase is lower for SC1 (0.844 vs 1.030 rad/s), but
+steer trajectories differ (peak +0.65 vs +0.58, both reach -1.00; at matched +0.6 s yaw is 0.79 vs
+0.85), az is identical, and wheel decel is uniformly smaller for SC1 — confounded, not a clean SC
+signature. Reconstructed `e` (steer_max=23°, beta=-slip) peaks at |e|~0.15-0.17 on both engines with
+k1~-0.03 / k2~-0.10 during +0.15..+0.6 s (negative k = left braking, matching port bt timing); the
+original's |e|>0.08 window is shorter (+0.15..+0.3 s), so its expected heating under an RF1-L1 mapping
+would be small (~0.05-0.1 K, at the 0.1 K channel resolution). Conclusion: **inconclusive-to-weak
+evidence against port SC1 == GTR2 SC=1; definitely not L2-strength.** GTR2's UI (`gtr2ui.mnu`
+APP_SPINBOX_DRIVINGAID_DRIVINGASSIST, checked in the owned install) is a CheckBox, so SC is 0/1 only.
+
+No code change for SC mapping (evidence insufficient). Next if pursued: match the reversal rate
+exactly (original reaches -1.0; port target -0.8) or lengthen the k-active window, then re-test bt.

@@ -805,13 +805,15 @@ if mode != "accel":
     edits.append((re.compile(rb'\nFRACE Opponents="[^"]*"'), b'\nFRACE Opponents="0"'))
     # The track: the port side picks TRACK (4Imol for brake, 4Monza for coast — the long
     # straight); the original reads its track from the profile's Track File/Description keys.
-    if mode == "coast":
+    if mode == "coast" or os.environ.get("ORIG_CORNER_MONZA") == "1":
         # ALL THREE [ TRACK ] keys must move TOGETHER: the first coast attempts edited only
         # Track File + Track Description (Monza) and left AI Database File = Imola — the
         # inconsistent triplet CRASHED PlayerFile::Restart (minidumps 06:18:08/06:24:18,
         # trace.txt stops at plrfile.cpp:3833 -> a frozen session: no telemetry map, dead
         # keys). A consistent Monza set (4Monza.trk/.gdb/.AIW all present) is the fix; the
         # summary reads these keys (it showed Monza) and the load follows them.
+        # ORIG_CORNER_MONZA=1 is the flick test's long straight (Imola's fixed-keyboard line
+        # leaves the dry surface at 80 km/h before any steer).
         edits.append((re.compile(rb'\nTrack File="[^"]*"'), b'\nTrack File="GAMEDATA\\LOCATIONS\\MONZA\\4MONZA.TRK"'))
         edits.append((re.compile(rb'\nTrack Description="[^"]*"'), b'\nTrack Description="4Monza"'))
         edits.append((re.compile(rb'\nAI Database File="[^"]*"'), b'\nAI Database File="GAMEDATA\\LOCATIONS\\MONZA\\4MONZA.AIW"'))
@@ -1301,7 +1303,14 @@ PYEOF
       # tarmac margin and leaves the road in ~0.2 s; a RIGHT turn has ~6 m.
       local STEER_KEY=comma
       if [ "${ORIG_CORNER_KEY:-left}" = right ]; then STEER_KEY=period; fi
-      if [ "${ORIG_CORNER_PULSE:-0}" = 1 ]; then
+      if [ "${ORIG_CORNER_FLICK:-0}" = 1 ]; then
+        # SC discriminator: right (or left) key for HOLD1, then the opposite key for HOLD2,
+        # no gap between the keyup and the opposite keydown (the keyboard ramp continues).
+        local OTHER_KEY=comma
+        [ "$STEER_KEY" = comma ] && OTHER_KEY=period
+        orig_down "$STEER_KEY"; sleep "${ORIG_CORNER_HOLD1:-0.35}"; orig_up "$STEER_KEY"
+        orig_down "$OTHER_KEY"; sleep "${ORIG_CORNER_HOLD2:-0.8}"; orig_up "$OTHER_KEY"
+      elif [ "${ORIG_CORNER_PULSE:-0}" = 1 ]; then
         for _k in $(seq 1 "$(awk -v h="$ORIG_CORNER_HOLD" 'BEGIN{printf "%d", h/0.2}')"); do
           orig_down "$STEER_KEY"; sleep 0.1
           orig_up "$STEER_KEY"; sleep 0.1
