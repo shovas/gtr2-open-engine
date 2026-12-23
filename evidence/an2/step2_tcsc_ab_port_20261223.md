@@ -87,3 +87,10 @@ Maneuver: `cornerdrive=4,25,0.5,0.8,2.0,2,1,0.15,20.0`, aids off except SC.
 - SC2 (aid tc0 abs2 sc2...): 46.9->11.7 km/h collapse, hold done on dry. `/tmp/open-gtr2/evidence/an2/scprobe1/log.txt`.
 - SC0 (aid tc0 abs0 sc0...): 46.9->16.8 km/h collapse, hold done on dry. `/tmp/open-gtr2/evidence/an2/scprobe2/log.txt`.
 Both collapsed similarly on this point/maneuver; not a clean SC discriminator. A different point/maneuver or original-side matched run is needed.
+
+## run 245 HUD cycle region analysis (objective pixel metrics)
+Cropped regions compared (grayscale mean + mean abs diff). Center unchanged (all identical).
+- top_left/top_right/bottom_left: frames 1,2,4 nearly identical (diff <1.8), frame 3 very different (diff 19-47 vs others). Frame 3 mean shifts (darker/different overlay content) and OCR only hit frame 3.
+- bottom_right: 1==4 (identical), 2 differs from 1/4 (13.39), 3 differs from all (33-41). Suggests 3 states cycling with period 3 (state after press 4 == after press 1).
+
+Interpretation (evidence-based, not visually confirmed): 3-state cycle observed over 4 presses (press4==press1). Frame 3 is the only state with clear top/bottom-left HUD overlay content. Frame 2 differs only in bottom-right. Mapping to GTR2 names `none/full/minimal` requires visual inspection of the 4 PNGs.
