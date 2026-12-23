@@ -410,3 +410,11 @@ same force-slip curves. That points at the equilibrium itself (yaw damping/inert
 definition difference) rather than at a front- or rear-axle grip difference. Recorded; the
 understeer-gradient computation needs the path-heading derivative in the tool and is the
 next step.
+
+## Slip gradient from the balance table (2026-12-22)
+
+From the steer bins above (slip at mean steer 0.25 / 0.35 / 0.45 / 0.55): original
+0.4 / 1.3 / 3.0 / 4.1 deg -> ~12 deg per unit steer; port 0.3 / 2.4 / 4.3 / 5.5 deg ->
+~17 deg per unit steer. The port's slip builds ~40 % faster with steer while its path g and
+front share match, so its understeer/balance response per unit steer differs - the quantity
+to pin next with a proper understeer gradient (needs the path-heading derivative in the tool).
