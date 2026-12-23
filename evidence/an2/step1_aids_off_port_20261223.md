@@ -89,3 +89,21 @@ Kasa circle, |steer|>=0.9, dry:
 | 35-42 km/h | cm46 port | 6 | 36.54 km/h | 9.716 (0.001) | -4.805° | 1.081g |
 
 Read (matched speed 30-40 km/h, dry, aids-off, full lock, coast): port radius +7.4% wider (9.28 vs 8.64 m) and slip 2.92° more negative (-5.12° vs -2.20°), with near-identical speed (34.16 vs 34.68 km/h). Direction consistent with Arm 1B (port wider, more negative slip) and with aids-on low-speed pair. Confounds: n=1 per side, different entry history, no force decomposition. The full-run cm46 mean is polluted by end-of-hold coast-to-stop (speed->0); binned windows above avoid that.
+
+## Arm 1A dry-window repeat (run 243 + cm47) — repeatability
+
+Same maneuver as orig242/cm46 (30 km/h, coast, full lock right, hold 2s, offpath 20m, aids off).
+
+Original run 243: steer at 30.3 km/h, exit 0. Telem: `/tmp/open-gtr2/evidence/am_diff/original/run243/telem.csv`.
+Port cm47: `/tmp/open-gtr2/evidence/an2/cm47/telem.csv`.
+
+30-40 km/h window, Kasa, |steer|>=0.9, dry:
+
+| run | n | v mean | R (m, rms) | slip mean | path_g |
+|---|---:|---:|---:|---:|---:|
+| orig242 | 19 | 34.68 km/h | 8.642 (0.003) | -2.195° | 1.094g |
+| orig243 | 20 | 34.81 km/h | 8.862 (0.006) | -2.400° | 1.076g |
+| cm46 port | 17 | 34.16 km/h | 9.280 (0.002) | -5.118° | 0.989g |
+| cm47 port | 17 | 34.22 km/h | 9.332 (0.002) | -5.174° | 0.987g |
+
+Read: repeats tight (orig R 8.64–8.86 m, slip −2.20 to −2.40°; port R 9.28–9.33 m, slip −5.12 to −5.17°). Gap persists: port +5.3–7.8% wider radius, ~2.7–3.0° more negative slip at matched speed. This confirms the Arm 1A dry-window result is not a one-off.
