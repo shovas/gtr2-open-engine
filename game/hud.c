@@ -1790,34 +1790,38 @@ static void gtr2_cluster(float x, float y, float w, float lh, int lines) {
 }
 
 static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
-    const unsigned o = RGBA8(255, 150, 0, 255);
+    /* The capture's 1280x1024 layout mapped to the HUD's 1024x768 design space (the zone's
+       g_bsx/g_bsy are the same scales). */
+    const unsigned o = RGBA8(255, 150, 0, 255), wh = RGBA8(230, 230, 230, 255);
+    const float kx = 0.8f, ky = 0.75f;
     char t[32], u[32], line[96];
-    float y = 16, xr = sw - 330;
+    float y = 16.0f * ky, xr = (sw - 330.0f) * kx, dy = 42.0f * ky;
+    (void)sh;
     gtr2_time(t, sizeof(t), h->time_shown);
     gtr2_time(u, sizeof(u), h->prev_best);
-    gtr2_cluster(xr, y, 320, 42, 4);
+    gtr2_cluster(xr, y, 320.0f * kx, 42.0f, 4);
     snprintf(line, sizeof(line), "LAP %02d/%02d", h->laps + 1, h->laps_total);
     glview_text(xr + 8, y, o, line);
     glview_text(xr + 190, y, o, t);
     snprintf(line, sizeof(line), "BEST LAP     %s", u);
-    glview_text(xr + 8, y + 42, RGBA8(230, 230, 230, 255), line);
+    glview_text(xr + 8, y + dy, wh, line);
     gtr2_time(u, sizeof(u), h->lap_time);
     snprintf(line, sizeof(line), "CURRENT LAP  %s", u);
-    glview_text(xr + 8, y + 84, RGBA8(230, 230, 230, 255), line);
-    glview_text(xr + 8, y + 126, RGBA8(230, 230, 230, 255), "SPLIT GAP    --:--.---");
+    glview_text(xr + 8, y + 2 * dy, wh, line);
+    glview_text(xr + 8, y + 3 * dy, wh, "SPLIT GAP    --:--.---");
     /* bottom-left: fuel and the aid block */
-    gtr2_cluster(8, sh - 150, 300, 42, 3);
+    gtr2_cluster(8, 768.0f * ky - 150.0f * ky, 300.0f * kx, 42.0f, 3);
     snprintf(line, sizeof(line), "FUEL %.0f%%", (double)(h->fuel_frac * 100.0f));
-    glview_text(16, sh - 146, o, line);
+    glview_text(16, 768.0f * ky - 146.0f * ky, o, line);
     snprintf(line, sizeof(line), "GEAR %d", h->gear);
-    glview_text(16, sh - 104, o, line);
+    glview_text(16, 768.0f * ky - 104.0f * ky, o, line);
     snprintf(line, sizeof(line), "%.0f km/h", (double)(h->speed * 3.6f));
-    glview_text(120, sh - 104, o, line);
-    /* bottom-right: the dial's numeric half (the MoTeC arc is artwork, not drawn) */
+    glview_text(120, 768.0f * ky - 104.0f * ky, o, line);
+    /* bottom-right: the dial's numeric half */
     snprintf(line, sizeof(line), "%.0f", (double)(h->speed * 3.6f));
-    glview_text(sw - 120, sh - 60, o, line);
+    glview_text(928, 768.0f * ky - 60.0f * ky, o, line);
     snprintf(line, sizeof(line), "RPM %.0f", (double)h->rpm);
-    glview_text(sw - 250, sh - 104, o, line);
+    glview_text(824, 768.0f * ky - 104.0f * ky, o, line);
 }
 
 void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float screen_h) {
