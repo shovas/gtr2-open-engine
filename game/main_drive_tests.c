@@ -160,6 +160,47 @@ int g_cornerdrive = -1;
 char g_setupsvm[256];
 float g_cornerdrive_at[8] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f, 0.0f, 3.0f};
 
+/* Pure-pursuit steering for cornerdrive's entry (a plain P steer on the heading error to the
+   path point ~10 m along from the nearest one), pulling the lateral offset in as well as the
+   heading; the nearest point may belong to a branch running the other way, so the a -> b
+   direction must agree with the heading or the walk goes backwards. */
+static float cornerdrive_pursuit(const float pos[3], float psi, int *hint) {
+    TrackPoint a, b;
+    int nwp = track_nearest_wp(pos, *hint, 0), err_known = 0;
+    float des = 0, err;
+    if (nwp >= 0 && track_line(nwp, &a)) {
+        int target = a.next >= 0 ? a.next : nwp + 1, k, guard;
+        *hint = nwp;
+        if (track_line(target, &b)) {
+            int back = 0;
+            err = atan2f(-(b.x - a.x), -(b.z - a.z)) - psi;
+            while (err > 3.14159265f) err -= 6.2831853f;
+            while (err < -3.14159265f) err += 6.2831853f;
+            if (err > 1.5707963f || err < -1.5707963f) back = 1;
+            k = back ? nwp : target;
+            for (guard = 0; guard < 80; guard++) {
+                TrackPoint kp;
+                if (!track_line(k, &kp) || fabsf(kp.along - a.along) >= 10.0f) break;
+                k = back ? kp.prev : kp.next;
+                if (k < 0) break;
+            }
+            if (k < 0) k = nwp;
+            if (track_line(k, &b)) {
+                des = atan2f(-(b.x - a.x), -(b.z - a.z));
+                err_known = 1;
+            }
+        }
+    }
+    if (!err_known) return 0;
+    err = des - psi;
+    while (err > 3.14159265f) err -= 6.2831853f;
+    while (err < -3.14159265f) err += 6.2831853f;
+    err *= 3.5f;
+    if (err > 0.7f) err = 0.7f;
+    if (err < -0.7f) err = -0.7f;
+    return err;
+}
+
 void cornerdrive_step(RaceInput *in) {
     static int placed, corner, stop, hint = -1, frame;
     static float last_t, last_spd, last_psi, t_corner;
@@ -220,48 +261,8 @@ void cornerdrive_step(RaceInput *in) {
     in->handbrake = 0;
     in->select_gear = (int)g_cornerdrive_at[5];
     if (!corner) {
-        /* The entry keeps the car on the line (a plain P steer on the heading error to the next
-           path point), so the corner starts on-line at the asked speed. */
-        /* Pure pursuit: aim at the path point ~10 m along from the nearest one (the
-           along distances order the points), which pulls the lateral offset in as well
-           as the heading; the nearest point may belong to a branch running the other
-           way, so the a -> b direction must agree with the heading or the walk goes
-           backwards. */
-        int nwp = track_nearest_wp(pos, hint, 0), err_known = 0;
-        float des = 0, err;
-        if (nwp >= 0 && track_line(nwp, &a)) {
-            int target = a.next >= 0 ? a.next : nwp + 1, k, guard;
-            hint = nwp;
-            if (track_line(target, &b)) {
-                int back = 0;
-                err = atan2f(-(b.x - a.x), -(b.z - a.z)) - psi;
-                while (err > 3.14159265f) err -= 6.2831853f;
-                while (err < -3.14159265f) err += 6.2831853f;
-                if (err > 1.5707963f || err < -1.5707963f) back = 1;
-                k = back ? nwp : target;
-                for (guard = 0; guard < 80; guard++) {
-                    TrackPoint kp;
-                    if (!track_line(k, &kp) || fabsf(kp.along - a.along) >= 10.0f) break;
-                    k = back ? kp.prev : kp.next;
-                    if (k < 0) break;
-                }
-                if (k < 0) k = nwp;
-                if (track_line(k, &b)) {
-                    des = atan2f(-(b.x - a.x), -(b.z - a.z));
-                    err_known = 1;
-                }
-            }
-        }
-        if (err_known) {
-            err = des - psi;
-            while (err > 3.14159265f) err -= 6.2831853f;
-            while (err < -3.14159265f) err += 6.2831853f;
-            in->steer = err * 3.5f;
-            if (in->steer > 0.7f) in->steer = 0.7f;
-            if (in->steer < -0.7f) in->steer = -0.7f;
-        } else {
-            in->steer = 0;
-        }
+        /* The entry keeps the car on the line, so the corner starts on-line at the asked speed. */
+        in->steer = cornerdrive_pursuit(pos, psi, &hint);
         in->throttle = 1.0f;
         if (spd >= g_cornerdrive_at[0] || race_clock() - (double)g_cornerdrive_at[4] > 30.0) {
             corner = 1;

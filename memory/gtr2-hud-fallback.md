@@ -56,8 +56,8 @@ comparisons. Details: `evidence/an2/gtr2_hud_gap_20261222.md`,
   the fallback is on by default on PC (verified fallback `on=1`, page 0->1->2 with
   `cmd=Display_Mode`). The profile-path fixture issue remains true for runs that try to
   override via `rfvita_options.ini` (must be `UserData/Shovas/`); `cartool_on()` is 0.
-- **GTR2 HUD is one composite overlay, no MFD pages.** The GTR2 manual "Understanding
-  the HUD" lists A Position, B Next Car, C Previous Car, D Lap, E Best Lap, F Current
+- **GTR2 HUD is one composite overlay, no MFD pages.** The GTR2 manual section UNDERSTANDING
+  THE HUD lists A Position, B Next Car, C Previous Car, D Lap, E Best Lap, F Current
   Lap, G Split Lap, H Low Fuel, I High Engine Temp, J Pit Indicator, K Speedometer,
   L Tachometer, M Gear, N Shift Light, and 8 Assists (Steering, Braking, Stability, Spin
   Recovery, Damage, Shifting, Traction Control, ABS; disabled greyed). Spacebar is
