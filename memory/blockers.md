@@ -20,10 +20,12 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
   visually (`1 Full -> 2 Minimal bottom-right box -> 0 Off -> 1 Full`); worker region diffs agree
   (`1==4`, `2` differs bottom-right, `3` differs all; `evidence/an2/step2_tcsc_ab_port_20261223.md`).
   Remaining is implementation (Mode-2 compact bottom-right box + deterministic corner-diff checker).
-- **SC-exciting clean discriminator — NOT externally blocked (inferred from code):** planner review
-  `20261223c` §3 gives coasting flick-reversal on a wide straight at 75-85 km/h (`throttle=0`,
-  `steer +0.6` 0.35 s then `-0.8` 0.8 s); run only after `SLIP_MIN_SPEED=8.0` lands. Throttle-on
-  point-0/4 probes collapsing (`scprobe1..3`, `scprobe_pt0`) was a maneuver problem, not a host blocker.
+- **SC flick discriminator RUN (2026-12-23, tested):** fast (`471e6e1`) + slow matched flicks on Monza.
+  Port SC1/SC2 heat left brakes +0.35..+0.50 K / +1.15..+2.15 K (SC0 0.00); original SC=1 shows
+  bt L-R 0.00 K in all runs (253/254 fast, 255/256 slow, 257 slow+ABS2) with yaw/az identical to SC=0,
+  despite reconstructed |e| up to 0.29. So GTR2 SC=1 (CheckBox) does **not** brake RF1-style here;
+  mapping unresolved (candidate: GTR2-mode SC brake-k off, pending large-slip test). No code change.
+  Details: `evidence/an2/step2_tcsc_ab_port_20261223.md` (SC flick sections).
 - **Arm 1A radius/slip gap — NOT blocked (tested):** `planner_review_20261223c` §2 proves
   `SLIP_MIN_SPEED=13.0` vs GTR2 `8.0` explains the `-5.15°` vs `-2.3°` slip, `R 9.3` vs `8.75 m`,
   rear-force chatter, and launch onset delay (triple convergence). Pending the `g_gtr2_mode` patch.

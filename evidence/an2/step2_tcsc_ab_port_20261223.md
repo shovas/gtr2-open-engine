@@ -158,3 +158,40 @@ APP_SPINBOX_DRIVINGAID_DRIVINGASSIST, checked in the owned install) is a CheckBo
 
 No code change for SC mapping (evidence insufficient). Next if pursued: match the reversal rate
 exactly (original reaches -1.0; port target -0.8) or lengthen the k-active window, then re-test bt.
+
+## SC flick, slow matched reversal (2026-12-23) — original SC=1 shows no asymmetric braking (also with ABS=2)
+
+Slower reversal to lengthen the k-active window: ramp 10*K with K=0.10 (1.0/s) to +0.6, flick at
+0.6 s toward -0.8 (port `cornerdrive=4,80,0.0,0.6,2.3,2,1,0.10,20.0,0.6,-0.8`; original
+`ORIG_KEYBOARD_STEER=0.10 ORIG_CORNER_FLICK=1 HOLD1=0.6 HOLD2=1.7`, Monza, TC=2, coast). The original
+reaches -1.00 (its ramp continues past the port's -0.8 target) and its reversal is faster (~dt+0.3
+steer already -0.13 vs port +0.3), but peak steer, speeds and dry windows are comparable.
+
+| run | peak | max\|e\| (steer_max=23°) | t>\|e\|0.08 | bt ΔL/ΔR @+0.8s | bt L-R @+1.0s | neg yaw |
+|---|---|---|---|---|---|---|
+| orig255 SC=0 | +0.61 @81.4 | 0.162 | 0.95 s | +0.00/+0.00 | 0.00 | +0.913 |
+| orig256 SC=1 | +0.60 @82.0 | 0.166 | 1.08 s | +0.05/+0.05 | 0.00 | +0.922 |
+| orig257 SC=1, ABS=2 | +0.62 @76.3 | 0.293 | 0.85 s | +0.05/+0.05 | 0.00 | +1.001 |
+| port SC0 slow | +0.58 @72.6 | 0.240 | 0.87 s | +0.05/+0.05 | +0.05 | +0.953 |
+| port SC1 slow | +0.58 @72.1 | 0.204 | 0.70 s | **+1.05**/+0.05 | **+1.05** | +0.942 |
+| port SC2 slow | +0.58 @72.7 | 0.151 | 0.55 s | **+2.15**/+0.05 | **+2.05** | +0.959 |
+
+Telem: original `/tmp/open-gtr2/evidence/am_diff/original/run{255,256,257}/telem.csv`; port
+`/tmp/open-gtr2/evidence/an2/scflick2_m_sc{0,1,2}/telem.csv`.
+
+Read (evidence-backed):
+- Original SC=1 is indistinguishable from SC=0 in both slow runs: bt L-R = 0.00 K at every offset,
+  neg-phase yaw/az/slip/wheel-decel identical (yaw +0.922 vs +0.913; az 3.98 vs 4.09). This holds
+  with ABS explicitly on (run257, ABS=2): still 0.00 K everywhere, even at reconstructed e=-0.25..-0.29
+  (slip +8..+9°) where RF1 L1 would give k~-0.03 and L2 k~-0.1..-0.23 for ~0.5 s.
+- Port SC1/SC2 under the same maneuver heat the left brakes by +1.05/+2.05 K (SC0: 0.00), repeatable
+  across Imola TC0 and Monza TC2. Yaw is unchanged by SC level on the port too — bt asymmetry is the
+  only SC observable, and the original does not produce it.
+- Conclusion: **GTR2 Stability Control=1 does not brake wheels asymmetrically (RF1 stability_k style)
+  in this regime, with or without ABS.** The port's current mapping (GTR2 SC=1 -> RF1 level 1 braking,
+  forced ABS=2) is therefore demonstrably different from the original here. No code change made this
+  step: possible mechanisms not excluded are a much larger dead zone / different e variables in GTR2,
+  throttle-floor-only intervention (coast input hides it; az shows no clear effect), or intervention
+  only in larger slides. Candidate fix for planner: in GTR2 mode map SC=1 -> no brake-k in aids_pass
+  (keeping the HUD display level), pending a large-slip/spin-regime test. `ORIG_ABS` harness env added
+  to `scripts/am_diff.sh` for the ABS=2 run.

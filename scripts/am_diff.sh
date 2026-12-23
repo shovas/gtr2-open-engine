@@ -787,6 +787,8 @@ if os.environ.get("ORIG_TC"):
     edits.append((re.compile(rb'\nThrottle Control="[^"]*"'), b'\nThrottle Control="' + os.environ["ORIG_TC"].encode() + b'"'))
 if os.environ.get("ORIG_SC"):
     edits.append((re.compile(rb'\nStability Control="[^"]*"'), b'\nStability Control="' + os.environ["ORIG_SC"].encode() + b'"'))
+if os.environ.get("ORIG_ABS"):
+    edits.append((re.compile(rb'\nAntilock Brakes="[^"]*"'), b'\nAntilock Brakes="' + os.environ["ORIG_ABS"].encode() + b'"'))
 if os.environ.get("ORIG_AI_FINISH") == "1":
     # cornering/AN2: let the AI take the car (key i) so a short race can FINISH and the results
     # file gets its standings section (the classes evidence).
