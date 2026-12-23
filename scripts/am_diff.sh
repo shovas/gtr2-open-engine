@@ -1310,6 +1310,15 @@ PYEOF
         done
         say "run $i: HUD tour done ($ORIG_HUD_TOUR Display Mode presses)"
       fi
+      # ORIG_HUD_KEYS="2,Up,Down,...": an arbitrary key sequence after the maneuver
+      # (xdotool names; the PLR binds: Toggle HUD = key 2, Menu Up/Down/Inc/Dec = arrows).
+      if [ -n "${ORIG_HUD_KEYS:-}" ]; then
+        for _k in $(printf '%s' "$ORIG_HUD_KEYS" | tr ',' ' '); do
+          orig_key "$_k" 0.15
+          sleep 1.35
+        done
+        say "run $i: HUD keys done ($ORIG_HUD_KEYS)"
+      fi
       say "run $i: corner sequence done (A from offset until the steer, Left ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
       sleep 4
       CORNER_ONSET_AUTO=1 CORNER_ONSET_GAP=7.5 CORNER_ONSET_LEAD=0.75 CORNER_HALFW=6.0 \
