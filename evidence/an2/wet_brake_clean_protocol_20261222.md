@@ -78,3 +78,11 @@ attempts: `Rain Amount=1.0`, `FRACE Weather=2`, forecast mode 4, forecast mode 0
 dry-spread brake times). The remaining lever would be the generation inputs (the GDB's
 Average Rain / Average Day Temp) with mode 4 - noted, not attempted. The original wet arm
 stays BLOCKED on this mechanism; the port-side wet/dry factor 1.124 stands on its own.
+- generation input (GDB `Average rain` 0.1 -> 1.0) with mode 4, run 218: 100->0 = **2.713 s**
+  (ambient still ~20 deg C). No wet effect.
+
+**Closed as BLOCKED (2026-12-22):** five attempts (Rain Amount, FRACE Weather=2, forecast mode
+4, forecast mode 0, GDB Average rain + mode 4) all give dry-spread brake times; the game
+regenerates its forecast at load, and the race-weekend flow ignores the PLR weather keys. The
+original wet arm needs a different route (driving the conditions UI, or a dedicated-server
+weather setting) and is recorded as blocked. The port wet/dry factor 1.124 stands alone.
