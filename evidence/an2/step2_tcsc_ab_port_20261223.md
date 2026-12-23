@@ -81,3 +81,9 @@ Original: `ORIG_AIDS_OFF=1 ORIG_SC=1 ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=30
 - orig242 (all aids off): n=19, v mean 34.68 km/h, slip -2.195°, R=8.642 m, path_g 1.094g, az 3.072.
 
 Read: orig SC=1 very close to all-off in this low-speed coast full-lock maneuver (R/slip/az within small delta). This maneuver does not strongly excite SC; a higher-speed or throttle-on oversteer case would be needed to discriminate SC1 vs SC2 mapping.
+
+## SC-exciting probe (port, throttle 0.5, steer 0.8, 25 km/h entry) — not a clean discriminator
+Maneuver: `cornerdrive=4,25,0.5,0.8,2.0,2,1,0.15,20.0`, aids off except SC.
+- SC2 (aid tc0 abs2 sc2...): 46.9->11.7 km/h collapse, hold done on dry. `/tmp/open-gtr2/evidence/an2/scprobe1/log.txt`.
+- SC0 (aid tc0 abs0 sc0...): 46.9->16.8 km/h collapse, hold done on dry. `/tmp/open-gtr2/evidence/an2/scprobe2/log.txt`.
+Both collapsed similarly on this point/maneuver; not a clean SC discriminator. A different point/maneuver or original-side matched run is needed.
