@@ -1797,6 +1797,12 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
     char t[32], u[32], line[96];
     float y = 16.0f * ky, xr = (sw - 330.0f) * kx, dy = 42.0f * ky;
     (void)sh;
+    /* top-left: the position cluster (the gaps need the standings and stay dashed) */
+    gtr2_cluster(8, y, 300.0f * kx, 42.0f, 3);
+    snprintf(line, sizeof(line), "POS %02d/%02d", race_place(), ai_count() + 1);
+    glview_text(16, y, o, line);
+    glview_text(16, y + dy, wh, "NEXT CAR   --:--.---");
+    glview_text(16, y + 2 * dy, wh, "PREV CAR   --:--.---");
     gtr2_time(t, sizeof(t), h->time_shown);
     gtr2_time(u, sizeof(u), h->prev_best);
     gtr2_cluster(xr, y, 320.0f * kx, 42.0f, 4);
