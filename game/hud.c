@@ -62,7 +62,7 @@ typedef struct Gtr2HudAssets {
     int count;
     GlTex motec_hud, motec_surround, pitmenu, pitboard;
     GlTex led_red, led_red00, led_red01, led_blue, led_blue00, led_blue01, led_yellow, led_yellow00, led_yellow01;
-    GlTex fnthmotl, fnthmots, fntpitmn;
+    HudFont font_l, font_s, font_pit;
 } Gtr2HudAssets;
 static Gtr2HudAssets g_gtr2;
 static char g_dirs[3][320]; /* loose files: game folder, track folder, VehiclesDir */
@@ -281,6 +281,23 @@ static int gtr2_asset(MasIndex *ix, const char *member, GlTex *out, int led) {
     return out->tex != 0;
 }
 
+/* One GTR2 font member (FNTHMOTL/FNTHMOTS/FNTPITMN) as a HudFont; 0 when the sheet does not parse. */
+static int gtr2_font(MasIndex *ix, const char *member, HudFont *f) {
+    uint8_t *data = 0;
+    size_t size = 0;
+    int ok;
+    memset(f, 0, sizeof(*f));
+    if (!mas_index_extract(ix, member, &data, &size)) return 0;
+    ok = font_build(f, member, data, size);
+    free(data);
+    return ok && f->tex != 0;
+}
+
+static void gtr2_font_free(HudFont *f) {
+    if (f->tex) glview_free_tex(f->tex);
+    memset(f, 0, sizeof(*f));
+}
+
 static void gtr2_assets_unload(void) {
     free_tex(&g_gtr2.motec_hud);
     free_tex(&g_gtr2.motec_surround);
@@ -295,9 +312,9 @@ static void gtr2_assets_unload(void) {
     free_tex(&g_gtr2.led_yellow);
     free_tex(&g_gtr2.led_yellow00);
     free_tex(&g_gtr2.led_yellow01);
-    free_tex(&g_gtr2.fnthmotl);
-    free_tex(&g_gtr2.fnthmots);
-    free_tex(&g_gtr2.fntpitmn);
+    gtr2_font_free(&g_gtr2.font_l);
+    gtr2_font_free(&g_gtr2.font_s);
+    gtr2_font_free(&g_gtr2.font_pit);
     memset(&g_gtr2, 0, sizeof(g_gtr2));
 }
 
@@ -327,19 +344,20 @@ static void gtr2_assets_load(const char *root) {
     }
     snprintf(path, sizeof(path), "%s/UIData/UIAssets.GTR", root);
     if (mas_index_open(&ui, path)) {
-        nu += gtr2_asset(&ui, "FNTHMOTL.TGA", &g_gtr2.fnthmotl, 0);
-        nu += gtr2_asset(&ui, "FNTHMOTS.TGA", &g_gtr2.fnthmots, 0);
-        nu += gtr2_asset(&ui, "FNTPITMN.TGA", &g_gtr2.fntpitmn, 0);
+        nu += gtr2_font(&ui, "FNTHMOTL.TGA", &g_gtr2.font_l);
+        nu += gtr2_font(&ui, "FNTHMOTS.TGA", &g_gtr2.font_s);
+        nu += gtr2_font(&ui, "FNTPITMN.TGA", &g_gtr2.font_pit);
         mas_index_free(&ui);
     }
     g_gtr2.count = ns + nu;
     if (g_gtr2.count > 0) {
         snprintf(line, sizeof(line),
                  "hud: GTR2 HUD assets %d (STEX %d: MOTECHUD %dx%d, SURROUND %dx%d, PITMENU %dx%d, PITBOARD %dx%d, LEDs; "
-                 "UIAssets %d: FNTHMOTL %dx%d, FNTHMOTS %dx%d, FNTPITMN %dx%d)",
+                 "UIAssets %d: FNTHMOTL %dx%d %d glyphs, FNTHMOTS %dx%d %d glyphs, FNTPITMN %dx%d %d glyphs)",
                  g_gtr2.count, ns, g_gtr2.motec_hud.w, g_gtr2.motec_hud.h, g_gtr2.motec_surround.w, g_gtr2.motec_surround.h,
-                 g_gtr2.pitmenu.w, g_gtr2.pitmenu.h, g_gtr2.pitboard.w, g_gtr2.pitboard.h, nu, g_gtr2.fnthmotl.w,
-                 g_gtr2.fnthmotl.h, g_gtr2.fnthmots.w, g_gtr2.fnthmots.h, g_gtr2.fntpitmn.w, g_gtr2.fntpitmn.h);
+                 g_gtr2.pitmenu.w, g_gtr2.pitmenu.h, g_gtr2.pitboard.w, g_gtr2.pitboard.h, nu, g_gtr2.font_l.tex_w,
+                 g_gtr2.font_l.tex_h, g_gtr2.font_l.glyphs, g_gtr2.font_s.tex_w, g_gtr2.font_s.tex_h, g_gtr2.font_s.glyphs,
+                 g_gtr2.font_pit.tex_w, g_gtr2.font_pit.tex_h, g_gtr2.font_pit.glyphs);
         glview_log(line);
     }
 }
@@ -1912,10 +1930,37 @@ static void gtr2_cluster(float x, float y, float w, float lh, int lines) {
 }
 
 /* A GTR2 LED bitmap when the install's STEX.GTR gave one, else the procedural coloured square. */
-static void gtr2_led(const GlTex *t, float x, float y, float s, unsigned fallback) {
-    if (t && t->tex) glview_draw_sub(t->tex, x, y, s, s, 0, 0, 1, 1, RGBA8(255, 255, 255, 255));
+static void gtr2_led(const GlTex *tex, float x, float y, float s, unsigned fallback) {
+    if (tex && tex->tex) glview_draw_sub(tex->tex, x, y, s, s, 0, 0, 1, 1, RGBA8(255, 255, 255, 255));
     else glview_rect(x, y, s, s, fallback);
 }
+
+/* Text through a GTR2 Motec/pit font (scale k: 1 = the 8x10 cell of glview_text) with the built-in
+   glview_text fallback when the font sheet is absent. right: x is the right edge. */
+static unsigned gtr2_argb(unsigned c) {
+    return (c & 0xFF00FF00u) | ((c & 0x00FF0000u) >> 16) | ((c & 0x000000FFu) << 16);
+}
+
+static float gtr2_text(const HudFont *f, float x, float y, unsigned color, float k, const char *s, int right) {
+    float sx = 8.0f * k, sy = 10.0f * k, w;
+    if (f && f->tex) {
+        sx = f->cell_w > 0 ? 8.0f * k / (float)f->cell_w : 8.0f * k;
+        sy = f->cell_h > 0 ? 10.0f * k / (float)f->cell_h : 10.0f * k;
+        w = text_w(f, s, sx);
+    } else {
+        size_t n = 0;
+        const char *p = s;
+        while (p && *p) { n++; p++; }
+        w = 8.0f * k * (float)n;
+    }
+    if (right) x -= w;
+    if (f && f->tex) text_draw(f, x, y, sx, sy, gtr2_argb(color), s);
+    else glview_text(x, y, color, s);
+    return w;
+}
+
+static float gtr2_nx(float v, float sw) { return v * sw / 1024.0f; }
+static float gtr2_ny(float v, float sh) { return v * sh / 1024.0f; }
 
 static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
     const unsigned o = RGBA8(255, 150, 0, 255), wh = RGBA8(230, 230, 230, 255);
@@ -2028,6 +2073,107 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
     if (h->up_rpm > 0 && h->rpm >= h->up_rpm) gtr2_led(&g_gtr2.led_red, xr + 8 + 144, yb + dy + 2, 12, red);
 }
 
+/* GTR2 superposition when the install's STEX.GTR gave MOTECHUD.DDS: the native 1024x1024 MoTeC/overlay
+   sheet stretched to the screen (as the original does: its 7 alpha panels map 1:1 to the screen
+   corners), with the dynamic values in the loaded Motec fonts. Missing any texture falls back to the
+   procedural gtr2_hud_draw above. */
+static void gtr2_hud_draw_native(const RaceHud *h, float sw, float sh) {
+    const unsigned o = RGBA8(255, 150, 0, 255), wh = RGBA8(230, 230, 230, 255), dim = RGBA8(110, 110, 110, 255);
+    const unsigned yel = RGBA8(255, 220, 0, 255), red = RGBA8(255, 60, 60, 255);
+    const int kph = settings_value("Speed Units", 1) > 0.5f;
+    const RaceStanding *st;
+    int i, me, n = standings(&st, &me);
+    char t[32], u[32], line[96];
+    me = watched_row(st, n, h->watched_ai);
+    /* MoTeC bezel under the sheet where it has alpha (bottom-right panel). */
+    if (g_gtr2.motec_surround.tex)
+        glview_draw_sub(g_gtr2.motec_surround.tex, gtr2_nx(657, sw), gtr2_ny(789, sh), gtr2_nx(366, sw), gtr2_ny(234, sh), 0, 0, 1, 1,
+                        RGBA8(255, 255, 255, 255));
+    glview_draw_sub(g_gtr2.motec_hud.tex, 0, 0, sw, sh, 0, 0, 1, 1, RGBA8(255, 255, 255, 255));
+    /* top-left POS (label baked in the sheet) */
+    snprintf(line, sizeof(line), "%02d/%02d", race_place(), n > 0 ? n : 1);
+    gtr2_text(&g_gtr2.font_l, gtr2_nx(130, sw), gtr2_ny(18, sh), o, 1.4f, line, 0);
+    /* next/prev name and gap (labels baked) */
+    for (i = -1; i <= 1; i += 2) {
+        int row = me + i;
+        char name[48] = "--------", gap[24];
+        str_copy(gap, sizeof(gap), i < 0 ? " -----" : " +----");
+        if (h->green && h->finish_status == 0 && row >= 0 && row < n && st[row].status == 0) {
+            float secs = 0;
+            int laps = 0;
+            name_colon(name, sizeof(name), st[row].name);
+            if (i < 0 ? race_gap(&st[row], &st[me], &secs, &laps) : race_gap(&st[me], &st[row], &secs, &laps)) {
+                if (laps > 0) snprintf(gap, sizeof(gap), " %c%d %s", i < 0 ? '-' : '+', laps, lang_tr(laps == 1 ? "LAP" : "LAPS"));
+                else fmt_gap(gap, sizeof(gap), i < 0 ? -fabsf(secs) : fabsf(secs));
+            }
+        }
+        snprintf(line, sizeof(line), "%s %s", name, gap);
+        gtr2_text(&g_gtr2.font_s, gtr2_nx(64, sw), gtr2_ny(i < 0 ? 68 : 99, sh), wh, 0.68f, line, 0);
+    }
+    /* top-right LAP time */
+    gtr2_clock(t, sizeof(t), h->time_shown);
+    snprintf(line, sizeof(line), "%02d/ %s", h->laps + 1, t);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(848, sw), gtr2_ny(18, sh), o, 0.8f, line, 0);
+    /* best / current / split values right-aligned in the second top-right panel */
+    {
+        float best = h->best_split[0];
+        for (i = 0; i < n && !(best > 0); i++) best = st[i].best;
+        gtr2_time(u, sizeof(u), best);
+    }
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(68, sh), wh, 0.85f, u, 1);
+    if (h->since_line < 15.0f && h->last_lap > 0) gtr2_time(u, sizeof(u), h->last_lap);
+    else gtr2_time(u, sizeof(u), h->timed ? h->lap_time : -1);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(101, sh), wh, 0.85f, u, 1);
+    str_copy(u, sizeof(u), "--:--.---");
+    {
+        int cur = h->sector;
+        if (h->timed && h->split_now[cur] > 0) {
+            float best = h->best_split[cur];
+            if (cur == 0 && best == h->split_now[0]) best = h->prev_best;
+            if (best > 0) fmt_gap(u, sizeof(u), h->split_now[cur] - best);
+        }
+    }
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(136, sh), wh, 0.85f, u, 1);
+    /* bottom-left: fuel value, pit/warnings, LEDs */
+    fuel_text(t, sizeof(t), h);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(56, sw), gtr2_ny(889, sh), o, 0.8f, t, 0);
+    {
+        float x = gtr2_nx(16, sw), y = gtr2_ny(916, sh);
+        if (h->pit_state != 0 || h->penalty != 0) { gtr2_text(&g_gtr2.font_s, x, y, yel, 0.72f, "PIT", 0); x += gtr2_nx(34, sw); }
+        if (h->fuel_low) { gtr2_text(&g_gtr2.font_s, x, y, red, 0.72f, "FUEL LOW", 0); x += gtr2_nx(54, sw); }
+        if (h->overheat) { gtr2_text(&g_gtr2.font_s, x, y, red, 0.72f, "TEMP", 0); x += gtr2_nx(34, sw); }
+        if (h->yellow_lit) gtr2_led(&g_gtr2.led_yellow, gtr2_nx(206, sw), gtr2_ny(888, sh), gtr2_nx(9, sw), yel);
+    }
+    /* 8 assist LEDs over the baked icon row (two rows fallback: this sheet lays them in one row) */
+    {
+        static const int k_aid[8] = {PHYS_AID_STEERING, PHYS_AID_BRAKING, PHYS_AID_STABILITY, PHYS_AID_SPIN,
+                                     PHYS_AID_INVULNERABLE, PHYS_AID_SHIFT, PHYS_AID_TC, PHYS_AID_ABS};
+        for (i = 0; i < 8; i++) {
+            if (phys_aid_level(k_aid[i]) > 0)
+                gtr2_led(&g_gtr2.led_red, gtr2_nx(20.0f + 29.3f * (float)i, sw), gtr2_ny(955, sh), gtr2_nx(6, sw), red);
+        }
+    }
+    /* bottom-right MoTeC speed / gear / RPM over the dial */
+    snprintf(line, sizeof(line), "%ld %s", lrintf(fabsf(h->speed) * (kph ? 3.6f : 2.2369363f)), kph ? "KPH" : "MPH");
+    gtr2_text(&g_gtr2.font_l, gtr2_nx(880, sw), gtr2_ny(918, sh), wh, 0.32f, line, 0);
+    gtr2_gear(t, sizeof(t), h->gear);
+    gtr2_text(&g_gtr2.font_l, gtr2_nx(730, sw), gtr2_ny(808, sh), o, 0.55f, t, 0);
+    snprintf(line, sizeof(line), "RPM %ld", lrintf(h->rpm));
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(780, sw), gtr2_ny(990, sh), wh, 0.8f, line, 0);
+    if (h->up_rpm > 0 && h->rpm >= h->up_rpm) gtr2_led(&g_gtr2.led_red, gtr2_nx(690, sw), gtr2_ny(800, sh), gtr2_nx(10, sw), red);
+    /* Pit menu sheet while in the pit lane / serviced; pit board when a stop is requested. */
+    if (h->pit_state >= 2 && g_gtr2.pitmenu.tex) {
+        glview_draw_sub(g_gtr2.pitmenu.tex, 0, 0, sw, sh, 0, 0, 1, 1, RGBA8(255, 255, 255, 255));
+        snprintf(line, sizeof(line), "PIT %d", h->pit_state);
+        gtr2_text(&g_gtr2.font_pit, gtr2_nx(40, sw), gtr2_ny(40, sh), wh, 1.2f, line, 0);
+    } else if (h->pit_state == 1 && g_gtr2.pitboard.tex) {
+        glview_draw_sub(g_gtr2.pitboard.tex, gtr2_nx(760, sw), gtr2_ny(200, sh), gtr2_nx(256, sw), gtr2_ny(289, sh), 0, 0, 1, 1,
+                        RGBA8(255, 255, 255, 255));
+        gtr2_text(&g_gtr2.font_pit, gtr2_nx(780, sw), gtr2_ny(220, sh), wh, 1.0f, "PIT", 0);
+    }
+    (void)dim;
+}
+
 /* GTR2 Mode 2, the Minimal HUD (PLR HUD="2"): one compact dark box in the bottom corner chosen
    by Minimal HUD Position (0 left, 1 centre, 2 right), showing the gear, speed and RPM bar
    (original capture: evidence/an2/gtr2_hud_gap_20261222.md, run245_hudtoggle_1/4.png). */
@@ -2040,11 +2186,11 @@ static void gtr2_hud_draw_minimal(const RaceHud *h, float sw, float sh) {
     x = pos == 0 ? 12.0f : pos == 1 ? 0.5f * (sw - w) : sw - w - 12.0f;
     glview_rect(x, y, w, ht, RGBA8(0, 0, 0, 175));
     gtr2_gear(t, sizeof(t), h->gear);
-    glview_text(x + 12, y + 8, o, t);
+    gtr2_text(&g_gtr2.font_l, x + 12, y + 6, o, 1.5f, t, 0);
     snprintf(line, sizeof(line), "%ld %s", lrintf(fabsf(h->speed) * (kph ? 3.6f : 2.2369363f)), kph ? "KPH" : "MPH");
-    glview_text(x + 52, y + 8, o, line);
+    gtr2_text(&g_gtr2.font_s, x + 52, y + 8, o, 1.0f, line, 0);
     snprintf(line, sizeof(line), "RPM %ld", lrintf(h->rpm));
-    glview_text(x + 12, y + 30, wh, line);
+    gtr2_text(&g_gtr2.font_s, x + 12, y + 30, wh, 1.0f, line, 0);
     if (h->full_rpm > 0) {
         f = h->rpm / h->full_rpm;
         if (f < 0) f = 0;
@@ -2089,6 +2235,7 @@ void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float 
                 if (visible && hud != 0) {
                     race_hud_car(race_follow_ai(), &h);
                     if (hud == 2) gtr2_hud_draw_minimal(&h, screen_w, screen_h);
+                    else if (g_gtr2.motec_hud.tex) gtr2_hud_draw_native(&h, screen_w, screen_h);
                     else gtr2_hud_draw(&h, screen_w, screen_h);
                 }
             }

@@ -210,3 +210,26 @@ the new anchors still needs a visual frame check - the model cannot read images.
   restored after); make sure trap uses absolute project paths if cwd changes (it left a lock once
   when trap ran after cd to scratch; cleared manually). (tested)
 - Still open: Slice 2b draw native MoTeC/pit art + fonts over the procedural layout.
+
+## Update 2026-12-23g — Slice 2b native MOTECHUD + Motec fonts drawing with procedural fallback
+
+- `MOTECHUD.DDS` is a 1024x1024 alpha atlas whose 7 panels map at (x*sw/1024, y*sh/1024) to the
+  original run245 screen HUD boxes (measured): TL (8,10)-(189,56)+(8,64)-(189,126), TR
+  (770,11)-(1013,56)+(770,64)-(1013,160), BL (10,883)-(252,944)+(10,951)-(252,1012), BR
+  (657,789)-(1023,1023). Baked labels POS/BEST LAP/SPLIT GAP/SPEED/MoTeC; dynamic values must be
+  drawn over. (tested by overlay/geometry + OCR)
+- `game/hud.c`: `FNTHMOTL/FNTHMOTS/FNTPITMN` now built as `HudFont` via `font_build` (60/220/224
+  glyphs); `gtr2_text()` draws through them (8*k x 10*k cells) with `glview_text` fallback;
+  `gtr2_hud_draw_native()` draws MOTEC_SURROUND under BR + MOTECHUD full-screen + dynamic POS,
+  NEXT/PREV, LAP, BEST/CURRENT/SPLIT, fuel/flags, 8 assist LEDs, speed/gear/RPM/shift LED; pit
+  branch draws PITMENU (pit_state>=2) / PITBOARD (pit_state==1) + FNTPITMN (not yet exercised).
+  `hud_frame` chooses native when `g_gtr2.motec_hud.tex`, else procedural `gtr2_hud_draw`.
+  Minimal box uses Motec font_l/font_s with fallback. (tested)
+- Capture `hud_slice2b` (assets loaded): log `GTR2 HUD assets 16 (... FNTHMOTL 60 glyphs, FNTHMOTS
+  220, FNTPITMN 224)`; checker pos=2 PASS (Full TL/TR/BL/BR 13.503/12.700/9.119/19.962 centre
+  0.124; Minimal box 21.035 other corners 0.029-0.053). Use timeout >=220s for the capture after
+  font build (120 s killed the fixed-step run at t=19). Fallback `hud_slice2b_fallback` (archives
+  hidden in scratch copy, restored): no asset log; PASS (Full 15.886/11.106/9.505/12.416 centre
+  0.061; box 17.802). Evidence: `evidence/an2/hud_slice2b_native_draw_20261223.md`.
+- Caveat: dynamic text positions over MOTECHUD are approximate from bbox/OCR; needs visual review
+  of `hud_slice2b/shot_00.png` (scratch) and pit branches.
