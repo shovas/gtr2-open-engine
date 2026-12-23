@@ -2,6 +2,7 @@
 
 2026-12-22. Read when working `game/hud.c`'s GTR2 overlay, its toggle, or HUD capture
 comparisons. Details: `evidence/an2/gtr2_hud_gap_20261222.md`,
+`evidence/an2/gtr2_hud_manual_spec_20261222.md` (GTR2 manual HUD spec + gap table),
 `evidence/an2/planner_review_20261222c.md` §4.
 
 - **The first slice exists**: when the RF1 HUD assets fail to load (`!g_loaded`, the
@@ -47,3 +48,28 @@ comparisons. Details: `evidence/an2/gtr2_hud_gap_20261222.md`,
 - **Port-side page test result is NOT GTR2 page evidence:** Display Mode/Menu keys still
   produced no page change on the original; the four captures stand. Fix the default PC
   HUD on and the visible layout first.
+
+
+## Update 2026-12-22d — PC default fixed; RF1 pages are not GTR2 HUD
+
+- **PC default fixed** (`8744e86`): `port.c` row is now `{"~GTR2 HUD", 1.0f, NAN, 1.0f}`;
+  the fallback is on by default on PC (verified fallback `on=1`, page 0->1->2 with
+  `cmd=Display_Mode`). The profile-path fixture issue remains true for runs that try to
+  override via `rfvita_options.ini` (must be `UserData/Shovas/`); `cartool_on()` is 0.
+- **GTR2 HUD is one composite overlay, no MFD pages.** The GTR2 manual "Understanding
+  the HUD" lists A Position, B Next Car, C Previous Car, D Lap, E Best Lap, F Current
+  Lap, G Split Lap, H Low Fuel, I High Engine Temp, J Pit Indicator, K Speedometer,
+  L Tachometer, M Gear, N Shift Light, and 8 Assists (Steering, Braking, Stability, Spin
+  Recovery, Damage, Shifting, Traction Control, ABS; disabled greyed). Spacebar is
+  "LCD Mode" (dashboard LCD), not an overlay page key. Original captures showed no
+  page change. Therefore the worker's RF1 7-page renderer in the fallback (aef0c05,
+  c166808, b174d71) is **not GTR2 behaviour** - remove/gate it; keep RF1 pages for RF1
+  content only. (observed: manual `/home/agentshare/simwiki-files/gtr2-manual.txt`
+  lines 188-200, 728-760 + captures)
+- **Fill real values from existing helpers:** NEXT/PREV gaps from `standings()` +
+  `race_gap()`/`fmt_gap`; BEST from best split/`race_best_lap`; CURRENT with the 15 s
+  after-line rule; SPLIT gap from `split_now` vs best; LAP = `LAP %02d/` + session time
+  (capture `LAP 01/ 0:09:47`); fuel via `fuel_text()` (`litres/laps`, capture
+  `FUEL 49.9/22`); PIT lit if `pit_state` or `penalty`; low-fuel `fuel_low`; overheat
+  `overheat`; yellow `yellow_lit`; speed/gear/RPM + shift light at `up_rpm`; 8 aid
+  indicators. Details/gap table: `evidence/an2/gtr2_hud_manual_spec_20261222.md`.
