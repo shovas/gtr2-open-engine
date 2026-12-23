@@ -53,3 +53,21 @@ Read:
 - Radius gap persists aids-off: orig 9.02 m vs port 9.66-9.68 m (+7.1-7.4%, port wider), consistent with the earlier aids-on low-speed pair (~+8.3%). Port repeats tight (9.683 vs 9.659 m).
 - Slip NOT directly comparable: original window is faster (mean 27.2 km/h, path_g 0.64g) than port (~21-22 km/h, path_g 0.36-0.41g); higher speed/load increases slip. A speed-matched comparison is still needed before attributing the slip delta.
 - Both runs aids-off confirmed (tc0 abs0 sc0 ol0 sh0 bh0 on port; PLR 0 on original).
+
+## Speed-matched Arm 1B comparison (orig241 vs port lowg_noaid1_v27)
+
+Port speed-matched run: `lowg_noaid1_v27` (same as lowg_noaid1 but `cornerdrive=4,20,0.0,1.0,1.5,2,1,0.15,6.5`, entry 20 km/h asked) to overlap orig241's 24-30 km/h window. Telem: `/tmp/open-gtr2/evidence/an2/lowg_noaid1_v27/telem.csv`.
+
+Kasa circle, |steer|>=0.9, dry:
+
+| window | side | n | v mean | R (m, rms) | slip mean | path_g |
+|---|---|---:|---:|---:|---:|---:|
+| 24-28 km/h | orig241 | 11 | 25.84 km/h | 9.097 (0.002) | -4.044° | 0.578g |
+| 24-28 km/h | port_v27 | 11 | 26.06 km/h | 9.557 (0.001) | -5.619° | 0.559g |
+| 26-30 km/h | orig241 | 10 | 27.90 km/h | 8.919 (0.003) | -3.743° | 0.687g |
+| 26-30 km/h | port_v27 | 10 | 27.70 km/h | 9.122 (0.003) | -5.565° | 0.662g |
+
+Read (speed-matched, aids-off, low-speed, full-lock right, coast):
+- Radius gap remains: port wider by +5.1% (24-28) / +2.3% (26-30). Consistent direction with earlier aids-on pair.
+- Slip gap remains at matched speed: port ~1.58° (24-28) / 1.82° (26-30) more negative than original. This is not explained by speed/load (v matched within 0.2 km/h, path_g similar).
+- Confounds still present: different entry/ramp history (orig steered at 19.3 km/h from 15 km/h ask; port at 20 km/h ask), n=1 each side, no force/circle force decomposition. But the speed confound from the previous comparison is removed.
