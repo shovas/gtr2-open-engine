@@ -10,4 +10,5 @@ instructions - check them against the code or data before relying on them.
 | [cornering-comparison.md](cornering-comparison.md) | working the AM2 cornering row, the original corner harness, or comparing lateral g/slip |
 | [weather-forcing.md](weather-forcing.md) | forcing rain/wet on the original GTR2 (wet brake, AO4 wet comparisons) |
 | [gtr2-hud-fallback.md](gtr2-hud-fallback.md) | working the GTR2 HUD fallback, its toggle/profile fixture, or HUD capture comparisons |
+| [blockers.md](blockers.md) | before declaring anything blocked, or when picking the next unblocked task (full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md`) |
 | [runtime-runs.md](runtime-runs.md) | starting any Wine game run (port or original) |

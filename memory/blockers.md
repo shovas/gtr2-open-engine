@@ -1,0 +1,60 @@
+# Active Blockers & Unblocking Candidates
+
+2026-12-23. Read before declaring anything blocked, or when picking the next unblocked task.
+Full playbook with file/line citations and fallbacks: `docs/BLOCKER_UNBLOCKING_PLAN.md`.
+
+## Four "blockers" already busted (verified 2026-12-23)
+
+- **M6 / AO3 MSVC toolchain "absent here" (`docs/MISSION.md`) — FALSE (tested):** BOTH
+  `$HOME/opt/msvc/VC/Tools/MSVC/14.52.37025` and `${TMPDIR:-/tmp}/open-gtr2/vs2010` +
+  `sdk7-x64lib-full` + `glslangpkg` ARE present on this host. Unblock: forbid `$ZINC` glslang
+  stub fallback in `scripts/build_pc_msvc_full.sh`, add `offsetof(glslang_input_t, code)==24`
+  assert, pin header+DLL SHA-256 + `/showIncludes`, run cold empty-cache build under Wine → close M6.
+- **AQ1 GPLv2 `game/jca_tables_gpl2.c` in MPL-2.0 engine — ELIMINABLE (tested):** Full scan of
+  all **3,985 files in `GTR2Steam`** found **0 JCA-encrypted files (`0xFFFFB10F`)** (JCA is
+  Race 07 / GTR Evo, not retail GTR2; single call site `game/fsutil.c:318`). Unblock: default
+  `RFV_ENABLE_JCA=OFF` → 100% pure MPL-2.0 `rfpc.exe` with zero retail GTR2 impact (optional
+  separate `jca_decrypt.dll` or opt-in flag for Race 07 / encrypted mods).
+- **Original GTR2 wet weather forcing (AO4 / wet brake) — FALSE BLOCKER (tested):** Run 217
+  (`mode=0`) DID read `UserData/Log/weather.txt` (`ambient/track 21.2/30.3 °C` vs dry `20.0/26.8`),
+  but used fractions (`0.97`) instead of percentages (`98.00`). Unblock: commit percent-unit
+  generator + backup/restore in `scripts/am_diff.sh` (`mode=0`, all 8 blocks, `Conditions=98.00`,
+  wetness `100.00`), run IDs `250+`; fallback: `chmod 444` seed or UI Conditions slider.
+- **Driving School (`MISS`, Row 13) — PLAIN ASCII FORMAT (tested):** Both `*.dst` and
+  `<Track>/*.ds` (e.g. `Anderstorp/A1_Level 1.ds`) are plain ASCII key-value files containing
+  track/car/setup/weather/thresholds AND the full instructor ghost path (`Pos`/`Perp`/`Ori`/
+  `Time`/`Gear`/`Speed`/`Pedals`). Unblock: Slice 1 clean-room `.dst`/`.ds` parser + ghost
+  polyline renderer; Slice 2 inspect `.DSI` via AL1 only for optional extras.
+
+## Active technical & operational unblocks (priority order)
+
+1. **CI broken (`a3bab4a`) + cornering Aids-OFF gap (`cm46/47`) + SC probes (`474a553`):**
+   - `python3 tools/gen_physrp.py --check` FAILS (`game/physrp_names.h:32` hand-edited out of
+     order). Unify `g_gtr2_aids` → `g_gtr2_mode`, set GTR2 default `MinSpeed=8.0f` in
+     `game/physics_files.c:1104,1150` (RF1 stays `13.0f`), fix `game/race.c:1539` (`top=2`) &
+     `game/settings.c:89` (`k_aid3`), propagate to `game/netreplay.c`, run
+     `python3 -I tools/gen_physrp.py` + `./scripts/ci_preflight.sh --mode quick`. (tested)
+   - Controllable SC test (ONLY after `MinSpeed=8.0f` if needed): wide straight `75–85 km/h` →
+     **`throttle=0.0` (coast)** → `steer +0.6` (`0.35 s`) → snap `-0.8` (`0.8 s`) so `stability_k`
+     terms add (`|e|≈0.18–0.25 >> 0.08 rad`) without power-spin. (inferred from code)
+2. **HUD Slice 1B blind captures (`hudoverlay3`/`hudmulticar6`):**
+   - `run245` already visually solved (`1 Full → 2 Minimal bottom-right box → 0 Off → 1 Full`;
+     Assist #5 = Shield/`Invulnerability`). Set `Allow HUD in cockpit="1"` (or nose/chase view)
+     for captures; add deterministic corner-diff Python checker (Mode 1/2 vs Mode 0 on static frame)
+     so worker never blocks on image inspection. (tested)
+3. **AO5 Imola visual defects + AL2 GPU matrix:**
+   - 4-point triage (`planner_review_20261223b.md` §4): black sky (`~Sky After The Scene` / depth),
+     black road asphalt (`gmtsurvey` multi-stage binding), grey/skeletal AI cars (per-AI `.GTR`
+     mount + alpha sort), windscreen/start-light blend. Run 1 NVIDIA Vulkan vs llvmpipe pass (AL2)
+     to separate shader bugs from software ICD. (observed)
+4. **AO6 MSVC video (`bink_none`):** `game/bink.c` uses only FFmpeg's C API (`avformat-61.dll`,
+   `avcodec-61.dll`, `avutil-59.dll` already built by Zig). Unblock: runtime `LoadLibraryA` +
+   `GetProcAddress` loader (zero `.lib` needed, graceful fallback) or `lib.exe /def:` import libs.
+   (tested: `bink.c` + `cmake/ffmpeg.cmake`)
+5. **AP1/AP2 32-bit plugins (`BLK`, Row 21) & native Linux telemetry:**
+   - 4-tier strategy: (1) optional file-backed `plat_telem_map` (`Z:/dev/shm/...`) for native Linux
+     readers alongside `$rFactorShared$`; (2) 64-bit native `InternalsPluginV03` ABI (`Plugins64/`);
+     (3) optional out-of-process 32-bit WoW64 bridge `rf_plugin_host32.exe` for callback-only legacy
+     plugins; (4) absorb CCGEP player features natively, mark x86 memory hooks out-of-scope.
+6. **Irreducible external (keep untouched):** Native Windows GUI certification (`Gate 4`/`U1–U3`),
+   physical FFB wheel hardware, GitHub account (`R8`), two-PC WAN MP, tagging.
