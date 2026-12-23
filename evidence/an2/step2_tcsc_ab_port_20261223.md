@@ -32,8 +32,8 @@ Same maneuver as Arm 1A dry-window (30 km/h entry, coast, full lock right, hold 
 
 Result (directional): SC2 produced a strong deceleration event at ~t=13.58 (speed collapsed to 6.4 km/h, lon -2.38 g) not seen in SC1 (30.7 km/h at similar time). Consistent with port SC2 being more aggressive than SC1 (planner notes SC1 zone 0.08 / SC2 zone 0.04). Not a clean original-matched verification; ABS confound; n=1.
 
-## SC rerun (cm50_sc1b/cm51_sc2b)
-Reran with both "Antilock Brakes" and "Anti-lock Brakes" keys set to 0; log still showed `abs2` (source of ABS-on unknown; same PLR source gave abs0 in cm46). Result unchanged: SC2 strong decel at ~t=13.58 (6.4 km/h, lon -2.38 g) vs SC1 (32.8 km/h, lon -0.21 g). Confound remains.
+## SC rerun (cm50_sc1b/cm51_sc2b) and ABS confound explained
+Reran with both "Antilock Brakes" and "Anti-lock Brakes" keys set to 0; log still showed `abs2`. Cause (code): `game/physics_drivetrain.c` forces `lv[ABS]=2` when `Stability Control` or `Braking` aid is on (`if (lv[PHYS_AID_STABILITY] || lv[PHYS_AID_BRAKING]) lv[PHYS_AID_ABS] = 2;`). So SC1/SC2 runs necessarily have ABS=2; cm46 (all off) had abs0. The ABS=2 confound is constant across SC1 vs SC2, but means the comparison is SC difference under forced-ABS, not pure SC isolation.
 
 ## Toggle HUD / mode-2 original verification (BLOCKED - manual step needed)
 No am_diff harness path sends original GTR2 `Control - Toggle HUD` (DIK_2, key `2`, PLR `(0,3)`) during a drive or captures before/after HUD mode. Manual step needed: run original GTR2 (GTR2.exe) on the 4Imol/996 GT3 profile, enter a session, press key `2` repeatedly and record whether HUD cycles `none -> full -> minimal -> none` (and capture frames for each). This is the only way to original-verify the HUD enum/mode-2 semantics.
