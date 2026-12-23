@@ -163,3 +163,24 @@ Read:
   (|pv| is slip-point speed, ~0 rolling) — not usable for alpha instrumentation here; a temporary
   cornerdrive `wslip` log field was tried on cm46e/lowg_v27e and reverted.
   Telem: `/tmp/open-gtr2/evidence/an2/cm46e/`, `lowg_v27e/`.
+
+## Rack-gain trial (2026-12-23): GTR2-only x1.03 kept
+
+Geometry diag (temporary load_note, reverted): G=0.06681 both sides, A=0.17098, B=+-0.02642
+(B/A=+-0.155), lmax=0.4014 rad (23°). Exact-geometry solve vs logged wheel angles is consistent
+with a ~4% delivery shortfall at full lock; logged angles print at 0.01 rad resolution.
+
+Trial (GTR2 mode only in `mb_rack_gains`): x1.04 first — Arm1A R 8.822 (orig243 8.894) but lowg
+overshot (R 8.811 vs orig241 9.097; delta implied 14.78 vs 14.46). Recalibrated to x1.03:
+- Arm1A (`cm46g`, 30-40 km/h): R=8.898 m vs orig243 8.894 m; delta implied 14.56° vs 14.58°;
+  log wheel 0.24/0.26 rad. Pre-fix: R 9.201 m, delta 14.06°.
+- Lowg (`lowg_v27g`, 24-28 km/h): R=8.738 m vs orig241 9.097 m (transient window variance is
+  ±0.4 m between repeats); latF/loadF -0.583 vs orig -0.601, latR/loadR -0.556 vs -0.543 (both
+  within ~3% of original, vs pre-fix latF/loadF -0.546).
+- Remaining Arm1A force gap (latTot/loadTot -0.947 vs orig -1.045) tracks the window speed
+  difference (port v=9.27 vs orig 9.68 m/s; v²/R ratio 0.916 ≈ force ratio 0.906) — entry-history
+  speed, not a further gain error.
+
+Decision: keep x1.03 in GTR2 mode (`game/physics_mb_setup.c`). RF1 paths unchanged by construction
+(`g_gtr2_mode=0` on the RF1 root); RF1 quick smoke PASS (`toban_form06`, crash_per_km=0.00).
+Telem: `/tmp/open-gtr2/evidence/an2/cm46f|cm46g|lowg_v27f|lowg_v27g/`, diag `rackdiag/`.

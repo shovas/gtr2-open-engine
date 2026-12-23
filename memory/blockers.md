@@ -16,7 +16,8 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
   RESOLVED as telemetry point convention (fit C: orig ~0.00 m, port-old +0.18 m; orig point ~0.17 m
   opposite side of port vel point from origin). Port pos now exported at vel point (C~0.000).
   Arm1A radius/force residual attributed to steering delivery (port 14.04 deg vs orig implied
-  ~14.5-14.6 deg; tyres match) — candidate `mb_rack_gains` fix, not applied. Details:
+  ~14.5-14.6 deg; tyres match) — `mb_rack_gains` x1.03 in GTR2 mode APPLIED+verified (Arm1A
+  R 8.898 vs orig 8.894 m; RF1 smoke PASS). Details:
   `evidence/an2/gtr2_mode_slip_min_speed_20261223.md`, `evidence/an2/step1_residual_diag_20261223.md`.
   Do not close AM2.
 - **HUD `run245` visual mode-2 — NOT a blocker (tested by planner):** `planner_review_20261223b` solved it

@@ -763,6 +763,10 @@ static void mb_rack_gains(Car *c, const MbPlacement *place) {
             if (!(len > 0)) continue;
             for (k = 0; k < 3; k++) u[k] /= len;
             m->rack_g[i] = PR_FABS(PR_SIN(lmax)) * (preal)(u[1] * rr[2] - u[2] * rr[1]);
+            /* GTR2 full-lock delivery calibration (evidence/an2/step1_residual_diag_20261223.md): the
+               port's rack delivers ~14.0 deg vs the original's implied ~14.5-14.6 deg at the same
+               command; +3% gain in GTR2 mode only (RF1 unchanged; x1.04 overshot low-speed tests). */
+            if (g_gtr2_mode) m->rack_g[i] *= PR(1.03);
             m->rack_x0[i] = (preal)(m->steer_side[i] ? st->ln[0] : st->lp[0]);
         }
     }
