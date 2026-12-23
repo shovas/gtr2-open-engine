@@ -71,3 +71,21 @@ Read (speed-matched, aids-off, low-speed, full-lock right, coast):
 - Radius gap remains: port wider by +5.1% (24-28) / +2.3% (26-30). Consistent direction with earlier aids-on pair.
 - Slip gap remains at matched speed: port ~1.58° (24-28) / 1.82° (26-30) more negative than original. This is not explained by speed/load (v matched within 0.2 km/h, path_g similar).
 - Confounds still present: different entry/ramp history (orig steered at 19.3 km/h from 15 km/h ask; port at 20 km/h ask), n=1 each side, no force/circle force decomposition. But the speed confound from the previous comparison is removed.
+
+## Arm 1A dry-window aids-off matched pair (run 242 vs cm46) — VALID
+
+Maneuver (both): 4Imol, 03064_NGT_PORSCHE_GT3.car, aids off (tc0 abs0 sc0 ol0 sh0 bh0), 30 km/h entry, throttle 0 after entry (coast), full-lock right steer (ramp 0.15), hold 2s, offpath 20m (dry-only in effect: both stayed surf 0 and ended "hold done").
+
+Original: run 242 `ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=30 ORIG_CORNER_HOLD=2 ORIG_CORNER_COAST=1 ORIG_CORNER_KEY=right ORIG_AIDS_OFF=1 ... --start 242` (exit 0). Steer at 32.4 km/h. Telem: `/tmp/open-gtr2/evidence/am_diff/original/run242/telem.csv` (276 rows, 26 full-lock dry).
+Port: cm46 `cornerdrive=4,30,0.0,1.0,2.0,2,1,0.15,20.0`. Telem/log: `/tmp/open-gtr2/evidence/an2/cm46/`.
+
+Kasa circle, |steer|>=0.9, dry:
+
+| window | side | n | v mean | R (m, rms) | slip mean | path_g |
+|---|---:|---:|---:|---:|---:|---:|
+| 30-40 km/h | orig242 | 19 | 34.68 km/h | 8.642 (0.003) | -2.195° | 1.094g |
+| 30-40 km/h | cm46 port | 17 | 34.16 km/h | 9.280 (0.002) | -5.118° | 0.989g |
+| 35-42 km/h | orig242 | 13 | 38.38 km/h | 9.179 (0.006) | -1.384° | 1.262g |
+| 35-42 km/h | cm46 port | 6 | 36.54 km/h | 9.716 (0.001) | -4.805° | 1.081g |
+
+Read (matched speed 30-40 km/h, dry, aids-off, full lock, coast): port radius +7.4% wider (9.28 vs 8.64 m) and slip 2.92° more negative (-5.12° vs -2.20°), with near-identical speed (34.16 vs 34.68 km/h). Direction consistent with Arm 1B (port wider, more negative slip) and with aids-on low-speed pair. Confounds: n=1 per side, different entry history, no force decomposition. The full-run cm46 mean is polluted by end-of-hold coast-to-stop (speed->0); binned windows above avoid that.
