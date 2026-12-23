@@ -1846,6 +1846,17 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
             snprintf(line, sizeof(line), "%s %s", t.line[i].label, t.line[i].value);
             glview_text(24, y + (5 + i) * dy + 8, RGBA8(230, 230, 230, 255), line);
         }
+        /* Page 1: the standings window's rows (place name value), the watched car highlighted. */
+        for (i = 0; i < t.rows && i < 5; i++) {
+            snprintf(line, sizeof(line), "%s %s %s", t.row[i].place, t.row[i].name, t.row[i].value);
+            glview_text(24, y + (5 + i) * dy + 8, t.row[i].watched ? o : RGBA8(230, 230, 230, 255), line);
+        }
+        /* Page 4: the aid icons as their tint squares, in the icons' order. */
+        if (g_page == 4) {
+            for (i = 0; i < 12; i++) {
+                glview_rect(24 + (float)i * 18, y + 5 * dy + 8, 14, 14, t.aid_tint[i]);
+            }
+        }
     }
 }
 
