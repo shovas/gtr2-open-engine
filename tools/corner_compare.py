@@ -104,7 +104,7 @@ def stats(vals):
     return n, m, sd
 
 
-def main(paths, vmin, vmax, steer_min, hold, bin_by, lag, use_circle):
+def main(paths, vmin, vmax, steer_min, hold, bin_by, lag, use_circle, understeer):
     series = {}
     for path in paths:
         name = path.split('/')[-2] if '/' in path else path
@@ -123,7 +123,7 @@ def main(paths, vmin, vmax, steer_min, hold, bin_by, lag, use_circle):
             k = kin(pts, j)
             if k:
                 sel.append({'et': p['et'], 'v': p['v'], 'steer': p['steer'], 'ax': p['ax'],
-                            'path_g': k['path_g'], 'lat': k['lat_signed'], 'slip': p['slip']})
+                            'path_g': k['path_g'], 'lat': k['lat_signed'], 'kappa': k['k'], 'slip': p['slip']})
         series[name] = sel
         st = stats([p['ax'] for p in sel])
         sp = stats([p['path_g'] for p in sel])
@@ -140,6 +140,20 @@ def main(paths, vmin, vmax, steer_min, hold, bin_by, lag, use_circle):
             if c:
                 v = sum(p['v'] for p in sel) / len(sel)
                 print(f"  circle: n={len(arc)} R={c[2]:.2f} m (rms {c[3]:.4f}) path_g={v * v / c[2] / 9.81:.3f} g")
+        if understeer:
+            # delta/|kappa| = L + K v^2 (delta = |steer| x the logged rack 0.215 rad):
+            # the slope K is the understeer gradient, the intercept L the wheelbase.
+            q = [(abs(p['steer']) * 0.215 / abs(p['kappa']), p['v'] * p['v']) for p in sel
+                 if abs(p['kappa']) > 1e-4 and 0.15 <= abs(p['steer']) <= 0.8]
+            q = [(y, x) for y, x in q if y < 300]
+            n = len(q)
+            if n >= 5:
+                sx = sum(x for _, x in q); sy = sum(y for y, _ in q)
+                sxx = sum(x * x for _, x in q); sxy = sum(x * y for x, y in q)
+                den = n * sxx - sx * sx
+                if abs(den) > 1e-12:
+                    K = (n * sxy - sx * sy) / den
+                    print(f"  understeer: n={n} K={K:.4g} rad/(m/s2) L={(sy - K * sx) / n:.2f} m")
         sl = [p['slip'] for p in sel if p['slip'] is not None]
         if sl:
             print(f"  slip: mean {sum(sl) / len(sl):+.1f} deg (n={len(sl)}, {min(sl):+.1f}..{max(sl):+.1f})")
@@ -184,7 +198,7 @@ def main(paths, vmin, vmax, steer_min, hold, bin_by, lag, use_circle):
 
 
 if __name__ == '__main__':
-    vmin, vmax, steer_min, hold, bin_by, lag, use_circle = 55.0, 1000.0, 0.0, 3.0, 'speed', False, False
+    vmin, vmax, steer_min, hold, bin_by, lag, use_circle, understeer = 55.0, 1000.0, 0.0, 3.0, 'speed', False, False, False
     args = sys.argv[1:]
     while args and args[0].startswith('--'):
         k, v = args[0][2:].split('=', 1) if '=' in args[0] else (args[0][2:], '1')
@@ -202,7 +216,9 @@ if __name__ == '__main__':
             lag = True
         elif k == 'circle':
             use_circle = True
+        elif k == 'understeer':
+            understeer = True
         else:
             sys.exit(f"unknown option --{k}")
         args = args[1:]
-    main(args, vmin, vmax, steer_min, hold, bin_by, lag, use_circle)
+    main(args, vmin, vmax, steer_min, hold, bin_by, lag, use_circle, understeer)
