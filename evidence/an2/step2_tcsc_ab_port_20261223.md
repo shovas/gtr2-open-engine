@@ -72,3 +72,12 @@ Port: tcacc2_tc2 / tcacc2_tc3 (straight accel, aids off except TC). Telems as ab
 - port TC3 ("High" lam=0.90 per code): n=29, mean rpm/v=633.04, mean gripR=0.760, mean az=-7.767 m/s2, peak rpm=8262.
 
 Read: original TC=2 is close to port TC3 (high) and far from port TC2 (medium) on gripR/az/rpm/v. This confirms the planner's mapping mismatch: GTR2 TC=2 (High, 0.90) is mapped by the port to RF1 Medium (0.60); the correct port equivalent is TC=3 (0.90). Code fix (not applied here): map GTR2 2-level TC so level 2 -> 0.90.
+
+## Original SC level A/B (run 247) — SC=1 vs all-off (low-speed coast)
+Original: `ORIG_AIDS_OFF=1 ORIG_SC=1 ORIG_KEYBOARD_STEER=0.15 ORIG_CORNER_KMH=30 ORIG_CORNER_HOLD=2 ORIG_CORNER_COAST=1 ORIG_CORNER_KEY=right ... --start 247` (exit 0, aids off except Stability Control=1). Telem: `/tmp/open-gtr2/evidence/am_diff/original/run247/telem.csv`.
+
+30-40 km/h, |steer|>=0.9, dry, Kasa:
+- orig247 (SC=1, others off): n=21, v mean 34.30 km/h, slip -2.511°, R=8.855 m, path_g 1.045g, az 3.082.
+- orig242 (all aids off): n=19, v mean 34.68 km/h, slip -2.195°, R=8.642 m, path_g 1.094g, az 3.072.
+
+Read: orig SC=1 very close to all-off in this low-speed coast full-lock maneuver (R/slip/az within small delta). This maneuver does not strongly excite SC; a higher-speed or throttle-on oversteer case would be needed to discriminate SC1 vs SC2 mapping.
