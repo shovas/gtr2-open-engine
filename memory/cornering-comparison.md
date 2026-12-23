@@ -117,3 +117,38 @@
   1.255 formula the port uses); (2) make the off-path stop a parameter / keep on road
   and compare at matched time since full lock; (3) only then tyre/balance or second car.
   (`evidence/an2/planner_review_20261222c.md` §2)
+
+## Update 2026-12-23a (planner review `evidence/an2/planner_review_20261223a.md`) — GTR2 2-level TC/SC bug + low-speed pair analysis + `rfmap.c` CG offset
+
+- **Unit corrections on `lowgpair1` above:** CSV `speed` is **m/s** (`4.9–6.1 m/s = 17.6–22.0 km/h`,
+  not km/h), and `ax` is **m/s²** (`-4.43..-1.82 m/s² = -0.45..-0.19 g`, path `a_y = 0.318 g`,
+  not `<0.2 g`). (tested: `lowgpair1/telem.csv` + Kasa circle fit)
+- **Low-speed geometry pair (`orig run1` vs `port lowgpair1`, matched `19.8 km/h`, `ste=+1.0`,
+  coast):** Kasa circle fit (`rms 2.2–2.9 mm`) gives **`R = 8.976 m` original vs `9.721 m` port
+  (+8.3 % wider)**; original decelerates harder (`az = +0.188 g` vs `+0.145 g`), `slip` original
+  `-4.958°` vs port `-5.695°`; port `cornerdrive` logs `wheel 0.24/0.25 rad` (`14.0°`) vs setup
+  `SteerLock = 15.0°` (`0.2618 rad`). (tested)
+- **Root-cause candidate #1 for the `+1.5–1.8°` slip gap — GTR2 vs RF1 Driving Aids mismatch:**
+  - Row-by-row `run230` vs `cm32` and `run211` vs `cm27` match to **`0.02–0.15°`** while
+    `mean(gripR) >= 0.80` (TC inactive), then diverge at the exact TC threshold (`gripR < 0.80`):
+    port has **+28–33 % higher `az`**, **+2–4 % higher `wR/wF` (`rpm/v` 361–365 vs 354–356)**,
+    lower `gripR`, and `+1.5–1.8°` higher slip.
+  - GTR2 `Throttle Control` is **2-level** (`0=Off, 1=Low=0.30, 2=High=0.90` per `996gt3_Dunlop.hdc`
+    & GTR2 docs), whereas `game/physics_assembly.c:970-973` maps `2 -> 0.60` (RF1 Medium, `3 -> 0.90`).
+  - `cm18` edited the sound volume key `Traction Control` instead of `Throttle Control` (`tc2`
+    remained active!) and never disabled aids on the original. `gtr2ui.mnu:37536` also makes
+    `Stability Help` a single `CheckBox` (`0/1`) vs RF1's 2-level SC (`zone 0.08` vs `0.04 rad`).
+  - **Coast pair (`209/210` vs `cm13/14`) corrected:** original ran `50.8 km/h` (`R~15.5 m`, `-0.6°`)
+    vs port `43.0 km/h` (`R~11.1 m`, `+1.5°`); in a left turn `+1.5°` is LESS oversteer / more
+    geometric slip `+b/R` — opposite sign to the throttle gap. (tested)
+- **`rfmap.c` CG-vs-origin `pos` parity bug:** `phys_body()` returns chassis origin `g_car.pos`
+  while `vel` is CG velocity (`0.18 m` aft for `CGRear=0.60`), making `body - travel(pos)` differ
+  from `csv_slip` by **`1.01°` at `R=9.72 m`** and `0.32°` at `R=33 m` (orig agrees to `0.08°`).
+  Also `wheel.rotation` has opposite sign (`-` orig, `+` port). (tested)
+- **Harness hygiene:** `lowgpair_orig` ran `--start 1` (clobbering historical `original/run1/`)
+  with two overlapping runs; add an overwrite guard to `scripts/am_diff.sh` and use fresh IDs
+  (`240+`).
+- **Next:** run **All-Aids-OFF** pairs on **BOTH** engines (`Throttle Control=0`, `Stability Control=0`,
+  `Antilock Brakes=0`, `Opposite Lock=0`, `Brake Help=0`, `Steering Help=0`, `Spin Recovery=0`,
+  verifying `tc0 abs0 sc0 ol0 sh0 bh0`) for right-turn full lock (with wider off-path stop) and
+  low-speed coast, plus TC/SC level A/B. (`evidence/an2/planner_review_20261223a.md` §1)

@@ -73,3 +73,40 @@ comparisons. Details: `evidence/an2/gtr2_hud_gap_20261222.md`,
   `FUEL 49.9/22`); PIT lit if `pit_state` or `penalty`; low-fuel `fuel_low`; overheat
   `overheat`; yellow `yellow_lit`; speed/gear/RPM + shift light at `up_rpm`; 8 aid
   indicators. Details/gap table: `evidence/an2/gtr2_hud_manual_spec_20261222.md`.
+
+## Update 2026-12-23 — fallback is the manual's composite overlay only
+
+- The RF1 page block in `gtr2_hud_draw` (the `if (g_page > 0)` label/contents block)
+  is removed (`28a73c8`): the GTR2 manual HUD is one composite overlay (A–N + 8 assists), no MFD
+  pages. `hud_frame`'s `!g_loaded` branch no longer calls `hud_commands` (the page-key
+  handling and `step_page`/`display_mode` paging are the RF1 loaded-HUD path only).
+- `gtr2_hud_draw` now fills the real fields: A POS, B/C NEXT/PREV with `race_gap` +
+  `fmt_gap`, D `LAP %02d /` + h:mm:ss session time, E BEST, F CURRENT (15 s rule),
+  G SPLIT GAP, fuel via `fuel_text`, H low fuel, I overheat, J PIT, yellow flag,
+  8 assists, K speed, M gear (`gtr2_gear`), L rpm + tach bar, N shift light.
+
+## Update 2026-12-23a (planner review `evidence/an2/planner_review_20261223a.md` §2) — 5 defects in `28a73c8` + native `STEX.GTR`/`UIAssets.GTR` assets found
+
+- **5 bugs in `28a73c8` (verified in `hudoverlay2/frame22.png` + `game/hud.c`):**
+  1. **Coordinate space bug:** `glview_rect`/`glview_text` take actual pixels (`sw×sh`), not
+     `1024×768`; `kx=0.8f, ky=0.75f` shifts the top-right box 25 % inward and floats bottom-left
+     and bottom-right clusters mid-screen across the windshield/fence, with no dark backdrop
+     behind RPM/speed/gear. Anchor directly to `(sw, sh)`.
+  2. **`Toggle HUD` & `visible` broken:** `!g_loaded` ignores `visible`, ignores `race_follow_ai()`,
+     and lacks GTR2's PLR bindings (`Control - Toggle HUD="(0, 3)"` key 2, `Control - Toggle MoTeC`,
+     `HUD="0|1|2"` None/Full/Minimal, `Allow HUD in cockpit`, `Minimal HUD`, `Minimal HUD Position`).
+  3. **`yellow_lit` bug:** `16 + 8*8*strlen(line) + 8` uses 64 px/char (`x≈600`, off-box) and draws
+     a duplicate square bottom-left.
+  4. **Assist row:** `DAMAGE` clips `SHIFT`'s square at `62 px` pitch; `frame22.png` shows `STAB`
+     lit **green** (`Stability Control="1"`), not grey.
+  5. Verify on a **multi-car** green race (`opponents=6`) so `NEXT/PREV` gaps and corner bounds
+     are tested.
+- **Native GTR2 HUD & pit assets exist in the user's owned install (clean-room runtime load):**
+  - `GameData/Teams/STEX.GTR` (137 members): `MOTECHUD.DDS`, `MOTEC_SURROUND.TGA`,
+    `MOTEC_LED_{BLUE,RED,YELLOW}*.BMP`, `PITMENU.DDS`, `PITBOARD.DDS`, `PITEXIT_{LEFT,RIGHT}.TGA`,
+    `CORNER_*.TGA`, `REPLAY.DDS`.
+  - `UIData/UIAssets.GTR`: `FNTHMOTL.TGA`, `FNTHMOTS.TGA`, `FNTCMOTM.BMP`, `FNTPITMN.TGA`,
+    `FNTPITBD.BMP`, `FTIM24HUD.BMP`.
+  Load at runtime via `mas.c` (same pattern as RF1 `rFHUD.mas`) instead of hand-coding a dial.
+- **Side finding (`AO5`):** `hudoverlay2/frame22.png` also shows **pitch-black Imola asphalt and
+  pitch-black sky** + start-light sprite artifacts — elevated to top post-queue priority (`AO5`).
