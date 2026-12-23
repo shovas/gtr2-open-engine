@@ -37,3 +37,12 @@ Reran with both "Antilock Brakes" and "Anti-lock Brakes" keys set to 0; log stil
 
 ## Toggle HUD / mode-2 original verification (BLOCKED - manual step needed)
 No am_diff harness path sends original GTR2 `Control - Toggle HUD` (DIK_2, key `2`, PLR `(0,3)`) during a drive or captures before/after HUD mode. Manual step needed: run original GTR2 (GTR2.exe) on the 4Imol/996 GT3 profile, enter a session, press key `2` repeatedly and record whether HUD cycles `none -> full -> minimal -> none` (and capture frames for each). This is the only way to original-verify the HUD enum/mode-2 semantics.
+
+## TC A/B clean straight-line discriminator (port, standing start, full throttle) — TC2 != TC3
+Maneuver: 4Imol/996 GT3, setup_orig.svm, opponents 0, standing start, `cornerdrive=4,5,1.0,0.0,3.0,2,1,0.15,20.0` (straight, full throttle, steer 0), aids off except TC. Telem: `/tmp/open-gtr2/evidence/an2/tcacc2_tc2/telem.csv`, `/tmp/open-gtr2/evidence/an2/tcacc2_tc3/telem.csv`.
+
+3-15 m/s window (thr>0.9):
+- TC2 (aid tc2, port "medium" lam=0.60 per code): n=28, mean rpm/v=647.64, mean gripR=0.656, mean az=-8.619 m/s2, peak rpm=8224.
+- TC3 (aid tc3, port "high" lam=0.90 per code): n=29, mean rpm/v=633.04, mean gripR=0.760, mean az=-7.767 m/s2, peak rpm=8262.
+
+Read: TC3 intervenes more (higher rear grip, lower rpm/v, lower longitudinal accel) than TC2, expected direction. This confirms TC2 and TC3 produce different behavior on port. Combined with planner code evidence (GTR2 TC "2" = High 0.90, port maps TC "2" to medium 0.60), this supports the parity mismatch hypothesis; an original TC=2 vs port TC=3 A/B is still needed to confirm match.
