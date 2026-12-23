@@ -382,3 +382,12 @@ the earlier "rear slip curve" lead is **not supported**. The port simply runs at
 the same steer and path g (its window reaches 7-8 deg where the original stops at 3-4), i.e.
 the difference is in how slip builds - balance / steering response - not in the tyre's
 force curve. Recorded; no grip verdict.
+
+## Rack check (2026-12-22): the port's wheel angle per steer command
+
+From the cornerdrive logs (runs 30-32, ~70 km/h): road-wheel angle / steer command =
+0.220 / 0.215 / 0.213 rad per unit (steady across runs; ~12.5 deg at full command after the
+speed-sensitive factor). The original does not export a wheel angle, but the rack inputs are
+identical by construction (same car content's lock, same PLR Speed Sensitive Steering and
+Steer Ratio Speed), so a rack-mapping difference is **not supported**. The attribution
+therefore stays on balance: the port builds more slip at the same steer and path g.
