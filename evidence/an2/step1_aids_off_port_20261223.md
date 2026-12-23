@@ -107,3 +107,16 @@ Port cm47: `/tmp/open-gtr2/evidence/an2/cm47/telem.csv`.
 | cm47 port | 17 | 34.22 km/h | 9.332 (0.002) | -5.174° | 0.987g |
 
 Read: repeats tight (orig R 8.64–8.86 m, slip −2.20 to −2.40°; port R 9.28–9.33 m, slip −5.12 to −5.17°). Gap persists: port +5.3–7.8% wider radius, ~2.7–3.0° more negative slip at matched speed. This confirms the Arm 1A dry-window result is not a one-off.
+
+## Arm 1A dry-window force decomposition (30-40 km/h bin, same runs)
+
+Using telem lat/load fields (orig242/243, cm46/47), |steer|>=0.9, dry, 30-40 km/h:
+
+| run | v | slip | latF (N) | latR (N) | loadF | loadR | latF/loadF | latR/loadR | Ffrac |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| orig242 | 34.68 | -2.195° | -5857 | -6992 | 5490 | 6591 | -1.067 | -1.061 | 0.454 |
+| orig243 | 34.81 | -2.400° | -5849 | -6700 | 5434 | 6575 | -1.076 | -1.019 | 0.452 |
+| cm46 | 34.16 | -5.118° | -5752 | -5802 | 5499 | 6545 | -1.046 | -0.886 | 0.457 |
+| cm47 | 34.22 | -5.174° | -5507 | -5963 | 5519 | 6541 | -0.998 | -0.912 | 0.458 |
+
+Read (cautious): load distribution similar. Front utilisation similar. Port rear lateral force per load lower (-0.89/-0.91 vs -1.02/-1.06) while port body slip is more negative (-5.1° vs -2.3°). This points toward rear-side force/slip behavior difference, but needs validation (ay column averaging looked inconsistent with Kasa path_g; force channels/units should be confirmed before strong claims).
