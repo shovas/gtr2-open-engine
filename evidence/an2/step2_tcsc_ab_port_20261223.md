@@ -49,3 +49,12 @@ Read: TC3 intervenes more (higher rear grip, lower rpm/v, lower longitudinal acc
 
 ## Original Toggle HUD hook run (run 244)
 Added `ORIG_HUD_TOGGLE=n` to `scripts/am_diff.sh` (presses key '2' n times, 1.5s apart). Ran `... ORIG_HUD_TOGGLE=4 ... --start 244` (exit 0): "HUD toggle done (4 presses)". No per-press frame capture was taken, so the mode cycle remains visually unverified. Next step for a human/agent with image access: rerun with frame captures around each press.
+
+## Original Toggle HUD frame capture (run 245)
+Run 245 (exit 0, 4Imol/996 GT3, ORIG_HUD_TOGGLE=4): captured frames after each press:
+`/tmp/open-gtr2/evidence/am_diff/original/run245_hudtoggle_1.png` (583561 B)
+`/tmp/open-gtr2/evidence/am_diff/original/run245_hudtoggle_2.png` (583181 B)
+`/tmp/open-gtr2/evidence/am_diff/original/run245_hudtoggle_3.png` (609357 B)
+`/tmp/open-gtr2/evidence/am_diff/original/run245_hudtoggle_4.png` (583176 B)
+
+Tesseract OCR (rough, not definitive): frame 3 yielded "PREVCAR" / "CURRENT LAP" tokens; frames 1/2/4 yielded no HUD keywords. This suggests the HUD was visible on frame 3 and not on 1/2/4, but visual inspection is required to confirm the mode cycle (none/full/minimal) and mode-2 layout. Frames exist on disk for manual/image-capable review.

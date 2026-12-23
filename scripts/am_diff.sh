@@ -1326,13 +1326,15 @@ PYEOF
         say "run $i: HUD keys done ($ORIG_HUD_KEYS)"
       fi
       # ORIG_HUD_TOGGLE=n: press Toggle HUD (key '2', PLR "Control - Toggle HUD=(0,3)") n times,
-      # 1.5 s apart, for HUD mode-cycle capture (none/full/minimal). Manual verification aid.
+      # 1.5 s apart, for HUD mode-cycle capture (none/full/minimal). Captures a frame after each press.
       if [ "${ORIG_HUD_TOGGLE:-0}" -gt 0 ] 2>/dev/null; then
         for _p in $(seq 1 "$ORIG_HUD_TOGGLE"); do
           orig_key 2 0.15
-          sleep 1.35
+          sleep 1.0
+          ffmpeg -loglevel error -f x11grab -video_size 1280x1024 -framerate 1 -i "$D" -frames:v 1 -y "$EV/original/run${i}_hudtoggle_${_p}.png" >/dev/null 2>&1 || true
+          sleep 0.35
         done
-        say "run $i: HUD toggle done ($ORIG_HUD_TOGGLE presses)"
+        say "run $i: HUD toggle done ($ORIG_HUD_TOGGLE presses, frames captured)"
       fi
       say "run $i: corner sequence done (A from offset until the steer, Left ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
       sleep 4
