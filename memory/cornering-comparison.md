@@ -93,3 +93,27 @@
 - **Entry geometry:** the original reaches ~60 km/h at AIW point 4 (lap 12.6 m). The port
   placed standing at point 4 corners ~20 m later on the same straight - acceptable for
   per-sample comparison, but pin the path point before quoting a single number.
+
+## Update 2026-12-22c — slip offset checked, still unattributed; next tests
+
+- Geometric validation: exported `slip_deg` equals body heading (`-yaw_deg`, restored
+  mapping) minus position-derived travel heading within **0.10-0.13 deg original**
+  (runs 230-232) and **0.32-0.34 deg port** (cm32-34, smoothing/time bias). The ~1.5-2 deg
+  body-slip offset is real, not a formula artefact. (tested)
+- Ruled out as cause: setup (port loaded original `tempGarage.svm` via `setupsvm=`:
+  slip 6.17 vs 6.30, map ax 1.223 vs 1.242); aid action (aids-off cm18: 6.2 deg);
+  rear tyre force-vs-slip curve / front-rear limit split (force-vs-body-slip curves
+  agree ~5 %, front share within 0.03 at all steer bins); rack settings by construction
+  (same HDV SteerLockRange (5,0.5,37), SteerLockSetting=20, PLR S=0.095; port wheel
+  angle 0.23-0.25 rad full lock). (tested)
+- **Still open:** with same path curvature, axle forces and loads, a 1.5-2 deg higher
+  body slip needs a different actual front-wheel angle or wheel-slip curve. The
+  original's road-wheel angle is not in the map, and `K` (port 134e-4 vs orig 103e-4)
+  uses the assumed port `delta` (and has negative intercepts), so it is not independent
+  evidence. Also the port's full-lock window is truncated at 3 m off-path after
+  0.25-0.43 s with slip still rising; the original's is 0.7-0.82 s.
+- Next: (1) low-speed pair ~20-30 km/h steer 0.4-0.6 (<0.2 g) -> path radius per steer
+  and geometric slip at negligible tyre slip (tests GTR2's steering law vs the rFactor
+  1.255 formula the port uses); (2) make the off-path stop a parameter / keep on road
+  and compare at matched time since full lock; (3) only then tyre/balance or second car.
+  (`evidence/an2/planner_review_20261222c.md` §2)

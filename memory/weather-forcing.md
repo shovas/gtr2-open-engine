@@ -32,3 +32,23 @@
   ambient/track temps and a weather screenshot. Then rerun the original dry/wet brake
   at 100 with cold discs (port wet/dry = 1.124 already) and later the AO4 wet evidence.
   (planned, worker unit)
+
+## Update 2026-12-22c — percent units, not fractions; mode 0 read the seeded file
+
+- The worker's forecast attempt (`ORIG_WEATHER_FILE=1`, mode 0, run 217) **did** read the
+  seeded file: telemetry ambient/tracktemp = **21.2 / 30.3** vs every dry run's
+  20.0 / 26.8-27.1. The brake stayed dry because the seeded values were fractions
+  (`Conditions 0.97`, wetness `1.00`): GTR2's weather.txt uses **percentages**
+  (`Conditions=79.59` in the agentshare rainy file; `Conditions=10.53` in the game's
+  own `UserData/Log_Dedicated/weather.txt`; our `game/weather.c` writes `100*`).
+  `0.97` -> c=0.0097 -> rain h=(c-0.70)/0.30 = 0 -> dry and sun-heated track.
+  (tested: run217 telem.csv vs dry runs; observed after run: the game rewrites its own
+  forecast file at some point - that does not prove the seed was not read at load)
+- Mode 4 runs regenerate their own forecast (run 216: ambient 20.0) - mode **0** is the
+  one to use in GTR2. The `ORIG_WEATHER_FILE` PLR edit exists in `scripts/am_diff.sh`;
+  the forecast file generation/install/backup/restore was **not committed** - add it.
+- Retry: all 8 session blocks, `Conditions=98.00` (or 100), `OnPathWetness=100.00`,
+  `OffPathWetness=100.00`, AmbientTemp/TrackTemp ~20, minute sub-blocks same; install
+  as scratch `UserData/Log/weather.txt`, record hash, restore after. Positive control:
+  ambient/track shift + wet brake ~1.12x (3.09 vs 2.75 s). (`evidence/an2/
+  planner_review_20261222c.md` §3)

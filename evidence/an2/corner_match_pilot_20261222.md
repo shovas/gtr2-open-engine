@@ -433,3 +433,24 @@ The port's understeer gradient is ~30 % higher than the original's - the same di
 its ~40 % faster slip build-up. The intercepts are not a wheelbase (negative), so the absolute
 values are not interpretable; only the between-engine K difference is used, and the tool needs
 the path-heading derivative to make this a first-class metric. Recorded, no grip verdict.
+
+## Planner review 2026-12-22c — slip geometry verified; low-speed/steady tests next
+
+- Independent geometry check: `slip_deg` from the map (`localVel`) equals body heading
+  (`-yaw_deg`, restored row mapping) minus the position-derived travel heading to
+  **0.10-0.13 deg** (original 230-232) and **0.32-0.34 deg** (port cm32-34, smoothing
+  bias). The ~1.5-1.8 deg slip offset is real, not a formula artefact.
+- The setup (`setupsvm=`), aids-off (`cm18`), force-vs-body-slip (~5 %) and front-share
+  (0.03) checks are accepted, with caveats: force-vs-slip binned by *body* slip is not
+  wheel slip; the understeer gradient K (134e-4 vs 103e-4) uses the assumed port
+  `delta = |steer|*0.215` for both engines and has negative intercepts, so it is the
+  same offset re-expressed, not independent evidence. The original's road-wheel angle
+  is not exported; "rack not supported" from equal settings is not a measurement.
+- The port's full-lock right-turn window is truncated by cornerdrive's 3 m off-path
+  stop (0.25-0.43 s, slip still rising 5.9->7.7) vs the original's 0.70-0.82 s.
+- Next: (a) low-speed geometry pair ~20-30 km/h, steer 0.4-0.6, a_y<0.2 g (path radius
+  per steer + geometric slip at negligible tyre slip; tests GTR2's steering lock /
+  speed-sensitive law vs the rFactor 1.255 formula); (b) make the off-path stop a
+  parameter or stay on road to get a settled window at matched time since full lock;
+  (c) only then a second car/track or direct original wheel-angle route.
+  (`evidence/an2/planner_review_20261222c.md` §2)
