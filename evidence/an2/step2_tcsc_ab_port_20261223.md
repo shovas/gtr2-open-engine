@@ -195,3 +195,29 @@ Read (evidence-backed):
   only in larger slides. Candidate fix for planner: in GTR2 mode map SC=1 -> no brake-k in aids_pass
   (keeping the HUD display level), pending a large-slip/spin-regime test. `ORIG_ABS` harness env added
   to `scripts/am_diff.sh` for the ABS=2 run.
+
+## Large-slip SC test + GTR2-mode SC mapping fix (2026-12-23)
+
+Maneuver: Monza straight, 80 km/h entry, **throttle held**, full lock right (ramp 3.0/s, hold 2 s),
+TC=2 both engines. Port `cornerdrive=4,80,1.0,1.0,2.0,2,1,0.30,20.0`; original
+`ORIG_CORNER_KMH=80 ORIG_CORNER_COAST=0 ORIG_CORNER_KEY=right ORIG_CORNER_HOLD=2
+ORIG_KEYBOARD_STEER=0.30 ORIG_CORNER_MONZA=1`. Steady e~+0.11 (k>0 brakes right wheels on the port).
+
+Original (runs 258/259): SC0 vs SC1 indistinguishable — win 0-1.2 s v=92.9/92.1 km/h, az=-3.38/-3.23,
+slip 3.6/3.9°, yaw -0.484/-0.468; bt L-R = 0.00 K at every offset through the spin (spin at +1.53 s /
++1.50 s). Telem: `/tmp/open-gtr2/evidence/am_diff/original/run258/telem.csv`, `run259/telem.csv`.
+Port pre-fix: SC1 right-brake heating ΔR +0.65 K @+1.2 s (L-R -0.65), SC2 +2.75 K (L-R -3.05);
+SC2 delays the spin (+1.68 s vs +1.50 s). Telem: `/tmp/open-gtr2/evidence/an2/scbig_m_sc{0,1,2}/telem.csv`.
+
+Conclusion (with the flick runs above): **GTR2 Stability Control=1 intervenes nowhere measurably —
+not in flicks (fast/slow, ABS=0/2) and not in a steady large-slip power slide.** It does not brake
+asymmetrically RF1-style at any tested slip. Code fix (`game/physics_drivetrain.c`, aids_pass): in
+GTR2 mode `g_run[PHYS_AID_STABILITY] = 0` (HUD display level in g_aid kept, so STAB still lights;
+Autopit's forced SC2 also cleared in GTR2 mode). RF1 unchanged (`g_gtr2_mode=0` there).
+
+Verification (fixed build, port Monza SC=1 TC=2 both maneuvers):
+- slow flick (`/tmp/open-gtr2/evidence/an2/scfix_m_slow_sc1/telem.csv`): bt L-R = 0.00 K at
+  +0.5/+0.8/+1.0/+1.4 s (pre-fix SC1: +0.35/+1.00/+1.05/+1.05 K); log still shows `sc1` (display).
+- big slip (`/tmp/open-gtr2/evidence/an2/scfix_m_big_sc1/telem.csv`): bt symmetric (+0.05/+0.05 @+0.6 s,
+  +0.10/+0.10 @+1.2 s; pre-fix SC1 R +0.65 K), spin at +1.55 s (pre-fix +1.50 s, SC0 +1.52 s) —
+  matching original SC1 (symmetric bt, spin +1.50 s).

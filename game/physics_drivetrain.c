@@ -162,6 +162,10 @@ void aids_pass(int autopit) {
         g_run[PHYS_AID_SPIN] = 2;
         g_run[PHYS_AID_LIFT] = g_run[PHYS_AID_BLIP] = 1;
     }
+    /* GTR2's Stability Control is a 0/1 checkbox and shows no RF1 stability_k braking in matched
+       flick/big-slip tests (original SC=1 == SC=0 in brake temps, yaw, az; evidence/an2/step2_*.md):
+       no stability brake intervention in GTR2 mode (the HUD display level in g_aid is kept). */
+    if (g_gtr2_mode) g_run[PHYS_AID_STABILITY] = 0;
     g_call_shift_mode = g_run[PHYS_AID_SHIFT];
     g_call_auto_clutch = g_run[PHYS_AID_CLUTCH] != 0;
     g_call_liftblip = g_call_auto_clutch ? g_run[PHYS_AID_LIFT] | (g_run[PHYS_AID_BLIP] << 1) : 0;
