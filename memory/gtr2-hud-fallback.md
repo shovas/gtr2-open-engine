@@ -145,3 +145,25 @@ the new anchors still needs a visual frame check - the model cannot read images.
   both neighbors. Sampled pre-green frames showed dashes as expected (`green==0`
   gates gaps). Frame `evidence/an2/hudmulticar6/frame.png` exists but gap text was
   not visually confirmed in this session (no image input / tesseract OCR failed).
+
+## Update 2026-12-23d (planner visual review `evidence/an2/planner_review_20261223b.md` §2) — `Toggle HUD` cycle VERIFIED; `hudoverlay3`/`hudmulticar6` had no HUD due to `Allow HUD in cockpit=0`
+
+- **Original `Toggle HUD` cycle VISUALLY VERIFIED (`run245_hudtoggle_1..4.png`):**
+  Press 1 → **`HUD = 2` (Minimal HUD: compact dark box at bottom-right per `Minimal HUD
+  Position="2"`, showing only the orange gear digit — missed by the worker's top-300px diff!)**;
+  Press 2 → **`HUD = 0` (Off: completely clean)**;
+  Press 3 → **`HUD = 1` (Full composite HUD: yellow flag below top-left POS box, 8 assist icons
+  with RED LED dots above active assists; Assist #5 confirmed as Shield = `Invulnerability`, MoTeC
+  curved orange tach arc bottom-right)**;
+  Press 4 → **`HUD = 2` (Minimal HUD again)**.
+  Confirms `8ab3978`'s `0 → 1 → 2 → 0` cycle! (tested: direct PNG inspection)
+- **Slice 1B visual gap (`hudoverlay3/frame.png` & `hudmulticar6/frame.png`):** BOTH frames show
+  **ZERO HUD** because `Shovas.PLR` has `Allow HUD in cockpit="0"` and both captures stayed in
+  cockpit view. Next: implement the real compact Mode-2 box (`Minimal HUD Position="0|1|2"`),
+  capture 1 visible multi-car green-race PNG (`Allow HUD in cockpit=1` or nose/chase view) for
+  Modes 1/2/0, then proceed to Slice 2 (`STEX.GTR`/`UIAssets.GTR` clean-room runtime load).
+- **Clean-room reminder:** justify `Control - Toggle HUD`/`Toggle MoTeC` strictly from observable
+  `Shovas.PLR` files and `run245` runtime captures (never rely on or cite `gtr2.1` decomp).
+- **AO5 visual contrast:** comparing `run245_hudtoggle_3.png` (sunlit blue sky, grey textured
+  asphalt) against `hudmulticar6/frame.png` (pitch-black sky, pitch-black asphalt, untextured
+  flat-grey/skeletal AI cars) elevates AO5 to the immediate next pivot after Row 5/HUD 1B/wet.

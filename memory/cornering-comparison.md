@@ -152,3 +152,27 @@
   `Antilock Brakes=0`, `Opposite Lock=0`, `Brake Help=0`, `Steering Help=0`, `Spin Recovery=0`,
   verifying `tc0 abs0 sc0 ol0 sh0 bh0`) for right-turn full lock (with wider off-path stop) and
   low-speed coast, plus TC/SC level A/B. (`evidence/an2/planner_review_20261223a.md` §1)
+
+## Update 2026-12-23b (planner review `evidence/an2/planner_review_20261223b.md` §1) — TC=2->High CONFIRMED; GTR2 `SLIP_MIN_SPEED` (~8.0 vs RF1 13.0 m/s) explains the Aids-OFF gap!
+
+- **TC mismatch CONFIRMED (`6558a1d`, `orig246`):** original `TC=2` (`gripR 0.726`, `az -7.67`)
+  matches port `TC3` (`0.90`: `gripR 0.760`, `az -7.77`), NOT port `TC2` (`0.60`: `gripR 0.656`,
+  `az -8.62`). Ready to fix behind GTR2-install gating (`tc_lam[2] = t3`). (tested)
+- **Aids-OFF 20–40 km/h gap root cause FOUND — `SLIP_MIN_SPEED = 13.0 m/s` (`46.8 km/h`) vs
+  GTR2 `~8.0 m/s` (`28.8 km/h`):**
+  - `game/physics_internal.h:24` inherits rFactor 1.255's `SLIP_MIN_SPEED = 13.0f`; no GTR2
+    `.tyr` sets `MinSpeed=`. Below `13.0 m/s`, `den = max(v, 13.0)` attenuates slip and
+    `w->pa_on` (3 cm static grip anchor) fires — causing `cm46`'s `g=0.98–0.99`, wild `latRL`
+    chatter (`±1500 N`), `latFR` flipping `+41..+196 N`, `+6.5 %` wider `R` (`9.30` vs `8.75 m`),
+    and `-2.9°` pinned geometric slip (`-5.15°` vs `-2.30°`).
+  - Direct wheel-speed forensics on `orig242`/`orig243` pinpoints original GTR2's `MinSpeed`
+    default at **`~8.0 m/s` (`28.8 km/h`)**: `latRR` jumps `+703 N` / `+580 N` the exact sample
+    `vW(RR)` drops below `8.00 m/s` (`8.19→7.96`, `8.06→7.79`), and `latFR` jumps `+485 N` as
+    `v_hub(FR)` crosses `8.00 m/s`. Above `13.0 m/s` (`60–75 km/h` pre-TC), both engines already
+    matched to `0.02–0.15°`! (tested)
+- **Stop SC probes:** `orig247` (`SC=1`) matched `orig242` (`SC=0`) in coast; `ABS=2` with SC is
+  spec-correct (`spec_aides` §1.2). Do not spend more runs on SC unless a real residual remains
+  after TC (`2→0.90`) + `MinSpeed` (`~8.0 m/s`) are fixed.
+- **Next:** bracket GTR2-gated `MinSpeed` (`8.0 / 7.5 / 8.5 m/s`) on `cm46` & `lowg_noaid1_v27`
+  (port-only, against existing `orig242/243` & `orig241`), land both GTR2-gated physics fixes +
+  `rfmap.c` CG `pos`, re-verify `cm46` & `cm27`/`cm32`, and close AM2 Row 5.
