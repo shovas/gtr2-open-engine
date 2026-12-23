@@ -206,7 +206,9 @@
   (origin vs vel point), port-post C=-0.05..-0.09 m (bm vs pl_cg). Low-speed +1.08° slip gap =
   orig point ~0.17 m opposite side of port vel point from origin — **telemetry convention**.
   Fix: `phys_vel_point_world` + rfmap pos at vel point (C~0.000, slip/R unchanged). Arm1A radius/
-  force residual (+4-6% R, latR/loadR -0.87 vs -1.02) remains physics, still open. (tested)
+  force residual attributed 2026-12-23: tyre alphas match at matched force (lowg within 0.1 deg);
+  bicycle-implied original delta ~14.5-14.6 deg vs port logged 14.04 deg — `mb_rack_gains`
+  under-delivers ~4% vs intended 14.92 deg. Candidate fix flagged, not applied (RF1-shared code). (tested)
 - **High-speed (>13 m/s) matched coast pair unusable:** port cm50h stays dry (47-52 km/h slip
   +0.047° R=14.81 path_g=1.29g latR/loadR -1.27) but orig248 left dry surface immediately
   (surf 2020/2220/2222, valid=NO). Full-lock coast at 50 km/h not viable on Imola grid line. (tested)

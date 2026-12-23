@@ -129,3 +129,37 @@ Read:
   differences (steering/rack or tyre), still open. Optionally, localVel could be exported at the
   fitted original point offset (-0.17 m longitudinal from pl_cg) to match slip convention exactly;
   not done (physical identity of that point unknown — would be a fitted fudge).
+
+## Arm1A physics attribution (2026-12-23): steering-angle delivery, not tyres
+
+Per-wheel slip angles inverted from telem forces with the Medium compound (index 1) model from
+`Dunlop_NGT.tyr` (load_cubic, LatPeak peak_at, lateral curve linear-inverse, phi from tread temp;
+camber thrust and longitudinal blend neglected — both engines processed identically, errors mostly
+cancel in alphaF-alphaR). Bicycle identity calibrated on the port (`delta = atan(L/R) - (aF-aR)`
+fits L=2.346/2.354 m on cm46e/lowg_v27e vs logged wheel angles 14.04°).
+
+| run | R (m) | alphaF | alphaR | aF-aR | implied delta (L=2.35) |
+|---|---:|---:|---:|---:|---:|
+| orig243 Arm1A | 8.894 | 2.69° (fh .68) | 2.47° (fh .67) | +0.22° | **14.59°** |
+| orig242 Arm1A (fast entry) | 8.648 | 2.69° | 2.73° | -0.04° | 15.26° (outlier) |
+| port cm46e Arm1A | 9.201 | 2.36° (fh .62) | 2.10° (fh .60) | +0.26° | 14.08° (log 14.04°) |
+| orig241 lowg 24-28 | 9.097 | 1.18° (fh .35) | 1.16° (fh .34) | +0.02° | **14.47°** |
+| port lowg_v27e | 9.367 | 1.24° (fh .33) | 1.18° (fh .35) | +0.07° | 14.01° (log 14.04°) |
+
+Read:
+- **Tyre force->slip relation matches.** At matched fh (lowg, fh~0.34) alphas agree within ~0.1°;
+  at Arm1A the original simply runs at higher fh (.68 vs .62) on the same curve.
+- **Steering angle differs:** implied original full-lock delta ~14.5-14.6° vs port logged 14.04°.
+  Intended angle with this profile (SteerLock=15°, Steer Ratio Speed=0 => lock=15° at all speeds;
+  Speed Sensitive Steering=0.10 => phi~0.995 at 9.5 m/s) is 14.92°. Port rack/linkage delivers
+  94% of intended; original implied ~97-98%. The radius gap ratio (9.20/8.89=1.035) equals the
+  delta-denominator ratio (14.59/14.08=1.036) — fully accounted by steering.
+- Candidate fix (not applied): `mb_rack_gains` calibration in `game/physics_mb_setup.c` (spec 9.1
+  G = |sin L_max| (u x r)_x) and/or the exact tie-rod geometry in `mb_rack` under-delivers by ~4%
+  at full lock on this car. Needs planner care: same code serves RF1, and implied-delta uncertainty
+  is ~±0.3° (orig242 outlier 15.26° shows transient/inversion sensitivity). A +4% gain change would
+  move port delta 14.04 -> ~14.6° and R 9.20 -> ~8.9 m at Arm1A.
+- Instrumentation note: `PhysProbe.wheel_slip` (slip_sin) is zero below MinSpeed by construction
+  (|pv| is slip-point speed, ~0 rolling) — not usable for alpha instrumentation here; a temporary
+  cornerdrive `wslip` log field was tried on cm46e/lowg_v27e and reverted.
+  Telem: `/tmp/open-gtr2/evidence/an2/cm46e/`, `lowg_v27e/`.

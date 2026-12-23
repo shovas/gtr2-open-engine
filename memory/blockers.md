@@ -15,7 +15,8 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
   matches R/forces (R 8.92 vs 9.10, latR/loadR -0.541 vs -0.543) but still differs 1.08° slip —
   RESOLVED as telemetry point convention (fit C: orig ~0.00 m, port-old +0.18 m; orig point ~0.17 m
   opposite side of port vel point from origin). Port pos now exported at vel point (C~0.000).
-  Arm1A radius/force residual (+4-6% R) remains physics. Details:
+  Arm1A radius/force residual attributed to steering delivery (port 14.04 deg vs orig implied
+  ~14.5-14.6 deg; tyres match) — candidate `mb_rack_gains` fix, not applied. Details:
   `evidence/an2/gtr2_mode_slip_min_speed_20261223.md`, `evidence/an2/step1_residual_diag_20261223.md`.
   Do not close AM2.
 - **HUD `run245` visual mode-2 — NOT a blocker (tested by planner):** `planner_review_20261223b` solved it
