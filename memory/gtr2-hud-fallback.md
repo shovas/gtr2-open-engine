@@ -126,3 +126,14 @@ Planner review 2026-12-23a defect fixes, applied in `game/hud.c` `gtr2_hud_draw`
 - Evidence text corrected: STAB is lit (the run's `Shovas.PLR` has `Stability Control="1"`).
 (Frame capture `evidence/an2/hudoverlay3/frame.png` exists; positional verification of
 the new anchors still needs a visual frame check - the model cannot read images.)
+
+## Update 2026-12-23c — Slice 1B investigation: Toggle HUD key / HUD enum unresolved
+
+- `Allow HUD in cockpit` is already respected (the fallback draw is gated on the
+  `visible` the caller passes; `hud_camera_ok()` reads that setting).
+- The PLR binds `Control - Toggle HUD="(0, 3)"`, but the port's command table
+  (`game/controls.c` `k_cmds` / `controls_internal`) has no command with bind code 3,
+  so the key is not wired; the original's binding code for Toggle HUD is unknown.
+- The PLR's `HUD="1" // 0=none, 1=Full, 2=Minimal` conflicts with the port's mask
+  model of the same setting name (bits for stats/tach/MFD); the GTR2 enum semantics
+  are unverified against the original.
