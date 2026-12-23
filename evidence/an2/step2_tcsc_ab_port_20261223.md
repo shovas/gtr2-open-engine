@@ -58,3 +58,6 @@ Run 245 (exit 0, 4Imol/996 GT3, ORIG_HUD_TOGGLE=4): captured frames after each p
 `/tmp/open-gtr2/evidence/am_diff/original/run245_hudtoggle_4.png` (583176 B)
 
 Tesseract OCR (rough, not definitive): frame 3 yielded "PREVCAR" / "CURRENT LAP" tokens; frames 1/2/4 yielded no HUD keywords. This suggests the HUD was visible on frame 3 and not on 1/2/4, but visual inspection is required to confirm the mode cycle (none/full/minimal) and mode-2 layout. Frames exist on disk for manual/image-capable review.
+
+## run 245 frame diff (top HUD band 1280x300, grayscale, scaled)
+Mean abs pixel diff (0-255): 1vs2=0.316, 1vs3=13.173, 1vs4=0.654, 2vs3=13.053, 2vs4=0.509, 3vs4=13.067. Frame 3 differs strongly from 1/2/4; 1/2/4 are near-identical. Combined with OCR (frame 3 only: "PREVCAR"/"CURRENT LAP"), this supports frame 3 = HUD visible, frames 1/2/4 = HUD hidden/same non-visible state. Does NOT by itself prove the full none/full/minimal cycle or mode-2 layout; visual inspection still needed.
