@@ -783,6 +783,10 @@ if os.environ.get("ORIG_AIDS_OFF") == "1":
     for _k in (b'Throttle Control', b'Stability Control', b'Antilock Brakes',
                b'Opposite Lock', b'Brake Help', b'Steering Help', b'Spin Recovery'):
         edits.append((re.compile(rb'\n' + _k + rb'="[^"]*"'), b'\n' + _k + b'="0"'))
+if os.environ.get("ORIG_TC"):
+    edits.append((re.compile(rb'\nThrottle Control="[^"]*"'), b'\nThrottle Control="' + os.environ["ORIG_TC"].encode() + b'"'))
+if os.environ.get("ORIG_SC"):
+    edits.append((re.compile(rb'\nStability Control="[^"]*"'), b'\nStability Control="' + os.environ["ORIG_SC"].encode() + b'"'))
 if os.environ.get("ORIG_AI_FINISH") == "1":
     # cornering/AN2: let the AI take the car (key i) so a short race can FINISH and the results
     # file gets its standings section (the classes evidence).

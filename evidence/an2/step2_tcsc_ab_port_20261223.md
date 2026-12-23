@@ -61,3 +61,14 @@ Tesseract OCR (rough, not definitive): frame 3 yielded "PREVCAR" / "CURRENT LAP"
 
 ## run 245 frame diff (top HUD band 1280x300, grayscale, scaled)
 Mean abs pixel diff (0-255): 1vs2=0.316, 1vs3=13.173, 1vs4=0.654, 2vs3=13.053, 2vs4=0.509, 3vs4=13.067. Frame 3 differs strongly from 1/2/4; 1/2/4 are near-identical. Combined with OCR (frame 3 only: "PREVCAR"/"CURRENT LAP"), this supports frame 3 = HUD visible, frames 1/2/4 = HUD hidden/same non-visible state. Does NOT by itself prove the full none/full/minimal cycle or mode-2 layout; visual inspection still needed.
+
+## Original TC level A/B (run 246) vs port TC2/TC3 — confirms GTR2 TC=2 == port TC3
+Original: `ORIG_AIDS_OFF=1 ORIG_TC=2 scripts/am_diff.sh --engine original --mode accel --n 1 --start 246 --hz 20 --veh 03064_NGT_PORSCHE_GT3.car` (exit 0, aids off except TC=2). Telem: `/tmp/open-gtr2/evidence/am_diff/original/run246/telem.csv`.
+Port: tcacc2_tc2 / tcacc2_tc3 (straight accel, aids off except TC). Telems as above.
+
+3-15 m/s window (thr>0.9, standing start, gear 1):
+- orig246 TC=2 (GTR2 "High" 0.90 per .hdc): n=30, mean rpm/v=553.75, mean gripR=0.726, mean az=-7.666 m/s2, peak rpm=7531.
+- port TC2 ("Medium" lam=0.60 per code): n=28, mean rpm/v=647.64, mean gripR=0.656, mean az=-8.619 m/s2, peak rpm=8224.
+- port TC3 ("High" lam=0.90 per code): n=29, mean rpm/v=633.04, mean gripR=0.760, mean az=-7.767 m/s2, peak rpm=8262.
+
+Read: original TC=2 is close to port TC3 (high) and far from port TC2 (medium) on gripR/az/rpm/v. This confirms the planner's mapping mismatch: GTR2 TC=2 (High, 0.90) is mapped by the port to RF1 Medium (0.60); the correct port equivalent is TC=3 (0.90). Code fix (not applied here): map GTR2 2-level TC so level 2 -> 0.90.
