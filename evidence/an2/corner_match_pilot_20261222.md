@@ -364,3 +364,21 @@ Not a verdict: n=1 per side, mu is a summed ratio (both wheels of an axle, sign-
 dependent), the original's dry window is short, and speed differs by 4 km/h. Next: repeat and
 fit lateral force against slip angle per wheel (not just the window means) before naming a
 cause.
+
+## Force-vs-slip at matched load (n=3 per side): the curves agree
+
+Repeat pair (port runs 32-34, original runs 230-232; dry, |steer| > 0.05, >=50 km/h), axle
+lateral force over load binned by the measured slip angle:
+
+| |slip| bin | original F / R | port F / R |
+|---|---|---|
+| 0-1 deg | 0.782 / 0.282 | 0.777 / 0.287 |
+| 1-2 | 1.328 / 0.688 | 1.369 / 0.742 |
+| 2-3 | 1.410 / 0.886 | 1.428 / 0.889 |
+| 3-4 | 1.391 / 1.003 | 1.422 / 0.981 |
+
+The two engines' force-per-load at the same slip angle agree within ~5 % across the range:
+the earlier "rear slip curve" lead is **not supported**. The port simply runs at more slip for
+the same steer and path g (its window reaches 7-8 deg where the original stops at 3-4), i.e.
+the difference is in how slip builds - balance / steering response - not in the tyre's
+force curve. Recorded; no grip verdict.
