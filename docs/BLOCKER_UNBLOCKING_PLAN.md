@@ -25,7 +25,7 @@ This document inventories every open, partial, missing, or previously-marked-blo
 - **Solution candidates:**
   1. **Immediate CI fix (Primary):** Never hand-edit `game/physrp_names.h`; run `python3 -I tools/gen_physrp.py` and `./scripts/ci_preflight.sh --mode quick` after every `game/` edit.
   2. **Session-start discovery (Primary):** Read [`memory/INDEX.md`](../memory/INDEX.md) (<20 lines, now pointing to `memory/blockers.md`), `git log -n 5 --oneline`, and the top 50 lines of `docs/MISSION.md` at the start of every worker turn/unit.
-  3. **Host hygiene:** Terminate the orphaned `/tmp/cmp_lowg.py` loop (`ps -u $USER` check before heavy runs) so host load stays <2.5 for Wine gate runs.
+  3. **Host hygiene:** Orphaned `/tmp/cmp_lowg.py` loop (PID 667915) terminated 2026-12-23 (SIGTERM; `Xvfb :99` kept as shared display). Check `ps -u $USER` before heavy runs so host load stays <2.5 for Wine gate runs. Worker blocker status recorded in `memory/blockers.md`.
 
 ### B2. Original GTR2 Wet Weather Forcing — AO4 & Wet Brake Clean Protocol (`WINE`)
 - **Problem:** Original wet-brake arm stalled after PLR `Rain Amount` / `FRACE Weather=2` and fraction-unit `weather.txt` runs returned dry times (~`2.69 s`).

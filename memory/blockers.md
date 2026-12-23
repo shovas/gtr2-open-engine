@@ -3,6 +3,29 @@
 2026-12-23. Read before declaring anything blocked, or when picking the next unblocked task.
 Full playbook with file/line citations and fallbacks: `docs/BLOCKER_UNBLOCKING_PLAN.md`.
 
+## Session status (2026-12-23, worker recording)
+
+- **CI broken by `a3bab4a` (tested) — active regression, NOT blocked:** `python3 tools/gen_physrp.py --check`
+  fails (`game/physrp_names.h` hand-edited out of order for `physics_set_gtr2_aids`). Fix: unify
+  `g_gtr2_aids` -> `g_gtr2_mode` (`physics_set_gtr2_mode`, propagate in `game/netreplay.c`), add
+  `SLIP_MIN_SPEED=8.0f` for GTR2 in `game/physics_files.c:1104,1150`, fix `game/race.c:1539` +
+  `game/settings.c:89`, then `python3 -I tools/gen_physrp.py` and `./scripts/ci_preflight.sh --mode quick`.
+- **HUD `run245` visual mode-2 — NOT a blocker (tested by planner):** `planner_review_20261223b` solved it
+  visually (`1 Full -> 2 Minimal bottom-right box -> 0 Off -> 1 Full`); worker region diffs agree
+  (`1==4`, `2` differs bottom-right, `3` differs all; `evidence/an2/step2_tcsc_ab_port_20261223.md`).
+  Remaining is implementation (Mode-2 compact bottom-right box + deterministic corner-diff checker).
+- **SC-exciting clean discriminator — NOT externally blocked (inferred from code):** planner review
+  `20261223c` §3 gives coasting flick-reversal on a wide straight at 75-85 km/h (`throttle=0`,
+  `steer +0.6` 0.35 s then `-0.8` 0.8 s); run only after `SLIP_MIN_SPEED=8.0` lands. Throttle-on
+  point-0/4 probes collapsing (`scprobe1..3`, `scprobe_pt0`) was a maneuver problem, not a host blocker.
+- **Arm 1A radius/slip gap — NOT blocked (tested):** `planner_review_20261223c` §2 proves
+  `SLIP_MIN_SPEED=13.0` vs GTR2 `8.0` explains the `-5.15°` vs `-2.3°` slip, `R 9.3` vs `8.75 m`,
+  rear-force chatter, and launch onset delay (triple convergence). Pending the `g_gtr2_mode` patch.
+- **Host hygiene (tested):** orphaned `/tmp/cmp_lowg.py` infinite loop (PID 667915) killed with
+  SIGTERM; `Xvfb :99` left running (shared display used by scripts). No runtime lock held.
+- **True external blockers unchanged:** Category C / B14 only (native Windows cert, physical FFB
+  hardware, GitHub account, two-PC WAN MP, tagging).
+
 ## Four "blockers" already busted (verified 2026-12-23)
 
 - **M6 / AO3 MSVC toolchain "absent here" (`docs/MISSION.md`) — FALSE (tested):** BOTH
