@@ -105,7 +105,8 @@ int main(int argc, char **argv) {
                "grip_fl,grip_fr,grip_rl,grip_rr,surf_fl,surf_fr,surf_rl,surf_rr,"
                "sus_fl,sus_fr,sus_rl,sus_rr,wear_fl,wear_fr,wear_rl,wear_rr,"
                "tfl_c,tfr_c,trl_c,trr_c,bt_fl,bt_fr,bt_rl,bt_rr,nveh,ambient,tracktemp,"
-               "yaw_deg,slip_deg\n");
+               "yaw_deg,slip_deg,"
+               "latf_fl,latf_fr,latf_rl,latf_rr,load_fl,load_fr,load_rl,load_rr\n");
     double period = 1000.0 / hz;
     DWORD t0 = GetTickCount();
     while ((double)(GetTickCount() - t0) / 1000.0 < seconds) {
@@ -117,7 +118,8 @@ int main(int argc, char **argv) {
             "%.1f,%.1f,%.1f,%.1f,%.2f,%.2f,%.2f,%.2f,%.1f,%.1f,%.1f,%.1f,"
             "%.4f,%.4f,%.4f,%.4f,%.3f,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.1f,"
             "%.1f,%.1f,%.1f,%.1f,%d,%.1f,%.1f,"
-            "%.2f,%.2f\n",
+            "%.2f,%.2f,"
+            "%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f,%.1f\n",
             snap.currentET, (int)snap.session, (int)snap.lapNumber, snap.lapDist, snap.trackName,
             snap.pos.x, snap.pos.y, snap.pos.z, snap.speed, (int)snap.gear, snap.engineRPM,
             snap.unfilteredThrottle, snap.unfilteredBrake, snap.unfilteredSteering,
@@ -136,7 +138,9 @@ int main(int argc, char **argv) {
             /* appended v2 exports: body heading (forward = -Z) and the slip angle of the
                velocity in the body frame (positive = velocity toward +X), in degrees */
             atan2f(-snap.oriZ.x, -snap.oriZ.z) * 57.2957795f,
-            atan2f(snap.localVel.x, -snap.localVel.z) * 57.2957795f);
+            atan2f(snap.localVel.x, -snap.localVel.z) * 57.2957795f,
+            w[0].lateralForce, w[1].lateralForce, w[2].lateralForce, w[3].lateralForce,
+            w[0].tireLoad, w[1].tireLoad, w[2].tireLoad, w[3].tireLoad);
         fflush(f);
         Sleep((DWORD)period);
     }
