@@ -1301,6 +1301,15 @@ PYEOF
       fi
       if [ "${ORIG_CORNER_COAST:-0}" != 1 ]; then orig_up a; fi
       orig_key z 1.5
+      # ORIG_HUD_TOUR=n: after the maneuver, press Display Mode (space, PLR
+      # "Control - Display Mode=(0, 57)") n times, 1.5 s apart, for the HUD page capture.
+      if [ "${ORIG_HUD_TOUR:-0}" -gt 0 ] 2>/dev/null; then
+        for _p in $(seq 1 "$ORIG_HUD_TOUR"); do
+          orig_key space 0.15
+          sleep 1.35
+        done
+        say "run $i: HUD tour done ($ORIG_HUD_TOUR Display Mode presses)"
+      fi
       say "run $i: corner sequence done (A from offset until the steer, Left ${ORIG_CORNER_HOLD}s, brake 1.5 s)"
       sleep 4
       CORNER_ONSET_AUTO=1 CORNER_ONSET_GAP=7.5 CORNER_ONSET_LEAD=0.75 CORNER_HALFW=6.0 \
