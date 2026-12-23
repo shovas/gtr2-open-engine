@@ -1836,7 +1836,7 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
         HudPageText t;
         int i;
         snprintf(line, sizeof(line), "PAGE %d: %s", g_page, k_name[g_page]);
-        glview_text(8, y + 4 * dy + 8, o, line);
+        glview_text(24, y + 4 * dy + 8, o, line);
         /* The page's own texts: hud_page_text fills them for the watched car (the player's
            here); the standings window (page 1) is drawn by the HUD's page, so only the
            label/value lines are shown. */
@@ -1844,7 +1844,7 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
         for (i = 0; i < t.lines && i < 6; i++) {
             if (!t.line[i].label[0] && !t.line[i].value[0]) continue;
             snprintf(line, sizeof(line), "%s %s", t.line[i].label, t.line[i].value);
-            glview_text(8, y + (5 + i) * dy + 8, RGBA8(230, 230, 230, 255), line);
+            glview_text(24, y + (5 + i) * dy + 8, RGBA8(230, 230, 230, 255), line);
         }
     }
 }
