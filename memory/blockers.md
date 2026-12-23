@@ -1,7 +1,7 @@
 # Active Blockers & Unblocking Candidates
 
 2026-12-23. Read before declaring anything blocked, or when picking the next unblocked task.
-Full playbook with file/line citations and fallbacks: `docs/BLOCKER_UNBLOCKING_PLAN.md`.
+Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: `docs/WORKER_UNBLOCK_BLUEPRINTS.md`.
 
 ## Session status (2026-12-23, worker recording)
 

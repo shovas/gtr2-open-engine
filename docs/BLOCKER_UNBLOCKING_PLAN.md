@@ -1,7 +1,7 @@
 # Blocker Audit & Unblocking Candidates (Open-GTR2)
 
 _Created: 2026-12-23 (Strategy & planning audit; read-only verification — no worker tasks executed)._
-_Companion compact note: [`memory/blockers.md`](../memory/blockers.md) · Active queue: [`docs/MISSION.md`](MISSION.md) · Wine-first policy: [`knowledge/topics/wine-first-windows-testing.md`](../knowledge/topics/wine-first-windows-testing.md)._
+_Companion compact note: [`memory/blockers.md`](../memory/blockers.md) · Exact code blueprints: [`docs/WORKER_UNBLOCK_BLUEPRINTS.md`](WORKER_UNBLOCK_BLUEPRINTS.md) · Active queue: [`docs/MISSION.md`](MISSION.md) · Wine-first policy: [`knowledge/topics/wine-first-windows-testing.md`](../knowledge/topics/wine-first-windows-testing.md)._
 
 This document inventories every open, partial, missing, or previously-marked-blocked item across Open-GTR2, separates **false/stale blockers** from genuine technical or external constraints using the Wine-first classification (`LOCAL` / `WINE` / `WINE-EXTEND` / `PARTIAL` / `NATIVE` / `OTHER`), and records ranked, concrete **solution candidates** for implementation sessions to discover and execute.
 
