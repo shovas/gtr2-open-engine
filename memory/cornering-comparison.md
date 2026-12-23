@@ -187,3 +187,28 @@
   - `Dunlop_NGT.tyr` (`Step=0.009`, peak `s=0.099 = 5.65°`) proves `f6a3fab`'s `-5.15°` slip is NOT "past peak": at `v = 9.50 m/s`, `den = 13.0` cuts effective cornering stiffness by `0.731×`, requiring `atan(0.099*13/9.5) = 7.73°` rear slip (`+2.1..2.8°` more negative body slip → `-5.1°` vs `-2.3°`!) AND keeps the 3 cm anchor (`w->pa_on`) snapping (`f6a3fab`'s `-8244` vs `-6009 N` rear chatter).
   - Also explains the remaining `tc2fix1` vs `orig246` launch lag: at `v = 0.82 m/s`, `orig246` already drops `gR = 0.630` vs `tc2fix1` `gR = 0.990` (longitudinal slip scaled by `8.0/13.0 = 0.615×`). (tested)
 - **Controllable SC discriminator (`stability_k` in `game/physics_line_aids.c:688-697`):** steady coast (`orig247`) cancels `+0.5*steer_max` against `-0.1*yaw_rate` (`|e|≈0.028 < 0.04` deadzone); throttle-on point 0/4 probes power-spin off-track. Clean maneuver (run ONLY *after* `SLIP_MIN_SPEED=8.0` lands): straight to `75–85 km/h` on wide straight → **`throttle=0.0` (coast)** → `steer +0.6` (`0.35 s`) → snap reversal `steer -0.8` (`0.8 s`) so `0.5*steer_max*u1` and `-0.1*yaw_rate` add (`|e|≈0.18–0.25 >> 0.08 rad`). (inferred from code)
+
+## Update 2026-12-23d (worker residual diagnosis after `120546f` GTR2 mode fix)
+
+- **Unified GTR2 mode landed (`120546f`):** `g_gtr2_mode` gates GTR2 TC level 2 -> High (lam 0.90),
+  tyre `SLIP_MIN_SPEED=8.0`, TC UI top 2/labels, netreplay propagation, `rfmap.c` pos at CG
+  (`phys_cg_world`). CI quick green; RF1 quick smoke PASS. (tested)
+- **Arm 1A after fix (repeatable):** cm46b/c slip -3.913..-3.948° (was -5.118..-5.174°), R
+  9.190-9.273 m (was 9.280-9.332 m), rear-force anchor chatter gone; original (242/243) remains
+  slip -2.195..-2.400°, R 8.642-8.862 m. Gap reduced but not closed. (tested)
+- **Low-speed 24-28 km/h pair now matches force/radius:** orig241 n=11 v=25.84 slip -4.044° R=9.097
+  latF/loadF -0.601 latR/loadR -0.543; new lowg_v27b n=11 v=26.06 slip -5.121° R=8.920 latF/loadF
+  -0.583 latR/loadR -0.541. Residual slip 1.08° matches a ~0.17 m fore-aft velocity reference-point
+  offset (`atan(w*d/v)`, w=0.81 rad/s, v=7.24 m/s -> 1.08°), so likely telemetry point convention,
+  not tyre physics. (tested; hypothesis on point)
+- **Naive origin-velocity export failed:** experimental `localVel` at `p` with
+  `v + omega x (p - cg)` (probe local_rot reconstructed world) made 24-28 slip -6.628° (wrong
+  direction) on lowg_v27c; discarded, not committed. Need actual original `localVel`/`pos` point. (tested)
+- **High-speed (>13 m/s) matched coast pair unusable:** port cm50h stays dry (47-52 km/h slip
+  +0.047° R=14.81 path_g=1.29g latR/loadR -1.27) but orig248 left dry surface immediately
+  (surf 2020/2220/2222, valid=NO). Full-lock coast at 50 km/h not viable on Imola grid line. (tested)
+- **Body-travel consistency:** orig243 0.26° / orig241 0.62°; old cm46 (pos origin, vel CG) 3.63°;
+  new lowg_v27b (pos CG, vel CG) 0.75° — `120546f` fixed the port's internal consistency. (tested)
+- Details: `evidence/an2/step1_residual_diag_20261223.md`. Next: resolve GTR2 shared-map velocity
+  point convention before touching rfmap again; separate steering/rack or tyre residual for the
+  remaining 30-44 km/h radius/force gap.
