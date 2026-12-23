@@ -391,3 +391,22 @@ speed-sensitive factor). The original does not export a wheel angle, but the rac
 identical by construction (same car content's lock, same PLR Speed Sensitive Steering and
 Steer Ratio Speed), so a rack-mapping difference is **not supported**. The attribution
 therefore stays on balance: the port builds more slip at the same steer and path g.
+
+## Balance split at matched steer (n=3 per side, 2026-12-22)
+
+Front axle's share of the summed axle lateral force, by steer bin (original 230-232 vs port
+32-34; dry, >=50 km/h):
+
+| steer | original front share / slip | port front share / slip |
+|---|---|---|
+| 0.2-0.3 | 0.53 / 0.4 deg | 0.52 / 0.3 deg |
+| 0.3-0.4 | 0.48 / 1.3 | 0.45 / 2.4 |
+| 0.4-0.5 | 0.43 / 3.0 | 0.41 / 4.3 |
+| 0.5-0.6 | 0.41 / 4.1 | 0.40 / 5.5 |
+
+The front share agrees within ~0.03 at every bin, so the extra slip is **not front/rear-led
+by the force distribution**: the port sits at a larger slip for the same force split and the
+same force-slip curves. That points at the equilibrium itself (yaw damping/inertia or a slip
+definition difference) rather than at a front- or rear-axle grip difference. Recorded; the
+understeer-gradient computation needs the path-heading derivative in the tool and is the
+next step.
