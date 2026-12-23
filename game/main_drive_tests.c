@@ -155,10 +155,10 @@ void putwp_step(void) {
    Every 0.1 s a line: the
    time, speed, gear, revs, the steer (game convention), the lateral and longitudinal accelerations (g), the four
    wheels' surfaces, the place and its distance from the path. The lines stop when HOLD ends, a wheel leaves the dry
-   surface or the car is 3 m off the path. */
+   surface or the car is more than OFFPATH_M (3 m without) off the path. */
 int g_cornerdrive = -1;
 char g_setupsvm[256];
-float g_cornerdrive_at[7] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f, 0.0f};
+float g_cornerdrive_at[8] = {0.0f, 1.0f, 0.0f, 5.0f, 2.0f, 1.0f, 0.0f, 3.0f};
 
 void cornerdrive_step(RaceInput *in) {
     static int placed, corner, stop, hint = -1, frame;
@@ -316,12 +316,15 @@ void cornerdrive_step(RaceInput *in) {
         last_t = now;
         last_spd = spd;
         last_psi = psi;
-        if ((corner && (now - t_corner >= g_cornerdrive_at[3] || off || dist > 3.0f)) || (!corner && dist > 5.0f && now - (float)g_cornerdrive_at[4] > 3.0f)) {
-            snprintf(line, sizeof(line), "cornerdrive: stop at t %.2f (%s)", now,
-                     !corner ? "5 m off the path before the corner"
-                     : now - t_corner >= g_cornerdrive_at[3] ? "hold done" : off ? "wheel off the dry surface" : "3 m off the path");
-            log_line(line);
-            stop = 1;
+        {
+            float offlim = g_cornerdrive_at[7] > 0.0f ? g_cornerdrive_at[7] : 3.0f;
+            if ((corner && (now - t_corner >= g_cornerdrive_at[3] || off || dist > offlim)) || (!corner && dist > 5.0f && now - (float)g_cornerdrive_at[4] > 3.0f)) {
+                snprintf(line, sizeof(line), "cornerdrive: stop at t %.2f (%s)", now,
+                         !corner ? "5 m off the path before the corner"
+                         : now - t_corner >= g_cornerdrive_at[3] ? "hold done" : off ? "wheel off the dry surface" : "off the path");
+                log_line(line);
+                stop = 1;
+            }
         }
     }
 }

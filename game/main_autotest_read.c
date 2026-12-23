@@ -155,7 +155,7 @@ static void autotest_read_pit_crew_ai_words(const char *text) {
         if (t) sscanf(t + 9, "%255s", g_setupsvm);
     }
     {
-        /* "cornerdrive=K,ENTRY_KMH,THROTTLE,STEER,HOLD[,T[,GEAR[,RAMP_K]]]" (port tool, AM2 row 4 cornering grip). */
+        /* "cornerdrive=K,ENTRY_KMH,THROTTLE,STEER,HOLD[,T[,GEAR[,RAMP_K[,OFFPATH_M]]]]" (port tool, AM2 row 4 cornering grip). */
         const char *t = strstr(text, "cornerdrive=");
         g_cornerdrive = -1;
         if (t) {
@@ -163,8 +163,9 @@ static void autotest_read_pit_crew_ai_words(const char *text) {
             g_cornerdrive_at[4] = 2.0f;
             g_cornerdrive_at[5] = 1.0f;
             g_cornerdrive_at[6] = 0.0f;
-            n = sscanf(t + 12, "%d,%f,%f,%f,%f,%f,%f,%f", &k, &g_cornerdrive_at[0], &g_cornerdrive_at[1], &g_cornerdrive_at[2],
-                       &g_cornerdrive_at[3], &g_cornerdrive_at[4], &g_cornerdrive_at[5], &g_cornerdrive_at[6]);
+            g_cornerdrive_at[7] = 3.0f;
+            n = sscanf(t + 12, "%d,%f,%f,%f,%f,%f,%f,%f,%f", &k, &g_cornerdrive_at[0], &g_cornerdrive_at[1], &g_cornerdrive_at[2],
+                       &g_cornerdrive_at[3], &g_cornerdrive_at[4], &g_cornerdrive_at[5], &g_cornerdrive_at[6], &g_cornerdrive_at[7]);
             if (n >= 5) g_cornerdrive = k;
         }
     }
