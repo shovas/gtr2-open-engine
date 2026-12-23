@@ -105,3 +105,9 @@ Verification (fixed build, same maneuver as tcacc2: 4Imol/03064_NGT_PORSCHE_GT3,
 - orig246 GTR2 TC=2 (High): n=30, mean rpm/v=553.75, mean gripR=0.726, mean az=-7.666, peak rpm=7531.
 
 Read: fixed port TC2 moves into the high-TC cluster (close to old TC3 and orig246) and away from old TC2. This confirms the mapping fix. Residual rpm/v delta vs orig246 remains (567 vs 554) but is much smaller than the pre-fix mismatch (648 vs 554) and same direction/magnitude as TC3-vs-orig spread.
+
+## SC-exciting probe follow-up (port, 2026-12-23) — still not clean
+- scprobe3 point 4 (30 km/h, throttle 0.4, steer 0.6, hold 2s): SC0 and SC2 both stayed dry but collapsed almost identically (46.9->18.4 km/h at ~t=13.5, then 4-10 km/h). SC0 log `/tmp/open-gtr2/evidence/an2/scprobe3_sc0/log.txt`, SC2 `/tmp/open-gtr2/evidence/an2/scprobe3_sc2/log.txt`.
+- scprobe_pt0 point 0 (30 km/h, throttle 0.5, steer 0.8): SC2 also went off-path (off 8.9m) and collapsed (51.3->17.3 km/h). `/tmp/open-gtr2/evidence/an2/scprobe_pt0/log.txt`.
+
+Read: on Imola points 0 and 4 this throttle-on full/medium-steer maneuver either collapses or goes off-path before a stable SC discrimination window. A controllable SC-exciting maneuver needs a planner-chosen point/inputs (or a different track section) that stays on-surface and in a recoverable slip regime. Note: GTR2 Stability Control is 0/1 (checkbox) per planner review 1.2; RF1 has 0/1/2.
