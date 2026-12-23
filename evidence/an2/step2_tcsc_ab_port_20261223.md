@@ -16,3 +16,10 @@ Not run (would require fresh original runs 245/246 per plan). ORIG_AIDS_OFF exis
 
 ## Context
 Step 1 aids-off showed the radius/slip gap persists with all aids off (Arm 1A dry-window: port R +7.4% wider, slip 2.9° more negative at matched 34 km/h; repeatable). So TC/SC level mismatch is a real code-level parity issue (see planner review) but not the sole cause of the observed gap.
+
+## Throttle-held TC discriminator probe (port, 20 km/h entry, steer 0.4, throttle 1.0) — messy
+Attempted a dry throttle-held discriminator: `cornerdrive=4,20,1.0,0.4,2.0,2,1,0.15,20.0`.
+- tcdisc_tc2 (aid tc2): stayed on dry surf through hold but slid/spun (lat flipped to -1.65 g). Log `/tmp/open-gtr2/evidence/an2/tcdisc_tc2/log.txt`.
+- tcdisc_tc3 (aid tc3): similar, ended "wheel off the dry surface" (surf -1) at t=13.50. Log `/tmp/open-gtr2/evidence/an2/tcdisc_tc3/log.txt`.
+
+Not a clean discriminator. Both messy at this point/steer; TC level did not produce a clearly interpretable steady-state difference in this probe. The code-level TC mapping mismatch remains evidenced by planner review (`physics_assembly.c` maps GTR2 TC 2 -> RF1 medium 0.60, GTR2 expects high 0.90) — not re-proven by this runtime probe.
