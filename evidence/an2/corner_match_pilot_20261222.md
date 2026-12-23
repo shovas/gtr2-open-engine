@@ -343,3 +343,24 @@ port 0.98/0.98 g), so the two cars carry the same lateral g with different slip 
 systematic slip-angle offset (tyre cornering-stiffness distribution, steering rack, or the
 slip definition itself), to attribute next. The "limit tyre response" candidate is dropped
 for lack of support.
+
+## Slip attribution with per-wheel force/load (2026-12-22)
+
+Fresh pair with the extended reader (port run cornermatch32, original run 230; same K=0.05
+recipe, dry window at >=50 km/h, |steer| > 0.05). Mean vertical loads are matched (front
+3919 vs 4030 N, rear 8508 vs 8400 N), so the ratios are comparable:
+
+| side | n | slip | v | mu front | mu rear |
+|---|---:|---:|---:|---:|---:|
+| original 230 | 19 | -1.5 deg | 72 km/h | 1.082 | 0.581 |
+| port 32 | 31 | -3.5 deg | 76 km/h | 1.184 | 0.794 |
+
+The port reaches 2 deg more slip and a much higher rear lateral-force/load ratio (+37 %;
+front +9 %). Since loads match and the front (the steering end) differs least, a pure
+steering-geometry/definition cause is weakened; the largest term is the rear axle's
+force at a given slip - a tyre cornering/slip-curve difference on the rear.
+
+Not a verdict: n=1 per side, mu is a summed ratio (both wheels of an axle, sign-convention
+dependent), the original's dry window is short, and speed differs by 4 km/h. Next: repeat and
+fit lateral force against slip angle per wheel (not just the window means) before naming a
+cause.
