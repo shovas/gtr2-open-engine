@@ -176,3 +176,14 @@
 - **Next:** bracket GTR2-gated `MinSpeed` (`8.0 / 7.5 / 8.5 m/s`) on `cm46` & `lowg_noaid1_v27`
   (port-only, against existing `orig242/243` & `orig241`), land both GTR2-gated physics fixes +
   `rfmap.c` CG `pos`, re-verify `cm46` & `cm27`/`cm32`, and close AM2 Row 5.
+
+## Update 2026-12-23c (planner review `evidence/an2/planner_review_20261223c.md`) — `a3bab4a` TC fix audit, `Dunlop_NGT.tyr` proof of `SLIP_MIN_SPEED=8.0`, and controllable SC flick-reversal maneuver
+
+- **`a3bab4a` TC fix verified in launch window (`0.8–3.0 m/s`), 3 follow-up bugs caught:**
+  - Raw launch telemetry confirms `tc2fix1` (`v=1.87 m/s: rpm 3907, gR 0.145`; recovery at `v=2.25 m/s`) matches `tcacc2_tc3` (`lam=0.90`, `v=1.89 m/s: rpm 3898, gR 0.145`) and `orig246` (`TC=2`, recovery `v=2.14 m/s`), separating from pre-fix `tcacc2_tc2` (`rpm 4943`, recovery `2.74 m/s`). Note: `3–15 m/s` means were confounded by manual gear-1 rev-limiter dwell (`7.16 m/s`) vs `orig246` auto-shifting to 2nd/3rd. (tested)
+  - **CI broken:** `a3bab4a` hand-edited `game/physrp_names.h:32` out of alphabetical order → `python3 tools/gen_physrp.py --check` FAILS. Always run `python3 -I tools/gen_physrp.py` and `./scripts/ci_preflight.sh --mode quick`. (tested)
+  - **Hotkey/menu/netreplay gaps:** `game/race.c:1539` (`CTL_TRACTION_CONTROL` `top=3` prints `"Medium"` for `2` and writes invalid `3` to GTR2 `.PLR`; set `top = g_gtr2_install ? 2 : 3`), `game/settings.c:89` (`k_aid4`→`k_aid3`), and `game/netreplay.c` (`rp_physics_set_gtr2_mode`).
+- **Triple quantitative convergence on GTR2 `SLIP_MIN_SPEED = 8.0f` (RF1 `13.0f`):**
+  - `Dunlop_NGT.tyr` (`Step=0.009`, peak `s=0.099 = 5.65°`) proves `f6a3fab`'s `-5.15°` slip is NOT "past peak": at `v = 9.50 m/s`, `den = 13.0` cuts effective cornering stiffness by `0.731×`, requiring `atan(0.099*13/9.5) = 7.73°` rear slip (`+2.1..2.8°` more negative body slip → `-5.1°` vs `-2.3°`!) AND keeps the 3 cm anchor (`w->pa_on`) snapping (`f6a3fab`'s `-8244` vs `-6009 N` rear chatter).
+  - Also explains the remaining `tc2fix1` vs `orig246` launch lag: at `v = 0.82 m/s`, `orig246` already drops `gR = 0.630` vs `tc2fix1` `gR = 0.990` (longitudinal slip scaled by `8.0/13.0 = 0.615×`). (tested)
+- **Controllable SC discriminator (`stability_k` in `game/physics_line_aids.c:688-697`):** steady coast (`orig247`) cancels `+0.5*steer_max` against `-0.1*yaw_rate` (`|e|≈0.028 < 0.04` deadzone); throttle-on point 0/4 probes power-spin off-track. Clean maneuver (run ONLY *after* `SLIP_MIN_SPEED=8.0` lands): straight to `75–85 km/h` on wide straight → **`throttle=0.0` (coast)** → `steer +0.6` (`0.35 s`) → snap reversal `steer -0.8` (`0.8 s`) so `0.5*steer_max*u1` and `-0.1*yaw_rate` add (`|e|≈0.18–0.25 >> 0.08 rad`). (inferred from code)
