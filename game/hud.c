@@ -1919,6 +1919,32 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
     if (h->up_rpm > 0 && h->rpm >= h->up_rpm) glview_rect(xr + 8 + 144, yb + dy + 2, 12, 12, red);
 }
 
+/* GTR2 Mode 2, the Minimal HUD (PLR HUD="2"): one compact dark box in the bottom corner chosen
+   by Minimal HUD Position (0 left, 1 centre, 2 right), showing the gear, speed and RPM bar
+   (original capture: evidence/an2/gtr2_hud_gap_20261222.md, run245_hudtoggle_1/4.png). */
+static void gtr2_hud_draw_minimal(const RaceHud *h, float sw, float sh) {
+    const unsigned o = RGBA8(255, 150, 0, 255), wh = RGBA8(230, 230, 230, 255), red = RGBA8(255, 60, 60, 255);
+    const int kph = settings_value("Speed Units", 1) > 0.5f;
+    int pos = (int)settings_value("Minimal HUD Position", 2);
+    float w = 160.0f, ht = 56.0f, x, y = sh - ht - 12.0f, f;
+    char t[32], line[48];
+    x = pos == 0 ? 12.0f : pos == 1 ? 0.5f * (sw - w) : sw - w - 12.0f;
+    glview_rect(x, y, w, ht, RGBA8(0, 0, 0, 175));
+    gtr2_gear(t, sizeof(t), h->gear);
+    glview_text(x + 12, y + 8, o, t);
+    snprintf(line, sizeof(line), "%ld %s", lrintf(fabsf(h->speed) * (kph ? 3.6f : 2.2369363f)), kph ? "KPH" : "MPH");
+    glview_text(x + 52, y + 8, o, line);
+    snprintf(line, sizeof(line), "RPM %ld", lrintf(h->rpm));
+    glview_text(x + 12, y + 30, wh, line);
+    if (h->full_rpm > 0) {
+        f = h->rpm / h->full_rpm;
+        if (f < 0) f = 0;
+        if (f > 1) f = 1;
+        glview_rect(x + 12, y + 44, 136, 6, RGBA8(40, 40, 40, 180));
+        glview_rect(x + 12, y + 44, 136 * f, 6, h->up_rpm > 0 && h->rpm >= h->up_rpm ? red : RGBA8(0, 200, 0, 230));
+    }
+}
+
 void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float screen_h) {
     /* The zone is worked out again whenever the screen changes size (a window on a PC). */
     static float zone_w, zone_h;
@@ -1953,7 +1979,8 @@ void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float 
                 int hud = (int)settings_value("HUD", 1);
                 if (visible && hud != 0) {
                     race_hud_car(race_follow_ai(), &h);
-                    gtr2_hud_draw(&h, screen_w, screen_h);
+                    if (hud == 2) gtr2_hud_draw_minimal(&h, screen_w, screen_h);
+                    else gtr2_hud_draw(&h, screen_w, screen_h);
                 }
             }
         }

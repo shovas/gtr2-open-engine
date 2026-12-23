@@ -167,3 +167,23 @@ the new anchors still needs a visual frame check - the model cannot read images.
 - **AO5 visual contrast:** comparing `run245_hudtoggle_3.png` (sunlit blue sky, grey textured
   asphalt) against `hudmulticar6/frame.png` (pitch-black sky, pitch-black asphalt, untextured
   flat-grey/skeletal AI cars) elevates AO5 to the immediate next pivot after Row 5/HUD 1B/wet.
+
+## Update 2026-12-23e — Mode-2 Minimal box + deterministic mode checker (Slice 1B complete)
+
+- `game/hud.c` now has `gtr2_hud_draw_minimal()` (160x56 dark box at `Minimal HUD Position`
+  0 left / 1 center / 2 right; orange gear + speed, white RPM, RPM bar/shift red); `hud_frame`
+  dispatches `hud==2` there and `hud==1` to the Full composite overlay. Built OK. (tested)
+- `tools/hud_mode_diff_check.py` (ffmpeg/ffprobe decode, no PIL): compares Full/Minimal/Off
+  screenshots; asserts Full corners >1.0 centre <0.2, Minimal configured box >1.0 other corners
+  + centre <0.2. (tested)
+- Capture recipe: `Allow HUD in cockpit="1"`, `opponents=6`, `race`, `drive`, `steps=1`,
+  `shots=21.0,21.6,22.2`, `cmd=Accelerate@8+12,Pause@20+0.2,Toggle_HUD@21.2+0.2,Toggle_HUD@21.8+0.2`
+  (use `Toggle_HUD`; bare `Toggle HUD` is parsed as unknown `Toggle`). Pausing freezes the
+  scene; wait ~1 s after pause before the first shot for renderer settling (0.5 s gave ~0.36
+  centre noise, 1 s gave 0.02-0.06). (tested)
+- Verified PASS for pos=2 (box 1108..1268 x 956..1012, diff 17.53, other corners 0.001-0.002),
+  pos=0 (box 12..172, diff 21.13) and pos=1 (box 560..720, diff 15.54). Green race 6 AI confirmed
+  in log. Evidence: `evidence/an2/hud_mode2_checker_20261223.md`; scratch images under
+  `/tmp/open-gtr2/evidence/an2/hud_modecap3` and `hud_modecap_pos{0,1}`.
+- Still open: native asset Slice 2 (`STEX.GTR`/`UIAssets.GTR`) and exact Mode-2 visual match
+  (original run245 minimal box shows mainly the large orange gear digit). (observed)
