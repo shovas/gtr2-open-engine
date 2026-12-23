@@ -52,6 +52,9 @@ typedef enum PortChoice {
     PORT_OPPONENT_LIVERY_SIZE,  /* ~Opponent Livery Size: an opponent's livery cut to this side (halved for each level
                                    the GPU budget adds); 0 the file's */
     PORT_REARVIEW_TARGET_LIMIT, /* ~Rearview Target Limit: the mirror's target halved until this wide; 0 the game's */
+    PORT_GTR2_HUD,             /* ~GTR2 HUD: when the RF1 HUD's assets are absent (GTR2 content), draw the
+                                  GTR2-style overlay from the port's own primitives (hud.c, documented from
+                                  the original's in-race capture); 0 draws none, as before */
     PORT_COCKPIT_FACES_CPU,     /* ~Cockpit Faces CPU: gauges and displays composed by the CPU; 0 render targets of the
                                    GPU, as the game */
     PORT_COCKPIT_FACE_MAX_SIZE, /* ~Cockpit Face Max Size: a gauge's or display's background capped at this side */

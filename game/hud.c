@@ -1772,6 +1772,54 @@ static void logo(float screen_h) {
     glview_draw_sub(g_logo.tex, m + 0.5f, m + 0.5f, (float)s, (float)s, 0.0f, 0.0f, 1.0f, 1.0f, 0xFFFFFFFFu);
 }
 
+/* ---- GTR2-style fallback overlay ----------------------------------------------------------
+   GTR2 content carries none of the RF1 HUD's assets (rFHUD.mas, HUDTEXTURE.TGA), so this draws
+   the overlay the original shows from the port's own primitives: the UI font (FTINGAME01) and
+   plain quads. Layout documented from the original's in-race capture
+   (evidence/an2/gtr2_hud_gap_20261222.md): position/gap cluster top-left, lap cluster
+   top-right, fuel/pit/aids bottom-left, speed/gear bottom-right. */
+static void gtr2_time(char *out, size_t cap, float t) {
+    int m;
+    if (t < 0) { snprintf(out, cap, "--:--.---"); return; }
+    m = (int)(t / 60.0f);
+    snprintf(out, cap, "%d:%06.3f", m, (double)(t - 60.0f * m));
+}
+
+static void gtr2_cluster(float x, float y, float w, float lh, int lines) {
+    glview_rect(x, y, w, lh * (float)lines + 8.0f, RGBA8(0, 0, 0, 150));
+}
+
+static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
+    const unsigned o = RGBA8(255, 150, 0, 255);
+    char t[32], u[32], line[96];
+    float y = 16, xr = sw - 330;
+    gtr2_time(t, sizeof(t), h->time_shown);
+    gtr2_time(u, sizeof(u), h->prev_best);
+    gtr2_cluster(xr, y, 320, 42, 4);
+    snprintf(line, sizeof(line), "LAP %02d/%02d", h->laps + 1, h->laps_total);
+    glview_text(xr + 8, y, o, line);
+    glview_text(xr + 190, y, o, t);
+    snprintf(line, sizeof(line), "BEST LAP     %s", u);
+    glview_text(xr + 8, y + 42, RGBA8(230, 230, 230, 255), line);
+    gtr2_time(u, sizeof(u), h->lap_time);
+    snprintf(line, sizeof(line), "CURRENT LAP  %s", u);
+    glview_text(xr + 8, y + 84, RGBA8(230, 230, 230, 255), line);
+    glview_text(xr + 8, y + 126, RGBA8(230, 230, 230, 255), "SPLIT GAP    --:--.---");
+    /* bottom-left: fuel and the aid block */
+    gtr2_cluster(8, sh - 150, 300, 42, 3);
+    snprintf(line, sizeof(line), "FUEL %.0f%%", (double)(h->fuel_frac * 100.0f));
+    glview_text(16, sh - 146, o, line);
+    snprintf(line, sizeof(line), "GEAR %d", h->gear);
+    glview_text(16, sh - 104, o, line);
+    snprintf(line, sizeof(line), "%.0f km/h", (double)(h->speed * 3.6f));
+    glview_text(120, sh - 104, o, line);
+    /* bottom-right: the dial's numeric half (the MoTeC arc is artwork, not drawn) */
+    snprintf(line, sizeof(line), "%.0f", (double)(h->speed * 3.6f));
+    glview_text(sw - 120, sh - 60, o, line);
+    snprintf(line, sizeof(line), "RPM %.0f", (double)h->rpm);
+    glview_text(sw - 250, sh - 104, o, line);
+}
+
 void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float screen_h) {
     /* The zone is worked out again whenever the screen changes size (a window on a PC). */
     static float zone_w, zone_h;
@@ -1787,7 +1835,14 @@ void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float 
         replay_overlay(screen_w, screen_h);
         return;
     }
-    if (!g_loaded) return;
+    if (!g_loaded) {
+        /* No RF1 HUD assets (GTR2 content): the GTR2-style overlay from the port's primitives. */
+        if (port_on(PORT_GTR2_HUD) && !race_instant_active()) {
+            race_hud_car(-1, &h);
+            gtr2_hud_draw(&h, screen_w, screen_h);
+        }
+        return;
+    }
     if (zone_w != screen_w || zone_h != screen_h) {
         zone(screen_w, screen_h);
         zone_w = screen_w;

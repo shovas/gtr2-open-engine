@@ -26,6 +26,7 @@ static const PortDef k_port[PORT_CHOICES] = {
     [PORT_TEXTURE_CACHE] = {"~Texture Cache", 1.0f, NAN, 0.0f},
     [PORT_OPPONENT_LIVERY_SIZE] = {"~Opponent Livery Size", 256.0f, NAN, 0.0f},
     [PORT_REARVIEW_TARGET_LIMIT] = {"~Rearview Target Limit", 1024.0f, NAN, 0.0f},
+    [PORT_GTR2_HUD] = {"~GTR2 HUD", 1.0f, NAN, 0.0f},
     [PORT_COCKPIT_FACES_CPU] = {"~Cockpit Faces CPU", 1.0f, NAN, 0.0f},
     [PORT_COCKPIT_FACE_MAX_SIZE] = {"~Cockpit Face Max Size", 512.0f, NAN, 0.0f},
     [PORT_PROGRAM_MAX_MAPS] = {"~Program Max Maps", 3.0f, NAN, 0.0f},
