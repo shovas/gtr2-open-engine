@@ -943,8 +943,9 @@ enum {
    clutch by the automatic box, Auto Lift / Auto Blip by its upshifts / downshifts with the auto clutch (both 0
    without it). Read from the player file at each phys_step; the levels Autopit forces in the pit lane are not shown. */
 int phys_aid_level(int aid);
-/* GTR2 uses 2 TC levels (2=High) vs RF1's 3 (2=Medium,3=High); remap when set. */
-void physics_set_gtr2_aids(int on);
+/* GTR2 compatibility mode: 2-level TC (2=High) and tyre MinSpeed default 8.0 m/s (vs RF1 13.0). */
+void physics_set_gtr2_mode(int on);
+int physics_gtr2_mode(void);
 
 /* The AIW line, for the aids that follow it (spec_aides 0): Steering Help, Brake Help, Spin Recovery, Autopit. One
    waypoint: the line point E, wp_pos, the unit perpendicular (towards positive latitudes, the right), the road's widths

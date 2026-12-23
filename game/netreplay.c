@@ -636,6 +636,7 @@ static int copy_load(const NetReplayCar *car, const RpWindow *w, float *ms) {
     copy_forget();
     rs = *thread_rand_state();
     g_qw = w;
+    rp_physics_set_gtr2_mode(physics_gtr2_mode());
     rp_phys_set_upgrade_code(0, 0, 0);
     rp_phys_set_upgrade_code(car->veh, 0, car->code);
     rp_phys_set_track(g_trk.gdb);

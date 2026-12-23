@@ -1544,7 +1544,10 @@ static void aid_commands(const unsigned char *on) {
     for (a = 0; a < 11; a++) {
         char text[128];
         const char *state;
-        int v, cap = k_aid[a].top;
+        int v, top = k_aid[a].top, cap;
+        /* GTR2: 2 TC levels (2 = High), RF1: 3 (2 = Medium, 3 = High). */
+        if (k_aid[a].cmd == CTL_TRACTION_CONTROL && physics_gtr2_mode()) top = 2;
+        cap = top;
         if (!on[k_aid[a].cmd]) continue;
         if (cap <= 0) {
             snprintf(text, sizeof(text), "%s %s", lang_tr(k_aid[a].label), lang_tr("Disallowed"));
@@ -1555,12 +1558,12 @@ static void aid_commands(const unsigned char *on) {
            game's first write, for the APP_SPINBOX_DRIVINGAIDS_* spinners too; spec_aides 1.3). */
         settings_put("Difficulty", 0.0f);
         v = (int)settings_value(k_aid[a].key, k_aid[a].def) + 1;
-        if (v > (k_aid[a].top < cap ? k_aid[a].top : cap)) v = 0;
+        if (v > (top < cap ? top : cap)) v = 0;
         settings_put(k_aid[a].key, (float)v);
         if (v == 0) state = "Off";
         else if (k_aid[a].cmd == CTL_AUTO_SHIFTING) state = v == 1 ? "Upshifts" : v == 2 ? "Downshifts" : "On";
-        else if (v == 1) state = k_aid[a].top == 1 ? "On" : "Low";
-        else if (v == 2) state = k_aid[a].top == 2 ? "High" : "Medium";
+        else if (v == 1) state = top == 1 ? "On" : "Low";
+        else if (v == 2) state = top == 2 ? "High" : "Medium";
         else state = "High";
         hud_clear_messages();
         snprintf(text, sizeof(text), "%s %s", lang_tr(k_aid[a].label), lang_tr(state));

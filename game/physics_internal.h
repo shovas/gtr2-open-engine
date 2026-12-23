@@ -1546,6 +1546,8 @@ extern float g_fail_scale;
 extern const PhysInput *g_pass_cmd;
 extern int g_aid[AID_COUNT];
 extern int g_run[AID_COUNT];
+/* 1 when the install/folder is GTR2 (2-level TC with level 2 = High; tyre MinSpeed default 8.0 m/s). */
+extern int g_gtr2_mode;
 extern int g_call_auto_clutch, g_call_liftblip, g_call_shift_mode;
 extern int g_repeat_shifts, g_hold_key, g_push_key, g_auto_reverse;
 extern PhysLine g_line;

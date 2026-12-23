@@ -2458,7 +2458,8 @@ int main(void) {
     /* The game folder, then its display keys (Config.ini, read once as the game reads them when it opens the video):
        the renderer may take them when it opens (display.h). */
     game_root_find(&state);
-    physics_set_gtr2_aids(g_gtr2_install);
+    physics_set_gtr2_mode(g_gtr2_install);
+    settings_set_gtr2_mode(g_gtr2_install);
     mods_start(state.root);
     start_step("the window and the renderer");
     if (!display_open(state.root)) return 0;

@@ -1101,7 +1101,7 @@ static void default_tyre(Tyre *t) {
     t->grip_tp[2] = 0.6f;
     t->heat_distrib[0] = 0.18f;
     t->heat_distrib[1] = 36.0f;
-    t->min_speed = SLIP_MIN_SPEED;
+    t->min_speed = g_gtr2_mode ? 8.0f : SLIP_MIN_SPEED;
     t->wear_rate = 1.1904e-7f;
     t->ai_wear = 1e-8f;
     t->ai_pit = 0.85f;
@@ -1147,7 +1147,7 @@ static void default_tyre(Tyre *t) {
         t->pl_grip_tp[2] = 0.6;
         t->pl_heat_distrib[0] = 0.18;
         t->pl_heat_distrib[1] = 36.0;
-        t->pl_min_speed = SLIP_MIN_SPEED;
+        t->pl_min_speed = g_gtr2_mode ? PR(8.0) : SLIP_MIN_SPEED;
         t->pl_wear_rate = 1.1904e-7;
         t->pl_heat_base_peak[0] = 0.15;
         for (n = 0; n < 17; n++) t->pl_wear_curve[n] = 1.0 - 0.01953125 * (double)n;

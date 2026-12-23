@@ -29,7 +29,6 @@
 #define aid_penalty rp_aid_penalty
 #define aids_pass rp_aids_pass
 #define aids_read rp_aids_read
-#define physics_set_gtr2_aids rp_physics_set_gtr2_aids
 #define aqua_ai_wet rp_aqua_ai_wet
 #define aqua_eval rp_aqua_eval
 #define assemble_segment rp_assemble_segment
@@ -131,6 +130,7 @@
 #define g_ffbw rp_g_ffbw
 #define g_fx_ev rp_g_fx_ev
 #define g_generation rp_g_generation
+#define g_gtr2_mode rp_g_gtr2_mode
 #define g_head rp_g_head
 #define g_heat_mult rp_g_heat_mult
 #define g_hold_key rp_g_hold_key
@@ -646,6 +646,8 @@
 #define phys_wheel_surface_dbg rp_phys_wheel_surface_dbg
 #define phys_wheel_use rp_phys_wheel_use
 #define phys_wheels rp_phys_wheels
+#define physics_gtr2_mode rp_physics_gtr2_mode
+#define physics_set_gtr2_mode rp_physics_set_gtr2_mode
 #define piece_half rp_piece_half
 #define pit_option rp_pit_option
 #define pl_idle0 rp_pl_idle0

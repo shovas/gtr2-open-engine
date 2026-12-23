@@ -31,6 +31,7 @@ int rp_garage_vehicle_setup(const char *path);
 void rp_garage_rules_vehicle(void);
 
 /* The copy's own functions netreplay.c calls (physics.h's, renamed). */
+void rp_physics_set_gtr2_mode(int on);
 int rp_phys_load_body(const char *veh_path, int body);
 void rp_phys_set_track(const char *gdb_path);
 void rp_phys_set_upgrade_code(const char *veh_path, int ai, const unsigned char *code);

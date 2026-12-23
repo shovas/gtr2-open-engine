@@ -183,7 +183,7 @@ void race_test_rfmap_frame(void) {
     rfShared *m;
     RaceHud hud;
     PhysProbe pr;
-    float p[3], r[9], v[3], lv[3], acc[3] = {0, 0, 0};
+    float p[3], r[9], v[3], lv[3], acc[3] = {0, 0, 0}, cg[3];
     int i;
 
     if (!g_rfmap_on || !g_active) return;
@@ -192,6 +192,7 @@ void race_test_rfmap_frame(void) {
 
     memset(&g_rfmap_buf, 0, sizeof(g_rfmap_buf));
     phys_body(p, r, v);
+    phys_cg_world(cg); /* the original exports pos at the CG, matching localVel's reference point */
     race_hud_car(-1, &hud);
     phys_probe_full(&pr);
 
@@ -222,7 +223,7 @@ void race_test_rfmap_frame(void) {
     g_rfmap_lv_t = g_clock; g_rfmap_have_lv = 1;
     g_rfmap_buf.localAccel = (rfVec3){ acc[0], acc[1], acc[2] };
 
-    g_rfmap_buf.pos = (rfVec3){ p[0], p[1], p[2] };
+    g_rfmap_buf.pos = (rfVec3){ cg[0], cg[1], cg[2] };
     g_rfmap_buf.speed = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     g_rfmap_buf.lapNumber = g_lap;
     g_rfmap_buf.currentET = (float)g_clock;
@@ -284,7 +285,7 @@ void race_test_rfmap_frame(void) {
         pv->inPits = hud.in_pits ? 1 : 0;
         pv->finishStatus = (signed char)hud.finish_status;
         pv->sector = (signed char)hud.sector;
-        pv->pos = (rfVec3){ p[0], p[1], p[2] };
+        pv->pos = (rfVec3){ cg[0], cg[1], cg[2] };
         pv->localVel = g_rfmap_buf.localVel;
         pv->localAccel = g_rfmap_buf.localAccel;
         pv->oriX = g_rfmap_buf.oriX;

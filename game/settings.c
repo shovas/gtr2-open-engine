@@ -72,6 +72,9 @@ static char g_aicd_labels[256] = "None|Driver 1", g_sd_labels[300] = "";
    weather_option). */
 #define WEATHER_GAME "Sunny|Overcast|Raining|Monsoon"
 static char g_weather_labels[48] = WEATHER_GAME;
+/* Throttle Control's spinner: RF1 Off|Low|Medium|High, GTR2 Off|Low|High (settings_set_gtr2_mode). */
+static char g_tc_labels[40] = "Off|Low|Medium|High";
+void settings_set_gtr2_mode(int on) { snprintf(g_tc_labels, sizeof(g_tc_labels), "%s", on ? "Off|Low|High" : "Off|Low|Medium|High"); }
 
 /* Labels are the spinner item lists of the game, in value order. Keys, defaults and bounds are those the game
    registers for the player file (see menu_audit.md, a local audit): per-mode options are the "QUICK " keys, the
@@ -86,7 +89,7 @@ static const SettingDef k_defs[] = {
     {"APP_SPINBOX_DRIVINGAID_SPINRECOVERY", "Spin Recovery", SET_LIST, k_onoff, 0, 0, 0, 1, 0, 0},
     {"APP_SPINBOX_DRIVINGAID_INVULNERABILITY", "Invulnerability", SET_LIST, k_onoff, 0, 0, 0, 1, 0, 0},
     {"APP_SPINBOX_DRIVINGAID_SHIFTMODE", "Shift Mode", SET_LIST, "Off|Upshifts|Downshifts|On", 0, 0, 0, 3, 0, 0},
-    {"APP_SPINBOX_DRIVINGAID_THROTTLECONTROL", "Throttle Control", SET_LIST, k_aid4, 0, 0, 0, 1, 0, 0},
+    {"APP_SPINBOX_DRIVINGAID_THROTTLECONTROL", "Throttle Control", SET_LIST, g_tc_labels, 0, 0, 0, 1, 0, 0},
     {"APP_SPINBOX_DRIVINGAID_ANTILOCKBRAKES", "Antilock Brakes", SET_LIST, k_aid3, 0, 0, 0, 1, 0, 0},
     {"APP_SPINBOX_DRIVINGAID_AUTOCLUTCH", "Auto Clutch", SET_LIST, k_onoff, 0, 0, 0, 1, 0, 0},
     {"APP_SPINBOX_DRIVINGAID_AUTOREVERSE", "Auto Reverse", SET_LIST, k_onoff, 0, 0, 0, 0, 0, 0},
