@@ -120,3 +120,40 @@ Using telem lat/load fields (orig242/243, cm46/47), |steer|>=0.9, dry, 30-40 km/
 | cm47 | 34.22 | -5.174° | -5507 | -5963 | 5519 | 6541 | -0.998 | -0.912 | 0.458 |
 
 Read (cautious): load distribution similar. Front utilisation similar. Port rear lateral force per load lower (-0.89/-0.91 vs -1.02/-1.06) while port body slip is more negative (-5.1° vs -2.3°). This points toward rear-side force/slip behavior difference, but needs validation (ay column averaging looked inconsistent with Kasa path_g; force channels/units should be confirmed before strong claims).
+
+## Arm 1A force/entry-history-matched decomposition (orig242/243 vs cm46/47) — 2026-12-23
+
+### Axis/unit reconciliation (resolves "binned ay inconsistent with Kasa path_g")
+Telem (rfmap localAccel, car axes): `ax` = lateral (m/s^2, negative = right in this right turn), `ay` = vertical (m/s^2, ~ -0.2, not lateral), `az` = longitudinal. The earlier partial note used `ay` as lateral by mistake; correct lateral is `ax`. `latf_*` = lateral tire force (N), `load_*` = normal load (N). Kasa path_g = v^2/R/g agrees with ax/g (orig -1.04..-1.06g vs 1.076-1.094g; port -0.98..-0.99g vs 0.987-0.989g).
+
+### Entry history (steer onset -> full lock |steer|>=0.9)
+- orig242: onset 40.21 km/h t=78.54 -> full 42.73 km/h t=79.12 (dt 0.59s)  **entered faster (outlier)**
+- orig243: onset 36.54 km/h t=76.37 -> full 40.50 km/h t=76.91 (dt 0.54s)
+- cm46:    onset 35.10 km/h t=12.22 -> full 37.55 km/h t=12.77 (dt 0.55s)
+- cm47:    onset 37.48 km/h t=12.25 -> full 37.66 km/h t=12.77 (dt 0.52s)
+Best entry match: orig243 vs cm47/cm46 (onset 36.5-37.5 km/h).
+
+### 30-40 km/h binned window (|steer|>=0.9, dry, aids off, coast)
+| run | n | v | slip | R (Kasa) | path_g | ax(lat) | az(long) | latF | latR | loadF | loadR | latF/loadF | latR/loadR | latTot/loadTot |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| orig242 | 19 | 34.68 | -2.195° | 8.642m | 1.094g | -1.060g | 3.072 | -5857 | -6992 | 5490 | 6591 | -1.067 | -1.061 | -1.064 |
+| orig243 | 20 | 34.81 | -2.400° | 8.862m | 1.076g | -1.035g | 3.081 | -5849 | -6700 | 5434 | 6575 | -1.076 | -1.019 | -1.045 |
+| cm46 | 17 | 34.16 | -5.118° | 9.280m | 0.989g | -0.980g | 2.944 | -5752 | -5802 | 5499 | 6545 | -1.046 | -0.886 | -0.959 |
+| cm47 | 17 | 34.22 | -5.174° | 9.332m | 0.987g | -0.991g | 2.962 | -5507 | -5963 | 5519 | 6541 | -0.998 | -0.912 | -0.951 |
+
+### Speed-matched point samples (same maneuver, full lock, dry)
+| run | v | slip | ax | latR | loadR | latF | loadF |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| orig242 | 35.03 | -2.01° | -10.99 | -7467 | 6588 |  |  |
+| orig243 | 35.60 | -2.00° | -10.84 | -7276 | 6525 |  |  |
+| cm46    | 35.89 | -4.84° | -10.00 | -8244 | 6360 |  |  |
+| cm47    | 35.53 | -5.19° | -10.71 | -6009 | 6612 |  |  |
+| orig243 | 33.23 | -2.73° | -9.59  | -6437 | 6602 |  |  |
+| cm46    | 33.70 | -5.36° | -9.32  | -6220 | 6581 |  |  |
+| cm47    | 33.70 | -5.15° | -8.70  | -4610 | 6486 |  |  |
+
+### Read (cautious)
+- Speed/load/entry-history confound is reduced for orig243 vs cm47/cm46 (onset 36.5-37.5 km/h). orig242 is a faster-entry outlier.
+- Across the 30-40 km/h bin, port has lower total lateral force capacity per load (latTot/loadTot -0.951/-0.959 vs -1.045/-1.064) and especially lower rear (latR/loadR -0.886/-0.912 vs -1.019/-1.061) while slip is ~2.7-3.0° more negative. Front is closer (-0.998/-1.046 vs -1.067/-1.076).
+- Point samples show per-sample rear-force variance (cm46 vs cm47 at ~35 km/h: -8244 vs -6009) so the binned result is the stable comparison. The consistent pattern: port rear produces similar/less lateral force at much more negative slip, consistent with rear operating further past peak slip (lower cornering stiffness / different slip curve / saturation) -> wider radius. This is evidence-backed but not a root-cause proof (tire curve/relaxation/CG-load distribution not isolated).
+- ax (lateral) reconciles with Kasa path_g; ay was vertical (previous note's inconsistency explained).
