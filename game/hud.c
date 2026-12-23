@@ -56,6 +56,15 @@ static int g_loaded, g_needle_tried;
 /* RFACTOR_LOGO.TGA of rFHUD.mas (Logo Seconds, spec_affichage_restes 6), read at its first picture. */
 static GlTex g_logo;
 static int g_logo_tried;
+/* GTR2 HUD assets (Slice 2): GameData/Teams/STEX.GTR + UIData/UIAssets.GTR loaded at runtime from the
+   user's install; 0 keeps the procedural overlay when the install lacks them. */
+typedef struct Gtr2HudAssets {
+    int count;
+    GlTex motec_hud, motec_surround, pitmenu, pitboard;
+    GlTex led_red, led_red00, led_red01, led_blue, led_blue00, led_blue01, led_yellow, led_yellow00, led_yellow01;
+    GlTex fnthmotl, fnthmots, fntpitmn;
+} Gtr2HudAssets;
+static Gtr2HudAssets g_gtr2;
 static char g_dirs[3][320]; /* loose files: game folder, track folder, VehiclesDir */
 static int g_dir_count;
 static MasIndex g_mas, g_font_mas;
@@ -244,11 +253,103 @@ static void free_tex(GlTex *t) {
     memset(t, 0, sizeof(*t));
 }
 
+/* One member of a GTR2 HUD archive (STEX.GTR / UIAssets.GTR) to an uploaded texture. LED bitmaps are
+   black-backed 24-bit BMPs: alpha from max(r,g,b) makes the black transparent for the HUD. */
+static int gtr2_asset(MasIndex *ix, const char *member, GlTex *out, int led) {
+    uint8_t *data = 0;
+    size_t size = 0;
+    Image im;
+    int ok;
+    if (!mas_index_extract(ix, member, &data, &size)) return 0;
+    ok = size >= 4 && memcmp(data, "DDS ", 4) == 0 ? image_dds_decode(data, size, 0, &im) : image_decode(member, data, size, &im);
+    if (!ok || im.width < 1 || im.height < 1) {
+        if (ok) image_free(&im);
+        free(data);
+        return 0;
+    }
+    if (led) {
+        size_t i, n = (size_t)im.width * (size_t)im.height;
+        for (i = 0; i < n; i++) {
+            uint8_t *p = im.rgba + i * 4;
+            uint8_t m = p[0] > p[1] ? (p[0] > p[2] ? p[0] : p[2]) : (p[1] > p[2] ? p[1] : p[2]);
+            p[3] = m;
+        }
+    }
+    *out = glview_upload_rgba(im.rgba, im.width, im.height, 0);
+    image_free(&im);
+    free(data);
+    return out->tex != 0;
+}
+
+static void gtr2_assets_unload(void) {
+    free_tex(&g_gtr2.motec_hud);
+    free_tex(&g_gtr2.motec_surround);
+    free_tex(&g_gtr2.pitmenu);
+    free_tex(&g_gtr2.pitboard);
+    free_tex(&g_gtr2.led_red);
+    free_tex(&g_gtr2.led_red00);
+    free_tex(&g_gtr2.led_red01);
+    free_tex(&g_gtr2.led_blue);
+    free_tex(&g_gtr2.led_blue00);
+    free_tex(&g_gtr2.led_blue01);
+    free_tex(&g_gtr2.led_yellow);
+    free_tex(&g_gtr2.led_yellow00);
+    free_tex(&g_gtr2.led_yellow01);
+    free_tex(&g_gtr2.fnthmotl);
+    free_tex(&g_gtr2.fnthmots);
+    free_tex(&g_gtr2.fntpitmn);
+    memset(&g_gtr2, 0, sizeof(g_gtr2));
+}
+
+/* Runtime clean-room loader: GTR2's HUD archives under the install root. Missing archives/members leave
+   the corresponding texture 0; every draw site keeps its procedural fallback. */
+static void gtr2_assets_load(const char *root) {
+    MasIndex stex, ui;
+    char path[PATH_CAP], line[640];
+    int ns = 0, nu = 0;
+    memset(&g_gtr2, 0, sizeof(g_gtr2));
+    snprintf(path, sizeof(path), "%s/GameData/Teams/STEX.GTR", root);
+    if (mas_index_open(&stex, path)) {
+        ns += gtr2_asset(&stex, "MOTECHUD.DDS", &g_gtr2.motec_hud, 0);
+        ns += gtr2_asset(&stex, "MOTEC_SURROUND.TGA", &g_gtr2.motec_surround, 0);
+        ns += gtr2_asset(&stex, "MOTEC_LED_RED.BMP", &g_gtr2.led_red, 1);
+        ns += gtr2_asset(&stex, "MOTEC_LED_RED00.BMP", &g_gtr2.led_red00, 1);
+        ns += gtr2_asset(&stex, "MOTEC_LED_RED01.BMP", &g_gtr2.led_red01, 1);
+        ns += gtr2_asset(&stex, "MOTEC_LED_BLUE.BMP", &g_gtr2.led_blue, 1);
+        ns += gtr2_asset(&stex, "MOTEC_LED_BLUE00.BMP", &g_gtr2.led_blue00, 1);
+        ns += gtr2_asset(&stex, "MOTEC_LED_BLUE01.BMP", &g_gtr2.led_blue01, 1);
+        ns += gtr2_asset(&stex, "MOTEC_LED_YELLOW.BMP", &g_gtr2.led_yellow, 1);
+        ns += gtr2_asset(&stex, "MOTEC_LED_YELLOW00.BMP", &g_gtr2.led_yellow00, 1);
+        ns += gtr2_asset(&stex, "MOTEC_LED_YELLOW01.BMP", &g_gtr2.led_yellow01, 1);
+        ns += gtr2_asset(&stex, "PITMENU.DDS", &g_gtr2.pitmenu, 0);
+        ns += gtr2_asset(&stex, "PITBOARD.DDS", &g_gtr2.pitboard, 0);
+        mas_index_free(&stex);
+    }
+    snprintf(path, sizeof(path), "%s/UIData/UIAssets.GTR", root);
+    if (mas_index_open(&ui, path)) {
+        nu += gtr2_asset(&ui, "FNTHMOTL.TGA", &g_gtr2.fnthmotl, 0);
+        nu += gtr2_asset(&ui, "FNTHMOTS.TGA", &g_gtr2.fnthmots, 0);
+        nu += gtr2_asset(&ui, "FNTPITMN.TGA", &g_gtr2.fntpitmn, 0);
+        mas_index_free(&ui);
+    }
+    g_gtr2.count = ns + nu;
+    if (g_gtr2.count > 0) {
+        snprintf(line, sizeof(line),
+                 "hud: GTR2 HUD assets %d (STEX %d: MOTECHUD %dx%d, SURROUND %dx%d, PITMENU %dx%d, PITBOARD %dx%d, LEDs; "
+                 "UIAssets %d: FNTHMOTL %dx%d, FNTHMOTS %dx%d, FNTPITMN %dx%d)",
+                 g_gtr2.count, ns, g_gtr2.motec_hud.w, g_gtr2.motec_hud.h, g_gtr2.motec_surround.w, g_gtr2.motec_surround.h,
+                 g_gtr2.pitmenu.w, g_gtr2.pitmenu.h, g_gtr2.pitboard.w, g_gtr2.pitboard.h, nu, g_gtr2.fnthmotl.w,
+                 g_gtr2.fnthmotl.h, g_gtr2.fnthmots.w, g_gtr2.fnthmots.h, g_gtr2.fntpitmn.w, g_gtr2.fntpitmn.h);
+        glview_log(line);
+    }
+}
+
 static void dmg_free(void);
 
 void hud_unload(void) {
     int i;
     dmg_free();
+    gtr2_assets_unload();
     if (g_font.tex) glview_free_tex(g_font.tex);
     if (g_icons.tex) glview_free_tex(g_icons.tex);
     if (g_font0.tex) glview_free_tex(g_font0.tex);
@@ -356,6 +457,7 @@ int hud_load(const char *root, const char *track_dir, const MasLibrary *ui_lib) 
     }
     g_mfd_forced = 0;
     g_stand_off = 0;
+    gtr2_assets_load(root);
     g_loaded = g_atlas.tex != 0 && g_font.tex != 0;
     return g_loaded;
 }
@@ -1809,6 +1911,12 @@ static void gtr2_cluster(float x, float y, float w, float lh, int lines) {
     glview_rect(x, y, w, lh * (float)lines + 8.0f, RGBA8(0, 0, 0, 150));
 }
 
+/* A GTR2 LED bitmap when the install's STEX.GTR gave one, else the procedural coloured square. */
+static void gtr2_led(const GlTex *t, float x, float y, float s, unsigned fallback) {
+    if (t && t->tex) glview_draw_sub(t->tex, x, y, s, s, 0, 0, 1, 1, RGBA8(255, 255, 255, 255));
+    else glview_rect(x, y, s, s, fallback);
+}
+
 static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
     const unsigned o = RGBA8(255, 150, 0, 255), wh = RGBA8(230, 230, 230, 255);
     const unsigned dim = RGBA8(110, 110, 110, 255), yel = RGBA8(255, 220, 0, 255), red = RGBA8(255, 60, 60, 255);
@@ -1884,7 +1992,7 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
         x += 40;
         if (h->fuel_low) { glview_text(x, yb + dy + 2, red, "FUEL LOW"); x += 72; }
         if (h->overheat) { glview_text(x, yb + dy + 2, red, "TEMP"); x += 44; }
-        if (h->yellow_lit) glview_rect(x, yb + dy + 4, 10, 10, yel);
+        if (h->yellow_lit) gtr2_led(&g_gtr2.led_yellow, x, yb + dy + 4, 10, yel);
     }
     {
         /* Assists 1-8 in the manual's order; the aid's level brightens its mark and label. */
@@ -1894,7 +2002,8 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
         for (i = 0; i < 8; i++) {
             float x = 16 + (float)(i % 4) * 76, yy = yb + (i < 4 ? 2 : 3) * dy + 2;
             int on = phys_aid_level(k_aid[i]) > 0;
-            glview_rect(x, yy + 2, 8, 8, on ? RGBA8(0, 255, 0, 255) : dim);
+            if (on) gtr2_led(&g_gtr2.led_red, x, yy + 2, 8, RGBA8(0, 255, 0, 255));
+            else glview_rect(x, yy + 2, 8, 8, dim);
             glview_text(x + 12, yy, on ? wh : dim, k_name[i]);
         }
     }
@@ -1916,7 +2025,7 @@ static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
         glview_rect(xr + 8, yb + 2 * dy + 8, 160, 8, RGBA8(40, 40, 40, 180));
         glview_rect(xr + 8, yb + 2 * dy + 8, 160 * f, 8, h->up_rpm > 0 && h->rpm >= h->up_rpm ? red : RGBA8(0, 200, 0, 230));
     }
-    if (h->up_rpm > 0 && h->rpm >= h->up_rpm) glview_rect(xr + 8 + 144, yb + dy + 2, 12, 12, red);
+    if (h->up_rpm > 0 && h->rpm >= h->up_rpm) gtr2_led(&g_gtr2.led_red, xr + 8 + 144, yb + dy + 2, 12, red);
 }
 
 /* GTR2 Mode 2, the Minimal HUD (PLR HUD="2"): one compact dark box in the bottom corner chosen

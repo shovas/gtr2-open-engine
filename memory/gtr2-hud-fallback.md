@@ -187,3 +187,26 @@ the new anchors still needs a visual frame check - the model cannot read images.
   `/tmp/open-gtr2/evidence/an2/hud_modecap3` and `hud_modecap_pos{0,1}`.
 - Still open: native asset Slice 2 (`STEX.GTR`/`UIAssets.GTR`) and exact Mode-2 visual match
   (original run245 minimal box shows mainly the large orange gear digit). (observed)
+
+## Update 2026-12-23f — Slice 2 clean-room HUD asset loader (STEX.GTR / UIAssets.GTR)
+
+- `game/hud.c`: `gtr2_assets_load(root)` called from `hud_load`; opens `GameData/Teams/STEX.GTR`
+  and `UIData/UIAssets.GTR` via `mas_index_open/extract`, decodes DDS with `image_dds_decode`
+  and TGA/BMP with `image_decode`, uploads RGBA; LED BMP alpha from max(r,g,b). 16 textures:
+  MOTECHUD (1024x1024 DXT5), MOTEC_SURROUND (512x256 TGA), PITMENU (1024x1024 DXT5), PITBOARD
+  (256x512 DXT5), 9 MOTEC_LED_{RED,BLUE,YELLOW}{,00,01}.BMP (64x64), FNTHMOTL (651x607),
+  FNTHMOTS (361x1101), FNTPITMN (261x599). Freed in `hud_unload`. (tested)
+- Drawing use with fallback: active assists -> LED red (else green rect); yellow flag -> LED
+  yellow (else yellow rect); shift light -> LED red (else red rect). Other assets held for the
+  next drawing pass (procedural overlay remains when absent). Log line `hud: GTR2 HUD assets 16
+  (STEX 13: ... UIAssets 3: ...)` only when assets load. (tested)
+- Verified with `hud_modecap`-style capture + `hud_mode_diff_check.py --pos 2`: normal (assets
+  loaded) PASS: Full corners 15.121/9.188/8.030/10.974 centre 0.063, Minimal box 17.284 other
+  corners 0.014-0.024; fallback (archives temporarily hidden in scratch copy, restored): PASS:
+  Full corners 13.174/7.364/9.607/13.664 centre 0.000, box 17.623, no asset log. Evidence:
+  `evidence/an2/hud_slice2_assets_20261223.md`; scratch `/tmp/open-gtr2/evidence/an2/hud_slice2/`
+  and `hud_slice2_fallback/`.
+- Note: moving assets needed temporary chmod u+w on the scratch copy's Teams/UIData dirs (555
+  restored after); make sure trap uses absolute project paths if cwd changes (it left a lock once
+  when trap ran after cd to scratch; cleared manually). (tested)
+- Still open: Slice 2b draw native MoTeC/pit art + fonts over the procedural layout.
