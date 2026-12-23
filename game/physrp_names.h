@@ -632,6 +632,7 @@
 #define phys_upshift_rpm rp_phys_upshift_rpm
 #define phys_veh_levels rp_phys_veh_levels
 #define phys_vehicle_removed rp_phys_vehicle_removed
+#define phys_vel_point_world rp_phys_vel_point_world
 #define phys_wake rp_phys_wake
 #define phys_water_state rp_phys_water_state
 #define phys_water_wheels rp_phys_water_wheels

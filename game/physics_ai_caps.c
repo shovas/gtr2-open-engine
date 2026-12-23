@@ -401,6 +401,16 @@ void phys_cg_world(float out[3]) {
     for (k = 0; k < 3; k++) out[k] += g_car.pos[k];
 }
 
+/* The point whose velocity phys_body reports, in the world: the car's CG (pl_cg) without the
+   multibody body's-CG substitution phys_cg_world makes for the player. */
+void phys_vel_point_world(float out[3]) {
+    float cg[3];
+    int k;
+    memcpy(cg, g_car.cg, sizeof(cg));
+    sim_to_world(g_car.rot, cg, out);
+    for (k = 0; k < 3; k++) out[k] += g_car.pos[k];
+}
+
 /* Vehicle Removal's mark on the car (spec_replacements 3): the mechanical state 2 (out) and the engine's failure
    effects put out. */
 void phys_vehicle_removed(void) {

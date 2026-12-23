@@ -192,7 +192,7 @@ void race_test_rfmap_frame(void) {
 
     memset(&g_rfmap_buf, 0, sizeof(g_rfmap_buf));
     phys_body(p, r, v);
-    phys_cg_world(cg); /* the original exports pos at the CG, matching localVel's reference point */
+    phys_vel_point_world(cg); /* pos at localVel's point, as the original exports both (C~0 telem fit) */
     race_hud_car(-1, &hud);
     phys_probe_full(&pr);
 

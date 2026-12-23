@@ -13,9 +13,11 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
   -3.92..-3.95° (was -5.12..-5.17°, orig -2.20..-2.40°), R 9.19-9.27 m (orig 8.64-8.86), rear-force
   anchor chatter gone, but gap remains. New low-speed 24-28 km/h pair (new lowg_v27b vs orig241)
   matches R/forces (R 8.92 vs 9.10, latR/loadR -0.541 vs -0.543) but still differs 1.08° slip —
-  quantitatively a ~0.17 m reference-point offset, not tyre physics (hypothesis; naive origin
-  velocity export failed, discarded). Details: `evidence/an2/gtr2_mode_slip_min_speed_20261223.md`,
-  `evidence/an2/step1_residual_diag_20261223.md`. Do not close AM2.
+  RESOLVED as telemetry point convention (fit C: orig ~0.00 m, port-old +0.18 m; orig point ~0.17 m
+  opposite side of port vel point from origin). Port pos now exported at vel point (C~0.000).
+  Arm1A radius/force residual (+4-6% R) remains physics. Details:
+  `evidence/an2/gtr2_mode_slip_min_speed_20261223.md`, `evidence/an2/step1_residual_diag_20261223.md`.
+  Do not close AM2.
 - **HUD `run245` visual mode-2 — NOT a blocker (tested by planner):** `planner_review_20261223b` solved it
   visually (`1 Full -> 2 Minimal bottom-right box -> 0 Off -> 1 Full`); worker region diffs agree
   (`1==4`, `2` differs bottom-right, `3` differs all; `evidence/an2/step2_tcsc_ab_port_20261223.md`).

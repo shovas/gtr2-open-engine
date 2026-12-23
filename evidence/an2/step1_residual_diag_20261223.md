@@ -84,3 +84,48 @@ uses origin or CG remains the open question from §1.
 - Radius/force gap at 30-44 km/h remains smaller after the fix (port R +3.8-6.4% vs +5.8-7.8%
   before; latR/loadR -0.87 vs -1.02). A separate engine difference (steering angle/rack or tyre)
   may account for this; high-speed matched comparison still needed on a wider/straighter section.
+
+## Resolution (2026-12-23): reference-point fit + vel-point pos export fix
+
+Method: for steady full-lock dry samples, mismatch = (pos-displacement heading - mid yaw) - slip_mid
+(degrees), fit mismatch(rad) = C * yawrate_telem(rad/s)/v(m/s) through the origin. C is the effective
+longitudinal offset (m) between the exported `pos` point and the exported `localVel` point
+(positive C = mismatch sign of the old port origin export). Unique rows, dt<=0.25 s, |slip|<20°.
+
+| run | n | v (m/s) | yawrate | mismatch mean | fit C (m) |
+|---|---:|---:|---:|---:|---:|
+| orig241 lowg | 19 | 7.55 | -0.819 | -0.158° | +0.015 |
+| orig242 Arm1A | 13 | 9.52 | -1.261 | -0.190° | +0.017 |
+| orig243 Arm1A | 12 | 9.68 | -1.323 | -0.172° | +0.022 |
+| orig255 flick slow | 13 | 15.55 | +0.907 | -0.011° | -0.008 |
+| orig256 flick slow | 14 | 15.50 | +0.914 | +0.087° | +0.029 |
+| port lowgpair1 OLD (pos=origin) | 23 | 5.42 | -0.561 | -1.093° | +0.184 |
+| port lowg_v27 OLD | 15 | 7.21 | -0.764 | -1.065° | +0.176 |
+| port cm46 OLD | 13 | 9.46 | -0.998 | -1.195° | +0.197 |
+| port lowg_v27b POST (pos=bm) | 21 | 6.71 | -0.705 | +0.512° | -0.086 |
+| port cm46b POST | 16 | 9.05 | -0.948 | +0.275° | -0.047 |
+| port cm46c POST | 17 | 9.07 | -0.947 | +0.417° | -0.070 |
+| port lowg_v27d FIX (pos=vel pt) | 19 | 9.05* | - | -0.025° | +0.004 |
+| port cm46d FIX | 17 | 9.05* | - | +0.006° | -0.002 |
+
+(*v column from the fit window; slip/R unchanged vs POST: lowg slip -5.26 in this window, R 9.30;
+cm46d slip -4.08, R 9.18.)
+
+Read:
+- **Original exports pos and localVel at the same point** (C = 0.00-0.03 m across five runs).
+- Port OLD (origin pos, CG vel) C = +0.18..0.20 m — the known split. Port POST (bm pos) still had
+  C = -0.05..-0.09 m because `phys_cg_world` substitutes the multibody body CG (bm) for the
+  velocity point (pl_cg). Fix: `phys_vel_point_world()` (physics_ai_caps.c/h, physrp regenerated)
+  returns the vel point itself; rfmap now exports pos there. FIX runs give C = +0.004/-0.002 m,
+  mean mismatch ~0.00°, slip/R unchanged — port is now self-consistent like the original.
+- **Low-speed slip gap is telemetry convention, not physics:** at matched 24-28 km/h (yr/v=-0.112),
+  orig243-style point offset needed for the +1.08° orig-minus-port slip diff is C=-0.168 m — opposite
+  in sign and equal in magnitude to the port-old origin offset (+0.18 m): the original's exported
+  point sits ~0.17 m from the port's velocity point on the opposite side from the model origin.
+  Forces/radius already matched there, confirming no tyre-physics difference at low speed.
+- **Arm1A residual remains physics:** the point offset predicts +1.0..+1.3° of the observed +1.55°
+  slip diff (orig243 -2.40 vs port -3.95 at yr/v~-0.14..-0.10); the remaining ~0.3-0.5° slip and the
+  +4-6% radius / latR-loadR gap (9.18-9.23 m vs 8.64-8.86 m; -0.87 vs -1.02) are genuine dynamics
+  differences (steering/rack or tyre), still open. Optionally, localVel could be exported at the
+  fitted original point offset (-0.17 m longitudinal from pl_cg) to match slip convention exactly;
+  not done (physical identity of that point unknown — would be a fitted fudge).

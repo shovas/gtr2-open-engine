@@ -490,6 +490,8 @@ void phys_ref_point(float front_z, float out[3]);
 void phys_origin_for(float front_z, const float p[3], const float ang[3], float origin[3]);
 /* The loaded car's CG in the world (the player's: its body's). */
 void phys_cg_world(float out[3]);
+/* The point whose velocity phys_body reports (the car's CG), in the world. */
+void phys_vel_point_world(float out[3]);
 /* What the drawing carries the loaded car's pose by between its states: the velocity of its origin (the player's: its
    body's, as the game takes it) and its spin, world. Reads only. */
 void phys_shown_motion(float v[3], float w[3]);

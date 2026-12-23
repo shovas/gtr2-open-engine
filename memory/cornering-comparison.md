@@ -201,9 +201,12 @@
   -0.583 latR/loadR -0.541. Residual slip 1.08° matches a ~0.17 m fore-aft velocity reference-point
   offset (`atan(w*d/v)`, w=0.81 rad/s, v=7.24 m/s -> 1.08°), so likely telemetry point convention,
   not tyre physics. (tested; hypothesis on point)
-- **Naive origin-velocity export failed:** experimental `localVel` at `p` with
-  `v + omega x (p - cg)` (probe local_rot reconstructed world) made 24-28 slip -6.628° (wrong
-  direction) on lowg_v27c; discarded, not committed. Need actual original `localVel`/`pos` point. (tested)
+- **Reference point RESOLVED (fit C, `evidence/an2/step1_residual_diag_20261223.md`):** mismatch=
+  C*yawrate/v gives orig C=+0.00..0.03 m (pos==localVel point, 5 runs), port-old C=+0.18..0.20 m
+  (origin vs vel point), port-post C=-0.05..-0.09 m (bm vs pl_cg). Low-speed +1.08° slip gap =
+  orig point ~0.17 m opposite side of port vel point from origin — **telemetry convention**.
+  Fix: `phys_vel_point_world` + rfmap pos at vel point (C~0.000, slip/R unchanged). Arm1A radius/
+  force residual (+4-6% R, latR/loadR -0.87 vs -1.02) remains physics, still open. (tested)
 - **High-speed (>13 m/s) matched coast pair unusable:** port cm50h stays dry (47-52 km/h slip
   +0.047° R=14.81 path_g=1.29g latR/loadR -1.27) but orig248 left dry surface immediately
   (surf 2020/2220/2222, valid=NO). Full-lock coast at 50 km/h not viable on Imola grid line. (tested)
