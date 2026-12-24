@@ -100,3 +100,26 @@ result, or the GMT2 material record's colour fields (ignored by the loader, defa
 being read from the wrong place for the *scene* light colours. Next step for a fix attempt:
 log mp.dif/mp.amb per material (ROAD vs CWALLWALLGREEN04) at bind time and compare with the
 tod scene colours (track_tod.c). All test patches reverted; dist rebuilt from HEAD.
+
+## Light-block log + SUNV test (2026-12-23): sun shadow term ~0 explains the lit-path factor
+
+Light-block diag (temporary, reverted): during driving I=1.000 constant (omni sun intensity is
+the first directional light's intensity, not the sky cloud share), fAmb~0.46-0.49,
+fSun~0.997/0.994/0.988, rAmb=rDif=1.000 (GMT2 defaults), rSpc=0. Outputs: amb~0.46, dif~0.997.
+So the light-block terms themselves are healthy — the ~0.25x DX7 vCol factor is not there.
+
+Remaining lit-vs-nolight difference is in the fragment: DX7 programs mix
+`vCol = mix(vColS, vCol0, SUNV)` where vColS is ambient-only (shader_vertex_shade_body) and
+SUNV = sun_term(shadow). Forcing SUNV=1 in the fragment (temporary patch, reverted):
+- road-centre 0.065 -> **0.113** (nolight-only test: 0.123), road-low 0.069 -> 0.084,
+  wall-left 0.324 -> 0.437 (nolight: 0.425), top-strip dark 0.23 -> 0.00.
+Read: **SUNV ~ 0 in the base build** — the sun shadow term occludes everything, so DX7-lit
+level-0 materials render ambient-only (~0.46x), matching the base/nolight ratio (0.53).
+Arithmetic closes: base 0.065 ~ tex 0.258 x ambient-only ~0.5 x tonemap-curve ~0.5 at that input;
+nolight/SUNV=1 0.12 ~ tex 0.258 x curve 0.48. Original 0.361 additionally has the D3D pipeline
+(no tonemap compression at diffuse level, specular add).
+
+Next fix step (planner): debug sun_term/shadow cascade sampling for DX7 programs
+(vSh varying, cascade setup, depth bias) — cascades draw ("prof sun shadows: on... cascades"),
+so suspect the sampling/compare or the vSh varying plumbing for light=1 programs, not the maps.
+All test patches reverted; dist rebuilt from HEAD. Frames: `ao5road_sunv1/`, `ao5lightdiag3/`.
