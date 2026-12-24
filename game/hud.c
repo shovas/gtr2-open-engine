@@ -2108,7 +2108,7 @@ static void gtr2_hud_draw_native(const RaceHud *h, float sw, float sh) {
             }
         }
         snprintf(line, sizeof(line), "%s %s", name, gap);
-        gtr2_text(&g_gtr2.font_s, gtr2_nx(64, sw), gtr2_ny(i < 0 ? 68 : 99, sh), wh, 1.0f, line, 0);
+        gtr2_text(&g_gtr2.font_s, gtr2_nx(110, sw), gtr2_ny(i < 0 ? 68 : 99, sh), wh, 1.0f, line, 0);
     }
     /* top-right LAP time */
     gtr2_clock(t, sizeof(t), h->time_shown);
@@ -2136,7 +2136,7 @@ static void gtr2_hud_draw_native(const RaceHud *h, float sw, float sh) {
     gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(136, sh), wh, 1.5f, u, 1);
     /* bottom-left: fuel value, pit/warnings, LEDs */
     fuel_text(t, sizeof(t), h);
-    gtr2_text(&g_gtr2.font_s, gtr2_nx(120, sw), gtr2_ny(889, sh), o, 1.4f, t, 0);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(142, sw), gtr2_ny(889, sh), o, 1.4f, t, 0);
     {
         float x = gtr2_nx(16, sw), y = gtr2_ny(916, sh);
         if (h->pit_state != 0 || h->penalty != 0) { gtr2_text(&g_gtr2.font_s, x, y, yel, 0.72f, "PIT", 0); x += gtr2_nx(34, sw); }
@@ -2150,16 +2150,16 @@ static void gtr2_hud_draw_native(const RaceHud *h, float sw, float sh) {
                                      PHYS_AID_INVULNERABLE, PHYS_AID_SHIFT, PHYS_AID_TC, PHYS_AID_ABS};
         for (i = 0; i < 8; i++) {
             if (phys_aid_level(k_aid[i]) > 0)
-                gtr2_led(&g_gtr2.led_red, gtr2_nx(20.0f + 29.3f * (float)i, sw), gtr2_ny(955, sh), gtr2_nx(6, sw), red);
+                gtr2_led(&g_gtr2.led_red, gtr2_nx(20.0f + 29.3f * (float)i, sw), gtr2_ny(944, sh), gtr2_nx(9, sw), red);
         }
     }
     /* bottom-right MoTeC speed / gear / RPM over the dial */
-    snprintf(line, sizeof(line), "%ld %s", lrintf(fabsf(h->speed) * (kph ? 3.6f : 2.2369363f)), kph ? "KPH" : "MPH");
-    gtr2_text(&g_gtr2.font_l, gtr2_nx(880, sw), gtr2_ny(918, sh), wh, 1.6f, line, 0);
+    snprintf(line, sizeof(line), "%ld", lrintf(fabsf(h->speed) * (kph ? 3.6f : 2.2369363f)));
+    gtr2_text(&g_gtr2.font_l, gtr2_nx(955, sw), gtr2_ny(932, sh), wh, 1.8f, line, 1);
     gtr2_gear(t, sizeof(t), h->gear);
-    gtr2_text(&g_gtr2.font_l, gtr2_nx(750, sw), gtr2_ny(810, sh), o, 2.6f, t, 0);
+    gtr2_text(&g_gtr2.font_l, gtr2_nx(815, sw), gtr2_ny(875, sh), o, 4.0f, t, 0);
     snprintf(line, sizeof(line), "RPM %ld", lrintf(h->rpm));
-    gtr2_text(&g_gtr2.font_s, gtr2_nx(780, sw), gtr2_ny(990, sh), wh, 1.4f, line, 0);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(780, sw), gtr2_ny(976, sh), wh, 1.4f, line, 0);
     if (h->up_rpm > 0 && h->rpm >= h->up_rpm) gtr2_led(&g_gtr2.led_red, gtr2_nx(690, sw), gtr2_ny(800, sh), gtr2_nx(10, sw), red);
     /* Pit menu sheet while in the pit lane / serviced; pit board when a stop is requested. */
     if (h->pit_state >= 2 && g_gtr2.pitmenu.tex) {
