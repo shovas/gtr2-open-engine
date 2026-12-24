@@ -84,8 +84,9 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
      Road discriminator DONE (2026-12-23, tested): road texture faintly sampled ~4x dark
      (lum hist 57% <16 vs orig 0%), textures load/content healthy (ROAD.DDS mean 0.284), census
      shows w68=-1 on all road stages vs walls 4-6. Mip test DONE: forcing -1->1 (level0) left
-     road unchanged (0.064 vs 0.065) — ruled out. Product diffuse*spec*bump=0.066 matches road
-     mean: suspects now MATH ops / op4 modulate chain. Details:
+     road unchanged (0.064 vs 0.065) — ruled out. L0NoLighting test: road 0.065->0.123, sky dark
+     23%->0% — level0 vertex lighting is ~half the darkening; rest in SH_UNLIT c*vCol (mesh
+     vertex colours?) — next: inspect GMT vertex colours / force vCol white A/B. Details:
      `evidence/an2/ao5_road_discriminator_20261223.md`.
      4-point triage (`planner_review_20261223b.md` §4); run on NVIDIA Vulkan (GTX 1060 here). (tested)
 4. **AO6 MSVC video (`bink_none`):** `game/bink.c` uses only FFmpeg's C API (`avformat-61.dll`,

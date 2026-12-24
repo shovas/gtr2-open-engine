@@ -59,3 +59,21 @@ measured texture means is 0.284*0.347*0.668 = 0.066, matching the observed road-
 so this needs a wall-only pixel check. Next discriminator: A/B the MATH (type 9/15, op4) stages
 and/or op4 modulate chain for road-spec/bump stages (skip or identity), then re-measure.
 No permanent rendering change made; test patch reverted (`git checkout game/gmt.c`).
+
+## L0NoLighting test (2026-12-23): vertex lighting is ~half the darkening, not all
+
+Temporary test build forced `drawn_name(level0) = "L0NoLighting"` (`game/shaders.c`, reverted
+after). Identical paused Imola capture (`ao5road_nolight/shot_00.png`, SkyAfter=1):
+- road-centre mean 0.065 -> **0.123** (orig 0.361; framing differs, within-port A/B valid),
+  dark fraction unchanged 0.48 (rect includes dark cockpit area in both).
+- road-low mean 0.069 -> 0.121 (orig 0.183).
+- top-strip mean 0.078 -> 0.206, dark 0.23 -> 0.00 (orig 0.379/0.01); wall-left 0.324 -> 0.425
+  (orig 0.248 — overshoots walls).
+
+Read: level-0 DX7 vertex lighting (`light=1`, output diffuse*vCol with vCol lit per-vertex)
+accounts for roughly half the road darkening (and most of the near-black sky pixels). The rest
+(road still ~43% of diffuse texture mean 0.284) is in the SH_UNLIT `c*vCol` product itself
+(mesh vertex colours / material colour as read by the port) or grazing-angle mip sampling.
+Next discriminator: log/inspect road-mesh vertex colours as loaded (GMT colour attribute) vs
+wall mesh colours, and A/B forcing vCol=white for L0NoLighting. No permanent change made;
+test patch reverted and dist rebuilt from HEAD.
