@@ -9,7 +9,8 @@
 
 /* ---- the port's dynamic sun shadows (game/gfx.h gfx_sun_*; ~Dynamic Shadows, ~Cloud Shadows) ----
    The cascades: one 32-bit float depth image of n layers, each layer drawn in a pass of its own (depth only, cleared,
-   both faces, the depth clamped, a slope-scaled bias), then read by the lit programs through the table's binding 3 with
+   both faces, the depth clamped, no rasterizer bias: the reading programs compare
+   along the receiver's plane with their own epsilon and normal offset), then read by the lit programs through the table's binding 3 with
    the comparing sampler of binding 4. A draw in a cascade's pass takes the depth programs (vk_prog.c): the bound
    program's model-view and vertex position (and its palette, its base map's alpha when tested), the cascade's projection.
    The views' block (GfxSunShadow, SUN_BLOCK bytes in the frame's arena) is pointed to by the frame's block of every program
@@ -201,7 +202,12 @@ int vkg_sun_cascade_begin(int k, const float proj[16], int keep) {
     ri.pDepthAttachment = &da;
     vkCmdBeginRendering(cb, &ri);
     cmd_forget();
-    /* The whole layer, both faces, the depth tested "<=" and written, a slope-scaled bias. */
+    /* The whole layer, both faces, the depth tested "<=" and written, with no rasterizer
+       bias: a slope-scaled bias is negated on back-facing polygons, and the track's road
+       lots are back-facing from the sun, so the road stored itself nearer and shadowed
+       itself (the level-0 road rendered ambient-only). The reading side already carries
+       the bias that matters: the receiver-plane depth comparison, its epsilon and the
+       normal offset (vk_prog_glsl.c sun_at/sun_blockers/sun_pcf). */
     vp.x = vp.y = 0.0f;
     vp.width = vp.height = (float)vk_sun.side;
     vp.minDepth = 0.0f;
@@ -216,7 +222,7 @@ int vkg_sun_cascade_begin(int k, const float proj[16], int keep) {
     vkCmdSetDepthWriteEnable(cb, VK_TRUE);
     vkCmdSetDepthCompareOp(cb, VK_COMPARE_OP_LESS_OR_EQUAL);
     vkCmdSetDepthBiasEnable(cb, VK_TRUE);
-    vkCmdSetDepthBias(cb, 1.0f, 0.0f, 1.75f);
+    vkCmdSetDepthBias(cb, 0.0f, 0.0f, 0.0f);
     vk_sun.saved_cur = vk_frame.cur;
     vk_sun.pass = k + 1;
     vk_sun.passes++;
