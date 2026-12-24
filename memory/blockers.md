@@ -94,7 +94,13 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
      vkg_sun_cascade_begin (plane-compare+eps+normal offset carry the bias). Validated:
      road-centre .065->.103/.105 (2 runs; SUNV-forced ceiling .113), top dark .23->0,
      ci_preflight quick green. Remaining AO5: tonemap/DL-vs-D3D remainder (road ~.10 vs
-     orig .361), dark sky, grey AI cars, windscreen artifacts. Details:
+     orig .361), dark sky, grey AI cars (DISCRIMINATOR DONE 2026-12-23: opponent liveries
+     stay 0 (0) with 3 opponents planted — GTR2 .car files have no DefaultLivery, so
+     apps_ai_paint returns 0 and opponents keep the shared generic body texture; per-car
+     paint is <stem>_<texture> in team archives, e.g. 03064_PORSCHE_996GT3RS_BODY1.DDS.
+     Fix direction: stem-prefix fallback in apps_ai_paint; validate via liveries budget>0 +
+     census 03064_* refs. `evidence/an2/ao5_ai_livery_discriminator_20261223.md`),
+     windscreen artifacts. Details:
      `evidence/an2/ao5_road_discriminator_20261223.md`.
      4-point triage (`planner_review_20261223b.md` §4); run on NVIDIA Vulkan (GTX 1060 here). (tested)
 4. **AO6 MSVC video (`bink_none`):** `game/bink.c` uses only FFmpeg's C API (`avformat-61.dll`,
