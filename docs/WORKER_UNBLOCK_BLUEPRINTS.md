@@ -160,11 +160,14 @@ These blueprints give exact file/line targets, pre-checked pitfalls, and pass cr
 
 ---
 
-## Blueprint 6 (`B6`, `B11(A)`, `B7`, `B8`, `B10`) — Next-Wave Unblocks Ready on Deck
+## Blueprint 6 (`B6`, `B11(A)`, `B7`, `B8`, `B10`) — AO5 Road+Sky Knockout & Next-Wave Unblocks
 
-- **AO5 Visual Triage + AL2 GPU Matrix (`B6` + `B11(A)`):**
-  1. Run 1 Imola frame with `VK_ICD_FILENAMES` pinned to NVIDIA GTX 1060 vs llvmpipe (`nvidia-smi` sampled) — closes **AL2** and proves whether the 4 Imola defects are shader/engine bugs vs software ICD.
-  2. Fix the 4 Imola defects in order (`planner_review_20261223b.md` §4): (a) black sky (`~Sky After The Scene` / `skyboxi.gmt` depth clamp), (b) black asphalt road (`gmtsurvey.txt` multi-stage shader texture-unit binding on `ROADA*`/`ASPH*`), (c) grey/skeletal AI cars (per-AI `.GTR` livery mount + alpha sort), (d) windscreen & start-gantry alpha/chroma blend.
+- **AO5 Road + Sky 1-2 Knockout (`B6`, root-caused visually 2026-12-24 in `evidence/an2/planner_review_20261224a.md`):**
+  1. **Pitch-black road on ALL 34 GTR2 tracks (`game/track_scn.c:903`):** `34/34` GTR2 `.trk` files (0 RF1) place `Instance=RREFLECT01..47` (`blend=5/6`, missing `RREFLECT00.DDS` — GTR2's live wet-road reflection target) ~1 cm above `Track*.gmt`, painting solid `#000000` over the entire asphalt! Set `f->skip = 1` when `physics_gtr2_mode()` and `ps->pending == 1 && strncasecmp(ps->pending_name, "RREFLECT", 8) == 0`. **Use corrected pure-road rect `(550,520)-(950,680)`** (old `y=620..900` measured the car's hood/dashboard!), and re-check `2edb110` for shadow acne on the newly-visible road.
+  2. **Charcoal sky (`18,17,16`) & `2.5×` auto-exposure blowout (`game/track_sky.c:59,127,691`):** Register GTR2's 4 `*R` rain domes (`SUNRISER`/`DAYR`/`SUNSETR`/`NIGHTR`, hidden when dry) so opaque dark `NIGHTR.TGA` stops covering the daytime sky; when `sky_find("SKY", box) < 0` + `sky_dome_on()`, bind `g_sky_dome_rec = sky_find("DAY", box)` and hide the other 7 static domes + `SUN`/`MOON` billboards while keeping `skyboxi.gmt` horizon ring (`BKA..BKD`, `-5.5..8.7°`). Auto-exposure should drop from `2.5` toward `~1.0` and stop blowing out the kerb/hood to `255`.
+  3. **Native HUD 4-line coordinate polish (`game/hud.c:2107–2162`):** `NEXT/PREV` `nx 64→110`, `FUEL` `nx 120→142`, MoTeC gear `nx=815, ny=875, scale=4.0f`, speed digits only under `"SPEED"` at `nx=955, ny=932, scale=1.8f`, assist red LEDs `ny=944, size=9`.
+  4. **Remaining minor AO5 items:** `STLITA` (`stlit.tga`) start-gantry animation sequence frames, and cockpit windscreen top sunstrip (`WC_TEAM_WINDOWS_*`).
+  5. **AL2 GPU matrix (`B11(A)`):** Run 1 Imola frame on NVIDIA GTX 1060 Vulkan vs llvmpipe (`VK_ICD_FILENAMES`, `nvidia-smi`) to close AL2.
 - **AO6 MSVC Video Playback (`B7`):**
   - Replace direct FFmpeg link in `game/bink.c` (under `#ifdef _WIN32`) with a ~70-line `LoadLibraryA` + `GetProcAddress` loader targeting `avformat-61.dll` / `avcodec-61.dll` / `avutil-59.dll` (already built by `cmake/ffmpeg.cmake` in Zig), falling back to no-op if absent. Removes the `bink_none.c` split in `scripts/build_pc_msvc_full.sh:646`.
 - **Driving School Slice 1 & Time Trial (`B8`):**
