@@ -41,3 +41,21 @@ Differences road vs working walls/garage:
 Next discriminator: force mip_levels=-1 -> explicit full count (or 1) for a test build and
 re-measure road rect; or log sampled level. Sky defect (previous discriminator) is separate:
 SkyAfter accounts for dark fraction only.
+
+## Mip test (2026-12-23): ruled out
+
+Temporary test build forced `mip_levels==-1 -> 1` (level 0 only) in both GMT readers
+(`game/gmt.c`, reverted after the test). Same paused Imola capture (`ao5road_mip1/shot_00.png`,
+SkyAfter=1):
+- road-centre mean 0.064, dark 0.49 — identical to base ao5sky1 (0.065 / 0.49). **Mip-chain
+  handling for w68=-1 is not the cause.**
+- Side observation: top-strip dark fraction fell 0.23 -> 0.00 with level-0-only sky textures
+  (mean similar 0.070 vs 0.078) — sky far-mip sampling does contribute near-black sky pixels,
+  separate from the road defect.
+
+New arithmetic suspect: if the road stage chain multiplies diffuse*spec*bump, the product of the
+measured texture means is 0.284*0.347*0.668 = 0.066, matching the observed road-centre mean
+(0.064-0.071) almost exactly. Walls share the stage pattern but their rect includes sky/trees,
+so this needs a wall-only pixel check. Next discriminator: A/B the MATH (type 9/15, op4) stages
+and/or op4 modulate chain for road-spec/bump stages (skip or identity), then re-measure.
+No permanent rendering change made; test patch reverted (`git checkout game/gmt.c`).
