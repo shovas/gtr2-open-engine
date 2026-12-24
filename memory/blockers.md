@@ -81,6 +81,10 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
      pixels (dark frac 23%->3%) but sky stays ~3.7x darker than original (0.101 vs 0.379) —
      contributor only; log hints LOGOMAP.MAS absent / 0 dome batches. Black road, grey AI cars,
      windscreen elements still open. Details: `evidence/an2/hud_verify_ao5_20261223.md`.
+     Road discriminator DONE (2026-12-23, tested): road texture faintly sampled ~4x dark
+     (lum hist 57% <16 vs orig 0%), textures load/content healthy (ROAD.DDS mean 0.284), census
+     shows w68=-1 on all road stages vs walls 4-6 — suspects: mip sampling for -1, MATH ops,
+     L0DIFFUSET0 lighting. Details: `evidence/an2/ao5_road_discriminator_20261223.md`.
      4-point triage (`planner_review_20261223b.md` §4); run on NVIDIA Vulkan (GTX 1060 here). (tested)
 4. **AO6 MSVC video (`bink_none`):** `game/bink.c` uses only FFmpeg's C API (`avformat-61.dll`,
    `avcodec-61.dll`, `avutil-59.dll` already built by Zig). Unblock: runtime `LoadLibraryA` +

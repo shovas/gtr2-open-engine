@@ -1,0 +1,43 @@
+# AO5 road-asphalt discriminator (2026-12-23)
+
+Defect persists in the current build. Pixel evidence (existing paused Imola grid frames,
+road-centre rect 440,620-840,900):
+
+| frame | mean lum | dark(<8) frac | lum histogram (16-wide bins) |
+|---|---:|---:|---|
+| port hud_slice2c | 0.071 | 0.48 | 0:57% 16:20% 32:19% |
+| port hudmulticar6 | 0.043 | 0.56 | — |
+| original run245 | 0.361 | 0.00 | 48:12% 64:18% 80:36% 96:10% ... |
+
+Walls render fine in the same port frames (wall-left mean 0.430 vs orig 0.248). The road texture
+is faintly present (lum 16-47 variation), not pure black: ~4x darker than original, not missing.
+
+## gmtsurvey census (Imola, `ao5road/gmtsurvey.txt`, 30581 lines)
+
+Distinct road materials (27): ROADGRD1/2, ROADPITCEMENT, ROADPITYELLOW(1), ROADPITARROW(1),
+ROADPITPLAIN, ROAD4, ROADGAR — all `lvl=0 base=0 stages=9 shader=L0NOLIGHTING`, stages
+diffuse(type1,op3)/ROAD_S(type2,op4)/ROAD_B(type5,op4)/MATH(type9,op4), then diffuse/spec/bump,
+MATH(type15)x2. ROAD and B3ROAD: `stages=10 shader=L0DIFFUSET0` (ROAD.DDS twice as stage0/1).
+Working walls (CWALLWALLGREEN04 etc.) have the same stage pattern and also lvl=0/L0NOLIGHTING.
+
+Differences road vs working walls/garage:
+- **w68 (mip_levels) = -1 on every road texture stage** (diffuse/spec/bump), vs walls 4-6 and
+  garage floor 4. Port treats -1 as "all" (gmt.h), so this is a suspect, not yet a proven bug.
+- Diffuse stage flags 0x20018 (road) vs 0x20014 (wallgreen); spec/bump flags otherwise similar.
+- Textures themselves load fine: log shows `not loaded 0` throughout, no shader-compile failures.
+- Texture content (extracted read-only from scratch install, `/tmp/open-gtr2/evidence/an2/ao5road/tex/`):
+  ROAD.DDS 128x256 DXT1 9 mips mean lum 0.284; ROAD_S 0.347; ROAD_B 0.668; WALLGREEN04 0.229.
+  Healthy mid-grey asphalt — not a content/load failure. (Mip-level extraction via ImageMagick
+  returned level 0 for every index; deeper levels unchecked.)
+
+## Read / next suspects (ranked, no code change this step)
+
+1. Mip sampling for w68=-1 ("all") stages on the road textures — e.g. level selection/bias
+   sampling a dark level or wrong level count vs DDS stored levels (9).
+2. MATH stage ops (type9/15, op4) multiplying down on the road stage set.
+3. L0DIFFUSET0 lighting term for up-facing road (walls also L0NOLIGHTING and fine; ROAD/B3ROAD
+   are the L0DIFFUSET0 ones — but ROADGRD surfaces also cover the track, so check which material
+   actually covers the start straight in the frame).
+Next discriminator: force mip_levels=-1 -> explicit full count (or 1) for a test build and
+re-measure road rect; or log sampled level. Sky defect (previous discriminator) is separate:
+SkyAfter accounts for dark fraction only.
