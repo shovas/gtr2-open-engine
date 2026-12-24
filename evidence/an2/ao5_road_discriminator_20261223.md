@@ -77,3 +77,26 @@ accounts for roughly half the road darkening (and most of the near-black sky pix
 Next discriminator: log/inspect road-mesh vertex colours as loaded (GMT colour attribute) vs
 wall mesh colours, and A/B forcing vCol=white for L0NoLighting. No permanent change made;
 test patch reverted and dist rebuilt from HEAD.
+
+## vCol / tonemap / N.L tests (2026-12-23): all ruled out as the remaining factor
+
+Identical paused Imola capture (`ao5road_vcolwhite`, `ao5tone_forcedoff`, `ao5road_sun1`):
+- **vCol=white** (L0NoLighting forced + `col=float4(1)` for light==0 in shader_vertex_body):
+  road-centre 0.118 vs nolight-only 0.123 — mesh vertex colours are ~white already. Ruled out.
+- **Tone mapping forced off** (`vk_tone.c` T.on=0 temporary; rfvita_options.ini did not take
+  effect for this choice): road 0.055 (darker than base 0.065), wall 0.224, top 0.037.
+  The GT7 curve lifts midtones; it is not the darkening cause. Ruled out.
+- **N.L forced to 1** (DX7 gouraud term in shader_vertex_body): road 0.061 vs base 0.065 —
+  the sun term is already saturated. Ruled out.
+- Material colours: GMT2 loader defaults diffuse/ambient to 1.0 (never reads file colours);
+  classic reader reads float colours at +68/+84/+100. Road tint therefore ~white in the port.
+
+Remaining arithmetic (texture mean 0.258): base 0.065 = 0.258 x ~0.25 (DX7 vCol) x ~1.0 (curve at
+low input); nolight 0.123 = 0.258 x 1.0 x ~0.48 (curve at 0.258 input). The DX7 vCol factor ~0.25
+with N.L already saturated points at the light-block terms downloaded per material
+(`shader_light_block`: vDif/vAmb from material diffuse/ambient x scene light colours) — i.e. the
+port computes ROAD's diffuse/ambient light terms ~4x darker than the original's D3D fixed-function
+result, or the GMT2 material record's colour fields (ignored by the loader, defaulted white) are
+being read from the wrong place for the *scene* light colours. Next step for a fix attempt:
+log mp.dif/mp.amb per material (ROAD vs CWALLWALLGREEN04) at bind time and compare with the
+tod scene colours (track_tod.c). All test patches reverted; dist rebuilt from HEAD.
