@@ -901,6 +901,11 @@ static int scn_open_block(ScnRead *rd, ScnParse *ps) {
     f->mainview = ps->pending_main;
     f->sky = (parent && parent->sky) || (ps->pending == 1 && strcasecmp(ps->pending_name, "SKYBOXI") == 0);
     f->skip = parent ? parent->skip : 0;
+    /* GTR2 RREFLECT01..47: wet-reflection overlays ~1 cm above the road (blend 5/6,
+       RREFLECT00.DDS absent at runtime) render as opaque black over asphalt; skip in
+       GTR2 mode (native wet track / SSR handles reflections). */
+    if (ps->pending == 1 && physics_gtr2_mode() && strncasecmp(ps->pending_name, "RREFLECT", 8) == 0)
+        f->skip = 1;
     f->vis = parent ? parent->vis : 0;
     f->req = ps->pending == 6 ? 0 : -1;
     f->req_first = *rd->count;

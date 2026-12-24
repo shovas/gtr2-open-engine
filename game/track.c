@@ -344,7 +344,7 @@ SkyLive g_skyl[SKY_LIVE];
 int g_skyl_n;
 int *g_sky_list, g_sky_list_n;            /* the batches that follow the camera, by class then program */
 int g_sky_mat_named, g_sky_mat = -1;      /* a material named SKY was read, and the first one's */
-int g_dome_mat[4] = {-1, -1, -1, -1};     /* materials SUNRISE, DAY, SUNSET, NIGHT */
+int g_dome_mat[8] = {-1, -1, -1, -1, -1, -1, -1, -1}; /* materials SUNRISE,DAY,SUNSET,NIGHT,SUNRISER,DAYR,SUNSETR,NIGHTR */
 float g_sky_speed[2][2];                  /* scrolling of CLOUDSNY and CLOUDRNY: (u, v) per second */
 double g_sky_t, g_sky_t_pub;              /* frame time summed since the load (steps, then as published) */
 unsigned g_sky_pub, g_sky_done;           /* publications, and the last one the drawing took */

@@ -849,7 +849,7 @@ extern SkyLive g_skyl[SKY_LIVE];
 extern int g_skyl_n;
 extern int *g_sky_list, g_sky_list_n;
 extern int g_sky_mat_named, g_sky_mat;
-extern int g_dome_mat[4];
+extern int g_dome_mat[8];
 extern float g_sky_speed[2][2];
 extern double g_sky_t, g_sky_t_pub;
 extern unsigned g_sky_pub, g_sky_done;

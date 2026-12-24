@@ -56,7 +56,7 @@
    then the grey of J into the colours of the first meshes of SKYBOXI, CLOUDS and the clouds. The port keeps the
    vertices of those meshes (a few hundred to a few thousand) and writes them again when what they hold changes. */
 
-static const char *const k_dome_name[4] = {"SUNRISE", "DAY", "SUNSET", "NIGHT"};
+static const char *const k_dome_name[8] = {"SUNRISE", "DAY", "SUNSET", "NIGHT", "SUNRISER", "DAYR", "SUNSETR", "NIGHTR"};
 static int g_sky_first = 1, g_sky_grey = -1, g_sky_grey_pub = 0, g_sky_blend, g_sky_box_ok, g_sky_box_entry = -1;
 static float g_sky_n_set = -1.0f, g_sky_n_pub, g_sky_P = 1.0f, g_sky_xmin, g_sky_xmax;
 /* The port's dynamic sky (sky.h): the SKY instance's record under SKYBOXI, its batches drawn by the sky's program
@@ -140,7 +140,7 @@ void sky_resolve(MeshReq *reqs, int count) {
     for (i = 0; i < g_srec_n; i++)
         if (g_srec[i].top && strncasecmp(g_srec[i].name, "CLOUDRNY", 8) == 0) sky_entry_add(SKYE_RNY, i, 0);
     if (box >= 0) {
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < 8; i++) {
             int r = sky_find(k_dome_name[i], box);
             sky_entry_add(SKYE_DOME, r, i);
             if (i == 1 && r >= 0) {
@@ -268,7 +268,7 @@ void sky_adopt(const GmtMesh *mesh, const MeshReq *req, const int *mat_ids) {
             g_sky_mat_named = 1;
             g_sky_mat = mat_ids[i];
         }
-        for (k = 0; k < 4; k++)
+        for (k = 0; k < 8; k++)
             if (g_dome_mat[k] < 0 && strcasecmp(n, k_dome_name[k]) == 0) g_dome_mat[k] = mat_ids[i];
     }
     if (req->sky_follow && !req->sky_dome) sky_note_mesh(mesh, req);
@@ -694,7 +694,7 @@ static void sky_dome_loaded(char *line, size_t cap) {
 void sky_domes(const TodOut *o) {
     const float *R = g_tod.range;
     float s = o->sun_s, w[4];
-    int show[4], e, k;
+    int show[4], e, k, raining;
     if (!g_skye_n || (g_sky_named && g_sky_mat_named) || !o->tod_ok) return;
     show[2] = R[0] < s && s < R[3] && o->day_s > 43200.0f;
     show[0] = R[0] < s && s < R[3] && o->day_s < 43200.0f;
@@ -703,12 +703,17 @@ void sky_domes(const TodOut *o) {
     w[1] = s <= R[3] ? (s - R[2]) / (R[3] - R[2]) : 1.0f;
     show[3] = s < R[1];
     w[3] = s >= R[0] ? 1.0f - (s - R[0]) / (R[1] - R[0]) : 1.0f;
+    raining = weather_rain() > 0.01f;
     for (e = 0; e < g_skye_n; e++) {
         SkyEntry *d = &g_skye[e];
+        int base, vis;
         if (d->kind != SKYE_DOME) continue;
         k = d->dome;
-        d->hidden = !show[k];
-        if (show[k] && g_dome_mat[k] >= 0) g_mats[g_dome_mat[k]].r.amb[3] = (float)lrintf(w[k] * 255.0f) / 255.0f;
+        base = k & 3; /* 0-3 dry, 4-7 rain (*R) domes share the sun-position slot */
+        vis = show[base];
+        if (k >= 4) vis = vis && raining; /* GTR2 *R rain domes: hidden when dry */
+        d->hidden = !vis;
+        if (vis && g_dome_mat[k] >= 0) g_mats[g_dome_mat[k]].r.amb[3] = (float)lrintf(w[base] * 255.0f) / 255.0f;
     }
 }
 
@@ -735,7 +740,7 @@ void sky_reset(void) {
     g_sky_dome_rec = -1;
     g_dyn_sky = g_dyn_domes = 0;
     g_sky_no_track_clouds = 0;
-    for (i = 0; i < 4; i++) g_dome_mat[i] = -1;
+    for (i = 0; i < 8; i++) g_dome_mat[i] = -1;
     free(g_sky_list);
     g_sky_list = 0;
     g_sky_list_n = 0;
