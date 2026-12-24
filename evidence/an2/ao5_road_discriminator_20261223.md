@@ -119,6 +119,17 @@ Arithmetic closes: base 0.065 ~ tex 0.258 x ambient-only ~0.5 x tonemap-curve ~0
 nolight/SUNV=1 0.12 ~ tex 0.258 x curve 0.48. Original 0.361 additionally has the D3D pipeline
 (no tonemap compression at diffuse level, specular add).
 
+## Tonemap-off recheck after slope-bias fix (2026-12-23, temp patch reverted, clean rebuild)
+
+Same paused Imola protocol, rects as above (`ao5toneoff_afterfix/` vs `ao5slopefix1/` vs `ao5sky1/`):
+- tonemap ON + slope-bias fix (`ao5slopefix1`): road-centre 0.102, road-low 0.053, wall 0.105, top 0.067
+- tonemap OFF + slope-bias fix (`ao5toneoff_afterfix`): road-centre 0.053, road-low 0.027, wall 0.065, top 0.035 (dark_frac 1.0)
+- tonemap ON + broken shadow (`ao5sky1`): road-centre 0.064
+
+Read: with the shadow fix in place, tonemap still lifts midtones (ON ~2x OFF on road-centre).
+Tonemap is not the remaining road-darkness cause; turning it off makes the gap to original (0.361) worse.
+Remaining suspects unchanged: DL/vCol0-vs-D3D fixed-function difference, specular/stage-sum/other pipeline term.
+
 Next fix step (planner): debug sun_term/shadow cascade sampling for DX7 programs
 (vSh varying, cascade setup, depth bias) — cascades draw ("prof sun shadows: on... cascades"),
 so suspect the sampling/compare or the vSh varying plumbing for light=1 programs, not the maps.
