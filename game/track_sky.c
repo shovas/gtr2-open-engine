@@ -129,8 +129,6 @@ void sky_resolve(MeshReq *reqs, int count) {
     }
     /* The port's dynamic sky (sky.h) draws on the dome of the SKY instance under SKYBOXI (each track's own). */
     g_sky_dome_rec = box >= 0 ? sky_find("SKY", box) : -1;
-    /* GTR2 tracks have no RF1 "SKY" child: bind the DAY hemisphere as the dynamic-sky dome. */
-    if (box >= 0 && g_sky_dome_rec < 0 && sky_dome_on()) g_sky_dome_rec = sky_find("DAY", box);
     /* J's list in the game's order: SKYBOXI, CLOUDS, then the clouds' lists (the one under SKYBOXI first, then the
        top-level instances by their names' beginnings). */
     sky_entry_add(SKYE_J, box, 0);
@@ -711,8 +709,6 @@ void sky_domes(const TodOut *o) {
         int base, vis;
         if (d->kind != SKYE_DOME) continue;
         k = d->dome;
-        /* Dynamic sky owns the dome: hide static domes (GTR2 DAY fallback). */
-        if (g_dyn_sky) { d->hidden = 1; continue; }
         base = k & 3; /* 0-3 dry, 4-7 rain (*R) domes share the sun-position slot */
         vis = show[base];
         if (k >= 4) vis = vis && raining; /* GTR2 *R rain domes: hidden when dry */

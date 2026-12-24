@@ -26,3 +26,17 @@ visual improvement. Exposure hypothesis from plan §2.1 not confirmed.
 ## Checks
 - `./scripts/ci_preflight.sh --mode quick` green
 - `./scripts/smoke_rf1_wine.sh --mode quick --dist dist/rfpc --timeout 150` PASS (toban_form06)
+
+## Controlled A/B (fixed seed 0x113493A4, same regime/sun/light) — 2026-12-24
+To remove the seed/regime confound, both runs forced seed 0x113493A4 (broken stratocumulus,
+sun seen 0.78, scene light 0.74, exposure 2.5). Temp seed patch + temp binding toggle were
+reverted afterward; dist rebuilt clean.
+
+- BEFORE (no DAY-dome binding): 0 dome batches, dome 1500 m, dynamic sky off (load);
+  pure road 0.2646 dark 0.006 rgb (0.267,0.264,0.267); sky 0.141 dark 0.0 rgb (0.123,0.143,0.176) (B>R).
+- AFTER (DAY-dome binding): 1 dome batches, dome 819 m, dynamic sky on (load);
+  pure road 0.2646 dark 0.006 rgb (0.267,0.264,0.267); sky 0.7576 dark 0.0 rgb (0.740,0.759,0.798) (blown out).
+
+Conclusion: binding is mechanically correct but causes sky blowout with no road benefit and no
+exposure change under identical conditions. Reverted in code (forward revert); evidence kept.
+RREFLECT skip + dry *R-dome hide remain the validated AO5 wins.

@@ -103,9 +103,11 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
      track_internal.h/track.c). Validated (ao5rreflect_sky1): pure road 0.265 dark 0.006 (was
      0.001), sky 0.141 dark 0.0 B>R (was 0.033 dark 1.0). RF1 smoke PASS, ci_preflight quick green.
      Remaining AO5: old dashboard-contaminated brightness comparisons are not road-comparable;
-     pure-road now visible but not claimed equal to original; dynamic-sky DAY-dome binding not
-     applied (static domes show correctly); auto-exposure still logged 2.5; shadow-acne on newly
-     visible road not visually inspected; dark sky/exposure tuning,
+     pure-road now visible but not claimed equal to original; dynamic-sky DAY-dome binding tested
+     (plan 20261224a §2.2) and reverted: mechanically binds (0->1 dome batches) but controlled
+     fixed-seed A/B shows sky blowout 0.141->0.758 with road unchanged 0.265 and exposure still 2.5
+     (evidence/an2/ao5_day_dome_binding_20261224.md). Static domes show correctly; shadow-acne on
+     newly visible road not visually inspected; dark sky/exposure tuning,
      grey AI cars (MECHANISM FIXED 2026-12-23, visual confirmation indirect):
      GTR2 .car files have no DefaultLivery and per-car paint is <stem>_<texture> in team
      archives (not loose livery DDS). Fix: upload_named/upload_stage resolve numeric-stem
