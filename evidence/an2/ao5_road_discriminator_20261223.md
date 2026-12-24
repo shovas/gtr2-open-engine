@@ -123,3 +123,24 @@ Next fix step (planner): debug sun_term/shadow cascade sampling for DX7 programs
 (vSh varying, cascade setup, depth bias) — cascades draw ("prof sun shadows: on... cascades"),
 so suspect the sampling/compare or the vSh varying plumbing for light=1 programs, not the maps.
 All test patches reverted; dist rebuilt from HEAD. Frames: `ao5road_sunv1/`, `ao5lightdiag3/`.
+
+## Shadow-choice A/Bs (2026-12-23): cascades/clouds do not explain SUNV~0.25
+
+Identical paused Imola protocol (road-centre mean / dark frac):
+- base (ao5sky1): 0.065 / 0.49
+- `~Cloud Shadows=0` (verified in log): 0.069 / 0.48 — cloud multiply ruled out.
+- `~Dynamic Shadows=0` (verified): 0.078 / 0.48 — cascades contribute ~20% only.
+- both off: 0.063 / 0.49 — paradoxically back to base (single-frame variance from the
+  real-time dynamic sky/cloud state is ±0.01-0.015; do not over-read).
+- SUNV forced 1.0 in fragment (previous test): 0.113 / 0.48.
+- fog mix forced identity (temporary patch, reverted): 0.065 / 0.49 — fog ruled out.
+
+Code read: `sun_term` (vk_prog_glsl.c) starts v=1, applies cascade PCF (`sun_share`) when
+`s.k.x>0.5` mixed by strength `s.k.z`, then cloud-map multiply when `s.cl.x>0.5`.
+`vk_sun_rows` zeroes k.x when no cascade image. Light-block diag: I=1.000 constant
+(omni sun intensity = first directional light's intensity, not sky cloud share),
+fAmb~0.46-0.49, fSun~0.997, rAmb=rDif=1.0 (GMT2 defaults), outputs amb~0.46 dif~0.997 —
+healthy. So base SUNV~0.25 average over the road rect is inside `sun_share` PCF sampling
+(depth compare/bias) or the s.k.z strength, not choice gating. Next step: histogram SUNV
+for road pixels via a debug output channel, or log SunP k/radius/depth + cascade image
+stats at capture. All test patches reverted; dist rebuilt from HEAD.
