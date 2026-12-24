@@ -144,3 +144,45 @@ healthy. So base SUNV~0.25 average over the road rect is inside `sun_share` PCF 
 (depth compare/bias) or the s.k.z strength, not choice gating. Next step: histogram SUNV
 for road pixels via a debug output channel, or log SunP k/radius/depth + cascade image
 stats at capture. All test patches reverted; dist rebuilt from HEAD.
+
+## Cascade debug encodes + slope-bias fix (2026-12-23): root cause found and fixed
+
+Temporary debug encodes in the DX7 fragment (all reverted after capture; frames in
+`ao5sunvdbg2/`, `ao5sunvhb1/`, `ao5sunvdd1/`, `ao5sunvctr1/`, `ao5sunvsign1/`,
+`ao5sunvnc1/`, `ao5sunvpcf1/`). One capture (`ao5sunvdbg1`) is invalid — its
+build-log mktemp failed and the previous binary ran — and was discarded.
+Tonemapped encodings are qualitative; cross-run sky/sun state varies a little.
+
+Findings:
+- Joint 3-channel encode (cascade/cloud/SUNV): foreground road DX7 pixels are
+  cascade≈0/cloud≈1 (82% green); upper road/walls cascade≈1/cloud≈0.
+- Blocker height `hb` in the foreground shadow is millimetric (self-shadow, not
+  tall casters); first-four-gather count `nc`≈1–2 (not the `nc>15.5` early-out);
+  PCF lit fraction ≈0.07. The analytic `dz` plane slope was verified against the
+  true ground-plane gradient (ratio 1.0).
+
+Decisive A/Bs (normal rendering, road-centre / wall / top-dark):
+- base (slope bias 1.0/1.75, LESS_OR_EQUAL): 0.065 / 0.324 / 0.23
+- compare flipped to GREATER_OR_EQUAL only: 0.061 / 0.319 / 0.00 (road unchanged)
+- slope bias 0 + flipped compare: 0.061 / 0.319 / 0.00 (flip breaks the lit path)
+- **slope bias 0 + original LESS_OR_EQUAL: 0.107 / 0.395 / 0.00**
+
+Root cause: the cascade pass's slope-scaled rasterizer depth bias is negated on
+back-facing polygons; the track road lots are back-facing from the sun, so stored
+road depth sits nearer than the receiver plane and the PCF reads shadow over the
+foreground/start straight (level-0 road rendered ambient-only, SUNV≈0 there).
+The original compare op was correct (reference-vs-sampled); flipping it breaks
+the lit path, as the slope0+flip arm shows.
+
+Fix (committed): `vkCmdSetDepthBias(cb, 0, 0, 0)` in `vkg_sun_cascade_begin`
+(platforms/pc/src/vulkan/vk_frame_shadows.c) — no rasterizer bias; the reading
+side's receiver-plane comparison + epsilon + normal offset carry the bias.
+Validation (`ao5slopefix1/`, `ao5slopefix2/`): road-centre 0.103/0.105 (base
+0.065; SUNV-forced ceiling 0.113), wall-left 0.390/0.397, top-strip dark 0.00,
+0 shader-compile failures, `ci_preflight --mode quick` green. Renderer: NVIDIA
+GeForce GTX 1060, driver 580.196, Vulkan, depth clamp on, cascades 5×4352.
+
+Remaining AO5 gaps (separate): road still ~0.10 vs original 0.361 — the
+tonemap/DL/vCol0-vs-D3D remainder (specular/stage sum), the dark sky (top mean
+0.073 vs orig 0.379; SkyAfter contributor recorded earlier), grey AI cars and
+windscreen/start-light artifacts untouched.

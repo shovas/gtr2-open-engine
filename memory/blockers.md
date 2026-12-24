@@ -87,9 +87,14 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
      road unchanged (0.064 vs 0.065) — ruled out. L0NoLighting test: road 0.065->0.123, sky dark
      23%->0% — level0 vertex lighting is ~half the darkening. Ruled out since: vCol=white (no
      change), tonemap off (darker), N.L=1 (no change), material tint (GMT2 defaults white).
-     Remaining suspect was light-block terms; diag shows them healthy (I=1, amb .46, dif .997).
      SUNV=1 test: road .065->.113 — fragment sun-shadow term ~0 mixes DX7 materials to
-     ambient-only. Next: debug sun_term/cascade sampling for light=1 programs. Details:
+     ambient-only. ROOT CAUSE FOUND+FIXED (2026-12-23): cascade-pass slope-scaled rasterizer
+     depth bias is negated on back-facing polygons; road lots are back-facing from the sun, so
+     stored road depth sat nearer and PCF read shadow. Fix: DepthBias(0,0,0) in
+     vkg_sun_cascade_begin (plane-compare+eps+normal offset carry the bias). Validated:
+     road-centre .065->.103/.105 (2 runs; SUNV-forced ceiling .113), top dark .23->0,
+     ci_preflight quick green. Remaining AO5: tonemap/DL-vs-D3D remainder (road ~.10 vs
+     orig .361), dark sky, grey AI cars, windscreen artifacts. Details:
      `evidence/an2/ao5_road_discriminator_20261223.md`.
      4-point triage (`planner_review_20261223b.md` §4); run on NVIDIA Vulkan (GTX 1060 here). (tested)
 4. **AO6 MSVC video (`bink_none`):** `game/bink.c` uses only FFmpeg's C API (`avformat-61.dll`,
