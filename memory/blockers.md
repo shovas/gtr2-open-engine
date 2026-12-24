@@ -77,10 +77,11 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
      for captures; add deterministic corner-diff Python checker (Mode 1/2 vs Mode 0 on static frame)
      so worker never blocks on image inspection. (tested)
 3. **AO5 Imola visual defects + AL2 GPU matrix:**
-   - 4-point triage (`planner_review_20261223b.md` §4): black sky (`~Sky After The Scene` / depth),
-     black road asphalt (`gmtsurvey` multi-stage binding), grey/skeletal AI cars (per-AI `.GTR`
-     mount + alpha sort), windscreen/start-light blend. Run 1 NVIDIA Vulkan vs llvmpipe pass (AL2)
-     to separate shader bugs from software ICD. (observed)
+   - Sky discriminator RUN (2026-12-23, tested): `~Sky After The Scene=0` cuts near-black sky
+     pixels (dark frac 23%->3%) but sky stays ~3.7x darker than original (0.101 vs 0.379) —
+     contributor only; log hints LOGOMAP.MAS absent / 0 dome batches. Black road, grey AI cars,
+     windscreen elements still open. Details: `evidence/an2/hud_verify_ao5_20261223.md`.
+     4-point triage (`planner_review_20261223b.md` §4); run on NVIDIA Vulkan (GTX 1060 here). (tested)
 4. **AO6 MSVC video (`bink_none`):** `game/bink.c` uses only FFmpeg's C API (`avformat-61.dll`,
    `avcodec-61.dll`, `avutil-59.dll` already built by Zig). Unblock: runtime `LoadLibraryA` +
    `GetProcAddress` loader (zero `.lib` needed, graceful fallback) or `lib.exe /def:` import libs.

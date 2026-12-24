@@ -2092,7 +2092,7 @@ static void gtr2_hud_draw_native(const RaceHud *h, float sw, float sh) {
     glview_draw_sub(g_gtr2.motec_hud.tex, 0, 0, sw, sh, 0, 0, 1, 1, RGBA8(255, 255, 255, 255));
     /* top-left POS (label baked in the sheet) */
     snprintf(line, sizeof(line), "%02d/%02d", race_place(), n > 0 ? n : 1);
-    gtr2_text(&g_gtr2.font_l, gtr2_nx(130, sw), gtr2_ny(18, sh), o, 1.4f, line, 0);
+    gtr2_text(&g_gtr2.font_l, gtr2_nx(140, sw), gtr2_ny(18, sh), o, 1.6f, line, 0);
     /* next/prev name and gap (labels baked) */
     for (i = -1; i <= 1; i += 2) {
         int row = me + i;
@@ -2108,22 +2108,22 @@ static void gtr2_hud_draw_native(const RaceHud *h, float sw, float sh) {
             }
         }
         snprintf(line, sizeof(line), "%s %s", name, gap);
-        gtr2_text(&g_gtr2.font_s, gtr2_nx(64, sw), gtr2_ny(i < 0 ? 68 : 99, sh), wh, 0.68f, line, 0);
+        gtr2_text(&g_gtr2.font_s, gtr2_nx(64, sw), gtr2_ny(i < 0 ? 68 : 99, sh), wh, 1.0f, line, 0);
     }
     /* top-right LAP time */
     gtr2_clock(t, sizeof(t), h->time_shown);
     snprintf(line, sizeof(line), "%02d/ %s", h->laps + 1, t);
-    gtr2_text(&g_gtr2.font_s, gtr2_nx(848, sw), gtr2_ny(18, sh), o, 0.8f, line, 0);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(848, sw), gtr2_ny(18, sh), o, 1.6f, line, 0);
     /* best / current / split values right-aligned in the second top-right panel */
     {
         float best = h->best_split[0];
         for (i = 0; i < n && !(best > 0); i++) best = st[i].best;
         gtr2_time(u, sizeof(u), best);
     }
-    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(68, sh), wh, 0.85f, u, 1);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(68, sh), wh, 1.5f, u, 1);
     if (h->since_line < 15.0f && h->last_lap > 0) gtr2_time(u, sizeof(u), h->last_lap);
     else gtr2_time(u, sizeof(u), h->timed ? h->lap_time : -1);
-    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(101, sh), wh, 0.85f, u, 1);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(101, sh), wh, 1.5f, u, 1);
     str_copy(u, sizeof(u), "--:--.---");
     {
         int cur = h->sector;
@@ -2133,10 +2133,10 @@ static void gtr2_hud_draw_native(const RaceHud *h, float sw, float sh) {
             if (best > 0) fmt_gap(u, sizeof(u), h->split_now[cur] - best);
         }
     }
-    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(136, sh), wh, 0.85f, u, 1);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(1004, sw), gtr2_ny(136, sh), wh, 1.5f, u, 1);
     /* bottom-left: fuel value, pit/warnings, LEDs */
     fuel_text(t, sizeof(t), h);
-    gtr2_text(&g_gtr2.font_s, gtr2_nx(56, sw), gtr2_ny(889, sh), o, 0.8f, t, 0);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(120, sw), gtr2_ny(889, sh), o, 1.4f, t, 0);
     {
         float x = gtr2_nx(16, sw), y = gtr2_ny(916, sh);
         if (h->pit_state != 0 || h->penalty != 0) { gtr2_text(&g_gtr2.font_s, x, y, yel, 0.72f, "PIT", 0); x += gtr2_nx(34, sw); }
@@ -2155,11 +2155,11 @@ static void gtr2_hud_draw_native(const RaceHud *h, float sw, float sh) {
     }
     /* bottom-right MoTeC speed / gear / RPM over the dial */
     snprintf(line, sizeof(line), "%ld %s", lrintf(fabsf(h->speed) * (kph ? 3.6f : 2.2369363f)), kph ? "KPH" : "MPH");
-    gtr2_text(&g_gtr2.font_l, gtr2_nx(880, sw), gtr2_ny(918, sh), wh, 0.32f, line, 0);
+    gtr2_text(&g_gtr2.font_l, gtr2_nx(880, sw), gtr2_ny(918, sh), wh, 1.6f, line, 0);
     gtr2_gear(t, sizeof(t), h->gear);
-    gtr2_text(&g_gtr2.font_l, gtr2_nx(730, sw), gtr2_ny(808, sh), o, 0.55f, t, 0);
+    gtr2_text(&g_gtr2.font_l, gtr2_nx(750, sw), gtr2_ny(810, sh), o, 2.6f, t, 0);
     snprintf(line, sizeof(line), "RPM %ld", lrintf(h->rpm));
-    gtr2_text(&g_gtr2.font_s, gtr2_nx(780, sw), gtr2_ny(990, sh), wh, 0.8f, line, 0);
+    gtr2_text(&g_gtr2.font_s, gtr2_nx(780, sw), gtr2_ny(990, sh), wh, 1.4f, line, 0);
     if (h->up_rpm > 0 && h->rpm >= h->up_rpm) gtr2_led(&g_gtr2.led_red, gtr2_nx(690, sw), gtr2_ny(800, sh), gtr2_nx(10, sw), red);
     /* Pit menu sheet while in the pit lane / serviced; pit board when a stop is requested. */
     if (h->pit_state >= 2 && g_gtr2.pitmenu.tex) {

@@ -233,3 +233,19 @@ the new anchors still needs a visual frame check - the model cannot read images.
   0.061; box 17.802). Evidence: `evidence/an2/hud_slice2b_native_draw_20261223.md`.
 - Caveat: dynamic text positions over MOTECHUD are approximate from bbox/OCR; needs visual review
   of `hud_slice2b/shot_00.png` (scratch) and pit branches.
+
+## Update 2026-12-23h — native placement/pit branches verified; text scales corrected
+
+- Panel boxes (diff vs Off, thr15) match original run245 to ~1 px (TL/TR/BR identical extents;
+  BL extent matches, fragments due sheet alpha). Dynamic text was undersized: font_l cells are
+  65x101 so k~2-3 needed. Corrected scales (POS1.6/LAP1.6/BEST-CUR-SPLIT1.5/NEXTPREV1.0/FUEL1.4
+  @nx120/GEAR2.6@nx750/SPEED1.6/RPM1.4); bright px rose (LAP 139->543, CUR 104->333, GEAR 4->37).
+  Checker slice2c PASS. Gear digit still smaller than original's; OCR poor both sides. (tested)
+- Pit branches: PITMENU (state>=2) verified in hud_pitcap shot_02 (centre mean 0.778 vs 0.197);
+  PITBOARD (state==1) verified in hud_pitboard (10,585 static orange px in board rect vs 0
+  without request; Request_Pit accepted t16.02). Placement of both is approximate (full-screen
+  stretch / guessed rect), not yet compared against original pit visuals. (tested)
+- AO5 sky discriminator: SkyAfter=0 reduces near-black sky (dark frac 23%->3%) but sky stays
+  ~3.7x darker than original (topstrip mean 0.101 vs 0.379) — contributor, not main cause.
+  Log hints: LOGOMAP.MAS absent, 0 dome batches of SKY. No default change. Details:
+  `evidence/an2/hud_verify_ao5_20261223.md`.
