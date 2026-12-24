@@ -772,6 +772,7 @@ typedef struct BodyDefer {
     int parts;
     int tex_skip;
     char name[48];
+    char dir[PATH_CAP]; /* the VEH folder (its paint archives) */
 } BodyDefer;
 
 
@@ -1233,6 +1234,7 @@ int spin_mat_for(const GmtMaterial *m);
 
 /* spin_textures.c: the cars' textures. */
 unsigned upload_named(const char *name, int frame, const TexUse *use, int tiled);
+void tex_prefix_set(const char *veh_name, const char *veh_dir); /* spin_textures.c: the binding car's numeric paint prefix, 0 clears */
 int pull_named(const char *name, uint8_t **out, size_t *out_size);
 int tex_cap_for(unsigned stage_flags);
 void tex_whole(const char *name, const char *path, const char *member, uint32_t key, TexSrc *src, uint64_t t0);

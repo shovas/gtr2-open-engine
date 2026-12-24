@@ -498,9 +498,35 @@ static void tex_not_loaded(const char *asked, const char *found) {
     else sv_missing(asked);
 }
 
+/* The binding car's numeric paint prefix (from its file name's leading digits, 03064_...):
+   GTR2's per-car textures are its archives' <prefix>_<name> members (03064_PORSCHE_996GT3RS_BODY1.DDS)
+   while its materials name the generic texture. Set around a car's texture binding
+   (spin_load.c: the player's load, the deferred bodies' finish), cleared after. */
+static char g_tex_prefix[16];
+static char g_tex_prefix_dir[PATH_CAP]; /* the binding car's folder (its paint archives) */
+
+void tex_prefix_set(const char *veh_name, const char *veh_dir) {
+    const char *slash = veh_name ? strrchr(veh_name, '/') : 0, *back = veh_name ? strrchr(veh_name, '\\') : 0, *base;
+    int n = 0;
+    if (back && (!slash || back > slash)) slash = back;
+    base = slash ? slash + 1 : veh_name;
+    g_tex_prefix[0] = 0;
+    g_tex_prefix_dir[0] = 0;
+    if (!base) return;
+    while (base[n] >= '0' && base[n] <= '9' && n < (int)sizeof(g_tex_prefix) - 1) n++;
+    if (n > 0 && base[n] == '_') {
+        memcpy(g_tex_prefix, base, (size_t)n);
+        g_tex_prefix[n] = 0;
+        if (veh_dir && veh_dir[0]) str_copy(g_tex_prefix_dir, sizeof(g_tex_prefix_dir), veh_dir);
+        else if (slash) snprintf(g_tex_prefix_dir, sizeof(g_tex_prefix_dir), "%.*s", (int)(slash - veh_name), veh_name);
+    }
+}
+
 /* Material textures. The registry key is the name without its extension (STK_BODY.TGA and STK_BODY.DDS are the same
    texture), with the frame of an animated one. An animated stage loads <base>NN; a frame asked of a still texture
    (cockpit lamps) falls back on the plain name. */
+static int pull_tex_car(const char *name, unsigned flags, uint32_t key, TexSrc *src, int prefixed);
+
 unsigned upload_named(const char *name, int frame, const TexUse *use, int tiled) {
     char key[72];
     char base[64];
@@ -516,6 +542,72 @@ unsigned upload_named(const char *name, int frame, const TexUse *use, int tiled)
     if (dot) {
         str_copy(ext, sizeof(ext), dot);
         *dot = 0;
+    }
+    /* The binding car's own paint first (the <prefix>_<name> member of its window, still
+       textures only): without it every car binds the shared generic template. */
+    if (g_tex_prefix[0] && frame <= 0) {
+        char pbase[80], pkey[96], files[2][224];
+        int n, plen = (int)strlen(g_tex_prefix);
+        if ((int)strlen(base) + plen + 1 < (int)sizeof(pbase) &&
+            !(base[plen] == '_' && !strncasecmp(base, g_tex_prefix, (size_t)plen))) {
+            snprintf(pbase, sizeof(pbase), "%s_%s", g_tex_prefix, base);
+            n = texture_files(pbase, ext, files);
+            if (g_survey_fn) {
+                char where[PATH_CAP + 140];
+                for (t = 0; t < n; t++) {
+                    if (survey_where(files[t], where, sizeof(where))) {
+                        survey_note(SPIN_SURVEY_TEX, files[t], where);
+                        return 0;
+                    }
+                }
+                if (g_tex_prefix_dir[0]) {
+                    /* The car's own paint archives (not in the GEN window): noted, none read. */
+                    char *names = 0;
+                    int cnt = dir_list(g_tex_prefix_dir, &names), ai;
+                    const char *nm = names;
+                    for (ai = 0; ai < cnt; ai++, nm += strlen(nm) + 1) {
+                        MasIndex idx;
+                        char apath[PATH_CAP];
+                        const char *dot = strrchr(nm, '.');
+                        if (!dot || (strcasecmp(dot, ".gtr") && strcasecmp(dot, ".mas"))) continue;
+                        if (!find_ci(g_tex_prefix_dir, nm, apath, sizeof(apath))) continue;
+                        memset(&idx, 0, sizeof(idx));
+                        if (!mas_index_open(&idx, apath)) continue;
+                        for (t = 0; t < n; t++) {
+                            if (mas_index_entry(&idx, files[t])) {
+                                snprintf(where, sizeof(where), "%s : %s", apath, files[t]);
+                                survey_note(SPIN_SURVEY_TEX, files[t], where);
+                                mas_index_free(&idx);
+                                free(names);
+                                return 0;
+                            }
+                        }
+                        mas_index_free(&idx);
+                    }
+                    free(names);
+                }
+            } else {
+                snprintf(pkey, sizeof(pkey), "m:%s#%d", pbase, frame);
+                str_tolower(pkey);
+                if ((tex = cached_tex(pkey)) != 0) return tex;
+                for (t = 0; t < n; t++) {
+                    TexSrc src;
+                    if (pull_tex_car(files[t], use->flags, use_key(use), &src, 1)) {
+                        tex = upload_tex(pkey, files[t], &src, use, tiled);
+                        if (tex) {
+                            static char last_prefixed[96];
+                            if (strcasecmp(last_prefixed, pkey) != 0) {
+                                char line[256];
+                                str_copy(last_prefixed, sizeof(last_prefixed), pkey);
+                                snprintf(line, sizeof(line), "car paint: %s binds %s (prefixed %s)", name, files[t], g_tex_prefix);
+                                glview_log(line);
+                            }
+                            return tex;
+                        }
+                    }
+                }
+            }
+        }
     }
     if (g_survey_fn) {
         /* The survey: the first of its file names the window has (the order below), none read. */
@@ -896,101 +988,138 @@ static unsigned upload_cube(const char *name, int max_levels) {
 /* A map of another stage (specular, bump, detail): compressed, as the game keeps them (glview_upload_stage), with the
    detail skip unless the stage is flagged 0x1. Shared by name like the other material maps. A picture takes the game's
    colour keys of its stage (spec_materiaux_textures 9). */
-static unsigned upload_stage(const GmtStage *st, int file) {
-    char key[72], base[64], ext[16] = "", files[2][224], found[224] = "";
-    char *dot;
-    unsigned tex;
-    int n, t;
-    if (!st->texture[0] || strcasecmp(st->texture, "MATH") == 0) return 0;
-    str_copy(base, sizeof(base), st->texture);
-    dot = strrchr(base, '.');
-    if (dot) {
-        str_copy(ext, sizeof(ext), dot);
-        *dot = 0;
+/* A stage texture of the binding car: its window first (pull_tex); for a prefixed paint name
+   (prefixed != 0), then the archives of the car's own folder, which the GEN window does not
+   hold (03064_PORSCHE_996GT3RS_BODY1.DDS lives in 03064_tex.gtr there). */
+static int pull_tex_car(const char *name, unsigned flags, uint32_t key, TexSrc *src, int prefixed) {
+    char *names = 0;
+    int cnt, ai;
+    const char *nm;
+    uint64_t t0 = thread_now_us();
+    if (pull_tex(name, flags, key, src)) return 1;
+    if (!prefixed || !g_tex_prefix_dir[0]) return 0;
+    cnt = dir_list(g_tex_prefix_dir, &names);
+    nm = names;
+    for (ai = 0; ai < cnt; ai++, nm += strlen(nm) + 1) {
+        MasIndex idx;
+        char apath[PATH_CAP];
+        const char *dot = strrchr(nm, '.');
+        if (!dot || (strcasecmp(dot, ".gtr") && strcasecmp(dot, ".mas"))) continue;
+        if (!find_ci(g_tex_prefix_dir, nm, apath, sizeof(apath))) continue;
+        memset(&idx, 0, sizeof(idx));
+        if (!mas_index_open(&idx, apath)) continue;
+        memset(src, 0, sizeof(*src));
+        src->cap = tex_cap_for(flags);
+        if (mas_index_extract(&idx, name, &src->data, &src->size)) {
+            src->dxt = image_auto_dxt_format(name, src->data, src->size);
+            src->talpha = image_format_alpha(name, src->data, src->size, image_file_alpha(name, src->data, src->size));
+            if (src->dxt) {
+                int _w = 0, _h = 0;
+                if (image_dds_size(src->data, src->size, &_w, &_h)) { src->w = _w; src->h = _h; }
+            }
+            tex_whole(name, apath, name, key, src, t0);
+            mas_index_free(&idx);
+            free(names);
+            return 1;
+        }
+        mas_index_free(&idx);
     }
-    if (file >= 0 && file < 100) {
-        /* a stage with several images: its files <name>NN (spec_objets_etat 3.1) */
-        char stem[80];
-        snprintf(stem, sizeof(stem), "%s%02d", base, file);
-        str_copy(base, sizeof(base), stem);
+    free(names);
+    return 0;
+}
+
+static GlTex stage_src_upload(TexSrc *src, const char *file, const GmtStage *st, uint32_t ckey) {
+    int mips = settings_value("MIP Mapping", 1.0f) > 0.0f && (st->flags & GMT_STAGE_MIPS) && st->mip_levels != 1;
+    int skip = (st->flags & GMT_STAGE_NO_REDUCE) ? 0 : g_tex_skip;
+    GlTex g = {0, 0, 0};
+    if (src->w > 0) {
+        Image img; size_t npx = 0; uint8_t *dds = 0;
+        img.width = src->w; img.height = src->h; img.rgba = src->data;
+        if (src->dxt != DDS_NONE && image_reduce(&img, skip, 0)) {
+            src->data = img.rgba; src->w = img.width; src->h = img.height; skip = 0;
+            dds = glview_auto_dxt_rgba(file, src->data, src->w, src->h, src->dxt, st->flags, mips, &npx);
+        } else if (src->dxt != DDS_NONE) { src->data = 0; }
+        if (dds) { g = glview_upload_stage(file, dds, npx, 0, mips ? mip_mode(st->flags) : 0, 0, st->mip_levels); free(dds); }
+        else if (src->data) {
+            if (!glview_stage_keeps_alpha(src->talpha, src->dxt, st->flags, src->w, src->h)) { img.width = src->w; img.height = src->h; img.rgba = src->data; image_opaque(&img); }
+            g = glview_upload_stage_rgba(file, &src->data, src->w, src->h, skip, st->mip_levels);
+        }
+    } else if (src->dxt) {
+        if (src->cap > 0 && (src->w > src->cap || src->h > src->cap)) image_dds_cut(&src->data, &src->size, 0, src->cap);
+        g = glview_upload_stage(file, src->data, src->size, 0, mips ? mip_mode(st->flags) : 0, 0, st->mip_levels);
+    } else {
+        Image im; memset(&im, 0, sizeof(im)); image_stage_keys(&im, ckey, src->talpha);
+        g = glview_upload_stage(file, src->data, src->size, skip, mips ? mip_mode(st->flags) : 0, ckey,
+                                st->mip_levels == 0 ? 1 : st->mip_levels);
     }
-    snprintf(key, sizeof(key), "m:%s#s", base);
-    str_tolower(key);
-    if ((tex = cached_tex(key)) != 0) return tex;
-    n = texture_files(base, ext, files);
+    free(src->data);
+    src->data = 0;
+    return g;
+}
+
+static GlTex stage_try_upload(const char *base, const char *ext, const GmtStage *st, int prefixed, char *found, size_t fcap) {
+    char files[2][224];
+    int n = texture_files(base, ext, files), t;
     for (t = 0; t < n; t++) {
         TexSrc src;
         uint32_t ckey = image_stage_key(st->flags, st->type, st->key);
-        if (pull_tex(files[t], st->flags, ckey, &src)) {
-            str_copy(found, sizeof(found), files[t]);
-            int mips = settings_value("MIP Mapping", 1.0f) > 0.0f && (st->flags & GMT_STAGE_MIPS) && st->mip_levels != 1;
-            int skip = (st->flags & GMT_STAGE_NO_REDUCE) ? 0 : g_tex_skip;
-            size_t size = src.size;
-            GlTex g;
-            if (src.w > 0) {
-                /* A picture's texels at the port's cap, from the cache: halved on by the detail skip. With Compressed
-                   Textures, the DXT the game makes of them (spec_materiaux_textures 6). */
-                Image img;
-                size_t n = 0;
-                uint8_t *dds = 0;
-                img.width = src.w;
-                img.height = src.h;
-                img.rgba = src.data;
-                if (src.dxt != DDS_NONE && image_reduce(&img, skip, 0)) {
-                    src.data = img.rgba;
-                    src.w = img.width;
-                    src.h = img.height;
-                    skip = 0;
-                    dds = glview_auto_dxt_rgba(files[t], src.data, src.w, src.h, src.dxt, st->flags, mips, &n);
-                } else if (src.dxt != DDS_NONE) {
-                    src.data = 0; /* freed by image_reduce */
+        if (pull_tex_car(files[t], st->flags, ckey, &src, prefixed)) {
+            GlTex g = stage_src_upload(&src, files[t], st, ckey);
+            if (g.tex) { str_copy(found, fcap, files[t]); return g; }
+        }
+    }
+    return (GlTex){0, 0, 0};
+}
+
+static unsigned upload_stage(const GmtStage *st, int file) {
+    char key[72], base[64], ext[16] = "", found[224] = "";
+    char orig_base[64], *dot;
+    unsigned tex;
+    int prefixed = 0;
+    if (!st->texture[0] || strcasecmp(st->texture, "MATH") == 0) return 0;
+    str_copy(base, sizeof(base), st->texture);
+    dot = strrchr(base, '.');
+    if (dot) { str_copy(ext, sizeof(ext), dot); *dot = 0; }
+    if (file >= 0 && file < 100) { char stem[80]; snprintf(stem, sizeof(stem), "%s%02d", base, file); str_copy(base, sizeof(base), stem); }
+    str_copy(orig_base, sizeof(orig_base), base);
+    {
+        int plen = (int)strlen(g_tex_prefix);
+        if (g_tex_prefix[0] && file <= 0 && (int)strlen(base) + plen + 1 < (int)sizeof(base) &&
+            !(base[plen] == '_' && !strncasecmp(base, g_tex_prefix, (size_t)plen))) {
+            char pbase[80];
+            snprintf(pbase, sizeof(pbase), "%s_%s", g_tex_prefix, base);
+            str_copy(base, sizeof(base), pbase);
+            prefixed = 1;
+        }
+    }
+    snprintf(key, sizeof(key), "m:%s#s", base); str_tolower(key);
+    if ((tex = cached_tex(key)) != 0) return tex;
+    {
+        GlTex g = stage_try_upload(base, ext, st, prefixed, found, sizeof(found));
+        if (g.tex) {
+            if (prefixed) {
+                static char last_stage_prefixed[96];
+                if (strcasecmp(last_stage_prefixed, key) != 0) {
+                    char line[256];
+                    str_copy(last_stage_prefixed, sizeof(last_stage_prefixed), key);
+                    snprintf(line, sizeof(line), "car paint: %s binds %s (prefixed %s)", st->texture, found, g_tex_prefix);
+                    glview_log(line);
                 }
-                if (dds) {
-                    g = glview_upload_stage(files[t], dds, n, 0, mips ? mip_mode(st->flags) : 0, 0, st->mip_levels);
-                    free(dds);
-                } else if (src.data) {
-                    if (!glview_stage_keeps_alpha(src.talpha, src.dxt, st->flags, src.w, src.h)) {
-                        img.width = src.w;
-                        img.height = src.h;
-                        img.rgba = src.data;
-                        image_opaque(&img);
-                    }
-                    g = glview_upload_stage_rgba(files[t], &src.data, src.w, src.h, skip, st->mip_levels);
-                } else {
-                    g.tex = 0;
-                }
-            } else {
-                if (image_dds_format(src.data, src.size) != DDS_NONE) {
-                    /* A DDS's skipped levels are cut in its own buffer (the same DDS glview_upload_stage would copy
-                       out); the port's cap was cut before them (pull_tex). */
-                    if (skip > 0 && image_dds_cut(&src.data, &src.size, skip, 0)) skip = 0;
-                } else if (src.cap > 0) {
-                    /* A picture: the cap's halvings, then the skip's. */
-                    skip += image_cap_levels(files[t], src.data, src.size, src.cap, 0, 0);
-                }
-                {
-                    /* Compressed Textures (spec_materiaux_textures 6), with the stage's colour keys. */
-                    size_t n = 0;
-                    uint8_t *dds = glview_auto_dxt(files[t], src.data, src.size, st->flags, 1, ckey, 0, skip, 0, mips, &n);
-                    if (dds) {
-                        free(src.data);
-                        src.data = dds;
-                        src.size = n;
-                        skip = 0;
-                    } else {
-                        ckey = glview_file_key(files[t], src.data, src.size, st->flags, ckey, skip);
-                    }
-                }
-                g = glview_upload_stage(files[t], src.data, src.size, skip, mips ? mip_mode(st->flags) : 0, ckey,
-                                     st->mip_levels);
             }
-            free(src.data);
-            peak_watch(files[t], size);
+            return keep_tex_sized(key, g.tex, (unsigned)g.w * (unsigned)g.h);
+        }
+    }
+    if (prefixed) {
+        found[0] = 0; str_copy(base, sizeof(base), orig_base);
+        snprintf(key, sizeof(key), "m:%s#s", base); str_tolower(key);
+        if ((tex = cached_tex(key)) != 0) return tex;
+        {
+            GlTex g = stage_try_upload(base, ext, st, 0, found, sizeof(found));
             if (g.tex) return keep_tex_sized(key, g.tex, (unsigned)g.w * (unsigned)g.h);
         }
     }
     tex_not_loaded(st->texture, found[0] ? found : 0);
-    return 0;
+    return keep_tex(key, 0);
 }
 
 /* The maps of the other stages are only listed while the meshes are read (port, GPU memory budget): the model's

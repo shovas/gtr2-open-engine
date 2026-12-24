@@ -813,7 +813,14 @@ int apps_ai_paint(int nth, char *dir, size_t dcap, char *livery, size_t lcap) {
     if (livery && lcap) livery[0] = 0;
     if (!car) return 0;
     paint = content_field(car, "DefaultLivery");
-    if (!paint[0]) return 0;
+    if (!paint[0]) {
+        /* No DefaultLivery line (GTR2's .car files carry none): the car's own stem names its
+           paint (the <nnnnn>_<texture> members of its folder's archives, resolved at the load
+           by tex_prefix_set/upload_named). Without a paint the opponent keeps the shared
+           generic body texture and renders unpainted. */
+        paint = car->stem;
+        if (!paint[0]) return 0;
+    }
     if (dir && dcap) parent_of(car->path, dir, dcap);
     if (livery && lcap) str_copy(livery, lcap, paint);
     return 1;

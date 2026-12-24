@@ -70,7 +70,9 @@ void defer_free(SpinModel *m) {
     m->defer = 0;
 }
 
-static void defer_save(const char *name) {
+static void defer_save(const char *veh_path) {
+    const char *slash = veh_path ? strrchr(veh_path, '/') : 0, *back = veh_path ? strrchr(veh_path, '\\') : 0;
+    const char *name = slash || back ? ((back && (!slash || back > slash)) ? back + 1 : slash + 1) : veh_path;
     BodyDefer *d = calloc(1, sizeof(*d));
     size_t n = (size_t)(g_part_count > 0 ? g_part_count : 1), w = (size_t)(g_want_n > 0 ? g_want_n : 1);
     if (d) {
@@ -88,9 +90,11 @@ static void defer_save(const char *name) {
             free(d->slot);
             free(d);
         }
+        tex_prefix_set(veh_path, 0);
         g_tex_skip += plan_textures(0, name);
         bind_wants();
         bind_pending(0);
+        tex_prefix_set(0, 0);
         mas_search_free(&g_search);
         return;
     }
@@ -106,6 +110,10 @@ static void defer_save(const char *name) {
     }
     d->tex_skip = g_tex_skip;
     str_copy(d->name, sizeof(d->name), name ? name : "");
+    if (slash || back) {
+        const char *at = back && (!slash || back > slash) ? back : slash;
+        snprintf(d->dir, sizeof(d->dir), "%.*s", (int)(at - veh_path), veh_path);
+    }
     g_want_n = 0;
     g_m->defer = d;
 }
@@ -167,8 +175,10 @@ static void bodies_finish(void) {
         if (!g_models[i] || !g_models[i]->defer) continue;
         d = defer_load(g_models[i]);
         g_tex_skip = d->tex_skip + level;
+        tex_prefix_set(d->name, d->dir);
         bind_wants();
         bind_pending(0);
+        tex_prefix_set(0, 0);
         mas_search_free(&g_search);
         snprintf(line, sizeof(line), "body %d (%s): %d textures, %u KiB (%u KiB in the registry)", i, d->name, g_texture_count,
                  model_tex_bytes() / 1024u, g_tex_total / 1024u);
@@ -1735,13 +1745,16 @@ static void bind_textures(const char *veh_path, int car_parts) {
     const char *slash = strrchr(veh_path, '/');
     if (g_body_load && g_defer_on && car_parts > 0) {
         /* A model of the field being planted: its textures wait for the other models' geometry (bodies_finish). */
-        defer_save(slash ? slash + 1 : veh_path);
+        defer_save(veh_path);
     } else {
-        int add = plan_textures(0, slash ? slash + 1 : veh_path);
+        int add;
+        tex_prefix_set(veh_path, 0);
+        add = plan_textures(0, slash ? slash + 1 : veh_path);
         g_tex_skip += add;
         if (g_body_load && add > g_auto_opp) g_auto_opp = add;
         bind_wants();
         bind_pending(0);
+        tex_prefix_set(0, 0);
         late_kept_line();
         mas_search_free(&g_search);
     }

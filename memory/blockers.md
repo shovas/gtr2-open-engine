@@ -94,12 +94,14 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
      vkg_sun_cascade_begin (plane-compare+eps+normal offset carry the bias). Validated:
      road-centre .065->.103/.105 (2 runs; SUNV-forced ceiling .113), top dark .23->0,
      ci_preflight quick green. Remaining AO5: tonemap/DL-vs-D3D remainder (road ~.10 vs
-     orig .361), dark sky, grey AI cars (DISCRIMINATOR DONE 2026-12-23: opponent liveries
-     stay 0 (0) with 3 opponents planted — GTR2 .car files have no DefaultLivery, so
-     apps_ai_paint returns 0 and opponents keep the shared generic body texture; per-car
-     paint is <stem>_<texture> in team archives, e.g. 03064_PORSCHE_996GT3RS_BODY1.DDS.
-     Fix direction: stem-prefix fallback in apps_ai_paint; validate via liveries budget>0 +
-     census 03064_* refs. `evidence/an2/ao5_ai_livery_discriminator_20261223.md`),
+     orig .361), dark sky, grey AI cars (MECHANISM FIXED 2026-12-23, visual confirmation indirect):
+     GTR2 .car files have no DefaultLivery and per-car paint is <stem>_<texture> in team
+     archives (not loose livery DDS). Fix: upload_named/upload_stage resolve numeric-stem
+     prefixed textures from the car folder archives (frame<=0 gate; was frame<0||>=100 so
+     frame-0 still textures missed), falling back to generic; opponent bind carries car dir.
+     Validated (ao5aicars9): prefixed binds logged for player+3 opponents (03064/03072/03001),
+     opponent textures 957->1406. `opponent liveries` counter stays 0 (counts loose DDS loads)
+     — expected for GTR2. Evidence: `evidence/an2/ao5_ai_paint_prefix_fix_20261223.md`),
      windscreen artifacts. Details:
      `evidence/an2/ao5_road_discriminator_20261223.md`.
      4-point triage (`planner_review_20261223b.md` §4); run on NVIDIA Vulkan (GTX 1060 here). (tested)
