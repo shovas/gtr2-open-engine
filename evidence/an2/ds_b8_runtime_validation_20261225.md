@@ -24,3 +24,12 @@ The scripted throttle-only test is not a valid lesson completion arm: after 2.06
 
 ## Checks
 After code changes: build normal PASS, `ci_preflight --mode quick` PASS, RF1 quick smoke PASS (Toban, `crash-track=0`, `nan-pose=0`).
+
+## Follow-up fix: lesson elapsed uses simulation clock (2026-12-25)
+The first attempt evaluator used platform wall-clock milliseconds (`plat_tick_ms()`), contrary
+to B8's requirement that lesson timing be simulation-time. Switched `ds_frame_tick()` to
+`race_clock()` and initialized the clock at the placed start pose. Repeated same autotest
+(run `ds_b8_simclock_20261225`, quitafter=22): feedback logs `t=0.02s`, `2.03s`, `4.05s`,
+`6.05s` at corresponding session-clock intervals; start pose remains exact. Lateral divergence
+still occurs under throttle-only controls (not a valid pass/fail arm). Build + quick CI + RF1
+smoke pass after this code change.

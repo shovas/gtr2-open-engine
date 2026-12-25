@@ -36,7 +36,8 @@ static int g_pick;
 static DsLesson g_lesson;
 static DsStatus g_status;
 static int g_pose_started;
-static uint32_t g_last_ms;
+static int g_clock_set;
+static double g_last_clock;
 static float g_next_log_t;
 
 static void ds_log(const char *fmt, ...) {
@@ -326,7 +327,8 @@ void ds_stop(void) {
     memset(&g_lesson, 0, sizeof(g_lesson));
     memset(&g_status, 0, sizeof(g_status));
     g_pose_started = 0;
-    g_last_ms = 0;
+    g_clock_set = 0;
+    g_last_clock = 0.0;
     g_next_log_t = 0.0f;
 }
 
@@ -342,7 +344,8 @@ int ds_start(int index, int mode) {
     g_pick = index;
     g_status.mode = mode ? mode : DS_MODE_ATTEMPT;
     g_status.active = 1;
-    g_last_ms = plat_tick_ms();
+    g_clock_set = 0;
+    g_last_clock = 0.0;
     g_next_log_t = 0.0f;
     if (g_lesson.sample_count > 0) dur = g_lesson.samples[g_lesson.sample_count - 1].time;
     ds_log("ds: loaded '%s' mode=%d track=%s car=%s samples=%d dur=%.2fs tol=%.2fs max_imp=%.0f",
@@ -400,22 +403,24 @@ void ds_eval_step(float dt, const float pos[3], float speed) {
 
 void ds_frame_tick(void) {
     float p[3], r[9], v[3], spd, dt;
-    uint32_t now;
+    double now;
     if (!g_status.active || !race_active() || !race_driving()) return;
-    now = plat_tick_ms();
+    now = race_clock();
     if (!g_pose_started && g_status.mode == DS_MODE_ATTEMPT && g_lesson.sample_count > 0) {
         const DsSample *first = &g_lesson.samples[0];
         race_test_put(first->pos, first->ori[1]);
         phys_set_forward_speed(first->speed > 0.0f ? first->speed : g_lesson.start_speed);
         g_pose_started = 1;
-        g_last_ms = now;
+        g_last_clock = now;
+        g_clock_set = 1;
         ds_log("ds: attempt start pose initialized at (%.2f %.2f %.2f), yaw=%.4f, speed=%.2f",
                first->pos[0], first->pos[1], first->pos[2], first->ori[1],
                first->speed > 0.0f ? first->speed : g_lesson.start_speed);
         return;
     }
-    dt = g_last_ms ? (float)(now - g_last_ms) * 0.001f : 0.0f;
-    g_last_ms = now;
+    dt = g_clock_set && now >= g_last_clock ? (float)(now - g_last_clock) : 0.0f;
+    g_last_clock = now;
+    g_clock_set = 1;
     phys_body(p, r, v);
     spd = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     ds_eval_step(dt, p, spd);
