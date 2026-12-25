@@ -105,7 +105,12 @@ endif()
 # ---- the game's code (game/) ----
 
 set(RFV_SRC_DIR "${RFPC_REPO_DIR}/game")
+option(RFV_ENABLE_JCA "Enable JCA encrypted-file decryption (GPLv2 table data; keep OFF for a pure MPL-2.0 default binary)" OFF)
 include("${RFPC_REPO_DIR}/cmake/sources.cmake")
+if(RFV_ENABLE_JCA)
+  list(APPEND RFV_GAME_SOURCES ${RFV_SRC_DIR}/jca.c ${RFV_SRC_DIR}/jca_tables_gpl2.c)
+  add_compile_definitions(RFV_ENABLE_JCA=1)
+endif()
 include("${RFPC_REPO_DIR}/cmake/ffmpeg.cmake")
 rfv_ffmpeg(SHARED "${RFPC_DIST}" PATH "${_rfpc_zig_dir}" CONFIGURE
   --enable-cross-compile --target-os=mingw32 --arch=x86_64

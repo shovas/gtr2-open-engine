@@ -315,6 +315,7 @@ int read_file(const char *path, uint8_t **out, size_t *out_size) {
     data[size] = 0;
     plat_close(fd);
     /* JCA-encrypted (Race 07 / GTR Evo etc.): decrypt transparently. */
+#ifdef RFV_ENABLE_JCA
     if (jca_is_encrypted(data, (size_t)size)) {
         unsigned char *plain = NULL;
         size_t plain_size = 0;
@@ -330,6 +331,7 @@ int read_file(const char *path, uint8_t **out, size_t *out_size) {
         }
         /* on decrypt failure, fall through with original bytes */
     }
+#endif
     *out = data;
     *out_size = (size_t)size;
     return 1;

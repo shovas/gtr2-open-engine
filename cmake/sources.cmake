@@ -43,8 +43,6 @@ set(RFV_SOURCES_COMMON
   ${RFV_SRC_DIR}/stocklist.c
   ${RFV_SRC_DIR}/stocklist_names.c
   ${RFV_SRC_DIR}/simthread.c
-  ${RFV_SRC_DIR}/jca.c
-  ${RFV_SRC_DIR}/jca_tables_gpl2.c
   ${RFV_SRC_DIR}/mas.c
   ${RFV_SRC_DIR}/matreg.c
   ${RFV_SRC_DIR}/vidstats.c
