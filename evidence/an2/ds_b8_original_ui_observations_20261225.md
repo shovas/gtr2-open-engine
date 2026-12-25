@@ -32,3 +32,17 @@ Process-lifecycle evidence: launched through `runtime_with_lock.sh` and
 then wrapper rc=0 and `docs/locks/runtime.lock` was removed. The test-copy profile backup was
 restored. A stuck ImageMagick capture from a prior attempt was force-stopped by its exact PID;
 future screenshot calls verify nonempty window id and use `timeout`.
+
+## OBSERVE navigation retry (2026-12-25; inconclusive)
+The retry did **not** capture the expected lesson challenge list before entering the cockpit:
+the file named `challenge_list.png` shows the Brno circuit map (`BRNO MASARYK CIRCUIT (2004)`),
+and the later cockpit captures show a blue road line but no lesson label or OBSERVE-specific
+indicator. Since the selected button was never verified, neither the line nor the cockpit can be
+attributed to OBSERVE. Keep OBSERVE semantics **untested**. Captures are under
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_original_observe_20261225/`.
+
+Lifecycle caveat: the interaction helper returned before the separately backgrounded
+`original_gtr2_launch.sh --wait-exit` process exited, so `runtime_with_lock.sh` released its lock
+while GTR2 was still alive (confirmed once from the process list). Do not repeat this launch
+pattern. A future probe must keep the launcher attached inside the lock-owning command through
+game exit, and verify both the expected challenge-list screen and focus before clicking OBSERVE.
