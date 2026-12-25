@@ -33,8 +33,11 @@ toolchain artifacts. No push/tag/VERSION/`--mode full` performed.
 4. **AO4 wet-brake protocol:** B2 PLR-key method validated (run 265: 20.0/20.6°C, 100→0 3.208s). weather.txt seeding ineffective. Full-wet 100→0 target (3.05–3.15s) not captured (run 263 peak 68 km/h). Port-vs-original wet comparison spot-checked (2.764s vs 3.208s, not wetness-matched).
 5. **Windscreen sunstrip visual validation:** needs screenshot pixel comparison.
 
-## Unblocked but large (not attempted this session)
-- Driving School Slice 1 + Time Trial (B8): parser exists, buttons wired, SESSION_TIME_TRIAL not wired, ghost polyline renderer not present.
+## In progress / large follow-through
+- Driving School Slice 1 (B8): corpus scan passed (20 `.dst`, 142 `.ds`, one Brno ATTEMPT start pose + feedback HUD overlay validated); scripted throttle-only diverged and earned no verdict. Actual UI behavior, steering/ghostline, controlled pass+fail, TRAIN/OBSERVE semantics, and return remain unverified. Details: `evidence/an2/ds_b8_runtime_validation_20261225.md`.
+- Time Trial: `SESSION_TIME_TRIAL` not wired; ghost polyline/result flow not implemented. Separate from Driving School; do after Slice 1.
+- AO6 MSVC Bink video (B7): now closed after the 2026-12-24 MSVC `LoadLibraryA` build and live `main.bik` verification (`b91353c`).
+- AP1/AP2 Tier 2–4: 64-bit InternalsPluginV03 ABI, optional WoW64 bridge, CCGEP feature absorption remain deferred until a concrete consumer/need.
 - AO6 MSVC Bink video (B7): ~70-line LoadLibraryA loader, Windows-only, needs MSVC build + Wine test.
 - AP1/AP2 Tier 2-4: 64-bit InternalsPluginV03 ABI, WoW64 bridge, CCGEP absorption.
 - AP2 4-tier drop-in compatibility matrix (M7).

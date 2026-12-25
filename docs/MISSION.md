@@ -13,7 +13,7 @@ This file is the **source of truth** for the current mission status and the deta
 
 ## Mission status and next queue - 2026-12-25a (Driving School Slice 1 is the active worker change)
 
-**Start here:** AP1 Tier 1, M6/AO3, AQ1, AO6, and the AO5 wet-reflection/exposure evaluation have new closeout evidence. Commit `12fdaf4` adds a Driving School scanner/parser and preliminary UI/session wiring; it has not yet been runtime-verified. See `docs/WORKER_UNBLOCK_BLUEPRINTS.md` B8 for the concrete handoff.
+**Start here:** AP1 Tier 1, M6/AO3, AQ1, AO6, and the AO5 wet-reflection/exposure evaluation have closeout evidence. Driving School Slice 1 (`12fdaf4`, follow-up `1d4c322`) now passes a 20-category/142-lesson corpus audit, and a Brno ATTEMPT runs at the recorded start pose with visible HUD feedback. It remains experimental: throttle-only test diverged, with no pass/fail, ghost guidance, actual UI semantics, or UI return verified. See `evidence/an2/ds_b8_runtime_validation_20261225.md` and `docs/WORKER_UNBLOCK_BLUEPRINTS.md` B8.
 
 **Next queue (priority order, updated 2026-12-25b):**
 
