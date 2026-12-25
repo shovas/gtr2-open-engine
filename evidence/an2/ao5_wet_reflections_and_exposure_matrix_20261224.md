@@ -1,0 +1,70 @@
+# AO5 Wet-Reflection Characterization (Item 2) & Tonemap Exposure 1.5 Multi-Scene Evaluation (Item 4) — 2026-12-24
+
+**Scope:** Controlled visual + quantitative evaluation across **2 tracks (`4Imol`, `4Monza`) × 3 weather/time conditions (`day dry`, `day rain`, `night dry`)** plus multi-car rain (`opponents=4`) on `dist/rfpc` (`6a4eba7`, `T.exposure = 1.5`, `RREFLECT*` skip, dry `*R` rain-dome hide, fixed weather seed `0x113493A4`), compared side-by-side against matched original GTR2 Imola captures (`run260` dry, `run264` medium rain `0.5`, `run265` heavy rain `0.7`, `run263` full rain `1.0`). All 12 PNGs were directly visually inspected (`1280×1024`, GTX 1060 / NVIDIA `580.196.11` / Vulkan 1.4.312).
+
+**Raw captures & logs:** `${TMPDIR:-/tmp}/open-gtr2/evidence/ao5_matrix_20261224/` (port) and `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run26{0,3,4,5}_indrive.png` (original).
+
+---
+
+## 1. Quantitative Multi-Scene Crop Matrix (`1280×1024`)
+
+Crops: `road (550,520)-(950,680)`, `sky (200,30)-(1000,180)`, `cockpit (440,760)-(840,980)`, `kerb_hi (100,560)-(420,680)`. `road_d` = fraction of pixels with mean lum `< 16/255`; `clip` = fraction with any channel `>= 250/255`.
+
+| Scene | `road_m` | `road_d` | `sky_m` | `sky_rgb` | `ckp_m` | `kerb_m` | `clip` |
+|---|---:|---:|---:|---|---:|---:|---:|
+| `orig_imola_dry_260` | 0.215 | 0.128 | 0.069* | (0.07, 0.07, 0.06) | 0.214 | 0.147 | 0.000 |
+| `orig_imola_medrain_264` | 0.195 | 0.145 | 0.045* | (0.04, 0.05, 0.04) | 0.174 | 0.133 | 0.000 |
+| `orig_imola_heavyrain_265` | 0.149 | 0.164 | 0.041* | (0.04, 0.04, 0.04) | 0.141 | 0.107 | 0.000 |
+| `orig_imola_fullrain_263` | 0.114 | 0.217 | 0.030* | (0.03, 0.04, 0.03) | 0.116 | 0.083 | 0.000 |
+| `port_imola_day_dry` | 0.256 | 0.011 | 0.123 | (0.10, 0.12, 0.15) | 0.044 | 0.506 | 0.000 |
+| `port_imola_day_medrain` | 0.079 | 0.494 | 0.012 | (0.01, 0.01, 0.01) | 0.005 | 0.228 | 0.000 |
+| `port_imola_day_heavyrain` | 0.065 | 0.551 | 0.009 | (0.01, 0.01, 0.01) | 0.004 | 0.187 | 0.000 |
+| `port_imola_day_heavyrain_cars` | 0.078 | 0.084 | 0.007 | (0.01, 0.01, 0.01) | 0.003 | 0.076 | 0.000 |
+| `port_imola_night_dry` | 0.040 | 0.661 | 0.001 | (0.00, 0.00, 0.00) | 0.002 | 0.160 | 0.000 |
+| `port_monza_day_dry` | 0.119 | 0.000 | 0.126 | (0.13, 0.13, 0.12) | 0.032 | 0.263 | 0.000 |
+| `port_monza_day_heavyrain` | 0.043 | 0.793 | 0.013 | (0.01, 0.01, 0.01) | 0.005 | 0.133 | 0.000 |
+| `port_monza_night_dry` | 0.007 | 0.997 | 0.003 | (0.00, 0.00, 0.00) | 0.003 | 0.137 | 0.000 |
+
+*\*Note on Original `sky_m`: in original GTR2's cockpit view the Porsche's upper windscreen sunstrip covers `y=30..180`; visible sky sits between the sunstrip and trees (`y=300..360`), where original dry shows bright light-blue sky with soft white clouds and rain shows overcast grey-brown.*
+
+### Port Rain Confirmation & GPU Performance
+
+| Scene | FPS | GPU ms | `reflections` ms | `rain's maps` ms | `rain` | Wet Road Batches |
+|---|---:|---:|---:|---:|---:|---|
+| `imola_day_dry` | 16.9 | 27.73 | 0.00 | 0.00 | 0.00 | 927 / 2209 |
+| `imola_day_medrain` | 10.9 | 49.12 | 1.14 | 6.89 | 0.50 | 927 / 2209 |
+| `imola_day_heavyrain` | 11.2 | 51.59 | 1.20 | 7.31 | 1.00 | 927 / 2209 |
+| `imola_day_heavyrain_cars` | 9.8 | 57.85 | 1.38 | 7.01 | 1.00 | 927 / 2209 |
+| `imola_night_dry` | 11.6 | 21.44 | 0.00 | 0.00 | 0.00 | 927 / 2209 |
+| `monza_day_dry` | 12.6 | 46.66 | 0.00 | 0.00 | 0.00 | 1335 / 2327 |
+| `monza_day_heavyrain` | 18.1 | 19.76 | 0.63 | 1.94 | 1.00 | 1335 / 2327 |
+| `monza_night_dry` | 28.3 | 8.25 | 0.00 | 0.00 | 0.00 | 1335 / 2327 |
+
+---
+
+## 2. Verdict on Item 2 — AO5 Wet-Reflection Comparison (`RREFLECT*` Skip)
+
+- **Original GTR2 (`run260` vs `run264`/`run265`/`run263`):** Dry asphalt is matte grey; medium/heavy/full rain adds windscreen raindrops, vertical rain streaks, overcast sky, and a subtle glossy wet sheen/reflection on the asphalt (softly modulated by `REFLECTNOISE.DDS`/`DRYINGLINE.DDS`).
+- **Open-GTR2 port with `RREFLECT*` skipped (`imola_day_medrain`, `imola_day_heavyrain`, `imola_day_heavyrain_cars`, `monza_day_heavyrain`):**
+  - **Wet reflections are NOT lost — they are actively rendered by Open-rFactor's built-in `~Wet Track Look` + `~Wet Reflections` SSR pass on `Track*.gmt` (`927/2209` batches at Imola, `1335/2327` at Monza; reflection pass cost `0.63–1.38 ms`).**
+  - Direct visual inspection confirms clear inverted reflections of the **start gantry, blue bridge, green right wall, white left kerb/grass** (Imola med/heavy rain), **opponent cars ahead on the grid** (`imola_day_heavyrain_cars`), and **both grandstands, Beta bridge, and start lights** (`monza_day_heavyrain`).
+- **Decision:** **Keep the `RREFLECT*` instance skip in GTR2 mode permanently.** No separate GTR2 planar `RREFLECT*` live-reflection pass is needed.
+
+---
+
+## 3. Verdict on Item 4 — Tonemap Exposure `1.5` Multi-Scene Evaluation
+
+- **Zero highlight clipping (`clip = 0.000`) across all 8 port scenes** (Imola & Monza, day/rain/night), including Imola's bright sunlit left kerb (`kerb_m = 0.506`).
+- **Dry day road parity:** Port Imola dry (`road_m = 0.256`, `road_d = 0.011`) tracks Original Imola dry (`0.215`) closely with crisp asphalt texture and zero shadow acne; Monza dry (`0.119`, `road_d = 0.000`) is cleanly readable without black crush.
+- **Decision:** **Keep `T.exposure = 1.5`.** Do not attempt to fix dark rain scenes or dark cockpits by pushing `T.exposure` further — the real causes are identified in §4 below.
+
+---
+
+## 4. Direct Visual Findings — Two Real Remaining AO5 Defects (Not Exposure!)
+
+1. **Direct Visual Rebuttal of `1deb9b4` ("DAY-dome sky blowout") & Root Cause of Midnight-Dark Sky in Day/Rain:**
+   - Visual inspection of `ao5daydome_after_fixedseed/shot_00.png` (taken with `30e8127` binding `DAY` dome to `~Dynamic Sky`) proves there was **NO highlight blowout**: the sky rendered as natural daytime blue sky with soft volumetric white stratocumulus clouds (`seed 0x113493A4`). The text-only revert (`1deb9b4`) saw `sky_m = 0.7576` over a white cloud inside `(200,30)-(1000,180)` and misclassified a daytime cloud as "blowout".
+   - Without `DAY`-dome binding (current HEAD), `~Dynamic Sky` logs `0 dome batches of SKY` and stays OFF on all GTR2 tracks, leaving static `DAY`/`DAYR` domes dark navy in dry daylight (`sky_m = 0.123–0.126` on Imola & Monza) and **pitch black `#020202` (`sky_m = 0.007–0.013`) in daytime rain** (because rain lighting drops `sun = 0.000`, `scene light = 0.21–0.25`). The wet asphalt SSR then mirrors that pitch-black sky, making daytime rain look like midnight (`road_m = 0.043–0.079`).
+   - **Actionable next test:** Re-enable GTR2 `DAY`-dome binding for `~Dynamic Sky` (hiding the other 7 static domes + `SUN`/`MOON` billboards when `g_dyn_sky` is active) and visually inspect BOTH dry day AND heavy rain frames!
+2. **Dark Cockpit Interior (`ckp_m = 0.032–0.044` dry, `0.003–0.005` rain vs Original `0.214` dry, `0.141` rain):**
+   - Port cockpit dash/wheel is ~5× darker than Original in dry daylight and ~35× darker in rain (where `sun = 0` and ambient is `0.24–0.29`). Separate lighting/material investigation (cockpit AO / directional shadow / ambient floor), not tonemap exposure.
