@@ -18,3 +18,17 @@ Port's B8 attempt path now parses the same Brno Sector 1 metadata and first pose
 
 ## Process lifecycle robustness note
 The original UI session was launched with `runtime_with_lock.sh` and `original_gtr2_launch.sh --keep --wait-exit`; after ATTEMPT/Train probing, the exact owned writable-copy GTR2 PID was sent SIGTERM (the game did not respond to Alt+F4). The attached launcher then reported exit and the runtime wrapper removed its lock. This validates the new wait/cleanup path; future probes should still prefer the in-game Exit menu, with exact-PID termination as a bounded fallback.
+
+## ATTEMPT entry and shutdown probe (2026-12-25)
+A second supervised original-GTR2 run selected Brno and clicked ATTEMPT. The game entered
+the Brno cockpit and displayed the challenge cue `Hold down Accelerator`; after the short
+probe, Escape opened the pause overlay with `Try again / Replay / Return to Garage / Continue`
+(`Return to Garage` highlighted). Keyboard Return and a mouse click did not leave that overlay;
+launcher timeout (180 s) ended the process. This confirms ATTEMPT enters the challenge cockpit,
+but not result/pass/fail or clean return behavior. OBSERVE remains untested.
+
+Process-lifecycle evidence: launched through `runtime_with_lock.sh` and
+`original_gtr2_launch.sh --keep --wait-exit`; log recorded menu, wait, timeout exit rc=124,
+then wrapper rc=0 and `docs/locks/runtime.lock` was removed. The test-copy profile backup was
+restored. A stuck ImageMagick capture from a prior attempt was force-stopped by its exact PID;
+future screenshot calls verify nonempty window id and use `timeout`.
