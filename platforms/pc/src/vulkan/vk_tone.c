@@ -378,8 +378,8 @@ int vk_tone_init(void) {
         T.fade1 = port_value(PORT_TONE_FADE_END);
         T.ucs = port_value(PORT_TONE_UCS) >= 0.5f;
         if (!(T.exposure > 0.0f)) {
-            pc_log("tone mapping: ~Tone Exposure <= 0 (unset): using fixed default exposure 2.5 (no auto-exposure)");
-            T.exposure = 2.5f;
+            pc_log("tone mapping: ~Tone Exposure <= 0 (unset): using fixed default exposure 1.5 (no auto-exposure)");
+            T.exposure = 1.5f;
         } else {
             char _tl[96]; snprintf(_tl, sizeof(_tl), "tone mapping: fixed exposure %.2f from ~Tone Exposure (no auto-exposure)", (double)T.exposure); pc_log(_tl);
         }
