@@ -139,6 +139,28 @@ target/path-selection error; it is not yet enough to choose between them.
 This is still not a controlled evaluator FAIL. The follower has not reached the endpoint in
 either frame-clock mode, so the earlier unpinned endpoint/FAIL trace remains unconfirmed.
 
+## Second fixed-frame repeat (source `83764e8`)
+Repeated the same fixed-step diagnostic at source
+`83764e8c74ef762916acba4e7682200cc9e5cfbc`. Output:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_steering_authority_repeat2_83764e8_20261225/`
+(`source_commit.txt`, `log.txt`, `stdout.txt`). It again ends at idx=200/275, lat=-10.54 m,
+speed=4.51 m/s, target speed 49.21, 399.5 m from goal, with no evaluator verdict. Maximum
+lateral error is -18.68 m. The turn at t=22.45, idx=177, is identical in requested and
+measured quantities: desired angle 0.256 rad, prior normalized input 1.000, measured front
+angle 0.239, measured ratio 0.239, static lock 0.262. At t=24.48, idx=187, after the
+overshoot, path error is -2.454 rad and target bearing -1.085; the controller commands
+-0.889 normalized, with measured front angle -0.218 and ratio 0.263.
+
+The diagnostic is now reproducible across three runs. Measured front angle is consistently
+below the static 0.262 rad setting during saturation, by about 9%. This remains consistent
+with either insufficient steering authority or an oversized path target after the turn; it
+does not establish steering authority as the sole cause. The repeated run also shows path
+error exceeding 2 rad, indicating the follower is targeting the wrong side of the turn after
+the overshoot. The next useful change is to reduce the turn-entry target distance (or target
+index) while preserving the measured-lock diagnostic, so the target tangent remains close to
+the path through the turn. Keep the follower test-only and do not change speed planning or
+steering sign in the same run.
+
 ## Repeated baseline with fixed frame step (source `0e6d5a6`)
 The diagnostic run was repeated at source `0e6d5a6b2af9cd2ec8cb41301a7436ce10b78c49` with
 `steps=1`, `quitafter=55`, and the same diagnostic fields. It ends at idx=200/275, lat=-10.54 m,
