@@ -46,3 +46,13 @@ Lifecycle caveat: the interaction helper returned before the separately backgrou
 while GTR2 was still alive (confirmed once from the process list). Do not repeat this launch
 pattern. A future probe must keep the launcher attached inside the lock-owning command through
 game exit, and verify both the expected challenge-list screen and focus before clicking OBSERVE.
+
+## Focused OBSERVE retry (2026-12-25; still inconclusive)
+The corrected, attached run reached the school page and Brno category (OCR read `Location: Brno
+2004`). Six seconds after pressing START, the capture still showed the Brno circuit map rather
+than the challenge list. The OCR guard therefore did not click OBSERVE. The launcher then reached
+its 150 s timeout (`rc=124`); the lock was released after launcher exit, and the profile files
+matched the pre-run backup. This confirms the focus/lock lifecycle but adds no OBSERVE behavior
+evidence. The next UI probe must wait for the challenge-list marker (not a fixed short delay);
+avoid further blind retries until that transition is reliably detected. GPU record: GTX 1060,
+driver 580.196.11.
