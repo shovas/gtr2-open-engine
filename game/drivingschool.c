@@ -484,9 +484,12 @@ void ds_test_follow_input(struct RaceInput *in) {
     if (i >= g_lesson.sample_count) i = g_lesson.sample_count - 1;
     cur = &g_lesson.samples[i];
     target = cur;
+    /* B8 controlled discriminator (2026-12-25): reduce only the radial lookahead cap from
+       22.0 m to 14.0 m. Speed scaling, steering sign, gear policy, and fixed-step mode are
+       unchanged; this tests whether shorter turn-entry target distance stabilizes the turn. */
     lookahead = 6.0f + speed * 0.30f;
     if (lookahead < 8.0f) lookahead = 8.0f;
-    if (lookahead > 22.0f) lookahead = 22.0f;
+    if (lookahead > 14.0f) lookahead = 14.0f;
     for (k = i + 1; k < g_lesson.sample_count; k++) {
         target = &g_lesson.samples[k];
         float dx = target->pos[0] - pos[0], dz = target->pos[2] - pos[2];
