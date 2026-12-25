@@ -17,3 +17,17 @@ Build normal PASS; `ci_preflight --mode quick` PASS; RF1 quick smoke PASS (`toba
 - Pure pursuit with the initial sign stayed near line through sample ~149 but lost the high-speed turn and completed late: Brno T41Sector run `ds_b8_follow_curve_20261225` reached idx 273/275 at sim t=38.85 s vs instructor 26.22 s, 12.63 s late => evaluator `FAIL` (tolerance 1.00 s). Peak lateral error ~25 m around idx180-198; later recovered to -0.03 m near finish. This is a real controlled failure result, not a pass.
 - A sign-inverted discriminator (`ds_b8_pure_pursuit_sign_20261225`) failed earlier: at sim t=8.25 s stayed idx12 and nearly stopped; therefore same-sign steering is correct for the current vehicle-frame convention. Reverted the inverted sign.
 - Current follower remains test-only; no pass arm. Need refine speed/curvature tracking and verify a success arm; do not mark B8 supported. HUD feedback is visible but no 3D ghost path rendered.
+
+## Geometry-based pure pursuit discriminator (B8 blueprint follow-up)
+Implemented vehicle-frame pure-pursuit curvature (`2*lateral/Ld^2`) with speed-scaled
+lookahead, wheelbase from `phys_wheels`, steering normalization by `CONTROLS.SteerLock`,
+and a test-only curvature speed cap at 8.0 m/s^2. The standard Brno follow (`dsfollow=1`,
+40 s) reached sample 273/275 and the evaluator emitted a controlled **FAIL** at
+38.85 s vs 26.22 s instructor time (1.00 s tolerance). It held near the line on straight
+sections (e.g. t=18.42, idx=131, lat=-0.03 m), lost the turn (t=24.52, idx=182,
+lat=-9.05 m; t=26.55 idx=198 lat=-20.21 m), then recovered near the finish (t=38.75,
+idx=273, lat=-0.03 m). It is therefore an evaluator failure test, not yet a success arm.
+
+A steering-sign discriminator inverted the geometric command and failed earlier (stalled
+near sample 12 by t=8.25); that inversion was reverted. Logs: `ds_b8_follow_curve_20261225`
+and `ds_b8_pure_pursuit_sign_20261225` under scratch evidence.
