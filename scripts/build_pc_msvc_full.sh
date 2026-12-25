@@ -454,6 +454,55 @@ cat > "$ZINC/orf_version.h" <<H
 H
 log "orf_version.h: ORF_VERSION_TEXT=\"$VER_TEXT\""
 
+# AO6: generate MSVC x64 import libs for the LGPL-2.1 FFmpeg Bink DLLs (already built by Zig
+# cmake/ffmpeg.cmake) when both headers and DLLs are available; otherwise fall back to bink_none.c.
+FFMPEG_BINK=0
+FFMPEG_HDR_ROOT="$ROOT_DIR/build/pc-linux/release/_deps/rfv_ffmpeg-src"
+FFMPEG_GEN_INC="$ROOT_DIR/build/pc-linux/release/ffmpeg/include"
+if [ -f "$FFMPEG_HDR_ROOT/libavcodec/avcodec.h" ] && [ -f "$FFMPEG_GEN_INC/libavutil/avconfig.h" ]; then
+  FF_OK=1
+  for pair in "avformat:avformat-61.dll" "avcodec:avcodec-61.dll" "avutil:avutil-59.dll"; do
+    libname="${pair%%:*}"; dllname="${pair#*:}"; srcdll=""
+    for cand in "$ROOT_DIR/dist/rfpc_msvc/$dllname" "$ROOT_DIR/dist/rfpc/$dllname" "$ROOT_DIR/build/pc-linux/release/$dllname"; do
+      [ -f "$cand" ] && { srcdll="$cand"; break; }
+    done
+    if [ -z "$srcdll" ]; then FF_OK=0; break; fi
+    objdump -p "$srcdll" | python3 -c "
+import sys
+dll = sys.argv[1]
+exports=[]; in_table=False
+for line in sys.stdin:
+    line=line.rstrip()
+    if '[Ordinal/Name Pointer] Table' in line:
+        in_table=True; continue
+    if in_table:
+        s=line.strip()
+        if not s:
+            if exports: break
+            continue
+        if s.startswith('[') and ']' in s:
+            name=s.split(']',1)[1].strip()
+            if name: exports.append(name)
+        else:
+            if exports: break
+print('LIBRARY ' + dll)
+print('EXPORTS')
+for e in exports: print(e)
+" "$dllname" > "$TMP/${libname}.def" 2>>"$LOG" || true
+    if [ -s "$TMP/${libname}.def" ]; then
+      "$WINE" "$LIBEXE" /nologo /def:"$(z "$TMP/${libname}.def")" /out:"$(z "$TMP/lib/${libname}.lib")" /machine:x64 >>"$LOG" 2>&1 || true
+    fi
+    if [ ! -f "$TMP/lib/${libname}.lib" ]; then FF_OK=0; break; fi
+  done
+  if [ "$FF_OK" = "1" ]; then
+    FFMPEG_BINK=1
+    log "AO6 FFmpeg import libs generated (avformat/avcodec/avutil): compiling game/bink.c"
+  else
+    rm -f "$TMP/lib/avformat.lib" "$TMP/lib/avcodec.lib" "$TMP/lib/avutil.lib"
+    log "AO6 FFmpeg import libs unavailable: falling back to game/bink_none.c"
+  fi
+fi
+
 log "== compile rfpc game/platform C sources (MSVC) =="
 # collect sources (same as ninja)
 GAME_SRCS=()
@@ -835,8 +884,11 @@ LIBS=()
 [ -f "$TMP/lib/zlib.lib" ] && LIBS+=("$(z "$TMP/lib/zlib.lib")")
 [ -f "$TMP/lib/lua.lib" ] && LIBS+=("$(z "$TMP/lib/lua.lib")")
 [ -f "$TMP/lib/SDL3.lib" ] && LIBS+=("$(z "$TMP/lib/SDL3.lib")")
-for need in avformat.lib avcodec.lib avutil.lib glslang.lib; do
-  [ -f "$TMP/lib/$need" ] || log "BLOCKER missing dep lib: $need (needs MSVC build or prebuilt MSVC import lib)"
+if [ "$FFMPEG_BINK" = "1" ]; then
+  LIBS+=("$(z "$TMP/lib/avformat.lib")" "$(z "$TMP/lib/avcodec.lib")" "$(z "$TMP/lib/avutil.lib")")
+fi
+for need in avformat.lib avcodec.lib avutil.lib; do
+  [ -f "$TMP/lib/$need" ] || log "note: optional dep lib absent: $need (using bink_none.c)"
 done
 set +e
 # Static CRT (libcmt/libcpmt): the objects are compiled /MT (their /DEFAULTLIB is LIBCMT), so the exe needs no
@@ -903,6 +955,9 @@ if [ -n "$OUT" ] && [ "$LINK_RC" -eq 0 ]; then
     if [ -d "$SPIRV_KEEP" ]; then mkdir -p "$OUT/run/cache"; cp -r "$SPIRV_KEEP" "$OUT/run/cache/spirv"; fi
   fi
   DLLS=(SDL3.dll glslang.dll libglslang-default-resource-limits.dll libSPIRV-Tools.dll libSPIRV-Tools-opt.dll libSPIRV-Tools-shared.dll libstdc++-6.dll libgcc_s_seh-1.dll libwinpthread-1.dll)
+  if [ "$FFMPEG_BINK" = "1" ]; then
+    DLLS+=(avformat-61.dll avcodec-61.dll avutil-59.dll)
+  fi
   DLL_MISSING=()
   for d in "${DLLS[@]}"; do
     srcdll=""
@@ -925,6 +980,16 @@ if [ -n "$OUT" ] && [ "$LINK_RC" -eq 0 ]; then
     for f in "$ROOT_DIR"/packs/licenses/*; do
       [ -f "$f" ] || continue
       [ -f "$OUT/licenses/$(basename "$f")" ] || cp "$f" "$OUT/licenses/" || true
+    done
+  fi
+  if [ "$FFMPEG_BINK" = "1" ]; then
+    mkdir -p "$OUT/licenses"
+    for lf in FFmpeg-NOTICE.txt COPYING.LGPLv2.1; do
+      if [ ! -f "$OUT/licenses/$lf" ]; then
+        for cand in "$ROOT_DIR/dist/rfpc/licenses/$lf" "$ROOT_DIR/build/pc-linux/release/ffmpeg/$lf" "$FFMPEG_HDR_ROOT/$lf"; do
+          [ -f "$cand" ] && { cp "$cand" "$OUT/licenses/$lf"; break; }
+        done
+      fi
     done
   fi
   for d in licenses pitcrew steeringpack themes weather wheels; do # packs are data: copy when missing
@@ -953,6 +1018,7 @@ if [ -n "$OUT" ] && [ "$LINK_RC" -eq 0 ]; then
       --exe "$OUT/rfpc.exe" --allow-dirty); then
       {
         echo "jca_enabled=$RFV_ENABLE_JCA"
+        echo "ffmpeg_bink=$FFMPEG_BINK"
         [ -n "$GLSLANG_HDR_SHA" ] && echo "glslang_header_sha256=$GLSLANG_HDR_SHA"
         [ -n "$GLSLANG_DLL_SHA" ] && echo "glslang_dll_sha256=$GLSLANG_DLL_SHA"
       } >> "$OUT/BUILD_INFO"
