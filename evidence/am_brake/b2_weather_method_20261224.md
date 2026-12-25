@@ -13,3 +13,9 @@
 
 ## Open
 - Full-wet stop-time target (3.05-3.15s) not captured because full-wet run did not reach 100 km/h in this harness; needs protocol adjustment.
+
+## Positive control (valid)
+- 265 (ORIG_WEATHER=2, ORIG_RAIN_AMOUNT=0.7): ambient 20.0C track 20.6C (wet applied), peak 104.7 km/h, 100->0 **3.208 s** (310 samples) vs dry 2.635-2.686s. Passes wet-condition + slowdown evidence (near/above B2 target ~3.05-3.15s).
+
+## Recommended harness settings
+- Use `ORIG_WEATHER=2` (or 3) + `ORIG_RAIN_AMOUNT` (0.5-0.7 reaches 100 km/h on Imola; 1.0 did not reach 100 km/h in this run) rather than `ORIG_WEATHER_FILE=1`.
