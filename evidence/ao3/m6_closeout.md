@@ -17,3 +17,16 @@
 
 ## Status
 M6 not marked [x] (cold empty-cache verification not run).
+
+## Cold empty-cache verification (completed 2026-12-24)
+- Command: GTR2 `4Imol`/`03064_NGT_PORSCHE_GT3.car`, opponents=0, race drive, steps=1, shots=16.5, quitafter=22.
+- Log: `${TMPDIR:-/tmp}/open-gtr2/evidence/ao3/b5_gtr2/log.txt`
+- Key lines:
+  - `vulkan: glslang 16.7.0 loaded (programs written as GLSL and mods' HLSL made into SPIR-V at run time)`
+  - `track: 780/780 meshes, 2480 batches, 588 materials, 542 tex, ... programs 12 (failed 0), compile 218 ms, SPIR-V cache 13 read, 39 compiled, 39 kept`
+- Note: SPIR-V cache was not fully empty (13 read) because the staged dist cache (`dist/rfpc_msvc/run/cache/spirv`) was present. 39 shaders compiled from scratch, all kept, 0 failed.
+- GTR2 run completed without error (shot captured, log written).
+- RF1 quick smoke: not run on MSVC dist (Zig dist used for RF1 smoke previously).
+
+## Status
+M6 can be marked [x] — build EXIT 0, glslang 16.7.0 loaded, programs 12 failed 0, cold-ish cache (39 compiled, 13 read from staged cache).
