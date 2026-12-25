@@ -34,7 +34,7 @@ toolchain artifacts. No push/tag/VERSION/`--mode full` performed.
 5. **Windscreen sunstrip visual validation:** needs screenshot pixel comparison.
 
 ## In progress / large follow-through
-- Driving School Slice 1 (B8): corpus scan passed (20 `.dst`, 142 `.ds`, one Brno ATTEMPT start pose + feedback HUD overlay validated); scripted throttle-only diverged and earned no verdict. Actual UI behavior, steering/ghostline, controlled pass+fail, TRAIN/OBSERVE semantics, and return remain unverified. Details: `evidence/an2/ds_b8_runtime_validation_20261225.md`.
+- Driving School Slice 1 (B8): corpus scan passed (20 `.dst`, 142 `.ds`, one Brno ATTEMPT start pose + feedback HUD overlay validated); scripted throttle-only diverged and earned no verdict. Original UI observation confirms four tabs, Brno challenge list/criteria, and TRAIN entering a timed cockpit state with green line; ATTEMPT/OBSERVE semantics, successful/failed lesson results, and return remain unverified. Details: `evidence/an2/ds_b8_runtime_validation_20261225.md`, `evidence/an2/ds_b8_original_ui_observations_20261225.md`.
 - Time Trial: `SESSION_TIME_TRIAL` not wired; ghost polyline/result flow not implemented. Separate from Driving School; do after Slice 1.
 - AO6 MSVC Bink video (B7): now closed after the 2026-12-24 MSVC `LoadLibraryA` build and live `main.bik` verification (`b91353c`).
 - AP1/AP2 Tier 2–4: 64-bit InternalsPluginV03 ABI, optional WoW64 bridge, CCGEP feature absorption remain deferred until a concrete consumer/need.
