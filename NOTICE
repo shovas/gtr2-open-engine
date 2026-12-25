@@ -10,7 +10,10 @@ License: unless a file says otherwise, this repository's materials are under the
 License, version 2.0 (MPL-2.0, the file LICENSE); its documentation (docs/, knowledge/) is under
 CC BY-SA 4.0. The code and the files of third parties that this repository holds or the builds
 fetch keep their own licences (THIRD_PARTY_NOTICES.md; the texts ship in licenses/ beside
-rfpc.exe): the terms below are not added to them.
+rfpc.exe): the terms below are not added to them. Default Open-GTR2 builds exclude the optional
+GPL-2.0-or-later JCA decryption tables (RFV_ENABLE_JCA=OFF; unused by retail GTR2), keeping the
+default engine binary under MPL-2.0; enabling RFV_ENABLE_JCA produces a combined GPL-2.0-or-later
+build under MPL-2.0 section 3.3.
 
 Open-rFactor's engine (rfpc and the code it is built from) is subject to the terms of the Mozilla Public License,
 version 2.0 (MPL-2.0, the file LICENSE), from version 0.8.1 on. Each of its files says so by its line

@@ -134,3 +134,21 @@ items above were done under it, with these corrections to what they assumed:**
   GPL-2.0-or-later headers elsewhere in the tool.
 - GPL-2.0-or-later code inside a GPL-3.0-or-later binary is lawful by the "or later" election; a
   professional opinion is advisable before any commercial use. **(Stays external — recorded.)**
+
+## AQ1 resolution — JCA tables excluded from default builds (2026-12-24)
+
+- **Corpus check (tested, 2026-12-23):** scanning all **3,985 files** in `GTR2Steam` found **0 files**
+  carrying `JCA_MAGIC` (`0xFFFFB10F`). JCA encryption belongs to Race 07 / GTR Evolution (2007+), not
+  retail GTR2; the single engine caller is `game/fsutil.c:318`.
+- **Build boundary (tested, 2026-12-24):**
+  - CMake (`88ac4eb`, `platforms/pc/CMakeLists.txt`, `cmake/sources.cmake`, `game/fsutil.c`):
+    `option(RFV_ENABLE_JCA ... OFF)` excludes `game/jca.c` and `game/jca_tables_gpl2.c` by default.
+  - MSVC (`scripts/build_pc_msvc_full.sh`): mirrors the same default (`RFV_ENABLE_JCA=0`), skipping
+    `game/jca.c` and `game/jca_tables_gpl2.c` and recording `jca_enabled=0` in `BUILD_INFO`.
+- **Distribution consequence:** default Zig and MSVC `rfpc.exe` binaries compile/link **zero**
+  GPL-2.0-or-later JCA code and remain pure **MPL-2.0** (with dynamically loaded LGPL-2.1 FFmpeg DLLs
+  in the Zig build and permissible runtime DLLs per `THIRD_PARTY_NOTICES.md`). Opting in via
+  `-DRFV_ENABLE_JCA=ON` (or `RFV_ENABLE_JCA=1`) is explicitly documented as a combined
+  GPL-2.0-or-later build under MPL-2.0 §3.3.
+- **Standalone tools:** `tools/third_party/jca/` stays clearly labelled GPL-2.0-or-later as separate
+  developer scripts, never linked into `rfpc.exe`.

@@ -69,8 +69,8 @@ for d in licenses pitcrew steeringpack themes weather wheels; do
   fi
 done
 
-# Compiled shader cache: the probe build uses dynamic glslang, which yields no code under
-# Wine, so a fresh run needs run/cache/spirv (generic SPIR-V, not GPU/track specific).
+# Compiled shader cache: generic SPIR-V (not GPU/track specific) avoids first-run compile stutter.
+# Runtime glslang compilation also works on cold empty cache since AO3/M6 (real glslang 16.7.0 headers).
 # Excluded: run/cache/ground (track-derived HAT) and any other runtime state.
 if [ -d "$SRC/run/cache/spirv" ]; then
   mkdir -p "$DEST/run/cache"
@@ -106,6 +106,9 @@ ALLOW_DIRTY_ARG=""
 ./scripts/release_provenance.sh --out "$DEST/BUILD_INFO.txt" --name "$OUT_NAME" --mode "$MODE" \
   --builder "linux-cross-msvc-probe" --toolchain "MSVC 14.52 (msvc-wine) + VS2010/SDK7.1 headers and libs; static CRT (C engine); glslang/SPIRV-Tools DLLs are zig-built and dynamically loaded" \
   --exe "$DEST/rfpc.exe" $ALLOW_DIRTY_ARG
+if [ -f "$SRC/BUILD_INFO" ]; then
+  grep -E '^(jca_enabled|glslang_header_sha256|glslang_dll_sha256)=' "$SRC/BUILD_INFO" >> "$DEST/BUILD_INFO.txt" || true
+fi
 
 # Zip.
 python3 - "$DEST" "$ZIP" <<'PY'
