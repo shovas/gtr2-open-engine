@@ -41,10 +41,20 @@ echoes every line (`plat_log_echo`).
 | `simlog[=N]` | the per-step `sim <n> ai<k> ...` lines (`N` selects the step stride) |
 | `hatdump` | write `run/hatdump.bin` (HAT ground dump, see `gtr2-ground-hat.md`) |
 | `cmd=<...>`, `shots=`, `menushots=` | scripted input / screenshots |
+| `padline[=S[:T]]` | test-only simulated driver: pure-pursuit of AI dry line, measured front-wheel lock, Brake Help speed, shifts; half-second steering/tyre/off-line logs and lap summary |
 
 **Critical lesson:** `race` alone leaves every car in the garage (`st=1`, `ST_GARAGE`) and
 `place_on_grid()`/`start_field(1)` never runs. Two diagnostic runs produced *nothing* before
 `drive` was added. Always include `drive` (and `fxdrive`) when probing grid placement.
+
+`padline_drive()` is in `game/inputtest.c:664–804`; `game/main_drive.c:538–540` applies its
+gear changes. It computes a 0.7 s pure-pursuit target on the AI dry line, derives steering lock
+from actual front-wheel angles versus `stepin_steer()`, obtains wheelbase from
+`phys_water_wheels()`, and uses `ai_brake_help_speed()` plus RPM-based shifts. It is an existing
+test-only control reference, **not** a Driving School implementation: the measured lap driver
+completed at 70–75% of line speed but left the track or spun on some laps above 75%
+(`docs/PORTING_PC.md` §55.4). The B8 follower now logs requested versus measured steering so
+these models can be compared before controller changes.
 
 The real smokes write this recipe — `scripts/smoke_gtr2_wine.sh` (search `result pass=`; pin a line number and it drifts).
 

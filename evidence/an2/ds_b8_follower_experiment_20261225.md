@@ -51,3 +51,19 @@ Durable run record: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_head_20
 (`source_commit.txt`, `build.log`, `log.txt`, `limits.txt`). Next discriminator should instrument
 the target/path tangent and requested versus actual front-wheel steer through the turn before
 changing one controller variable.
+
+## Steering diagnostic instrumentation (2026-12-25)
+Commit `54fc481` adds test-only log fields for body/path heading, target bearing, desired wheel
+angle, current normalized steering input, measured front-wheel angles, and the measured
+front-angle/input ratio (`phys_wheels()` against `stepin_steer()`). The normal build passed.
+This diagnostic has **not** yet been run. A launch attempt selected a scratch evidence directory
+that already existed; its fresh-output guard stopped before building or launching, and the
+command's final grep displayed that directory's older log. Do not attribute that log to
+`54fc481`; use a new unique run directory for the pending measurement.
+
+Prior art examined: `game/inputtest.c:664–804`, `padline_drive()`, uses pure pursuit against the
+AI dry line, actual front-wheel angles relative to the prior normalized input for its lock,
+`phys_water_wheels()` for wheelbase, Brake Help speed, and RPM-based shifts. The PC porting
+record (`docs/PORTING_PC.md` §55.4) reports completed laps at 70–75% of line speed but track
+departures/spins in some laps above 75%. This is a useful steering-method reference, not a
+validated Driving School driver.

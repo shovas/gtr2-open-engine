@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-25 09:16:09 -0500
+
+- Indexed the existing `padline` pure-pursuit test driver and its measured wheel-lock method as
+  relevant prior art for B8 controller diagnosis. It is not a Driving School implementation and
+  has recorded line-speed limits (`knowledge/topics/autotest-log-forensics.md`, `SOURCES.md`,
+  `INDEX.md`; source details in `docs/PORTING_PC.md` §55).
+
 ## 2026-12-17 08:53:00 -0500
 
 - **Unit T8 — M5 wet journey: PARTIAL 3/4, M5 not claimed (the blocker recorded as the card
