@@ -11,6 +11,7 @@
 #include "common.h"
 #include "content.h"
 #include "controls.h"
+#include "drivingschool.h"
 #include "fsutil.h"
 #include "garage.h"
 #include "glview.h"
@@ -869,6 +870,18 @@ static void rows_replay_files(void) {
     }
 }
 
+/* GTR2 Driving School lesson rows (GameData/DrivingSchool/*.dst + <subdir>/*.ds). */
+static void rows_drivingschool(void) {
+    int i, n;
+    ds_scan(g_game_root);
+    n = ds_count();
+    for (i = 0; i < n; i++) {
+        const DsEntry *e = ds_entry(i);
+        Row *row = e ? push_row(e->title, ROW_LEAF, 0, i) : 0;
+        if (row) row->selected = (char)(i == ds_pick());
+    }
+}
+
 /* The server list (spec_multijoueur 3.2): the LAN search's answers, the Internet list's and the servers added by
    address, as they come, sorted again when the update is over: game name, circuit, players, ping. A row picked
    before a new sort is let go (its place is another server's). */
@@ -909,11 +922,19 @@ static void rows_qualifying_pane(ListKind kind, char *text, size_t cap) {
     if (k < QUAL_N) g_qual[pane][k] = -2;
 }
 
+/* Driving School rows (GTR2 GameData/DrivingSchool/*.dst + <subdir>/*.ds). */
+static int build_rows_drivingschool_extra(ListKind kind, const char *font, int width, char *text, size_t tcap) {
+    if (kind == LIST_DRIVINGSCHOOL) { rows_drivingschool(); return 1; }
+    if (kind == LIST_DESC_DRIVINGSCHOOL) { if (ds_describe(ds_pick(), text, tcap)) push_wrapped(font, text, width); return 1; }
+    return 0;
+}
+
 static void build_rows(ListKind kind, int all, const char *font, int width) {
     char text[1536];
     const CatalogItem *car = content_selected_vehicle(g_cat);
     int i;
     rows_reset();
+    if (build_rows_drivingschool_extra(kind, font, width, text, sizeof(text))) return;
     switch (kind) {
     case LIST_SERIES:
         for (i = 0; i < g_rfms.count; i++) {
@@ -1553,6 +1574,10 @@ void activate_row(ListKind kind, const Row *row) {
         g_rp_pick = row->id;
         g_rp_info_ok = -1;
         g_scroll[LIST_DESC_REPLAY] = 0;
+        break;
+    case LIST_DRIVINGSCHOOL:
+        ds_set_pick(row->id);
+        g_scroll[LIST_DESC_DRIVINGSCHOOL] = 0;
         break;
     case LIST_SETUP_FOLDERS:
         garage_pick_folder(row->id);

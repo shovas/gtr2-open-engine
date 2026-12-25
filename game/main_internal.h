@@ -152,6 +152,7 @@ typedef struct AutotestState {
     char veh[64];  /* "veh=FILE.veh": the player's car for the run, among the series' cars, the profile's choice left as it is */
     uint64_t cam_t0, pit_t0, ai_t0;
     char track[48]; /* "track=NAME": the circuit to load */
+    char drivingschool[64]; /* "drivingschool=LESSON": load GTR2 Driving School .ds lesson */
     int opponents;  /* "opponents=N": the AI cars of the race weekend (stage E tests); -1 the profile's */
     int session;    /* "session=N" (without "race"): the weekend's N-th session after the first (the monitor's Next Session) */
     float quit_after; /* "quitafter=S": exit cleanly after S seconds of session clock (test harness). */

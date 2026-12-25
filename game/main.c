@@ -15,6 +15,7 @@
 #include "crew.h"
 #include "dedicated.h"
 #include "display.h"
+#include "drivingschool.h"
 #include "ffb.h"
 #include "fsutil.h"
 #include "gamerand.h"
@@ -1695,6 +1696,28 @@ static int autotest_start(int req) {
         settings_test_value("Private Test Day", g_testpriv ? 1.0f : 0.0f);
     }
     if (g_auto.autocal) settings_test_value("Autocalibrate AI Mode", 1.0f);
+    if (g_auto.drivingschool[0]) {
+        int idx;
+        ds_scan(apps_root());
+        idx = ds_find_by_name(g_auto.drivingschool);
+        if (idx >= 0 && ds_start(idx, DS_MODE_ATTEMPT)) {
+            const DsLesson *l = ds_current();
+            if (l) {
+                static const char *const keys[4] = {"Practice1StartingTime", "QualifyingStartingTime",
+                                                    "WarmupStartingTime", "RaceStartingTime"};
+                int k;
+                if (!g_auto.track[0] && l->track_name[0]) str_copy(g_auto.track, sizeof(g_auto.track), l->track_name);
+                if (!g_auto.veh[0] && l->car_file[0]) str_copy(g_auto.veh, sizeof(g_auto.veh), path_base(l->car_file));
+                if (g_auto.opponents < 0) g_auto.opponents = 0;
+                if (l->time_of_day > 0.0f) {
+                    for (k = 0; k < 4; k++) settings_test_value(keys[k], l->time_of_day / 60.0f);
+                }
+                if (l->weather_mode >= 0) race_test_weather(l->weather_mode);
+            }
+        } else {
+            log_line("autotest: drivingschool lesson not found");
+        }
+    }
     if (g_auto.track[0] && !apps_pick_track(g_auto.track)) log_line("autotest: track not found");
     if (g_auto.veh[0] && !apps_test_vehicle(g_auto.veh)) log_line("autotest: veh not found in the series");
     if (g_auto.opponents >= 0) settings_test_value("QUICK Opponents", (float)g_auto.opponents);

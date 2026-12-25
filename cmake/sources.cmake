@@ -66,6 +66,7 @@ set(RFV_SOURCES_COMMON
   ${RFV_SRC_DIR}/opponents.c
   ${RFV_SRC_DIR}/profile.c
   ${RFV_SRC_DIR}/credits.c
+  ${RFV_SRC_DIR}/drivingschool.c
   ${RFV_SRC_DIR}/apps.c
   ${RFV_SRC_DIR}/apps_career.c
   ${RFV_SRC_DIR}/apps_draw.c

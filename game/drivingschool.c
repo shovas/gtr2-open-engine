@@ -1,0 +1,409 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* Copyright (c) 2026 retromodding90 and the Open-GTR2 contributors */
+/* Clean-room GTR2 Driving School plain-ASCII .dst / .ds scanner, parser, and trajectory evaluator.
+   Reads GameData/DrivingSchool/*.dst category descriptors and <subdir>/<Filter>*.ds lesson files
+   (metadata + instructor ghost trajectory Pos/Perp/Ori/Time/Gear/Speed/Pedals). */
+#include "drivingschool.h"
+
+#include "common.h"
+#include "fsutil.h"
+#include "glview.h"
+#include "physics.h"
+#include "plat.h"
+#include "race.h"
+
+#include <ctype.h>
+#include <stdarg.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+
+typedef struct DsCategory {
+    char name[96];
+    char track[64];
+    char car[128];
+    char filter[32];
+    char txt_path[256];
+} DsCategory;
+
+static DsEntry g_entries[DS_MAX_ENTRIES];
+static int g_entry_count;
+static int g_cat_count;
+static int g_scanned;
+static int g_pick;
+static DsLesson g_lesson;
+static DsStatus g_status;
+static uint32_t g_last_ms;
+static float g_next_log_t;
+
+static void ds_log(const char *fmt, ...) {
+    char line[400];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(line, sizeof(line), fmt, ap);
+    va_end(ap);
+    glview_log(line);
+}
+
+static char *trim_line(char *s) {
+    char *c = strstr(s, "//");
+    char *e;
+    if (c) *c = 0;
+    while (*s && isspace((unsigned char)*s)) s++;
+    e = s + strlen(s);
+    while (e > s && isspace((unsigned char)e[-1])) *--e = 0;
+    return s;
+}
+
+static int split_kv(char *line, char **key, char **val) {
+    char *eq = strchr(line, '=');
+    char *ke;
+    if (!eq) return 0;
+    *eq = 0;
+    ke = eq;
+    while (ke > line && isspace((unsigned char)ke[-1])) *--ke = 0;
+    eq++;
+    while (*eq && isspace((unsigned char)*eq)) eq++;
+    *key = line;
+    *val = eq;
+    return (*key)[0] != 0;
+}
+
+static int parse_dst(const char *path, DsCategory *out) {
+    uint8_t *buf = 0;
+    size_t sz = 0;
+    char *p;
+    memset(out, 0, sizeof(*out));
+    path_stem(path, out->name, sizeof(out->name));
+    if (!read_file(path, &buf, &sz) || !buf) return 0;
+    p = (char *)buf;
+    while (*p) {
+        char *nl = strpbrk(p, "\r\n");
+        char *k, *v, *line;
+        if (nl) *nl++ = 0;
+        line = trim_line(p);
+        if (split_kv(line, &k, &v)) {
+            if (strcasecmp(k, "Track") == 0) str_copy(out->track, sizeof(out->track), v);
+            else if (strcasecmp(k, "Car") == 0) str_copy(out->car, sizeof(out->car), v);
+            else if (strcasecmp(k, "Filter") == 0) str_copy(out->filter, sizeof(out->filter), v);
+        }
+        if (!nl) break;
+        p = nl;
+    }
+    free(buf);
+    return out->filter[0] != 0;
+}
+
+static void add_entry_from_ds(const DsCategory *cat, const char *subdir, const char *fname) {
+    DsEntry *e;
+    char stem[96], txt_cand[256];
+    PlatStat st;
+    if (g_entry_count >= DS_MAX_ENTRIES) return;
+    e = &g_entries[g_entry_count++];
+    memset(e, 0, sizeof(*e));
+    path_stem(fname, stem, sizeof(stem));
+    snprintf(e->title, sizeof(e->title), "%s - %s", cat->name, stem);
+    str_copy(e->category, sizeof(e->category), cat->name);
+    snprintf(e->ds_path, sizeof(e->ds_path), "%s/%s", subdir, fname);
+    snprintf(txt_cand, sizeof(txt_cand), "%s/%s.txt", subdir, stem);
+    if (plat_stat(txt_cand, &st) == 0 && !st.is_dir)
+        str_copy(e->txt_path, sizeof(e->txt_path), txt_cand);
+    else
+        str_copy(e->txt_path, sizeof(e->txt_path), cat->txt_path);
+    str_copy(e->track, sizeof(e->track), cat->track);
+    str_copy(e->car, sizeof(e->car), cat->car);
+    str_copy(e->filter, sizeof(e->filter), cat->filter);
+}
+
+static void scan_subdir_for_cats(const char *subdir, const DsCategory *cats, int ncats) {
+    int d = plat_dir_open(subdir);
+    PlatDirEntry de;
+    if (d < 0) return;
+    while (plat_dir_read(d, &de) > 0) {
+        int i;
+        if (de.st.is_dir || !str_ends_ci(de.name, ".ds")) continue;
+        for (i = 0; i < ncats; i++) {
+            size_t flen = strlen(cats[i].filter);
+            if (flen > 0 && strncasecmp(de.name, cats[i].filter, flen) == 0) {
+                add_entry_from_ds(&cats[i], subdir, de.name);
+                break;
+            }
+        }
+    }
+    plat_dir_close(d);
+}
+
+static int cmp_entry(const void *a, const void *b) {
+    const DsEntry *ea = (const DsEntry *)a;
+    const DsEntry *eb = (const DsEntry *)b;
+    return strcasecmp(ea->title, eb->title);
+}
+
+int ds_scan(const char *game_root) {
+    char ds_root[256];
+    DsCategory cats[64];
+    int d, ncats = 0;
+    PlatDirEntry de;
+    if (!game_root || !game_root[0]) return 0;
+    if (g_scanned) return g_entry_count;
+    g_scanned = 1;
+    g_entry_count = 0;
+    g_cat_count = 0;
+    g_pick = 0;
+    if (!resolve_from(game_root, "GameData/DrivingSchool", ds_root, sizeof(ds_root))) return 0;
+    d = plat_dir_open(ds_root);
+    if (d < 0) return 0;
+    while (plat_dir_read(d, &de) > 0) {
+        if (!de.st.is_dir && str_ends_ci(de.name, ".dst") && ncats < 64) {
+            char p[256], stem[96];
+            snprintf(p, sizeof(p), "%s/%s", ds_root, de.name);
+            if (parse_dst(p, &cats[ncats])) {
+                path_stem(de.name, stem, sizeof(stem));
+                snprintf(cats[ncats].txt_path, sizeof(cats[ncats].txt_path), "%s/%s.txt", ds_root, stem);
+                ncats++;
+            }
+        }
+    }
+    plat_dir_close(d);
+    g_cat_count = ncats;
+    d = plat_dir_open(ds_root);
+    if (d >= 0) {
+        while (plat_dir_read(d, &de) > 0) {
+            if (de.st.is_dir && de.name[0] != '.') {
+                char sub[256];
+                snprintf(sub, sizeof(sub), "%s/%s", ds_root, de.name);
+                scan_subdir_for_cats(sub, cats, ncats);
+            }
+        }
+        plat_dir_close(d);
+    }
+    if (g_entry_count > 1) qsort(g_entries, (size_t)g_entry_count, sizeof(g_entries[0]), cmp_entry);
+    ds_log("ds: scanned %d categories, %d lessons under %s", g_cat_count, g_entry_count, ds_root);
+    return g_entry_count;
+}
+
+int ds_count(void) { return g_entry_count; }
+int ds_categories(void) { return g_cat_count; }
+const DsEntry *ds_entry(int index) {
+    return (index >= 0 && index < g_entry_count) ? &g_entries[index] : 0;
+}
+int ds_pick(void) { return g_pick; }
+void ds_set_pick(int index) {
+    if (index >= 0 && index < g_entry_count) g_pick = index;
+}
+
+static int ds_contains_ci(const char *hay, const char *needle) {
+    size_t nlen = strlen(needle);
+    const char *p;
+    if (!nlen) return 1;
+    for (p = hay; *p; p++) {
+        if (strncasecmp(p, needle, nlen) == 0) return 1;
+    }
+    return 0;
+}
+
+int ds_find_by_name(const char *query) {
+    int i;
+    if (!query || !query[0]) return -1;
+    for (i = 0; i < g_entry_count; i++) {
+        char stem[96];
+        path_stem(g_entries[i].ds_path, stem, sizeof(stem));
+        if (strcasecmp(stem, query) == 0 || strcasecmp(g_entries[i].title, query) == 0) return i;
+    }
+    for (i = 0; i < g_entry_count; i++) {
+        if (ds_contains_ci(g_entries[i].ds_path, query) || ds_contains_ci(g_entries[i].title, query)) return i;
+    }
+    return -1;
+}
+
+int ds_describe(int index, char *out, size_t cap) {
+    const DsEntry *e = ds_entry(index);
+    uint8_t *buf = 0;
+    size_t sz = 0, w = 0;
+    char *p;
+    int skip_next = 0;
+    if (!out || cap < 2) return 0;
+    out[0] = 0;
+    if (!e || !e->txt_path[0]) return 0;
+    if (!read_file(e->txt_path, &buf, &sz) || !buf) {
+        snprintf(out, cap, "%s\nTrack: %s\nCar: %s", e->title, e->track, e->car);
+        return 1;
+    }
+    p = (char *)buf;
+    while (*p && w + 2 < cap) {
+        char *nl = strpbrk(p, "\r\n");
+        char *line;
+        if (nl) *nl++ = 0;
+        line = p;
+        while (*line && isspace((unsigned char)*line)) line++;
+        if (skip_next) {
+            skip_next = 0;
+        } else if (line[0] == '<') {
+            if (strncasecmp(line, "<LOGO>", 6) == 0 || strncasecmp(line, "<SET_FONT>", 10) == 0)
+                skip_next = 1;
+        } else if (line[0]) {
+            size_t len = strlen(line);
+            if (w + len + 2 >= cap) len = cap - w - 2;
+            memcpy(out + w, line, len);
+            w += len;
+            out[w++] = '\n';
+            out[w] = 0;
+        }
+        if (!nl) break;
+        p = nl;
+    }
+    free(buf);
+    return w > 0;
+}
+
+static void parse_ds_meta(DsLesson *l, const char *k, const char *v) {
+    if (strcasecmp(k, "TrackName") == 0) str_copy(l->track_name, sizeof(l->track_name), v);
+    else if (strcasecmp(k, "CarFile") == 0) str_copy(l->car_file, sizeof(l->car_file), v);
+    else if (strcasecmp(k, "SetupFile") == 0) str_copy(l->setup_file, sizeof(l->setup_file), v);
+    else if (strcasecmp(k, "VehicleName") == 0) str_copy(l->vehicle_name, sizeof(l->vehicle_name), v);
+    else if (strcasecmp(k, "TeamName") == 0) str_copy(l->team_name, sizeof(l->team_name), v);
+    else if (strcasecmp(k, "WeatherMode") == 0) l->weather_mode = atoi(v);
+    else if (strcasecmp(k, "Ghostline") == 0) l->ghostline = atoi(v);
+    else if (strcasecmp(k, "DisableObserve") == 0) l->disable_observe = atoi(v);
+    else if (strcasecmp(k, "TimeOfDay") == 0) l->time_of_day = (float)atof(v);
+    else if (strcasecmp(k, "StartSpeed") == 0) l->start_speed = (float)atof(v);
+    else if (strcasecmp(k, "LineTimeTolerance") == 0) l->line_time_tol = (float)atof(v);
+    else if (strcasecmp(k, "MaxTrackCollisionImpulse") == 0) l->max_track_impulse = (float)atof(v);
+    else if (strcasecmp(k, "Weather_raining") == 0) l->weather_rain = (float)atof(v);
+    else if (strcasecmp(k, "Weather_onPathWetness") == 0) l->weather_wet = (float)atof(v);
+    else if (strcasecmp(k, "Weather_ambientTemp") == 0) l->weather_ambient = (float)atof(v);
+}
+
+static int parse_ds_file(const char *path, const DsEntry *e, DsLesson *l) {
+    uint8_t *buf = 0;
+    size_t sz = 0;
+    char *p;
+    DsSample *cur = 0;
+    if (!read_file(path, &buf, &sz) || !buf) return 0;
+    l->samples = (DsSample *)calloc(DS_MAX_SAMPLES, sizeof(DsSample));
+    if (!l->samples) { free(buf); return 0; }
+    str_copy(l->title, sizeof(l->title), e->title);
+    p = (char *)buf;
+    while (*p) {
+        char *nl = strpbrk(p, "\r\n");
+        char *k, *v, *line;
+        if (nl) *nl++ = 0;
+        line = trim_line(p);
+        if (split_kv(line, &k, &v)) {
+            if (strcasecmp(k, "Pos") == 0 && l->sample_count < DS_MAX_SAMPLES) {
+                cur = &l->samples[l->sample_count++];
+                sscanf(v, "(%f,%f,%f)", &cur->pos[0], &cur->pos[1], &cur->pos[2]);
+            } else if (cur && strcasecmp(k, "Perp") == 0) {
+                sscanf(v, "(%f,%f,%f)", &cur->perp[0], &cur->perp[1], &cur->perp[2]);
+            } else if (cur && strcasecmp(k, "Ori") == 0) {
+                sscanf(v, "(%f,%f,%f)", &cur->ori[0], &cur->ori[1], &cur->ori[2]);
+            } else if (cur && strcasecmp(k, "Time") == 0) {
+                sscanf(v, "(%f)", &cur->time);
+            } else if (cur && strcasecmp(k, "Gear") == 0) {
+                sscanf(v, "(%d)", &cur->gear);
+            } else if (cur && strcasecmp(k, "Speed") == 0) {
+                sscanf(v, "(%f)", &cur->speed);
+            } else if (cur && strcasecmp(k, "Pedals") == 0) {
+                sscanf(v, "(%f,%f)", &cur->brake, &cur->throttle);
+            } else {
+                parse_ds_meta(l, k, v);
+            }
+        }
+        if (!nl) break;
+        p = nl;
+    }
+    free(buf);
+    if (!l->track_name[0]) str_copy(l->track_name, sizeof(l->track_name), e->track);
+    if (!l->car_file[0]) str_copy(l->car_file, sizeof(l->car_file), e->car);
+    return l->sample_count > 0;
+}
+
+void ds_stop(void) {
+    free(g_lesson.samples);
+    memset(&g_lesson, 0, sizeof(g_lesson));
+    memset(&g_status, 0, sizeof(g_status));
+    g_last_ms = 0;
+    g_next_log_t = 0.0f;
+}
+
+int ds_start(int index, int mode) {
+    const DsEntry *e = ds_entry(index);
+    float dur = 0.0f;
+    ds_stop();
+    if (!e || !parse_ds_file(e->ds_path, e, &g_lesson)) {
+        ds_log("ds: failed to load lesson index=%d", index);
+        ds_stop();
+        return 0;
+    }
+    g_pick = index;
+    g_status.mode = mode ? mode : DS_MODE_ATTEMPT;
+    g_status.active = 1;
+    g_last_ms = plat_tick_ms();
+    g_next_log_t = 0.0f;
+    if (g_lesson.sample_count > 0) dur = g_lesson.samples[g_lesson.sample_count - 1].time;
+    ds_log("ds: loaded '%s' mode=%d track=%s car=%s samples=%d dur=%.2fs tol=%.2fs max_imp=%.0f",
+               g_lesson.title, g_status.mode, g_lesson.track_name, path_base(g_lesson.car_file),
+               g_lesson.sample_count, dur, g_lesson.line_time_tol, g_lesson.max_track_impulse);
+    return 1;
+}
+
+const DsLesson *ds_current(void) { return g_status.active ? &g_lesson : 0; }
+const DsStatus *ds_status(void) { return &g_status; }
+
+void ds_eval_step(float dt, const float pos[3], float speed) {
+    int i, best, hi;
+    float best_d2 = 1e30f, dx, dz, end_dx, end_dz;
+    const DsSample *s, *end_s;
+    (void)speed;
+    if (!g_status.active || g_status.completed || g_status.failed || g_lesson.sample_count <= 0) return;
+    if (dt > 0.0f && dt < 1.0f) g_status.elapsed += dt;
+    best = g_status.nearest_idx;
+    hi = best + 24;
+    if (hi >= g_lesson.sample_count) hi = g_lesson.sample_count - 1;
+    for (i = best; i <= hi; i++) {
+        dx = pos[0] - g_lesson.samples[i].pos[0];
+        dz = pos[2] - g_lesson.samples[i].pos[2];
+        if (dx * dx + dz * dz < best_d2) {
+            best_d2 = dx * dx + dz * dz;
+            best = i;
+        }
+    }
+    g_status.nearest_idx = best;
+    s = &g_lesson.samples[best];
+    g_status.ghost_time = s->time;
+    dx = pos[0] - s->pos[0];
+    dz = pos[2] - s->pos[2];
+    g_status.lat_err = dx * s->perp[0] + dz * s->perp[2];
+    end_s = &g_lesson.samples[g_lesson.sample_count - 1];
+    end_dx = pos[0] - end_s->pos[0];
+    end_dz = pos[2] - end_s->pos[2];
+    g_status.dist_to_end = sqrtf(end_dx * end_dx + end_dz * end_dz);
+    if (best >= g_lesson.sample_count - 2 && g_status.dist_to_end < 15.0f) {
+        float diff = g_status.elapsed - end_s->time;
+        int pass = (g_lesson.line_time_tol <= 0.0f || diff <= g_lesson.line_time_tol);
+        g_status.completed = 1;
+        g_status.failed = !pass;
+        snprintf(g_status.verdict, sizeof(g_status.verdict), "%s (%.2fs vs %.2fs, tol %.2fs)",
+                 pass ? "PASS" : "FAIL", g_status.elapsed, end_s->time, g_lesson.line_time_tol);
+        ds_log("ds: verdict %s '%s'", g_status.verdict, g_lesson.title);
+    } else if (g_status.elapsed >= g_next_log_t) {
+        ds_log("ds: t=%.2fs idx=%d/%d ghost_t=%.2fs lat=%.2fm to_end=%.1fm",
+                   g_status.elapsed, best, g_lesson.sample_count - 1, g_status.ghost_time,
+                   g_status.lat_err, g_status.dist_to_end);
+        g_next_log_t = g_status.elapsed + 2.0f;
+    }
+}
+
+void ds_frame_tick(void) {
+    float p[3], r[9], v[3], spd, dt;
+    uint32_t now;
+    if (!g_status.active || !race_active() || !race_driving()) return;
+    now = plat_tick_ms();
+    dt = g_last_ms ? (float)(now - g_last_ms) * 0.001f : 0.0f;
+    g_last_ms = now;
+    phys_body(p, r, v);
+    spd = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+    ds_eval_step(dt, p, spd);
+}

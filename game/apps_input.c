@@ -11,7 +11,9 @@
 #include "content.h"
 #include "controls.h"
 #include "display.h"
+#include "drivingschool.h"
 #include "ffb.h"
+#include "fsutil.h"
 #include "garage.h"
 #include "glview.h"
 #include "lang.h"
@@ -144,6 +146,37 @@ static int circuit_select_click(const CatalogItem *car) {
     return 1;
 }
 
+static int drivingschool_launch(int mode) {
+    const DsLesson *l;
+    ds_scan(g_game_root);
+    if (!ds_start(ds_pick(), mode)) {
+        str_copy(g_msg, sizeof(g_msg), "Driving School lesson unavailable");
+        return 1;
+    }
+    l = ds_current();
+    if (!l) return 1;
+    nav_set_game_mode(GAME_MODE_PRACTICE);
+    apps_set_game_mode(GAME_MODE_PRACTICE);
+    settings_test_value("Private Test Day", 1.0f);
+    settings_test_value("QUICK Opponents", 0.0f);
+    if (l->time_of_day > 0.0f) {
+        static const char *const keys[4] = {"Practice1StartingTime", "QualifyingStartingTime", "WarmupStartingTime",
+                                            "RaceStartingTime"};
+        int k;
+        for (k = 0; k < 4; k++) settings_test_value(keys[k], l->time_of_day / 60.0f);
+    }
+    if (l->weather_mode >= 0) race_test_weather(l->weather_mode);
+    if (l->track_name[0]) apps_pick_track(l->track_name);
+    if (l->car_file[0]) apps_test_vehicle(path_base(l->car_file));
+    if (content_selected_track(g_cat)) {
+        plr_scene(content_selected_track(g_cat));
+        g_request = APPS_REQ_LOAD_TRACK;
+    } else {
+        str_copy(g_msg, sizeof(g_msg), "Driving School track not found");
+    }
+    return 1;
+}
+
 int apps_click(const Gizmo *g, int w, int h, int x, int y) {
     ListKind kind = list_kind(g->kind);
     const char *k = g->kind;
@@ -214,6 +247,13 @@ int apps_click(const Gizmo *g, int w, int h, int x, int y) {
         apps_set_game_mode(GAME_MODE_CHAMPIONSHIP);
         return 1;
     }
+    if (str_eq(k, "APP_BUTTON_GAMEMODESELECT_DRIVINGSCHOOL")) {
+        ds_scan(g_game_root);
+        return 1;
+    }
+    if (str_eq(k, "APP_BUTTON_DRIVINGSCHOOL_OBSERVE")) return drivingschool_launch(DS_MODE_OBSERVE);
+    if (str_eq(k, "APP_BUTTON_DRIVINGSCHOOL_TRAIN")) return drivingschool_launch(DS_MODE_TRAIN);
+    if (str_eq(k, "APP_BUTTON_DRIVINGSCHOOL_ATTEMPT")) return drivingschool_launch(DS_MODE_ATTEMPT);
     if (str_eq(k, "APP_BUTTON_CIRCUITSELECT")) return circuit_select_click(car);
     if (str_eq(k, "APP_BUTTON_TOREALTIME")) {
         apps_test_drive();
