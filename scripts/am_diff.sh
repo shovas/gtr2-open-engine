@@ -369,10 +369,13 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 orig_weather_install() {
   [ "${ORIG_WEATHER_FILE:-0}" = "1" ] || return 0
   local w="$ROOT/UserData/Log/weather.txt"
+  local w2="$ROOT/UserData/Log_Dedicated/weather.txt"
   local b="$EV/original/weather_txt_backup.txt"
-  mkdir -p "$EV/original"
+  local b2="$EV/original/weather_txt_ded_backup.txt"
+  mkdir -p "$EV/original" "$(dirname "$w")" "$(dirname "$w2")"
   if [ -f "$w" ]; then cp -f "$w" "$b"; ORIG_WEATHER_HAD=1; else ORIG_WEATHER_HAD=0; fi
-  export ORIG_WEATHER_HAD
+  if [ -f "$w2" ]; then cp -f "$w2" "$b2"; ORIG_WEATHER_HAD2=1; else ORIG_WEATHER_HAD2=0; fi
+  export ORIG_WEATHER_HAD ORIG_WEATHER_HAD2
   trap 'orig_weather_restore' EXIT
   python3 - "$w" <<'PYW'
 import os, sys
@@ -390,16 +393,22 @@ with open(path,'w',newline='\n') as f:
         f.write(block(n))
     f.write('}\n')
 PYW
-  chmod 444 "$w" 2>/dev/null || true
+  cp -f "$w" "$w2" 2>/dev/null || true
+  # Fallback A (B2): make read-only so the game can't overwrite before reading.
+  # Set ORIG_WEATHER_CHMOD=0 to skip if the game needs to write it.
+  if [ "${ORIG_WEATHER_CHMOD:-1}" = "1" ]; then chmod 444 "$w" "$w2" 2>/dev/null || true; fi
   sha256sum "$w" | awk '{print "weather.txt sha256="$1}'
 }
 
 orig_weather_restore() {
   [ "${ORIG_WEATHER_FILE:-0}" = "1" ] || return 0
   local w="$ROOT/UserData/Log/weather.txt"
+  local w2="$ROOT/UserData/Log_Dedicated/weather.txt"
   local b="$EV/original/weather_txt_backup.txt"
-  chmod 644 "$w" 2>/dev/null || true
+  local b2="$EV/original/weather_txt_ded_backup.txt"
+  chmod 644 "$w" "$w2" 2>/dev/null || true
   if [ "${ORIG_WEATHER_HAD:-0}" = "1" ] && [ -f "$b" ]; then cp -f "$b" "$w"; else rm -f "$w"; fi
+  if [ "${ORIG_WEATHER_HAD2:-0}" = "1" ] && [ -f "$b2" ]; then cp -f "$b2" "$w2"; else rm -f "$w2"; fi
 }
 
 
