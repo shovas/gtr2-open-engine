@@ -390,12 +390,15 @@ with open(path,'w',newline='\n') as f:
         f.write(block(n))
     f.write('}\n')
 PYW
+  chmod 444 "$w" 2>/dev/null || true
   sha256sum "$w" | awk '{print "weather.txt sha256="$1}'
 }
+
 orig_weather_restore() {
   [ "${ORIG_WEATHER_FILE:-0}" = "1" ] || return 0
   local w="$ROOT/UserData/Log/weather.txt"
   local b="$EV/original/weather_txt_backup.txt"
+  chmod 644 "$w" 2>/dev/null || true
   if [ "${ORIG_WEATHER_HAD:-0}" = "1" ] && [ -f "$b" ]; then cp -f "$b" "$w"; else rm -f "$w"; fi
 }
 
