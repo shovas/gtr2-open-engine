@@ -115,10 +115,26 @@ ratio 0.239 rad. Across the turn, measured ratio is about 0.239–0.256 rad vers
 The car later recovers near the line (t=30.57, idx=199, lat=0.15 m) and reaches idx=237/275
 by t=38.72, 202.1 m from goal. `quitafter=40` ends with **no evaluator verdict**.
 
-This run progresses farther than the earlier `477617a` reproduction (which stalled at
-idx=201), despite no controller change; do not infer a code improvement from that difference.
-Default frame-clock runs may group different numbers of physics steps per rendered frame,
-while `ds_test_follow_input()` updates once per frame. The next repeat should add `steps=1`
-(documented fixed one-step-per-frame mode; `game/main_perf.c:260,374–381`) to reduce that
-confound. It will run slower in wall time under Wine; use a larger bounded timeout. No
-steering or speed-policy change is justified before that fixed-step repeat.
+## Fixed-frame-step repeat (source `4d63b37`)
+The same committed source ran with autotest `steps=1` (`g_fixed_steps` in
+`game/main_perf.c:260,374–381`) and `quitafter=55`. Renderer: NVIDIA GeForce GTX 1060,
+Vulkan 1.4.312, driver 580.196.11. Output:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_fixedstep_4d63b37_20261225/`
+(`source_commit.txt`, `renderer.txt`, `log.txt`, `stdout.txt`).
+
+It still loses the turn: at t=24.18, idx=179, lat=-19.98 m; at t=30.23, idx=196,
+lat=-10.10 m, speed=3.92 m/s, target speed 47.95; at t=54.43, idx=200, lat=-10.54 m,
+speed=4.51 m/s, target speed 49.21. Maximum lateral error is -18.68 m. The run ends at
+idx=200/275 with no evaluator verdict. `steps=1` does not improve the turn; it makes the
+controller's inability to recover more visible.
+
+On the straight, measured lock remains near the static 0.262 rad (t=12.37: 0.262). In the
+turn at t=22.45, idx=177, target speed=40.21, lateral error=19.53, path error=0.148,
+requested wheel angle=0.256, prior normalized input=1.000, measured front angle=0.239,
+measured ratio=0.239 (static=0.262). The controller commands full normalized steering, but the
+measured front angle is below the static lock setting and the cross-track error continues to
+grow. This is consistent with either insufficient steering authority at that speed or a
+target/path-selection error; it is not yet enough to choose between them.
+
+This is still not a controlled evaluator FAIL. The follower has not reached the endpoint in
+either frame-clock mode, so the earlier unpinned endpoint/FAIL trace remains unconfirmed.
