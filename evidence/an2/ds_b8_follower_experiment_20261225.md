@@ -32,6 +32,16 @@ A steering-sign discriminator inverted the geometric command and failed earlier 
 near sample 12 by t=8.25); that inversion was reverted. Logs: `ds_b8_follow_curve_20261225`
 and `ds_b8_pure_pursuit_sign_20261225` under scratch evidence.
 
+## Initial heading-basis cross-check
+Read-only parsing of Brno `T41Sector 1.ds` shows its raw `Ori[1]` is approximately π opposite
+the heading of increasing `Pos` samples on the opening straight: at idx=0, `Ori=-2.3528` rad
+and `atan2(Pos[1].x-Pos[0].x, Pos[1].z-Pos[0].z)=+0.7905` rad (wrapped difference -3.1398);
+the same relation holds through idx=40. A prior unversioned follower log reported forward-body
+heading `psi=0.789` at start, within 0.0015 rad of the path tangent. This supports the current
+`phys_body` forward-heading convention for that run, but the new committed-source diagnostic
+must confirm it in a fresh run before steering-sign conclusions. Summary:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_profile_speed_envelope_20261225/heading_basis.txt`.
+
 ## Committed-source reproduction (2026-12-25; supersedes the unpinned endpoint result)
 The earlier `ds_b8_follow_curve_20261225` log has a diagnostic format that does not match the
 committed source, and no source hash was saved with that run. Its idx=273 endpoint/FAIL result is
@@ -67,3 +77,18 @@ AI dry line, actual front-wheel angles relative to the prior normalized input fo
 record (`docs/PORTING_PC.md` §55.4) reports completed laps at 70–75% of line speed but track
 departures/spins in some laps above 75%. This is a useful steering-method reference, not a
 validated Driving School driver.
+
+## Offline lesson-speed envelope probe (2026-12-25; heuristic only)
+Read the 276-sample Brno `.ds` path and applied the same local curvature calculation as
+`ds_path_speed_limit()` (8 m/s² cap). Then ran a backward kinematic envelope
+`v[i] = min(v_curve[i], sqrt(v[i+1]^2 + 2*a*ds))` for assumed decelerations of 4, 6, and
+8 m/s². At idx=126, the local cap is still 64.28 m/s, while the 6 m/s² envelope is 51.66 m/s;
+at idx=145 the curvature cap is 41.91 m/s and all three envelopes are 41.89–41.91 m/s.
+Recorded `.ds` braking begins at idx=120. In the committed-source runtime run, idx=126 was
+55.35 m/s and idx=145 was 43.66 m/s (1.75 m/s above that local cap).
+
+This makes anticipatory braking a plausible contributor, but does **not** establish that
+steering authority is sufficient: the deceleration candidates are uncalibrated and the current
+test follower is already late relative to the recorded path. Do not apply a speed-envelope
+change until the pending wheel-angle/input diagnostic is captured. Raw summary:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_profile_speed_envelope_20261225/summary.txt`.

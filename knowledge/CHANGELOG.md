@@ -6,6 +6,10 @@
   relevant prior art for B8 controller diagnosis. It is not a Driving School implementation and
   has recorded line-speed limits (`knowledge/topics/autotest-log-forensics.md`, `SOURCES.md`,
   `INDEX.md`; source details in `docs/PORTING_PC.md` §55).
+- Added a Driving School topic that separates the verified corpus/Brno entry behavior from the
+  incomplete evaluator, the unversioned endpoint trace, and the current-source idx=201 stall.
+  It records the offline yaw/path and braking-envelope probes plus the pending runtime diagnostic
+  (`knowledge/topics/gtr2-driving-school.md`, `INDEX.md`, `SOURCES.md`).
 
 ## 2026-12-17 08:53:00 -0500
 
