@@ -138,3 +138,25 @@ target/path-selection error; it is not yet enough to choose between them.
 
 This is still not a controlled evaluator FAIL. The follower has not reached the endpoint in
 either frame-clock mode, so the earlier unpinned endpoint/FAIL trace remains unconfirmed.
+
+## Repeated baseline with fixed frame step (source `0e6d5a6`)
+The diagnostic run was repeated at source `0e6d5a6b2af9cd2ec8cb41301a7436ce10b78c49` with
+`steps=1`, `quitafter=55`, and the same diagnostic fields. It ends at idx=200/275, lat=-10.54 m,
+speed=4.51 m/s, target speed 49.21, 399.5 m from goal, with no evaluator verdict. Maximum
+lateral error is -18.68 m. Output:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_steering_authority_0e6d5a6_20261225/`
+(`source_commit.txt`, `renderer.txt`, `log.txt`, `stdout.txt`).
+
+The turn at t=22.45, idx=177, is the same as the prior run: target speed 40.21, lateral
+error 19.53, path error 0.148, desired wheel angle 0.256, prior normalized input 1.000,
+measured front angle 0.239, measured ratio 0.239 (static 0.262). The controller requests full
+normalized steering, but the measured front angle is below the static lock setting while the
+cross-track error grows. This is consistent with either insufficient steering authority at
+that speed or a target/path-selection error; it is not yet enough to choose between them.
+
+No steering or speed-policy change is justified before one controlled variable change. The next
+change should test steering authority directly: hold the same path and speed envelope, but
+measure whether the front angle reaches the requested command, then compare the result against
+the existing `padline` method. If the front angle still does not reach the requested command,
+the static lock setting or steering response is the first suspect. Otherwise, test the 6 m/s²
+speed envelope. Keep the follower test-only.
