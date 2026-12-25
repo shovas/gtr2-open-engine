@@ -48,12 +48,20 @@ School support as a finished player mode.
 
 ## Next discriminator
 
-The worker plan is in `docs/MISSION.md` and `docs/WORKER_UNBLOCK_BLUEPRINTS.md`: instrument
-target geometry/progress first (body-frame longitudinal/lateral position, target distance,
-nearest/target indices and sample-time lag around idx=160–205), replay a fixed-step baseline,
-then change only lookahead/target selection. Pair requested input with wheel-angle and yaw
-response before changing steering; consider speed planning only after those are understood.
-The classical Pure Pursuit report describes the lookahead tradeoff and notes that geometric
-Pure Pursuit does not model actuator capability ([Coulter, CMU-RI-TR-92](https://publications.ri.cmu.edu/implementation-of-the-pure-pursuit-path-tracking-algorithm)).
+The target-geometry instrumentation and one controlled lookahead change are now complete.
+The radial lookahead cap was reduced from 22.0 m to 14.0 m (source `3f3edf5`). The follower
+completes all 275 samples with maximum cross-track error about -0.95 m and reaches the
+evaluator, but the evaluator returns FAIL (41.63 s vs 26.22 s, tolerance 1.00 s). Turn-window
+targets remain forward. Speed remains 33-41 m/s against recorded 44-70 m/s with throttle 1.00;
+the recorded-gear policy lags actual speed (6th near idx 105 at about 41 m/s), so speed and
+gear handling are now the leading discriminator. This run used a `b5_gtr2` profile because
+build staging removed `cm46`; rerun with the original profile before changing speed policy if
+it can be restored. Mode 2 remains the controlled late-fail branch and has not yet been run.
+
+If the speed/gear schedule is exonerated, pair requested input with wheel-angle and yaw
+response at matched speed/curvature before changing steering. The 6 m/s² offline speed envelope
+remains heuristic and is not adopted. The classical Pure Pursuit report describes the lookahead
+tradeoff and notes that geometric Pure Pursuit does not model actuator capability
+([Coulter, CMU-RI-TR-92](https://publications.ri.cmu.edu/implementation-of-the-pure-pursuit-path-tracking-algorithm)).
 The lesson mode stays experimental until an original-comparable player ATTEMPT produces a
 validated result and returns to the UI.
