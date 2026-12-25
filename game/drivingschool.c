@@ -468,10 +468,11 @@ void ds_test_follow_input(struct RaceInput *in) {
     const DsSample *cur, *target;
     float pos[3], rot[9], vel[3], speed, psi, throttle, brake, target_speed, curve_limit;
     float lookahead, lateral, longitudinal, distance2, wheelbase, lock_rad, steer_angle;
+    float target_dist, target_long, target_lat, target_time, current_time, target_lag;
     float target_bearing, path_heading, path_yaw_error, previous_input, front_angle, measured_lock;
     float wheel_steer[4], wheel_roll[4], wheel_offset[4][3];
     int i, k;
-    char line[512];
+    char line[768];
     if (!in || !g_test_follow_mode || !g_status.active || g_status.mode != DS_MODE_ATTEMPT ||
         !g_pose_started || g_status.completed || g_status.failed || g_lesson.sample_count <= 0)
         return;
@@ -525,6 +526,12 @@ void ds_test_follow_input(struct RaceInput *in) {
     measured_lock = fabsf(previous_input) > 0.05f
                         ? 0.5f * (fabsf(wheel_steer[0]) + fabsf(wheel_steer[1])) / fabsf(previous_input)
                         : 0.0f;
+    target_dist = sqrtf(distance2);
+    target_long = longitudinal;
+    target_lat = lateral;
+    target_time = target->time;
+    current_time = g_status.elapsed;
+    target_lag = target->time - g_status.ghost_time;
     steer_angle = distance2 > 0.01f ? atanf(2.0f * wheelbase * lateral / distance2) : 0.0f;
     in->forced = 1;
     in->steer = steer_angle / lock_rad;
@@ -562,11 +569,11 @@ void ds_test_follow_input(struct RaceInput *in) {
     if (cur->gear > 0 && phys_gear() != cur->gear) in->select_gear = cur->gear;
     if (g_status.elapsed >= g_next_follow_log) {
         snprintf(line, sizeof(line),
-                 "dsfollow: mode=%d idx=%d target=%d speed=%.2f target_speed=%.2f curve_limit=%.2f lookahead=%.1f lat=%.2f psi=%.3f path=%.3f path_err=%.3f bearing=%.3f wheelbase=%.2f lock=%.3f prev=%.3f front=%.3f lock_meas=%.3f gear=%d steer_angle=%.3f steer=%.3f thr=%.2f brk=%.2f",
+                 "dsfollow: mode=%d idx=%d target=%d speed=%.2f target_speed=%.2f curve_limit=%.2f lookahead=%.1f lat=%.2f psi=%.3f path=%.3f path_err=%.3f bearing=%.3f target_dist=%.2f target_long=%.2f target_lat=%.2f target_time=%.2f current_time=%.2f target_lag=%.2f wheelbase=%.2f lock=%.3f prev=%.3f front=%.3f lock_meas=%.3f gear=%d steer_angle=%.3f steer=%.3f thr=%.2f brk=%.2f",
                  g_test_follow_mode, i, (int)(target - g_lesson.samples), speed, target_speed, curve_limit,
-                 lookahead, lateral, psi, path_heading, path_yaw_error, target_bearing, wheelbase, lock_rad,
-                 previous_input, front_angle, measured_lock, phys_gear(), steer_angle, in->steer,
-                 in->throttle, in->brake);
+                 lookahead, lateral, psi, path_heading, path_yaw_error, target_bearing, target_dist, target_long,
+                 target_lat, target_time, current_time, target_lag, wheelbase, lock_rad, previous_input,
+                 front_angle, measured_lock, phys_gear(), steer_angle, in->steer, in->throttle, in->brake);
         ds_log("%s", line);
         g_next_follow_log = g_status.elapsed + 2.0f;
     }
