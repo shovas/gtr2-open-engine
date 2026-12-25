@@ -38,7 +38,7 @@ TRACK=4Imol
 VEH=03064_NGT_PORSCHE_GT3.car
 VEH_NAME=""   # the telemetry display name to assert per run (e.g. "2003 SafetyCar"); empty = record only
 
-ENGINE="" N=3 START=1 PRESS=8 PRESS_OFFSET=1.5
+ENGINE="" N=3 START=1 FORCE=0 PRESS=8 PRESS_OFFSET=1.5
 # T22 / review #27.2: the fixed-gear (rolling) accel windows — a single gear isolates the
 # powertrain (torque x final drive) from the launch, the shifts, brake and drag. Reads any
 # telem.csv (the shared schema, csv-parsed so the quoted track name with its comma is safe);
@@ -344,6 +344,7 @@ while [ $# -gt 0 ]; do
     --engine) ENGINE="$2"; shift 2;;
     --n) N="$2"; shift 2;;
     --start) START="$2"; shift 2;;
+    --force) FORCE=1; shift;;
     --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
     --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0) | corner (T17) | fixedgear (T22, analysis-only)
@@ -365,11 +366,48 @@ fi
 say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
+orig_weather_install() {
+  [ "${ORIG_WEATHER_FILE:-0}" = "1" ] || return 0
+  local w="$ROOT/UserData/Log/weather.txt"
+  local b="$EV/original/weather_txt_backup.txt"
+  mkdir -p "$EV/original"
+  if [ -f "$w" ]; then cp -f "$w" "$b"; ORIG_WEATHER_HAD=1; else ORIG_WEATHER_HAD=0; fi
+  export ORIG_WEATHER_HAD
+  trap 'orig_weather_restore' EXIT
+  python3 - "$w" <<'PYW'
+import os, sys
+path=sys.argv[1]
+cond=os.environ.get('ORIG_WEATHER_COND','98.00')
+wet=os.environ.get('ORIG_WEATHER_WET','100.00')
+temp=os.environ.get('ORIG_WEATHER_TEMP','20.00')
+def block(name):
+    return (f" {name}\n {{\n  Conditions={cond}\n  OnPathWetness={wet}\n  OffPathWetness={wet}\n"
+            f"  AmbientTemp={temp}\n  TrackTemp={temp}\n  Minute=0.00\n  {{\n   Conditions={cond}\n   AmbientTemp={temp}\n  }}\n"
+            f"  Minute=60.00\n  {{\n   Conditions={cond}\n   AmbientTemp={temp}\n  }}\n }}\n")
+with open(path,'w',newline='\n') as f:
+    f.write('Weather\n{\n')
+    for n in ['TestDay','Practice1','Practice2','Qualify1','Qualify2','Warmup','Race']:
+        f.write(block(n))
+    f.write('}\n')
+PYW
+  sha256sum "$w" | awk '{print "weather.txt sha256="$1}'
+}
+orig_weather_restore() {
+  [ "${ORIG_WEATHER_FILE:-0}" = "1" ] || return 0
+  local w="$ROOT/UserData/Log/weather.txt"
+  local b="$EV/original/weather_txt_backup.txt"
+  if [ "${ORIG_WEATHER_HAD:-0}" = "1" ] && [ -f "$b" ]; then cp -f "$b" "$w"; else rm -f "$w"; fi
+}
+
+
 # ---------------------------------------------------------------- port mode
 run_port() {
   local i rundir
   for i in $(seq "$START" "$((START + N - 1))"); do
     rundir="$EV/port/run$i"
+    if [ "$FORCE" != 1 ] && [ -s "$rundir/telem.csv" ]; then
+      fail "port run$i: $rundir/telem.csv exists (use --force to overwrite)"
+    fi
     rm -rf "$rundir"; mkdir -p "$rundir"
     # seed the render caches the smoke uses (fresh dirs render nothing without the SPIR-V set;
     # carlog works either way but keep the run faithful to the smoke recipe)
@@ -712,6 +750,9 @@ run_original() {
   local i TREAD_PID ident
   for i in $(seq "$START" "$((START + N - 1))"); do
     say "original run $i: launching + navigating to the session"
+    if [ "$FORCE" != 1 ] && [ -s "$EV/original/run$i/telem.csv" ]; then
+      fail "original run$i: $EV/original/run$i/telem.csv exists (use --force to overwrite)"
+    fi
     mkdir -p "$EV/original/run$i"
     pkill -u "$UID" -x GTR2.exe 2>/dev/null; sleep 1
     # force the SAME car the port runs (M2 content match): the
@@ -767,7 +808,7 @@ if os.environ.get("ORIG_WEATHER_FILE") == "1":
     # the forecast file's mode for every session the weekend can start (spec 6.2)
     for _key in (b'FRACE', b'CURNT', b'PRACT', b'TIMET', b'CHAMP'):
         edits.append((re.compile(rb'\n' + _key + rb' Weather="[^"]*"'),
-                      b'\n' + _key + b' Weather="' + os.environ.get("ORIG_WEATHER_MODE", "4").encode() + b'"'))
+                      b'\n' + _key + b' Weather="' + os.environ.get("ORIG_WEATHER_MODE", "0").encode() + b'"'))
 if os.environ.get("ORIG_RAIN_AMOUNT"):
     # wet-brake protocol: the PLR's [ Race Conditions ] Rain Amount (0 dry..1 full)
     edits.append((re.compile(rb'\nRain Amount="[^"]*"'),
@@ -907,6 +948,7 @@ if mode == "coast" and coast_gear != 'ingear':
 
 PYEOF
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
+    orig_weather_install
     bash "$REPO/scripts/original_gtr2_launch.sh" --timeout 900 --keep --display "$D" \
       > "$EV/original/launcher_run$i.log" 2>&1 &
     sleep 26
