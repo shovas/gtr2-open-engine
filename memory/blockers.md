@@ -106,8 +106,12 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
      pure-road now visible but not claimed equal to original; dynamic-sky DAY-dome binding tested
      (plan 20261224a §2.2) and reverted: mechanically binds (0->1 dome batches) but controlled
      fixed-seed A/B shows sky blowout 0.141->0.758 with road unchanged 0.265 and exposure still 2.5
-     (evidence/an2/ao5_day_dome_binding_20261224.md). Static domes show correctly; shadow-acne on
-     newly visible road not visually inspected; dark sky/exposure tuning,
+     (evidence/an2/ao5_day_dome_binding_20261224.md). Exposure 2.5 was a fixed fallback (no auto-exposure;
+     `T.exposure` in vk_tone.c), not scene-driven: dynsky-off and `g_sky.exposure` forced 1.0 left
+     render unchanged, while `T.exposure` 2.5->1.5/1.0 brightened road 0.2646->0.3337 and sky
+     0.1410->0.1642 (controlled fixed-seed sweeps). Default changed 2.5->1.5 (`151db28`, conservative;
+     global-visual risk remains). Static domes show correctly; shadow-acne on newly visible road not
+     visually inspected; remaining sky/exposure tuning,
      grey AI cars (MECHANISM FIXED 2026-12-23, visual confirmation indirect):
      GTR2 .car files have no DefaultLivery and per-car paint is <stem>_<texture> in team
      archives (not loose livery DDS). Fix: upload_named/upload_stage resolve numeric-stem
