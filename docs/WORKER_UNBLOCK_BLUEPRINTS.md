@@ -80,48 +80,18 @@ These blueprints give exact file/line targets, pre-checked pitfalls, and pass cr
 
 ---
 
-## Blueprint 3 (`B2`) — Unblock Original GTR2 Wet Weather (`scripts/am_diff.sh`)
+## Blueprint 3 (`B2`) — Finish Original GTR2 Wet Brake Comparison
 
-### Verified Format Facts (From Shipped `UserData/Log_Dedicated/weather.txt`)
-- Exact 7 top-level session blocks inside `Weather { ... }`:
-  `TestDay`, `Practice1`, `Practice2`, `Qualify1`, `Qualify2`, `Warmup`, `Race`.
-- Units are **percentages** (`0.00..100.00`), NOT fractions (`0.00..1.00`):
-  ```text
-  Weather
-  {
-   TestDay
-   {
-    Conditions=98.00
-    OnPathWetness=100.00
-    OffPathWetness=100.00
-    AmbientTemp=20.00
-    TrackTemp=20.00
-    Minute=0.00
-    {
-     Conditions=98.00
-     AmbientTemp=20.00
-    }
-    Minute=60.00
-    {
-     Conditions=98.00
-     AmbientTemp=20.00
-    }
-   }
-   ... (same for Practice1, Practice2, Qualify1, Qualify2, Warmup, Race)
-  }
-  ```
+### Evidence and Current State (2026-12-24)
+- Runs 260–262 show that seeding `UserData/Log/weather.txt` (readonly or writable; both `Log` and `Log_Dedicated`) does not apply weather in this Race Weekend flow.
+- The effective controls are PLR `ORIG_WEATHER=2` and `ORIG_RAIN_AMOUNT`. Run 265 at `ORIG_RAIN_AMOUNT=0.7` is the positive control: ambient 20.0 C, track 20.6 C, 100→0 in **3.208 s**. Dry runs 260–262 were 2.635–2.686 s. At 0.5 the slowdown was smaller (2.759 s); at 1.0 the car did not reach 100 km/h.
+- Full run details and the harness conclusion: `evidence/am_brake/b2_weather_method_20261224.md`.
 
-### Exact Script Changes (`scripts/am_diff.sh`)
-1. **`--start` overwrite guard:** Before launching a run into `$EV/original/run$id` or `$EV/port/run$id`, refuse with a clear error if the target directory already contains `telem.csv` unless `--force` is passed (prevents clobbering historical runs like `run1`).
-2. **Commit percent-unit `weather.txt` generator + backup/restore:**
-   - When `ORIG_WEATHER_FILE=1` (default `ORIG_WEATHER_MODE=0`, **not** `4` — fix line 770 default from `"4"` to `"0"`!):
-     - Back up `$ROOT/UserData/Log/weather.txt` (if present) and install a trap to restore/remove it on exit.
-     - Generate the 7-block percent-unit `weather.txt` above (configurable via `ORIG_WEATHER_COND=${ORIG_WEATHER_COND:-98.00}`, `ORIG_WEATHER_WET=${ORIG_WEATHER_WET:-100.00}`, `ORIG_WEATHER_TEMP=${ORIG_WEATHER_TEMP:-20.00}`) and log its SHA-256.
-     - Set all 5 PLR mode `Weather` keys (`FRACE`, `CURNT`, `PRACT`, `TIMET`, `CHAMP`) to `"0"`.
-3. **Positive control (run IDs `250+`):**
-   - Run 1 cold-disc 100→0 brake test (`Porsche GT3 RS`, `4Monza`). Pass criterion: telemetry `ambient`/`tracktemp` reflects seeded values + rain icon visible + 100→0 stop slows from `2.69 s` toward `~3.05–3.15 s` (~`1.12×`).
-   - **Fallback A (if Race Weekend overwrites `weather.txt` before reading):** `chmod 444 "$ROOT/UserData/Log/weather.txt"` during launch (restore `644` + backup in trap).
-   - **Fallback B:** Drive the Race Weekend Weather UI option via `xdotool` (verified by monitor icon OCR).
+### Next Worker Steps
+1. Use the proven PLR controls for the remaining brake measurements; do not spend more runs trying to force `weather.txt` into this session path.
+2. Collect `n=3` original dry and wet 100→0 runs with matching car, track, entry speed, and cold-disc protocol. Use `ORIG_RAIN_AMOUNT=0.7` for the wet arm so the car reaches the target speed. Preserve the existing run-ID overwrite guard and backup/restore behavior.
+3. For each run, record effective ambient/track temperature, rain state, disc temperatures, entry speed, stop time, and the setup/PLR weather values. Report spread and distinguish weather-effect evidence from brake-system parity.
+4. Finish AO4's open wet-session `wxtyre` decision/effect comparison using the established wet controls. Stop if the wet state fails its telemetry/monitor positive control; classify that as a harness/configuration failure, not a physics result.
 
 ---
 
@@ -162,10 +132,10 @@ These blueprints give exact file/line targets, pre-checked pitfalls, and pass cr
 
 ## Blueprint 6 (`B6`, `B11(A)`, `B7`, `B8`, `B10`) — AO5 Road+Sky Knockout & Next-Wave Unblocks
 
-- **AO5 Road + Sky 1-2 Knockout (`B6`, root-caused visually 2026-12-24 in `evidence/an2/planner_review_20261224a.md`):**
-  1. **Pitch-black road on ALL 34 GTR2 tracks (`game/track_scn.c:903`):** `34/34` GTR2 `.trk` files (0 RF1) place `Instance=RREFLECT01..47` (`blend=5/6`, missing `RREFLECT00.DDS` — GTR2's live wet-road reflection target) ~1 cm above `Track*.gmt`, painting solid `#000000` over the entire asphalt! Set `f->skip = 1` when `physics_gtr2_mode()` and `ps->pending == 1 && strncasecmp(ps->pending_name, "RREFLECT", 8) == 0`. **Use corrected pure-road rect `(550,520)-(950,680)`** (old `y=620..900` measured the car's hood/dashboard!), and re-check `2edb110` for shadow acne on the newly-visible road.
-  2. **Charcoal sky (`18,17,16`) & `2.5×` auto-exposure blowout (`game/track_sky.c:59,127,691`):** Register GTR2's 4 `*R` rain domes (`SUNRISER`/`DAYR`/`SUNSETR`/`NIGHTR`, hidden when dry) so opaque dark `NIGHTR.TGA` stops covering the daytime sky; when `sky_find("SKY", box) < 0` + `sky_dome_on()`, bind `g_sky_dome_rec = sky_find("DAY", box)` and hide the other 7 static domes + `SUN`/`MOON` billboards while keeping `skyboxi.gmt` horizon ring (`BKA..BKD`, `-5.5..8.7°`). Auto-exposure should drop from `2.5` toward `~1.0` and stop blowing out the kerb/hood to `255`.
-  3. **Native HUD 4-line coordinate polish (`game/hud.c:2107–2162`):** `NEXT/PREV` `nx 64→110`, `FUEL` `nx 120→142`, MoTeC gear `nx=815, ny=875, scale=4.0f`, speed digits only under `"SPEED"` at `nx=955, ny=932, scale=1.8f`, assist red LEDs `ny=944, size=9`.
+- **AO5 rendering follow-up (`B6`, root-caused visually 2026-12-24 in `evidence/an2/planner_review_20261224a.md`):**
+  1. **RREFLECT wet/dry characterization:** the GTR2-only `RREFLECT*` skip fixes dry black asphalt, but these meshes are GTR2's wet reflection objects. Compare original and port at matched Imola camera/time in dry, medium-rain, and heavy-rain states. Record visible car/object reflections, road crops, rain confirmation, and performance. Keep the dry fallback; only plan a live-reflection pass if the reference comparison proves the port loses this feature.
+  2. **Rain dome behavior:** four GTR2 `*R` domes are now registered and hidden when dry; this fixes the charcoal daytime sky. Validate dry versus rain dome selection against the original. The `DAY`-dome dynamic-sky binding was reverted after fixed-seed sky blowout and no road benefit; do not retry without a new discriminating hypothesis.
+  3. **Exposure matrix:** the committed Vulkan tonemap default is 1.5. Compare with the original on at least two tracks across day/rain/night using fixed camera/time and separate road, sky, cockpit, and highlight crops. Keep or revise only from multi-scene evidence; one Imola brightness change does not establish overall parity.
   4. **Remaining minor AO5 items:** `STLITA` (`stlit.tga`) start-gantry animation sequence frames, and cockpit windscreen top sunstrip (`WC_TEAM_WINDOWS_*`).
   5. **AL2 GPU matrix (`B11(A)`):** Run 1 Imola frame on NVIDIA GTX 1060 Vulkan vs llvmpipe (`VK_ICD_FILENAMES`, `nvidia-smi`) to close AL2.
 - **AO6 MSVC Video Playback (`B7`):**
@@ -173,5 +143,5 @@ These blueprints give exact file/line targets, pre-checked pitfalls, and pass cr
 - **Driving School Slice 1 & Time Trial (`B8`):**
   - Clean-room parser for plain-ASCII `GameData/DrivingSchool/*.dst` (`Track`, `Car`, `Filter`) and `<Track>/*.ds` (`SetupFile`, `WeatherMode`, `TimeOfDay`, `Ghostline`, `LineTimeTolerance`, `StartSpeed`, `MaxTrackCollisionImpulse`, `TrackName`, `CarFile`, plus full `Pos`/`Perp`/`Ori`/`Time`/`Gear`/`Speed`/`Pedals` trajectory). Wire `APP_BUTTON_DRIVINGSCHOOL_{OBSERVE,ATTEMPT}` and reuse the ghost polyline renderer for `SESSION_TIME_TRIAL` (`game/race.h:86`).
 - **AP1/AP2 4-Tier Drop-In Strategy (`B10`, closes M7):**
-  - Tier 1: add optional file-backed mapping path to `plat_telem_map()` (`Z:/dev/shm/open-gtr2-rfmap` or `UserData/Log/rfmap.bin`) so native Linux tools `mmap()` the exact same 39,647-byte `v2.0.0.0` struct alongside Wine `$rFactorShared$`.
+  - **Current in-progress slice:** optional file-backed mapping in `plat_telem_map()` via `OPENGTR2_TELEMAP_FILE`, alongside the existing Wine named mapping. Finish narrowly: preserve named-map behavior when unset or file setup fails; use the exact 39,647-byte v2 layout; verify a native Linux mmap reader observes changing telemetry; check map/file handle lifetime and file sizing. Avoid machine-specific default paths and do not start plugin ABI/bridge work in this slice.
   - Tier 2–4: publish 64-bit `InternalsPluginV03` ABI (`Plugins64/`), document optional 32-bit out-of-process WoW64 callback bridge (`rf_plugin_host32.exe`), and absorb CCGEP player features natively while marking x86 `GTR2.exe` memory hooks out-of-scope.
