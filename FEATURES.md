@@ -6,6 +6,7 @@ Brief, end-user-oriented overview of what this project provides today.
 
 - **Open-GTR2 engine**: a Win64 `rfpc.exe` derived from Open-rFactor that reads a user-owned GTR2 install (read-only) and runs GTR2 race sessions (track + car + AI field) with real ground collision.
 - **GTR2's own menus**: the original menu loads from the game's UIData archives (all 51 layers, artwork and fonts), first start opens the forced profile popup, and profile list/LOAD/DELETE work — not a text-only screen.
+- **Experimental Driving School slice**: stock lesson files parse, and a Brno ATTEMPT starts at its recorded pose with in-session timing feedback. A complete lesson outcome, ghost guidance, OBSERVE behavior, and return flow are not yet verified.
 - **Two local Windows build paths**: the Linux cross-build (zig/ninja/cmake) and a pure-MSVC build (MSVC 14.52 under Wine), both producing a runnable `rfpc.exe`.
 - **GTR2 content support**: GTR2 `.trk` scenes, GMT 2.10 geometry/materials, GMOTORMAS `.gtr` archives, and ground (HAT) built from the scene even when a track ships no `.tdf`.
 - **RF1 regression support**: RF1 content keeps working as the regression canary.

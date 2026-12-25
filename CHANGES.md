@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-25 09:11:30 -0500
+
+- **Driving School lesson loading and Brno ATTEMPT are now available as an experimental slice.** The engine parses the stock `.dst`/`.ds` lesson corpus, initializes the Brno challenge at its recorded pose, and displays timing feedback. The current test follower loses the first high-speed turn and stalls without an evaluator verdict; complete pass/fail behavior, ghost guidance, OBSERVE semantics, and return-to-school remain unverified. Driving School is not yet a supported complete mode (`evidence/an2/ds_b8_runtime_validation_20261225.md`, `evidence/an2/ds_b8_follower_experiment_20261225.md`).
+
 ## 2026-12-24 22:16:00 -05:00
 
 - **GTR2 dynamic sky now activates on GTR2 tracks (`DAY` dome binding), fixing midnight-dark daytime skies and pitch-black rain skies.** GTR2 tracks omit rFactor's `SKY` child under `SKYBOXI`, leaving `~Dynamic Sky` off (`0 dome batches of SKY`) and rendering dark navy skies by day and near-black `#020202` skies in rain. Binding GTR2's `DAY` hemisphere when `~Dynamic Sky` is enabled (and hiding static domes while dynamic sky owns it) restores sunlit blue skies with volumetric clouds in dry weather, realistic storm clouds in rain (with wet-asphalt SSR reflections of barriers, gantries, grandstands and cars), and clean moonlit night skies across Imola and Monza (`evidence/an2/ao5_dynsky_day_dome_visual_proof_20261224.md`; RF1 untouched and quick smoke PASS).

@@ -31,3 +31,23 @@ idx=273, lat=-0.03 m). It is therefore an evaluator failure test, not yet a succ
 A steering-sign discriminator inverted the geometric command and failed earlier (stalled
 near sample 12 by t=8.25); that inversion was reverted. Logs: `ds_b8_follow_curve_20261225`
 and `ds_b8_pure_pursuit_sign_20261225` under scratch evidence.
+
+## Committed-source reproduction (2026-12-25; supersedes the unpinned endpoint result)
+The earlier `ds_b8_follow_curve_20261225` log has a diagnostic format that does not match the
+committed source, and no source hash was saved with that run. Its idx=273 endpoint/FAIL result is
+therefore retained as an **unversioned working-tree experiment**, not evidence of current HEAD.
+
+Rebuilt source commit `477617a3816897b518881367c63f01fe7ef66fd7` with
+`scripts/build_pc_linux.sh --mode normal` (PASS), then repeated Brno T41Sector with
+`drivingschool=T41Sector`, `dsfollow=1`, and `quitafter=40`. The fresh trace uses the committed
+`dsfollow:` formatter. It holds lateral error near zero on the straight (t=18.42, idx=129,
+lat=-0.00 m), then loses the turn: t=20.47, idx=147, lat=-3.81 m; t=22.50, idx=164,
+lat=-10.67 m; t=24.55, idx=178, lat=-19.61 m. Progress then stalls; at t=38.75 it is only
+idx=201/275, speed=3.38 m/s, lat=-14.18 m, 386.9 m from the goal. The run ends via
+`quitafter: clean exit requested` with **no `ds: verdict` line**. This confirms controller turn
+loss for the committed source, but is not a controlled evaluator FAIL.
+
+Durable run record: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_head_20261225/`
+(`source_commit.txt`, `build.log`, `log.txt`, `limits.txt`). Next discriminator should instrument
+the target/path tangent and requested versus actual front-wheel steer through the turn before
+changing one controller variable.
