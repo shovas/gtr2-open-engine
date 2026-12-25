@@ -854,6 +854,14 @@ static void autotest_read_check_words(const char *text) {
             test_word_name(g_auto.drivingschool);
         }
     }
+    {
+        const char *t = strstr(text, "dsfollow=");
+        if (t) {
+            t += 9;
+            g_auto.ds_follow = strncasecmp(t, "slow", 4) == 0 ? 2 : 1;
+            test_word_name("dsfollow");
+        }
+    }
     if (strstr(text, "form2")) race_test_start(2);
     if (strstr(text, "form4")) race_test_start(4);
     /* "skipform": the formation's Space pressed 2 s into it (spec_formation 3.8), "skipform=S" S s into it; "recon": the

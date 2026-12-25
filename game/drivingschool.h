@@ -71,6 +71,8 @@ typedef struct DsStatus {
     char verdict[96];
 } DsStatus;
 
+struct RaceInput;
+
 int ds_scan(const char *game_root);
 int ds_count(void);
 int ds_categories(void);
@@ -86,3 +88,5 @@ const DsLesson *ds_current(void);
 const DsStatus *ds_status(void);
 void ds_eval_step(float dt, const float pos[3], float speed);
 void ds_frame_tick(void);
+void ds_test_follow_mode(int mode);
+void ds_test_follow_input(struct RaceInput *in);

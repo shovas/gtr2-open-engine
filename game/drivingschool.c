@@ -36,9 +36,11 @@ static int g_pick;
 static DsLesson g_lesson;
 static DsStatus g_status;
 static int g_pose_started;
+static int g_test_follow_mode;
 static int g_clock_set;
 static double g_last_clock;
 static float g_next_log_t;
+static float g_next_follow_log;
 
 static void ds_log(const char *fmt, ...) {
     char line[400];
@@ -327,9 +329,11 @@ void ds_stop(void) {
     memset(&g_lesson, 0, sizeof(g_lesson));
     memset(&g_status, 0, sizeof(g_status));
     g_pose_started = 0;
+    g_test_follow_mode = 0;
     g_clock_set = 0;
     g_last_clock = 0.0;
     g_next_log_t = 0.0f;
+    g_next_follow_log = 0.0f;
 }
 
 int ds_start(int index, int mode) {
@@ -424,4 +428,78 @@ void ds_frame_tick(void) {
     phys_body(p, r, v);
     spd = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     ds_eval_step(dt, p, spd);
+}
+
+/* Test-only bounded follower for B8: drive the recorded .ds path with a short lookahead.
+   mode 1 follows recorded pedals/speed; mode 2 uses 55% target speed as a controlled late fail. */
+void ds_test_follow_mode(int mode) {
+    g_test_follow_mode = mode == 2 ? 2 : mode == 1 ? 1 : 0;
+    if (g_test_follow_mode) ds_log("ds: autotest follower enabled mode=%d", g_test_follow_mode);
+}
+
+void ds_test_follow_input(struct RaceInput *in) {
+    const DsSample *cur, *target;
+    float pos[3], rot[9], vel[3], speed, psi, desired, err, throttle, brake, target_speed;
+    int i, k;
+    char line[192];
+    if (!in || !g_test_follow_mode || !g_status.active || g_status.mode != DS_MODE_ATTEMPT ||
+        !g_pose_started || g_status.completed || g_status.failed || g_lesson.sample_count <= 0)
+        return;
+    phys_body(pos, rot, vel);
+    speed = sqrtf(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]);
+    psi = atan2f(-rot[6], -rot[8]);
+    i = g_status.nearest_idx;
+    if (i < 0) i = 0;
+    if (i >= g_lesson.sample_count) i = g_lesson.sample_count - 1;
+    cur = &g_lesson.samples[i];
+    target = cur;
+    for (k = i + 1; k < g_lesson.sample_count; k++) {
+        target = &g_lesson.samples[k];
+        if (target->time >= cur->time + 0.60f) break;
+    }
+    /* phys_body's psi (atan2(-rot[6],-rot[8])) is the forward-velocity heading;
+       the .ds Pos samples are traversed in increasing Time, so target-current is forward. */
+    desired = atan2f(target->pos[0] - pos[0], target->pos[2] - pos[2]);
+    err = desired - psi;
+    while (err > 3.14159265f) err -= 6.2831853f;
+    while (err < -3.14159265f) err += 6.2831853f;
+    in->forced = 1;
+    in->steer = 3.5f * err;
+    if (in->steer > 0.7f) in->steer = 0.7f;
+    if (in->steer < -0.7f) in->steer = -0.7f;
+    throttle = target->throttle;
+    brake = target->brake;
+    target_speed = target->speed * (g_test_follow_mode == 2 ? 0.55f : 1.0f);
+    if (g_test_follow_mode == 2) {
+        throttle *= 0.55f;
+    } else {
+        float speed_err = target_speed - speed;
+        if (speed_err > 1.5f) {
+            float add = 0.45f + 0.08f * speed_err;
+            if (add > 1.0f) add = 1.0f;
+            if (throttle < add) throttle = add;
+            brake = 0.0f;
+        } else if (speed_err < -1.5f) {
+            float add = 0.15f * -speed_err;
+            if (add > 1.0f) add = 1.0f;
+            if (brake < add) brake = add;
+            throttle = 0.0f;
+        }
+    }
+    if (throttle < 0.0f) throttle = 0.0f;
+    if (throttle > 1.0f) throttle = 1.0f;
+    if (brake < 0.0f) brake = 0.0f;
+    if (brake > 1.0f) brake = 1.0f;
+    in->throttle = throttle;
+    in->brake = brake;
+    in->handbrake = 0.0f;
+    if (cur->gear > 0 && phys_gear() != cur->gear) in->select_gear = cur->gear;
+    if (g_status.elapsed >= g_next_follow_log) {
+        snprintf(line, sizeof(line),
+                 "dsfollow: mode=%d idx=%d target=%d pos=(%.2f,%.2f) yaw=%.3f desired=%.3f speed=%.2f target_speed=%.2f gear=%d steer=%.3f thr=%.2f brk=%.2f",
+                 g_test_follow_mode, i, (int)(target - g_lesson.samples), pos[0], pos[2], psi, desired,
+                 speed, target_speed, phys_gear(), in->steer, in->throttle, in->brake);
+        ds_log("%s", line);
+        g_next_follow_log = g_status.elapsed + 2.0f;
+    }
 }

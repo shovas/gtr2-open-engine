@@ -551,6 +551,7 @@ static float drive_hud_input(const ControlState *cs, RaceInput *in, HudInput *hi
         hi->page_key = 3;
         g_pittest_page = 2;
     }
+    ds_test_follow_input(in);
     return hud_dt;
 }
 

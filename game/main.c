@@ -1714,6 +1714,7 @@ static int autotest_start(int req) {
                 }
                 if (l->weather_mode >= 0) race_test_weather(l->weather_mode);
             }
+            ds_test_follow_mode(g_auto.ds_follow);
         } else {
             log_line("autotest: drivingschool lesson not found");
         }
