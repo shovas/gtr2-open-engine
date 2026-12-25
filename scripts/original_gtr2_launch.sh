@@ -18,7 +18,7 @@
 # First-ever setup also needs GTR2Config's OK once (its dialog OCRs as "Video Setup"; OK saves the
 # adapter GUID) — after that the game runs without re-opening it.
 #
-# usage: scripts/original_gtr2_launch.sh [--timeout S] [--keep] [--root DIR] [--display :N]
+# usage: scripts/original_gtr2_launch.sh [--timeout S] [--keep] [--wait-exit] [--root DIR] [--display :N]
 #   verdict on stdout: MENU (main menu up) | CRASH (crash dialog) | CONFIG (tool needs OK) | OTHER
 set -u
 ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
@@ -26,11 +26,15 @@ ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
 ROOT="${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam"
 TIMEOUT_S=150
 KEEP=0
+WAIT_EXIT=0
+LAUNCH_PID=""
+LAUNCH_PRESERVE=0
 PIN_DISPLAY=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --timeout) TIMEOUT_S="${2:-}"; shift 2;;
     --keep) KEEP=1; shift;;
+    --wait-exit) WAIT_EXIT=1; KEEP=1; shift;;
     --root) ROOT="${2:-}"; shift 2;;
     --display) PIN_DISPLAY="${2:-}"; shift 2;;
     -h|--help) sed -n '2,21p' "$0"; exit 0;;
@@ -83,15 +87,35 @@ if [ -f "$ROOT/Config.ini" ]; then
 fi
 
 # --- launch ---
-pkill -u "$UID" -x GTR2.exe 2>/dev/null; pkill -u "$UID" -x GTR2Config.exe 2>/dev/null; sleep 1
+# Never kill a process by executable name: it could belong to another session or Wine prefix.
+if pgrep -u "$UID" -x GTR2.exe >/dev/null 2>&1 || pgrep -u "$UID" -x GTR2Config.exe >/dev/null 2>&1; then
+  say "refusing to launch: an existing GTR2.exe or GTR2Config.exe process is running for this user"
+  exit 2
+fi
 say "launching GTR2.exe -trace=100 (timeout ${TIMEOUT_S}s)"
 setsid bash -c "cd '$ROOT' && env DISPLAY=$D WINEPREFIX=$PREFIX DXVK_LOG_LEVEL=info timeout $TIMEOUT_S '$WINE' GTR2.exe -trace=100 > '$EV/launch.stdout' 2>&1" >/dev/null 2>&1 &
+LAUNCH_PID=$!
+say "launcher pid=$LAUNCH_PID pgid=$LAUNCH_PID"
+cleanup_launch() {
+  if [ "$LAUNCH_PRESERVE" != 1 ] && kill -0 "$LAUNCH_PID" 2>/dev/null; then
+    kill -TERM -- "-$LAUNCH_PID" 2>/dev/null || true
+    wait "$LAUNCH_PID" 2>/dev/null || true
+  fi
+}
+trap cleanup_launch EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # poll until the menu renders (a single shot at a fixed t can catch a still-black screen);
 # 20 x 4 s = 80 s — a FRESH prefix adds wineboot's inline init on the first wine call
 VERDICT=OTHER; WID=""; CRASH=0; GAME=0; COLORS=0; SHOT="$EV/launch_screen.png"
 for _ in $(seq 1 20); do
   sleep 4
+  LAUNCH_STAT=$(ps -o stat= -p "$LAUNCH_PID" 2>/dev/null | tr -d '[:space:]' || true)
+  if [ -z "$LAUNCH_STAT" ] || [[ "$LAUNCH_STAT" == Z* ]]; then
+    say "launcher pid=$LAUNCH_PID exited before menu detection"
+    break
+  fi
   XD="${TMPDIR:-/tmp}/open-gtr2/xdotool/usr"
   WID=$(timeout 10 env DISPLAY="$D" LD_LIBRARY_PATH="$XD/lib64" "$XD/bin/xdotool" search --name "GTR2 Configuration" 2>/dev/null | head -1 || true)
   CRASH=$(timeout 5 xwininfo -root -tree -display "$D" 2>/dev/null | grep -c "crashed" || true)
@@ -108,8 +132,13 @@ if [ -n "$WID" ]; then VERDICT=CONFIG; elif [ "$CRASH" -gt 0 ]; then VERDICT=CRA
 elif [ "$GAME" -gt 0 ] && [ "$COLORS" -gt 2000 ]; then VERDICT=MENU; fi
 say "VERDICT=$VERDICT (gtr2_windows=$GAME crash_dialog=$CRASH config_dialog=${WID:-none} colors=$COLORS)"
 
-if [ "$KEEP" -eq 0 ]; then
-  pkill -u "$UID" -x GTR2.exe 2>/dev/null; pkill -u "$UID" -x GTR2Config.exe 2>/dev/null
+if [ "$KEEP" = 1 ] && [ "$VERDICT" = MENU ] && [ "$WAIT_EXIT" = 0 ]; then
+  LAUNCH_PRESERVE=1
+  say "keeping game attached to display $D (launcher pid=$LAUNCH_PID); caller owns lifecycle"
+elif [ "$WAIT_EXIT" = 1 ] && [ "$VERDICT" = MENU ]; then
+  say "waiting for GTR2 exit (launcher pid=$LAUNCH_PID)"
+  if wait "$LAUNCH_PID"; then LAUNCH_RC=0; else LAUNCH_RC=$?; fi
+  say "GTR2 launcher exited rc=$LAUNCH_RC"
 fi
 say "evidence: $EV/launch.stdout + $SHOT"
 [ "$VERDICT" = MENU ] && exit 0 || exit 1

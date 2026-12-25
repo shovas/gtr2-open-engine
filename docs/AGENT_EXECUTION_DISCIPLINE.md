@@ -267,6 +267,14 @@ the clock:
   lines to confirm it *started* correctly (`cases=145`, no instant error), then end the turn with a
   one-line status. The completion message is what brings the result back — that is the design, not an
   interruption.
+- **Keep the tracked process attached.** For Wine game runs, use `scripts/runtime_with_lock.sh OWNER
+  PURPOSE -- COMMAND ...` so the runtime lock is acquired atomically and removed by an EXIT trap.
+  The command must remain attached until its game process exits. `scripts/original_gtr2_launch.sh
+  --keep` intentionally returns at the menu while GTR2 remains alive; use `--keep --wait-exit` when
+  the caller needs a reliable completion notification (or omit `--keep` to clean up the owned
+  launch group at the verdict). Never use a broad `pkill -x` cleanup for unrelated user processes.
+  Before `import -window "$WID"`, verify `$WID` is nonempty and wrap the capture in `timeout`—an
+  empty window ID can leave ImageMagick blocked indefinitely while the game has already exited.
 - **Never poll, never foreground-sleep to pass time.** Repeated "is it done yet" checks burn turns and
   still mislead: they cannot tell *still running* from *finished but prints at the end*. `sleep` is
   only for a **bounded readiness loop inside one command** (e.g. poll `xdpyinfo` for up to 5 s after
