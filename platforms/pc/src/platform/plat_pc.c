@@ -372,12 +372,36 @@ uint32_t plat_tick_ms(void) {
 }
 
 /* The telemetry map (rf_shared.h): a pagefile-backed named section, kept open for the process's
-   life so the block outlives each fill the way the original plugin's mapping does. */
+   life so the block outlives each fill the way the original plugin's mapping does. Also mirrors to
+   <port_dir>/rfmap.bin (file-backed) so native tools can mmap the same struct. */
 void *plat_telem_map(const char *name, size_t bytes) {
     static HANDLE s_telem;
+    static HANDLE s_telem_file;
+    static HANDLE s_telem_filemap;
     if (!s_telem) {
         s_telem = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, (DWORD)bytes, name);
         if (!s_telem) return NULL;
+    }
+    if (!s_telem_filemap) {
+        char path[1024];
+        snprintf(path, sizeof(path), "%s/rfmap.bin", plat_port_dir());
+        s_telem_file = CreateFileA(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+                                   OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (s_telem_file != INVALID_HANDLE_VALUE) {
+            DWORD lo = (DWORD)bytes, hi = 0;
+            SetFilePointer(s_telem_file, lo, (LONG *)&hi, FILE_BEGIN);
+            SetEndOfFile(s_telem_file);
+            s_telem_filemap = CreateFileMappingA(s_telem_file, NULL, PAGE_READWRITE, 0, (DWORD)bytes, NULL);
+        } else {
+            s_telem_file = NULL;
+        }
+    }
+    if (s_telem_filemap) {
+        void *fp = MapViewOfFile(s_telem_filemap, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
+        if (fp) {
+            (void)MapViewOfFile(s_telem, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
+            return fp;
+        }
     }
     void *p = MapViewOfFile(s_telem, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
     return p;   /* NULL on failure; the caller skips fills */
