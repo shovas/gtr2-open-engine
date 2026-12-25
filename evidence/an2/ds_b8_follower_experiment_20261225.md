@@ -92,3 +92,33 @@ steering authority is sufficient: the deceleration candidates are uncalibrated a
 test follower is already late relative to the recorded path. Do not apply a speed-envelope
 change until the pending wheel-angle/input diagnostic is captured. Raw summary:
 `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_profile_speed_envelope_20261225/summary.txt`.
+
+## Committed-source steering diagnostic (source `3a14bec`)
+`scripts/build_pc_linux.sh --mode normal` passed, then Brno T41Sector ran with
+`dsfollow=1`, diagnostic fields enabled, and `quitafter=40`. Renderer observed in the engine
+log: NVIDIA GeForce GTX 1060, Vulkan 1.4.312, driver 580.196.11. The fresh output is
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_diag_3a14bec_20261225/`
+(`source_commit.txt`, `build.log`, `meta.txt`, `log.txt`, `stdout.txt`).
+
+**Heading basis is confirmed for this committed run:** the first diagnostic line reports
+`psi=0.789`, `path=0.791`, `path_err=0.002`; on the straight at t=12.37, `psi=1.563`,
+`path=1.569`, `path_err=0.006`.
+Thus body forward heading and increasing-Pos tangent agree on the opening straight, while
+the raw `.ds Ori[1]` is about π opposite as described above.
+
+At the turn the controller nearly saturates: at t=22.45, idx=177, speed=40.56 m/s,
+curve limit=40.21 m/s, lateral error=19.53 m, path-heading error=0.148 rad, and target
+bearing=1.340 rad. Desired wheel angle is 0.256 rad, normalized command 0.979, previous
+command 1.000, measured front angle 0.239 rad, static lock 0.262 rad, measured input-to-wheel
+ratio 0.239 rad. Across the turn, measured ratio is about 0.239–0.256 rad versus the static
+0.262. This is ~9% less at the saturated point, but it does not alone establish the root cause.
+The car later recovers near the line (t=30.57, idx=199, lat=0.15 m) and reaches idx=237/275
+by t=38.72, 202.1 m from goal. `quitafter=40` ends with **no evaluator verdict**.
+
+This run progresses farther than the earlier `477617a` reproduction (which stalled at
+idx=201), despite no controller change; do not infer a code improvement from that difference.
+Default frame-clock runs may group different numbers of physics steps per rendered frame,
+while `ds_test_follow_input()` updates once per frame. The next repeat should add `steps=1`
+(documented fixed one-step-per-frame mode; `game/main_perf.c:260,374–381`) to reduce that
+confound. It will run slower in wall time under Wine; use a larger bounded timeout. No
+steering or speed-policy change is justified before that fixed-step repeat.
