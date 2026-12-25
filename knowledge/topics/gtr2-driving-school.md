@@ -30,27 +30,30 @@ School support as a finished player mode.
 
 ## Controller experiments and limits
 
-- The committed test-only pure-pursuit follower (`source 477617a`) tracks the opening straight
-  but loses the high-speed turn and stalls at idx=201/275 at t=38.75 s (3.38 m/s,
-  -14.18 m lateral), with no evaluator verdict before `quitafter=40`. This is a controller
-  failure, not a pass/fail evaluator result. Earlier unpinned working-tree output reached the
-  endpoint and printed FAIL; do not treat it as current-source evidence.
-- Diagnostic instrumentation (`54fc481`) logs body/path headings, target bearing, desired wheel
-  angle, prior normalized input, measured front-wheel angles and their ratio. It builds, but no
-  current-source diagnostic run has been captured yet. On the prior WIP log, raw lesson `Ori`
-  yaw and path tangent differ by about π, while the reported body forward heading matched the
-  path tangent; confirm with the current-source diagnostic before changing steering sign.
+- The committed test-only pure-pursuit follower loses the high-speed turn. Three fixed-step
+  diagnostic runs (`4d63b37`, `83764e8`, `0e6d5a6`) reproduce the stall at idx=200/275,
+  lat=-10.54 m, speed=4.51 m/s, with no evaluator verdict. `steps=1` does not fix it, so
+  frame-step scheduling is no longer the leading explanation. Evidence:
+  `evidence/an2/ds_b8_follower_experiment_20261225.md`.
+- At idx=177, desired wheel angle is 0.256 rad, prior input is 1.0 and measured front angle is
+  0.239 rad; a later sample measures 0.263 rad/input. The 0.239 sample alone does not prove a
+  fixed steering-authority deficit. At idx=187, path-heading error is -2.454 rad and target
+  bearing is -1.085 rad. Path-heading error is local path tangent minus body yaw; it is not the
+  target bearing, and neither value alone proves the target is behind the car.
 - Offline profile analysis applies the existing 8 m/s² local curvature cap and hypothetical
   backward envelopes. A 6 m/s² candidate gives 51.66 m/s at idx=126 and 41.91 m/s at idx=145,
-  versus recorded path speeds 64.28 and 46.44 m/s. These decelerations are uncalibrated; the
-  follower is already late, so do not adopt the envelope until steering authority is measured.
-  Summary: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_profile_speed_envelope_20261225/`.
+  versus recorded speeds 64.28 and 46.44 m/s. These decelerations are uncalibrated; do not adopt
+  the envelope until target selection and steering response are understood. Summary:
+  `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_profile_speed_envelope_20261225/`.
 
 ## Next discriminator
 
-After confirming no other GTR2 process owns the shared runtime slot, run the current diagnostic
-from a **fresh output directory**. Compare requested angle, actual left/right front-wheel angles
-and measured input-to-wheel ratio against the static lock; verify path-heading sign on the
-straight. Then choose one branch: adjust steering only if authority is insufficient, or test a
-measured braking-speed envelope if steering is adequate. The lesson mode stays experimental
-until an original-comparable player ATTEMPT produces a validated result and returns to the UI.
+The worker plan is in `docs/MISSION.md` and `docs/WORKER_UNBLOCK_BLUEPRINTS.md`: instrument
+target geometry/progress first (body-frame longitudinal/lateral position, target distance,
+nearest/target indices and sample-time lag around idx=160–205), replay a fixed-step baseline,
+then change only lookahead/target selection. Pair requested input with wheel-angle and yaw
+response before changing steering; consider speed planning only after those are understood.
+The classical Pure Pursuit report describes the lookahead tradeoff and notes that geometric
+Pure Pursuit does not model actuator capability ([Coulter, CMU-RI-TR-92](https://publications.ri.cmu.edu/implementation-of-the-pure-pursuit-path-tracking-algorithm)).
+The lesson mode stays experimental until an original-comparable player ATTEMPT produces a
+validated result and returns to the UI.

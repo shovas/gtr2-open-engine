@@ -1,5 +1,15 @@
 # Knowledge Changelog
 
+## 2026-12-25 10:05:00 -0500
+
+- Updated the B8 plan and Driving School topic from three reproducible fixed-step follower
+  failures. The `steps=1` repeat removed frame-step scheduling as the leading cause, while the
+  measurements still do not establish a fixed steering deficit. Corrected the interpretation
+  that large path-heading error proves a target-behind error; the next diagnostic separates
+  target geometry/progress from path heading, then changes one controller variable
+  (`docs/MISSION.md`, `docs/WORKER_UNBLOCK_BLUEPRINTS.md`,
+  `knowledge/topics/gtr2-driving-school.md`).
+
 ## 2026-12-25 09:16:09 -0500
 
 - Indexed the existing `padline` pure-pursuit test driver and its measured wheel-lock method as
