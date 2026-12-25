@@ -371,40 +371,72 @@ uint32_t plat_tick_ms(void) {
     return (uint32_t)GetTickCount();
 }
 
-/* The telemetry map (rf_shared.h): a pagefile-backed named section, kept open for the process's
-   life so the block outlives each fill the way the original plugin's mapping does. Also mirrors to
-   <port_dir>/rfmap.bin (file-backed) so native tools can mmap the same struct. */
+/* The telemetry map (rf_shared.h): a named section kept open for the process's life so the block
+   outlives each fill the way the original plugin's mapping does. When OPENGTR2_TELEMAP_FILE is
+   set, the same named section is backed by that file (sized to `bytes`) so both Wine readers
+   opening `name` ($rFactorShared$) and native Linux tools mmap'ing the file see the same live
+   memory; if unset or file setup fails, falls back cleanly to a pagefile-backed named section. */
+static HANDLE g_telem_file = INVALID_HANDLE_VALUE;
+static HANDLE g_telem_map;
+static void *g_telem_view;
+static int g_telem_tried;
+
+static void telem_map_close(void) {
+    if (g_telem_view) { UnmapViewOfFile(g_telem_view); g_telem_view = NULL; }
+    if (g_telem_map) { CloseHandle(g_telem_map); g_telem_map = NULL; }
+    if (g_telem_file != INVALID_HANDLE_VALUE) { CloseHandle(g_telem_file); g_telem_file = INVALID_HANDLE_VALUE; }
+}
+
+static HANDLE telem_open_backing_file(const char *env_path, size_t bytes) {
+    char win_path[1024];
+    HANDLE hf;
+    LARGE_INTEGER li;
+    if (!env_path || !env_path[0]) return INVALID_HANDLE_VALUE;
+    if (env_path[0] == '/' && env_path[1] != '/')
+        snprintf(win_path, sizeof(win_path), "Z:%s", env_path);
+    else
+        snprintf(win_path, sizeof(win_path), "%s", env_path);
+    hf = CreateFileA(win_path, GENERIC_READ | GENERIC_WRITE,
+                     FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                     OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (hf == INVALID_HANDLE_VALUE) return INVALID_HANDLE_VALUE;
+    li.QuadPart = (LONGLONG)bytes;
+    if (!SetFilePointerEx(hf, li, NULL, FILE_BEGIN) || !SetEndOfFile(hf)) {
+        CloseHandle(hf);
+        return INVALID_HANDLE_VALUE;
+    }
+    return hf;
+}
+
 void *plat_telem_map(const char *name, size_t bytes) {
-    static HANDLE s_telem;
-    static HANDLE s_telem_file;
-    static HANDLE s_telem_filemap;
-    if (!s_telem) {
-        s_telem = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, (DWORD)bytes, name);
-        if (!s_telem) return NULL;
-    }
-    if (!s_telem_filemap) {
-        char path[1024];
-        snprintf(path, sizeof(path), "%s/rfmap.bin", plat_port_dir());
-        s_telem_file = CreateFileA(path, GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
-                                   OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-        if (s_telem_file != INVALID_HANDLE_VALUE) {
-            DWORD lo = (DWORD)bytes, hi = 0;
-            SetFilePointer(s_telem_file, lo, (LONG *)&hi, FILE_BEGIN);
-            SetEndOfFile(s_telem_file);
-            s_telem_filemap = CreateFileMappingA(s_telem_file, NULL, PAGE_READWRITE, 0, (DWORD)bytes, NULL);
-        } else {
-            s_telem_file = NULL;
+    DWORD hi, lo;
+    const char *env_path;
+    if (g_telem_view) return g_telem_view;
+    if (g_telem_tried || !name || !bytes) return NULL;
+    g_telem_tried = 1;
+    hi = (DWORD)((uint64_t)bytes >> 32);
+    lo = (DWORD)(bytes & 0xffffffffu);
+    env_path = getenv("OPENGTR2_TELEMAP_FILE");
+    if (env_path && env_path[0]) {
+        g_telem_file = telem_open_backing_file(env_path, bytes);
+        if (g_telem_file != INVALID_HANDLE_VALUE) {
+            g_telem_map = CreateFileMappingA(g_telem_file, NULL, PAGE_READWRITE, hi, lo, name);
+            if (!g_telem_map) {
+                CloseHandle(g_telem_file);
+                g_telem_file = INVALID_HANDLE_VALUE;
+            }
         }
     }
-    if (s_telem_filemap) {
-        void *fp = MapViewOfFile(s_telem_filemap, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
-        if (fp) {
-            (void)MapViewOfFile(s_telem, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
-            return fp;
-        }
+    if (!g_telem_map) {
+        g_telem_map = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, hi, lo, name);
+        if (!g_telem_map) return NULL;
     }
-    void *p = MapViewOfFile(s_telem, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
-    return p;   /* NULL on failure; the caller skips fills */
+    g_telem_view = MapViewOfFile(g_telem_map, FILE_MAP_ALL_ACCESS, 0, 0, bytes);
+    if (!g_telem_view) {
+        telem_map_close();
+        return NULL;
+    }
+    return g_telem_view;   /* NULL on failure; the caller skips fills */
 }
 
 /* A test run (an autotest.txt in the port's folder): TestVolume, and no single instance (the tests run several copies of
@@ -597,6 +629,7 @@ void plat_exit(void) {
     SDL_Quit();
     timeEndPeriod(1);
     /* OSMan::Exit: the single instance's mutex given back. */
+    telem_map_close();
     if (g_instance) CloseHandle(g_instance);
     ExitProcess(0);
 }

@@ -55,13 +55,14 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
 - **Reader validation criteria** (defined before the first validated run):
   known track anchor; stationary baseline (idle rpm, 0 speed); monotonic 0–100 with in-range
   rpm/gear/throttle; 47 columns per row; `vehicleName` recorded and compared to the selected car.
-- **Port side (next):** `game/rfmap.c` + `plat_telem_map()` (`game/plat.h`, PC impl in
-  `platforms/pc/src/platform/plat_pc.c` — the game code stays platform-clean; check_build
-  compiles `game/*.c` as Linux C) + the `rfmap` autotest word; hooks beside `race_test_carlog_frame`
-  in `game/main_drive.c`. State sources: `phys_body` (pose/vel), `phys_probe` (rpm, gear, fuel L,
-  wheel rotation/load/defl, tread temps, brake temps, pressures, slip), `race_hud_car` (session,
-  laps, lap_dist, dents, fuel_frac), `g_clock`/`g_track_name`/`g_session`/`g_lap`,
-  `g_throttle_in`/`g_brake_in`/`g_steer_input`, AI via `ai_count`/`car_ai_pose`/`ai_timing`/`ai_driver`.
+- **Port side (implemented — `game/rfmap.c`, `plat_telem_map()` in `platforms/pc/src/platform/plat_pc.c`):**
+  The `rfmap` autotest word fills the exact 39,647-byte v2 `rfShared` block once per frame.
+  When **`OPENGTR2_TELEMAP_FILE`** is set in the environment (Win32 `Z:\...` or POSIX `/...` path),
+  `plat_telem_map()` backs the **same** `$rFactorShared$` named section with that file (sized to
+  39,647 bytes, cached once, unmapped/closed at `plat_exit()`), so Wine readers (`tools/telemread.exe`)
+  and native Linux `mmap()` readers observe live changing telemetry simultaneously. When unset or
+  invalid, it falls back cleanly to a pagefile-backed `$rFactorShared$` named mapping with no file
+  created (`evidence/telemetry/ap1_file_backed_telemap_20261224.md`).
 
 ## Open questions
 
