@@ -21,3 +21,9 @@ No code fix landed. Mapping frames count is clear (+24), but sequence/rest-frame
 type/rate layout is not proven across the corpus; a guessed identity-seq fallback could
 mis-animate 1251 existing materials. Needs a proper GMT2 anim-block layout map before
 implementation.
+
+## Follow-up (same session): +24 is not frame count
+Further scan showed 1251 4Imol materials with u32@+24 > 1 (e.g. WALLGREEN01.DDS=9, ARMCOGREEN.DDS=4)
+but no corresponding numbered texture files in the archive and no obvious animation semantics; also
+STLITE's u32@+24==3 coincides with 3 frames but may be unrelated. Therefore u32@+24 cannot be treated
+as animation frame count. GMT2 animation sequence/rate field positions remain unmapped (no safe fix).
