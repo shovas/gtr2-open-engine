@@ -345,6 +345,7 @@ while [ $# -gt 0 ]; do
     --n) N="$2"; shift 2;;
     --start) START="$2"; shift 2;;
     --force) FORCE=1; shift;;
+    --wet) export ORIG_WEATHER="${ORIG_WEATHER:-2}"; export ORIG_RAIN_AMOUNT="${ORIG_RAIN_AMOUNT:-0.7}"; shift;;
     --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
     --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0) | corner (T17) | fixedgear (T22, analysis-only)
