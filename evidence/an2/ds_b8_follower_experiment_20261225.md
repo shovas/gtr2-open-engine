@@ -238,6 +238,60 @@ while holding speed envelope, steering sign, gear policy, and fixed-step mode co
 Compare measured wheel angle and yaw response. If the target remains forward and the turn
 still fails, test whether the measured front angle reaches the requested command at matched
 speed/curvature. If it does, test the 6 m/s² speed envelope. Keep the follower test-only.
+## Current-source target-geometry diagnostic (source `839872d`)
+The instrumented current source (commit `839872d85024da9e4fde658a573d1207e81bf3aa`) completed
+a fixed-step run (`steps=1`, `quitafter=55`) with renderer NVIDIA GeForce GTX 1060, Vulkan
+1.4.312, driver 580.196.11. Output:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_target_geometry39_839872d_20261225/`
+(`source_commit.txt`, `stdout.txt`).
+
+**Heading basis is confirmed in the current source.** At start, `psi=0.789`, `path=0.791`,
+`path_err=0.002`; on the straight at t=12.37, `psi=1.563`, `path=1.569`,
+`path_err=0.006`. The raw `.ds Ori[1]` remains about π opposite; body forward heading and
+the increasing-Pos tangent agree in the current diagnostic.
+
+**Turn and overshoot geometry:**
+- t=22.17, idx=164: target distance=18.44 m, target_long=14.05 m, target_lat=11.93 m;
+  target_time=15.89 s, current_time=22.17 s, target_lag=0.33 s; lat=11.93 m,
+  path_err=0.025, bearing=0.704; desired angle=0.187, prior input=0.684, measured front
+  angle=0.163, measured ratio=0.238.
+- t=24.18, idx=179: target distance=21.01 m, target_long=4.22 m, target_lat=20.59 m;
+  target_time=17.34 s, current_time=24.17 s, target_lag=0.11 s; lat=20.59 m,
+  path_err=0.139, bearing=1.369; desired angle=0.247, prior input=0.934, measured front
+  angle=0.224, measured ratio=0.240.
+- t=26.20, idx=187: target distance=20.14 m, target_long=9.40 m, target_lat=-17.81 m;
+  target_time=18.24 s, current_time=26.18 s, target_lag=0.11 s; lat=-17.81 m,
+  path_err=-2.454, bearing=-1.085; desired angle=-0.233, prior input=-0.830, measured
+  front angle=-0.218, measured ratio=0.263.
+- t=30.23, idx=196: target distance=11.93 m, target_long=6.12 m, target_lat=-10.24 m;
+  target_time=19.23 s, current_time=30.22 s, target_lag=0.13 s; path_err=-2.072,
+  bearing=-1.032; desired angle=-0.371, prior input=-1.000, measured front angle=-0.269,
+  measured ratio=0.269.
+
+**Target geometry conclusion:** The target remains forward (`target_long > 0`) at every
+turn/overshoot sample, including when target bearing becomes negative. Thus the current
+radial-lookahead target selection is not targeting a point behind the car. The target lag is
+about 0.11–0.33 s, so the follower is also commanding a point slightly ahead in path time,
+but not enough to explain the ~20 m cross-track error. The large `path_err` values are path
+tangent minus body yaw; they describe how far the car's heading differs from the path
+tangent, not whether the target is behind.
+
+**Steering authority conclusion:** At t=22.17, desired angle is 0.187 rad, prior input is
+0.684, measured front angle is 0.163 (ratio 0.238). At t=24.18, desired angle is 0.247 rad,
+prior input is 0.934, measured front angle is 0.224 (ratio 0.240). The controller commands
+full input, but the measured front angle remains below the static 0.262-rad setting. A later
+sample measures 0.263 rad per unit input. This is consistent with a command-to-wheel lag or
+dynamic response issue, not yet a demonstrated static steering shortfall.
+
+**Result:** The run ends at idx=200/275, lat=-10.54 m, speed=4.51 m/s, target speed 49.21,
+399.5 m from goal, with no evaluator verdict. `quitafter=55` ends the run before the
+endpoint. The follower remains in the turn/overshoot region and does not recover.
+
+**Next controlled discriminator:** Reduce the turn-entry target distance (or target index)
+while holding speed envelope, steering sign, gear policy, and fixed-step mode constant.
+Compare measured wheel angle and yaw response. If the target remains forward and the turn
+still fails, test whether the measured front angle reaches the requested command at matched
+speed/curvature. If it does, test the 6 m/s² speed envelope. Keep the follower test-only.
 ## Repeated baseline with fixed frame step (source `0e6d5a6`)
 The diagnostic run was repeated at source `0e6d5a6b2af9cd2ec8cb41301a7436ce10b78c49` with
 `steps=1`, `quitafter=55`, and the same diagnostic fields. It ends at idx=200/275, lat=-10.54 m,
