@@ -437,11 +437,39 @@ void ds_test_follow_mode(int mode) {
     if (g_test_follow_mode) ds_log("ds: autotest follower enabled mode=%d", g_test_follow_mode);
 }
 
+static float ds_path_speed_limit(int index) {
+    int b, c;
+    float ax, az, bx, bz, cx, cz, h1, h2, dh, dist, curvature, limit;
+    if (index < 0 || index >= g_lesson.sample_count) return 1000.0f;
+    b = index + 3;
+    c = index + 9;
+    if (b >= g_lesson.sample_count) b = g_lesson.sample_count - 1;
+    if (c >= g_lesson.sample_count) c = g_lesson.sample_count - 1;
+    ax = g_lesson.samples[index].pos[0]; az = g_lesson.samples[index].pos[2];
+    bx = g_lesson.samples[b].pos[0]; bz = g_lesson.samples[b].pos[2];
+    cx = g_lesson.samples[c].pos[0]; cz = g_lesson.samples[c].pos[2];
+    h1 = atan2f(bx - ax, bz - az);
+    h2 = atan2f(cx - bx, cz - bz);
+    dh = h2 - h1;
+    while (dh > 3.14159265f) dh -= 6.2831853f;
+    while (dh < -3.14159265f) dh += 6.2831853f;
+    dist = sqrtf((cx - ax) * (cx - ax) + (cz - az) * (cz - az));
+    if (dist < 0.1f) return 1000.0f;
+    curvature = fabsf(dh) / dist;
+    if (curvature < 0.0001f) return 1000.0f;
+    /* Autotest guidance only: cap lateral demand at about 8.0 m/s^2 for this simple
+       follower, not a simulation/tyre parameter. */
+    limit = sqrtf(8.0f / curvature);
+    return limit > 1000.0f ? 1000.0f : limit;
+}
+
 void ds_test_follow_input(struct RaceInput *in) {
     const DsSample *cur, *target;
-    float pos[3], rot[9], vel[3], speed, psi, desired, err, throttle, brake, target_speed;
+    float pos[3], rot[9], vel[3], speed, psi, throttle, brake, target_speed, curve_limit;
+    float lookahead, lateral, longitudinal, distance2, wheelbase, lock_rad, steer_angle;
+    float wheel_steer[4], wheel_roll[4], wheel_offset[4][3];
     int i, k;
-    char line[192];
+    char line[256];
     if (!in || !g_test_follow_mode || !g_status.active || g_status.mode != DS_MODE_ATTEMPT ||
         !g_pose_started || g_status.completed || g_status.failed || g_lesson.sample_count <= 0)
         return;
@@ -453,23 +481,43 @@ void ds_test_follow_input(struct RaceInput *in) {
     if (i >= g_lesson.sample_count) i = g_lesson.sample_count - 1;
     cur = &g_lesson.samples[i];
     target = cur;
+    lookahead = 6.0f + speed * 0.30f;
+    if (lookahead < 8.0f) lookahead = 8.0f;
+    if (lookahead > 22.0f) lookahead = 22.0f;
     for (k = i + 1; k < g_lesson.sample_count; k++) {
         target = &g_lesson.samples[k];
-        if (target->time >= cur->time + 0.60f) break;
+        float dx = target->pos[0] - pos[0], dz = target->pos[2] - pos[2];
+        if (dx * dx + dz * dz >= lookahead * lookahead) break;
     }
-    /* phys_body's psi (atan2(-rot[6],-rot[8])) is the forward-velocity heading;
-       the .ds Pos samples are traversed in increasing Time, so target-current is forward. */
-    desired = atan2f(target->pos[0] - pos[0], target->pos[2] - pos[2]);
-    err = desired - psi;
-    while (err > 3.14159265f) err -= 6.2831853f;
-    while (err < -3.14159265f) err += 6.2831853f;
+    /* Pure-pursuit curvature in the car's frame (blueprint B8): the nose is the body's -z axis,
+       psi is the forward-velocity heading, and the wheelbase/SteerLock normalize curvature to input. */
+    {
+        float dx = target->pos[0] - pos[0], dz = target->pos[2] - pos[2];
+        float sn = sinf(psi), cs = cosf(psi);
+        lateral = dx * cs - dz * sn;
+        longitudinal = dx * sn + dz * cs;
+        distance2 = lateral * lateral + longitudinal * longitudinal;
+    }
+    phys_wheels(wheel_steer, wheel_roll, wheel_offset);
+    wheelbase = fabsf(0.5f * (wheel_offset[0][2] + wheel_offset[1][2] -
+                               wheel_offset[2][2] - wheel_offset[3][2]));
+    if (wheelbase < 1.5f || wheelbase > 5.0f) wheelbase = 2.7f;
+    {
+        const PhysSetting *sl = phys_setting_find("CONTROLS.SteerLock");
+        lock_rad = sl ? phys_setting_value(sl) * 0.01745329252f : 0.261799388f;
+        if (lock_rad < 0.05f || lock_rad > 1.2f) lock_rad = 0.261799388f;
+    }
+    steer_angle = distance2 > 0.01f ? atanf(2.0f * wheelbase * lateral / distance2) : 0.0f;
     in->forced = 1;
-    in->steer = 3.5f * err;
-    if (in->steer > 0.7f) in->steer = 0.7f;
-    if (in->steer < -0.7f) in->steer = -0.7f;
+    in->steer = steer_angle / lock_rad;
+    if (in->steer > 1.0f) in->steer = 1.0f;
+    if (in->steer < -1.0f) in->steer = -1.0f;
     throttle = target->throttle;
     brake = target->brake;
-    target_speed = target->speed * (g_test_follow_mode == 2 ? 0.55f : 1.0f);
+    curve_limit = ds_path_speed_limit(i);
+    target_speed = target->speed;
+    if (target_speed > curve_limit) target_speed = curve_limit;
+    if (g_test_follow_mode == 2) target_speed *= 0.55f;
     if (g_test_follow_mode == 2) {
         throttle *= 0.55f;
     } else {
@@ -496,9 +544,9 @@ void ds_test_follow_input(struct RaceInput *in) {
     if (cur->gear > 0 && phys_gear() != cur->gear) in->select_gear = cur->gear;
     if (g_status.elapsed >= g_next_follow_log) {
         snprintf(line, sizeof(line),
-                 "dsfollow: mode=%d idx=%d target=%d pos=(%.2f,%.2f) yaw=%.3f desired=%.3f speed=%.2f target_speed=%.2f gear=%d steer=%.3f thr=%.2f brk=%.2f",
-                 g_test_follow_mode, i, (int)(target - g_lesson.samples), pos[0], pos[2], psi, desired,
-                 speed, target_speed, phys_gear(), in->steer, in->throttle, in->brake);
+                 "dsfollow: mode=%d idx=%d target=%d speed=%.2f target_speed=%.2f curve_limit=%.2f lookahead=%.1f lat=%.2f wheelbase=%.2f lock=%.2f gear=%d steer=%.3f thr=%.2f brk=%.2f",
+                 g_test_follow_mode, i, (int)(target - g_lesson.samples), speed, target_speed, curve_limit,
+                 lookahead, lateral, wheelbase, lock_rad, phys_gear(), in->steer, in->throttle, in->brake);
         ds_log("%s", line);
         g_next_follow_log = g_status.elapsed + 2.0f;
     }

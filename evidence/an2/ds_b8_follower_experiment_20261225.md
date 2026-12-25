@@ -11,3 +11,9 @@ Added autotest `dsfollow=1` / `dsfollow=slow` option. ATTEMPT follower uses .ds 
 
 ## Checks
 Build normal PASS; `ci_preflight --mode quick` PASS; RF1 quick smoke PASS (`toban_form06`, crash-track=0, nan-pose=0).
+
+## Follow-up pure-pursuit/steering diagnostic (B8)
+- Added speed-scaled geometric lookahead, wheelbase/SteerLock normalization, and a test-only curvature speed cap (~8 m/s^2); this was the next bounded approach from B8 plan.
+- Pure pursuit with the initial sign stayed near line through sample ~149 but lost the high-speed turn and completed late: Brno T41Sector run `ds_b8_follow_curve_20261225` reached idx 273/275 at sim t=38.85 s vs instructor 26.22 s, 12.63 s late => evaluator `FAIL` (tolerance 1.00 s). Peak lateral error ~25 m around idx180-198; later recovered to -0.03 m near finish. This is a real controlled failure result, not a pass.
+- A sign-inverted discriminator (`ds_b8_pure_pursuit_sign_20261225`) failed earlier: at sim t=8.25 s stayed idx12 and nearly stopped; therefore same-sign steering is correct for the current vehicle-frame convention. Reverted the inverted sign.
+- Current follower remains test-only; no pass arm. Need refine speed/curvature tracking and verify a success arm; do not mark B8 supported. HUD feedback is visible but no 3D ghost path rendered.
