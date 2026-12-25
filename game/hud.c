@@ -7,6 +7,7 @@
 
 #include "ai.h"
 #include "display.h"
+#include "drivingschool.h"
 #include "fsutil.h"
 #include "glview.h"
 #include "image.h"
@@ -1962,6 +1963,29 @@ static float gtr2_text(const HudFont *f, float x, float y, unsigned color, float
 static float gtr2_nx(float v, float sw) { return v * sw / 1024.0f; }
 static float gtr2_ny(float v, float sh) { return v * sh / 1024.0f; }
 
+/* Driving School attempt feedback (B8), separate from the baked MoTeC sheet. */
+static void gtr2_drivingschool_overlay(float sw, float sh) {
+    const DsLesson *lesson = ds_current();
+    const DsStatus *status = ds_status();
+    char title[128], progress[128];
+    unsigned color;
+    float x, y, w, lh;
+    if (!lesson || !status || !status->active) return;
+    x = gtr2_nx(12, sw);
+    y = gtr2_ny(180, sh);
+    w = gtr2_nx(500, sw);
+    lh = gtr2_ny(22, sh);
+    gtr2_cluster(x, y, w, lh, 2);
+    snprintf(title, sizeof(title), "DRIVING SCHOOL  %.72s", lesson->title);
+    snprintf(progress, sizeof(progress), "TIME %.1fs  GHOST %.1fs  LAT %+.1fm  END %.1fm",
+             status->elapsed, status->ghost_time, status->lat_err, status->dist_to_end);
+    color = status->completed ? (status->failed ? RGBA8(255, 70, 60, 255) : RGBA8(70, 240, 110, 255))
+                              : RGBA8(255, 220, 0, 255);
+    gtr2_text(&g_gtr2.font_s, x + 8.0f, y + 3.0f, RGBA8(240, 240, 240, 255), 1.0f, title, 0);
+    gtr2_text(&g_gtr2.font_s, x + 8.0f, y + lh, color, 1.0f,
+              status->completed ? status->verdict : progress, 0);
+}
+
 static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {
     const unsigned o = RGBA8(255, 150, 0, 255), wh = RGBA8(230, 230, 230, 255);
     const unsigned dim = RGBA8(110, 110, 110, 255), yel = RGBA8(255, 220, 0, 255), red = RGBA8(255, 60, 60, 255);
@@ -2240,6 +2264,7 @@ void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float 
                 }
             }
         }
+        gtr2_drivingschool_overlay(screen_w, screen_h);
         return;
     }
     if (zone_w != screen_w || zone_h != screen_h) {
@@ -2316,4 +2341,5 @@ void hud_frame(const HudInput *in, float dt, int visible, float screen_w, float 
             }
         }
     }
+    gtr2_drivingschool_overlay(screen_w, screen_h);
 }

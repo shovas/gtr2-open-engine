@@ -35,6 +35,7 @@ static int g_scanned;
 static int g_pick;
 static DsLesson g_lesson;
 static DsStatus g_status;
+static int g_pose_started;
 static uint32_t g_last_ms;
 static float g_next_log_t;
 
@@ -324,6 +325,7 @@ void ds_stop(void) {
     free(g_lesson.samples);
     memset(&g_lesson, 0, sizeof(g_lesson));
     memset(&g_status, 0, sizeof(g_status));
+    g_pose_started = 0;
     g_last_ms = 0;
     g_next_log_t = 0.0f;
 }
@@ -401,6 +403,17 @@ void ds_frame_tick(void) {
     uint32_t now;
     if (!g_status.active || !race_active() || !race_driving()) return;
     now = plat_tick_ms();
+    if (!g_pose_started && g_status.mode == DS_MODE_ATTEMPT && g_lesson.sample_count > 0) {
+        const DsSample *first = &g_lesson.samples[0];
+        race_test_put(first->pos, first->ori[1]);
+        phys_set_forward_speed(first->speed > 0.0f ? first->speed : g_lesson.start_speed);
+        g_pose_started = 1;
+        g_last_ms = now;
+        ds_log("ds: attempt start pose initialized at (%.2f %.2f %.2f), yaw=%.4f, speed=%.2f",
+               first->pos[0], first->pos[1], first->pos[2], first->ori[1],
+               first->speed > 0.0f ? first->speed : g_lesson.start_speed);
+        return;
+    }
     dt = g_last_ms ? (float)(now - g_last_ms) * 0.001f : 0.0f;
     g_last_ms = now;
     phys_body(p, r, v);
