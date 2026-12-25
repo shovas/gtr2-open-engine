@@ -161,6 +161,29 @@ index) while preserving the measured-lock diagnostic, so the target tangent rema
 the path through the turn. Keep the follower test-only and do not change speed planning or
 steering sign in the same run.
 
+## Target-geometry diagnostic (source `585e13e`)
+The plan's next discriminator called for target coordinates, target distance, index/sample-time
+lag, and path-progress data around idx=160–205. The current diagnostic does **not** yet log
+target distance, target/body-frame coordinates, or target sample-time lag; it logs nearest
+index, target index, psi, path tangent, path error, target bearing, measured wheel ratio, and
+desired wheel angle. This is a gap in the current code, not a new evidence result.
+
+Repeated fixed-step runs at source `585e13e9a4a50229ed64538fdc7ea5705a1dd647` reproduce the
+same failure: at t=24.18, idx=179, lat=-19.98 m; at t=28.22, idx=192, path error=-0.896,
+target bearing=0.304; at t=30.23, idx=196, path error=-2.072, target bearing=-1.032;
+at t=40.32, idx=200, path error=-2.444, target bearing=-1.450. Maximum lateral error is
+-18.68 m. The run ends at idx=200/275 with no evaluator verdict. A second repeat at the
+same source is bit-for-bit identical in those key turn samples. Output:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_target_geometry3_585e13e_20261225/`
+(`source_commit.txt`, `log.txt`, `stdout.txt`).
+
+This repeated baseline confirms the failure is deterministic. It does not yet distinguish
+steering authority from target selection, because the diagnostic lacks target-distance and
+body-frame target coordinates. Before changing steering or speed planning, instrument those
+fields and rerun. If the target remains forward and path progress advances, test measured
+steering authority. If the target lags or becomes lateral, fix target selection first. Keep
+the follower test-only.
+
 ## Repeated baseline with fixed frame step (source `0e6d5a6`)
 The diagnostic run was repeated at source `0e6d5a6b2af9cd2ec8cb41301a7436ce10b78c49` with
 `steps=1`, `quitafter=55`, and the same diagnostic fields. It ends at idx=200/275, lat=-10.54 m,
