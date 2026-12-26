@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-26 18:05:00 -0500
+
+- Planner code review of Driving School Slice 2 (`7da2bc7`, evidence `620c526`). Caught 3 code
+  defects (radar left/right sign inversion in `game/hud.c:1987`, missing `ds_stop()` lifecycle
+  cleanup on non-DS launches/exit, stale-impact `age <= g_status.elapsed` guard in
+  `game/drivingschool.c:394`) and identified the `shots=` autotest typo (real word is `shotat=`
+  at `game/main_autotest_read.c:720`). Issued autonomous multi-step closeout plan for B8
+  followed by B2/AO5 (`docs/MISSION.md`, `knowledge/topics/gtr2-driving-school.md`).
+
 ## 2026-12-26 15:52:45 -0500
 
 - Updated B8 from the controlled port-side 20°C/90°C lesson tire A/B. Warm initialization
