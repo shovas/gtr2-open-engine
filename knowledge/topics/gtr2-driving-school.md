@@ -30,42 +30,30 @@ School support as a finished player mode.
 
 ## Controller experiments and limits
 
-- The committed test-only pure-pursuit follower loses the high-speed turn. Three fixed-step
-  diagnostic runs (`4d63b37`, `83764e8`, `0e6d5a6`) reproduce the stall at idx=200/275,
-  lat=-10.54 m, speed=4.51 m/s, with no evaluator verdict. `steps=1` does not fix it, so
-  frame-step scheduling is no longer the leading explanation. Evidence:
-  `evidence/an2/ds_b8_follower_experiment_20261225.md`.
-- At idx=177, desired wheel angle is 0.256 rad, prior input is 1.0 and measured front angle is
-  0.239 rad; a later sample measures 0.263 rad/input. The 0.239 sample alone does not prove a
-  fixed steering-authority deficit. At idx=187, path-heading error is -2.454 rad and target
-  bearing is -1.085 rad. Path-heading error is local path tangent minus body yaw; it is not the
-  target bearing, and neither value alone proves the target is behind the car.
-- Offline profile analysis applies the existing 8 m/s² local curvature cap and hypothetical
-  backward envelopes. A 6 m/s² candidate gives 51.66 m/s at idx=126 and 41.91 m/s at idx=145,
-  versus recorded speeds 64.28 and 46.44 m/s. These decelerations are uncalibrated; do not adopt
-  the envelope until target selection and steering response are understood. Summary:
-  `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_profile_speed_envelope_20261225/`.
+- The committed test-only pure-pursuit follower first lost the high-speed turn and stalled at
+  idx=200/275. Target geometry from source `839872d` then showed target-long > 0 at turn samples
+  (14.05 m at idx=164, 4.22 m at idx=179, 9.40 m at idx=187): the selected target was forward
+  there. Evidence: `evidence/an2/ds_b8_follower_experiment_20261225.md`.
+- Reducing the radial lookahead cap from 22 m to 14 m (`3f3edf5`) cut maximum cross-track error
+  to about 0.95 m and reached the evaluator, but failed at 41.63 s vs 26.22 s (15.41 s late,
+  tolerance 1 s). The run used a different staged profile (`b5_gtr2`), so speed/gear conclusions
+  are provisional.
+- Hardcoding 15 deg (`898705e`) then stalled at idx=92, with about 0.089 rad measured front
+  angle under full input. This does not prove an actuator defect. The effective player wheel
+  angle depends on the active setup lock, HDV `SteerLockRange`, `Steer Ratio Speed`, speed
+  sensitivity and possible aids. See `docs/specs/spec_reglages.md` §§5.2–5.3 and
+  `game/physics.c:1300–1350`. A follower constant is an inverse map from desired wheel angle to
+  input; it must match the player physics at current speed. Verify whether the earlier 5 deg
+  read was the player setup or another loaded definition before treating it as valid or replacing
+  it with 15 deg.
+- Next plan: use one named profile and time-align current command, prior-frame command, left/right
+  front-wheel angles, vehicle speed, and yaw rate/curvature; log the active setup/HDV steering
+  values and aids. Calibrate before rerunning the 14 m path. If tracking is then good but time is
+  late, isolate gear policy before speed-envelope tuning. Keep the follower test-only. The 6 m/s²
+  envelope remains uncalibrated. Full worker plan: `docs/MISSION.md` and
+  `docs/WORKER_UNBLOCK_BLUEPRINTS.md`.
 
-## Next discriminator
-
-The target-geometry instrumentation and one controlled lookahead change are now complete.
-The radial lookahead cap was reduced from 22.0 m to 14.0 m (source `3f3edf5`). With the
-previous 5 deg steering-lock basis, the follower completes all 275 samples with maximum
-cross-track error about -0.95 m and reaches the evaluator, but the evaluator returns FAIL
-(41.63 s vs 26.22 s, tolerance 1.00 s). Turn-window targets remain forward. Speed remains
-33-41 m/s against recorded 44-70 m/s with throttle 1.00.
-
-Forcing the steering lock to the HDV's 15 deg (`898705e`) changes the result: the follower
-requests full steering, but the measured front angle reaches only about 0.089 rad and the run
-stalls at idx=92/275, lat=12.50 m, timing out at 200 s. Thus the 5 deg-basis run completed only
-by under-commanding steering. The leading discriminator is now steering authority/actuator
-response at matched speed and curvature, followed by speed/gear handling. This run used a
-`b5_gtr2` profile because build staging removed `cm46`. Mode 2 remains unrun.
-
-If the speed/gear schedule is exonerated, pair requested input with wheel-angle and yaw
-response at matched speed/curvature before changing steering. The 6 m/s² offline speed envelope
-remains heuristic and is not adopted. The classical Pure Pursuit report describes the lookahead
-tradeoff and notes that geometric Pure Pursuit does not model actuator capability
-([Coulter, CMU-RI-TR-92](https://publications.ri.cmu.edu/implementation-of-the-pure-pursuit-path-tracking-algorithm)).
+The classical Pure Pursuit report describes the lookahead tradeoff and notes that its geometric
+tracker does not model actuator capability ([Coulter, CMU-RI-TR-92](https://publications.ri.cmu.edu/implementation-of-the-pure-pursuit-path-tracking-algorithm)).
 The lesson mode stays experimental until an original-comparable player ATTEMPT produces a
 validated result and returns to the UI.

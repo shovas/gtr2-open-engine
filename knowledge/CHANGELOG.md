@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-25 22:24:00 -0500
+
+- Reassessed B8 after target-geometry, 14 m lookahead, and steering-basis runs. Forward targets
+  and greatly reduced line error move the bottleneck from target-behind selection to the
+  mismatch between the follower's fixed steering inverse map and the player's speed-dependent
+  setup/HDV steering response. The 14 m run is also 15.41 s late, with profile mismatch limiting
+  gear/speed conclusions. Updated mission, worker plan, and Driving School topic with a
+  same-profile steering calibration followed by isolated pace diagnosis.
+
 ## 2026-12-25 10:05:00 -0500
 
 - Updated the B8 plan and Driving School topic from three reproducible fixed-step follower
