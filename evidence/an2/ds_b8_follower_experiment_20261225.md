@@ -554,3 +554,49 @@ Result (`ds_b8_follow_symchord12_mode1_20261226`, same `b5_gtr2` profile, `steps
   instructor `43.6..45.3 m/s`) and lower straight-line speed (`57.75` vs `71.08 m/s` at `idx=115`).
   Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_brkenv_mode1_20261226/`
   and `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_symchord12_mode1_20261226/`.
+
+## Segment-debt attribution & car-mismatch discovery (2026-12-26)
+
+Segment-by-segment decomposition of `ds_b8_follow_symchord12_mode1_20261226` (`elapsed - sample.time`)
+against `T41Sector 1.ds` revealed a **major test-template confounder**:
+- Start (`idx=0->13`): `+0.25 s`, `dv: 0.00 -> -3.12 m/s`.
+- Opening straight (`idx=13->91`): `+0.81 s`, `dv: -3.12 -> -6.75 m/s` (full throttle, same gears, `pit_limiter=0`).
+- Early brake + turn (`idx=91->193`): `+2.31 s` (`+0.73 s` brake + `+1.58 s` turn).
+- Exit straight (`idx=193->270`): `+1.04 s`, `dv: -6.09 -> -7.47 m/s` (full throttle, same gears, `pit_limiter=0`).
+
+Inspecting the engine log showed **why** straight-line acceleration was 22–25% slower than the
+instructor: `autotest.txt` specified `veh=03064_NGT_PORSCHE_GT3.car`, overriding `game/main.c:1710`'s
+lesson-car auto-selection (`04005_GT_SALEEN_S7R.CAR`). Every prior B8 follower run had been driving
+an NGT **Porsche 996 GT3 RS** (`8400 rpm`, `996GT3.aud`) against a GT1 **Saleen S7-R** (`6600 rpm`,
+`saleensounds.aud`) recording.
+
+### 18 m/s² lateral-cap discriminator (Porsche vs true Saleen S7-R)
+- **Porsche 996 GT3 RS, `18.0 m/s^2`** (`ds_b8_follow_symchord18_mode1_20261226`): overshoots T1
+  (`idx=154: lat=10.38 m`, `idx=168: lat=29.44 m`, `FAIL 42.75s vs 26.22s`). Confirmed the GT3 RS
+  cannot hold 1.83 g in T1.
+- **True Saleen S7-R (`veh=` omitted), `18.0 m/s^2`** (`ds_b8_follow_saleen_symchord18_mode1_20261226`):
+  straight-line pace matches the instructor immediately (`idx=101: 68.07 vs 68.5 m/s`,
+  `torque=905.8 Nm` in 4th), but pure pursuit at `14 m` lookahead still overshoots T1 at 1.83 g
+  (`idx=145: lat=3.99 m`, `idx=162: lat=12.73 m`, `idx=175: lat=27.99 m`, stuck at `idx=181`).
+
+### True Saleen S7-R at `12.0 m/s^2` cap (clean baseline)
+Restored `12.0 m/s^2` in `ds_local_curve_limit()` and reran with `veh=` omitted
+(`ds_b8_follow_saleen_symchord12_mode1_20261226`, `b5_gtr2` profile, `steps=1`, `dsfollow=1`,
+`quitafter=55`):
+- Confirmed real car loaded: `sound: car bank ... saleensounds.aud`, `rev_limit=6600`,
+  `04005_GT_SALEEN_S7R.car`.
+- **Clean track-through with zero spin/stall:** max `lat=2.35 m` (down from `26.25 m`).
+- **Opening straight (`idx=0->76`):** cumulative debt is only **`+0.21 s` over 8 s** (`dv=-0.73..-0.99 m/s`).
+- **Exit straight (`idx=201->265`):** speed deficit shrinks `-4.06 -> -2.40 -> -1.69 -> -1.00 m/s`
+  and `d_dt` shrinks `+0.24 -> +0.16 -> +0.10 -> +0.04 s`.
+- **Corner/brake (`idx=101->185`):** `+2.02 s` from the conservative `12.0 m/s^2` cap (`35.6..36.0`
+  vs instructor `43.4..44.4 m/s`).
+- **Evaluator verdict: `FAIL (28.85s vs 26.22s, tol 1.00s)`** (progression:
+  `49.58 s -> 38.47 s -> 30.55 s [wrong car] -> 28.85 s [Saleen S7-R]`).
+- Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_symchord18_mode1_20261226/`,
+  `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_saleen_symchord18_mode1_20261226/`, and
+  `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_saleen_symchord12_mode1_20261226/`.
+
+### Regression smokes after MSVC math-prototype & `start_hold` fixes (`dist/rfpc_msvc`)
+- **RF1 quick (`toban_form06`):** `PASS` (`begin=1 perf=13 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_path=2207 player_path=298`, 150 s).
+- **GTR2 quick (`donington_viper`):** `PASS` (`begin=1 perf=14 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_path=2879 player_path=2339`, `programs 12 (failed 0)`, 151 s).
