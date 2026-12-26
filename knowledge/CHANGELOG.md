@@ -1,5 +1,15 @@
 # Knowledge Changelog
 
+## 2026-12-26 16:00:00 -0500
+
+- Updated B8 after the correct-car cap-15 and curvature-feedforward experiments. Feedforward
+  improves path error but remains 0.55 s outside the evaluator's pass boundary; cap 18 overshoots
+  with apparent acceleration saturation. Reframed the 90°C lesson tire setting as an unverified
+  high-value hypothesis and planned original-vs-port telemetry followed by a single-variable
+  lesson-scoped control, before any more cap/controller tuning. Kept player ATTEMPT/OBSERVE work
+  as the next milestone once the test follower has pass/fail evidence (`docs/MISSION.md`,
+  `docs/WORKER_UNBLOCK_BLUEPRINTS.md`, `knowledge/topics/gtr2-driving-school.md`).
+
 ## 2026-12-26 15:00:00 -0500
 
 - Reclassified prior B8 pace runs after finding the autotest vehicle override loaded a Porsche
