@@ -1,6 +1,17 @@
 # Knowledge Changelog
 
-## 2026-12-26 22:30:00 -0500
+## 2026-12-26 15:00:00 -0500
+
+- Reclassified prior B8 pace runs after finding the autotest vehicle override loaded a Porsche
+  instead of the lesson's Saleen. The correct-car data puts opening-straight pace near the
+  instructor and brackets the test-only follower between a stable 12 m/s² cap and an unstable
+  18 m/s² cap. Updated the worker plan to assert car identity, test the 15 m/s² midpoint, and
+  distinguish vehicle lateral limit from pure-pursuit lag before further speed changes. Added a
+  curvature feedforward/feedback alternative based on high-speed tracking literature, explicitly
+  scoped as a test-harness experiment (`docs/MISSION.md`, `docs/WORKER_UNBLOCK_BLUEPRINTS.md`,
+  `knowledge/topics/gtr2-driving-school.md`, `knowledge/SOURCES.md`).
+
+## 2026-12-25 22:30:00 -0500
 
 - Updated B8 from the MSVC math-prototype, lesson start-hold, and symmetric-chord/braking
   evidence. The earlier steering-basis uncertainty and 41.63 s run are superseded; correct
