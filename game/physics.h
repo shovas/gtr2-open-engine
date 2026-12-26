@@ -482,6 +482,7 @@ void phys_pose_angles(float ang[3]);
 void phys_recover(const float pos[3], const float ang[3]);
 /* The loaded car moving at v (m/s) along its nose, no spin, its wheels rolling (the rolling start's skip). */
 void phys_set_forward_speed(float v);
+void phys_set_tread_temp(float temp_c); /* initialize all four tyres' tread/carcass temp (deg C) */
 void phys_recover_upright(float front_z);
 void phys_vehicle_removed(void);
 /* The point the game places a car by (R, spec_placement 3.3) in the world, front_z the model's front; and the origin that

@@ -283,6 +283,7 @@ static void parse_ds_meta(DsLesson *l, const char *k, const char *v) {
     else if (strcasecmp(k, "Weather_raining") == 0) l->weather_rain = (float)atof(v);
     else if (strcasecmp(k, "Weather_onPathWetness") == 0) l->weather_wet = (float)atof(v);
     else if (strcasecmp(k, "Weather_ambientTemp") == 0) l->weather_ambient = (float)atof(v);
+    else if (strcasecmp(k, "TiresSurfaceTemp") == 0) l->tires_surface_temp = (float)atof(v);
 }
 
 static int parse_ds_file(const char *path, const DsEntry *e, DsLesson *l) {
@@ -419,6 +420,7 @@ void ds_frame_tick(void) {
         const DsSample *first = &g_lesson.samples[0];
         race_test_put(first->pos, first->ori[1]);
         phys_set_forward_speed(first->speed > 0.0f ? first->speed : g_lesson.start_speed);
+        if (g_lesson.tires_surface_temp > 0.0f) phys_set_tread_temp(g_lesson.tires_surface_temp);
         g_pose_started = 1;
         g_last_clock = now;
         g_clock_set = 1;
@@ -467,7 +469,7 @@ static float ds_local_curve_limit(int index) {
     float curvature = fabsf(ds_signed_curvature(index)), limit;
     if (curvature < 0.0001f) return 1000.0f;
     /* Autotest guidance only: symmetric-chord curvature with a 15.0 m/s^2 (~1.53 g) cap
-       paired with curvature feedforward (cleanest stable Saleen S7-R point: 27.77 s, max lat 4.84 m). */
+       paired with curvature feedforward (cleanest warm-tyre Saleen point: 27.57 s, max lat 1.65 m). */
     limit = sqrtf(15.0f / curvature);
     return limit > 1000.0f ? 1000.0f : limit;
 }
@@ -558,6 +560,12 @@ static void ds_follow_log(const DsFollowLogArgs *a) {
              phys_gear_ratio(phys_gear()), probe.shaft_rpm, probe.shaft_torque,
              phys_limiter_on(), phys_pit_speed());
     ds_log("%s", line);
+    ds_log("dstyre: idx=%d t=%.2f temp=%.1f,%.1f,%.1f,%.1f grip=%.3f,%.3f,%.3f,%.3f wlat=%.0f,%.0f,%.0f,%.0f press=%.1f,%.1f,%.1f,%.1f",
+           a->idx, a->current_time,
+           probe.tread_temp[0], probe.tread_temp[1], probe.tread_temp[2], probe.tread_temp[3],
+           probe.wheel_grip[0], probe.wheel_grip[1], probe.wheel_grip[2], probe.wheel_grip[3],
+           probe.wheel_lat[0], probe.wheel_lat[1], probe.wheel_lat[2], probe.wheel_lat[3],
+           probe.pressure[0], probe.pressure[1], probe.pressure[2], probe.pressure[3]);
     g_ds_prev_psi = a->psi;
     g_ds_prev_time = a->current_time;
     g_ds_have_prev = 1;

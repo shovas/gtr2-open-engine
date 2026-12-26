@@ -552,6 +552,7 @@
 #define phys_set_track rp_phys_set_track
 #define phys_set_track_mults rp_phys_set_track_mults
 #define phys_set_track_query rp_phys_set_track_query
+#define phys_set_tread_temp rp_phys_set_tread_temp
 #define phys_set_tyre_lanes rp_phys_set_tyre_lanes
 #define phys_set_tyre_wear rp_phys_set_tyre_wear
 #define phys_set_upgrade_code rp_phys_set_upgrade_code

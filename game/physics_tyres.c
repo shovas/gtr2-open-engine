@@ -164,6 +164,20 @@ void tyre_fresh(Car *c, int i) {
     wet_ratio_set(c);
 }
 
+/* Initialize all four tyres of the player car to a lesson-specified surface temperature (deg C). */
+void phys_set_tread_temp(float temp_c) {
+    Car *c = &g_car;
+    double t0 = (double)temp_c + PL_KELVIN;
+    int i;
+    if (temp_c <= 0.0f) return;
+    for (i = 0; i < 4; i++) {
+        Wheel *w = &c->w[i];
+        w->tz[0] = w->tz[1] = w->tz[2] = w->tc = t0;
+        w->t_dep = (preal)t0;
+        w->tread_temp = w->air_temp = temp_c;
+    }
+}
+
 /* The tyre's growth with its spin: RadiusRPM (m per rpm) x |omega|. */
 preal tyre_growth(const Tyre *ty, preal omega) {
     return ty->pl_radius_rpm * PR_RAD_RPM * PR_FABS(omega);

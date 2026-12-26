@@ -54,6 +54,7 @@ typedef struct DsLesson {
     float weather_rain;
     float weather_wet;
     float weather_ambient;
+    float tires_surface_temp;
     DsSample *samples;
     int sample_count;
 } DsLesson;
