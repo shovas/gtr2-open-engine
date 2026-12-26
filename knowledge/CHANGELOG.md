@@ -1,5 +1,15 @@
 # Knowledge Changelog
 
+## 2026-12-26 18:15:22 -0500
+
+- Reassessed B8 Slice 2 against source, the 142-lesson corpus, the original manual and a
+  contemporary review. Added radar/lifecycle/impact fixes; separated parsed fields from actual
+  behavior; selected Anderstorp/Donington fixtures; and required distinct pass/gold/fail results,
+  persistent golden-gear/unlock behavior, and original Observe/ghost/guide comparison. Kept Row 13
+  PART until a real player journey and progression are verified (`docs/MISSION.md`,
+  `docs/WORKER_UNBLOCK_BLUEPRINTS.md`, `knowledge/topics/gtr2-driving-school.md`,
+  `knowledge/INDEX.md`, `knowledge/SOURCES.md`).
+
 ## 2026-12-26 18:05:00 -0500
 
 - Planner code review of Driving School Slice 2 (`7da2bc7`, evidence `620c526`). Caught 3 code
