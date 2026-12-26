@@ -858,7 +858,8 @@ static void autotest_read_check_words(const char *text) {
         const char *t = strstr(text, "dsfollow=");
         if (t) {
             t += 9;
-            g_auto.ds_follow = strncasecmp(t, "slow", 4) == 0 ? 2 : 1;
+            g_auto.ds_follow = strncasecmp(t, "slow", 4) == 0 ? 2 : atoi(t);
+            if (g_auto.ds_follow < 1) g_auto.ds_follow = 1;
             test_word_name("dsfollow");
         }
     }

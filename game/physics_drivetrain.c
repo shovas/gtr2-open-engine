@@ -64,6 +64,14 @@ preal pl_limit_w(const Car *c) {
 int g_starter_bound;      /* a key is bound to the Starter command: a stalled engine waits for it */
 int g_limiter_on;         /* the driver's pit speed limiter */
 float g_pit_speed;        /* pit lane speed limit, m/s */
+
+int phys_limiter_on(void) {
+    return g_limiter_on;
+}
+
+float phys_pit_speed(void) {
+    return g_pit_speed;
+}
 float g_brake_wear_k = 1; /* Failure Rate 0: no brake wear; 2 and 3: the time scale s */
 char g_phys_msg[64];
 /* The failures' time scale s (spec_annexes_physique 2.3), given by the session (phys_set_failure_scale): 1 outside a

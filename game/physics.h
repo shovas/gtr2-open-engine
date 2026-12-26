@@ -515,6 +515,8 @@ float phys_speed(void);
 float phys_rpm(void);
 float phys_rev_limit(void);
 float phys_rev_logic(void); /* RevLimitLogic, rpm */
+int phys_limiter_on(void); /* the driver pit speed limiter switch */
+float phys_pit_speed(void); /* its speed cap m/s */
 /* The session's weather (spec_annexes_physique 6.9), given before each phys_step (race.c, from weather.c): air and
    track (deg C: engines, brakes, the player's tyres, the AI's engines), the rain h (0..1: the tyres' heat exchanges),
    the wetnesses on and off the path (0..1) and the lateral table (wetness at 0, 0.25 .. 3.75 m from the dry line, for

@@ -463,6 +463,7 @@
 #define phys_last_impact rp_phys_last_impact
 #define phys_launch_control rp_phys_launch_control
 #define phys_launch_state rp_phys_launch_state
+#define phys_limiter_on rp_phys_limiter_on
 #define phys_load rp_phys_load
 #define phys_load_body rp_phys_load_body
 #define phys_load_notes rp_phys_load_notes
@@ -477,6 +478,7 @@
 #define phys_pit_apply rp_phys_pit_apply
 #define phys_pit_clear rp_phys_pit_clear
 #define phys_pit_option rp_phys_pit_option
+#define phys_pit_speed rp_phys_pit_speed
 #define phys_pit_tyre rp_phys_pit_tyre
 #define phys_pit_value rp_phys_pit_value
 #define phys_place rp_phys_place
@@ -487,6 +489,7 @@
 #define phys_player_from_ai rp_phys_player_from_ai
 #define phys_player_launch rp_phys_player_launch
 #define phys_player_pass rp_phys_player_pass
+#define phys_player_setting_find rp_phys_player_setting_find
 #define phys_player_shift rp_phys_player_shift
 #define phys_player_to_ai rp_phys_player_to_ai
 #define phys_pose rp_phys_pose
