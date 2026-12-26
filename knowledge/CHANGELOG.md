@@ -1,6 +1,18 @@
 # Knowledge Changelog
 
-## 2026-12-26 16:00:00 -0500
+## 2026-12-26 15:52:45 -0500
+
+- Updated B8 from the controlled port-side 20°C/90°C lesson tire A/B. Warm initialization
+  materially improves logged grip and line error but only improves evaluator time by 0.20 s,
+  leaving 0.35 s beyond the pass boundary. The original game's use of the field remains open;
+  cap-18 overshoot is no longer described as a hard tire limit. The plan now checks original
+  wheel telemetry but does not gate player-facing ATTEMPT work on a test-only follower pass;
+  it prioritizes real lesson behavior and UI completion after at most one useful timing diagnosis.
+  Corrected the earlier handoff timestamp and the evidence note's unsupported hard-limit claim
+  (`docs/MISSION.md`, `docs/WORKER_UNBLOCK_BLUEPRINTS.md`,
+  `knowledge/topics/gtr2-driving-school.md`, `evidence/an2/ds_b8_follower_experiment_20261225.md`).
+
+## 2026-12-26 15:26:41 -0500
 
 - Updated B8 after the correct-car cap-15 and curvature-feedforward experiments. Feedforward
   improves path error but remains 0.55 s outside the evaluator's pass boundary; cap 18 overshoots

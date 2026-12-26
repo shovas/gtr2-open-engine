@@ -654,8 +654,9 @@ Exact single-variable A/B (same Saleen S7-R, `b5_gtr2` profile, `15.0 m/s^2` + c
 Warm `90°C` follow-up at `18.0 m/s^2` (`ds_b8_saleen_tread90_cap18_mode1_20261226`):
 - Peak achieved lateral accel jumped from **`15.71 m/s^2` (cold)** to **`17.26 m/s^2` (`1.76 g`, warm)**
   at `idx=163` (`cmd=0.609`), and `17.02 m/s^2` at `idx=180` (`cmd=0.980`).
-- Still drifted wide (`lat=5.92 -> 10.61 -> 17.52 m`, stuck at `idx=206`), confirming `18.0 m/s^2`
-  exceeds the port Saleen's current steady-state cornering limit with factory setup.
+- Still drifted wide (`lat=5.92 -> 10.61 -> 17.52 m`, stuck at `idx=206`). This confirms the
+  current follower/profile fails to hold the line at this demand; it does **not** measure a hard
+  steady-state tire limit. The partial 55%-speed mode-2 trace is not a full-course control.
 - Controlled slow arm (`dsfollow=2`, `ds_b8_saleen_tread90_cap18_mode2_20261226`) tracked smoothly
   at `lat=-0.14..+0.81 m` through `idx=221/275` (`t=44.35 s`) before the 200 s Wine wall-clock timeout.
 - Restored `15.0 m/s^2` + curvature FF + lesson-scoped `TiresSurfaceTemp` (`27.57 s`, max `lat=1.65 m`,
