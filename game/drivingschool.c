@@ -508,11 +508,10 @@ void ds_test_follow_input(struct RaceInput *in) {
     wheelbase = fabsf(0.5f * (wheel_offset[0][2] + wheel_offset[1][2] -
                                wheel_offset[2][2] - wheel_offset[3][2]));
     if (wheelbase < 1.5f || wheelbase > 5.0f) wheelbase = 2.7f;
-    {
-        const PhysSetting *sl = phys_setting_find("CONTROLS.SteerLock");
-        lock_rad = sl ? phys_setting_value(sl) * 0.01745329252f : 0.261799388f;
-        if (lock_rad < 0.05f || lock_rad > 1.2f) lock_rad = 0.261799388f;
-    }
+    /* B8 test-harness basis: the follower's steering lock is the HDV's 15 deg lock. The prior
+       phys_setting_find() lookup could follow an AI definition after opponent loading and return
+       a 5 deg factory setting; force the HDV value so lookahead comparisons stay comparable. */
+    lock_rad = 0.261799388f;
     target_bearing = atan2f(lateral, longitudinal);
     path_heading = psi;
     if (i + 1 < g_lesson.sample_count) {
