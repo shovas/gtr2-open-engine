@@ -367,3 +367,71 @@ measure whether the front angle reaches the requested command, then compare the 
 the existing `padline` method. If the front angle still does not reach the requested command,
 the static lock setting or steering response is the first suspect. Otherwise, test the 6 m/s²
 speed envelope. Keep the follower test-only.
+
+
+## Controlled lookahead reduction (source `3f3edf5`, 2026-12-25)
+
+Change: only the radial lookahead cap was reduced from 22.0 m to 14.0 m. Speed scaling,
+steering sign, recorded-gear policy, fixed-step mode, and the 8 m/s² path-speed cap were
+unchanged. Source commit `3f3edf54748a194daf1194475ad280d6c9d14957`; staged MSVC binary
+`dist/rfpc/rfpc.exe`. Output:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_lookahead14_8c63d45_20261225/`
+(`source_commit.txt`, `stdout.txt`, `log.txt`).
+
+Result: The follower no longer stalls in the turn. It completes all 275 samples and reaches
+the evaluator, but the evaluator returns FAIL (41.63 s vs 26.22 s, tolerance 1.00 s). Maximum
+cross-track error is about -0.95 m, versus -18.68 m in the fixed-step baseline. The run stays
+on the recorded path instead of entering the high-speed turn overshoot.
+
+Turn-window samples remain forward of the car:
+- t=22.17, idx=137: target distance 15.95 m, target_long 15.94 m, target_lat 0.77 m,
+  target_lag 0.33 s, speed 36.55 m/s, target speed 44.69 m/s.
+- t=24.18, idx=151: target distance 17.88 m, target_long 17.79 m, target_lat 1.72 m,
+  target_lag 0.44 s, speed 33.67 m/s, target speed 40.26 m/s.
+- t=26.20, idx=164: target distance 18.41 m, target_long 18.32 m, target_lat 1.79 m,
+  target_lag 0.44 s, speed 33.62 m/s, target speed 39.81 m/s.
+
+Steering commands remain small and bounded (about 0.02-0.04 rad desired angle at those
+samples), while speed remains 33-41 m/s against recorded speeds of 44-70 m/s. Throttle is
+1.00 at the turn samples and brake is 0.00, so the time failure is not caused by braking
+input. The recorded-gear policy changes from 5th to 6th near idx=105 while actual speed is
+about 41 m/s, and again to 3rd near idx=130; this lagging gear schedule may limit
+acceleration and is a likely contributor to the 41.63 s lap.
+
+Profile caveat: this run used `dist/rfpc_msvc/run/b5_gtr2/UserData` because the build
+staging removed the earlier `cm46` run directory. The PLR/setup may differ from the prior
+diagnostics, so the speed/acceleration conclusion is provisional. The target-geometry result
+(completes, stays on path, target remains forward) is still valid. Re-run with the original
+`cm46` profile before making a speed-policy change if that profile can be restored.
+
+Implication: The 22 m lookahead was a major contributor to the turn loss; reducing it to
+14 m keeps the car on the path and reaches the evaluator. It does not yet produce a pass.
+The next discriminator should isolate speed and gear handling: compare requested throttle,
+selected gear, and measured speed at matched path indices, then test either a lookahead value
+between 14 and 22 m or the speed envelope. Keep the follower test-only. Mode 2 remains the
+controlled late-fail branch and has not yet been run.
+
+## Controlled steering-lock basis correction (source `898705e`, 2026-12-25)
+
+Change: the follower's steering lock was forced to the HDV's 15 deg (0.262 rad) instead of
+`phys_setting_find("CONTROLS.SteerLock")`, which could follow an AI definition and return a
+5 deg factory setting. Lookahead remained 14.0 m. Source commit
+`898705ee3ca5265e362c0c61791bee9b7668c8e6`; staged MSVC binary `dist/rfpc/rfpc.exe`.
+Output: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_lookahead14_lockfix_898705e_20261225/`
+(`source_commit.txt`, `stdout.txt`, `log.txt`).
+
+Result: The run does not complete. It reaches idx=92 at t=22.15 with speed 4.64 m/s,
+target speed 67.89 m/s, target distance 16.09 m, target_long 8.91 m, target_lat -13.40 m,
+target_lag 0.06 s. From t=22.15 through t=44.35 it remains at idx=92/275, lat=12.50 m,
+with steer=-1.000 and measured front angle -0.089 rad (ratio about 0.089). The 200 s Wine
+timeout then kills the process; there is no evaluator verdict.
+
+Implication: With the true 15 deg lock, the pure-pursuit command requests full steering
+(steer=-1.000), but the measured front angle reaches only about 0.089 rad. The car stops
+progressing and times out. This is a steering-authority/actuator-response symptom, not
+merely a lookahead problem. The 5 deg-basis 14 m run completed only because it under-commanded
+steering (about 0.32 normalized input) and stayed stable but slow. The next discriminator
+should pair requested input, measured left/right front angles, and yaw response at matched
+speed and curvature (around 40 m/s, before stall), and compare the existing `padline`
+method. Keep the follower test-only. Mode 2 remains unrun.
+
