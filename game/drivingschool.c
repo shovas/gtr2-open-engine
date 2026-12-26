@@ -391,7 +391,7 @@ static void ds_eval_impact(void) {
     float age = -1.0f, imp = 0.0f, pt[3];
     if (g_status.mode != DS_MODE_ATTEMPT || g_lesson.max_track_impulse <= 0.0f) return;
     phys_last_impact(&age, &imp, pt);
-    if (age < 0.0f || age > 0.5f) return;
+    if (age < 0.0f || age > 0.5f || age > g_status.elapsed) return;
     imp = fabsf(imp);
     if (imp > g_status.last_impact) g_status.last_impact = imp;
     if (imp > g_lesson.max_track_impulse) {

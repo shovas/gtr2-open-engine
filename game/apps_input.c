@@ -138,6 +138,7 @@ static int circuit_select_click(const CatalogItem *car) {
         }
     }
     if (content_selected_track(g_cat)) {
+        ds_stop();
         plr_scene(content_selected_track(g_cat));
         g_request = APPS_REQ_LOAD_TRACK;
     } else {

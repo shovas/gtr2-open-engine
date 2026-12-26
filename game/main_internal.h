@@ -154,6 +154,7 @@ typedef struct AutotestState {
     char track[48]; /* "track=NAME": the circuit to load */
     char drivingschool[64]; /* "drivingschool=LESSON": load GTR2 Driving School .ds lesson */
     int ds_follow; /* "dsfollow=1|slow": test-only trajectory follower for B8 */
+    int ds_mode;   /* "dsmode=attempt|train|observe": test-only DS launch mode for B8 */
     int opponents;  /* "opponents=N": the AI cars of the race weekend (stage E tests); -1 the profile's */
     int session;    /* "session=N" (without "race"): the weekend's N-th session after the first (the monitor's Next Session) */
     float quit_after; /* "quitafter=S": exit cleanly after S seconds of session clock (test harness). */

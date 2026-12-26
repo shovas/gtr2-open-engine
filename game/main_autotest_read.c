@@ -8,6 +8,7 @@
 #include "apps.h"
 #include "common.h"
 #include "crew.h"
+#include "drivingschool.h"
 #include "drone.h"
 #include "ffb.h"
 #include "fsutil.h"
@@ -861,6 +862,16 @@ static void autotest_read_check_words(const char *text) {
             g_auto.ds_follow = strncasecmp(t, "slow", 4) == 0 ? 2 : atoi(t);
             if (g_auto.ds_follow < 1) g_auto.ds_follow = 1;
             test_word_name("dsfollow");
+        }
+    }
+    {
+        const char *t = strstr(text, "dsmode=");
+        if (t) {
+            t += 7;
+            if (strncasecmp(t, "observe", 7) == 0) g_auto.ds_mode = DS_MODE_OBSERVE;
+            else if (strncasecmp(t, "train", 5) == 0) g_auto.ds_mode = DS_MODE_TRAIN;
+            else g_auto.ds_mode = DS_MODE_ATTEMPT;
+            test_word_name("dsmode");
         }
     }
     if (strstr(text, "form2")) race_test_start(2);

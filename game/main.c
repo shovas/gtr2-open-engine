@@ -1700,7 +1700,7 @@ static int autotest_start(int req) {
         int idx;
         ds_scan(apps_root());
         idx = ds_find_by_name(g_auto.drivingschool);
-        if (idx >= 0 && ds_start(idx, DS_MODE_ATTEMPT)) {
+        if (idx >= 0 && ds_start(idx, g_auto.ds_mode ? g_auto.ds_mode : DS_MODE_ATTEMPT)) {
             const DsLesson *l = ds_current();
             if (l) {
                 static const char *const keys[4] = {"Practice1StartingTime", "QualifyingStartingTime",
