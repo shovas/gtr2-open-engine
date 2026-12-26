@@ -274,11 +274,16 @@ static void parse_ds_meta(DsLesson *l, const char *k, const char *v) {
     else if (strcasecmp(k, "VehicleName") == 0) str_copy(l->vehicle_name, sizeof(l->vehicle_name), v);
     else if (strcasecmp(k, "TeamName") == 0) str_copy(l->team_name, sizeof(l->team_name), v);
     else if (strcasecmp(k, "WeatherMode") == 0) l->weather_mode = atoi(v);
+    else if (strcasecmp(k, "SuggestedStats") == 0) l->suggested_stats = atoi(v);
     else if (strcasecmp(k, "Ghostline") == 0) l->ghostline = atoi(v);
     else if (strcasecmp(k, "DisableObserve") == 0) l->disable_observe = atoi(v);
     else if (strcasecmp(k, "TimeOfDay") == 0) l->time_of_day = (float)atof(v);
     else if (strcasecmp(k, "StartSpeed") == 0) l->start_speed = (float)atof(v);
+    else if (strcasecmp(k, "GoalXOffset") == 0) l->goal_x_offset = (float)atof(v);
+    else if (strcasecmp(k, "GoalYOffset") == 0) l->goal_y_offset = (float)atof(v);
+    else if (strcasecmp(k, "GhostRelativeTime") == 0) l->ghost_rel_time = (float)atof(v);
     else if (strcasecmp(k, "LineTimeTolerance") == 0) l->line_time_tol = (float)atof(v);
+    else if (strcasecmp(k, "MaxGhostCollisionImpulse") == 0) l->max_ghost_impulse = (float)atof(v);
     else if (strcasecmp(k, "MaxTrackCollisionImpulse") == 0) l->max_track_impulse = (float)atof(v);
     else if (strcasecmp(k, "Weather_raining") == 0) l->weather_rain = (float)atof(v);
     else if (strcasecmp(k, "Weather_onPathWetness") == 0) l->weather_wet = (float)atof(v);
@@ -367,9 +372,41 @@ int ds_start(int index, int mode) {
 const DsLesson *ds_current(void) { return g_status.active ? &g_lesson : 0; }
 const DsStatus *ds_status(void) { return &g_status; }
 
+static void ds_goal_point(const DsLesson *l, float out[3]) {
+    int last = l->sample_count - 1;
+    const DsSample *end_s = &l->samples[last];
+    float fx = 0.0f, fz = 1.0f;
+    if (last > 0) {
+        float dx = end_s->pos[0] - l->samples[last - 1].pos[0];
+        float dz = end_s->pos[2] - l->samples[last - 1].pos[2];
+        float len = sqrtf(dx * dx + dz * dz);
+        if (len > 0.01f) { fx = dx / len; fz = dz / len; }
+    }
+    out[0] = end_s->pos[0] + end_s->perp[0] * l->goal_x_offset + fx * l->goal_y_offset;
+    out[1] = end_s->pos[1];
+    out[2] = end_s->pos[2] + end_s->perp[2] * l->goal_x_offset + fz * l->goal_y_offset;
+}
+
+static void ds_eval_impact(void) {
+    float age = -1.0f, imp = 0.0f, pt[3];
+    if (g_status.mode != DS_MODE_ATTEMPT || g_lesson.max_track_impulse <= 0.0f) return;
+    phys_last_impact(&age, &imp, pt);
+    if (age < 0.0f || age > 0.5f) return;
+    imp = fabsf(imp);
+    if (imp > g_status.last_impact) g_status.last_impact = imp;
+    if (imp > g_lesson.max_track_impulse) {
+        g_status.completed = 1;
+        g_status.failed = 1;
+        g_status.hit_failed = 1;
+        snprintf(g_status.verdict, sizeof(g_status.verdict),
+                 "FAIL (impact %.0f > %.0f N s)", imp, g_lesson.max_track_impulse);
+        ds_log("ds: verdict %s '%s'", g_status.verdict, g_lesson.title);
+    }
+}
+
 void ds_eval_step(float dt, const float pos[3], float speed) {
     int i, best, hi;
-    float best_d2 = 1e30f, dx, dz, end_dx, end_dz;
+    float best_d2 = 1e30f, dx, dz, end_dx, end_dz, goal[3];
     const DsSample *s, *end_s;
     (void)speed;
     if (!g_status.active || g_status.completed || g_status.failed || g_lesson.sample_count <= 0) return;
@@ -387,27 +424,85 @@ void ds_eval_step(float dt, const float pos[3], float speed) {
     }
     g_status.nearest_idx = best;
     s = &g_lesson.samples[best];
-    g_status.ghost_time = s->time;
+    g_status.ghost_time = s->time + g_lesson.ghost_rel_time;
+    g_status.ghost_delta = g_status.elapsed - g_status.ghost_time;
+    g_status.cue_gear = s->gear;
+    g_status.cue_throttle = s->throttle;
+    g_status.cue_brake = s->brake;
+    g_status.cue_speed = s->speed;
     dx = pos[0] - s->pos[0];
     dz = pos[2] - s->pos[2];
     g_status.lat_err = dx * s->perp[0] + dz * s->perp[2];
     end_s = &g_lesson.samples[g_lesson.sample_count - 1];
-    end_dx = pos[0] - end_s->pos[0];
-    end_dz = pos[2] - end_s->pos[2];
+    ds_goal_point(&g_lesson, goal);
+    end_dx = pos[0] - goal[0];
+    end_dz = pos[2] - goal[2];
     g_status.dist_to_end = sqrtf(end_dx * end_dx + end_dz * end_dz);
+    ds_eval_impact();
+    if (g_status.completed) return;
     if (best >= g_lesson.sample_count - 2 && g_status.dist_to_end < 15.0f) {
-        float diff = g_status.elapsed - end_s->time;
-        int pass = (g_lesson.line_time_tol <= 0.0f || diff <= g_lesson.line_time_tol);
-        g_status.completed = 1;
-        g_status.failed = !pass;
-        snprintf(g_status.verdict, sizeof(g_status.verdict), "%s (%.2fs vs %.2fs, tol %.2fs)",
-                 pass ? "PASS" : "FAIL", g_status.elapsed, end_s->time, g_lesson.line_time_tol);
-        ds_log("ds: verdict %s '%s'", g_status.verdict, g_lesson.title);
+        if (g_status.mode == DS_MODE_ATTEMPT) {
+            float diff = g_status.elapsed - end_s->time;
+            int pass = (g_lesson.line_time_tol <= 0.0f || diff <= g_lesson.line_time_tol);
+            g_status.completed = 1;
+            g_status.failed = !pass;
+            snprintf(g_status.verdict, sizeof(g_status.verdict), "%s (%.2fs vs %.2fs, tol %.2fs)",
+                     pass ? "PASS" : "FAIL", g_status.elapsed, end_s->time, g_lesson.line_time_tol);
+            ds_log("ds: verdict %s '%s'", g_status.verdict, g_lesson.title);
+        } else {
+            g_status.completed = 1;
+            snprintf(g_status.verdict, sizeof(g_status.verdict), "%s COMPLETE (%.2fs)",
+                     g_status.mode == DS_MODE_OBSERVE ? "OBSERVE" : "TRAIN", g_status.elapsed);
+            ds_log("ds: verdict %s '%s'", g_status.verdict, g_lesson.title);
+        }
     } else if (g_status.elapsed >= g_next_log_t) {
-        ds_log("ds: t=%.2fs idx=%d/%d ghost_t=%.2fs lat=%.2fm to_end=%.1fm",
-                   g_status.elapsed, best, g_lesson.sample_count - 1, g_status.ghost_time,
-                   g_status.lat_err, g_status.dist_to_end);
+        ds_log("ds: t=%.2fs idx=%d/%d ghost_t=%.2fs delta=%+.2fs lat=%.2fm to_end=%.1fm",
+               g_status.elapsed, best, g_lesson.sample_count - 1, g_status.ghost_time,
+               g_status.ghost_delta, g_status.lat_err, g_status.dist_to_end);
         g_next_log_t = g_status.elapsed + 2.0f;
+    }
+}
+
+static void ds_observe_step(void) {
+    int i, n = g_lesson.sample_count;
+    float t = g_status.elapsed;
+    if (n <= 0) return;
+    for (i = 0; i < n - 1 && g_lesson.samples[i + 1].time <= t; i++) {}
+    if (i >= n - 1) {
+        const DsSample *last = &g_lesson.samples[n - 1];
+        race_test_put(last->pos, last->ori[1]);
+        phys_set_forward_speed(0.0f);
+        g_status.nearest_idx = n - 1;
+        g_status.completed = 1;
+        snprintf(g_status.verdict, sizeof(g_status.verdict), "OBSERVE COMPLETE (%.2fs)", t);
+        ds_log("ds: verdict %s '%s'", g_status.verdict, g_lesson.title);
+        return;
+    }
+    {
+        const DsSample *a = &g_lesson.samples[i];
+        const DsSample *b = &g_lesson.samples[i + 1];
+        float span = b->time - a->time;
+        float u = span > 1e-4f ? (t - a->time) / span : 0.0f;
+        float p[3], dy, spd;
+        if (u < 0.0f) u = 0.0f;
+        if (u > 1.0f) u = 1.0f;
+        p[0] = a->pos[0] + (b->pos[0] - a->pos[0]) * u;
+        p[1] = a->pos[1] + (b->pos[1] - a->pos[1]) * u;
+        p[2] = a->pos[2] + (b->pos[2] - a->pos[2]) * u;
+        dy = b->ori[1] - a->ori[1];
+        while (dy > 3.14159265f) dy -= 6.2831853f;
+        while (dy < -3.14159265f) dy += 6.2831853f;
+        spd = a->speed + (b->speed - a->speed) * u;
+        race_test_put(p, a->ori[1] + dy * u);
+        phys_set_forward_speed(spd);
+        g_status.nearest_idx = i;
+        g_status.ghost_time = t;
+        g_status.ghost_delta = 0.0f;
+        g_status.lat_err = 0.0f;
+        g_status.cue_gear = a->gear;
+        g_status.cue_throttle = a->throttle;
+        g_status.cue_brake = a->brake;
+        g_status.cue_speed = spd;
     }
 }
 
@@ -416,7 +511,7 @@ void ds_frame_tick(void) {
     double now;
     if (!g_status.active || !race_active() || !race_driving()) return;
     now = race_clock();
-    if (!g_pose_started && g_status.mode == DS_MODE_ATTEMPT && g_lesson.sample_count > 0) {
+    if (!g_pose_started && g_lesson.sample_count > 0) {
         const DsSample *first = &g_lesson.samples[0];
         race_test_put(first->pos, first->ori[1]);
         phys_set_forward_speed(first->speed > 0.0f ? first->speed : g_lesson.start_speed);
@@ -424,14 +519,19 @@ void ds_frame_tick(void) {
         g_pose_started = 1;
         g_last_clock = now;
         g_clock_set = 1;
-        ds_log("ds: attempt start pose initialized at (%.2f %.2f %.2f), yaw=%.4f, speed=%.2f",
-               first->pos[0], first->pos[1], first->pos[2], first->ori[1],
-               first->speed > 0.0f ? first->speed : g_lesson.start_speed);
+        ds_log("ds: mode=%d start pose initialized at (%.2f %.2f %.2f), yaw=%.4f, speed=%.2f, tire=%.1fC",
+               g_status.mode, first->pos[0], first->pos[1], first->pos[2], first->ori[1],
+               first->speed > 0.0f ? first->speed : g_lesson.start_speed, g_lesson.tires_surface_temp);
         return;
     }
     dt = g_clock_set && now >= g_last_clock ? (float)(now - g_last_clock) : 0.0f;
     g_last_clock = now;
     g_clock_set = 1;
+    if (g_status.mode == DS_MODE_OBSERVE && !g_status.completed) {
+        if (dt > 0.0f && dt < 1.0f) g_status.elapsed += dt;
+        ds_observe_step();
+        return;
+    }
     phys_body(p, r, v);
     spd = sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
     ds_eval_step(dt, p, spd);

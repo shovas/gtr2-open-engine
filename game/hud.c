@@ -1963,27 +1963,70 @@ static float gtr2_text(const HudFont *f, float x, float y, unsigned color, float
 static float gtr2_nx(float v, float sw) { return v * sw / 1024.0f; }
 static float gtr2_ny(float v, float sh) { return v * sh / 1024.0f; }
 
-/* Driving School attempt feedback (B8), separate from the baked MoTeC sheet. */
+/* Compact heading-up preview of the upcoming .ds racing line when Ghostline > 0. */
+static void gtr2_drivingschool_radar(const DsLesson *lesson, const DsStatus *status,
+                                     float x, float y, float size) {
+    float pos[3], rot[9], vel[3], psi, sn, cs, scale = size / 140.0f;
+    unsigned dot_col = lesson->ghostline == 2 ? RGBA8(80, 240, 120, 220) : RGBA8(255, 200, 40, 220);
+    int i, hi, k;
+    if (!lesson->samples || lesson->sample_count <= 0) return;
+    phys_body(pos, rot, vel);
+    psi = atan2f(-rot[6], -rot[8]);
+    sn = sinf(psi);
+    cs = cosf(psi);
+    glview_rect(x, y, size, size, RGBA8(0, 0, 0, 150));
+    i = status->nearest_idx;
+    if (i < 0) i = 0;
+    hi = i + 28;
+    if (hi >= lesson->sample_count) hi = lesson->sample_count - 1;
+    for (k = i; k <= hi; k++) {
+        float dx = lesson->samples[k].pos[0] - pos[0];
+        float dz = lesson->samples[k].pos[2] - pos[2];
+        float lat = dx * cs - dz * sn;
+        float lng = dx * sn + dz * cs;
+        float px = x + size * 0.5f + lat * scale;
+        float py = y + size * 0.78f - lng * scale;
+        if (px >= x + 2.0f && px <= x + size - 5.0f && py >= y + 2.0f && py <= y + size - 5.0f)
+            glview_rect(px, py, 3.0f, 3.0f, dot_col);
+    }
+    glview_rect(x + size * 0.5f - 2.0f, y + size * 0.78f - 2.0f, 5.0f, 5.0f, RGBA8(255, 255, 255, 255));
+}
+
+/* Driving School player feedback & cues (B8), separate from the baked MoTeC sheet. */
 static void gtr2_drivingschool_overlay(float sw, float sh) {
     const DsLesson *lesson = ds_current();
     const DsStatus *status = ds_status();
-    char title[128], progress[128];
-    unsigned color;
+    const char *mode_name, *pedal_cue;
+    char title[128], progress[160], cue[96];
+    unsigned color, delta_col;
     float x, y, w, lh;
     if (!lesson || !status || !status->active) return;
+    mode_name = status->mode == DS_MODE_OBSERVE ? "OBSERVE" : status->mode == DS_MODE_TRAIN ? "TRAIN" : "ATTEMPT";
+    pedal_cue = status->cue_brake > 0.25f ? "BRAKE"
+                : status->cue_throttle > 0.85f ? "HOLD ACCELERATOR"
+                : status->cue_throttle > 0.20f ? "THROTTLE"
+                : "COAST";
     x = gtr2_nx(12, sw);
     y = gtr2_ny(180, sh);
-    w = gtr2_nx(500, sw);
+    w = gtr2_nx(520, sw);
     lh = gtr2_ny(22, sh);
-    gtr2_cluster(x, y, w, lh, 2);
-    snprintf(title, sizeof(title), "DRIVING SCHOOL  %.72s", lesson->title);
-    snprintf(progress, sizeof(progress), "TIME %.1fs  GHOST %.1fs  LAT %+.1fm  END %.1fm",
-             status->elapsed, status->ghost_time, status->lat_err, status->dist_to_end);
+    gtr2_cluster(x, y, w, lh, 3);
+    snprintf(title, sizeof(title), "DS [%s]  %.64s", mode_name, lesson->title);
+    snprintf(progress, sizeof(progress), "TIME %.2fs  GHOST %.2fs  DELTA %+.2fs  LAT %+.1fm  END %.0fm",
+             status->elapsed, status->ghost_time, status->ghost_delta, status->lat_err, status->dist_to_end);
+    snprintf(cue, sizeof(cue), "CUE: %s  G%d  REF %.0f KPH",
+             pedal_cue, status->cue_gear, status->cue_speed * 3.6f);
+    delta_col = status->ghost_delta <= 0.0f ? RGBA8(70, 240, 110, 255)
+                : status->ghost_delta <= lesson->line_time_tol ? RGBA8(255, 220, 0, 255)
+                : RGBA8(255, 80, 60, 255);
     color = status->completed ? (status->failed ? RGBA8(255, 70, 60, 255) : RGBA8(70, 240, 110, 255))
-                              : RGBA8(255, 220, 0, 255);
+                              : delta_col;
     gtr2_text(&g_gtr2.font_s, x + 8.0f, y + 3.0f, RGBA8(240, 240, 240, 255), 1.0f, title, 0);
     gtr2_text(&g_gtr2.font_s, x + 8.0f, y + lh, color, 1.0f,
               status->completed ? status->verdict : progress, 0);
+    gtr2_text(&g_gtr2.font_s, x + 8.0f, y + 2.0f * lh, RGBA8(255, 220, 120, 255), 1.0f, cue, 0);
+    if (lesson->ghostline > 0 && !status->completed)
+        gtr2_drivingschool_radar(lesson, status, x, y + 3.0f * lh + 4.0f, gtr2_ny(110, sh));
 }
 
 static void gtr2_hud_draw(const RaceHud *h, float sw, float sh) {

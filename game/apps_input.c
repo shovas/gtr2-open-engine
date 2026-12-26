@@ -155,6 +155,11 @@ static int drivingschool_launch(int mode) {
     }
     l = ds_current();
     if (!l) return 1;
+    if (mode == DS_MODE_OBSERVE && l->disable_observe) {
+        ds_stop();
+        str_copy(g_msg, sizeof(g_msg), "Observe disabled for this lesson");
+        return 1;
+    }
     nav_set_game_mode(GAME_MODE_PRACTICE);
     apps_set_game_mode(GAME_MODE_PRACTICE);
     settings_test_value("Private Test Day", 1.0f);

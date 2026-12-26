@@ -47,9 +47,14 @@ typedef struct DsLesson {
     int weather_mode;
     int ghostline;
     int disable_observe;
+    int suggested_stats;
     float time_of_day;
     float start_speed;
+    float goal_x_offset;
+    float goal_y_offset;
+    float ghost_rel_time;
     float line_time_tol;
+    float max_ghost_impulse;
     float max_track_impulse;
     float weather_rain;
     float weather_wet;
@@ -64,11 +69,18 @@ typedef struct DsStatus {
     int active;
     int completed;
     int failed;
+    int hit_failed;
     int nearest_idx;
+    int cue_gear;
     float elapsed;
     float ghost_time;
+    float ghost_delta;
     float lat_err;
     float dist_to_end;
+    float last_impact;
+    float cue_throttle;
+    float cue_brake;
+    float cue_speed;
     char verdict[96];
 } DsStatus;
 
