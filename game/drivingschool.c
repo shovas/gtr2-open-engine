@@ -442,13 +442,13 @@ void ds_test_follow_mode(int mode) {
     if (g_test_follow_mode) ds_log("ds: autotest follower enabled mode=%d", g_test_follow_mode);
 }
 
-static float ds_local_curve_limit(int index) {
+static float ds_signed_curvature(int index) {
     int b, c;
-    float ax, az, bx, bz, cx, cz, h1, h2, dh, d1, d2, ds, curvature, limit;
-    if (index < 0 || index >= g_lesson.sample_count) return 1000.0f;
+    float ax, az, bx, bz, cx, cz, h1, h2, dh, d1, d2, ds;
+    if (index < 0 || index >= g_lesson.sample_count) return 0.0f;
     b = index + 3;
     c = index + 6;
-    if (b >= g_lesson.sample_count || c >= g_lesson.sample_count) return 1000.0f;
+    if (b >= g_lesson.sample_count || c >= g_lesson.sample_count) return 0.0f;
     ax = g_lesson.samples[index].pos[0]; az = g_lesson.samples[index].pos[2];
     bx = g_lesson.samples[b].pos[0]; bz = g_lesson.samples[b].pos[2];
     cx = g_lesson.samples[c].pos[0]; cz = g_lesson.samples[c].pos[2];
@@ -460,12 +460,15 @@ static float ds_local_curve_limit(int index) {
     d1 = sqrtf((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
     d2 = sqrtf((cx - bx) * (cx - bx) + (cz - bz) * (cz - bz));
     ds = 0.5f * (d1 + d2);
-    if (ds < 0.1f) return 1000.0f;
-    curvature = fabsf(dh) / ds;
+    return ds < 0.1f ? 0.0f : dh / ds;
+}
+
+static float ds_local_curve_limit(int index) {
+    float curvature = fabsf(ds_signed_curvature(index)), limit;
     if (curvature < 0.0001f) return 1000.0f;
-    /* Autotest guidance only: symmetric-chord curvature with a 12.0 m/s^2 (~1.22 g) cap so
-       pure pursuit stays below front-tyre saturation in GT1 corners. */
-    limit = sqrtf(12.0f / curvature);
+    /* Autotest guidance only: symmetric-chord curvature with a 15.0 m/s^2 (~1.53 g) cap
+       paired with curvature feedforward (cleanest stable Saleen S7-R point: 27.77 s, max lat 4.84 m). */
+    limit = sqrtf(15.0f / curvature);
     return limit > 1000.0f ? 1000.0f : limit;
 }
 
@@ -530,8 +533,12 @@ static void ds_follow_log(const DsFollowLogArgs *a) {
     float player_lock = psl ? phys_setting_value(psl) * 0.01745329252f : 0.261799388f;
     PhysProbe probe;
     if (player_lock < 0.05f || player_lock > 1.2f) player_lock = 0.261799388f;
-    if (g_ds_have_prev && a->current_time > g_ds_prev_time)
-        yaw_rate = (a->psi - g_ds_prev_psi) / (a->current_time - g_ds_prev_time);
+    if (g_ds_have_prev && a->current_time > g_ds_prev_time) {
+        float dpsi = a->psi - g_ds_prev_psi;
+        while (dpsi > 3.14159265f) dpsi -= 6.2831853f;
+        while (dpsi < -3.14159265f) dpsi += 6.2831853f;
+        yaw_rate = dpsi / (a->current_time - g_ds_prev_time);
+    }
     phys_probe(&probe);
     snprintf(line, sizeof(line),
              "dsfollow: mode=%d idx=%d target=%d speed=%.2f target_speed=%.2f curve_limit=%.2f lookahead=%.1f lat=%.2f psi=%.3f path=%.3f path_err=%.3f bearing=%.3f target_dist=%.2f target_long=%.2f target_lat=%.2f target_time=%.2f current_time=%.2f target_lag=%.2f wheelbase=%.2f lock=%.3f prev_cmd=%.3f cmd=%.3f front_l=%.3f front_r=%.3f lock_meas=%.3f yaw_rate=%.3f req_curv=%.3f gear=%d steer_angle=%.3f thr=%.2f brk=%.2f setup_lock=%.3f setup_setting=%d setup_base=%.3f setup_step=%.3f setup_count=%d hdv_range=%.2f,%.2f,%.2f steer_ratio_speed=%.2f speed_sens=%.3f player_lock=%.3f player_setting=%d player_base=%.3f player_step=%.3f player_count=%d rpm=%.0f rev_limit=%.0f engaged=%d ratio=%.3f shaft_rpm=%.0f torque=%.1f pit_limiter=%d pit_speed=%.2f",
@@ -632,6 +639,9 @@ void ds_test_follow_input(struct RaceInput *in) {
     current_time = g_status.elapsed;
     target_lag = target->time - g_status.ghost_time;
     steer_angle = distance2 > 0.01f ? atanf(2.0f * wheelbase * lateral / distance2) : 0.0f;
+    /* Curvature feedforward for the test-only follower (B8): turn in as the upcoming
+       path bends instead of waiting for cross-track error to build up. */
+    steer_angle += atanf(wheelbase * ds_signed_curvature(i));
     in->forced = 1;
     in->steer = steer_angle / lock_rad;
     if (in->steer > 1.0f) in->steer = 1.0f;

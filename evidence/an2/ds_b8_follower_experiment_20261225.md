@@ -600,3 +600,31 @@ Restored `12.0 m/s^2` in `ds_local_curve_limit()` and reran with `veh=` omitted
 ### Regression smokes after MSVC math-prototype & `start_hold` fixes (`dist/rfpc_msvc`)
 - **RF1 quick (`toban_form06`):** `PASS` (`begin=1 perf=13 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_path=2207 player_path=298`, 150 s).
 - **GTR2 quick (`donington_viper`):** `PASS` (`begin=1 perf=14 crash-track=0 player-crash=0 nan-pose=0 green=1 ai_path=2879 player_path=2339`, `programs 12 (failed 0)`, 151 s).
+
+## `15 m/s²` midpoint & curvature feedforward discriminators (Saleen S7-R, 2026-12-26)
+
+1. **Pure pursuit, `15.0 m/s^2`** (`ds_b8_follow_saleen_symchord15_mode1_20261226`, `veh=` omitted,
+   `saleensounds.aud`, `rev_limit=6600`):
+   - Clean completion, zero spin/stall: **`FAIL (27.83s vs 26.22s, tol 1.00s)`** (only `+1.61 s`).
+   - `a_dem` vs `a_ach` exposed reactive pure-pursuit lag at turn entry:
+     `idx=143: lat=+2.75 m, cmd=+0.20, a_dem=14.52, a_ach=+4.99`;
+     by mid-corner the car held `idx=159: a_ach=+15.52` and `idx=191: a_ach=+16.52 m/s^2`.
+2. **Curvature feedforward + PP, `15.0 m/s^2`** (`ds_b8_follow_saleen_curvff15_mode1_20261226`):
+   - Extracted `ds_signed_curvature(i)` (reused by `ds_local_curve_limit()` and added as
+     `atanf(wheelbase * ds_signed_curvature(i))` to `steer_angle`); wrapped `dpsi` in `ds_follow_log()`.
+   - Slashed turn-entry error **-67%** (`idx=143: lat=+2.75 -> +0.92 m`), mid-corner **-29%**
+     (`idx=159: +5.47 -> +3.89 m`), exit dead center (`idx=210: -0.05 m`), achieved
+     `a_ach=15.43 / 15.55 / 17.02 m/s^2` (`1.73 g`, zero spin/stall).
+   - Finish time: **`FAIL (27.77s vs 26.22s, tol 1.00s)`** (`+1.55 s`, `0.55 s` outside tolerance).
+3. **Curvature feedforward + PP, `18.0 m/s^2`** (`ds_b8_follow_saleen_curvff18_mode1_20261226`):
+   - Overshoots T1 (`idx=145: lat=+1.78, a_dem=18.41, a_ach=+7.99`;
+     `idx=163: lat=+9.99, cmd=+1.00, a_dem=18.28, a_ach=+15.71`; `idx=178: lat=+26.30`,
+     `FAIL 33.77s vs 26.22s`).
+   - **Key physics-fidelity observation (new hypothesis for Planner):** even at full lock
+     (`cmd=+1.00`), the port Saleen's lateral acceleration peaked near **`15.7 m/s^2` (`1.60 g`)**,
+     whereas the instructor `.ds` sustains **`18.3-20.0 m/s^2` (`1.86-2.04 g`)**. Notably,
+     `T41Sector 1.ds` specifies **`TiresSurfaceTemp=90.000000`**, which `ds_frame_tick()` does not
+     initialize — so the port enters T1 on cold tyres!
+   - Restored `15.0 m/s^2` + curvature feedforward as the cleanest stable Saleen baseline.
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_saleen_symchord15_mode1_20261226/`,
+     `ds_b8_follow_saleen_curvff15_mode1_20261226/`, and `ds_b8_follow_saleen_curvff18_mode1_20261226/`.
