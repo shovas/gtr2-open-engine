@@ -696,3 +696,33 @@ Shifted from follower tuning to player-facing Driving School completeness per `c
 - **Still open for original parity:** original GTR2 warm-vs-cold `TiresSurfaceTemp` telemetry check,
   visual capture confirmation of the upgraded overlay/radar, `OBSERVE`/`TRAIN` end-to-end UI launch
   & return to the lesson page, and one non-Brno lesson check.
+
+## Slice 2 review fixes, `shotat=` visual proof, `OBSERVE`, and non-Brno lesson (2026-12-26)
+
+Executed the autonomous plan from `7bbdf6a`/`277e4ee`:
+
+1. **`ds_stop()` lifecycle cleanup** (`game/apps_input.c:140`): calls `ds_stop()` on non-DS track
+   launches so exiting a Driving School lesson does not leak `g_status.active` (`start_hold`,
+   overlay/radar, `ds_frame_tick()`) into subsequent normal races.
+2. **Stale-impact guard** (`game/drivingschool.c:394`): added `age > g_status.elapsed` to
+   `ds_eval_impact()` so a restarted attempt cannot false-fail on a prior run's impact.
+3. **Minimal test-only `dsmode=attempt|train|observe`** (`game/main_internal.h`,
+   `game/main_autotest_read.c`, `game/main.c:1703`).
+4. **Wine runtime verification** (`dist/rfpc_msvc`, `TMPDIR=/tmp`, `ENGINE_RC=0` on all 3):
+   - **Brno `ATTEMPT` with `shotat=4,16,28.5`** (`ds_b8_fix_attempt_shotat_20261226`):
+     wrote `UserData/ScreenShots/GRAB_000.jpg`, `GRAB_001.jpg`, `GRAB_002.jpg`;
+     reached `ds: verdict FAIL (27.57s vs 26.22s, tol 1.00s)`.
+     - Visual check confirmed the 3-line overlay, color-coded delta, live cues
+       (`HOLD ACCELERATOR G4 REF 182 KPH`, `THROTTLE G3 REF 159 KPH`), and red `FAIL` banner.
+     - **Visual ground-truth correction on radar sign (`game/hud.c:1987`):** in `GRAB_001.jpg`
+       (Brno T1), the real track curves **right** (apex kerb on right), while the `- lat * scale`
+       radar curved **left**. Restored `px = x + size * 0.5f + lat * scale` (visual evidence
+       supersedes the `7bbdf6a` sign analysis).
+   - **Brno `OBSERVE`** (`ds_b8_fix_observe_brno_20261226`):
+     `ds: verdict OBSERVE COMPLETE (26.22s) 'Circuit Coaching - Brno - T41Sector 1'` (exact match to
+     `26.22s` lesson duration).
+   - **Non-Brno lesson (`3ANDERSTORP`, Lotus Elise)** (`ds_b8_fix_anderstorp_observe_20261226`):
+     `ds: loaded 'Basics - Acceleration - A1_Level 1' mode=1 track=3ANDERSTORP car=03118_NG3_ELISE.CAR samples=91 dur=13.93s tol=2.00s max_imp=3500`,
+     `ds: verdict OBSERVE COMPLETE (13.95s) 'Basics - Acceleration - A1_Level 1'`.
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_fix_attempt_shotat_20261226/`,
+     `ds_b8_fix_observe_brno_20261226/`, and `ds_b8_fix_anderstorp_observe_20261226/`.
