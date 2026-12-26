@@ -442,14 +442,13 @@ void ds_test_follow_mode(int mode) {
     if (g_test_follow_mode) ds_log("ds: autotest follower enabled mode=%d", g_test_follow_mode);
 }
 
-static float ds_path_speed_limit(int index) {
+static float ds_local_curve_limit(int index) {
     int b, c;
-    float ax, az, bx, bz, cx, cz, h1, h2, dh, dist, curvature, limit;
+    float ax, az, bx, bz, cx, cz, h1, h2, dh, d1, d2, ds, curvature, limit;
     if (index < 0 || index >= g_lesson.sample_count) return 1000.0f;
     b = index + 3;
-    c = index + 9;
-    if (b >= g_lesson.sample_count) b = g_lesson.sample_count - 1;
-    if (c >= g_lesson.sample_count) c = g_lesson.sample_count - 1;
+    c = index + 6;
+    if (b >= g_lesson.sample_count || c >= g_lesson.sample_count) return 1000.0f;
     ax = g_lesson.samples[index].pos[0]; az = g_lesson.samples[index].pos[2];
     bx = g_lesson.samples[b].pos[0]; bz = g_lesson.samples[b].pos[2];
     cx = g_lesson.samples[c].pos[0]; cz = g_lesson.samples[c].pos[2];
@@ -458,14 +457,39 @@ static float ds_path_speed_limit(int index) {
     dh = h2 - h1;
     while (dh > 3.14159265f) dh -= 6.2831853f;
     while (dh < -3.14159265f) dh += 6.2831853f;
-    dist = sqrtf((cx - ax) * (cx - ax) + (cz - az) * (cz - az));
-    if (dist < 0.1f) return 1000.0f;
-    curvature = fabsf(dh) / dist;
+    d1 = sqrtf((bx - ax) * (bx - ax) + (bz - az) * (bz - az));
+    d2 = sqrtf((cx - bx) * (cx - bx) + (cz - bz) * (cz - bz));
+    ds = 0.5f * (d1 + d2);
+    if (ds < 0.1f) return 1000.0f;
+    curvature = fabsf(dh) / ds;
     if (curvature < 0.0001f) return 1000.0f;
-    /* Autotest guidance only: cap lateral demand at about 8.0 m/s^2 for this simple
-       follower, not a simulation/tyre parameter. */
-    limit = sqrtf(8.0f / curvature);
+    /* Autotest guidance only: symmetric-chord curvature with a 12.0 m/s^2 (~1.22 g) cap so
+       pure pursuit stays below front-tyre saturation in GT1 corners. */
+    limit = sqrtf(12.0f / curvature);
     return limit > 1000.0f ? 1000.0f : limit;
+}
+
+/* Anticipatory braking envelope for the test-only follower: walk ahead along the .ds path
+   so straight-line throttle does not override braking needed for an upcoming turn. */
+static float ds_path_speed_limit(int index) {
+    float best = ds_local_curve_limit(index);
+    float s = 0.0f;
+    int k, hi;
+    if (index < 0 || index >= g_lesson.sample_count) return best;
+    hi = index + 45;
+    if (hi >= g_lesson.sample_count) hi = g_lesson.sample_count - 1;
+    for (k = index + 1; k <= hi; k++) {
+        float dx = g_lesson.samples[k].pos[0] - g_lesson.samples[k - 1].pos[0];
+        float dz = g_lesson.samples[k].pos[2] - g_lesson.samples[k - 1].pos[2];
+        float vk, env;
+        s += sqrtf(dx * dx + dz * dz);
+        vk = ds_local_curve_limit(k);
+        if (vk < 1000.0f) {
+            env = sqrtf(vk * vk + 2.0f * 7.0f * s);
+            if (env < best) best = env;
+        }
+    }
+    return best;
 }
 
 typedef struct DsFollowLogArgs {

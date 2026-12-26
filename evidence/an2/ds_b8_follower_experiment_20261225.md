@@ -527,3 +527,30 @@ Rebuilt `dist/rfpc_msvc/rfpc.exe` and reran Brno `T41Sector`
   `target_speed - speed > 1.5f`, overriding the recorded braking zone (`idx=120..135`) and
   carrying `47.96 m/s` into T1 with no anticipatory braking envelope.
   Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_startholdfix_mode1_20261226/`.
+
+## Anticipatory braking envelope and symmetric-chord curvature fix (2026-12-26)
+
+Two test-only follower bugs in `ds_path_speed_limit()` (`game/drivingschool.c`) were fixed:
+
+1. **Anticipatory braking envelope** (`ds_b8_follow_brkenv_mode1_20261226`): added a 45-sample
+   forward scan at `7.0 m/s^2` decel (`env = sqrt(v_k^2 + 2*7*s)`). This made the follower brake
+   on time (`idx=116: speed=61.56, brk=0.82`; `idx=136: speed=45.10, target_speed=45.48, lat=0.41`),
+   but it still went wide at `idx=153..168` (`lat=7.86 -> 19.45 m`, `FAIL 41.23s vs 26.22s`).
+2. **Symmetric-chord curvature** (`ds_b8_follow_symchord12_mode1_20261226`): analyzing
+   `T41Sector 1.ds` showed the old formula divided heading change over `4.5` samples by chord
+   distance over `9` samples, **halving** the true curvature (`sqrt(8/curv)` was `1.414x` too fast).
+   The real corner is `R≈95-103 m` (`~2.0 g` for the pro instructor at `43.6-45.3 m/s`). Switched
+   `ds_local_curve_limit()` to symmetric chords (`index, index+3, index+6`, `ds = 0.5*(d1+d2)`) with
+   a `12.0 m/s^2` (`~1.22 g`) cap and returned `1000.0f` when `index+6` passes the final sample
+   (removing the spurious finish-line `8.19 m/s` clamp).
+
+Result (`ds_b8_follow_symchord12_mode1_20261226`, same `b5_gtr2` profile, `steps=1`, `dsfollow=1`,
+`quitafter=55`):
+- **Clean track-through with zero spin/stall:** max `lat=3.29 m` (down from `26.25 m`);
+  `idx=134: lat=0.04 m`, `idx=149..178: speed=35.28..36.82 m/s, lat=2.07..2.57 m, cmd=0.17..0.19`,
+  `idx=248: lat=0.00 m`, `idx=270: speed=59.63 m/s, lat=0.11 m`.
+- Evaluator verdict: **`FAIL (30.55s vs 26.22s, tol 1.00s)`** (down from `49.58 s -> 38.47 s -> 30.55 s`).
+- Remaining 4.33 s gap is explained by the conservative `12.0 m/s^2` corner cap (`35.3..36.8` vs
+  instructor `43.6..45.3 m/s`) and lower straight-line speed (`57.75` vs `71.08 m/s` at `idx=115`).
+  Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_brkenv_mode1_20261226/`
+  and `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_symchord12_mode1_20261226/`.
