@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-26 22:30:00 -0500
+
+- Updated B8 from the MSVC math-prototype, lesson start-hold, and symmetric-chord/braking
+  evidence. The earlier steering-basis uncertainty and 41.63 s run are superseded; correct
+  settings now produce a stable 30.55 s run, still 4.33 s late. The next plan attributes the
+  time debt by segment before one bounded lateral-cap discriminator, then checks straight
+  gearing and standing-start regressions (`docs/MISSION.md`, `docs/WORKER_UNBLOCK_BLUEPRINTS.md`,
+  `knowledge/topics/gtr2-driving-school.md`).
+
 ## 2026-12-25 22:24:00 -0500
 
 - Reassessed B8 after target-geometry, 14 m lookahead, and steering-basis runs. Forward targets

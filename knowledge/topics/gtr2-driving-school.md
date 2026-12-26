@@ -30,27 +30,28 @@ School support as a finished player mode.
 
 ## Controller experiments and limits
 
-- The committed test-only pure-pursuit follower first lost the high-speed turn and stalled at
-  idx=200/275. Target geometry from source `839872d` then showed target-long > 0 at turn samples
-  (14.05 m at idx=164, 4.22 m at idx=179, 9.40 m at idx=187): the selected target was forward
-  there. Evidence: `evidence/an2/ds_b8_follower_experiment_20261225.md`.
-- Reducing the radial lookahead cap from 22 m to 14 m (`3f3edf5`) cut maximum cross-track error
-  to about 0.95 m and reached the evaluator, but failed at 41.63 s vs 26.22 s (15.41 s late,
-  tolerance 1 s). The run used a different staged profile (`b5_gtr2`), so speed/gear conclusions
-  are provisional.
-- Hardcoding 15 deg (`898705e`) then stalled at idx=92, with about 0.089 rad measured front
-  angle under full input. This does not prove an actuator defect. The effective player wheel
-  angle depends on the active setup lock, HDV `SteerLockRange`, `Steer Ratio Speed`, speed
-  sensitivity and possible aids. See `docs/specs/spec_reglages.md` §§5.2–5.3 and
-  `game/physics.c:1300–1350`. A follower constant is an inverse map from desired wheel angle to
-  input; it must match the player physics at current speed. Verify whether the earlier 5 deg
-  read was the player setup or another loaded definition before treating it as valid or replacing
-  it with 15 deg.
-- Next plan: use one named profile and time-align current command, prior-frame command, left/right
-  front-wheel angles, vehicle speed, and yaw rate/curvature; log the active setup/HDV steering
-  values and aids. Calibrate before rerunning the 14 m path. If tracking is then good but time is
-  late, isolate gear policy before speed-envelope tuning. Keep the follower test-only. The 6 m/s²
-  envelope remains uncalibrated. Full worker plan: `docs/MISSION.md` and
+- Target geometry from source `839872d` showed target-long > 0 through the turn. The 22→14 m
+  lookahead change improved tracking, but its 41.63 s result predates the corrected MSVC build
+  and should not be used as the current speed baseline.
+- Two concrete defects were found and fixed on 2026-12-26. First, SDK7 headers omitted prototypes
+  for C99 math functions implemented by `stdio_shim.c`; MSVC assumed `int` returns, so round-to-int
+  operations using `rintf` yielded zero. This corrupted the `SteerLockSetting` and gear settings.
+  With prototypes restored, the player's lock resolves to 15° and the six gear ratios match the
+  HDV settings. Second, normal standing-start clutch hold remained active for 10.70 s although
+  Driving School initializes the player rolling. `race_control.c` now suppresses it when a lesson
+  is active.
+- With both fixes and the same `b5_gtr2` profile, follower results improved 49.58→38.47→30.55 s
+  against the 26.22 s instructor target. The latest run has no spin/stall and maximum lateral error
+  3.29 m, but still fails by 4.33 s. The symmetric-chord curvature formula corrected a previous
+  factor-of-two underestimation. A 12 m/s² cap currently limits the turn to 35.3–36.8 m/s versus
+  the instructor's 43.6–45.3 m/s on estimated 95–103 m radius. Straight speed is 57.75 vs
+  71.08 m/s at idx=115. The remaining time debt is not yet split by segment.
+- Next worker plan: inspect gear/RPM/torque/pit-limiter diagnostics and compute elapsed-minus-sample
+  time and speed ratios at matched indices. Then test one 18 m/s² lateral cap with all other
+  follower settings and the same build/profile held fixed. If turn tracking remains stable but
+  the run is late, isolate straight-line gearing/shift response separately. Verify ordinary
+  standing starts after the `start_hold` change and run relevant RF1/GTR2 race smokes after the
+  MSVC/race-control changes. Keep the follower test-only. Full worker plan: `docs/MISSION.md` and
   `docs/WORKER_UNBLOCK_BLUEPRINTS.md`.
 
 The classical Pure Pursuit report describes the lookahead tradeoff and notes that its geometric
