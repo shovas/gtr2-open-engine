@@ -628,3 +628,39 @@ Restored `12.0 m/s^2` in `ds_local_curve_limit()` and reran with `veh=` omitted
    - Restored `15.0 m/s^2` + curvature feedforward as the cleanest stable Saleen baseline.
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_saleen_symchord15_mode1_20261226/`,
      `ds_b8_follow_saleen_curvff15_mode1_20261226/`, and `ds_b8_follow_saleen_curvff18_mode1_20261226/`.
+
+## Controlled `TiresSurfaceTemp` `20°C` vs `90°C` A/B (Saleen S7-R, 2026-12-26)
+
+Corpus audit across all **142 `.ds` lessons**: **142/142** specify `TiresSurfaceTemp=90.000000`
+(matching `Pirelli_GTSET2.tyr`'s `Temperatures=(90.0, 20.0)` optimum with `GripTempPress=(2.25, 0.60, 0.30)`).
+Previously `ds_frame_tick()` did not parse or apply `TiresSurfaceTemp`, starting every lesson on
+cold `20°C` tyres. Added `tires_surface_temp` parsing (`game/drivingschool.h`/`.c`), lesson-scoped
+`phys_set_tread_temp()` (`game/physics.h`, `game/physics_tyres.c`, regenerated `physrp_names.h`
+with 739 names), and 4-wheel `dstyre:` logging (`temp`, `grip`, `wlat`, `press`).
+
+Exact single-variable A/B (same Saleen S7-R, `b5_gtr2` profile, `15.0 m/s^2` + curvature FF):
+
+| Metric | Cold `20°C` (`ds_b8_saleen_tread20_log_20261226`) | Warm `90°C` (`ds_b8_saleen_tread90_log_20261226`) | Delta |
+|---|---|---|---|
+| Turn tyre temps (`idx=159/160`) | `32.4, 29.1, 35.9, 33.5 °C` | `85.7, 82.8, 89.7, 87.2 °C` | `+53 °C` |
+| Mid-corner `lat` (`idx=159/160`) | `+3.89 m` | **`+1.61 m`** | **-59%** |
+| Late-corner `lat` (`idx=175/176`) | `+4.84 m` | **`+1.34 m`** | **-72%** |
+| Corner-exit `lat` (`idx=192/193`) | `+2.52 m` | **`+1.65 m`** | **-35%** |
+| Steering `cmd` (`idx=175/176`) | `0.43` | **`0.19`** | **-56%** |
+| Grip fraction `FL,FR,RL,RR` (`idx=175/176`) | `0.581, 0.312, 0.927, 0.677` | **`0.901, 0.628, 0.964, 0.802`** | big jump |
+| Peak `wlat` sum (`idx=192/193`) | `-19,765 N` | **`-21,607 N`** | **+9.3%** |
+| Evaluator verdict | `FAIL (27.77s vs 26.22s)` | **`FAIL (27.57s vs 26.22s)`** | **-0.20 s** |
+
+Warm `90°C` follow-up at `18.0 m/s^2` (`ds_b8_saleen_tread90_cap18_mode1_20261226`):
+- Peak achieved lateral accel jumped from **`15.71 m/s^2` (cold)** to **`17.26 m/s^2` (`1.76 g`, warm)**
+  at `idx=163` (`cmd=0.609`), and `17.02 m/s^2` at `idx=180` (`cmd=0.980`).
+- Still drifted wide (`lat=5.92 -> 10.61 -> 17.52 m`, stuck at `idx=206`), confirming `18.0 m/s^2`
+  exceeds the port Saleen's current steady-state cornering limit with factory setup.
+- Controlled slow arm (`dsfollow=2`, `ds_b8_saleen_tread90_cap18_mode2_20261226`) tracked smoothly
+  at `lat=-0.14..+0.81 m` through `idx=221/275` (`t=44.35 s`) before the 200 s Wine wall-clock timeout.
+- Restored `15.0 m/s^2` + curvature FF + lesson-scoped `TiresSurfaceTemp` (`27.57 s`, max `lat=1.65 m`,
+  zero spin/stall). Note: original GTR2 warm-vs-cold telemetry check remains open to confirm whether
+  the original applies `TiresSurfaceTemp` identically.
+- Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_saleen_tread20_log_20261226/`,
+  `ds_b8_saleen_tread90_log_20261226/`, `ds_b8_saleen_tread90_cap18_mode1_20261226/`, and
+  `ds_b8_saleen_tread90_cap18_mode2_20261226/`.
