@@ -665,3 +665,34 @@ Warm `90°C` follow-up at `18.0 m/s^2` (`ds_b8_saleen_tread90_cap18_mode1_202612
 - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_saleen_tread20_log_20261226/`,
   `ds_b8_saleen_tread90_log_20261226/`, `ds_b8_saleen_tread90_cap18_mode1_20261226/`, and
   `ds_b8_saleen_tread90_cap18_mode2_20261226/`.
+
+## Player-facing Driving School Slice 2 (2026-12-26)
+
+Shifted from follower tuning to player-facing Driving School completeness per `c6ea49a`:
+
+- **Parsed & enforced remaining `.ds` criteria** (`game/drivingschool.h`/`.c`):
+  - `SuggestedStats`, `GoalXOffset`, `GoalYOffset`, `GhostRelativeTime`, `MaxGhostCollisionImpulse`.
+  - `ds_goal_point()` applies `GoalXOffset`/`GoalYOffset` relative to the final sample's `Perp` and
+    forward tangent.
+  - `status->ghost_time` includes `GhostRelativeTime` and exposes `status->ghost_delta`.
+  - `ds_eval_impact()` enforces `MaxTrackCollisionImpulse` via `phys_last_impact()` during
+    `DS_MODE_ATTEMPT`, failing immediately with impulse detail when exceeded.
+  - Added `ds_observe_step()` sample-interpolated playback for `DS_MODE_OBSERVE` and populated live
+    instructor cues (`cue_gear`, `cue_throttle`, `cue_brake`, `cue_speed`) across modes.
+- **`DisableObserve` enforcement** (`game/apps_input.c`): launching `DS_MODE_OBSERVE` on a lesson
+  with `DisableObserve != 0` refuses cleanly with a message.
+- **Upgraded HUD overlay & heading-up radar** (`game/hud.c`):
+  - `gtr2_drivingschool_overlay()` displays mode (`ATTEMPT`/`TRAIN`/`OBSERVE`), color-coded ghost
+    delta (green/yellow/red vs `LineTimeTolerance`), live pedal/gear/speed cue
+    (`HOLD ACCELERATOR`/`BRAKE`/`THROTTLE`/`COAST`), `LAT`, and `END`.
+  - `gtr2_drivingschool_radar()` draws a compact heading-up preview of the upcoming `.ds` racing
+    line when `Ghostline > 0`.
+- **Verification:**
+  - `./scripts/ci_preflight.sh --mode quick`: all 7 checks green.
+  - MSVC rebuild + Brno `T41Sector` Wine runtime (`ds_b8_slice2_attempt_20261226`, `ENGINE_RC=0`):
+    live `ds:` log reports `mode=3 ... tire=90.0C`, `delta=+0.00..+1.50s`, `lat`, `to_end`, and
+    reaches `ds: verdict FAIL (27.57s vs 26.22s, tol 1.00s)`.
+  - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_slice2_attempt_20261226/`.
+- **Still open for original parity:** original GTR2 warm-vs-cold `TiresSurfaceTemp` telemetry check,
+  visual capture confirmation of the upgraded overlay/radar, `OBSERVE`/`TRAIN` end-to-end UI launch
+  & return to the lesson page, and one non-Brno lesson check.
