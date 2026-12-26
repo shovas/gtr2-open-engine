@@ -11,6 +11,7 @@
 #include "controls.h"
 #include "crew.h"
 #include "display.h"
+#include "drivingschool.h"
 #include "fsutil.h"
 #include "gamerand.h"
 #include "garage.h"
@@ -141,14 +142,20 @@ void aid_context(void) {
     }
     x.garage_depth = g_garage_depth;
     x.finished = g_done;
-    x.start_hold = race_session_is_race() && g_race_started &&
-                   ((!g_green && g_lights_t0 >= 0) ||
-                    (g_green && g_clock - g_green_time < 0.33f && g_start_mode != START_ROLLING && g_start_mode != START_FAST_ROLLING));
-    /* ArcadeSupport (spec_petits_systemes 1): in a race with a standing start (types 0 and 1), brake and clutch held in
-       the phases 0, 2 and 4 and the 0.33 s after the green: no false start. */
-    if (g_arcade && race_session_is_race() && (g_start_mode == START_STANDING || g_start_mode == START_FORMATION)) {
-        int ph = game_phase();
-        x.arcade_hold = ph == 0 || ph == 2 || ph == 4 || (ph == 5 && g_clock - g_green_time < 0.33f);
+    {
+        /* Driving School lessons start rolling at the recorded pose inside a race session; do not
+           hold the clutch/brake out waiting for standing-start lights. */
+        const DsStatus *ds = ds_status();
+        int ds_active = ds && ds->active;
+        x.start_hold = !ds_active && race_session_is_race() && g_race_started &&
+                       ((!g_green && g_lights_t0 >= 0) ||
+                        (g_green && g_clock - g_green_time < 0.33f && g_start_mode != START_ROLLING && g_start_mode != START_FAST_ROLLING));
+        /* ArcadeSupport (spec_petits_systemes 1): in a race with a standing start (types 0 and 1), brake and clutch held in
+           the phases 0, 2 and 4 and the 0.33 s after the green: no false start. */
+        if (!ds_active && g_arcade && race_session_is_race() && (g_start_mode == START_STANDING || g_start_mode == START_FORMATION)) {
+            int ph = game_phase();
+            x.arcade_hold = ph == 0 || ph == 2 || ph == 4 || (ph == 5 && g_clock - g_green_time < 0.33f);
+        }
     }
     phys_set_aid_ctx(&x);
 }
