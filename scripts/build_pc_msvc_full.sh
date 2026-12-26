@@ -255,6 +255,39 @@ static __inline int __builtin_popcountll(unsigned __int64 x) {
 
 /* MSVC probe math fallbacks */
 #include <math.h>
+/* The old SDK's math.h declares none of the C99 functions stdio_shim.c implements below. Without
+   a prototype C assumes "extern int f()": a double/float result comes back in XMM0 while the caller
+   reads EAX, so every (int)rint(x) reads 0 (the same class of bug as strtok_r above, but on the
+   return register). Demonstrated 2026-12-26 in the staged exe: collect_settings computed
+   (int)rintf(37.0f) == 0, so every HDV "<Name>Range" became count=1 and every "<Name>Setting" and
+   GearNSetting became 0 (B8: a 5 deg steering-lock cap and sequential short gear ratios instead of
+   the Saleen's 15 deg and 0/4/17/25/34/38). Declarations only; the implementations are the shim's. */
+double rint(double x);
+float rintf(float x);
+long lrint(double x);
+long lrintf(float x);
+long lround(double x);
+long lroundf(float x);
+double round(double x);
+float roundf(float x);
+double trunc(double x);
+float truncf(float x);
+double nearbyint(double x);
+float nearbyintf(float x);
+double nextafter(double x, double y);
+float nextafterf(float x, float y);
+double lgamma(double x);
+double exp2(double x);
+float exp2f(float x);
+double log2(double x);
+float log2f(float x);
+double cbrt(double x);
+float cbrtf(float x);
+double fmax(double a, double b);
+double fmin(double a, double b);
+float fmaxf(float a, float b);
+float fminf(float a, float b);
+long long atoll(const char *s);
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
 #endif
