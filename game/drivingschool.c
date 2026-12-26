@@ -42,9 +42,13 @@ static int g_clock_set;
 static double g_last_clock;
 static float g_next_log_t;
 static float g_next_follow_log;
+static float g_ds_prev_psi, g_ds_prev_time;
+static int g_ds_have_prev;
+static float g_ds_setup_lock, g_ds_setup_base, g_ds_setup_step;
+static int g_ds_setup_setting, g_ds_setup_count;
 
 static void ds_log(const char *fmt, ...) {
-    char line[400];
+    char line[1024];
     va_list ap;
     va_start(ap, fmt);
     vsnprintf(line, sizeof(line), fmt, ap);
@@ -508,10 +512,16 @@ void ds_test_follow_input(struct RaceInput *in) {
     wheelbase = fabsf(0.5f * (wheel_offset[0][2] + wheel_offset[1][2] -
                                wheel_offset[2][2] - wheel_offset[3][2]));
     if (wheelbase < 1.5f || wheelbase > 5.0f) wheelbase = 2.7f;
-    /* B8 test-harness basis: the follower's steering lock is the HDV's 15 deg lock. The prior
-       phys_setting_find() lookup could follow an AI definition after opponent loading and return
-       a 5 deg factory setting; force the HDV value so lookahead comparisons stay comparable. */
-    lock_rad = 0.261799388f;
+    {
+        const PhysSetting *sl = phys_setting_find("CONTROLS.SteerLock");
+        lock_rad = sl ? phys_setting_value(sl) * 0.01745329252f : 0.261799388f;
+        if (lock_rad < 0.05f || lock_rad > 1.2f) lock_rad = 0.261799388f;
+        g_ds_setup_lock = sl ? phys_setting_value(sl) : 15.0f;
+        g_ds_setup_setting = sl ? sl->setting : -1;
+        g_ds_setup_base = sl ? sl->base : 0.0f;
+        g_ds_setup_step = sl ? sl->step : 0.0f;
+        g_ds_setup_count = sl ? sl->count : 0;
+    }
     target_bearing = atan2f(lateral, longitudinal);
     path_heading = psi;
     if (i + 1 < g_lesson.sample_count) {
@@ -570,13 +580,30 @@ void ds_test_follow_input(struct RaceInput *in) {
     in->handbrake = 0.0f;
     if (cur->gear > 0 && phys_gear() != cur->gear) in->select_gear = cur->gear;
     if (g_status.elapsed >= g_next_follow_log) {
-        snprintf(line, sizeof(line),
-                 "dsfollow: mode=%d idx=%d target=%d speed=%.2f target_speed=%.2f curve_limit=%.2f lookahead=%.1f lat=%.2f psi=%.3f path=%.3f path_err=%.3f bearing=%.3f target_dist=%.2f target_long=%.2f target_lat=%.2f target_time=%.2f current_time=%.2f target_lag=%.2f wheelbase=%.2f lock=%.3f prev=%.3f front=%.3f lock_meas=%.3f gear=%d steer_angle=%.3f steer=%.3f thr=%.2f brk=%.2f",
-                 g_test_follow_mode, i, (int)(target - g_lesson.samples), speed, target_speed, curve_limit,
-                 lookahead, lateral, psi, path_heading, path_yaw_error, target_bearing, target_dist, target_long,
-                 target_lat, target_time, current_time, target_lag, wheelbase, lock_rad, previous_input,
-                 front_angle, measured_lock, phys_gear(), steer_angle, in->steer, in->throttle, in->brake);
+        {
+            float yaw_rate = 0.0f;
+            float req_curv = distance2 > 0.01f ? (2.0f * lateral) / distance2 : 0.0f;
+            const PhysSetting *psl = phys_player_setting_find("CONTROLS.SteerLock");
+            float player_lock = psl ? phys_setting_value(psl) * 0.01745329252f : 0.261799388f;
+            if (player_lock < 0.05f || player_lock > 1.2f) player_lock = 0.261799388f;
+            if (g_ds_have_prev && current_time > g_ds_prev_time) yaw_rate = (psi - g_ds_prev_psi) / (current_time - g_ds_prev_time);
+            snprintf(line, sizeof(line),
+                     "dsfollow: mode=%d idx=%d target=%d speed=%.2f target_speed=%.2f curve_limit=%.2f lookahead=%.1f lat=%.2f psi=%.3f path=%.3f path_err=%.3f bearing=%.3f target_dist=%.2f target_long=%.2f target_lat=%.2f target_time=%.2f current_time=%.2f target_lag=%.2f wheelbase=%.2f lock=%.3f prev_cmd=%.3f cmd=%.3f front_l=%.3f front_r=%.3f lock_meas=%.3f yaw_rate=%.3f req_curv=%.3f gear=%d steer_angle=%.3f thr=%.2f brk=%.2f setup_lock=%.3f setup_setting=%d setup_base=%.3f setup_step=%.3f setup_count=%d hdv_range=%.2f,%.2f,%.2f steer_ratio_speed=%.2f speed_sens=%.3f player_lock=%.3f player_setting=%d player_base=%.3f player_step=%.3f player_count=%d",
+                     g_test_follow_mode, i, (int)(target - g_lesson.samples), speed, target_speed, curve_limit,
+                     lookahead, lateral, psi, path_heading, path_yaw_error, target_bearing, target_dist, target_long,
+                     target_lat, target_time, current_time, target_lag, wheelbase, lock_rad, previous_input, in->steer,
+                     wheel_steer[0], wheel_steer[1], measured_lock, yaw_rate, req_curv, phys_gear(), steer_angle,
+                     in->throttle, in->brake, g_ds_setup_lock, g_ds_setup_setting, g_ds_setup_base, g_ds_setup_step,
+                     g_ds_setup_count, phys_hdv("CONTROLS", "SteerLockRange", 0, 0.0f),
+                     phys_hdv("CONTROLS", "SteerLockRange", 1, 0.0f), phys_hdv("CONTROLS", "SteerLockRange", 2, 0.0f),
+                     settings_value("Steer Ratio Speed", 20.0f), settings_value("Speed Sensitive Steering", 0.6f),
+                     player_lock, psl ? psl->setting : -1, psl ? psl->base : 0.0f, psl ? psl->step : 0.0f,
+                     psl ? psl->count : 0);
+        }
         ds_log("%s", line);
+        g_ds_prev_psi = psi;
+        g_ds_prev_time = current_time;
+        g_ds_have_prev = 1;
         g_next_follow_log = g_status.elapsed + 2.0f;
     }
 }

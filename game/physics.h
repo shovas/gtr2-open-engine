@@ -613,6 +613,7 @@ float phys_ai_hold(float v);      /* throttle that holds v in the current gear *
 int phys_setting_count(void);
 PhysSetting *phys_setting(int index);
 PhysSetting *phys_setting_find(const char *key);
+PhysSetting *phys_player_setting_find(const char *key);
 float phys_setting_value(const PhysSetting *s);
 /* The setting as the vehicle's files give it (after the garage rules at the end of the reading), or 0. */
 const PhysSetting *phys_setting_factory(const char *key);

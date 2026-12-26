@@ -528,6 +528,14 @@ PhysSetting *phys_setting_find(const char *key) {
     return 0;
 }
 
+PhysSetting *phys_player_setting_find(const char *key) {
+    int i;
+    for (i = 0; i < g_def0.setting_count; i++) {
+        if (strcasecmp(g_def0.settings[i].key, key) == 0) return &g_def0.settings[i];
+    }
+    return 0;
+}
+
 float phys_setting_value(const PhysSetting *s) {
     return s ? s->base + s->step * (float)s->setting : 0.0f;
 }
