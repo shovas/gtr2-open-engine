@@ -435,3 +435,95 @@ should pair requested input, measured left/right front angles, and yaw response 
 speed and curvature (around 40 m/s, before stall), and compare the existing `padline`
 method. Keep the follower test-only. Mode 2 remains unrun.
 
+
+## Setup-loading stage diagnostic (2026-12-26, source `ca74b8e` + temporary `setupdbg` instrumentation)
+
+The active setup mismatch is **not** caused by the profile's `tempGarage.svm`: the autotest path
+(`autotest_loaded` -> `race_start_drive`) never calls `garage_prepare_car`, so the player's active
+settings in this run come from the initial `phys_load` alone. `PhysSetting.count` is written only by
+`add_setting` (clamped to >=1) and by the factory copy.
+
+Run `dist/rfpc/run/ds_b8_setupdbg_20261226` (Brno T41Sector, `dsfollow=1`, `steps=1`, same `b5_gtr2`
+profile, `quitafter=15`, renderer NVIDIA GTX 1060 / Vulkan 1.4.312 / 580.196.11). Durable copy:
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_setupdbg_20261226/log.txt`.
+
+Stage dump on the player load (`D == g_def0`):
+
+- `parse_kv`: `hdv_count=371`; kv[137] `[CONTROLS] SteerLockRange = (5.0, 0.5, 37)` with
+  `n=3 v=5.0000,0.5000,37.0000 op=0`; kv[138] `SteerLockSetting = 20`; kv[172..177]
+  `Gear1..6Setting = 0,4,17,25,34,38` (all `n=1`, correct values).
+- **Immediately after HDV `collect_settings`**: `settings=69`, and
+  `duplicate[17] key=CONTROLS.SteerLock base=5.0000 step=0.5000 count=1 setting=0`.
+  So the bad lock is created inside `collect_settings`, before any garage/svm step.
+- Immediately after `gear_settings`: all six `DRIVELINE.GearN` settings have `count=41 setting=0`
+  (ratio 2.7692), although the HDV lines read 0/4/17/25/34/38.
+- After `garage_rules`: gear settings become `0,1,2,3,4,5` -> ratios
+  `2.7692, 2.4286, 2.2000, 2.0000, 1.8333, 1.7895`. This is `gear_order()`'s
+  `if (s->cur <= pv->cur) s->cur = pv->cur + 1` acting on all-zero steps, not an AI/HDV choice.
+
+Quantitative cross-check against `Xtrac300_Ratios.grb` (41 ratios, final drive 3.1, rev limit 6400):
+
+- Correct HDV settings 0/4/17/25/34/38 select ratios 2.7692/1.8333/1.4706/1.2381/1.0526/0.9231,
+  whose limiter speeds (radius ~0.345 m) are about 27/41/51/60/71/81 m/s - consistent with the
+  recorded `.ds` upshift speeds (~40.5/50/59.6/69 m/s at 0.97 x limit).
+- The broken sequential settings 0..5 give ratios 2.7692/2.4286/2.2000/2.0000/1.8333/1.7895,
+  capping gears 5 and 6 near 40 m/s. The engine diagnostic run indeed sat at ~40.2-40.9 m/s with
+  rpm ~6410-6436 at the 6400 limit in gears 5 and 6, throttle 1.00, `pit_limiter=0`.
+- `phys_apply_settings` computes `steer_max = steer_lock_pl(sl, sl->count - 1)`; with `count=1`
+  that collapses to the 5.0 deg base (0.0873 rad). This explains the earlier 15 deg-basis stall:
+  the follower requested 15 deg geometry while physics capped wheel angle at ~0.089 rad.
+
+Open question being instrumented next: `collect_settings` computes the `add_setting` count argument
+as `(int)rintf(k->v[2])` from the same kv entry the stage dump shows as 37, and `gear_settings`
+reads the GearNSetting lines with `kv_find`/`hdv_f`. A second probe logs the arguments and stored
+values inside `add_setting`, the SteerLockRange entry inside `collect_settings`, and
+`m`/`lines[]`/`steps[]` plus `kv_find`/`hdv_f` results inside `gear_settings`.
+
+## MSVC C99 math prototype fix verification (2026-12-26)
+
+Root cause confirmed and fixed in `scripts/build_pc_msvc_full.sh`: the old SDK's `<math.h>` declares
+none of the C99 functions implemented by `stdio_shim.c` (`rintf`, `rint`, `lrintf`, `roundf`, etc.).
+Without prototypes MSVC assumed `extern int f()`, reading `EAX` instead of `XMM0`, so every
+`(int)rintf(x)` evaluated to `0`. Added explicit declarations for all shim math functions in the
+force-included MSVC compat header.
+
+Clean rebuild with `TMPDIR=/tmp ./scripts/build_pc_msvc_full.sh --mode normal --jobs 4 --out dist/rfpc_msvc`:
+`link_exit=0`, `0` `C4013` warnings, staged `dist/rfpc_msvc/rfpc.exe` (9,035,776 bytes).
+Build log: `${TMPDIR:-/tmp}/open-gtr2/evidence/msvc_full_normal_20261226-110723.log`.
+
+Brno `T41Sector` rerun (`ds_b8_follow_mathfix_mode1_20261226`, same `b5_gtr2` profile, `steps=1`,
+`dsfollow=1`, `quitafter=55`, NVIDIA GTX 1060 / Vulkan 1.4.312 / 580.196.11):
+- `setupdbg collect CONTROLS.SteerLockRange: n=3 v=5.0000,0.5000,37.0000 set_key=SteerLockSetting kv_value=20.0000 rint_count=37`
+- `setupdbg add_setting CONTROLS.SteerLock: args base=5.0000 step=0.5000 count=37 setting=20 -> kept count=37 setting=20` (15.0 deg)
+- `setupdbg gear_settings: n=6 m=6 gear_list=23 lines=0.0,3.0,9.0,13.0,17.0,20.0 steps=0,3,9,13,17,20`
+- `DRIVELINE.Gear1..6` ratios restored to `2.9167, 1.8947, 1.4400, 1.2414, 1.0938, 0.9697`.
+- The `idx=92` stall is completely gone; the follower reaches the evaluator (`FAIL 49.58s vs 26.22s`).
+- Temporary `setupdbg` instrumentation was reverted from `game/physics_files.c` and
+  `game/physics_load.c` after confirming the fix.
+
+This same run uncovered a **second real defect** in Driving School ATTEMPT:
+`session: Race begins (type 7, 0 AI); start standing ...` / `green: Race at 10.37 s`.
+Because `game/race_control.c` set `x.start_hold = 1` (and `arcade_hold` when `g_arcade` is on)
+during the standing-start lights + 0.33 s post-green, `Hold Clutch On Start` held the clutch
+disengaged (`t->c = 1.0`) for the first **10.70 s** of the lesson. The car coasted from
+`35.59 m/s` down to `26.18 m/s` bouncing off the `8410 rpm` rev limiter (`torque=-16..-27 N*m`)
+until `t=10.70 s`, when the clutch engaged (`t=12.07: rpm=3799, shaft_rpm=3473, torque=354.5`).
+
+## Driving School `start_hold` / `arcade_hold` fix verification (2026-12-26)
+
+Fix in `game/race_control.c`: suppress `x.start_hold` and `x.arcade_hold` when `ds_status()->active`
+is set, since Driving School lessons initialize rolling at the recorded pose inside a race session.
+
+Rebuilt `dist/rfpc_msvc/rfpc.exe` and reran Brno `T41Sector`
+(`ds_b8_follow_startholdfix_mode1_20261226`, same `b5_gtr2` profile, `steps=1`, `dsfollow=1`,
+`quitafter=55`):
+- Clutch engages immediately: `t=2.02s idx=13 speed=37.45 gear=2 rpm=8267 torque=546.6`;
+  `t=12.07s idx=116 speed=64.09 gear=6 rpm=7194 torque=388.8 lat=0.05m`.
+- Steering authority is healthy: `lock_meas=0.223..0.252` against `lock=0.262 rad` (`15.0 deg`).
+- Evaluator time dropped **11.11 s**, from `49.58 s` to **`FAIL (38.47s vs 26.22s, tol 1.00s)`**.
+- Remaining turn overshoot at `idx=138..169` (`lat=10.82 m` at `idx=155`, `26.25 m` at `idx=169`,
+  speed dropping to `7.32 m/s` at `idx=180` before recovering cleanly to `lat=-0.07 m` at finish):
+  `ds_test_follow_input()` forces `throttle` up and clears `brake = 0.0f` whenever
+  `target_speed - speed > 1.5f`, overriding the recorded braking zone (`idx=120..135`) and
+  carrying `47.96 m/s` into T1 with no anticipatory braking envelope.
+  Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_follow_startholdfix_mode1_20261226/`.
