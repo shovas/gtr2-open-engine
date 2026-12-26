@@ -49,14 +49,18 @@ School support as a finished player mode.
 ## Next discriminator
 
 The target-geometry instrumentation and one controlled lookahead change are now complete.
-The radial lookahead cap was reduced from 22.0 m to 14.0 m (source `3f3edf5`). The follower
-completes all 275 samples with maximum cross-track error about -0.95 m and reaches the
-evaluator, but the evaluator returns FAIL (41.63 s vs 26.22 s, tolerance 1.00 s). Turn-window
-targets remain forward. Speed remains 33-41 m/s against recorded 44-70 m/s with throttle 1.00;
-the recorded-gear policy lags actual speed (6th near idx 105 at about 41 m/s), so speed and
-gear handling are now the leading discriminator. This run used a `b5_gtr2` profile because
-build staging removed `cm46`; rerun with the original profile before changing speed policy if
-it can be restored. Mode 2 remains the controlled late-fail branch and has not yet been run.
+The radial lookahead cap was reduced from 22.0 m to 14.0 m (source `3f3edf5`). With the
+previous 5 deg steering-lock basis, the follower completes all 275 samples with maximum
+cross-track error about -0.95 m and reaches the evaluator, but the evaluator returns FAIL
+(41.63 s vs 26.22 s, tolerance 1.00 s). Turn-window targets remain forward. Speed remains
+33-41 m/s against recorded 44-70 m/s with throttle 1.00.
+
+Forcing the steering lock to the HDV's 15 deg (`898705e`) changes the result: the follower
+requests full steering, but the measured front angle reaches only about 0.089 rad and the run
+stalls at idx=92/275, lat=12.50 m, timing out at 200 s. Thus the 5 deg-basis run completed only
+by under-commanding steering. The leading discriminator is now steering authority/actuator
+response at matched speed and curvature, followed by speed/gear handling. This run used a
+`b5_gtr2` profile because build staging removed `cm46`. Mode 2 remains unrun.
 
 If the speed/gear schedule is exonerated, pair requested input with wheel-angle and yaw
 response at matched speed/curvature before changing steering. The 6 m/s² offline speed envelope
