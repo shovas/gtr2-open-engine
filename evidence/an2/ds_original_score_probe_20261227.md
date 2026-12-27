@@ -54,3 +54,23 @@ This narrows the problem from missing XTest delivery to menu activation/focus or
 control semantics. The next attempt should inspect the original control mapping
 and test a known clickable button/transition with a screenshot after each input;
 do not proceed into lesson scoring until the page transition is visibly proven.
+
+## Focused reversible-menu check (same date)
+
+- Attached launch again reached `VERDICT=MENU` (00:53:31 local). The game window
+  was `0x1000001`, geometry `1280x1024+0+0`. Before setting focus, xdotool
+  reported X focus as root window `1`; after `windowfocus --sync 0x1000001`, it
+  reported the game window ID.
+- Clicked the visible Options button at window-relative `(415,920)`. The first
+  click changed the button highlight to red. A second click and a focused
+  Return did not visibly open an Options page. Captures after each action
+  remained on the main menu. The PLR has no distinct menu-activation mapping in
+  the inspected control strings; it does contain `Menu Mouse Sounds="1"`.
+- Stopped exact owned PID `2854579`; the launcher exited `rc=1` from intentional
+  termination and the wrapper exited `rc=0` with the lock released.
+
+This rules out a missing launch or a completely wrong window target. The
+activation path is still unproven: hover/highlight is visible, but these input
+events did not cause a page transition. Stop cycling the same mouse/Return
+inputs. Keep lesson scoring gated on a proven transition, and continue
+independent port-side B8 work while this remains unresolved.
