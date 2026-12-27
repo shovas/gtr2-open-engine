@@ -160,7 +160,9 @@ white ambient/diffuse, levels `L0CMAPT0` / `L1CMAPADDALPHAREFLECTT0` /
 The base `PORSCHE_996GT3RS_WINDOWS.DDS` in the shared TEX archive is DXT5 128×128 with alpha
 range 0–1 (mean 0.899). The AB Motorsport team archive contains the 512×512 DXT5
 `03064_PORSCHE_996GT3RS_WINDOWS.DDS` (alpha mean 0.794); the port run log confirms it resolves the
-team-prefixed override. This rules out an absent alpha channel for that asset, but the run log
-does not identify which chassis-style GMT was active. See
+team-prefixed override. Car `03064_NGT_PORSCHE_GT3.car` has `GenString=121071`; its CAS `<1>`
+chassis and `<6>` cockpit tokens both resolve to style 1 under `game/spin_gen.c:178–195`. The run
+log identifies car 03064 but does not print the expanded cockpit mesh path; style attribution is
+therefore based on the observed vehicle and the inspected token rules. See
 `evidence/an2/ao5_windscreen_material_20261227.md`. The port's `levels[0].count = 1` and the
 GTR2 stage-to-level binding remain open; no renderer change follows from this census alone.

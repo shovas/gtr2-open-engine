@@ -37,14 +37,18 @@ claim; those captures have different camera framing.
   `EMAP_GLASS.DDS`, and `MATH` entries. A separate `WC_TEAM_WINDOWS_PA` starts at `0x1ED98`,
   uses blend pair `(2, 1)`, and names `EMAP_PAINT.DDS` in its corresponding stages.
 - The chassis style 2/3 members use their own window materials and masks (`WINDOWS_MASK160.TGA`
-  and `WINDOWS_MASK2004.TGA`). The current capture log does not identify which chassis-style GMT
-  was active, so style 1 cannot yet be attributed to the shown pixels.
+  and `WINDOWS_MASK2004.TGA`). The captured car is `03064_NGT_PORSCHE_GT3.car`; its
+  `Graphics=PORSCHE_996GT3RS.cas` and `GenString=121071` select the `<1>` chassis token as style 1
+  (port token expansion in `game/spin_gen.c:178–195`). The CAS also selects cockpit token `<6>`,
+  which resolves to style 1. The player runtime log identifies car 03064; it does not separately
+  log the expanded cockpit mesh path, so attribution combines the observed car selection with
+  the inspected CAS/GenString rule.
 
 ## Interpretation and next discriminator
 
 The source texture has alpha and the glass material is explicitly a blended, multi-level material.
-The evidence does not support fixing a missing-alpha or wrong team-prefix bug. It also does not
-settle whether the apparent band difference comes from style selection, stage/level binding, glass
-lighting, or camera pose. The port's `levels[0].count = 1` policy and the GTR2 mapping from stage
-records to levels remain open in the GMT topic; inspect the active style and compare a matched
-cockpit view before changing those semantics.
+The evidence does not support fixing a missing-alpha or wrong team-prefix bug. Style 1 is selected
+by the observed car's CAS/GenString. It does not settle whether the apparent band difference comes
+from stage/level binding, glass lighting, or camera pose. The port's `levels[0].count = 1` policy
+and the GTR2 mapping from stage records to levels remain open in the GMT topic; compare a matched
+cockpit view and trace the active style's selected level before changing those semantics.
