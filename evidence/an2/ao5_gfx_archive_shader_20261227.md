@@ -157,6 +157,9 @@ and primitive count. With the variable unset or a different filename, the
 trace emits nothing. This records the exact production lookup and input
 identity without copying game bytes into tracked evidence. The source change
 has not been built or exercised; compile/runtime behavior remains unverified.
+The selector compares case-insensitively against the requested file's basename,
+so a GEN reference that includes a folder can still be selected by the same
+exact GMT filename.
 
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to

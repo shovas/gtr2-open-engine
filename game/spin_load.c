@@ -1553,7 +1553,7 @@ static void load_request(int i, int variant, GmtMesh *mesh, int *aux_count) {
     size_t bytes_size = 0;
     MeshReq *r = &g_ld_reqs.v[i];
     const char *trace_name = getenv("OPEN_GTR2_GMT_TRACE");
-    int trace = trace_name && trace_name[0] && strcasecmp(trace_name, r->file) == 0;
+    int trace = trace_name && trace_name[0] && strcasecmp(trace_name, base_name_of(r->file)) == 0;
     r->first_part = r->part_end = g_part_count;
     if (g_ps_on && variant == VARIANT_SPINNER && !r->feel_only && !r->reg_only) ps_mesh(r);
     /* Port load peak: a big GMT is read into the block the track keeps for it (track_scratch_alloc), and the file

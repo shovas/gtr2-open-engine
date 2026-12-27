@@ -42,6 +42,10 @@
 
 - Added an opt-in source trace at the production GMT load boundary to capture one named mesh's resolved archive source, pre-parse byte count/hash and parse outcome for the next authorized survey. The trace is not built or exercised.
 
+## 2026-12-27 16:52:38 -0500
+
+- Tightened the AO5 trace selector to compare the configured name against the requested GMT basename, so folder-qualified GEN references still match the documented setting.
+
 ## 2026-12-27 16:38:50 -0500
 
 - Recorded that a one-off Python transcription of the GMT cipher failed the decoded version-marker check and produced no census; this is a method failure, not evidence against the source decoder.
