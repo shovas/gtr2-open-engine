@@ -205,19 +205,21 @@ texture alpha (multiplied by vertex-colour alpha); this makes the observed port 
 consistent with its L0 fallback but does not establish whether the original L1 shader behaves
 the same way.
 
-## Brno runtime material census discrepancy (2026-12-27)
+## Brno runtime census and parser-method correction (2026-12-27)
 
-A port Brno race with `gmtsurvey` reported `STLITA` and `PTLITA` rows with one stage each,
-and `OBJ_STARTLIGHTS` with one stage. The `S` rows report a per-stage `type` value, not the
-separate animation-kind field recorded by the bounded offline walk; `gmtsurvey` does not
-report the animation sequence or associate each material row with an instance/source GMT.
-The follow-up `tracksurvey=Brno` confirms the four relevant SCN instances load their expected
-GMT members from `Brno.gtr` in both 3Brno and 4Brno, so missing scene assets do not explain
-the difference. The runtime material census still does not agree with the offline three-stage
-records, and neither run observes the red-to-green picture transition. Preserve this as an
-open parser/record-interpretation question; it does not yet justify changing level-to-stage
-binding or signal animation. Details and exact hashes:
-`evidence/an2/ao5_startlight_stage_readback_20261227.md`.
+The port's `parse_any()` dispatches the GTR2 2.10 signature to `parse_gtr2_plain()` and
+`gmt2_read_materials()`. A Brno runtime race survey through that path reports one material
+stage in each `STLITA`/`PTLITA` census row and one in `OBJ_STARTLIGHTS`; its `S` row's
+`type` is a stage type and does not encode the legacy animation-kind/sequence fields.
+
+A first offline walk followed the separate legacy `read_materials()` routine and reported
+three-stage type-6 sequences for STLITE/PTLIT. That is not a valid GTR2 2.10 reference and
+is retracted as evidence about these assets. The `tracksurvey=Brno` run confirms all four
+SCN instances load their expected members from `Brno.gtr` in both 3Brno and 4Brno, but it
+does not link every `gmtsurvey` row to a specific source GMT. Actual state-to-picture
+behavior remains unobserved. Do not change level-to-stage binding or signal animation from
+the legacy walk; re-read the asset with the GTR2 layout and capture the original transition
+before drawing a fidelity conclusion. Details: `evidence/an2/ao5_startlight_stage_readback_20261227.md`.
 
 A 2026-12-27 Practice-only visual capture launched with `SHADERLEVEL=1` configured and still
 shows an opaque-looking black upper windscreen band. It visually resembles the earlier Imola

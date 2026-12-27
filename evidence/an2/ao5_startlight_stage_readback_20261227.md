@@ -2,8 +2,8 @@
 
 ## Question
 
-Do Brno's separate `STLITE` and `PTLIT` GMT materials describe automatic texture
-animation, or state-selected pictures that need the race signal path?
+What can the port establish about Brno start-light material records, and which
+parser path is authoritative for GTR2 2.10 GMTs?
 
 ## Sources and method
 
@@ -15,9 +15,9 @@ animation, or state-selected pictures that need the race signal path?
 - Cross-checked the instance names and asset links against the owned `3Brno.trk` lines
   3652–3680 and the animation-mode description in `docs/specs/spec_circuits.md` §11.0.
 
-## Results
+## Initial legacy-reader output (retracted as GTR2 behavior evidence)
 
-All four member parses ended exactly at the file boundary:
+All four member walks ended exactly at the file boundary:
 
 | Member | Material | Stages | Per-stage readback |
 |---|---|---:|---|
@@ -26,19 +26,22 @@ All four member parses ended exactly at the file boundary:
 | `PTLIT02.GMT` | `PTLITA` | 3 | same as `PTLIT01.GMT` |
 | `OBJ_STARTLIGHTS.GMT` | `OBJ_STARTLIGHTS` | 1 | texture `OBJ_STARTLIGHTS.DDS`; `frames=1`; no sequence or animation parameters; stage type/op `1/3` |
 
-The existing animation spec defines low animation type 6 as a no-step mode and lists
-lights as examples set by code. So the three STLITE/PTLIT records are not expected to
-advance under the port's generic animation tick. Their sequence has seven entries even
-though `frames=5`; the exact state-to-picture mapping is not inferred from those numbers
-alone.
+**Correction after source-dispatch review:** the method above followed the legacy
+`game/gmt.c:read_materials()` walker. `parse_any()` dispatches files with the GTR2
+2.10 signature to `parse_gtr2_plain()` and `gmt2_read_materials()`, not that legacy
+reader. The table is retained as the output of the first walk only; its stage counts,
+animation-kind-6 values, sequences, and no-step conclusion are not established for
+Brno's GTR2 2.10 files. Do not use them to explain runtime behavior or change code.
 
 ## Port path and limits
 
 The Brno scene instance names are `STLITE`, `OBJ_STARTLIGHTS`, `PTLIT01`, and `PTLIT02`.
-The port derives state-controlled signal kind from the instance name, but currently
-recognizes only `STARTLIGHT`/`STARTGLOW` and `PITLIGHTOUT`/`PITGLOWOUT`. Its generic
-material animation path advances only low animation kinds 1–4. These remain candidate
-reasons for a mismatch, not a visual parity verdict.
+The port derives a state-controlled signal kind from the SCN instance name; its current
+`signal_kind()` recognizes `STARTLIGHT`/`STARTGLOW` and `PITLIGHTOUT`/`PITGLOWOUT`,
+not Brno's four names. The GTR2 2.10 parser records material stages but does not populate
+the legacy animation-kind/sequence fields. This identifies a port routing difference to
+investigate, but does not establish the original GTR2 signal contract or which picture is
+rendered.
 
 ## Port runtime survey (tested 2026-12-27)
 
@@ -53,22 +56,21 @@ The port survey contains two `STLITA` material rows, each one stage with `stlit.
 type 7; two `PTLITA` rows, each one stage with `ptlit.tga`, type 7; and two
 `OBJ_STARTLIGHTS` rows, each one type-1 stage from `OBJ_STARTLIGHTS.DDS`. Correction to
 the first pass: `gmtsurvey` reports material names, not SCN instance names, so absence of
-the instance name `STLITE` from this file would not establish a missing asset. The
-runtime material records differ from the offline Brno archive readback above (three-stage
-type-6 `STLITA` and `PTLITA` records). The survey does not associate each material row
-with an SCN instance or source GMT, nor establish which picture is drawn during
-countdown/green. No screenshot was captured and no original-side transition was matched.
-Treat this as a runtime stage/source mapping discrepancy to resolve, not proof of a
-visible defect.
+the instance name `STLITE` from this file would not establish a missing asset. These are
+the current port-side GTR2 parser readbacks. The survey does not associate each material
+row with an SCN instance or source GMT, and it does not report legacy animation-sequence
+fields or which picture is drawn during countdown/green. No screenshot was captured and
+no original-side transition was matched. Treat the loaded stage rows and source mapping
+as separate open questions, not as a visual defect finding.
 
 The follow-up documented `tracksurvey=Brno` run resolved the file-selection part. It
 matched `3Brno.gdb` and `4Brno.gdb`; in both, `STLITE`, `OBJ_STARTLIGHTS`, `PTLIT01`,
 and `PTLIT02` are drawn in the survey's P/Q/W/R session set and their mesh files are
 loaded from the expected Brno archive members (`stlite.gmt`, `obj_startlights.gmt`,
 `ptlit01.gmt`, `ptlit02.gmt`). This rules out a missing SCN mesh or archive member in
-the port. It still does not tie each material census row to a specific instance/GMT or
-explain why runtime rows have one material stage (with gmtsurvey per-stage type values 7/1)
-while the bounded archive readback found three stages carrying a separate animation-kind-6 field for STLITE/PTLIT. The raw track survey files
+the port. It still does not tie each material census row to a specific instance/GMT. The GTR2-specific runtime parser reports one stage for these rows; the legacy-reader
+table above is not a valid reference for explaining that result, and `gmtsurvey` per-stage
+`type` values are not the legacy walk's animation-kind field. The raw track survey files
 are preserved at `../open-gtr2-evidence/ao5_brno_trackscan_20261227/`:
 
 - `3Brno.txt` SHA-256 `71d3ee12c146f2a0f9d122aa56dd131354ee8fe5d1c8a1cbc849a6762d8b6287`
@@ -81,7 +83,7 @@ Raw output is preserved outside the shared scratch mount at
 - `gmtsurvey.txt` SHA-256 `acfb62531bbacf9cce237edac69642a600bdfcaaeaf28b808aa60cb31d5c292e`
 - `runner.stdout` SHA-256 `a0fdd6622fb93812adec72017818f86443e9d5aa43856b92af2f3b875dd52ddb`
 
-Next discriminator: match the runtime material rows to the verified loaded Brno GMTs and
-explain the stage-count/type difference, then capture both engines during red countdown
-and green. Do not add aliases or alter frame semantics until that mapping and
-state-to-picture contract are observed.
+Next discriminator: re-read the Brno members with the GTR2 2.10 material layout and
+correlate runtime census rows to loaded GMTs. Then capture the original and port during
+red countdown and green. The original race-menu route is currently failing under the
+Wine automation path; do not infer the state-to-picture contract or alter frame semantics.

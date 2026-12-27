@@ -154,31 +154,30 @@ those four names. `track_build.c:adopt_prim()` routes state-controlled signal ma
 race-state signal count.
 
 This means Brno's four named instances do not enter that port-side state-controlled path under
-their scene names. It is **not yet a visual defect finding**: `adopt_prim()` separately permits
-generic material-stage animation when the GMT stage is animated, and the Brno-specific animation
-frames/types/rates have not been read back. The next useful discriminator is a runtime
-observation through red-countdown and green, after resolving the material-row interpretation
-below. Do not map
-`STLITE`/`STLITA` into `signal_kind()` or change frame semantics based on names alone.
+their scene names. It is **not yet a visual defect finding**. The GTR2 2.10 material parser
+does not populate the legacy animation-kind/sequence fields, so automatic-animation behavior
+for these assets is not established by the legacy path. The next useful discriminator is a
+runtime observation through red-countdown and green, after resolving the material-record
+interpretation below. Do not map `STLITE`/`STLITA` into `signal_kind()` or change frame
+semantics based on names alone.
 
-**Content readback (same date; completed):** an in-memory walk of the four Brno GMT material
-tails, following `game/gmt.c:read_materials()`, parsed each member to exact end-of-file. `STLITE`
-`STLITA` has three stages (`stlit.tga`), each with `frames=5`, sequence `[0,0,1,2,3,3,4]`, type
-6, rate 0.2. Both PTLIT `PTLITA` materials have three equivalent stages (`ptlit.tga`), sequence
-`[1,1,2,2,3,3,4]`, type 6, rate 0.2. `OBJ_STARTLIGHTS` has one static stage. The existing
-`spec_circuits.md` §11.0 says type 6 does not step and includes lights among code-set images;
-the port's `texanim_moves()` advances only types 1–4. This makes an unchanging Brno light picture
-a concrete port-side candidate, but the state-to-picture mapping and actual runtime image remain
-unobserved. Full method and exact stage values: `evidence/an2/ao5_startlight_stage_readback_20261227.md`.
+**Initial legacy-reader walk (2026-12-27; retracted as GTR2 behavior evidence):** an in-memory
+walk followed `game/gmt.c:read_materials()` and reported three stages plus animation-kind-6
+sequences for STLITE/PTLIT. Source review found that this is not the active GTR2 2.10 path:
+`parse_any()` detects the GTR2 signature and dispatches to `parse_gtr2_plain()` /
+`gmt2_read_materials()`. Therefore the legacy table does not establish Brno GTR2 stage counts,
+animation fields, or no-step behavior. Preserve the method correction and do not reuse that
+table as a format or behavior conclusion; see
+`evidence/an2/ao5_startlight_stage_readback_20261227.md`.
 
 **Port runtime checks (tested 2026-12-27):** a bounded Brno race with `gmtsurvey` reported
 `STLITA` and `PTLITA` as one-stage rows (per-stage type 7) and `OBJ_STARTLIGHTS` as one-stage
 rows (per-stage type 1). `gmtsurvey` does not attach a row to its SCN instance or source GMT.
 The separate `tracksurvey=Brno` diagnostic matched both 3Brno and 4Brno and confirmed that
 `STLITE`, `OBJ_STARTLIGHTS`, `PTLIT01`, and `PTLIT02` are drawn in P/Q/W/R and load the expected
-GMT members from Brno.gtr. This rules out missing scene assets, but does not explain why the
-runtime material census rows differ in stage count from the bounded in-memory archive walk;
-the survey's per-stage type is distinct from the walk's animation-kind field. No red/green
+GMT members from Brno.gtr. This rules out missing scene assets. The runtime material census is generated through the
+GTR2 2.10 parser; the earlier legacy-reader walk is not a valid comparator, and its
+animation-kind field must not be conflated with the survey's per-stage `type`. No red/green
 frame observation was made. Raw surveys and limits are in
 `evidence/an2/ao5_startlight_stage_readback_20261227.md` and the sibling
 `../open-gtr2-evidence/ao5_brno_*_20261227/` bundles.
