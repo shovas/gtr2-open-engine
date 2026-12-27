@@ -972,12 +972,10 @@ void ds_test_follow_input(struct RaceInput *in) {
        Thresholds follow the lesson's upshift speeds (about 40/50/60/70 m/s); this tests whether
        the recorded-gear schedule is too high for the follower's actual speed. */
     if (g_test_follow_mode == 3) {
-        int gear = 2;
-        if (speed >= 70.0f) gear = 6;
-        else if (speed >= 60.0f) gear = 5;
-        else if (speed >= 50.0f) gear = 4;
-        else if (speed >= 40.0f) gear = 3;
-        if (gear > 0 && phys_gear() != gear) in->select_gear = gear;
+        int g = phys_gear();
+        float lim = phys_rev_limit();
+        if (g < 1) in->select_gear = 1;
+        else if (g < 6 && lim > 0.0f && phys_rpm() >= 0.93f * lim) in->select_gear = g + 1;
     } else if (cur->gear > 0 && phys_gear() != cur->gear) {
         in->select_gear = cur->gear;
     }
