@@ -25,8 +25,12 @@
   camera application, not that the original comparison screenshot used that
   camera state or that the track positions match.
 - **Unresolved:** the broad windscreen band and dark dashboard remain visible in
-  the port capture, but no material/lighting conclusion is justified until the
-  active original camera and fixed track landmarks are matched.
+  the port capture. The run-300 profile has `Starting View=1`, the 03064 car has
+  no `Cameras=` override, and `defviews.cam` defines the cockpit record used by
+  the port fixture; this supports but does not prove that the original record
+  was active because the pose sidecar has no camera telemetry. The nominal FOV
+  and pitch match, so configuration mismatch is no longer the leading
+  explanation. Exact live camera state and subpixel pose remain unverified.
 
 ## Retrieval and limitations
 

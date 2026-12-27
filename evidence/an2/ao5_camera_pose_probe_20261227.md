@@ -153,6 +153,21 @@ port frame hash is recorded above. Camera state and subpixel pose remain unlogge
 for the original frame, so this is scene-matched visual evidence rather than a
 pixel-exact camera comparison.
 
+### Original camera-selection cross-check (2026-12-27)
+
+Read-only review of the same writable test-copy state found `Starting View=1`
+in `UserData/Shovas/Shovas.PLR`; the camera mapping identifies index 1 as
+Cockpit. The 03064 `.car` has no `Cameras=` override, while `UserData/defviews.cam`
+has `LocalCam=COCKPIT`, vertical FOV 62 degrees, zero position offset, and pitch
+offset -0.07 rad. The run 300 frame visibly contains the cockpit and there is no
+documented camera-switch input in the capture path. Together these facts support
+the inference that the nominal cockpit record was active for that frame. This is
+stronger than the earlier configuration-only note, but remains an inference:
+the sidecar records pose, not the live camera enum/FOV. The port fixture used the
+same nominal FOV and pitch, so camera configuration alone is no longer a leading
+explanation for the windscreen-band difference; exact live camera telemetry and
+subpixel pose remain unverified.
+
 The release cross-build passed after adding the new physics helper to generated
 `physrp_names.h` mappings. Quick CI preflight's other checks passed, but
 `code_quality --check` remains red on the single existing 161-line `load_mesh`

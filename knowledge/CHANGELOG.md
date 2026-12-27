@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:51:14 -0500
+
+- Cross-checked original run-300 camera selection: profile starts in Cockpit, the car has no
+  camera-file override, and `defviews.cam` matches the port fixture's nominal FOV/pitch. This
+  supports the active-camera inference but does not replace missing runtime camera telemetry.
+
 ## 2026-12-27 06:46:25 -0500
 
 - Checked the shader-parser method reference: it occupies one slot in a dense `.rdata` code
