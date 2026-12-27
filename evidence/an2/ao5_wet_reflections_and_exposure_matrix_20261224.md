@@ -17,10 +17,16 @@
   is `-0.00023256`, original Up is `0`; port Aft and Up are `0`. This tiny longitudinal difference
   does not explain the visibly different framing by itself. No FOV/seat adjustment is justified
   from the current screenshots.
-- Next step: confirm both captures use the same Porsche vehicle and selected cockpit camera record,
-  then compare camera-file FOV and eye offsets and align against fixed track landmarks. The original
-  screenshot's metadata names the `GT3 RS`, but the port capture log/car identity should be checked
-  before treating the model and camera as matched. Only after that alignment should corresponding
+- The car identity is now confirmed on both sides. Original run 260 telemetry identifies the
+  player as `Porsche GT3-RS`; its GTR2 PLR's `Vehicle File` is
+  `.../03064_NGT_PORSCHE_GT3.CAR`. The port capture log independently records
+  `03064_NGT_PORSCHE_GT3.car` as player body 1. That `.car` references
+  `PORSCHE_996GT3RS.cas`, matching the stock original vehicle's graphics family. This removes
+  different-car identity as the explanation for the framing difference.
+- The selected cockpit camera record and effective camera FOV/eye pose are still absent from the
+  capture metadata. Next inspect the original and port camera definitions selected for this car,
+  then align against fixed track landmarks or make a controlled recapture if the active camera
+  cannot be recovered from the existing logs. Only after that alignment should corresponding
   dashboard/wheel regions be measured. Keep exposure at 1.5 and make no lighting/material change
   from the current unaligned screenshots.
 
