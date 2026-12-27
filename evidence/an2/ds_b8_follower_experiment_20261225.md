@@ -1187,4 +1187,18 @@ Executed the `7e3b84f` follow-up unit:
      another static Imola collider is unlikely to produce kind 4. Next trace other collision
      record sources and the original terrain rule; continue the planned mixed-contact accumulator
      sequence independently. Do not interpret the first, offset-bugged census as a finding.
+22. **Impact-record source tracing and Imola conclusion (2026-12-27):**
+   - `physics_collision.c` sets a record's `ter` only for a non-car static track feeler
+     (`!o && sign < 0 ? pass->th[i].terrain : 0`); detached/free objects instead carry `q->obj`,
+     and rival contacts carry `o`. The final kind decision checks car, then object, then
+     `q->ter && q->ter->dry > 0`, with IMMOVABLE as the remaining case. Therefore a static
+     collider with an absent or nonpositive-dry terrain is the concrete kind-4 candidate.
+   - In this installed GTR2 copy, the no-TDF fallback maps materials by name to terrains whose
+     observed dry values are positive. Combined with the corrected 857-row Imola census, the
+     stock Imola fixed collision mesh set has no candidate for kind 4 under the port's current
+     mapping. This is an environment/content finding, not evidence that the classifier branch is
+     wrong or unreachable on every supported track.
+   - Next continue the planned mixed-contact runtime sequence (car/object followed by track,
+     checking the independent per-kind maxima), then investigate an owned track with an explicit
+     TDF or a specific unmapped/nonpositive-dry collision material for live IMMOVABLE evidence.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
