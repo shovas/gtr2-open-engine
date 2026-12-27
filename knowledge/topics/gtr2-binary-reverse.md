@@ -469,3 +469,8 @@ initialization paths enumerate keyboard (`0x13`) and joystick (`0x14`) device ty
 enumeration was found in those paths. This narrows the known routes but is not exhaustive proof
 that GTR2 never obtains mouse state another way. The exact menu-frame update path remains open;
 the custom window procedure alone is insufficient to authorize direct message injection.
+
+**Consumer check:** the routine beginning at `0x460A70` initializes a keyboard layout, calls
+`GetKeyboardState` at `0x460AA3`, then calls `MapVirtualKeyExA` and `ToAsciiEx` using its key-code
+argument and keyboard layout. This establishes that this call site translates a key to a character;
+it is not evidence of mouse-button polling or menu mouse-state collection.

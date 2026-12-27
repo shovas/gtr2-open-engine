@@ -1,3 +1,8 @@
+## 2026-12-27 15:02:37 -0500
+
+- Traced the GTR2 `GetKeyboardState` consumer to virtual-key translation and character conversion;
+  this call site does not explain menu mouse input.
+
 ## 2026-12-27 15:00:21 -0500
 
 - Confirmed the held-open GTR2 main window has no child HWNDs and is owned by `GTR2.exe`;

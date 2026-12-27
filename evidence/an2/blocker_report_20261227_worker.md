@@ -166,3 +166,11 @@ With the verified main menu held open, a read-only `EnumChildWindows` probe foun
 under the top-level `CUBERealtime` window. `QueryFullProcessImageNameW` again identified its owner
 image as `GTR2.exe`. This rules out a child window as the event target for this observed launch,
 but does not identify the internal mouse-state source. No input was sent.
+
+
+### `GetKeyboardState` consumer check
+
+Disassembly of the call site at `0x460AA3` shows its keyboard-state buffer is consumed with
+`MapVirtualKeyExA` and `ToAsciiEx` using a key-code argument and the keyboard layout. This routine
+translates key input to a character; it does not establish menu mouse-state collection. The bounded
+mouse-source search therefore remains unresolved, and no input was sent.
