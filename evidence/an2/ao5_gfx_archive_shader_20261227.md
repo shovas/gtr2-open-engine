@@ -115,9 +115,16 @@ candidate passed `gmt_version_ok()` at `+0x1D4`. I then compiled the existing
 decompression. It returned null for all 3,576, so no member passed its
 version-marker discriminator and no decrypted census was produced. This does
 not show that the runtime GMT parser fails; it shows that this helper/API path
-does not accept these payloads as supplied. The next step is to trace the
-production archive-to-GMT path and determine its actual decryption/format
-dispatch, then re-run only on marker-validated plaintext.
+does not accept these payloads as supplied. Source tracing found the production
+path in `game/spin_load.c::load_request()`: it obtains bytes with
+`mas_search_read_alloc()` and calls `gmt_parse_full_owned()` or
+`gmt_parse_full_heap()`. Both parser entry points first try the GTR2 marker at
+`+0x08`, then use `gmt_version_ok()` and the same `decrypt_in_place()` routine
+backed by `gmtcrypt.c`. There is no separate source-visible decryption path in
+that call chain to explain the difference. This static contradiction remains
+unresolved; the next discriminator is the exact extracted bytes and parse
+result for one known successfully loaded packed GMT, not another guessed
+decrypt transcription.
 
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
