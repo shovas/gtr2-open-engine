@@ -1,3 +1,7 @@
+## 2026-12-27 16:54:00 -0500
+
+- Added original interface-spec counter-evidence to the Time Trial mapping blocker: Settings Type labels include Driving School and Replay Playback, not Time Trial; this does not map the GTR2 ghost page to an existing mode.
+
 ## 2026-12-27 16:48:00 -0500
 
 - Confirmed the port Time Trial menu gap at source level: its installed gizmo has no handler, and the existing game-mode enum ends at Replay (6). Recorded that this is not evidence GTR2 requires a seventh mode.

@@ -58,7 +58,13 @@ is not complete; the following decisions remain open and require new evidence.
    mode selection. `game/nav.h` currently enumerates `GAME_MODE_NONE` plus
    modes 1–6 only, and `main_session.c` treats Practice as the test-day mode;
    there is no existing Time Trial slot to select. This confirms the port menu
-   gap but not the original GTR2 mapping. Before adding a handler or enum value,
+   gap but not the original GTR2 mapping. The original interface notes list
+   `Settings Type` labels including Driving School and Replay Playback but no
+   Time Trial label (`docs/specs/spec_interface_restante.md` §11); they also
+   record that some values are normalized on entry. This is evidence against
+   treating the Time Trial page label as proof of a distinct persistent game
+   mode, not a mapping of `SUMMARY_GHOST` to any existing mode. Before adding a
+   handler or enum value,
    decode the clean-room file
    contract from owned samples/specs and trace the original menu-to-monitor
    setup; the reference parser is research context only, not implementation
