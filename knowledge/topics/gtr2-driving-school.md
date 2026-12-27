@@ -128,16 +128,15 @@ description-derived formulas remain hypotheses pending original runtime results.
 
 ## O13 saved-result monitor probe (2026-12-27)
 
-The port's O13 ATTEMPT store contains grade 1 / 39.133 s, but a fresh process opening
-`MONITOR_SCHOOL` selected the default A1 Level 1 row (`Status: Not completed`, category total
-`0 / 7`). `page=MONITOR_SCHOOL` opens that page; `drivingschool=O13` is consumed by the direct
-lesson-start test path and does not select the monitor row. The O13 row is index 43 in the sorted
-142-lesson list. Simulated keyboard Down taps did not change the visible selection. Source review
-shows menu list movement consumes pad-direction bits in `game/main.c:1427–1434`; the PC keyboard
-path in `platforms/pc/src/platform/plat_pc_input.c:832–840` remains separate. The taps therefore
-did not exercise the menu's d-pad selection path and do not show a selection defect. O13 visible
-UI persistence remains unverified. Capture and raw outputs:
+The port's O13 ATTEMPT store contains grade 1 / 39.133 s. A fresh process initially opened
+`MONITOR_SCHOOL` with the default A1 Level 1 row (`Status: Not completed`, category total `0 / 7`).
+`page=MONITOR_SCHOOL` opens the page; `drivingschool=O13` is consumed by the direct lesson-start
+test path and does not select the monitor row. The O13 row is index 43 in the sorted 142-lesson
+list. Source review shows list movement consumes pad-direction bits in `game/main.c:1427–1434`;
+the PC keyboard path in `platforms/pc/src/platform/plat_pc_input.c:832–840` is separate, so
+simulated keyboard Down taps were not a valid d-pad selection attempt. A corrected XTest mouse
+sequence scrolled the lesson list to O13 and selected it in a fresh process. The monitor visibly
+showed `[P 39.13s]`, `Status: PASS`, `Best Time: 39.13s`, category total `1 / 7`, and Gold Gear
+`0`. This verifies port persistence/UI readback, not original parity or GOLD. Capture and raw
+outputs:
 `../open-gtr2-evidence/ds_b8_o13_pass_ui_probe_20261227/`.
-A port-side XTest click sequence on the lesson-list scrollbar and first row also left the monitor
-on A1. The screen coordinates were not confirmed by an input log, so this is a failed readback
-attempt, not evidence of a port menu defect.

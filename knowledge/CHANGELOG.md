@@ -1,3 +1,7 @@
+## 2026-12-27 18:13:30 -0500
+
+- Verified the O13 saved PASS in the port's fresh-process Driving School monitor: the selected row showed `[P 39.13s]`, `Status: PASS`, and `Best Time: 39.13s`; original scoring parity and GOLD remain unverified.
+
 ## 2026-12-27 18:08:00 -0500
 
 - Tried the port lesson-list scrollbar and first-row click for O13 readback; the monitor remained on A1. The coordinates were not independently confirmed, so the UI result remains unresolved rather than a port defect.

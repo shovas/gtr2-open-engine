@@ -1371,7 +1371,11 @@ that O13's saved result is visible until its row is selected through a supported
 The fresh process was terminated after capture, so clean shutdown is not claimed. The screenshot,
 saved store, and monitor log are retained at
 `../open-gtr2-evidence/ds_b8_o13_pass_ui_probe_20261227/` (the screenshot SHA-256 is in that
-folder's README). A port mouse follow-up sent 43 left-clicks to the lesson-list lower scrollbar
-arrow, then clicked the first visible row; the screenshot remained on A1 with `0 / 7`. The click
-coordinates were not confirmed by an input log, so this does not establish a port UI defect. O13
-UI readback remains open; no evaluator or production scoring change follows.
+folder's README). Initial keyboard taps did not exercise the d-pad selection path. The first mouse
+attempts used a wrong scrollbar target or a malformed XTest call and are retained as inconclusive.
+A corrected XTest sequence advanced the lesson-list scrollbar, selected the O13 row, and captured
+the fresh process. The UI displayed `[P 39.13s]`, `Status: PASS`, `Best Time: 39.13s`, category
+total `1 / 7`, and Gold Gear `0`. This closes the port-side earned-PASS persistence/readback slice;
+it does not establish original scoring parity or GOLD. The process was terminated after capture,
+so clean shutdown is not claimed. The renderer and exact retained screenshot hash are recorded in
+the external evidence folder's README.
