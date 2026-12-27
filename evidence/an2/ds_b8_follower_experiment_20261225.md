@@ -941,7 +941,23 @@ Executed the `7e3b84f` follow-up unit:
      - **`Status: GOLD`** / **`Best Time: 13.50s`** in the detail pane.
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_totals_ui_415ee40/`.
    - **CI:** `code_quality --check` passed (`long_functions: 0`).
-9. **Still open:**
+9. **142/142 corpus audit of `GhostRelativeTime != 0` & Gold margin rule (2026-12-27, read-only):**
+   - Cross-tabulating all 142 `.ds` + `.txt` lesson pairs revealed an **exact 142/142 partition (0 mismatches)**:
+     - **101/142 lessons** (`GhostRelativeTime == 0.0`):
+       - `Pass:` *"Reach the goal no more than {1|2} second(s) behind the instructor"*
+       - `Gold Gear:` *"Beat the instructor to the goal line"*
+       - Formula implied by corpus: `PASS` = `elapsed <= ref + tol`, `GOLD` = `elapsed < ref`.
+     - **34/142 lessons** (`GhostRelativeTime < 0.0`, incl. **33 lessons using `-0.000001` sentinel** and `A1_Level 3` using `-0.1001`):
+       - `Pass:` *"Beat the instructor to the goal line"* / *"Reach the goal before the instructor"*
+       - `Gold Gear:` *"Beat the instructor to the goal line by `<tol>` seconds"*
+       - Formula implied by corpus: `PASS` = `elapsed <= ref`, `GOLD` = `elapsed < ref - tol`.
+     - **7/142 lessons** (`GhostRelativeTime > 0.0`: `O11..O12` `+0.3`, `O13..O17` `+0.5`):
+       - `Pass:` *"Beat the instructor to the goal line"*
+       - `Gold Gear:` *"Beat the instructor to the goal line by `<tol>` seconds"*
+       - Formula implied by corpus: `PASS` = `elapsed <= ref`, `GOLD` = `elapsed < ref - tol`.
+   - Regex verification of every `"by X seconds"` value against `LineTimeTolerance` matched **142/142 (0 mismatches)**, including word numbers (`"one"`=1.0, `"two"`=2.0).
+   - **Important:** `ds_classify_attempt()` was **NOT** changed yet per `docs/MISSION.md` `2026-12-26q` — this is recorded as a 142/142 corpus-derived finding/hypothesis awaiting original GTR2 runtime verification (especially `elapsed == ref`, `GhostRelativeTime = -0.1001` on `A1_Level 3`, and `+0.3`/`+0.5` on `O11..O17`).
+10. **Still open:**
    - Separate live `PHYS_REC_OBJECT`, `PHYS_REC_IMMOVABLE`, and `PHYS_REC_CAR` runtime probes in
      Wine (only `PHYS_REC_TRACK` triggered in the Brno wall-hit test).
    - In-engine earned `PASS`/`GOLD` runtime verdict and fresh-game-process lesson-list `[G]`/`[P]`
