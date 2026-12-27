@@ -38,6 +38,14 @@
   track landmarks and eye/seat offsets, then measure corresponding cockpit regions. This is a
   camera-matching experiment only; do not change renderer/material behavior from the existing
   unaligned screenshots.
+- **Controlled port FOV application (2026-12-27):** temporarily set `Vertical FOV Angle=62` in the
+  writable GTR2 test profile, ran one `am_diff.sh --engine port --mode brake` case, and restored
+  the exact profile from a random temporary backup in a `finally` path. The runtime log contains
+  `fov 62.0`, confirming that the setting reached the active port view. The run captured a
+  `100->0` telemetry result of 2.672 s, but `rfpc` ended at the harness's 180 s timeout (`rc=124`)
+  and the test did not save a cockpit screenshot. Therefore this confirms setting application
+  only; no visual alignment or brightness comparison is claimed. Run artifacts:
+  `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/run980/`.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
   exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
 
