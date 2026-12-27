@@ -361,3 +361,13 @@ ASCII strings in those PE files; it does not rule out UTF-16, packed data,
 generic registration, or computed names. No game files were modified. Static
 search procedure and limits are in
 [`knowledge/topics/gtr2-binary-reverse.md`](../../knowledge/topics/gtr2-binary-reverse.md).
+
+A follow-up read-only context check around the two `RaceStart` byte hits found
+`DedicatedServer.ini`, `SeasonRaces`, and `SessionRaceLaps=%d` near the
+`RaceStart=%d` format at file offset `0x27160C`; the second name list near
+`0x271A40` groups `RaceStart` with `DifficultyMode`, `SkipFormation`, live
+updates, lobby and reporting keys. This is consistent with a server/session
+configuration family, not proof of a PLR reader. It weakens `RaceStart` as a
+lead for the missing `RaceStartingTime` setting and does not justify another
+PLR insertion. Full limits are in
+[`knowledge/topics/gtr2-binary-reverse.md`](../../knowledge/topics/gtr2-binary-reverse.md).

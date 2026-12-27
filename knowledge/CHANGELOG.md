@@ -1,5 +1,6 @@
 ## 2026-12-27 15:07:42 -0500
 
+- Inspected strings surrounding GTR2.exe `RaceStart` hits: nearby `DedicatedServer.ini`, `SeasonRaces`, session, lobby and reporting names make this a weak lead for the PLR start-time reader, not a resolved contract.
 - Built the opt-in AO5 alpha diagnostic in the debug Windows-target build: 300 steps compiled and linked `dist/rfpc-debug/rfpc.exe`; runtime remains unverified. The build separately warned that the existing `dist/rfpc/rfpc.exe` artifact came from an older commit.
 - Recorded a narrow AO5 runtime-verification blocker: the diagnostic compiled, but its required Wine capture was not run; original shader branch parity remains open.
 - Added an AO5 matched-scene capture contract and ranked the Porsche windscreen band as the first visible gap. Kept it as an observed difference with explicit camera/timing/weather limits and recorded the material-boundary evidence needed before a renderer change.

@@ -422,6 +422,18 @@ also had no direct pointer reference in the earlier bounded search. Therefore th
 resolve the PLR serialization mismatch and is not a reason to try another PLR edit. Reference
 source examined: `/home/agentshare/gtr2.1/src/race_career/0x00082c80_M_PointerReferenceCounter_class_EMotionFX__StandardMaterialLayer__LoadGameSettings.c`.
 
+#### Owned executable string context (2026-12-27)
+
+Read-only inspection of NUL-delimited printable strings around the two existing
+`RaceStart` hits shows nearby `DedicatedServer.ini` and `SeasonRaces` text at
+file offsets around `0x2715A0`, followed by `SkipFormation=%d`,
+`RaceStart=%d` at `0x27160C`, and `SessionRaceLaps=%d`. The second string
+sequence at `0x271A20` contains `DifficultyMode`, `SkipFormation`, `RaceStart`,
+`LiveUpdatePeriod`, `LiveUpdates`, and lobby/reporting names. This local string
+context is consistent with dedicated-server/session configuration and weakens
+the idea that `RaceStart` is the missing player PLR time-of-day key. It is not
+a proven xref or reader attribution; no PLR key contract follows from it.
+
 ## Main-window procedure and mouse-message boundary (B8, 2026-12-27)
 
 **Question:** does the live GTR2 main window expose a known client-message route that is distinct
