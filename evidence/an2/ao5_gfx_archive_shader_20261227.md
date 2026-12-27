@@ -107,6 +107,11 @@ already-supported owned-file loader to decrypt each GMT before applying the
 material walk. Validate the decoded version marker first, then count only
 records accepted by the same predicates as the production parser. Keep game
 archives read-only; do not claim results until that discriminator succeeds.
+A one-off Python transcription of `gmt_crypt_key()` and
+`gmt_crypt_apply_to()` was attempted against the Porsche member, but no decoded
+candidate passed `gmt_version_ok()` at `+0x1D4`. This failure may be in the
+transcription or assumptions about the member and is not evidence that the
+source decoder fails. No decrypted census was produced.
 
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to

@@ -18,6 +18,10 @@
 
 - Traced the Time Trial menu seam: the installed menu's mode-selection gizmo has no explicit port handler, though the shared circuit-continue gizmo is handled. Recorded the UI gap without assigning unverified GTT/session semantics.
 
+## 2026-12-27 16:38:50 -0500
+
+- Recorded that a one-off Python transcription of the GMT cipher failed the decoded version-marker check and produced no census; this is a method failure, not evidence against the source decoder.
+
 ## 2026-12-27 16:36:56 -0500
 
 - Corrected two AO5 census claims after discovering that the archived GMT payloads were still encrypted after MAS decompression. Withdrew the false 24- and 134-partition counts and recorded the required clean-room decryption step.
