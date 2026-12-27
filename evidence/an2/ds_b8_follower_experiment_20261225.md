@@ -1224,8 +1224,8 @@ Executed the `7e3b84f` follow-up unit:
      cross-build after the 1 m test-only placement edit passed (210 build steps).
    - A separate 45 s attempt ended around simulated t=8.50 s, before the t=9.00 checkpoint; it
      established no second-phase result. Extending the bounded race timeout produced the complete
-     sequence above. Next: find an owned track/material with absent or nonpositive-dry collision
-     terrain for live `PHYS_REC_IMMOVABLE`; do not repeat the mixed-contact sequence.
+     sequence above. A later static audit found no statically identified stock track/material
+     candidate for live `PHYS_REC_IMMOVABLE` (§26); do not repeat the mixed-contact sequence.
 
 24. **Driving School persistence identity census (2026-12-27; read-only):**
    - The persistence key is the generated display title, `category - lesson stem`; lookup and
@@ -1251,4 +1251,24 @@ Executed the `7e3b84f` follow-up unit:
      two-process Wine fixture remains the runtime evidence. Neither filesystem-crash nor power-loss
      durability has been tested. No failure harness was added because there is no observed failure
      or declared crash-durability guarantee to support it.
+
+26. **Stock track terrain candidate audit for `PHYS_REC_IMMOVABLE` (2026-12-27; read-only):**
+   - `game/physics_collision.c` sets a collision record's `ter` for non-car static track feelers;
+     detached/free objects and rival contacts are tagged separately. Both impact-kind assignment
+     paths classify a static record as `PHYS_REC_TRACK` when `q->ter && q->ter->dry > 0`, and use
+     `PHYS_REC_IMMOVABLE` for the residual case (no terrain pointer or nonpositive dry value).
+   - The installed GTR2 `GameData/Locations` tree contains 34 track GDB files and no `.tdf` files.
+     A case-insensitive search of its GDB/TRK/SCN files found no `TerrainDataFile` or `.tdf`
+     reference. This is a static inventory of that installed tree, not a statement about other
+     game versions, mods, archives, or runtime-loaded content.
+   - `game/track_gdb.c`'s no-TDF fallback maps material names to road/default, grass, gravel/sand,
+     or kerb/rumble entries, with dry values 1.0, 0.6, 0.55, and 0.95 respectively. Unknown and
+     empty material names map to the positive-dry default as well. Therefore this audit identified
+     no static stock-content route to the absent/nonpositive-dry predicate; it does not exclude a
+     runtime missing pointer, a different content package, or a future fallback change.
+   - Do not run the same barrier-contact scan across the remaining stock tracks without new
+     evidence. The useful next step for this branch is to establish the residual classifier path
+     through a controlled source/fixture check, or resume live evidence only after locating a
+     concrete absent/nonpositive-dry terrain source. Original collision threshold semantics and
+     other B8 score/lifecycle cases remain open independently.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.

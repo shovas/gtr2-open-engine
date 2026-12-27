@@ -72,3 +72,16 @@ replacement preserves the old destination on every supported filesystem; no fail
 The successful two-process persistence fixture ran the Windows PC executable under Wine. No
 power-loss or filesystem-crash guarantee is claimed, and no separate POSIX PC implementation was
 found in this source path. Full evidence and limits: `evidence/an2/ds_b8_follower_experiment_20261225.md` §25.
+
+## Immovable collision candidate audit (2026-12-27)
+
+`game/physics_collision.c` assigns `PHYS_REC_TRACK` to a static track impact when its terrain
+pointer has positive `dry`; absent or nonpositive-dry terrain falls through to
+`PHYS_REC_IMMOVABLE`. Rival cars and free objects have separate classifications. The installed
+GTR2 `GameData/Locations` inventory has 34 GDB files, no TDF files, and no TDF declarations in
+GDB/TRK/SCN files. Its no-TDF fallback in `game/track_gdb.c` maps every material name, including
+unknown/empty names, to four positive-dry terrain entries. So the stock-location static audit did
+not identify a candidate for live kind-4 contact. This is limited to the inspected location tree;
+it does not prove the residual branch unreachable at runtime or on other content. Do not repeat
+track barrier scans without a concrete terrain-source lead. Evidence and next-step bounds:
+`evidence/an2/ds_b8_follower_experiment_20261225.md` §26; mission queue B8.

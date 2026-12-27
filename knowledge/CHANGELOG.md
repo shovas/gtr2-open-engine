@@ -1,5 +1,9 @@
 # Knowledge Changelog
 
+## 2026-12-27 03:41:05 -0500
+
+- Audited the installed GTR2 location tree for a stock `PHYS_REC_IMMOVABLE` terrain candidate. Found 34 GDBs, no TDF files/references, and a no-TDF fallback whose mapped terrain entries all have positive dry values. Updated the B8 next-step boundary so repeated stock barrier scans are not scheduled without a concrete terrain-source lead.
+
 ## 2026-12-27 03:37:45 -0500
 
 - Reviewed Driving School persistence control flow: stale temp files are ignored, replacement failures are checked and cleaned up, but old-target preservation and crash durability remain untested. Updated the mission and B8 evidence with the platform and runtime boundary.
