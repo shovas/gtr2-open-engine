@@ -1226,4 +1226,14 @@ Executed the `7e3b84f` follow-up unit:
      established no second-phase result. Extending the bounded race timeout produced the complete
      sequence above. Next: find an owned track/material with absent or nonpositive-dry collision
      terrain for live `PHYS_REC_IMMOVABLE`; do not repeat the mixed-contact sequence.
+
+24. **Driving School persistence identity census (2026-12-27; read-only):**
+   - The persistence key is the generated display title, `category - lesson stem`; lookup and
+     update compare it case-insensitively (`game/drivingschool.c`, `ds_prog_record`,
+     `ds_best_grade`, `ds_best_time`). A direct scan of all 142 owned `.ds` files generated the
+     same title form and found 142 case-folded unique keys, with no collisions. The longest is
+     61 bytes, below the 128-byte stored-title capacity.
+   - This closes the current-corpus collision check. It does not establish stability across
+     content renames, category moves, or user-created lessons; those would leave old title-keyed
+     records orphaned. No stable ID migration is justified for this corpus by collision evidence.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
