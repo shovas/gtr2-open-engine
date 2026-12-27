@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:24:48 -0500
+
+- Exact-name tracing now confirms the Porsche `WC_TEAM_WINDOWS_GL_A8` part reaches the car bind
+  with stage-0 texture handle `0x268` and blend 5/6. It resolves at L0 despite GMT L1/L2 names;
+  investigate shader-level selection before changing alpha behavior. The short capture was
+  intentionally stopped before green and is not a gameplay verdict.
+
 ## 2026-12-27 06:19:10 -0500
 
 - Traced the candidate car draw to `spin_draw.c:bind_part_material()`, where material index and

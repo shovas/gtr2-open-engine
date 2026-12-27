@@ -105,27 +105,21 @@ alpha semantics based on the census alone.
 ### Runtime resolved-material probe (2026-12-27)
 
 Added an opt-in `OPEN_GTR2_SHADER_WATCH=WC_TEAM_WINDOWS_GL_A8` trace in
-`shader_resolve()`, plus a one-shot car-draw signature check in
-`shader_bind_lit()`. The release build linked. A one-car Imola Wine run emitted
-the resolved trace and this draw-signature line:
+`shader_resolve()` and an exact source-material-name tag at
+`spin_meshes.c:prim_part_material()`, consumed by `spin_draw.c:bind_part_material()`.
+The release build linked. A one-car Imola Wine run emitted:
 
 ```text
 shaderwatch resolved: material=WC_TEAM_WINDOWS_GL_A8 requested=0 drawn=0 prog=0 t0=0 texture=PORSCHE_996GT3RS_WINDOWS.TGA blend=5/6
-shaderwatch draw-signature: car=1 prog=0 level=0 t0=0 blend=5/6 test=0
+shaderwatch exact car bind: material=WC_TEAM_WINDOWS_GL_A8 index=3 texture_handle=00000268 level=0 t0=0 blend=5/6 test=0 entry=-1
 ```
 
-This establishes that a car draw used the same program/level/stage/blend signature
-as the resolved glass material. The signature is not unique by construction and
-does not carry the texture identity; it is strong candidate evidence, not proof
-that this exact material was bound. Source tracing found the car path at
-`spin_draw.c:bind_part_material()`: it has `SpinPart.mat`, the per-part texture
-handle, and calls `shader_bind_lit()`. `SpinMat` retains resolved `RMat` and
-texture handles, but not the source material name, so an exact watch needs a
-name-to-material-index association established during mesh adoption, or an
-equivalent stable tag. The smoke wrapper reported
-`pass=1 fail=0`, `player-crash=0`, and `nan-pose=0`, but the process was
-interrupted after the draw trace, so no clean end-of-run is claimed. Track summary:
-588 materials, 542 textures, 12 programs, zero program failures. Next add texture
-identity to the bind trace if a reliable handle-to-name lookup exists; otherwise
-keep the candidate limitation and inspect the windscreen region's material draw
-order. Do not change material semantics from this signature alone.
+This confirms the exact glass material reaches a car bind, with its stage-0
+texture handle and alpha blend state. The capture was stopped immediately after
+the trace; the smoke wrapper reported failure because this short run did not
+reach green, and it is not a gameplay verdict. Track load reported 588 materials,
+542 textures, 12 programs, and zero program failures. The material resolved at
+level 0 even though the GMT contains L1 `L1CMAPADDALPHAREFLECTT0` and L2
+`L2CMAPSPECMAPADDGRAYSCALEREFLECTT0`. The remaining next probe is to trace why
+`shader_level_pick()` selects level 0 (the L1/L2 names may not be known/created by
+the loaded GFX set) before interpreting the alpha difference or changing behavior.

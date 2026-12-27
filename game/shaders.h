@@ -67,6 +67,7 @@ float shader_map_bias(const RMat *r, int t);
 
 /* Once at start: Config.ini ShaderLevel, the shaders the GFX files of ShadersDir define (core MAS, then each *.GFX). */
 void shaders_init(const char *root);
+void shaders_log(const char *text);
 /* Port choice ~Series Refresh (apps_widgets.c series_refresh; PORTING "Change of series (port choice)"): every block,
    mod shader and program let go of (the programs given back to the backend, gfx_prog_free), so that the next load reads
    the new series' ShadersDir as a start on it would. Only while nothing drawn holds a program (no model, no track).

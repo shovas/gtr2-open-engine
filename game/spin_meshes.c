@@ -344,6 +344,8 @@ static void prim_part_material(const MeshAdopt *a, SpinPart *part, int mat) {
     TexUse *use_for = a->use_for;
     int light = a->light, inst = a->inst;
     const GmtMaterial *m = &mesh->materials[mat];
+    const char *watch = getenv("OPEN_GTR2_SHADER_WATCH");
+    part->shader_watch = watch && watch[0] && strcasecmp(watch, m->name) == 0;
     /* The livery map (bind_pending), else the material's own texture. */
     g_pend_slot[g_part_count] = livery_for[mat];
     str_copy(g_pend[g_part_count].name, sizeof(g_pend[0].name), m->texture);

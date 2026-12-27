@@ -54,6 +54,7 @@ typedef struct SpinPart {
     /* ~Lit Instruments (port choice, lit_class): SHADE_BACKLIT an instrument's face or a display, SHADE_BACKLIT_SOFT a
        switch, lit from behind while its car's headlights are on in the dark; 0 the rest. */
     uint8_t lit;
+    uint8_t shader_watch; /* opt-in exact material name diagnostic (OPEN_GTR2_SHADER_WATCH) */
     int generic; /* index in k_generic, or -1. Ghosts rebind this slot to their own livery. */
     float lod_in, lod_out; /* metres, from the GEN MeshFile or its GMT. The part is drawn only inside that range. */
     float lod_c[3]; /* centre of the LOD distance: its mesh's, or the mesh it continues (spec_modeles_voiture 3.5) */

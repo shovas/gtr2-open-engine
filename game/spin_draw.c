@@ -702,6 +702,7 @@ static unsigned rain_glass_copy(void) {
    counter, the program's uniforms; the draw cache remembers it. Returns shader_bind_lit's answer. */
 static int bind_part_material(const SpinPart *part, const RMat *r, unsigned tex, const float c[4], int bright,
                               int omni_on, int lit, DrawCache *dc) {
+    static int watched_draw_logged;
     int ok;
     unsigned t[RS_COUNT];
     memcpy(t, g_mats[part->mat].tex, sizeof(t));
@@ -711,6 +712,17 @@ static int bind_part_material(const SpinPart *part, const RMat *r, unsigned tex,
         int s;
         for (s = RS_T1; s < RS_COUNT; s++)
             if (g_mats[part->mat].img[s][g_part_entry]) t[s] = g_mats[part->mat].img[s][g_part_entry];
+    }
+    {
+        const char *watch = getenv("OPEN_GTR2_SHADER_WATCH");
+        if (!watched_draw_logged && watch && watch[0] && part->shader_watch) {
+            char line[224];
+            snprintf(line, sizeof(line), "shaderwatch exact car bind: material=%s index=%d texture_handle=%08x level=%d t0=%d blend=%d/%d test=%d entry=%d",
+                     watch, part->mat, tex, r->level, r->stage[RS_T0], r->src, r->dst, r->test,
+                     g_part_entry);
+            shaders_log(line);
+            watched_draw_logged = 1;
+        }
     }
     ok = shader_bind_lit(r, t, c, bright, omni_on, g_part_lights);
     g_parts_cost.binds++;
