@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:29:34 -0500
+
+- Confirmed the writable test install has an empty `GameData/Shared` and the port loads zero GFX
+  shaders. Its fallback from unknown L1/L2 names matches the documented selection rule. Related
+  compatibility research offers only approximate L2 family mappings; original built-in shader
+  behavior remains unverified, so no alias or visual fix was applied.
+
 ## 2026-12-27 06:27:00 -0500
 
 - Exact runtime trace shows Porsche glass L1/L2 names are present in the GMT but unknown to the

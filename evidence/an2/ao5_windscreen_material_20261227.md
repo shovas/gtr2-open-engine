@@ -110,7 +110,7 @@ Added an opt-in `OPEN_GTR2_SHADER_WATCH=WC_TEAM_WINDOWS_GL_A8` trace in
 The release build linked. A one-car Imola Wine run emitted:
 
 ```text
-shaderwatch resolved: material=WC_TEAM_WINDOWS_GL_A8 requested=0 drawn=0 prog=0 t0=0 texture=PORSCHE_996GT3RS_WINDOWS.TGA blend=5/6
+shaderwatch resolved: material=WC_TEAM_WINDOWS_GL_A8 shaderlevel=3 requested=0 drawn=0 L1=L1CMAPADDALPHAREFLECTT0/0 L2=L2CMAPSPECMAPADDGRAYSCALEREFLECTT0/0 prog=0 t0=0 texture=PORSCHE_996GT3RS_WINDOWS.TGA blend=5/6
 shaderwatch exact car bind: material=WC_TEAM_WINDOWS_GL_A8 index=3 texture_handle=00000268 level=0 t0=0 blend=5/6 test=0 entry=-1
 ```
 
@@ -122,11 +122,14 @@ reach green, and it is not a gameplay verdict. Track load reported 588 materials
 `ShaderLevel=3`, raw L1/L2 names present, but `level_name()` accepts neither
 (`known=0` for both); `shader_level_pick()` therefore chooses level 0. In this
 code, `known()` requires either an internal shader or a name in loaded GFX shader
-definitions. This establishes why the higher records are skipped: the loaded
-shader-definition set does not recognize these two GMT shader names. It does not
-yet establish whether GTR2's original `coreshaders.mas` defines them or whether
-the port should implement their behavior directly. Next inspect the owned GTR2
-shader archives/specs and existing shader-family compatibility research for these
-exact names; only then decide whether this is missing input data, a parser/alias
-gap, or a real shader-family implementation gap. Do not promote L1/L2 based on
-name presence alone.
+definitions. The writable GTR2 test install's `GameData/Shared` is empty; the
+same runtime log says `ShaderLevel 3, 0 shaders (0 from mod GFX)`. This establishes
+why the port skips the higher records: neither name is defined by the loaded
+input. The selection fallback matches `docs/specs/spec_shaders.md` §1.3, which
+says an unknown higher-level name falls back to the next known level. That
+specification does not establish which shaders the original exe has built in.
+Local compatibility research proposes an approximate mapping for a related L2
+alpha-reflect family, but explicitly labels fidelity loss; it is not evidence
+for silently aliasing this glass material. Next inspect exact family behavior
+from clean-room owned-content/runtime evidence and decide whether the port needs
+a built-in equivalent; do not promote L1/L2 based on name presence alone.
