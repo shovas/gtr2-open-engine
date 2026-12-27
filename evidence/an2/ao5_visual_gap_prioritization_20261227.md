@@ -73,3 +73,12 @@ therefore needs an explicitly scoped GPU capture path (or a graphics capture
 tool with per-draw shader inspection); extending the existing text log cannot
 answer it. This source review does not establish the original fragment result
 or justify a material change.
+
+Checked the host's capture options after the source review: `renderdoccmd`,
+`qrenderdoc`, and `apitrace` are absent from `PATH`. `vulkaninfo --summary`
+reports only the Mesa device-select and NVIDIA Optimus/present instance layers;
+there is no API-dump or capture layer installed. It identifies a discrete
+NVIDIA GPU with driver 580.196.11, so the current evidence limit is missing
+capture tooling rather than a software renderer. A capture-tool install or a
+purpose-built temporary shader diagnostic is still needed for per-fragment
+output evidence.
