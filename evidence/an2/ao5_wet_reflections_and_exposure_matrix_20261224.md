@@ -60,6 +60,12 @@
   landmarks remain vertically displaced. Thus FOV is controlled and cockpit imagery is captured,
   while camera pose/eye alignment remains incomplete. Do not use pixel brightness from these frames
   as a matched-surface measurement yet.
+- **Input-path diagnosis:** `cmd=Camera Change@...` does not work in the current test-word parser:
+  the parser stops the command token at whitespace, so the runtime log records
+  `cmd: test item "Camera" = UNKNOWN`. This explains the earlier absent transition. The PLR binds
+  camera change to DirectInput key code 42 (left Shift), but the attempted XTest injection did not
+  run because the local `xdotool` launcher could not load `libxdo.so.3`. No camera-change transition
+  is evidenced; a future retry needs the correct library path or another confirmed input route.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
   exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
 
