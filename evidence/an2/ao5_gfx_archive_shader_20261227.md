@@ -133,6 +133,14 @@ rules out an install-copy content difference for this archive, but does not
 resolve why the helper rejects the member or independently capture the
 production parser's result.
 
+A case-insensitive file inventory found no loose
+`PORSCHE_996GT3RS_COCKPIT_CHASSIS_STYLE1.GMT` under either the owned GTR2
+install or its writable test copy. Since `mas_search_read_alloc()` checks for
+a loose file before searching indexed archives, a production load of this
+named mesh should come from an archive. This still does not prove that the
+existing `gmtsurvey` record came from this exact mesh instance; capture that
+lookup's `MasWhere` result and parser outcome to close the loop.
+
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
 range 0/1. `shaders_init()` searched loose `*.GFX` and `coreshaders.mas` under

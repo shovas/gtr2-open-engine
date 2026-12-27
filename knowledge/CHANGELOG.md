@@ -30,6 +30,10 @@
 
 - Confirmed the owned Porsche CPIT archive and writable Wine test-copy archive are byte-identical by SHA-256. This rules out copy divergence, not the unresolved helper/production parse mismatch.
 
+## 2026-12-27 16:47:04 -0500
+
+- Found no loose copy of the Porsche cockpit GMT under either install; source search order therefore points to an archive for a production load, though the exact survey lookup and parse result remain uncaptured.
+
 ## 2026-12-27 16:38:50 -0500
 
 - Recorded that a one-off Python transcription of the GMT cipher failed the decoded version-marker check and produced no census; this is a method failure, not evidence against the source decoder.
