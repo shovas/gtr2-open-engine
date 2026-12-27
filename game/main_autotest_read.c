@@ -430,6 +430,18 @@ static void autotest_read_survey_words(const char *text) {
 
 /* The test words that drive: walldrive, geardrive, mppilot, ffbdrive, wallthrottle, pitdrive, conehit, the hubs,
    camfix, gearlog, the mirrors, leadlap, the HUD's and the replays' tests, and the simulation's workers. */
+static int autotest_has_token(const char *text, const char *token) {
+    const char *p = text;
+    size_t n = strlen(token);
+    while ((p = strstr(p, token)) != 0) {
+        int left = p == text || p[-1] == ' ' || p[-1] == '\t' || p[-1] == '\r' || p[-1] == '\n';
+        int right = p[n] == 0 || p[n] == ' ' || p[n] == '\t' || p[n] == '\r' || p[n] == '\n';
+        if (left && right) return 1;
+        p += n;
+    }
+    return 0;
+}
+
 static void autotest_read_drive_test_words(const char *text) {
     g_walldrive = strstr(text, "walldrive") != 0;
     g_geardrive = strstr(text, "geardrive") != 0;
@@ -461,7 +473,14 @@ static void autotest_read_drive_test_words(const char *text) {
         t = strstr(text, "putwp=");
         if (t) sscanf(t + 6, "%d,%f", &g_putwp, &g_putwp_t);
     }
-    g_conehit = strstr(text, "conehit") != 0;
+    g_conehit = autotest_has_token(text, "conehit");
+    {
+        const char *t = strstr(text, "conehitdist=");
+        if (t) {
+            float dist = (float)atof(t + 12);
+            if (dist > 0.0f && dist <= 50.0f) g_conehit_dist = dist;
+        }
+    }
     g_partlog = strstr(text, "partlog") != 0;
     g_hublog = strstr(text, "hublog") != 0;
     g_hubwatch = strstr(text, "hubwatch") != 0;

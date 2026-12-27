@@ -529,9 +529,10 @@ void rec_frame(void) {
 }
 
 /* Test word "conehit" (with walldrive; PORTING "Detached parts and objects (the game's rule)"): 4 s after the green,
-   the track's first cone is set down 25 m ahead of the player's car on its way; then its state and the player's hits go
-   to the log every quarter of a second for 8 s. */
+   the track's first cone is set down ahead of the player's car on its way ("conehitdist=F", default 25 m); then its
+   state and the player's hits go to the log every quarter of a second for 8 s. */
 int g_conehit;
+float g_conehit_dist = 25.0f;
 
 static void conehit_step(int t) {
     static int id = -1;
@@ -540,8 +541,9 @@ static void conehit_step(int t) {
     if (t == 240) {
         float pos[3], rot[9], vel[3];
         phys_body(pos, rot, vel);
-        id = objects_test_drop(OBJ_CONE, pos[0] - rot[6] * 25.0f, pos[2] - rot[8] * 25.0f);
-        snprintf(line, sizeof(line), "conehit: object %d set down 25 m ahead at %.1f km/h", id, 3.6f * sqrtf(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]));
+        id = objects_test_drop(OBJ_CONE, pos[0] - rot[6] * g_conehit_dist, pos[2] - rot[8] * g_conehit_dist);
+        snprintf(line, sizeof(line), "conehit: object %d set down %.1f m ahead at %.1f km/h", id, g_conehit_dist,
+                 3.6f * sqrtf(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]));
         log_line(line);
     }
     if (id >= 0 && t > 240 && t <= 720 && t % 15 == 0) {

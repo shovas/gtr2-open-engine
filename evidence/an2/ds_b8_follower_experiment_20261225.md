@@ -1022,4 +1022,31 @@ Executed the `7e3b84f` follow-up unit:
      point misses the lesson follower's trajectory; add a configurable drop distance or otherwise
      place the cone on the observed player trajectory before rerunning. Run log:
      `${TMPDIR:-/tmp}/open-gtr2/ds-attempt-cone.u79iHn/log.txt`.
+12. **Configurable cone distance and follow-up probe (2026-12-27):**
+   - Added `conehitdist=F` to the existing test-only diagnostic, with a 25 m default and a
+     `(0, 50]` m accepted range. The setting is parsed from `autotest.txt` and is logged with
+     the drop. The `conehit` switch uses exact whitespace-delimited token matching so the
+     parameter by itself does not enable the diagnostic. Existing 25 m runs retain their
+     previous behavior.
+   - The first release cross-build exposed a pre-existing direct dependency in
+     `game/drivingschool.c`: `settings_value()` was used without including `settings.h` (Zig
+     rejected the implicit declaration). Added the direct include and made the file header
+     comment avoid the `/*` sequence embedded in the old `*.dst` pattern. The retry completed
+     the 155-step release build and linked `dist/rfpc/rfpc.exe` successfully. After tightening
+     the exact-token handling, the incremental release rebuild also passed (20 steps, link 0).
+   - On the stock Imola ATTEMPT, `conehitdist=5` placed object 0 at 32.5 km/h and the object
+     became awake/moving, but sampled player impacts stayed kind 3 (`PHYS_REC_TRACK`); no
+     object-kind sample or lesson impact verdict appeared. Run:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-attempt-cone-short.DMgMZB/log.txt`.
+   - At `conehitdist=1`, object 0 was placed at 32.1 km/h. At probe t=4.25 s the object was
+     awake/moving at 2.52 m/s and `phys_last_impact()` reported 8 N s, kind 2
+     (`PHYS_REC_OBJECT`), 0.49 s old. At t=4.50 s the latest impact had changed to 273 N s,
+     kind 3 (`PHYS_REC_TRACK`). No impact verdict occurred; the object sample is far below the
+     lesson's 3500 N s threshold. This proves a live lesson-mode object contact, not threshold
+     behavior. Run:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-attempt-cone-near.4c4Y7i/log.txt`.
+   - A preliminary 1 m run with `quitafter=16` exited before the t=4 s cone drop, so it is not
+     evidence about contact. The completed 1 m run used `quitafter=45`; its ATTEMPT follower
+     remained far behind the 114.10 s lesson at the end, and no timing verdict was expected.
+     This probe was intentionally bounded to impact kind, not follower success.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.

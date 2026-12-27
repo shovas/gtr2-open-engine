@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* Copyright (c) 2026 retromodding90 and the Open-GTR2 contributors */
 /* Clean-room GTR2 Driving School plain-ASCII .dst / .ds scanner, parser, and trajectory evaluator.
-   Reads GameData/DrivingSchool/*.dst category descriptors and <subdir>/<Filter>*.ds lesson files
+   Reads GameData/DrivingSchool category descriptors and filtered lesson files
    (metadata + instructor ghost trajectory Pos/Perp/Ori/Time/Gear/Speed/Pedals). */
 #include "drivingschool.h"
 
@@ -11,6 +11,7 @@
 #include "physics.h"
 #include "plat.h"
 #include "race.h"
+#include "settings.h"
 #include "stepin.h"
 
 #include <ctype.h>
