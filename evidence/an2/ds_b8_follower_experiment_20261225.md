@@ -887,7 +887,22 @@ Executed the `7e3b84f` follow-up unit:
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_earn_703fa13/`,
      `ds_b8_a1_earn_m3_703fa13/`, `ds_b8_a1_earn_seq_step1/`, `ds_b8_a1_earn_seq_step2_ui/`,
      and `ds_b8_a1_earn_seq_step3_fail/`.
-6. **Still open:**
+6. **Wet-weather lesson check (`A1_Level_7`), second-circuit earned `PASS` (`B1_Level_1`), and `FAIL`-after-`PASS` non-downgrade (2026-12-26):**
+   - **`A1_Level_7` wet launch (`ds_b8_a1_l7_gold_try`, `3ANDERSTORP`, `WeatherMode=3`, `ENGINE_RC=0`):**
+     confirmed `weather: session 7 ... Weather mode 3` with `ponds 270, holding water 270`;
+     tracked `delta=+0.12s` through `t=8.05s`, then spun off in rain (`lat=-10.55m → +11.48m`,
+     no verdict before `quitafter=25`).
+   - **`B1_Level_1` earned `PASS` (`ds_b8_b1_l1_m3`, `3Magny`, Lotus Elise, `dur=17.78s`, `tol=2.00s`, `ENGINE_RC=0`):**
+     `ds: verdict PASS (19.27s vs 17.78s, tol 2.00s) 'Basics - Braking - B1_Level 1'`
+     wrote `drivingschool.ini`: `Basics - Braking - B1_Level 1=1,19.267`.
+   - **`B1_Level_1` completed `FAIL` after `PASS` (`ds_b8_b1_l1_m3_fail_after_pass`, same `--run` dir, `dsfollow=2`, `ENGINE_RC=0`):**
+     `ds: verdict FAIL (impact 5366 > 3500 N s) kind=3 (trk=5366 imm=0 obj=0 car=0) 'Basics - Braking - B1_Level 1'`;
+     `drivingschool.ini` remained unchanged (`Basics - Braking - B1_Level 1=1,19.267`, original
+     timestamp preserved, no `.tmp` leftover). Also serves as a second-circuit live
+     `PHYS_REC_TRACK` impact fail proof.
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_l7_gold_try/`,
+     `ds_b8_b1_l1_m3/`, and `ds_b8_b1_l1_m3_fail_after_pass/`.
+7. **Still open:**
    - Separate live `PHYS_REC_OBJECT`, `PHYS_REC_IMMOVABLE`, and `PHYS_REC_CAR` runtime probes in
      Wine (only `PHYS_REC_TRACK` triggered in the Brno wall-hit test).
    - In-engine earned `PASS`/`GOLD` runtime verdict and fresh-game-process lesson-list `[G]`/`[P]`
