@@ -583,6 +583,18 @@
       "note": "A live Brno wall hit recorded PHYS_REC_TRACK=3932 N s and failed the 3500 N s threshold; original contact-kind semantics and object/immovable/car probes remain open."
     },
     {
+      "id": "scenario-ds-grade-ui-readback",
+      "area_id": "game-modes",
+      "label": "Show a stored Driving School grade and time in list and details",
+      "stage": "port_verified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ds_b8_follower_experiment_20261225.md"
+      ],
+      "note": "A fresh MONITOR_SCHOOL process renders a pre-seeded PASS and best time in both lesson list and detail pane; earned ATTEMPT-to-store-to-UI flow is not yet evidenced."
+    },
+    {
       "id": "scenario-ds-persistence",
       "area_id": "game-modes",
       "label": "Earn and show a saved Driving School grade after restart",
@@ -592,7 +604,7 @@
       "evidence": [
         "evidence/an2/ds_b8_follower_experiment_20261225.md"
       ],
-      "note": "plat_rename and a two-process persistence fixture verify grade/time merge and reload, but no earned in-game PASS/GOLD and fresh game-process lesson-list readback are evidenced; original scoring parity remains open."
+      "note": "Storage merge/reload and pre-seeded fresh-process UI readback are separately verified; no earned in-game PASS/GOLD or ATTEMPT-to-store-to-UI lifecycle is evidenced, and original scoring parity remains open."
     },
     {
       "id": "scenario-time-trial",

@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-26 23:04:55 -0500
+
+- Recorded fresh-process `MONITOR_SCHOOL` rendering of a pre-seeded PASS/best-time in both the
+  lesson list and description pane, and the `ds_describe()` CRLF/font-token fix. Added a separate
+  report outcome so stored-grade UI readback is not conflated with earning a result. Kept the static
+  challenge/Gold Gear totals unresolved pending original counting semantics; the earned ATTEMPT to
+  persistence to UI journey remains open (`docs/MISSION.md`, `knowledge/topics/gtr2-driving-school.md`,
+  `knowledge/INDEX.md`, `progress/ledger.json`).
+
 ## 2026-12-26 22:52:13 -0500
 
 - Recorded the new B8 evidence: direct O11 `DisableObserve` refusal with ATTEMPT/TRAIN
