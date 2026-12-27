@@ -174,3 +174,16 @@ Disassembly of the call site at `0x460AA3` shows its keyboard-state buffer is co
 `MapVirtualKeyExA` and `ToAsciiEx` using a key-code argument and the keyboard layout. This routine
 translates key input to a character; it does not establish menu mouse-state collection. The bounded
 mouse-source search therefore remains unresolved, and no input was sent.
+
+
+### Route reassessment after keyboard-consumer trace
+
+The current GTR2-specific source pass did not identify a menu mouse-state dataflow. The one
+`GetKeyboardState` consumer translates key codes to characters; the identified DirectInput setup
+paths enumerate keyboard and joystick devices; and the live top-level window has no child HWNDs.
+The custom window procedure forwards ordinary messages to `DefWindowProcA`. These bounded findings
+do not prove that no internal mouse path exists, but they leave no supported direct-message probe
+or new input target to try. The B8 route is blocked pending new GTR2-specific dataflow evidence.
+The remaining active queue items require the original page route or unresolved AO4 serialization
+evidence; no dependency-free implementation task with a concrete measurable acceptance result was
+identified in this review. This is a scoped workstream blocker, not mission completion.
