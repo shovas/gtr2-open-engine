@@ -20,10 +20,13 @@ is not complete; the following decisions remain open and require new evidence.
    match diffuse/specular/cube samplers. This corrects the earlier loose-file-
    only claim that the L1 source was unavailable and narrows the port gap:
    `gmt2_read_materials()` ignores ranges and `shaders_init()` does not open
-   root `gfx.gtr`. Next implement this evidence-backed range/archive path, then
-   resume with an explicitly authorized Wine capture at the fixed Imola pose to
-   record actual selected program/level, alpha-test state, and pre-blend
-   meaning. Original run-300 draw state and visual parity remain unverified.
+   root `gfx.gtr`. A conservative source patch now applies only complete
+   contiguous partitions and loads root `gfx.gtr` when `coreshaders.mas` is
+   absent; it has not been built or runtime-verified. Next compile and inspect
+   the parser/archive path, then resume with an explicitly authorized Wine
+   capture at the fixed Imola pose to record actual selected program/level,
+   alpha-test state, and pre-blend meaning. Original run-300 draw state and
+   visual parity remain unverified.
    See
    `evidence/an2/ao5_gfx_archive_shader_20261227.md`.
 2. **B2 PLR start-time setting — unresolved.** Three direct PLR forms were

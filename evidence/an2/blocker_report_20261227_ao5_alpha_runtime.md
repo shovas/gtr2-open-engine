@@ -54,10 +54,11 @@ mapping, or visual parity.
 
 ## Remaining blocker
 
-The archive-backed stage/sampler contract is now statically mapped for the
-inspected cockpit glass material. The immediate source task is to decode its
-level ranges in `gmt2_read_materials()` and load the root GTR2 `gfx.gtr` core
-shader archive. The runtime evidence step is then to launch the port with
+The archive-backed stage/sampler contract is statically mapped for the
+inspected cockpit glass material. A guarded source implementation now decodes
+its contiguous level ranges in `gmt2_read_materials()` and loads root GTR2
+`gfx.gtr` if `coreshaders.mas` is missing. This code has not been built or
+runtime-verified. The runtime evidence step is to launch the port with
 `OPEN_GTR2_ALPHA_DIAG=WC_TEAM_WINDOWS_GL_A8` at the fixed Imola pose, capture
 its output and confirm only the named material is affected. No Wine launch or
 visual result was produced. Even a successful port capture would not establish

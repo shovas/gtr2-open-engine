@@ -1010,6 +1010,35 @@ static int gmt2_find_mat_starts(const uint8_t *tail, size_t tail_size, uint32_t 
     return 0;
 }
 
+/* GTR2 2.10 sample materials put L0's stage range at material+144/+148 and
+   the following level ranges at the end of the preceding 264-byte level
+   block. The three style-1/2/3 Porsche cockpit GMTs contain eight materials
+   whose ranges partition every parsed stage this way. Keep this bounded: if
+   the words do not form a contiguous, complete partition, retain the existing
+   conservative L0-only range rather than treating unrelated words as indexes. */
+static int gmt2_apply_contiguous_level_ranges(const uint8_t *raw, size_t raw_size, GmtMaterial *m) {
+    uint32_t first[3], count[3];
+    uint64_t end;
+    int i;
+    if (!raw || !m || raw_size < 152 + 3 * 264 || m->stage_count <= 0) return 0;
+    first[0] = rd32(raw + 144);
+    count[0] = rd32(raw + 148);
+    first[1] = rd32(raw + 152 + 256);
+    count[1] = rd32(raw + 152 + 260);
+    first[2] = rd32(raw + 152 + 264 + 256);
+    count[2] = rd32(raw + 152 + 264 + 260);
+    if (first[0] != 0 || count[0] == 0) return 0;
+    if ((uint64_t)first[0] + count[0] != first[1] || count[1] == 0) return 0;
+    if ((uint64_t)first[1] + count[1] != first[2] || count[2] == 0) return 0;
+    end = (uint64_t)first[2] + count[2];
+    if (end != (uint64_t)m->stage_count) return 0;
+    for (i = 0; i < 3; i++) {
+        m->levels[i].first = (int)first[i];
+        m->levels[i].count = (int)count[i];
+    }
+    return 1;
+}
+
 static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh) {
     uint32_t obj_off, count = 0;
     const uint8_t *tail;
@@ -1050,9 +1079,8 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
             m->power = read_le_float(raw + 140);
         }
         /* The real shader names of the three level blocks (the corpus vocabulary: L0NOLIGHTING,
-           L1BUMPSPECMAPT0, L2SPECULARMAPT0XT1, ...). The drawn level keeps its forced place for now
-           - the level-to-stage counts are the topic's open question - but drawn_name and
-           shader_level_pick now see what the file says instead of a bare L0DIFFUSET0. */
+           L1BUMPSPECMAPT0, L2SPECULARMAPT0XT1, ...). Candidate range words are applied after the
+           flat stage list is read, but only when they form a complete contiguous partition. */
         if (raw_size >= 152 + 3 * 264) {
             int b;
             for (b = 0; b < 3; b++)
@@ -1082,9 +1110,7 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
            (stage_count), and the colour key comes from the record's own 0x80 bit (527 of 5,763
            corpus records carry it: BUSH 0x98 keys its alpha, BUSH1ALP 0x18 does not - the name
            match could not tell those apart, so it now runs only on the no-record path below).
-           The drawn level keeps counting ONE stage (levels[0].count = 1): the GTR2
-           level-to-stage mapping is the topic's open question, and the binding the port has always
-           done stays until it is answered. */
+           Evidence-backed candidate level ranges are applied after this list is read. */
         {
             int n = 0;
             size_t p = 152 + 3 * 264;
@@ -1134,6 +1160,11 @@ static void gmt2_read_materials(const uint8_t *data, size_t size, GmtMesh *mesh)
         m->level = 0;
         m->levels[0].first = 0;
         m->levels[0].count = 1;
+        m->levels[1].first = -1;
+        m->levels[1].count = 0;
+        m->levels[2].first = -1;
+        m->levels[2].count = 0;
+        (void)gmt2_apply_contiguous_level_ranges(raw, raw_size, m);
         gmt_survey_material(m);
     }
     free(starts);

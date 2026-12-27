@@ -78,7 +78,7 @@ static int core_as_mod(const char *name) {
 static int g_inited;
 static char g_shaders_dir[PATH_CAP];
 static char g_game_dir[PATH_CAP]; /* the game's folder (its working folder: a file name is read from it first) */
-static MasIndex g_core;     /* coreshaders.mas */
+static MasIndex g_core;     /* coreshaders.mas or GTR2 root gfx.gtr */
 static int g_core_open;
 static int g_shader_watch_resolved;
 
@@ -289,7 +289,7 @@ static void gfx_parse(const char *text, int core) {
 /* A file the shaders read (a GFX, a block's File=), found as the game's file opener finds it (spec_shaders_restes 2,
    point 11): the name as written, sub-folders and either separator included (an SRPL block's
    "SRPL_ShaderPack/L25/SRPL_L25_TERRAIN01.VSH"), below the game's folder, then below the search path the shader load
-   adds (ShadersDir), then in the MAS file open then (coreshaders.mas while its GFX are read). */
+   adds (ShadersDir), then in the open core shader archive (coreshaders.mas or GTR2's root gfx.gtr). */
 int shaders_read_file(const char *name, uint8_t **out, size_t *size) {
     char path[PATH_CAP];
     if (!name || !name[0]) return 0;
@@ -320,7 +320,7 @@ void shaders_init(const char *root) {
     n = (int)strlen(rel);
     while (n > 0 && (rel[n - 1] == '\\' || rel[n - 1] == '/')) rel[--n] = 0;
     if (!resolve_from(root, rel, g_shaders_dir, sizeof(g_shaders_dir))) g_shaders_dir[0] = 0;
-    /* Every *.GFX of the folder first (a mod's shaders), in the order the folder lists them, then the core MAS's
+    /* Every *.GFX of the folder first (a mod's shaders), in the order the folder lists them, then the core archive's
        (spec_shaders_restes 2, point 1): the first block of a name wins, so that a mod may take a core shader's
        name. */
     n = g_shaders_dir[0] ? dir_list(g_shaders_dir, &names) : -1;
@@ -343,6 +343,12 @@ void shaders_init(const char *root) {
     }
     if (g_shaders_dir[0] && find_ci(g_shaders_dir, "coreshaders.mas", path, sizeof(path)) && mas_index_open(&g_core, path)) {
         g_core_open = 1;
+    } else if (find_ci(root, "gfx.gtr", path, sizeof(path)) && mas_index_open(&g_core, path)) {
+        /* GTR2 stores its core GFX definitions and their HLSL/ASM assets in a
+           GMOTORMAS10 archive at the game root instead of coreshaders.mas. */
+        g_core_open = 1;
+    }
+    if (g_core_open) {
         for (i = 0; i < g_core.count; i++) {
             uint8_t *data = 0;
             size_t size = 0;
@@ -367,7 +373,7 @@ void shaders_init(const char *root) {
     }
     prog_reset();
     mod_programs();
-    /* coreshaders.mas stays indexed; its file is opened again by a later read. */
+    /* The core shader archive stays indexed; its files are opened again by later reads. */
     if (g_core_open) mas_index_close(&g_core);
     {
         char line[160];

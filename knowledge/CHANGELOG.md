@@ -36,7 +36,7 @@
 
 ## 2026-12-27 16:05:32 -0500
 
-- Corrected the AO5 loose-file-only shader inventory: the owned GTR2 root `gfx.gtr` contains the exact Porsche glass L1/L2 definitions and packaged PS11/PS20 shader text. Correlated the three GTR2 2.10 glass stage ranges with GFX sampler roles; the port currently ignores those ranges and does not load the root archive. Runtime draw selection remains open.
+- Corrected the AO5 loose-file-only shader inventory: the owned GTR2 root `gfx.gtr` contains the exact Porsche glass L1/L2 definitions and packaged PS11/PS20 shader text. Correlated the three GTR2 2.10 glass stage ranges with GFX sampler roles, then added guarded range decoding and root-archive loading to source; build/runtime behavior remains unverified.
 
 ## 2026-12-27 16:02:00 -0500
 

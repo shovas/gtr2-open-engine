@@ -52,10 +52,11 @@ behavior; the original trace still has no effective `ShaderLevel` readback,
 and the port bind trace does not capture fragment output. Static range words
 and GFX StageState now map this material's groups as 0–2 (L0), 3–6 (L1), and
 7–9 (L2), with L2 types matching diffuse/specular/cube samplers. The port
-currently ignores those ranges and does not load the root GTR2 `gfx.gtr` core
-shader archive. Next implement the evidence-backed range decode and archive
-path, with the observed glass material as a fixture; do not generalize beyond
-the inspected corpus. Then instrument one isolated port glass draw to record
+previously ignored those ranges and did not load the root GTR2 `gfx.gtr` core
+shader archive. A guarded source patch now decodes complete contiguous ranges
+and adds the root-archive fallback; this patch is not built or runtime-verified.
+Use the observed glass material as a fixture and do not generalize beyond the
+inspected corpus. Then instrument one isolated port glass draw to record
 resolved material, selected level, texture alpha, output alpha and blend state;
 pair it with a fresh original run using the same car, pose and configured
 graphics level, retaining the run sidecar. If the original branch/output still

@@ -242,10 +242,12 @@ positions `+64/+68` contain zero. The L2 record-type sequence (1, 2, 11)
 matches the shader's diffuse/specular/cube roles. The same range partition
 appeared in 8 materials across the three style-1/2/3 cockpit GMTs. Treat this
 as strong evidence for these sampled materials, not yet a corpus-wide offset
-rule. The port currently reads the names but hardcodes L0 `(0,1)` and does not
-open the original install's root `gfx.gtr`; its source-level support gap is
-therefore concrete, while original run-300 level/draw selection remains
-unobserved.
+rule. A source update adds guarded range decoding to
+`gmt2_read_materials()` (only complete contiguous partitions are applied; other
+materials keep the prior L0-only fallback) and makes `shaders_init()` fall
+back to the root `gfx.gtr` when `coreshaders.mas` is absent. This source change
+has not been built or runtime-verified; original run-300 level/draw selection
+also remains unobserved.
 
 ## Brno runtime census and parser-method correction (2026-12-27)
 

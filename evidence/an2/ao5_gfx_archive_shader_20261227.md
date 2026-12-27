@@ -89,21 +89,27 @@ appeared in 8 materials across the three style-1/2/3 cockpit GMTs (3/5, 2/4,
 and 3/5 materials respectively); this supports the offset interpretation for
 these samples, not a claim that every GTR2 2.10 material follows it.
 
-The port source currently ignores these fields in `gmt2_read_materials()`,
-reads only the shader names, keeps every stage record in one flat array, and
-sets L0 to range 0/1. `shaders_init()` searches loose `*.GFX` and
-`coreshaders.mas` under `ShadersDir`; it does not open the owned root `gfx.gtr`.
-These are concrete port-side gaps for this material. They do not prove the
-original run-300 active level/draw state or establish a generic range rule.
+Before this source change, `gmt2_read_materials()` ignored these fields, read
+only the shader names, kept every stage record in one flat array, and set L0 to
+range 0/1. `shaders_init()` searched loose `*.GFX` and `coreshaders.mas` under
+`ShadersDir`; it did not open the owned root `gfx.gtr`.
+
+The port now has a source-only implementation slice: `gmt2_read_materials()`
+applies the candidate three-level ranges only if they form a contiguous,
+complete partition of all parsed records, otherwise retaining the previous
+L0-only fallback; `shaders_init()` falls back to root `gfx.gtr` when the
+existing `coreshaders.mas` archive is absent. This change is not built or
+runtime-verified. It does not prove the original run-300 active level/draw
+state or establish a generic range rule.
 
 The descriptor and shader text establish available original shader definitions
 and their source-level behavior. They do not prove which level or draw state the
 original used in the run-300 image, whether all GTR2 2.10 materials use these
 range locations, or that the port's runtime draw selected the expected texture
-and alpha. Next implementation work can target the evidenced material-range
-decode and root shader archive path, with the observed glass records as a
-fixture; do not generalize the layout without a wider corpus check. Then use
-runtime capture when authorized to verify actual selection and draw state.
+and alpha. The source change still needs compilation and a targeted runtime
+survey of this glass material, plus broader corpus checks before removing its
+conservative guard. Then use runtime capture when authorized to verify actual
+selection and draw state.
 
 No tests or game launches were performed; the original install remained
 read-only.
