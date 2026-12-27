@@ -409,3 +409,32 @@ reader described by the settings/session specs. The owned executable's raw `Race
 also had no direct pointer reference in the earlier bounded search. Therefore this token does not
 resolve the PLR serialization mismatch and is not a reason to try another PLR edit. Reference
 source examined: `/home/agentshare/gtr2.1/src/race_career/0x00082c80_M_PointerReferenceCounter_class_EMotionFX__StandardMaterialLayer__LoadGameSettings.c`.
+
+## Main-window procedure and mouse-message boundary (B8, 2026-12-27)
+
+**Question:** does the live GTR2 main window expose a known client-message route that is distinct
+from the already-failed physical mouse-event path?
+
+**Binary and method:** read-only examination of the owned GTR2 1.1000 `GTR2.exe`, SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`. `objdump -h` gives
+`.text` VMA `0x401000`, file offset `0x400`; therefore file offset = link VA − `0x401000` + `0x400`.
+The window-class registration path at link VA `0x6181B0` (file offset `0x2185B0`) builds a
+`WNDCLASS` whose window-procedure pointer is `0x617B90` (file offset `0x217F90`) and calls the
+imported `RegisterClassA`; it then calls `CreateWindowExA`. A held-open Wine runtime observation
+found the `GTR2`-titled `CUBERealtime` window owned by `GTR2.exe` (Win32 PID 208, thread 212; HWND
+`0x1005A`, client 1280×1024), associating this registered class with the target window.
+
+**Observed procedure behavior:** the function at `0x617B90` compares its message argument with
+`0x1A0A`. That one value returns zero; all other messages are passed with their original HWND,
+message, WPARAM and LPARAM to imported `DefWindowProcA`. Thus this procedure has no visible custom
+`WM_MOUSE*` branch. This is direct GTR2 binary evidence, unlike the RF1-derived PC input specs.
+
+**Boundary and consequence:** the handler may rely on default window behavior or another polling
+path; this disassembly alone does not establish how GTR2's menu obtains mouse-button transitions,
+does not identify the semantics of private message `0x1A0A`, and does not prove that posting
+`WM_LBUTTONDOWN`/`WM_LBUTTONUP` directly is equivalent to physical input. The GTR2 import table
+contains `GetMessageA`, `DispatchMessageA`, `PeekMessageA`, and `GetKeyboardState`, but no imported
+`GetAsyncKeyState`, `GetKeyState`, or `GetCursorPos`; this bounded import check does not rule out
+indirect calls or internal polling. No input was sent. Do not attempt direct posting until the
+mouse-state acquisition path is established. The next useful read-only discriminator is to trace
+the actual GTR2 call path that updates the menu manager's mouse state from the window/message loop.

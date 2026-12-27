@@ -114,8 +114,25 @@ ownership before its physical cursor route.
 manager reads mouse-button state left by window messages each frame, derives press/held/release,
 captures the pressed widget, and dispatches a button's release action only when release occurs over
 that widget. It does not name the exact Win32 message IDs. This is useful context but is not direct
-evidence of GTR2's window procedure or proof that direct posting is equivalent. The live probe
-establishes a matching title/class and owner PID/thread, but did not query the owner's executable
-path; the ownership relationship is therefore observed only to that extent. No `PostMessage` probe
-was attempted. The next dependency is GTR2-specific message-ID/window-procedure evidence, not
-another physical-click timing variant.
+evidence of GTR2's window procedure or proof that direct posting is equivalent. The subsequent
+GTR2-specific trace and updated owner query are recorded below.
+
+## GTR2 window-procedure trace
+
+The owned 1.1000 `GTR2.exe` (SHA-256 recorded in
+`knowledge/topics/gtr2-binary-reverse.md`) was examined read-only with `objdump`. The class
+registration routine at link VA `0x6181B0` stores procedure pointer `0x617B90` in a `WNDCLASS`,
+calls `RegisterClassA`, then `CreateWindowExA`. A held-open Win32 ownership query independently
+identified the live `GTR2.exe` window as class `CUBERealtime`, tying that registration to the
+observed main window. At `0x617B90`, the procedure handles only message `0x1A0A` specially by
+returning zero; other message IDs are forwarded to `DefWindowProcA` with their original arguments.
+There is no visible custom mouse-message branch in this procedure.
+
+This is GTR2-specific and improves on the RF1-only behavioral spec, but it does not reveal whether
+mouse state is acquired through default behavior, a polling path, or another internal route. The
+bounded import check found `GetMessageA`, `DispatchMessageA`, `PeekMessageA`, and
+`GetKeyboardState`, but no direct imports of `GetAsyncKeyState`, `GetKeyState`, or `GetCursorPos`;
+indirect calls and internal polling remain possible. No input was sent. The exact prerequisite is
+now the GTR2 call path that updates menu mouse state from the message loop; direct-post probes stay
+unjustified until that path is established. Full method and limitations are in
+`knowledge/topics/gtr2-binary-reverse.md`.

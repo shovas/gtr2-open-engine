@@ -1,3 +1,9 @@
+## 2026-12-27 14:52:59 -0500
+
+- Added a GTR2-specific main-window procedure trace: the live `CUBERealtime` class maps to
+  `0x617B90`, which handles private message `0x1A0A` and forwards other messages to
+  `DefWindowProcA`; direct mouse-message equivalence remains unproven.
+
 ## 2026-12-27 10:35:01 -0500
 
 - Recorded a conflict between the older GMT-level range description in `spec_modeles_voiture.md`
