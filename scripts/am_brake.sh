@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AM2 Row 2 (unit T6): braking 100->0 km/h, matched both sides.
 #
-#   scripts/am_brake.sh --engine port [--n 3] [--start I]
+#   scripts/am_brake.sh --engine port [--n 3] [--start I] [--weather N] [--wcond X] [--drylog]
 #
 # Port mode (this script): the standing grid start on Imola's main straight, full throttle to
 # ~140 km/h, release, FULL brake to standstill — the same car and track as AM2 row 1
@@ -46,6 +46,8 @@ COAST_GEAR=neutral   # neutral (T24) | ingear (T7) — in-gear keeps drivetrain 
 # logged gear stays the same through the measurement window (pre-registered measurement constraint).
 COAST_SHIFT_AT="10.0 12.5 15.0"
 WCOND=""             # empty = dry; e.g. 1.0 = full wet (autotest wcond=, AO4)
+WEATHER=""           # optional session weather mode (autotest weather=, 0..3)
+DRYLOG=0              # log the port's actual wetness on/off the racing line
 TELMHZ=20            # telemread sample rate (20 default; set 5 for same-rate paired compare per #35)
 
 while [ $# -gt 0 ]; do
@@ -64,6 +66,8 @@ while [ $# -gt 0 ]; do
     --veh) VEH="$2"; shift 2;;
     --track) TRACK="$2"; TRACK_COAST="$2"; shift 2;;
     --wcond) WCOND="$2"; shift 2;;
+    --weather) WEATHER="$2"; shift 2;;
+    --drylog) DRYLOG=1; shift;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
@@ -89,10 +93,12 @@ for i in $(seq "$START" "$((START + N - 1))"); do
     echo "track=$TRACK"
     echo "veh=$VEH"
     echo "opponents=0"
+    if [ -n "$WEATHER" ]; then echo "weather=$WEATHER"; fi
     if [ -n "$WCOND" ]; then echo "wcond=$WCOND"; fi
     echo "race"
     echo "drive"
     echo "rfmap"
+    if [ "$DRYLOG" = 1 ]; then echo "drylog"; fi
     echo "carlog"
     echo "cmd=Accelerate@${PRESS}+${HOLD}"
     # the brake press only in brake mode (coast: release at 18, then nothing)

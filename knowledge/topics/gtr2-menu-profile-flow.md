@@ -95,3 +95,13 @@ checked-state color rule is established. The brake harness now requires a
 positive Race heading and rejects Practice before telemetry. Details and
 preserved captures: `evidence/am_brake/b2_weather_method_20261224.md` and
 `../open-gtr2-evidence/b2_session_checkbox_20261227/probes/`.
+
+**Superseding readback (2026-12-27):** the controlled unhovered run408 pair
+does establish the center-pixel state: bright lime (`srgb(222,254,15)` or
+nearby) is checked; dark green (`srgb(0,77,0)` or nearby) is unchecked. The
+previous `am_diff.sh` predicate had these states reversed. After correcting it
+to select bright centers and fail if any remain, original runs419–424, 429 and
+431–435 opened positively OCR-verified RACE monitors before telemetry. The
+additional runs also validate the Race-first gate across the older, mode-4 and
+mode-0 weather probes.
+See the B2 method entry for exact runs and preserved screenshots.

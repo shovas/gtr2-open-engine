@@ -1056,10 +1056,12 @@ PYEOF
         convert "$EV/original/run${i}_summary.png" -crop 40x40+445+$((ry-20)) +repage \
           "$EV/original/run${i}_radio.png" 2>/dev/null
         px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
-        # The selected session radio is dark green on the live GTR2 summary. Runs 900/910
-        # captured unhovered centers srgb(0,77,0) and srgb(0,105,0); the older red-only range
-        # missed both checked states.
-        if echo "$px" | grep -qE 'srgb\(0,(77|105),0\)'; then
+        # Controlled before/after captures (run408 and probes/practice_{before,after}) show
+        # checked session rows are bright lime at the center (e.g. srgb(222,254,15)); an
+        # unchecked row is dark green (srgb(0,77,0) or nearby). The previous predicate
+        # selected the dark-green unchecked rows, turning sessions back on and producing
+        # inconsistent first-session results.
+        if echo "$px" | awk -F '[(),]' '{ exit !($2 >= 100 && $3 >= 200 && $4 <= 80) }'; then
           if [ -n "${ORIG_KEEP_Y:-}" ] && [ "$ry" = "$ORIG_KEEP_Y" ]; then
             say "run $i: session row y=$ry ticked ($px) -> KEPT (ORIG_KEEP_Y: its RaceMode is the point)"
             continue
@@ -1071,6 +1073,15 @@ PYEOF
       [ "$_any" = 0 ] && break
       mv_ 1080 850
       orig_shot "$EV/original/run${i}_summary.png"
+    done
+    # Fail closed if any checked indicator survived the bounded three-round clearing loop.
+    for ry in 443 492 612 663 783; do
+      convert "$EV/original/run${i}_summary.png" -crop 40x40+445+$((ry-20)) +repage \
+        "$EV/original/run${i}_radio.png" 2>/dev/null
+      px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
+      if echo "$px" | awk -F '[(),]' '{ exit !($2 >= 100 && $3 >= 200 && $4 <= 80) }'; then
+        fail "run $i: session row y=$ry remains checked after clearing attempts ($px)"
+      fi
     done
     if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
       # shortest race: the DISTANCE slider's far left (clamps at the minimum)

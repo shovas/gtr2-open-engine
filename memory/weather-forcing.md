@@ -1,5 +1,29 @@
 # Forcing weather on the original GTR2 (wet comparisons)
 
+**Correction from 2026-12-27:** the historical file-forcing claims below do
+not reproduce reliably in this Wine test copy. Run 435 installed the exact
+rainy forecast file cited below, but the Race monitor showed Dry/Sunny and
+the game rewrote the file on load with `Conditions=0` (raw input and after-load
+hashes are in `../open-gtr2-evidence/b2_session_checkbox_20261227/run435/`).
+Mode 4 is also not a deterministic seed here: run 429 showed Wet despite a
+dry-seeded file. A wet-seeded mode-4 file in run 433 requested 22.4/21.0 °C,
+but telemetry stayed 20.0/20.6 °C. Do not infer effective wetness or
+temperature from those installed file bytes alone.
+
+The current defensible original wet mode is Weather=2: run 419's monitor
+showed Wet, and `docs/specs/spec_annexes_physique.md` §§6.2–6.3 specifies
+Conditions 0.82, rain 0.40 and initial on/off wetness 0.40. The original map
+still has no validated direct wetness field (`surf_*` stayed zero). Port
+Weather=2 plus `wcond=0.82` directly read back `w_on=w_off=0.400` in run 437;
+the stop was 2.936 s at 19.5/20.4 °C ambient/track. The original Weather=2
+wet series averaged 3.207 s at 20.0/20.6 °C (n=3). This is a first,
+near-temperature-matched comparison, still provisional. Port runs437/438
+averaged 2.938 s with direct 0.400 wetness at 19.5/20.4 °C; same-mode port
+dry run439 read 0.000 and stopped in 2.713 s at 19.5/21.4 °C. A temperature-
+matched original dry state is still open. Full evidence, rejected attempts
+and next steps:
+`evidence/am_brake/b2_weather_method_20261224.md`.
+
 2026-12-22. Read when the original side needs rain/wet track (queue 3, AO4).
 
 - **The mechanism is `weather.txt` inside the install + `Weather="0"`**, not the

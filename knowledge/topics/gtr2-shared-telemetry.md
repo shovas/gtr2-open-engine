@@ -93,6 +93,35 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
   differed between those runs. Do not use these fields to claim equivalent wetness until their
   semantics are calibrated. Details: `evidence/am_brake/b2_weather_method_20261224.md`.
 
+  **New same-side replication (runs419–422, 2026-12-27):** wet runs 265/419/421
+  had `surf_* = 0` through the brake windows, with original tread-zone values
+  around 294; dry runs420/422 also had `surf_* = 0` and tread readings 292.6–295.9.
+  Wet runs had 20.0/20.6 °C ambient/track at the 100 km/h crossing. Dry runs
+  varied (20.4/27.3 and 10.9/20.0 °C), so the measured stop-time difference
+  establishes an original-side weather effect but is not temperature-controlled.
+  The raw tread scale still cannot be aligned to port telemetry. No
+  cross-engine wetness match is claimed.
+
+  **Weather-control reassessment (runs424, 429, 433–439; 2026-12-27):**
+  original Weather=4 runs 424/431 (seeded wet) and 429/432 (seeded dry) are not
+  a controlled pair: run429's monitor also said Wet. Run433's attempted mode-4
+  temperature override did not reach telemetry. Mode 0 also failed with the
+  exact local rainy forecast in run435: the monitor showed Dry/Sunny and GTR2
+  rewrote the file to a Race block with Conditions=0. Original weather-file
+  bytes alone do not establish runtime state. The defensible original wet mode
+  is Weather=2: its run419 monitor said Wet, and the owned weather spec maps
+  that mode to Conditions=.82 and initial wetness .40; original `surf_*`
+  fields remain zero, so there is no direct map readback. Port Weather=2 with
+  `wcond=.82` directly logged `w_on=w_off=.400` in run437; t100 ambient/track
+  was 19.5/20.4 °C and braking was 2.936 s. The original Weather=2 wet runs
+  265/419/421 averaged 3.207 s at 20.0/20.6 °C (n=3). This first
+  near-temperature-matched wet comparison is provisional. Port Weather=2 plus
+  `wcond=.65` in run439 read zero wetness and stopped in 2.713 s at 19.5/21.4
+  °C; this is a same-mode port dry control, not a cross-engine dry match. Port
+  run436's .400 wet observation used Weather=1 and is separate. Raw inputs,
+  overwritten file, screens and telemetry are under
+  `../open-gtr2-evidence/b2_session_checkbox_20261227/`.
+
 - **M2 car identity:** the map's `vehicleName` reads `2003 SafetyCar` while the
   Race Weekend summary says `GrayMTR GT3 RS` (OCR) — both strings exist ONLY inside `GTR2.exe`
   (string table near `UnlockPass`/`*.GDB`/`PORSCHE`), `SafetyCar` is a track vehicle

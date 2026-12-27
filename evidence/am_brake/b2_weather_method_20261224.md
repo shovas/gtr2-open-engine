@@ -171,3 +171,103 @@ It still reached `PRACTICE 1` / `CONTINUE TO PRACTICE 2`; the all-rows-once
 strategy is not a reliable setup. The fail-closed guard stopped before telemetry.
 No brake result was collected. Capture:
 `../open-gtr2-evidence/b2_session_checkbox_20261227/run416/monitor.png`.
+
+
+### 2026-12-27 state readback correction and weather-mode comparison
+
+The earlier detector was inverted. In the controlled run 408 before/after pair,
+clicking the Practice1 row changed its unhovered center from bright lime
+`srgb(222,254,15)` to dark green `srgb(0,77,0)`: bright lime is checked, dark
+green is unchecked. The old harness predicate selected dark green and toggled
+unchecked rows back on. `scripts/am_diff.sh` now selects bright lime centers
+(red ≥100, green ≥200, blue ≤80) and fails closed if any checked row remains
+after three clearing rounds.
+
+The writable profile preseed was also tested. Run 417 set all five PLR
+`Run Practice*`, `Run Qualify*`, and `Run Warmup` values to zero before launch;
+the summary showed only the Qualify2 row enabled and Continue reached
+Qualifying 2. Run 418 clicked that single checked row at y=663; the post-click
+center was dark green and the next monitor was positively marked RACE. This is
+the controlled state-to-monitor proof. Runs 419–422 then exercised the corrected
+automatic detector during brake runs; each cleared the enabled row set and
+passed both session-name and enlarged-heading Race checks before telemetry.
+
+| Run | Weather inputs | Ambient / track at 100 km/h | Peak km/h | 100→0 s |
+|---:|---|---:|---:|---:|
+| 265 | Weather=2, rain=0.7 | 20.0 / 20.6 °C | 104.7 | 3.208 |
+| 419 | Weather=2, rain=0.7 | 20.0 / 20.6 °C | 103.5 | 3.197 |
+| 421 | Weather=2, rain=0.7 | 20.0 / 20.6 °C | 104.0 | 3.217 |
+| 420 | Weather=0, rain=0 | 20.4 / 27.3 °C | 104.9 | 2.686 |
+| 422 | Weather=0, rain=0 | 10.9 / 20.0 °C | 103.7 | 2.721 |
+
+Wet n=3 mean **3.207 s**, spread **0.020 s**. Fresh dry n=2 mean **2.704 s**,
+spread **0.035 s**. The wet-minus-dry mean is **+0.504 s (+18.6%)**. This is a
+same-side weather effect under the recorded inputs. The dry runs did not have
+matched ambient and track temperatures, so the difference is not a
+temperature-controlled estimate.
+
+All four `surf_*` values remained zero at the 100 km/h crossing and through
+the stop windows in the new runs. Original tread-zone readings at the crossing
+were 294.0 for both wet repeats and 292.6–295.9 in the dry runs; their scale and
+semantics are still uncalibrated against the port's temperatures. Thus this
+closes the original-side wet and dry replication, but **does not establish a
+cross-engine wetness match** and supports no original-versus-port physics
+conclusion. The remaining B2 work is a validated wetness observable or an
+equivalent independently established condition on both sides.
+
+Run 419–422 monitor captures, telemetry CSVs, parser results and reader logs
+are preserved under `../open-gtr2-evidence/b2_session_checkbox_20261227/run{419,420,421,422}/`.
+Run 417–418 state-transition frames are in the corresponding run directories.
+
+#### Reassessment: effective wetness controls and remaining B2 gap
+
+The apparent 2×2 Weather=4 file-seed experiment is not a controlled wet/dry
+pair. Runs 424 and 431 supplied Conditions 85 / OnPathWetness 50 /
+OffPathWetness 50; runs 429 and 432 supplied Conditions 65 / wetness 0. Yet
+both the run 433 wet-seed monitor and the run 429 dry-seed monitor visibly said
+`Wet`. Weather mode 4 is random-through-file in the original GTR2; the seeded
+values are not an effective deterministic override here. Do not use the
+3.200/3.194 versus 3.187/3.197 s values to estimate a wet/dry effect.
+
+The local GTR2 helper's documented mode-0 rainy-file route also failed in this
+Wine setup. Run 434 requested 85/50/50 and 22.4/21.0 °C but its Race monitor
+said Dry/Sunny and telemetry read 31.2/40.3 °C at 100 km/h. Run 435 used the
+helper's exact rainy forecast file (SHA-256
+`429f0a4bdc389e0642bb709fc2b5feb3dd852b89849c40c9b7d26646e72a1e68`); the
+game rewrote it during load to a Race block with `Conditions=0` (after-load
+hash `8120dc2a2711c8ec8c58755d546a2af4f5588e8be2eccf44d1d658fdb183ecbd`),
+and the monitor again said Dry/Sunny. Runs 424, 429, 431, 432, 434 and 435 are
+not accepted as controlled original wetness or temperature evidence. Preserve
+their input, after-load and monitor artifacts in the sibling evidence folder.
+
+A more defensible condition match is original Weather=2 (Raining) against port
+Weather=2 with `wcond=0.82`. The original monitor in run 419 visibly says Wet;
+the owned reverse-engineered spec states Weather=2 has Conditions 0.82, rain
+and starting on/off wetness 0.40. The original telemetry map still has no
+validated wetness field (`surf_*` remained zero), so that 0.40 is a
+spec-backed mode value plus a visible wet-state marker, not direct original
+map readback. On the port, run 437's `--drylog` directly read
+`w_on=w_off=0.400`; the monitor log said Raining / Hard Wet. At 100 km/h it
+read 19.5/20.4 °C ambient/track and stopped in 2.936 s. Original mode-2 wet
+runs 265/419/421 were 20.0/20.6 °C and averaged 3.207 s (n=3). Port runs437
+and438 averaged 2.938 s (spread 0.003 s) at 19.5/20.4 °C. This is a
+near-temperature-matched wet comparison; the 0.269 s (9.2%) delta is
+provisional because the original wetness is spec-backed plus categorical UI
+readback, not directly exposed in the map. The port same-mode dry run439 used
+`wcond=0.65`, directly read 0.000 on/off wetness and stopped in 2.713 s at
+19.5/21.4 °C. Its difference from the port wet mean is 0.225 s, with a 1.0 °C
+track-temperature difference. This is a useful port-side control, not a
+temperature-controlled wetness estimate.
+
+Port runs427 and430 remain direct .500/0.000 wetness observations at track
+temperatures 21.6/22.7 °C. Run436 used `wcond=0.82` in port Weather=1 and read
+0.400; it stopped in 2.887 s at 22.4/21.8 °C. Run428 is an overshoot/collision
+and is rejected. The new `--weather` and `--drylog` brake-harness options
+preserve the exact mode and runtime wetness used for each port observation.
+Host timeout after capture in runs436–439 did not invalidate their complete
+speed-crossing data.
+
+Next: establish a verified original dry control at measured temperatures,
+then align the port dry control before reporting a cross-engine wet/dry delta.
+Do not change physics. Full raw captures, monitor images and weather files:
+`../open-gtr2-evidence/b2_session_checkbox_20261227/`.
