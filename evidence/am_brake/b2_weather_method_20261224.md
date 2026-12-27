@@ -267,6 +267,21 @@ preserve the exact mode and runtime wetness used for each port observation.
 Host timeout after capture in runs436–439 did not invalidate their complete
 speed-crossing data.
 
+#### Additional preserved capture audit (2026-12-27)
+
+The existing `run423/monitor_race.png` visibly reads track **Wet** at 20 °C and
+ambient **20 °C**. Its `telem.csv` reads 20.0 / 20.6 °C near 100 km/h and
+`result.txt` reports 3.197 s. This is a useful temperature-matched wet
+observation. The run folder does not preserve its weather input/configuration,
+so keep it out of the controlled Weather=2 n=3 average until that provenance is
+recovered. `run422` monitor was separately checked and reads Dry, with 10.9 /
+20.0 °C; it remains a valid dry observation but is not temperature matched.
+
+The run423 screenshot SHA-256 is
+`ebc72d7a03280a34bbd6630cc66d51fe7572c9fe82b047f1b57a7a5f9b7c5bc7`; the
+telemetry SHA-256 is
+`c3dc53498bb9fd991a9e4e7f15fbf00e779fd33cd9ce64075d5f4d13e00ada2d`.
+
 Next: establish a verified original dry control at measured temperatures,
 then align the port dry control before reporting a cross-engine wet/dry delta.
 Do not change physics. Full raw captures, monitor images and weather files:

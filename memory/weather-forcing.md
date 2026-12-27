@@ -24,6 +24,11 @@ matched original dry state is still open. Full evidence, rejected attempts
 and next steps:
 `evidence/am_brake/b2_weather_method_20261224.md`.
 
+Audit note (2026-12-27): the preserved original `run423` monitor visibly says
+Wet, its telemetry is 20.0/20.6 °C near 100 km/h, and its result is 3.197 s.
+The run folder lacks weather input provenance, so do not add it to the
+controlled Weather=2 mean yet. `run422` visibly says Dry at 10.9/20.0 °C.
+
 2026-12-22. Read when the original side needs rain/wet track (queue 3, AO4).
 
 - **The mechanism is `weather.txt` inside the install + `Weather="0"`**, not the
