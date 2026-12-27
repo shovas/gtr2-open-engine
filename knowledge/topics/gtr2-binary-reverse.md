@@ -438,3 +438,23 @@ contains `GetMessageA`, `DispatchMessageA`, `PeekMessageA`, and `GetKeyboardStat
 indirect calls or internal polling. No input was sent. Do not attempt direct posting until the
 mouse-state acquisition path is established. The next useful read-only discriminator is to trace
 the actual GTR2 call path that updates the menu manager's mouse state from the window/message loop.
+
+### Message-loop and DirectInput setup follow-up
+
+The class-creation routine at `0x618130` calls `PeekMessageA` for the stored main-window HWND with
+zero filters and `wRemoveMsg=0` (peek without removal). When a message is available, it calls
+`GetMessageA` for that HWND, then `TranslateMessage` and `DispatchMessageA`; it does not inspect
+the message contents in the examined block. The `CUBERealtime` procedure described above therefore
+receives the dispatched message and forwards non-`0x1A0A` messages to `DefWindowProcA`.
+
+The sole `DirectInput8Create` call-site found in the first bounded pass is at `0x469104`. Nearby
+setup code reaches helper `0x461110`, which asks the DirectInput interface to enumerate device
+type `0x13` (keyboard); another helper path `0x4617C0` enumerates type `0x14` (joystick). These
+constants follow the DirectInput 8 device-type definitions. This shows keyboard/joystick setup in
+the inspected paths, but does not establish mouse setup or the source of menu mouse transitions.
+The imported API table has no direct `GetCursorPos`, `GetKeyState`, or `GetAsyncKeyState` entry.
+Do not infer that DirectInput is or is not the menu mouse source from this partial setup trace.
+
+**Remaining open:** map the input-manager frame-read call sites to their concrete source—queued
+window message state, a DirectInput mouse device, or another mechanism—before deciding whether
+direct messages can affect the menu. The evidence does not yet justify any new input event.

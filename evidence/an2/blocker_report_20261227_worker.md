@@ -136,3 +136,14 @@ indirect calls and internal polling remain possible. No input was sent. The exac
 now the GTR2 call path that updates menu mouse state from the message loop; direct-post probes stay
 unjustified until that path is established. Full method and limitations are in
 `knowledge/topics/gtr2-binary-reverse.md`.
+
+
+### Message-loop/input setup follow-up
+
+Further disassembly shows the class-creation routine at `0x618130` peeks the stored main-window
+HWND, then gets, translates, and dispatches queued messages without examining their contents in
+that block. The only `DirectInput8Create` call found in the bounded import pass is at `0x469104`;
+the nearby device setup enumerates DirectInput type `0x13` (keyboard) and type `0x14` (joystick).
+No mouse device was established, and this partial setup trace does not rule one out elsewhere.
+The menu mouse-state source therefore remains unresolved. No input was sent; direct posting still
+has no demonstrated equivalence to the original input path.

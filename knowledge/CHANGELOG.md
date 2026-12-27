@@ -1,3 +1,8 @@
+## 2026-12-27 14:57:09 -0500
+
+- Extended the GTR2 window trace through its queued-message loop and initial DirectInput setup.
+  Keyboard and joystick enumeration are observed; the menu mouse-state source remains unresolved.
+
 ## 2026-12-27 14:52:59 -0500
 
 - Added a GTR2-specific main-window procedure trace: the live `CUBERealtime` class maps to
