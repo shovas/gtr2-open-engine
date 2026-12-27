@@ -1049,4 +1049,14 @@ Executed the `7e3b84f` follow-up unit:
      evidence about contact. The completed 1 m run used `quitafter=45`; its ATTEMPT follower
      remained far behind the 114.10 s lesson at the end, and no timing verdict was expected.
      This probe was intentionally bounded to impact kind, not follower success.
+13. **Natural car-contact discriminator (2026-12-27):**
+   - Ran an ordinary Imola race with one AI opponent, `walldrive wallthrottle=0.25`, and
+     `conehitdist=1`. The race began with one AI; object 0 was placed at 32.6 km/h and produced
+     kind-2 object samples. Later samples were track-kind. No `kind=1` (`PHYS_REC_CAR`) sample
+     appeared in the complete probe window. This is a valid negative result for this natural
+     setup only; it does not test or disprove car classification. Run:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-car-kind.hKFnM5/log.txt`.
+   - The `walldrive` straight-ahead arm does not create a controlled player/AI encounter. Next
+     car probe needs a controlled overlap or another measured contact setup; the existing
+     `aihit` word strikes AI 0, not the player's car, so it is not sufficient by itself.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
