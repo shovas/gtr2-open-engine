@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:46:25 -0500
+
+- Checked the shader-parser method reference: it occupies one slot in a dense `.rdata` code
+  pointer table, but no nearby MSVC type name identifies its owning class. Porsche material use
+  remains unproven.
+
 ## 2026-12-27 06:43:52 -0500
 
 - Identified the P-token mapper's caller as a shader-related graphics-record parser: the normalized

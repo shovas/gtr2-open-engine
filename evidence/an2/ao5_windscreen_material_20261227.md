@@ -180,3 +180,13 @@ stronger than a generic string-processing path. It still does not identify the
 record as the Porsche material or establish the runtime level. No shader alias
 or formula change is justified in the clean-room port from this evidence alone.
 No executable bytes or decompiled output were copied.
+
+### Parser method table context
+
+The method entry `0x615EA0` has one raw pointer reference, at file offset
+`0x2AB2D0`. It lies in `.rdata` among consecutive 32-bit code addresses
+(`0x5F2AF0`, `0x5F3550`, `0x5F35E0`, `0x610940`, `0x615BD0`, `0x6162E0`,
+`0x615990`, `0x5FA7F0`, then `0x615EA0`, etc.), consistent with a method-pointer
+table. A bounded search found no nearby MSVC `.?AV`/`.?AU` type-name string, so
+the class owning this table is not identified. This does not strengthen the
+specific Porsche-material link beyond the shader-related parser context above.

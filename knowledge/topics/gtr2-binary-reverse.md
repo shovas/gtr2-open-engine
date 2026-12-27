@@ -201,3 +201,8 @@ Its branch handles record types `0x404` and `0x408` through a virtual handler. O
 calls to `0x5F8BE0` occur at `0x615F73` and `0x616014` after string extraction with argument `1`.
 This identifies a shader-related graphics-record parser, but does not identify the specific
 record as the Porsche material or prove the renderer's chosen level.
+
+The method entry `0x615EA0` has one raw pointer reference at file offset `0x2AB2D0`, within
+`.rdata` words that form a dense sequence of code addresses. This is consistent with a vtable
+entry. A bounded search around the table found no nearby MSVC `.?AV`/`.?AU` type-name string;
+the owning class remains unknown. Do not assign a material class from this table alone.
