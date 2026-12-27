@@ -34,12 +34,26 @@ Can the port render the 03064 Porsche cockpit using the original GTR2
 
 ## Result and boundary
 
+### Capture-pair audit (2026-12-27)
+
+The two preserved frames are not from the same track. The original run 260
+telemetry identifies `Imola, 2004 FIA GT Championship Round 8`
+(`${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run260/telem.stdout`), while the
+port fixture engine log identifies `GameData/Locations/Anderstorp/3Anderstorp.gdb`
+(`${TMPDIR:-/tmp}/open-gtr2/ao5-pose.SYrUhy/engine.log`). The screenshots therefore have
+no corresponding fixed track landmarks. Although both are Porsche cockpit
+captures, the original frame also lacks a recorded active camera record and
+the port was captured from a different track grid. This capture pair cannot
+support pose alignment or surface-pixel comparison.
+
 The port's fixed cockpit camera can load the nominal 62-degree FOV and
 `-0.07`-rad pitch from a camera file. Its screenshot still shows a broad, bright
 windscreen band and a dark dashboard relative to the old original capture, but
-the captures do not share a demonstrated world position or active original
-camera record. This does not identify a glass, lighting, or material defect.
+the captures do not share a track, demonstrated world position, or active
+original camera record. This does not identify a glass, lighting, or material
+defect.
 
-Next, match the original and port track landmarks and camera state before
-measuring corresponding dashboard or windscreen regions. Do not change renderer
-or material behavior from this probe alone.
+Next, recapture both engines on the same track and grid slot, record their
+camera state, and align fixed track landmarks before measuring corresponding
+dashboard or windscreen regions. Do not change renderer or material behavior
+from this probe alone.

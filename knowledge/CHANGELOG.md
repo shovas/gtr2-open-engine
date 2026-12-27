@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:29:54 -0500
+
+- Audited the AO5 camera-probe capture pair and found the original frame is from Imola while
+  the port fixture frame is from Anderstorp. Removed any implied shared-landmark comparison;
+  same-track, same-grid captures and active camera evidence are still required.
+
 ## 2026-12-27 05:25:35 -0500
 
 - Traced the B8 track-query callback lifecycle: races install `track_feelers_game` and session
