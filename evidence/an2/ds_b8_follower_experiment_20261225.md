@@ -832,9 +832,18 @@ Executed the `7e3b84f` follow-up unit:
    - Standalone mixed-contact unit test (`imp_max[5]`): **PASS (3/3)** — simultaneous
      `car=9000`, `track=4000`, `obj=1200` preserved independently; clear-on-read zeroes next
      tick; `phys_clear_impact_max()` drops stale pre-lesson impact.
+   - **Live in-engine Wine impact verification (`621b549`, `ENGINE_RC=0` on both):**
+     - **Wall-hit fail (`ds_b8_brno_wall_621b549`, `walldrive wallthrottle=1.0`):**
+       `ds: verdict FAIL (impact 3932 > 3500 N s) kind=3 (trk=3932 imm=0 obj=0 car=0) 'Circuit Coaching - Brno - T41Sector 1'`
+       (`kind=3` = `PHYS_REC_TRACK`).
+     - **Clean follower non-regression (`ds_b8_brno_follow_621b549`, `dsfollow=1 steps=1`):**
+       zero false impact fails; bit-for-bit same
+       `ds: verdict FAIL (27.57s vs 26.22s, tol 1.00s) 'Circuit Coaching - Brno - T41Sector 1'`.
+     - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_brno_wall_621b549/` and
+       `ds_b8_brno_follow_621b549/`.
 4. **Still open:**
-   - Runtime wall/object/car collision probe in Wine on `dist/rfpc_msvc` (confirm live
-     `PHYS_REC_*` classification and `ds_eval_impact()` verdict in-engine).
+   - Separate live `PHYS_REC_OBJECT`, `PHYS_REC_IMMOVABLE`, and `PHYS_REC_CAR` runtime probes in
+     Wine (only `PHYS_REC_TRACK` triggered in the Brno wall-hit test).
    - In-engine earned `PASS`/`GOLD` runtime verdict and fresh-game-process lesson-list `[G]`/`[P]`
      readback.
    - Original GTR2 scoring (`ATTEMPT` tiers and `GhostRelativeTime` effect) and `OBSERVE`
