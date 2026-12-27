@@ -52,3 +52,33 @@ by the observed car's CAS/GenString. It does not settle whether the apparent ban
 from stage/level binding, glass lighting, or camera pose. The port's `levels[0].count = 1` policy
 and the GTR2 mapping from stage records to levels remain open in the GMT topic; compare a matched
 cockpit view and trace the active style's selected level before changing those semantics.
+
+## Port runtime survey of the selected glass material (reviewed 2026-12-27)
+
+The existing `ao5aicars1` port `gmtsurvey` output reports:
+
+```text
+M WC_TEAM_WINDOWS_GL_A8 lvl=0 base=0 stages=10 uv=0 shader=L0CMAPT0
+S #0 PORSCHE_996GT3RS_WINDOWS.TGA type=1 op=1
+S #1 EMAP_GLASS.DDS type=11 op=2
+S #2 MATH type=15 op=6
+S #3 PORSCHE_996GT3RS_WINDOWS.TGA type=1 op=3
+S #4 EMAP_GLASS.DDS type=11 op=4
+S #5 MATH type=15 op=4
+S #6 MATH type=15 op=4
+S #7 PORSCHE_996GT3RS_WINDOWS.TGA type=1 op=3
+S #8 PORSCHE_996GT3RS_WINDOWS_MASK.TGA type=2 op=4
+S #9 EMAP_GLASS.DDS type=11 op=4
+```
+
+This is a port-side fact: the survey selects level 0 and parses all ten records.
+`game/gmt.c` sets `levels[0].first=0` and `levels[0].count=1` for this GTR2
+path. `shader_resolve()` then feeds `stages_of()` the selected level's range, so
+the current level-0 draw binds stage 0; the parser does not map records 1–9 to
+L1/L2. The record sequence repeats base/environment/MATH combinations and is a
+candidate for per-level grouping, but the grouping is not established by this
+survey. The original's active `ShaderLevel` and original level-to-stage mapping
+are still unobserved. Do not infer that those records should all be bound at
+L0 or change the parser from this output alone.
+
+Raw survey: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ao5aicars1/gmtsurvey.txt`.

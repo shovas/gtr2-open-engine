@@ -140,6 +140,20 @@ failure. **No shader-program regressions anywhere** (`failed [1-9]` = zero match
 Closed by AE1: the stage-record size (172-byte walk; the 28-byte trailer is part of the boundary
 formula) and the chroma/key field's real location (the record's `0x80` key bit at +92).
 
+### AO5 runtime discriminator (2026-12-27)
+
+The existing port `ao5aicars1` survey reports `WC_TEAM_WINDOWS_GL_A8` as
+`lvl=0 base=0 stages=10 shader=L0CMAPT0`. Its ten ordered records repeat base
+windows, `EMAP_GLASS.DDS`, and `MATH` combinations; records 8/9 are mask/specular
+and environment-map entries. **Source fact:** the GTR2 parser sets the selected
+level-0 range to one stage (`first=0,count=1`), and `shader_resolve()` passes that
+range to the stage binder. Thus the current L0 draw uses stage 0 even though all
+ten records are parsed. This confirms the port's current binding, not the
+original game's level grouping or active `ShaderLevel`. The ordered records
+suggest per-level groups but do not prove their boundaries. Keep the parser
+unchanged until a matched original view or another independent mapping signal
+distinguishes the candidates. Details: `evidence/an2/ao5_windscreen_material_20261227.md`.
+
 ## Cross-references
 - Gap list B2 (`evidence/y1_fidelity_gaps.md`); mission workstreams Y1/B3 (done — rank rule) and
   **AE1 (done — verified 2026-12-15, `evidence/ae1_verify/ae1_verify.log`)**.

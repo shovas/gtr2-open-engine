@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:20:48 -0500
+
+- Traced the port runtime binding for the Porsche glass material: its survey parses ten ordered
+  stage records, while the current GTR2 level-0 path binds only stage 0. Recorded that this does
+  not identify original level grouping and kept renderer/parser behavior unchanged pending a
+  matched view or independent mapping evidence.
+
 ## 2026-12-27 05:13:00 -0500
 
 - Closed AO4 against its preregistered wet-session decision/effect criterion using T8/T10: both
