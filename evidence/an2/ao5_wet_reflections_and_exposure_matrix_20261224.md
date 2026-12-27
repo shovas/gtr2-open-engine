@@ -66,11 +66,13 @@
   control. Rebuilt the port and ran a bounded `quitafter=6` case with
   `cmd=Camera Change@5+0.1`; the clean runtime log now says
   `cmd: test item "Camera Change" = Push To change camera view at 5.00 s, held 0.10 s`.
-  This verifies parser recognition and scheduling, not that a camera transition completed; the
-  screenshot watcher expected the alias as the resolved display name and missed the correct log
-  string. The separate PLR-bound Shift injection also failed because `xdotool` could not load
-  `libxdo.so.3`. A future capture can use the now-working test command and wait for the camera
-  state/view log before saving a transition frame.
+  `cmdtest` state logs show `camera Cockpit` at t=4.02 s and `camera TV Cockpit` at t=5.01 s;
+  the run then exits cleanly by `quitafter`. The transition is now verified. A saved post-transition
+  frame and log are at `${TMPDIR:-/tmp}/open-gtr2/evidence/ao5_fov62_transition_20261227.png` and
+  `${TMPDIR:-/tmp}/open-gtr2/evidence/ao5_fov62_transition_20261227.log`. The separate PLR-bound
+  Shift injection remains failed because `xdotool` could not load `libxdo.so.3`; it is no longer
+  needed for the test-word route. Match the starting Cockpit view's eye pose and fixed landmarks
+  against the original before comparing corresponding surface brightness.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
   exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
 
