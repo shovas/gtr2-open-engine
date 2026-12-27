@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:33:47 -0500
+
+- Added a port cockpit capture on Imola to pair with original run 260's Imola frame, using the
+  nominal 62-degree FOV and -0.07-rad pitch. Shared fixed landmarks are now available, but exact
+  grid pose and original active camera remain unverified; no material or renderer change follows.
+
 ## 2026-12-27 05:29:54 -0500
 
 - Audited the AO5 camera-probe capture pair and found the original frame is from Imola while

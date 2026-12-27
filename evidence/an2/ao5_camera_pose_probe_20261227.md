@@ -53,7 +53,26 @@ the captures do not share a track, demonstrated world position, or active
 original camera record. This does not identify a glass, lighting, or material
 defect.
 
-Next, recapture both engines on the same track and grid slot, record their
-camera state, and align fixed track landmarks before measuring corresponding
-dashboard or windscreen regions. Do not change renderer or material behavior
-from this probe alone.
+### Same-track port capture (2026-12-27)
+
+A follow-up port run used the same Imola track as original run 260. Its test
+words were `track=Imola`, `veh=03064_NGT_PORSCHE_GT3.car`, and
+`race drive log opponents=0 hublog camlog camfix=0 shotat=4 quitafter=8`, with
+the same temporary 62-degree FOV and -0.07-rad pitch fixture. The run loaded
+`GameData/Locations/Imola/4Imol.gdb` and `4Imol.trk`; `camlog` reported Cockpit,
+FOV 62.0000, pitch -0.069943 rad, and eye `(0.3427, 0.6700, 0.3298)`.
+
+The saved port frame is
+`../open-gtr2-evidence/ao5_camera_pose_20261227/port_imola_cockpit_62deg.jpg`
+(SHA-256 `792915c51fc1b9ee867d5e8532a580d751b659ffb1ec619eee39301b78713a90`).
+Both it and the original Imola frame show the start/finish stripe, gantry,
+left bend, and right-side pit wall. This gives corresponding fixed landmarks
+for alignment, but does not prove the same grid slot/world pose or the original
+active camera record. Surface-pixel and material comparisons remain premature.
+
+The first launch attempt failed before window creation because `DISPLAY` was
+unset; the corrected `DISPLAY=:99` run completed and the temporary camera file
+and directory mode were restored. This was a launch-environment correction,
+not a renderer change. Next align the fixed landmarks and recover the original
+frame's timestamp/pose before measuring corresponding dashboard or windscreen
+regions. Do not change renderer or material behavior from these captures alone.
