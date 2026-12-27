@@ -17,15 +17,37 @@ Windows blocker and not evidence of a renderer defect.
   discrete NVIDIA GPU/driver is present, so this is not a software-renderer
   limitation.
 
+## Source-level scope review (2026-12-27)
+
+Re-read the implementation on the current tree (`game/shaders.c`,
+`game/gfx.h`, and `platforms/pc/src/vulkan/vk_prog_glsl.c`):
+
+- `key_family()` zeroes the entire program key before fields are set. In
+  `shader_resolve()`, `diagnostic_alpha` is set only when the environment value
+  is nonempty and case-insensitively equals `m->name`.
+- `program_for()` compares the whole `GfxProgDesc` key with `memcmp()`, so the
+  diagnostic variant cannot alias the ordinary program key. With the variable
+  unset, that field remains zero and the ordinary key is requested.
+- `fragment_glsl()` emits `outColor = vec4(vec3(o.a), 1.0)` only for the
+  diagnostic key. The override follows shader evaluation, color clamp/HDR
+  handling, fog, tint, and alpha-test discard. Discarded fragments remain
+  discarded; surviving fragments show the resulting `o.a` as grayscale.
+- The output alpha of 1.0 makes this an invasive visualization for a blended
+  material: it does not preserve the original destination contribution. This
+  remains a pre-blend value display, not the normal composited glass result.
+
+This is source inspection only. It does not confirm that a runtime material
+bind reaches the expected key, that the Vulkan program compiles on this path,
+or that only the intended draw changes in a capture. The original executable's
+active glass branch is also still not read back.
+
 ## Remaining blocker
 
-The next evidence step is to launch the port with
+The next runtime evidence step is to launch the port with
 `OPEN_GTR2_ALPHA_DIAG=WC_TEAM_WINDOWS_GL_A8` at the fixed Imola pose, capture
-its output and confirm only the named material is affected. The current request
-did not explicitly ask for runtime verification, and the standing execution
-instruction forbids running tests unless asked. No Wine launch or visual result
-was produced. Even a successful port capture would not establish parity because
-the original active glass branch remains unobserved.
+its output and confirm only the named material is affected. No Wine launch or
+visual result was produced. Even a successful port capture would not establish
+parity because the original active glass branch remains unobserved.
 
 ## Planner action
 

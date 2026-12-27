@@ -1,3 +1,7 @@
+## 2026-12-27 16:02:00 -0500
+
+- Re-reviewed AO5 alpha diagnostic source: exact-name opt-in and distinct cache key are explicit; output is post shader/fog/tint/alpha-test and remains a pre-blend, runtime-unverified view. Updated mission resume steps to avoid repeating the completed build/source review.
+
 ## 2026-12-27 15:38:24 -0500
 
 - Reconciled HUD capability row with existing Slice 2 evidence: native STEX/UIAssets loading and fallback captures already pass; remaining work is precise value placement, pit-branch visual coverage, and unwired assets.
