@@ -1709,8 +1709,9 @@ void shader_resolve(const GmtMaterial *m, RMat *r) {
         if (!g_shader_watch_resolved && watch && watch[0] && strcasecmp(watch, m->name) == 0) {
             char line[320];
             int t0 = r->stage[RS_T0];
-            snprintf(line, sizeof(line), "shaderwatch resolved: material=%s requested=%d drawn=%d prog=%d t0=%d texture=%s blend=%d/%d",
-                     m->name, m->level, r->level, r->prog, t0,
+            snprintf(line, sizeof(line), "shaderwatch resolved: material=%s shaderlevel=%d requested=%d drawn=%d L1=%s/%d L2=%s/%d prog=%d t0=%d texture=%s blend=%d/%d",
+                     m->name, g_level, m->level, r->level, m->levels[1].shader, level_name(m, 1)[0] != 0,
+                     m->levels[2].shader, level_name(m, 2)[0] != 0, r->prog, t0,
                      t0 >= 0 && t0 < m->stage_count ? m->stages[t0].texture : "none", r->src, r->dst);
             shaders_log(line);
             g_shader_watch_resolved = 1;

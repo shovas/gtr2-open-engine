@@ -118,8 +118,15 @@ This confirms the exact glass material reaches a car bind, with its stage-0
 texture handle and alpha blend state. The capture was stopped immediately after
 the trace; the smoke wrapper reported failure because this short run did not
 reach green, and it is not a gameplay verdict. Track load reported 588 materials,
-542 textures, 12 programs, and zero program failures. The material resolved at
-level 0 even though the GMT contains L1 `L1CMAPADDALPHAREFLECTT0` and L2
-`L2CMAPSPECMAPADDGRAYSCALEREFLECTT0`. The remaining next probe is to trace why
-`shader_level_pick()` selects level 0 (the L1/L2 names may not be known/created by
-the loaded GFX set) before interpreting the alpha difference or changing behavior.
+542 textures, 12 programs, and zero program failures. The watched trace reports
+`ShaderLevel=3`, raw L1/L2 names present, but `level_name()` accepts neither
+(`known=0` for both); `shader_level_pick()` therefore chooses level 0. In this
+code, `known()` requires either an internal shader or a name in loaded GFX shader
+definitions. This establishes why the higher records are skipped: the loaded
+shader-definition set does not recognize these two GMT shader names. It does not
+yet establish whether GTR2's original `coreshaders.mas` defines them or whether
+the port should implement their behavior directly. Next inspect the owned GTR2
+shader archives/specs and existing shader-family compatibility research for these
+exact names; only then decide whether this is missing input data, a parser/alias
+gap, or a real shader-family implementation gap. Do not promote L1/L2 based on
+name presence alone.

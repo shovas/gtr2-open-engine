@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:27:00 -0500
+
+- Exact runtime trace shows Porsche glass L1/L2 names are present in the GMT but unknown to the
+  loaded shader-definition set at `ShaderLevel=3`, so the port selects L0. The cause is established;
+  original GTR2 shader-definition availability and clean-room implementation path remain to inspect.
+
 ## 2026-12-27 06:24:48 -0500
 
 - Exact-name tracing now confirms the Porsche `WC_TEAM_WINDOWS_GL_A8` part reaches the car bind
