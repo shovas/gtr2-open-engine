@@ -215,7 +215,7 @@ table. A bounded search found no nearby MSVC `.?AV`/`.?AU` type-name string, so
 the class owning this table is not identified. This does not strengthen the
 specific Porsche-material link beyond the shader-related parser context above.
 
-### Original ShaderLevel contrast attempt (2026-12-27)
+### Original ShaderLevel visual capture attempts (2026-12-27)
 
 Attempted one original run with the writable test copy's `Config.ini`
 temporarily changed from `SHADERLEVEL=0` to `SHADERLEVEL=1`, retaining the
@@ -226,5 +226,26 @@ stopped before the in-car capture. Therefore this produced no ShaderLevel-1
 frame and no evidence about original alpha or active shader selection. The
 configuration was restored to `SHADERLEVEL=0`, the runtime lock was removed,
 and the exact owned `GTR2.exe` process left by the failed wrapper was stopped.
-This is a session-selection/harness limitation, not a renderer result; do not
-count it as the planned shader-level contrast.
+This was a session-selection limitation, not a renderer result.
+
+A follow-up added an explicit `--visual-only` path to `scripts/am_diff.sh`.
+It accepts the detected Practice page only for screenshot work, skips telemetry
+and physics parsing, and closes the game after the in-drive capture; the default
+practice guard is unchanged. With the writable test copy configured to
+`SHADERLEVEL=1`, run 402 reached cockpit view and saved
+`../open-gtr2-evidence/ao5_shaderlevel_20261227/original_run402/indrive.png`
+(SHA-256 `98583839fb2d5f10ff73c596744b896298b863db845727099a3cb4dc0415afb8`).
+The saved monitor frame visibly shows `PRACTICE 1` and `CONTINUE TO PRACTICE 2`;
+the in-car dash also says `PRACTICE`. The script's small session-name OCR was
+unreadable, so the images are the direct evidence for the session type. The
+in-drive frame shows the Imola pit-out scene and an opaque-looking black upper
+windscreen band, visually similar to run 300. Its sidecar records capture time
+and visual-only mode, but no telemetry or pose; run 300 is not proven to be the
+same pose. The runtime trace did not report the effective ShaderLevel, so this
+is evidence from a launch with `SHADERLEVEL=1` configured, not proof that the
+original selected L1 or that the material's L1 path ran. No alpha or renderer
+change is justified. Durable captures are in
+`../open-gtr2-evidence/ao5_shaderlevel_20261227/original_run402/`; the in-drive
+PNG SHA-256 is `98583839fb2d5f10ff73c596744b896298b863db845727099a3cb4dc0415afb8`.
+The test-copy config was restored to `SHADERLEVEL=0`, the runtime lock was
+removed, and no GTR2 process remained.

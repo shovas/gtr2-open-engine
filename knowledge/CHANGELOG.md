@@ -1,3 +1,12 @@
+## 2026-12-27 07:19:47 -0500
+
+- Added an opt-in visual-only mode to the original AO5 capture flow. It allows a Practice monitor
+  only for screenshots, disables telemetry/physics processing, and keeps the default session guard.
+  A ShaderLevel=1-configured Imola Practice frame and monitor were captured; its black upper
+  windscreen band resembles the earlier frame, but effective shader level and exact pose remain
+  unverified.
+  Config and runtime lock were restored. See `evidence/an2/ao5_windscreen_material_20261227.md`.
+
 # Knowledge Changelog
 
 ## 2026-12-27 07:09:28 -0500

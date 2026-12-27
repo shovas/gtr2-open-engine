@@ -38,7 +38,7 @@ TRACK=4Imol
 VEH=03064_NGT_PORSCHE_GT3.car
 VEH_NAME=""   # the telemetry display name to assert per run (e.g. "2003 SafetyCar"); empty = record only
 
-ENGINE="" N=3 START=1 FORCE=0 PRESS=8 PRESS_OFFSET=1.5
+ENGINE="" N=3 START=1 FORCE=0 PRESS=8 PRESS_OFFSET=1.5 VISUAL_ONLY=0
 # T22 / review #27.2: the fixed-gear (rolling) accel windows — a single gear isolates the
 # powertrain (torque x final drive) from the launch, the shifts, brake and drag. Reads any
 # telem.csv (the shared schema, csv-parsed so the quoted track name with its comma is safe);
@@ -345,6 +345,7 @@ while [ $# -gt 0 ]; do
     --n) N="$2"; shift 2;;
     --start) START="$2"; shift 2;;
     --force) FORCE=1; shift;;
+    --visual-only) VISUAL_ONLY=1; shift;; # original cockpit capture only; never parse physics
     --wet) export ORIG_WEATHER="${ORIG_WEATHER:-2}"; export ORIG_RAIN_AMOUNT="${ORIG_RAIN_AMOUNT:-0.7}"; shift;;
     --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
@@ -361,6 +362,10 @@ while [ $# -gt 0 ]; do
   esac
 done
 export COAST_GEAR
+if [ "$VISUAL_ONLY" = 1 ] && [ "$ENGINE" != original ]; then
+  echo "--visual-only is only valid with --engine original" >&2
+  exit 2
+fi
 if [ "$TELMHZ_SET" = 0 ] && [ "$MODE" != accel ]; then
   TELMHZ=20   # brake AND coast measure from the map at 20 Hz (matched precision with the port's am_brake.sh)
 fi
@@ -1070,11 +1075,17 @@ PYEOF
     local monitor_text
     monitor_text=$(ocrw "$EV/original/run${i}_monitor.png" | tr '[:upper:]' '[:lower:]' | tr '\n' ' ')
     if echo "$monitor_text" | grep -qE 'continue to .*practice'; then
-      fail "run $i: monitor is a practice session (button says Continue to Practice); no brake data collected"
+      if [ "$VISUAL_ONLY" = 1 ]; then
+        say "run $i: Practice monitor accepted for visual-only capture; physics collection is disabled"
+      else
+        fail "run $i: monitor is a practice session (button says Continue to Practice); no brake data collected"
+      fi
     fi
     case "$sess" in
       *qualifying*|*practice*|*warmup*)
-        if [ -n "${ORIG_KEEP_Y:-}" ]; then
+        if [ "$VISUAL_ONLY" = 1 ]; then
+          say "run $i: first session '$sess' accepted for visual-only capture"
+        elif [ -n "${ORIG_KEEP_Y:-}" ]; then
           say "run $i: first session '$sess' kept on purpose (ORIG_KEEP_Y)"
         else
           fail "run $i: first session is '$sess' — unticks did not take"
@@ -1085,12 +1096,14 @@ PYEOF
     # Start telemetry before entering the car so the in-drive screenshot can be paired with a
     # freshly flushed shared-map sample. Each CSV row is flushed by telemread; the screenshot's
     # sidecar below records the capture time and the latest available sample.
-    local TREAD="$REPO/build/telemread.exe"
-    [ -x "$TREAD" ] || fail "run $i: build/telemread.exe missing — python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c"
-    (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$TREAD" "Z:$EV/original/run$i/telem.csv" \
-      --seconds 140 --hz "$TELMHZ" --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
-    TREAD_PID=$!
-    sleep 1
+    if [ "$VISUAL_ONLY" != 1 ]; then
+      local TREAD="$REPO/build/telemread.exe"
+      [ -x "$TREAD" ] || fail "run $i: build/telemread.exe missing — python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c"
+      (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$TREAD" "Z:$EV/original/run$i/telem.csv" \
+        --seconds 140 --hz "$TELMHZ" --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
+      TREAD_PID=$!
+      sleep 1
+    fi
     mv_ 1216 941; clk; sleep 10    # DRIVE
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     # Observe the result (runs 110 and 115: the click did not enter the car and the monitor
@@ -1102,9 +1115,13 @@ PYEOF
       orig_shot "$EV/original/run${i}_indrive.png"
       {
         printf 'capture_epoch=%s\n' "$(date +%s.%N)"
-        printf 'telemetry_hz=%s\n' "$TELMHZ"
-        printf 'latest_sample='
-        tail -n 1 "$EV/original/run$i/telem.csv" 2>/dev/null || true
+        if [ "$VISUAL_ONLY" = 1 ]; then
+          printf 'capture_mode=visual-only; telemetry and physics analysis disabled\n'
+        else
+          printf 'telemetry_hz=%s\n' "$TELMHZ"
+          printf 'latest_sample='
+          tail -n 1 "$EV/original/run$i/telem.csv" 2>/dev/null || true
+        fi
       } > "$EV/original/run${i}_indrive.pose"
       _px=$(convert "$EV/original/run${i}_indrive.png" -format "%[pixel:p{1216,941}]" info: 2>/dev/null)
       if echo "$_px" | grep -qE 'srgb\((1[5-9][0-9]|2[0-9][0-9]),([0-9]|[1-9][0-9]),([0-9]|[1-9][0-9])\)'; then
@@ -1114,6 +1131,12 @@ PYEOF
         break
       fi
     done
+    if [ "$VISUAL_ONLY" = 1 ]; then
+      say "run $i: visual-only capture complete ($EV/original/run${i}_indrive.png); no telemetry or physics result was collected"
+      pkill -u "$UID" -x GTR2.exe 2>/dev/null || true
+      sleep 2
+      continue
+    fi
     # T17 diagnostic: batch 5/6 sat at the monitor with the preview reading -00:01.000 —
     # two delayed shots tell a live stuck countdown from a static frame, and whether the
     # in-car transition ever happens (the ensure below compares screenshots, so it must
@@ -1614,5 +1637,5 @@ case "$ENGINE" in
     run_port;;
   original) run_original;;
   report) report;;
-  *) echo "usage: --engine port|original [--n N] [--mode accel|brake] | --report" >&2; exit 2;;
+  *) echo "usage: --engine port|original [--n N] [--mode accel|brake] [--visual-only] | --report" >&2; exit 2;;
 esac

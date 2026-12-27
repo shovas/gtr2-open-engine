@@ -186,3 +186,10 @@ remain unverified. The generic unlit L0 generated body returns `c * vCol`, prese
 texture alpha (multiplied by vertex-colour alpha); this makes the observed port transparency
 consistent with its L0 fallback but does not establish whether the original L1 shader behaves
 the same way.
+
+A 2026-12-27 Practice-only visual capture launched with `SHADERLEVEL=1` configured and still
+shows an opaque-looking black upper windscreen band. It visually resembles the earlier Imola
+capture, but is not an exact-pose comparison. The game's trace did not print the effective level;
+record this as a configured-level observation only. No shader or alpha behavior is established
+by the frame. Full details and the durable image are in
+`evidence/an2/ao5_windscreen_material_20261227.md`.
