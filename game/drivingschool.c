@@ -442,11 +442,10 @@ static void ds_prog_save(void) {
         fprintf(f, "%s=%d,%.3f\n", g_ds_prog[i].title, g_ds_prog[i].grade, g_ds_prog[i].best_time);
     fflush(f);
     if (fclose(f) != 0) {
-        remove(tmp);
+        plat_remove(tmp);
         return;
     }
-    remove(path);
-    rename(tmp, path);
+    if (plat_rename(tmp, path) != 0) plat_remove(tmp);
 }
 
 static void ds_prog_record(const char *title, int grade, float elapsed) {
