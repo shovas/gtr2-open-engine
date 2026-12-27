@@ -974,4 +974,10 @@ Executed the `7e3b84f` follow-up unit:
    Do not count the conehit test word as object-kind coverage. A future probe needs to prove
    successful object creation and a nonzero object-kind accumulator before judging the lesson
    threshold behavior. Raw run: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_brno_conehit_621b549/log.txt`.
+   A read-only content check found why this Brno setup is unsuitable: the track's `.trk` has no
+   `ConesWithShadows` instances, while Imola's `.trk` has `ConesWithShadows00..07` marked
+   `CollTarget=True`, and Monza's `JnMonza.trk` has `CONEJ01..04` marked `CollTarget=True`.
+   These are candidate locations only; static collidable meshes do not prove that the runtime
+   exposes a droppable `OBJ_CONE`. A follow-up must assert `objects_test_drop() >= 0` and then
+   observe the impact kind before interpreting any result.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
