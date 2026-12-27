@@ -13,7 +13,7 @@ This file is the **source of truth** for mission scope, acceptance criteria, rat
 
 For report definitions and the read-only command, see [`docs/PROGRESS_REPORTING.md`](PROGRESS_REPORTING.md).
 
-## Mission status and next queue - 2026-12-27at (AO5 original shader table context supports L1 recognition, but material selection is unproven)
+## Mission status and next queue - 2026-12-27aw (AO5 code maps P123 to the L1 name in a shader-related parser; material selection is unproven)
 
 **Start here:** B8 now has earned PASS, time/impact FAIL and non-downgrade paths, plus selected-category totals derived from stored grades. A read-only audit of all 142 matching lesson descriptions found 39 explicit Gold margins (0.2–2 s), while the current classifier awards GOLD for any faster time. Resolve that likely parity gap against original runtime before further follower tuning or treating a Gold outcome as meaningful. Category-total UI fixture passes, but original `GhostRelativeTime`, global career totals, collision/OBSERVE parity, and full player journey remain open. Keep row 13 PART.
 
