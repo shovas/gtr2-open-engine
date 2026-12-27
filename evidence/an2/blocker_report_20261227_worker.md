@@ -23,9 +23,15 @@ step is activating a selected main-menu item in the current automation environme
 - The mission explicitly says not to repeat these input cycles. `gtr2-nav.py` fails under host
   Python on Windows-only `creationflags`; that is an automation compatibility issue, not proof
   native Windows is needed.
+- One materially different, source-coordinate-based staged click was tried once after reviewing
+  the owned `MAIN MENU` definition and measured 30 ms hover/hold/release timing. It used the exact
+  Driving School button center `(512,486)` at 1280×1024. No destination marker appeared; two
+  seconds later the screen was black and the GTR2 window was absent. Cause is unresolved. Do not
+  repeat this click. Details and captures: `evidence/an2/menu_activation_staged_click_20261227.md`.
 - B8's read-only original-binary trace now establishes separate zero/nonzero `GhostRelativeTime`
   timing arithmetic, but visible/persisted grade mapping still needs a runtime outcome.
 - AO5's targeted Brno survey now links each of four instances to the exact GMT/material/stage.
+- A separate controlled port fixture now exercises the residual static-contact classifier with nonzero impulses: zero-dry terrain records kind 4 / 3256 N s; positive-dry control records kind 3 / 6202 N s. This closes the controlled port classifier path, but not stock-content or original-engine collision semantics. Details: `evidence/an2/ds_b8_follower_experiment_20261225.md` §28 and `knowledge/topics/gtr2-driving-school.md`.
   The port race capture reports zero animated batches and zero lit signal lamps; no original
   red-countdown/green comparison was captured.
 
@@ -38,7 +44,8 @@ Detailed records: `evidence/an2/ds_original_score_probe_20261227.md`,
 
 1. Find a materially different, evidence-backed page activation route (for example, establish
    the actual game window/client message target and its menu command contract from source or
-   observable UI behavior before sending a new event). Do not replay the listed key/click cycles.
+   observable UI behavior before sending a new event). Do not replay the listed key/click cycles
+   or the failed staged click.
 2. Once a page transition is positively identified, resume B8's specified score matrix and AO5's
    original/port red-countdown and green capture. Keep runtime outcome, stored grade and text
    hypothesis separate.
