@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:43:52 -0500
+
+- Identified the P-token mapper's caller as a shader-related graphics-record parser: the normalized
+  string is compared with `L2USEVERTEXPIXEL` before record-type-specific handler dispatch. The
+  Porsche material linkage and selected runtime level remain open.
+
 ## 2026-12-27 06:42:23 -0500
 
 - Followed the P123-to-L1-name mapper into its callers: the routine processes copied strings

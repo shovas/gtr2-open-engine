@@ -196,7 +196,8 @@ decompiled output were copied.
 
 The mapping routine has a caller at text VA `0x615EA0`: it obtains a string from an object field
 at offset `+4` through `0x5E55E0` (argument `3`), copies it to a stack buffer, passes that buffer
-to `0x5F8BE0`, and then compares the converted string against another name. Other visible calls
-to `0x5F8BE0` occur at `0x615F73` and `0x616014` after string extraction with argument `1`.
-These call sites show the mapping is used in a structured-record string-processing path, but
-they do not identify the record as the Porsche material or prove the renderer's chosen level.
+to `0x5F8BE0`, and then compares the converted string against `L2USEVERTEXPIXEL` (VA `0x6AB254`).
+Its branch handles record types `0x404` and `0x408` through a virtual handler. Other visible
+calls to `0x5F8BE0` occur at `0x615F73` and `0x616014` after string extraction with argument `1`.
+This identifies a shader-related graphics-record parser, but does not identify the specific
+record as the Porsche material or prove the renderer's chosen level.
