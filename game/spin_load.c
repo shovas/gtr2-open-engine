@@ -40,6 +40,7 @@
 #include "matreg.h"
 #include "modfs.h"
 #include "wiperfile.h"
+#include "hash.h"
 
 
 #include <ctype.h>
@@ -1551,6 +1552,8 @@ static void load_request(int i, int variant, GmtMesh *mesh, int *aux_count) {
     uint8_t *owned = 0;
     size_t bytes_size = 0;
     MeshReq *r = &g_ld_reqs.v[i];
+    const char *trace_name = getenv("OPEN_GTR2_GMT_TRACE");
+    int trace = trace_name && trace_name[0] && strcasecmp(trace_name, r->file) == 0;
     r->first_part = r->part_end = g_part_count;
     if (g_ps_on && variant == VARIANT_SPINNER && !r->feel_only && !r->reg_only) ps_mesh(r);
     /* Port load peak: a big GMT is read into the block the track keeps for it (track_scratch_alloc), and the file
@@ -1560,6 +1563,19 @@ static void load_request(int i, int variant, GmtMesh *mesh, int *aux_count) {
         /* A file of the track's block stays whole; one of the heap may be cut as it is read (~Mesh File Shrink:
            RallyWorld's safety car body, 25.6 MiB, at the start of a race). */
         int parsed, hull = hull_wanted(r), scratch = track_scratch_holds(owned), light = LIGHT_NONE;
+        if (trace) {
+            MasWhere where;
+            char line[PATH_CAP + 320];
+            uint64_t hash = fnv1a64(FNV1A64_START, owned, bytes_size);
+            if (mas_search_where(&g_search, r->file, &where)) {
+                snprintf(line, sizeof(line), "gmtload trace: file=%s source=%s member=%s bytes=%zu fnv64=%016llx",
+                         r->file, where.path, where.member[0] ? where.member : "-", bytes_size, (unsigned long long)hash);
+            } else {
+                snprintf(line, sizeof(line), "gmtload trace: file=%s source=<fallback> member=- bytes=%zu fnv64=%016llx",
+                         r->file, bytes_size, (unsigned long long)hash);
+            }
+            glview_log(line);
+        }
         /* An opponent model keeps none of its meshes' arrays once they are in the GPU's buffers: they come from
            that block too. The player's deformable pieces keep theirs for the session: from the heap. A mesh of the
            collision hull is game geometry: its own triangle list is read (the order the game tests it in). */
@@ -1567,6 +1583,12 @@ static void load_request(int i, int variant, GmtMesh *mesh, int *aux_count) {
         if (hull) gmt_need_geometry(1);
         wf_keep_mesh(r, owned, bytes_size);
         parsed = scratch ? gmt_parse_full_owned(owned, bytes_size, mesh) : gmt_parse_full_heap(&owned, bytes_size, mesh);
+        if (trace) {
+            char line[256];
+            snprintf(line, sizeof(line), "gmtload trace: file=%s parsed=%d materials=%d prims=%d",
+                     r->file, parsed, parsed ? mesh->material_count : 0, parsed ? mesh->prim_count : 0);
+            glview_log(line);
+        }
         if (hull) gmt_need_geometry(0);
         gmt_set_allocator(0, track_scratch_free);
         if (!parsed && g_ps_on && variant == VARIANT_SPINNER && !r->feel_only && !r->reg_only) ps_refused(r);

@@ -147,6 +147,17 @@ This narrows the expected Teams archive source for that basename, but does not
 prove that a particular survey lookup requested this basename or that the
 runtime accepted the extracted bytes.
 
+## Opt-in production load trace (source only; 2026-12-27)
+
+To make the next permitted runtime survey discriminating, `load_request()` now
+has an opt-in `OPEN_GTR2_GMT_TRACE=<exact GMT basename>` trace. For the matching
+request it logs the resolved `MasWhere` source/member, extracted byte count,
+FNV-1a 64-bit hash of the bytes before parsing, parser success, material count,
+and primitive count. With the variable unset or a different filename, the
+trace emits nothing. This records the exact production lookup and input
+identity without copying game bytes into tracked evidence. The source change
+has not been built or exercised; compile/runtime behavior remains unverified.
+
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
 range 0/1. `shaders_init()` searched loose `*.GFX` and `coreshaders.mas` under
