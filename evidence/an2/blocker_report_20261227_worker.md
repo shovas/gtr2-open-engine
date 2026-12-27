@@ -28,6 +28,11 @@ step is activating a selected main-menu item in the current automation environme
   Driving School button center `(512,486)` at 1280×1024. No destination marker appeared; two
   seconds later the screen was black and the GTR2 window was absent. Cause is unresolved. Do not
   repeat this click. Details and captures: `evidence/an2/menu_activation_staged_click_20261227.md`.
+- Follow-up inspection of the external `gtr2-agent-tools/scripts/gtr2-nav.py` found no distinct
+  activation route behind its `goto` command: it locates the `GTR2` window, focuses it, scales the
+  client point, then calls `SetCursorPos` and `mouse_event` with the same 30 ms staged click timing.
+  Its event path is Windows-only (`ctypes.windll.user32`), so trying that command under this Wine
+  host would repeat the failed route. This closes that proposed alternative, not menu navigation.
 - B8's read-only original-binary trace now establishes separate zero/nonzero `GhostRelativeTime`
   timing arithmetic, but visible/persisted grade mapping still needs a runtime outcome.
 - AO5's targeted Brno survey now links each of four instances to the exact GMT/material/stage.
@@ -44,8 +49,8 @@ Detailed records: `evidence/an2/ds_original_score_probe_20261227.md`,
 
 1. Find a materially different, evidence-backed page activation route (for example, establish
    the actual game window/client message target and its menu command contract from source or
-   observable UI behavior before sending a new event). Do not replay the listed key/click cycles
-   or the failed staged click.
+   observable UI behavior before sending a new event). The inspected navigator's `goto` command
+   is not such a route. Do not replay the listed key/click cycles or the failed staged click.
 2. Once a page transition is positively identified, resume B8's specified score matrix and AO5's
    original/port red-countdown and green capture. Keep runtime outcome, stored grade and text
    hypothesis separate.
