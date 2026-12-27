@@ -30,9 +30,11 @@
   `OrientationOffset=(-0.03,0,0)`. No loose GTR2 `default.cam` was found in the inspected
   read-only install tree. GTR2 car `.car` resources and cockpit assets are present as `.GTR`
   archives, while the only loose `.cam` files found in the GTR2 tree are track camera files. The
-  original resolver may therefore obtain `default.cam` through the archive/resource layer; its
-  effective record remains unknown. Next locate the original packaged default-camera resource or
-  capture an explicit original camera diagnostic, then compare eye/FOV against the port record.
+  read-only scan of all 623 `.GTR` files (about 1.5 GiB) also found no raw `default.cam` member-name
+  string. This does not rule out a compressed/encoded member, engine-internal default, or another
+  resource lookup convention. The original effective record remains unknown. Next obtain an
+  original runtime camera diagnostic or establish the relevant archive lookup from observable
+  behavior, then compare eye/FOV against the port record.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
   exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
 
