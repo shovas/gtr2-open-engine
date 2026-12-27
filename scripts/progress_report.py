@@ -13,11 +13,18 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 LEDGER_PATH = ROOT / "progress" / "ledger.json"
-SCOPES = ("all", "gates", "milestones", "capabilities", "coverage", "tasks")
+SCOPES = ("all", "goal", "scenarios", "gates", "milestones", "capabilities", "coverage", "tasks")
 GATE_STATUSES = {"met", "not_met", "external_blocked", "review_required"}
 MILESTONE_STATUSES = {"met", "not_met", "blocked", "review_required"}
 CAPABILITY_STATUSES = {"V-O", "V-I", "INH", "INH/PART", "PART", "MISS", "BLK"}
 TASK_STATUSES = {"planned", "in_progress", "blocked", "completed", "deferred"}
+SCENARIO_STAGES = {
+    "not_assessed", "missing", "inherited_unverified", "implemented", "component_verified",
+    "port_verified", "player_flow_verified", "original_compared", "accepted",
+    "blocked", "external_blocked", "deferred",
+}
+SCENARIO_PARITY = {"untested", "match", "partial", "mismatch", "unresolved", "not_applicable"}
+SCENARIO_SCOPE = {"required", "conditional", "not_defined", "out_of_scope"}
 
 
 def _fail(errors: list[str], where: str, message: str) -> None:
@@ -66,8 +73,8 @@ def validate(data: Any) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
         return ["ledger root must be an object"]
-    if data.get("schema_version") != 1:
-        _fail(errors, "schema_version", "must be 1")
+    if data.get("schema_version") != 2:
+        _fail(errors, "schema_version", "must be 2")
     if not isinstance(data.get("goal"), str) or not data["goal"].strip():
         _fail(errors, "goal", "must be a non-empty string")
     _validate_records(data.get("gates"), name="gates", statuses=GATE_STATUSES,
@@ -79,8 +86,100 @@ def validate(data: Any) -> list[str]:
     _validate_records(data.get("active_tasks"), name="active_tasks", statuses=TASK_STATUSES,
                       status_key="status", errors=errors)
 
+    areas = data.get("goal_areas")
+    area_ids: set[str] = set()
+    if not isinstance(areas, list):
+        _fail(errors, "goal_areas", "must be a list")
+    else:
+        for index, area in enumerate(areas):
+            where = f"goal_areas[{index}]"
+            if not isinstance(area, dict):
+                _fail(errors, where, "must be an object")
+                continue
+            area_id = area.get("id")
+            if not isinstance(area_id, str) or not area_id:
+                _fail(errors, where, "requires a non-empty string id")
+            elif area_id in area_ids:
+                _fail(errors, where, f"duplicate id {area_id!r}")
+            else:
+                area_ids.add(area_id)
+            for field in ("label", "question", "scope_note"):
+                if not isinstance(area.get(field), str) or not area[field].strip():
+                    _fail(errors, where, f"requires a non-empty string {field}")
+            if not isinstance(area.get("inventory_status"), str) or area.get("inventory_status") not in {"initial", "partial", "bounded"}:
+                _fail(errors, where, "inventory_status must be initial, partial, or bounded")
+            if not isinstance(area.get("capability_ids"), list):
+                _fail(errors, where, "capability_ids must be a list")
+
+    capability_ids: set[str] = set()
+    for index, capability in enumerate(data.get("capabilities", [])):
+        if isinstance(capability, dict):
+            capability_id = capability.get("id")
+            if isinstance(capability_id, str):
+                capability_ids.add(capability_id)
+            area_id = capability.get("area_id")
+            if not isinstance(area_id, str) or area_id not in area_ids:
+                _fail(errors, f"capabilities[{index}]", "area_id must refer to a known goal area")
+    if isinstance(areas, list):
+        assigned: list[str] = []
+        for index, area in enumerate(areas):
+            if not isinstance(area, dict) or not isinstance(area.get("capability_ids"), list):
+                continue
+            for capability_id in area["capability_ids"]:
+                if not isinstance(capability_id, str) or capability_id not in capability_ids:
+                    _fail(errors, f"goal_areas[{index}]", f"unknown capability id {capability_id!r}")
+                else:
+                    assigned.append(capability_id)
+        if len(assigned) != len(set(assigned)):
+            _fail(errors, "goal_areas", "a capability may belong to only one primary area")
+        if set(assigned) != capability_ids:
+            _fail(errors, "goal_areas", "every capability must belong to exactly one primary area")
+
+    scenarios = data.get("goal_scenarios")
+    scenario_ids: set[str] = set()
+    coverage_records = data.get("coverage", [])
+    coverage_ids = {
+        item.get("id") for item in data.get("coverage", [])
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    } if isinstance(coverage_records, list) else set()
+    if not isinstance(scenarios, list):
+        _fail(errors, "goal_scenarios", "must be a list")
+    else:
+        for index, scenario in enumerate(scenarios):
+            where = f"goal_scenarios[{index}]"
+            if not isinstance(scenario, dict):
+                _fail(errors, where, "must be an object")
+                continue
+            scenario_id = scenario.get("id")
+            if not isinstance(scenario_id, str) or not scenario_id:
+                _fail(errors, where, "requires a non-empty string id")
+            elif scenario_id in scenario_ids:
+                _fail(errors, where, f"duplicate id {scenario_id!r}")
+            else:
+                scenario_ids.add(scenario_id)
+            if not isinstance(scenario.get("area_id"), str) or scenario.get("area_id") not in area_ids:
+                _fail(errors, where, "area_id must refer to a known goal area")
+            if not isinstance(scenario.get("label"), str) or not scenario["label"].strip():
+                _fail(errors, where, "requires a non-empty string label")
+            if not isinstance(scenario.get("stage"), str) or scenario.get("stage") not in SCENARIO_STAGES:
+                _fail(errors, where, f"stage must be one of {sorted(SCENARIO_STAGES)}")
+            if not isinstance(scenario.get("parity"), str) or scenario.get("parity") not in SCENARIO_PARITY:
+                _fail(errors, where, f"parity must be one of {sorted(SCENARIO_PARITY)}")
+            if not isinstance(scenario.get("scope"), str) or scenario.get("scope") not in SCENARIO_SCOPE:
+                _fail(errors, where, f"scope must be one of {sorted(SCENARIO_SCOPE)}")
+            evidence = scenario.get("evidence")
+            if evidence is not None and (not isinstance(evidence, list) or any(not isinstance(ref, str) for ref in evidence)):
+                _fail(errors, where, "evidence must be a list of strings")
+            if isinstance(scenario.get("scope"), str) and scenario.get("scope") in {"required", "conditional"} and isinstance(scenario.get("stage"), str) and scenario.get("stage") in {"component_verified", "accepted", "port_verified", "player_flow_verified", "original_compared"}:
+                if not isinstance(evidence, list) or not evidence:
+                    _fail(errors, where, "verified scenarios require evidence references")
+            coverage_id = scenario.get("coverage_id")
+            if coverage_id is not None and (not isinstance(coverage_id, str) or coverage_id not in coverage_ids):
+                _fail(errors, where, "coverage_id must refer to a known coverage set")
+            if not isinstance(scenario.get("note"), str) or not scenario["note"].strip():
+                _fail(errors, where, "requires a non-empty scope/evidence note")
+
     capabilities = data.get("capabilities", [])
-    capability_ids = {item.get("id") for item in capabilities if isinstance(item, dict)}
     coverage = data.get("coverage")
     if not isinstance(coverage, list):
         _fail(errors, "coverage", "must be a list")
@@ -98,8 +197,10 @@ def validate(data: Any) -> list[str]:
                 _fail(errors, where, f"duplicate id {item_id!r}")
             else:
                 seen.add(item_id)
-            if item.get("capability_id") not in capability_ids:
+            if not isinstance(item.get("capability_id"), str) or item.get("capability_id") not in capability_ids:
                 _fail(errors, where, "capability_id must refer to a known capability")
+            if not isinstance(item.get("area_id"), str) or item.get("area_id") not in area_ids:
+                _fail(errors, where, "area_id must refer to a known goal area")
             done, total = item.get("completed"), item.get("total")
             if not isinstance(done, int) or isinstance(done, bool) or not isinstance(total, int) or isinstance(total, bool):
                 _fail(errors, where, "completed and total must be integers")
@@ -131,7 +232,7 @@ def _evidence_path(ref: str) -> Path:
 
 def evidence_issues(data: dict[str, Any]) -> list[str]:
     issues: list[str] = []
-    collections = ("gates", "milestones", "active_tasks", "coverage")
+    collections = ("gates", "milestones", "active_tasks", "coverage", "goal_scenarios")
     for collection in collections:
         for item in data.get(collection, []):
             if not isinstance(item, dict):
@@ -161,14 +262,54 @@ def build_report(data: dict[str, Any]) -> dict[str, Any]:
         coverage.append({
             "id": item["id"],
             "label": item["label"],
+            "area_id": item.get("area_id"),
             "completed": item["completed"],
             "total": item["total"],
             "percent": round(100 * item["completed"] / item["total"], 1),
+        })
+    areas = []
+    for area in data["goal_areas"]:
+        area_capabilities = [item for item in capabilities if item["id"] in area["capability_ids"]]
+        area_scenarios = [item for item in data["goal_scenarios"] if item["area_id"] == area["id"]]
+        reportable_scenarios = [item for item in area_scenarios if item["scope"] in {"required", "conditional"}]
+        component_counts: dict[str, int] = {}
+        for item in area_capabilities:
+            component_counts[item["classification"]] = component_counts.get(item["classification"], 0) + 1
+        stage_counts: dict[str, int] = {}
+        parity_counts: dict[str, int] = {}
+        for item in reportable_scenarios:
+            stage_counts[item["stage"]] = stage_counts.get(item["stage"], 0) + 1
+            parity_counts[item["parity"]] = parity_counts.get(item["parity"], 0) + 1
+        areas.append({
+            "id": area["id"],
+            "label": area["label"],
+            "question": area["question"],
+            "inventory_status": area["inventory_status"],
+            "scope_note": area["scope_note"],
+            "components": {
+                "total": len(area_capabilities),
+                "classifications": dict(sorted(component_counts.items())),
+                "ids": area["capability_ids"],
+            },
+            "scenarios": {
+                "tracked": len(area_scenarios),
+                "in_scope": len(reportable_scenarios),
+                "required": sum(1 for item in area_scenarios if item["scope"] == "required"),
+                "conditional": sum(1 for item in area_scenarios if item["scope"] == "conditional"),
+                "not_defined": sum(1 for item in area_scenarios if item["scope"] == "not_defined"),
+                "out_of_scope": sum(1 for item in area_scenarios if item["scope"] == "out_of_scope"),
+                "stages": dict(sorted(stage_counts.items())),
+                "parity": dict(sorted(parity_counts.items())),
+                "ids": [item["id"] for item in area_scenarios],
+            },
+            "coverage": [item for item in coverage if item["area_id"] == area["id"]],
         })
     return {
         "goal": data["goal"],
         "revision": _git("rev-parse", "--short", "HEAD"),
         "working_tree": "clean" if not _git("status", "--porcelain") else "dirty",
+        "goal_areas": areas,
+        "goal_scenarios": data["goal_scenarios"],
         "gates": {
             "met": _count_status(gates, "status", "met"),
             "total": len(gates),
@@ -211,7 +352,11 @@ def select_scope(report: dict[str, Any], scope: str) -> dict[str, Any]:
         "scope": scope,
         "project_completion_percent": None,
     }
-    if scope in {"gates", "milestones", "capabilities", "coverage"}:
+    if scope == "goal":
+        selected["goal_areas"] = report["goal_areas"]
+    elif scope == "scenarios":
+        selected["goal_scenarios"] = report["goal_scenarios"]
+    elif scope in {"gates", "milestones", "capabilities", "coverage"}:
         selected[scope] = report[scope]
     elif scope == "tasks":
         selected["active_tasks"] = report["active_tasks"]
@@ -222,9 +367,37 @@ def render_text(report: dict[str, Any], scope: str) -> str:
     lines = [
         "Open-GTR2 progress report",
         f"Revision: {report['revision']} (working tree {report['working_tree']})",
+        "Goal: complete open-source 64-bit drop-in replacement engine for GTR2.",
         "No aggregate project-completion percentage is defined.",
         "Gate statuses reflect the last recorded verdict; evidence revisions are shown per gate.",
     ]
+    if scope in ("all", "goal"):
+        lines.extend(["", "Goal-oriented breakdown:",
+                      "  Areas summarize currently tracked outcomes, not the whole project scope.",
+                      "  Scenario counts are inventory counts, not completion fractions; area inventories are not yet closed."])
+        for area in report["goal_areas"]:
+            scenarios = area["scenarios"]
+            components = area["components"]
+            stage_summary = ", ".join(f"{key}={value}" for key, value in scenarios["stages"].items()) or "none assessed"
+            parity_summary = ", ".join(f"{key}={value}" for key, value in scenarios["parity"].items()) or "none assessed"
+            component_summary = ", ".join(f"{key}={value}" for key, value in components["classifications"].items()) or "none"
+            lines.append(f"  {area['label']} [{area['inventory_status']} scope]")
+            lines.append(f"    tracked outcomes: {scenarios['tracked']} (required={scenarios['required']}, conditional={scenarios['conditional']})")
+            lines.append(f"    evidence stages: {stage_summary}")
+            lines.append(f"    parity outcomes: {parity_summary}; capability footing: {component_summary}")
+            for metric in area["coverage"]:
+                lines.append(f"    {metric['label']}: {metric['completed']}/{metric['total']} ({metric['percent']:.1f}%)")
+            if scenarios["not_defined"]:
+                lines.append(f"    denominator not defined for {scenarios['not_defined']} tracked outcome(s)")
+            if scenarios["out_of_scope"]:
+                lines.append(f"    architecture/out-of-scope cases: {scenarios['out_of_scope']}")
+            lines.append(f"    scope note: {area['scope_note']}")
+    if scope == "scenarios":
+        lines.extend(["", "Tracked goal outcomes:"])
+        area_labels = {item["id"]: item["label"] for item in report["goal_areas"]}
+        for item in report["goal_scenarios"]:
+            lines.append(f"  {area_labels.get(item['area_id'], item['area_id'])}: [{item['stage']} / parity {item['parity']} / {item['scope']}] {item['label']}")
+            lines.append(f"    {item['note']}")
     if scope in ("all", "gates"):
         gates = report["gates"]
         lines.extend(["", f"Acceptance gates: {gates['met']}/{gates['total']} met"])

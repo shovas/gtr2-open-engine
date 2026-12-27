@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-26 22:13:14 -0500
+
+- Added goal-oriented report areas for startup, content, workflows, modes, simulation, player
+  experience, and ecosystem/platform compatibility, with scenario stage and parity outcomes kept
+  separate. Refreshed the Driving School report entry from `d0c6994`/`9588cc8`: the classifier
+  matrix and list labels are now implemented, but successful PASS/GOLD persistence and original
+  parity remain unverified (`progress/ledger.json`, `scripts/progress_report.py`,
+  `docs/PROGRESS_REPORTING.md`, `docs/MISSION.md`).
+
 ## 2026-12-26 21:48:45 -0500
 
 - Reassessed B8 after the new `GOLD`/`PASS`/`FAIL` classifier and per-lesson persistence code.

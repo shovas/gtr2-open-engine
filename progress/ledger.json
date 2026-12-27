@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "mission": "docs/MISSION.md",
   "goal": "Complete, open-source, 64-bit drop-in replacement engine for GTR2, faithfully reproducing original functionality, simulation, appearance, and player experience.",
   "gates": [
@@ -8,7 +8,9 @@
       "label": "RF1 smoke",
       "status": "met",
       "evidence_revision": "0d6ff36",
-      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "evidence": [
+        "docs/MISSION.md#acceptance-gate-status"
+      ],
       "note": "Mission records the closeout chain at 0d6ff36."
     },
     {
@@ -16,7 +18,9 @@
       "label": "GTR2 smoke",
       "status": "met",
       "evidence_revision": "0d6ff36",
-      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "evidence": [
+        "docs/MISSION.md#acceptance-gate-status"
+      ],
       "note": "Mission records the closeout chain at 0d6ff36."
     },
     {
@@ -24,14 +28,18 @@
       "label": "Windows release package and provenance",
       "status": "met",
       "evidence_revision": "0d6ff36",
-      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "evidence": [
+        "docs/MISSION.md#acceptance-gate-status"
+      ],
       "note": "Mission records package verification at 0d6ff36; confirm freshness when release artifacts or relevant source change."
     },
     {
       "id": "gate-native-windows-gui",
       "label": "Native Windows GUI click-through",
       "status": "external_blocked",
-      "evidence": ["docs/WINDOWS_RELEASE.md"],
+      "evidence": [
+        "docs/WINDOWS_RELEASE.md"
+      ],
       "note": "External/manual blocker: no Windows host is currently available."
     },
     {
@@ -39,7 +47,9 @@
       "label": "Documentation and checks",
       "status": "met",
       "evidence_revision": "0d6ff36",
-      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "evidence": [
+        "docs/MISSION.md#acceptance-gate-status"
+      ],
       "note": "Mission records closeout checks at 0d6ff36."
     },
     {
@@ -47,54 +57,784 @@
       "label": "Reproducible pure-MSVC build",
       "status": "met",
       "evidence_revision": "0d6ff36",
-      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "evidence": [
+        "docs/MISSION.md#acceptance-gate-status"
+      ],
       "note": "Mission records the closeout build at 0d6ff36."
     }
   ],
   "milestones": [
-    {"id": "M1", "label": "Original GTR2 reference environment", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
-    {"id": "M2", "label": "First original-versus-port differential comparison", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
-    {"id": "M3", "label": "Full player-facing race-weekend journey", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
-    {"id": "M4", "label": "Pit-stop correctness journey", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
-    {"id": "M5", "label": "Weather behavior", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
-    {"id": "M6", "label": "MSVC runtime shader compilation", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
-    {"id": "M7", "label": "Drop-in compatibility statement", "status": "met", "evidence": ["docs/MISSION.md#milestones"]}
+    {
+      "id": "M1",
+      "label": "Original GTR2 reference environment",
+      "status": "met",
+      "evidence": [
+        "docs/MISSION.md#milestones"
+      ]
+    },
+    {
+      "id": "M2",
+      "label": "First original-versus-port differential comparison",
+      "status": "met",
+      "evidence": [
+        "docs/MISSION.md#milestones"
+      ]
+    },
+    {
+      "id": "M3",
+      "label": "Full player-facing race-weekend journey",
+      "status": "met",
+      "evidence": [
+        "docs/MISSION.md#milestones"
+      ]
+    },
+    {
+      "id": "M4",
+      "label": "Pit-stop correctness journey",
+      "status": "met",
+      "evidence": [
+        "docs/MISSION.md#milestones"
+      ]
+    },
+    {
+      "id": "M5",
+      "label": "Weather behavior",
+      "status": "met",
+      "evidence": [
+        "docs/MISSION.md#milestones"
+      ]
+    },
+    {
+      "id": "M6",
+      "label": "MSVC runtime shader compilation",
+      "status": "met",
+      "evidence": [
+        "docs/MISSION.md#milestones"
+      ]
+    },
+    {
+      "id": "M7",
+      "label": "Drop-in compatibility statement",
+      "status": "met",
+      "evidence": [
+        "docs/MISSION.md#milestones"
+      ]
+    }
   ],
   "capabilities": [
-    {"id": "cap-install-profile", "label": "Install detection, first launch, and profile flow", "classification": "PART"},
-    {"id": "cap-menus", "label": "Menus and navigation", "classification": "V-I"},
-    {"id": "cap-content", "label": "Tracks, cars, and archives", "classification": "V-I"},
-    {"id": "cap-session-start", "label": "Race session start and AI field", "classification": "V-I"},
-    {"id": "cap-physics", "label": "Physics: acceleration, braking, gearing, steering, tyres, suspension, aero, collisions", "classification": "PART"},
-    {"id": "cap-damage", "label": "Fuel, damage, and mechanical failures", "classification": "INH"},
-    {"id": "cap-ai-racecraft", "label": "AI pace, lines, overtaking, and racecraft", "classification": "INH"},
-    {"id": "cap-pit-stops", "label": "Pit stops: refuelling, tyres, and repairs", "classification": "V-I"},
-    {"id": "cap-weather", "label": "Weather and rain-tyre decisions", "classification": "INH/PART"},
-    {"id": "cap-session-types", "label": "Time Trial, Practice, Qualifying, and Race Weekend", "classification": "V-I"},
-    {"id": "cap-results", "label": "Race finish, results, and standings", "classification": "V-I"},
-    {"id": "cap-career", "label": "Championship, career progression, and persistence", "classification": "INH"},
-    {"id": "cap-driving-school", "label": "Driving School", "classification": "PART"},
-    {"id": "cap-replay", "label": "Replay save and playback", "classification": "PART"},
-    {"id": "cap-controls", "label": "Controls, force feedback, sound, cameras, and options", "classification": "INH"},
-    {"id": "cap-rendering", "label": "Rendering: lighting, shadows, transparency, and materials", "classification": "PART"},
-    {"id": "cap-video", "label": "Intro and menu video", "classification": "V-I"},
-    {"id": "cap-mods", "label": "Mod discovery and use", "classification": "PART"},
-    {"id": "cap-hud", "label": "In-race HUD, MFD, and pit-menu interaction", "classification": "PART"},
-    {"id": "cap-multiplayer", "label": "Multiplayer session lifecycle", "classification": "PART"},
-    {"id": "cap-telemetry", "label": "Shared-memory telemetry for external tools", "classification": "PART"},
-    {"id": "cap-plugin-ecosystem", "label": "32-bit plugin and internals ecosystem", "classification": "BLK"},
-    {"id": "cap-config", "label": "Configuration and profile file formats", "classification": "PART"},
-    {"id": "cap-dedicated-server", "label": "Dedicated server and external multiplayer tooling", "classification": "INH"}
+    {
+      "id": "cap-install-profile",
+      "label": "Install detection, first launch, and profile flow",
+      "classification": "PART",
+      "area_id": "setup-start"
+    },
+    {
+      "id": "cap-menus",
+      "label": "Menus and navigation",
+      "classification": "V-I",
+      "area_id": "player-experience"
+    },
+    {
+      "id": "cap-content",
+      "label": "Tracks, cars, and archives",
+      "classification": "V-I",
+      "area_id": "content"
+    },
+    {
+      "id": "cap-session-start",
+      "label": "Race session start and AI field",
+      "classification": "V-I",
+      "area_id": "race-workflows"
+    },
+    {
+      "id": "cap-physics",
+      "label": "Physics: acceleration, braking, gearing, steering, tyres, suspension, aero, collisions",
+      "classification": "PART",
+      "area_id": "simulation"
+    },
+    {
+      "id": "cap-damage",
+      "label": "Fuel, damage, and mechanical failures",
+      "classification": "INH",
+      "area_id": "simulation"
+    },
+    {
+      "id": "cap-ai-racecraft",
+      "label": "AI pace, lines, overtaking, and racecraft",
+      "classification": "INH",
+      "area_id": "simulation"
+    },
+    {
+      "id": "cap-pit-stops",
+      "label": "Pit stops: refuelling, tyres, and repairs",
+      "classification": "V-I",
+      "area_id": "race-workflows"
+    },
+    {
+      "id": "cap-weather",
+      "label": "Weather and rain-tyre decisions",
+      "classification": "INH/PART",
+      "area_id": "simulation"
+    },
+    {
+      "id": "cap-session-types",
+      "label": "Time Trial, Practice, Qualifying, and Race Weekend",
+      "classification": "V-I",
+      "area_id": "race-workflows"
+    },
+    {
+      "id": "cap-results",
+      "label": "Race finish, results, and standings",
+      "classification": "V-I",
+      "area_id": "race-workflows"
+    },
+    {
+      "id": "cap-career",
+      "label": "Championship, career progression, and persistence",
+      "classification": "INH",
+      "area_id": "game-modes"
+    },
+    {
+      "id": "cap-driving-school",
+      "label": "Driving School",
+      "classification": "PART",
+      "area_id": "game-modes"
+    },
+    {
+      "id": "cap-replay",
+      "label": "Replay save and playback",
+      "classification": "PART",
+      "area_id": "game-modes"
+    },
+    {
+      "id": "cap-controls",
+      "label": "Controls, force feedback, sound, cameras, and options",
+      "classification": "INH",
+      "area_id": "player-experience"
+    },
+    {
+      "id": "cap-rendering",
+      "label": "Rendering: lighting, shadows, transparency, and materials",
+      "classification": "PART",
+      "area_id": "player-experience"
+    },
+    {
+      "id": "cap-video",
+      "label": "Intro and menu video",
+      "classification": "V-I",
+      "area_id": "player-experience"
+    },
+    {
+      "id": "cap-mods",
+      "label": "Mod discovery and use",
+      "classification": "PART",
+      "area_id": "ecosystem-platform"
+    },
+    {
+      "id": "cap-hud",
+      "label": "In-race HUD, MFD, and pit-menu interaction",
+      "classification": "PART",
+      "area_id": "player-experience"
+    },
+    {
+      "id": "cap-multiplayer",
+      "label": "Multiplayer session lifecycle",
+      "classification": "PART",
+      "area_id": "game-modes"
+    },
+    {
+      "id": "cap-telemetry",
+      "label": "Shared-memory telemetry for external tools",
+      "classification": "PART",
+      "area_id": "ecosystem-platform"
+    },
+    {
+      "id": "cap-plugin-ecosystem",
+      "label": "32-bit plugin and internals ecosystem",
+      "classification": "BLK",
+      "area_id": "ecosystem-platform"
+    },
+    {
+      "id": "cap-config",
+      "label": "Configuration and profile file formats",
+      "classification": "PART",
+      "area_id": "ecosystem-platform"
+    },
+    {
+      "id": "cap-dedicated-server",
+      "label": "Dedicated server and external multiplayer tooling",
+      "classification": "INH",
+      "area_id": "ecosystem-platform"
+    }
   ],
   "coverage": [
-    {"id": "coverage-tracks", "label": "GTR2 tracks raced", "capability_id": "cap-content", "completed": 34, "total": 34, "evidence": ["docs/MISSION.md#capability-inventory"]},
-    {"id": "coverage-cars", "label": "GTR2 cars raced", "capability_id": "cap-content", "completed": 145, "total": 145, "evidence": ["docs/MISSION.md#capability-inventory"]}
+    {
+      "id": "coverage-tracks",
+      "label": "GTR2 tracks raced",
+      "capability_id": "cap-content",
+      "completed": 34,
+      "total": 34,
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "area_id": "content"
+    },
+    {
+      "id": "coverage-cars",
+      "label": "GTR2 cars raced",
+      "capability_id": "cap-content",
+      "completed": 145,
+      "total": 145,
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "area_id": "content"
+    }
   ],
   "active_tasks": [
-    {"id": "task-driving-school-parity", "label": "Driving School grading, progression, and player journey", "status": "in_progress", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]},
-    {"id": "task-wet-brake-comparison", "label": "Matched wet-brake comparison (B2)", "status": "planned", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]},
-    {"id": "task-cockpit-lighting", "label": "Dark cockpit lighting and windscreen sunstrip comparison", "status": "planned", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]},
-    {"id": "task-time-trial", "label": "Implement Time Trial as a distinct player journey", "status": "planned", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]},
-    {"id": "task-unresolved-ao5", "label": "Evidence-led review of remaining AO5 details", "status": "planned", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]}
+    {
+      "id": "task-driving-school-parity",
+      "label": "Driving School grading, progression, and player journey",
+      "status": "in_progress",
+      "evidence": [
+        "docs/MISSION.md#mission-status-and-next-queue"
+      ]
+    },
+    {
+      "id": "task-wet-brake-comparison",
+      "label": "Matched wet-brake comparison (B2)",
+      "status": "planned",
+      "evidence": [
+        "docs/MISSION.md#mission-status-and-next-queue"
+      ]
+    },
+    {
+      "id": "task-cockpit-lighting",
+      "label": "Dark cockpit lighting and windscreen sunstrip comparison",
+      "status": "planned",
+      "evidence": [
+        "docs/MISSION.md#mission-status-and-next-queue"
+      ]
+    },
+    {
+      "id": "task-time-trial",
+      "label": "Implement Time Trial as a distinct player journey",
+      "status": "planned",
+      "evidence": [
+        "docs/MISSION.md#mission-status-and-next-queue"
+      ]
+    },
+    {
+      "id": "task-unresolved-ao5",
+      "label": "Evidence-led review of remaining AO5 details",
+      "status": "planned",
+      "evidence": [
+        "docs/MISSION.md#mission-status-and-next-queue"
+      ]
+    }
+  ],
+  "goal_areas": [
+    {
+      "id": "setup-start",
+      "label": "Install, configure, and start",
+      "question": "Can a player point Open-GTR2 at GTR2, configure a profile, and enter the game?",
+      "inventory_status": "initial",
+      "scope_note": "First-launch equivalence and profile/config variants are not fully enumerated.",
+      "capability_ids": [
+        "cap-install-profile"
+      ]
+    },
+    {
+      "id": "content",
+      "label": "Load GTR2 content",
+      "question": "Does Open-GTR2 load stock cars, tracks, archives, and supporting data broadly and in combination?",
+      "inventory_status": "partial",
+      "scope_note": "Stock track and car rosters are bounded separately; the full track-by-car combination space is not measured.",
+      "capability_ids": [
+        "cap-content"
+      ]
+    },
+    {
+      "id": "race-workflows",
+      "label": "Complete core race workflows",
+      "question": "Can a player start a race weekend, complete sessions, use service, and receive results?",
+      "inventory_status": "partial",
+      "scope_note": "The Race Weekend journey is proven; player pit entry and additional session conditions remain open.",
+      "capability_ids": [
+        "cap-session-start",
+        "cap-pit-stops",
+        "cap-session-types",
+        "cap-results"
+      ]
+    },
+    {
+      "id": "game-modes",
+      "label": "Use additional modes and progression",
+      "question": "Can a player use Time Trial, Driving School, career, replay, and multiplayer journeys?",
+      "inventory_status": "initial",
+      "scope_note": "The listed outcomes are a first inventory; mode variants and progression rules need more scenarios.",
+      "capability_ids": [
+        "cap-career",
+        "cap-driving-school",
+        "cap-replay",
+        "cap-multiplayer"
+      ]
+    },
+    {
+      "id": "simulation",
+      "label": "Match simulation and race behavior",
+      "question": "Do physics, AI, damage, fuel, and weather behave like the original under matched conditions?",
+      "inventory_status": "partial",
+      "scope_note": "Three same-car physics comparisons exist; no complete matched-condition suite or accepted tolerances exists.",
+      "capability_ids": [
+        "cap-physics",
+        "cap-damage",
+        "cap-ai-racecraft",
+        "cap-weather"
+      ]
+    },
+    {
+      "id": "player-experience",
+      "label": "Match presentation and interaction",
+      "question": "Does the game look, sound, and respond like GTR2 through menus, HUD, cameras, and controls?",
+      "inventory_status": "initial",
+      "scope_note": "Current captures cover selected scenes and HUD cases, not the whole presentation/input surface.",
+      "capability_ids": [
+        "cap-menus",
+        "cap-controls",
+        "cap-rendering",
+        "cap-video",
+        "cap-hud"
+      ]
+    },
+    {
+      "id": "ecosystem-platform",
+      "label": "Fit the GTR2 ecosystem and target platform",
+      "question": "Do mods, files, tools, plugins, and the 64-bit Windows delivery model work as expected?",
+      "inventory_status": "initial",
+      "scope_note": "Compatibility is consumer- and tier-specific; Native Windows validation remains a separate required check.",
+      "capability_ids": [
+        "cap-mods",
+        "cap-telemetry",
+        "cap-plugin-ecosystem",
+        "cap-config",
+        "cap-dedicated-server"
+      ]
+    }
+  ],
+  "goal_scenarios": [
+    {
+      "id": "scenario-profile-flow",
+      "area_id": "setup-start",
+      "label": "First launch and profile flow",
+      "stage": "port_verified",
+      "parity": "partial",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Profile popup and LOAD/DELETE work; side-by-side parity with the original configuration path remains open."
+    },
+    {
+      "id": "scenario-track-roster",
+      "area_id": "content",
+      "label": "Race the stock track roster",
+      "stage": "accepted",
+      "parity": "untested",
+      "scope": "required",
+      "coverage_id": "coverage-tracks",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "34/34 track identities were exercised; this is not original-behavior parity or all car-track pairings."
+    },
+    {
+      "id": "scenario-car-roster",
+      "area_id": "content",
+      "label": "Race the stock car roster",
+      "stage": "accepted",
+      "parity": "untested",
+      "scope": "required",
+      "coverage_id": "coverage-cars",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "145/145 car files were exercised in roster runs; this is separate from the track roster."
+    },
+    {
+      "id": "scenario-stock-formats",
+      "area_id": "content",
+      "label": "Load core stock content formats",
+      "stage": "port_verified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Known coverage includes .trk, GMT, .gtr archives, and vehicle data; the full format/feature surface is not enumerated."
+    },
+    {
+      "id": "scenario-track-car-pairs",
+      "area_id": "content",
+      "label": "Track-by-car compatibility matrix",
+      "stage": "not_assessed",
+      "parity": "untested",
+      "scope": "not_defined",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Define a representative pair set before reporting a denominator; 34/34 tracks plus 145/145 cars does not establish all combinations."
+    },
+    {
+      "id": "scenario-race-weekend",
+      "area_id": "race-workflows",
+      "label": "Complete a Race Weekend through results and return",
+      "stage": "accepted",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/journey/t4_runs.md"
+      ],
+      "note": "Verified through the player-facing UI with practice, qualifying, warm-up, race, results, and return; session duration and field were abbreviated."
+    },
+    {
+      "id": "scenario-race-results",
+      "area_id": "race-workflows",
+      "label": "Write GTR2-shaped finished-race results",
+      "stage": "original_compared",
+      "parity": "partial",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/results_format_closeout_20261222.md"
+      ],
+      "note": "Original result content was captured and matching INI sections/slots are checked; byte-for-byte equivalence of the whole output is not claimed."
+    },
+    {
+      "id": "scenario-pit-service",
+      "area_id": "race-workflows",
+      "label": "Forced AI pit stop applies service and records the stop",
+      "stage": "accepted",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/journey/t5_run1.md"
+      ],
+      "note": "Refuel, four tyres, and repair were observed and persisted on a forced AI stop; the player-controlled service path and natural pit decisions remain open."
+    },
+    {
+      "id": "scenario-weather-strategy",
+      "area_id": "race-workflows",
+      "label": "Make a weather-driven tyre decision and complete the service",
+      "stage": "accepted",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/journey/t8_runs.md",
+        "evidence/journey/t10_runs.md"
+      ],
+      "note": "Port decision, compound swap, and wet-race effects are evidenced; original-side weather parity is not."
+    },
+    {
+      "id": "scenario-ds-fail-arm",
+      "area_id": "game-modes",
+      "label": "Reach a too-slow Driving School ATTEMPT fail verdict",
+      "stage": "port_verified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ds_b8_follower_experiment_20261225.md"
+      ],
+      "note": "The follower reaches FAIL at 27.57 s vs 26.22 s with a 1.00 s tolerance; no successful player attempt is evidenced."
+    },
+    {
+      "id": "scenario-ds-classifier",
+      "area_id": "game-modes",
+      "label": "Classify Driving School GOLD/PASS/FAIL timing boundaries",
+      "stage": "component_verified",
+      "parity": "unresolved",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ds_b8_follower_experiment_20261225.md"
+      ],
+      "note": "Deterministic 5/5 boundary matrix passes; original threshold and GhostRelativeTime final-score semantics remain unconfirmed."
+    },
+    {
+      "id": "scenario-ds-persistence",
+      "area_id": "game-modes",
+      "label": "Earn and show a saved Driving School grade after restart",
+      "stage": "implemented",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ds_b8_follower_experiment_20261225.md"
+      ],
+      "note": "Lesson-list labels and temporary-file save code are wired, but no successful grade/readback runtime is shown; current remove-before-rename sequence has an interruption window."
+    },
+    {
+      "id": "scenario-time-trial",
+      "area_id": "game-modes",
+      "label": "Complete a distinct Time Trial journey",
+      "stage": "missing",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#mission-status-and-next-queue"
+      ],
+      "note": "Menu routes to ghost summary, but the port has no distinct Time Trial session kind."
+    },
+    {
+      "id": "scenario-career",
+      "area_id": "game-modes",
+      "label": "Progress through a championship or career",
+      "stage": "inherited_unverified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Inherited code and original career files exist; the GTR2 player loop is unverified."
+    },
+    {
+      "id": "scenario-replay",
+      "area_id": "game-modes",
+      "label": "Save and play an original-compatible replay",
+      "stage": "implemented",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Replay/studio code exists; GTR2 .Vcr exchange is unverified."
+    },
+    {
+      "id": "scenario-multiplayer",
+      "area_id": "game-modes",
+      "label": "Race in multiplayer with another instance",
+      "stage": "player_flow_verified",
+      "parity": "partial",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Two-instance loopback and impaired-network trials are proven; lobby, downloads, and host migration are not."
+    },
+    {
+      "id": "scenario-acceleration-parity",
+      "area_id": "simulation",
+      "label": "Match standing-start acceleration",
+      "stage": "original_compared",
+      "parity": "unresolved",
+      "scope": "required",
+      "evidence": [
+        "evidence/am_diff/REPORT.md"
+      ],
+      "note": "Same-car mean delta is -0.15 s; no project-wide acceptance tolerance makes this a pass/fail parity result."
+    },
+    {
+      "id": "scenario-braking-parity",
+      "area_id": "simulation",
+      "label": "Match 100-to-0 braking",
+      "stage": "original_compared",
+      "parity": "unresolved",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "A clean-protocol comparison exists; broader brake and thermal behavior is not established."
+    },
+    {
+      "id": "scenario-coast-parity",
+      "area_id": "simulation",
+      "label": "Match coast-down behavior",
+      "stage": "original_compared",
+      "parity": "unresolved",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "A neutral coast-down comparison exists; wider drivetrain/drag conditions remain open."
+    },
+    {
+      "id": "scenario-ai-racecraft",
+      "area_id": "simulation",
+      "label": "Match AI pace and racecraft",
+      "stage": "inherited_unverified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "AI completes port smoke races; no original comparison establishes GTR2 parity."
+    },
+    {
+      "id": "scenario-damage-fuel",
+      "area_id": "simulation",
+      "label": "Match fuel, damage, and mechanical-failure behavior",
+      "stage": "inherited_unverified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Inherited behavior has not been verified for GTR2."
+    },
+    {
+      "id": "scenario-weather-physics",
+      "area_id": "simulation",
+      "label": "Match wet-track and tyre physics",
+      "stage": "port_verified",
+      "parity": "unresolved",
+      "scope": "required",
+      "evidence": [
+        "evidence/am_brake/b2_weather_method_20261224.md",
+        "evidence/am_brake/b2_port_vs_orig_wet_20261224.md"
+      ],
+      "note": "Port wet spot checks show slowdown, but the cross-engine wetness mapping is not calibrated."
+    },
+    {
+      "id": "scenario-menu-rendering",
+      "area_id": "player-experience",
+      "label": "Render and navigate GTR2 menu pages",
+      "stage": "player_flow_verified",
+      "parity": "partial",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "All 51 layers load and a 24-step click-through reaches a race; visual parity is sampled, not comprehensive."
+    },
+    {
+      "id": "scenario-hud-controls",
+      "area_id": "player-experience",
+      "label": "Use HUD, MFD, and pit-menu interactions in a race",
+      "stage": "port_verified",
+      "parity": "partial",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "HUD toggle and composite overlay are proven; compact MFD/pit-menu and multi-car display coverage remain open."
+    },
+    {
+      "id": "scenario-rendering-parity",
+      "area_id": "player-experience",
+      "label": "Match representative lighting/material/cockpit scenes",
+      "stage": "original_compared",
+      "parity": "mismatch",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ao5_wet_reflections_and_exposure_matrix_20261224.md",
+        "evidence/an2/ao5_dynsky_day_dome_visual_proof_20261224.md"
+      ],
+      "note": "Several scene effects are evidenced, while cockpit brightness remains materially darker than original."
+    },
+    {
+      "id": "scenario-input-audio-camera",
+      "area_id": "player-experience",
+      "label": "Match controls, force feedback, sound, and camera behavior",
+      "stage": "inherited_unverified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Pages/code exist, but GTR2 behavior and physical wheel/FFB use are not validated."
+    },
+    {
+      "id": "scenario-menu-video",
+      "area_id": "player-experience",
+      "label": "Play GTR2 menu video in both build paths",
+      "stage": "port_verified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Zig and MSVC decode main.bik under Wine; visual/audio parity against original is not scored."
+    },
+    {
+      "id": "scenario-mods",
+      "area_id": "ecosystem-platform",
+      "label": "Load and race a packaged mod car",
+      "stage": "player_flow_verified",
+      "parity": "partial",
+      "scope": "required",
+      "evidence": [
+        "knowledge/topics/gtr2-mod-flow.md"
+      ],
+      "note": "Archive-only mod flow is proven; launcher UI, .rar, and encrypted-mod paths remain limited."
+    },
+    {
+      "id": "scenario-config-compat",
+      "area_id": "ecosystem-platform",
+      "label": "Use GTR2 profiles, setups, and configuration files",
+      "stage": "port_verified",
+      "parity": "partial",
+      "scope": "required",
+      "evidence": [
+        "docs/DROP_IN_COMPATIBILITY.md"
+      ],
+      "note": "Profile and setup paths work; byte-level PLR/Config.ini parity is incomplete."
+    },
+    {
+      "id": "scenario-telemetry-tier1",
+      "area_id": "ecosystem-platform",
+      "label": "Expose live telemetry to an unmodified external reader",
+      "stage": "accepted",
+      "parity": "match",
+      "scope": "required",
+      "evidence": [
+        "evidence/telemetry/ap1_file_backed_telemap_20261224.md"
+      ],
+      "note": "Tier 1 v2 shared-memory layout is verified with original readers; higher plugin tiers are separate."
+    },
+    {
+      "id": "scenario-x86-plugins",
+      "area_id": "ecosystem-platform",
+      "label": "Load 32-bit in-process GTR2 plugin DLLs",
+      "stage": "blocked",
+      "parity": "not_applicable",
+      "scope": "out_of_scope",
+      "evidence": [
+        "docs/DROP_IN_COMPATIBILITY.md"
+      ],
+      "note": "A 64-bit process cannot load x86 DLLs in process; the compatibility strategy documents alternative tiers."
+    },
+    {
+      "id": "scenario-dedicated-server",
+      "area_id": "ecosystem-platform",
+      "label": "Operate dedicated-server and external multiplayer tooling",
+      "stage": "inherited_unverified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#capability-inventory"
+      ],
+      "note": "Inherited code has not been validated for GTR2."
+    },
+    {
+      "id": "scenario-win64-package",
+      "area_id": "ecosystem-platform",
+      "label": "Build and verify reproducible 64-bit Windows release packages",
+      "stage": "port_verified",
+      "parity": "not_applicable",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#acceptance-gate-status"
+      ],
+      "note": "Package and pure-MSVC build gates are recorded met at an earlier closeout; report their evidence revision and refresh under the existing gate policy after relevant changes."
+    },
+    {
+      "id": "scenario-native-windows",
+      "area_id": "ecosystem-platform",
+      "label": "Complete native Windows GUI click-through",
+      "stage": "external_blocked",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/WINDOWS_RELEASE.md"
+      ],
+      "note": "Required acceptance gate; no native Windows host is currently available. Wine results do not satisfy this native check."
+    }
   ]
 }
