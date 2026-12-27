@@ -89,10 +89,15 @@ both the image and telemetry time together.
 
 The capture path is now instrumented: `telemread` starts before DRIVE, and each
 `run${i}_indrive.png` gets a matching `.pose` sidecar with capture epoch, sample
-rate, and the latest flushed CSV row. This change passed shell syntax validation
-but has not yet been exercised in an original-game run. The existing run 260
-artifact remains unpaired; use a new run and verify the sidecar's `et`, session,
-track, and pose against the captured image before claiming a matched view.
+rate, and the latest flushed CSV row. It was exercised in original run 300 on
+Imola: the sidecar reports session 1, `et=16.122`, and position
+`(-240.63,-27.33,424.82)` at 5 Hz. The frame shows the car in pit-out, and the
+row's zero speed agrees with that view. Frame, sidecar, and CSV are preserved in
+`../open-gtr2-evidence/ao5_camera_pose_20261227/original_run300/`. This validates
+the pairing path and a plausible sample/frame relation, but does not fix run
+260's missing timestamp or prove the old image's pose. Use sidecars on a fresh
+same-track capture and verify `et`, session, track, and pose before claiming a
+matched view.
 
 The first launch attempt failed before window creation because `DISPLAY` was
 unset; the corrected `DISPLAY=:99` run completed and the temporary camera file

@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:44:12 -0500
+
+- Validated screenshot/telemetry sidecars in original Imola run 300: the in-drive pit-out frame
+  pairs with session 1 at 16.122 s and a stopped pose. Preserved the frame, sidecar, and CSV;
+  this does not retroactively time-link original run 260's screenshot.
+
 ## 2026-12-27 05:38:45 -0500
 
 - Updated the original AM capture path to start telemetry before DRIVE and write an `.pose`
