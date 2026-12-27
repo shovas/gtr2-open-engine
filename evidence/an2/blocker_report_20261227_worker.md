@@ -1,0 +1,53 @@
+# Current worker blocker report — 2026-12-27
+
+## Scope
+
+The current top queue is B8 Driving School scoring/progression followed by AO4/AO5 fidelity
+comparisons. The port-side Brno material-to-instance correlation and a bounded port race-view
+capture are complete. The remaining immediate comparisons require navigating the original GTR2
+main menu into Driving School or Race Weekend.
+
+## Blocker classification
+
+**WINE-EXTEND — original GTR2 page activation through the current Wine/X11 automation route.**
+This is not a native-Windows requirement. The original game reaches its verified main menu under
+Wine, and separate work has already run it through Race Weekend to a race monitor. The blocked
+step is activating a selected main-menu item in the current automation environment.
+
+## Evidence and attempted routes
+
+- The menu is verified with OCR markers `SINGLE PLAYER` and `RACE WEEKEND`; prior presence/color
+  checks were invalid because they could accept the intro movie.
+- XTest selection, Win32 `keybd_event` Return, Win32 `mouse_event` click, a `SendInput` Enter
+  scancode, and a separate Race Weekend selection plus Return did not confirm a page transition.
+- The mission explicitly says not to repeat these input cycles. `gtr2-nav.py` fails under host
+  Python on Windows-only `creationflags`; that is an automation compatibility issue, not proof
+  native Windows is needed.
+- B8's read-only original-binary trace now establishes separate zero/nonzero `GhostRelativeTime`
+  timing arithmetic, but visible/persisted grade mapping still needs a runtime outcome.
+- AO5's targeted Brno survey now links each of four instances to the exact GMT/material/stage.
+  The port race capture reports zero animated batches and zero lit signal lamps; no original
+  red-countdown/green comparison was captured.
+
+Detailed records: `evidence/an2/ds_original_score_probe_20261227.md`,
+`evidence/an2/ao5_original_menu_input_probe_20261227.md`,
+`evidence/an2/ds_b8_original_score_static_trace_20261227.md`, and
+`evidence/an2/ao5_startlight_stage_readback_20261227.md`.
+
+## Next discriminators
+
+1. Find a materially different, evidence-backed page activation route (for example, establish
+   the actual game window/client message target and its menu command contract from source or
+   observable UI behavior before sending a new event). Do not replay the listed key/click cycles.
+2. Once a page transition is positively identified, resume B8's specified score matrix and AO5's
+   original/port red-countdown and green capture. Keep runtime outcome, stored grade and text
+   hypothesis separate.
+3. Continue independent engine work when a concrete, dependency-free item is selected. This
+   report does not close B8, AO4, AO5, Time Trial, the mission, or any acceptance gate.
+
+## Resource note
+
+At report time the scratch state is about 30 GiB against the 32 GiB soft review threshold and the
+shared `/tmp` mount is about 82% full. `open_gtr2_gc` removed no stale per-run directories. Keep
+future raw captures outside scratch as they are produced and review removable scratch content
+before another substantial run.
