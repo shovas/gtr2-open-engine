@@ -61,13 +61,27 @@ countdown/green. No screenshot was captured and no original-side transition was 
 Treat this as a runtime stage/source mapping discrepancy to resolve, not proof of a
 visible defect.
 
+The follow-up documented `tracksurvey=Brno` run resolved the file-selection part. It
+matched `3Brno.gdb` and `4Brno.gdb`; in both, `STLITE`, `OBJ_STARTLIGHTS`, `PTLIT01`,
+and `PTLIT02` are drawn in the survey's P/Q/W/R session set and their mesh files are
+loaded from the expected Brno archive members (`stlite.gmt`, `obj_startlights.gmt`,
+`ptlit01.gmt`, `ptlit02.gmt`). This rules out a missing SCN mesh or archive member in
+the port. It still does not tie each material census row to a specific instance/GMT or
+explain why runtime rows have one material stage (with gmtsurvey per-stage type values 7/1)
+while the bounded archive readback found three stages carrying a separate animation-kind-6 field for STLITE/PTLIT. The raw track survey files
+are preserved at `../open-gtr2-evidence/ao5_brno_trackscan_20261227/`:
+
+- `3Brno.txt` SHA-256 `71d3ee12c146f2a0f9d122aa56dd131354ee8fe5d1c8a1cbc849a6762d8b6287`
+- `4Brno.txt` SHA-256 `d1aee7804a735a8dee0451baee94364c0bcf683e0878056194b472d11b7aaf2a`
+- `tracksurvey.txt` SHA-256 `717ffa64306464b11b33a84a60889672d335d115d2991c7e7c64a0f009ee1a5e`
+
 Raw output is preserved outside the shared scratch mount at
 `../open-gtr2-evidence/ao5_brno_port_run_20261227/`:
 
 - `gmtsurvey.txt` SHA-256 `acfb62531bbacf9cce237edac69642a600bdfcaaeaf28b808aa60cb31d5c292e`
 - `runner.stdout` SHA-256 `a0fdd6622fb93812adec72017818f86443e9d5aa43856b92af2f3b875dd52ddb`
 
-Next discriminator: determine which Brno GMT filenames and instance/material bindings
-the port actually selects for the start-light instances, then capture both engines during
-red countdown and green. Do not add aliases or alter frame semantics until that mapping
-and state-to-picture contract are observed.
+Next discriminator: match the runtime material rows to the verified loaded Brno GMTs and
+explain the stage-count/type difference, then capture both engines during red countdown
+and green. Do not add aliases or alter frame semantics until that mapping and
+state-to-picture contract are observed.
