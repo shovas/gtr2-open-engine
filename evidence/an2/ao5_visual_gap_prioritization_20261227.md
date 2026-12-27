@@ -1,0 +1,59 @@
+# AO5 first matched-scene visual gap slice (2026-12-27)
+
+## Decision
+
+The highest-priority observed gap is the Porsche 03064 cockpit windscreen
+upper band: it is opaque black in the original frame and shows the sky through
+it in the port frame. This is a scene-matched rendering observation, not yet a
+pixel-exact parity result or a demonstrated shader defect. The dashboard is a
+second, separate observation: it appears substantially darker in the port.
+Do not adjust exposure, glass alpha, shader aliases, or GMT stage grouping from
+these captures alone.
+
+## Capture contract and evidence
+
+| Contract field | Original GTR2 | Port | Match status |
+| --- | --- | --- | --- |
+| Track | Imola, 2004 FIA GT Championship Round 8 | Imola | Matched |
+| Player car | Porsche 03064 NGT GT3-RS | `03064_NGT_PORSCHE_GT3.car` | Matched by the run setup records |
+| World pose | Run 300 sidecar latest sample at `et=16.122 s`, CG `(-240.630,-27.330,424.820)`, heading `168.91°` | `putpose` at the same CG, yaw `0.193560 rad` | Matched to displayed telemetry precision; heading conversion is documented in the camera-pose evidence |
+| View | Cockpit is visible; profile `Starting View=1` and `defviews.cam` imply nominal cockpit record, FOV `62°`, pitch `-0.07 rad` | Temporary camera fixture used FOV `62°`, pitch `-0.07 rad`; port runtime `camlog` verified it | Nominally matched; original live camera enum/FOV were not read back |
+| Output size | `1280×1024` PNG | `1280×1024` JPEG | Matched dimensions; encoding differs |
+| Frame timing | Capture sidecar pairs the image with the latest flushed 5 Hz telemetry sample; this is not a render-frame timestamp | Fixed pose test frame; no synchronized original frame clock | Not synchronized |
+| Time/weather and graphics options | Not captured in the run-300 sidecar | Not captured in the pose-test metadata | Unverified |
+
+Original image: `../open-gtr2-evidence/ao5_camera_pose_20261227/original_run300/indrive.png`,
+SHA-256 `034c4ee9afd09a00e1f9671613818198f96299a43f6c8c3720a85c2b62c4b6b1`.
+Port image: `../open-gtr2-evidence/ao5_camera_pose_20261227/port_pose_tests/shared_cg_yaw_0.19356.jpg`,
+SHA-256 `d07cc0ed6a6d8431cca04b01fe0dd240bf08bd66322b5d30c556950a7f20a796`.
+The images visibly share the pit wall, grandstand and garage opening at the
+telemetry-derived pose. The original upper band is opaque black; the port
+reveals sky. These are the selected paired visual evidence.
+
+## Prioritized gaps and next work
+
+1. **Windscreen band alpha/material path — selected first.** The port-side
+   runtime watch confirms the exact `WC_TEAM_WINDOWS_GL_A8` material reaches a
+   car bind with its stage-0 DXT5 texture and `(5,6)` source-alpha blend. The
+   current port resolves it to L0; the owned original executable/config
+   evidence predicts L0 for the level-1 visual run, but does not directly read
+   back the original material's active branch. The observed image difference
+   does not identify which implementation is wrong.
+2. **Cockpit/dashboard luminance.** It is visibly darker in the port image,
+   but camera state, weather/time and render options are not fully controlled;
+   keep this independent from the glass investigation.
+
+The concrete missing prerequisite before a renderer fix is a controlled
+same-pose capture with the exact original and port glass draw state known at
+the material boundary: original active shader/material branch and port
+fragment alpha/blend result. The current original trace has no effective
+`ShaderLevel` readback, and the port bind trace does not capture the fragment
+output. Next, instrument one isolated port glass draw to record resolved
+material, selected level, texture alpha, output alpha and blend state; pair it
+with a fresh original run using the same car, pose and configured graphics
+level, retaining the run sidecar. If the original branch/output still cannot
+be observed, report that exact limitation rather than applying a guessed
+shader or alpha change. Existing shader and render-path analysis is in
+[`ao5_windscreen_material_20261227.md`](ao5_windscreen_material_20261227.md);
+pose derivation and limitations are in
+[`ao5_camera_pose_probe_20261227.md`](ao5_camera_pose_probe_20261227.md).

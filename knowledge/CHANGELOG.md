@@ -1,3 +1,7 @@
+## 2026-12-27 15:07:42 -0500
+
+- Added an AO5 matched-scene capture contract and ranked the Porsche windscreen band as the first visible gap. Kept it as an observed difference with explicit camera/timing/weather limits and recorded the material-boundary evidence needed before a renderer change.
+
 ## 2026-12-27 15:02:37 -0500
 
 - Traced the GTR2 `GetKeyboardState` consumer to virtual-key translation and character conversion;
