@@ -726,3 +726,30 @@ Executed the autonomous plan from `7bbdf6a`/`277e4ee`:
      `ds: verdict OBSERVE COMPLETE (13.95s) 'Basics - Acceleration - A1_Level 1'`.
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_fix_attempt_shotat_20261226/`,
      `ds_b8_fix_observe_brno_20261226/`, and `ds_b8_fix_anderstorp_observe_20261226/`.
+
+## 3-tier `GOLD`/`PASS`/`FAIL` grading, persistence, and `f6e40dc` targeted Wine checks (2026-12-26)
+
+1. **Three-tier grading & persistence** (`game/drivingschool.h`/`.c`, `game/hud.c`):
+   - `DS_MODE_ATTEMPT` now distinguishes **`GOLD`** (`diff < 0.0f`, bright gold HUD banner),
+     **`PASS`** (`0 <= diff <= LineTimeTolerance`, green), and **`FAIL`** (red).
+   - Added lightweight persistence in `<port_dir>/drivingschool.ini` (`ds_best_grade()`,
+     `ds_best_time()`); never touches read-only game installs.
+   - Extended `ds_start()` log line with `rel=`, `ghost_imp=`, `dis_obs=`, `stats=`.
+2. **Targeted Wine verification** (`dist/rfpc_msvc`, `TMPDIR=/tmp`, `ENGINE_RC=0` on all 4):
+   - **Right-turning radar pixel proof** (`ds_b8_radar_right_proof_20261226`, `shotat=16`):
+     in `UserData/ScreenShots/GRAB_000.jpg`, **both** Brno T1 (apex kerb on right) **and** the
+     heading-up radar (`+ lat * scale`) curve **right**. This confirms the `+ lat * scale` sign
+     unambiguously by visual ground truth.
+   - **Brno `TRAIN` ungraded** (`ds_b8_train_brno_20261226`, `dsmode=train`):
+     initialized `mode=2` rolling at `90.0C`, drifted off with zero input (`lat=-18.11m`), no false
+     `FAIL` verdict.
+   - **Donington `O11` nonzero-field check** (`ds_b8_o11_meta_20261226`, BMW M Coupe):
+     `ds: loaded 'Basics - Overtaking - O11Overtaking on a straight line' mode=3 track=nDonington car=03115_NG3_BMW_MCOUPE.CAR samples=187 dur=26.70s tol=1.00s max_imp=3500 rel=0.300 ghost_imp=3500 dis_obs=1 stats=1`;
+     at `t=0.02s`: `ghost_t=0.32s delta=-0.30s` confirming `GhostRelativeTime=+0.300` offset.
+   - **`A1_Level 3` autotest note** (`ds_b8_a1_level3_obs_20261226`): `drivingschool=A1_Level 3`
+     stopped at the space in `main_autotest_read.c:852` (`while (*t > ' ')`) and matched `A1_Level 1`
+     (`OBSERVE COMPLETE 13.95s`). Need underscore/substring matching or no-space query to target
+     `A1_Level 3` directly.
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_radar_right_proof_20261226/`,
+     `ds_b8_train_brno_20261226/`, `ds_b8_o11_meta_20261226/`, and `ds_b8_a1_level3_obs_20261226/`.
+3. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
