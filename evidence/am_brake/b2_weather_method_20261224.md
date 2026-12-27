@@ -348,3 +348,16 @@ Next: establish a verified original dry control at measured temperatures,
 then align the port dry control before reporting a cross-engine wet/dry delta.
 Do not change physics. Full raw captures, monitor images and weather files:
 `../open-gtr2-evidence/b2_session_checkbox_20261227/`.
+
+#### Read-only owned-PE key inventory (2026-12-27)
+
+To test whether the missing key literal lived in another installed module,
+searched every `.exe` and `.dll` below `../isimotor/GTR2Steam` with `rg -a -l`
+for the ASCII strings `RaceStartingTime`, `Practice1StartingTime`,
+`QualifyingStartingTime`, and `WarmupStartingTime`. No match was returned. The
+inventory includes the game, dedicated server, config utility, reporter,
+time-trial installer, and installed DLLs. This only rules out those literal
+ASCII strings in those PE files; it does not rule out UTF-16, packed data,
+generic registration, or computed names. No game files were modified. Static
+search procedure and limits are in
+[`knowledge/topics/gtr2-binary-reverse.md`](../../knowledge/topics/gtr2-binary-reverse.md).

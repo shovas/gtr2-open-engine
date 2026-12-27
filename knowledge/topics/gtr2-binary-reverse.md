@@ -400,6 +400,18 @@ selected mode into `CURNT` (`docs/specs/spec_reglages.md` §§1, 13; `docs/specs
 `FRACE` for `Weather` and the spec's `GPRIX` mapping are still unreconciled, so no exact serialized
 reader contract is claimed. No executable bytes or decompiled output were copied.
 
+### Local PE inventory follow-up (2026-12-27)
+
+Ran a read-only ASCII byte search over every `.exe` and `.dll` under the owned
+`../isimotor/GTR2Steam` install for `RaceStartingTime`, `Practice1StartingTime`,
+`QualifyingStartingTime`, and `WarmupStartingTime`. No file matched. The inventory
+included `GTR2.exe`, `GTR2Dedicated.exe`, `GTR2Config.exe`, the reporter and
+time-trial installer, plus the installed DLLs. This extends the negative result
+beyond `GTR2.exe`; it does not cover UTF-16 strings, packed archives, computed
+keys, or parser registrations, and does not prove the option is unsupported.
+Do not use this absence to justify another direct PLR edit. The runtime
+time-of-day readback or a traced generic key registration remains necessary.
+
 ### Rejected `RaceStart` lead (2026-12-27)
 
 A targeted search of the local reference RE tree found a `RaceStart` token parsed at routine
