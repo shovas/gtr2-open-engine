@@ -40,14 +40,21 @@ is not complete; the following decisions remain open and require new evidence.
    test-day session, a custom setup/session flow, or genuinely new session
    semantics. A read-only inspection of the owned install found per-track gzip
    `.GTT` files. The first 1 KiB of four samples share a `GTTF` marker and
-   include track, AIW, driver, car, and livery strings; this is only a header
-   census, not a decoded format. The `SUMMARY_GHOST` menu exposes Skip Outlap,
+   include track, AIW, driver, car, and livery strings. A read-only run of the
+   independent local reference parser (`../isimotor/gtr2-agent-conv`, CC BY-NC
+   4.0, reference only; no code copied) identified two samples as GTTF v1.0 and
+   located 63-byte frame grids: 1,923 records (Imola) and 860 (Anderstorp), with
+   sample times 13.848–115.994 s and 61.678–106.962 s respectively. It reports
+   reconstructed position and several channels, but its own findings leave
+   other frame fields opaque or only correlational; do not treat all channels
+   as a proven Time Trial contract. The `SUMMARY_GHOST` menu exposes Skip Outlap,
    Visible Raceline, and Persistent controls, plus track/class selection and a
    Continue action to `MONITORPAGE`. These observations support a dedicated
    ghost/time-trial data flow, but do not prove its session kind or payload
    semantics. Before changing enums or result behavior, decode the clean-room
    file contract from owned samples/specs and trace the original menu-to-monitor
-   setup; then map every kind-indexed consumer and define ghost, reset, timing,
+   setup; the reference parser is research context only, not implementation
+   input. Then map every kind-indexed consumer and define ghost, reset, timing,
    and best-lap semantics. Runtime journey evidence remains necessary to claim
    support. This source scan found no isolated one-file change that would be
    safe to call Time Trial support.
