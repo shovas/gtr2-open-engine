@@ -276,5 +276,7 @@ offset `+0x10C` on a successful lookup (`0x41D855–0x41D85F`). A formatter at `
 serializes `SHADERLEVEL=%d` from that same offset among neighboring config key/value fields. This
 supports a static config parse/store and serialization path, not a runtime logging path. A second
 key reference at `0x5FA988` remains unidentified. Neither the run 402 nor run 404 trace exposes
-the effective shader level or proves the material's selected shader. Full address mapping and
-method are recorded in `knowledge/topics/gtr2-binary-reverse.md`.
+the effective shader level or proves the material's selected shader. A global search for the
+stored `+0x10C` displacement returned 498 matches across unrelated regions and did not identify
+the config object's type or shader consumer. Full address mapping and method are recorded in
+`knowledge/topics/gtr2-binary-reverse.md`.

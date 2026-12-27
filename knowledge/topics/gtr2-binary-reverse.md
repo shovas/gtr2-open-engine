@@ -71,6 +71,16 @@ parse/store path and a config-text formatting path only. It does not establish t
 future discriminator needs another observable runtime state source in the same run as a
 pose-matched cockpit frame; preserving `trace.txt` alone is insufficient.
 
+### Field-offset cross-reference attempt (2026-12-27)
+
+A read-only `objdump -d` search for operands using displacement `0x10C` returned 498 matches across
+the executable. Examples include `0x41D855` (the config parse store), `0x492E96`, `0x4A11D0`, and
+`0x4D87BC`; the repeated displacement appears with different base registers and in unrelated
+regions. This generic offset search does not identify the config object's type or a ShaderLevel
+consumer and is rejected as a discriminator. The next static step, if pursued, is to resolve the
+specific parser routine's callers and object construction/use chain rather than search the field
+offset globally. No runtime inference follows from these matches.
+
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 
 `spec_commandes` (`sub_4A0310`'s defaults) records bindings like `Accelerate (0,30)` and
