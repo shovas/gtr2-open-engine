@@ -173,10 +173,15 @@ copied into the repository. SHA-256 of the inspected file:
 | `L2CMAPSPECMAPADDGRAYSCALEREFLECTT0` | 0 | 0 | Exact token not found |
 
 The `.rdata` section starts at file offset `0x26A400`, VMA `0x66B000`. Therefore the L1
-string's link-time VA is `0x6AA950` and RVA is `0x2AA950` (ImageBase `0x400000`). The raw
-absolute-pointer search found zero references to `0x6AA950`. **Interpretation:** the original
-binary contains an L1 name token but this scan does not establish its use by the material
-selector or the implementation formula. The absence of the exact L2 name suggests that name
-may be unknown to the original and fall back to L1, consistent with the documented §1.3 rule,
-but that remains a hypothesis until code-xref or controlled runtime evidence. See the AO5
-material report for the port's runtime selection and the comparison boundary.
+string's link-time VA is `0x6AA950` and RVA is `0x2AA950` (ImageBase `0x400000`). At file
+offset `0x2AA348`, the immediately preceding NUL-delimited string is `P123`; nearby data is a
+contiguous sequence of `P###` identifiers interleaved with L1 shader names (`P124` /
+`L1CMAPLERPALPHAREFLECTT0`, `P123` / `L1CMAPADDALPHAREFLECTT0`, `P122` / `L1CMAPT0XT1`,
+etc.). This context is consistent with a shader-name/program table, stronger than an isolated
+token. The raw absolute-pointer search still found zero references to `0x6AA950`, so no code
+xref was established. **Interpretation:** the original binary likely recognizes the L1 name,
+but this scan does not prove that this material selects it or reveal its implementation
+formula. The absence of the exact L2 name suggests that name may be unknown to the original
+and fall back to L1, consistent with the documented §1.3 rule; this remains a hypothesis until
+code-xref or controlled runtime evidence. See the AO5 material report for the port's runtime
+selection and comparison boundary.

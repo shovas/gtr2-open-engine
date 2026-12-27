@@ -159,3 +159,11 @@ that shader. In combination with the documented fallback rule, L1 selection is
 a plausible original behavior, but remains unverified until a code xref or a
 controlled original runtime observation establishes it. The clean-room port
 must not copy binary output or infer the formula from the name alone.
+
+The L1 token is not isolated: it follows the NUL-terminated `P123` identifier
+at file offset `0x2AA348` within a contiguous `.rdata` sequence of `P###`
+identifiers interleaved with L1 shader names (`P124` /
+`L1CMAPLERPALPHAREFLECTT0`, `P123` / `L1CMAPADDALPHAREFLECTT0`, `P122` /
+`L1CMAPT0XT1`). This is consistent with an original shader-name/program table,
+but without a code xref or controlled selection observation the relationship
+and use remain inferred.

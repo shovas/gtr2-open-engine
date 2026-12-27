@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:35:04 -0500
+
+- Extended the GTR2 shader-name scan: the L1 glass token is paired with `P123` in a contiguous
+  `.rdata` sequence of program IDs and L1 names. This supports a shader-table interpretation but
+  no code xref or material-level selection proof was found.
+
 ## 2026-12-27 06:33:42 -0500
 
 - A bounded read-only GTR2.exe string scan found the exact L1 glass shader name once in `.rdata`
