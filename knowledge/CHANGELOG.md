@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-27 03:13:13 -0500
+
+- Audited the original B2 wet-brake positive control against shared-map wheel fields: `surfaceType`
+  stayed dry-coded through the stop window, and tread-temperature scales differ between the
+  original and port captures without a verified conversion. Recorded two original harness stalls
+  and adjusted the session-radio and repeated-pointer handling for the next bounded attempt
+  (`evidence/am_brake/b2_weather_method_20261224.md`, `knowledge/topics/gtr2-shared-telemetry.md`,
+  `scripts/am_diff.sh`, `docs/MISSION.md`).
+
 ## 2026-12-27 00:00:00 -0500
 
 - Recorded a completed B1 Level 2 time-based FAIL at 19.27 s against a 17.78 s reference and

@@ -66,6 +66,15 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
 
 ## Open questions
 
+- **Wetness observability for AO4/B2 (2026-12-27):** Original GTR2 run 265 had the wet inputs
+  `FRACE Weather=2`, rain amount 0.7, and a 3.208 s 100→0 stop, but all four wheel `surfaceType`
+  values were 0 at the 100 km/h crossing and throughout the 64-row braking window. The field
+  therefore did not expose wetness in that positive control. At the same crossing the original
+  tread-zone raw values were 294.2, while the port dry control run760 reported 21.3; their scale or
+  offset relationship is not verified. Ambient and track temperatures are present, but snapshots
+  differed between those runs. Do not use these fields to claim equivalent wetness until their
+  semantics are calibrated. Details: `evidence/am_brake/b2_weather_method_20261224.md`.
+
 - **M2 car identity:** the map's `vehicleName` reads `2003 SafetyCar` while the
   Race Weekend summary says `GrayMTR GT3 RS` (OCR) — both strings exist ONLY inside `GTR2.exe`
   (string table near `UnlockPass`/`*.GDB`/`PORSCHE`), `SafetyCar` is a track vehicle

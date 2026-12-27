@@ -993,6 +993,10 @@ PYEOF
     # first session -> standing grid start on the main straight (0-100 needs a straight line;
     # the pit-exit start drove into the wall at ~58 km/h in all three first attempts).
     local ry px _try _any
+    # Move off the final clicked radio before sampling: the mouse-hover fill is not the
+    # checkbox state (run 910 captured yellow hover over a checked/off row).
+    mv_ 1080 850
+    orig_shot "$EV/original/run${i}_summary.png"
     # Observe-and-retry (F0 spirit: do not assume the click landed): run114's single
     # untick click did not register and the monitor still opened on qualifying 2. Re-read
     # the live screen after each round and click again while any row is still ticked.
@@ -1002,7 +1006,10 @@ PYEOF
         convert "$EV/original/run${i}_summary.png" -crop 40x40+445+$((ry-20)) +repage \
           "$EV/original/run${i}_radio.png" 2>/dev/null
         px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
-        if echo "$px" | grep -qE 'srgb\((2[0-9][0-9]|1[5-9][0-9]),(2[0-9][0-9]|1[5-9][0-9]),([0-9]|[1-9][0-9])\)'; then
+        # The selected session radio is dark green on the live GTR2 summary. Runs 900/910
+        # captured unhovered centers srgb(0,77,0) and srgb(0,105,0); the older red-only range
+        # missed both checked states.
+        if echo "$px" | grep -qE 'srgb\(0,(77|105),0\)'; then
           if [ -n "${ORIG_KEEP_Y:-}" ] && [ "$ry" = "$ORIG_KEEP_Y" ]; then
             say "run $i: session row y=$ry ticked ($px) -> KEPT (ORIG_KEEP_Y: its RaceMode is the point)"
             continue
@@ -1012,6 +1019,7 @@ PYEOF
         fi
       done
       [ "$_any" = 0 ] && break
+      mv_ 1080 850
       orig_shot "$EV/original/run${i}_summary.png"
     done
     if [ "${ORIG_AI_FINISH:-0}" = 1 ]; then
@@ -1035,7 +1043,10 @@ PYEOF
     # probe 5 lesson: 12 clicks only reached 4 — still RED (the modded GT3 class has <=3
     # cars, so any count above it red-flags and the grid build NULLs). Step to the clamp0.
     if [ -z "${ORIG_KEEP_OPPONENTS:-}" ]; then
-      for _oc in $(seq 1 30); do mv_ 810 700; clk; sleep 0.25; done
+      # Move once, then click in place. Repeating mousemove --sync at the identical point can
+      # wait for a MotionNotify that never arrives (run 920 stayed here for minutes).
+      mv_ 810 700
+      for _oc in $(seq 1 30); do clk; sleep 0.25; done
     else
       say "run $i: opponents kept as the profile has them (ORIG_KEEP_OPPONENTS)"
     fi

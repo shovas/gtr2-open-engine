@@ -19,3 +19,38 @@
 
 ## Recommended harness settings
 - Use `ORIG_WEATHER=2` (or 3) + `ORIG_RAIN_AMOUNT` (0.5-0.7 reaches 100 km/h on Imola; 1.0 did not reach 100 km/h in this run) rather than `ORIG_WEATHER_FILE=1`.
+
+## 2026-12-27 telemetry-match investigation
+
+- Audited the raw positive-control run 265 (`/tmp/open-gtr2/evidence/am_diff/original/run265/telem.csv`).
+  At the interpolated 100 km/h crossing (`t100=81.933 s`), all four `surf_*` values are `0.0`; across
+  the full 100→0 window, all **64** sampled rows likewise report all four wheel surface types as dry.
+  The setup still had `FRACE Weather=2`, rain amount `0.7`, ambient 20.0°C, track 20.6°C, and a
+  3.208 s stop. Therefore these surface-type fields do not expose the applied wetness in this
+  positive control; zero is not evidence that rain failed to apply.
+- The raw tread-zone temperature values at the 100 km/h sample are 294.2 on the original and 21.3
+  on the port dry control (`run760`). Their unit/offset relationship is not established, so they
+  cannot yet be used to match wetness across engines. The original and port track/ambient values
+  also came from different weather/time snapshots. Do not infer equivalent wetness from the input
+  rain sliders or from these current telemetry fields.
+- First attempt to repeat original wet runs (`am_diff.sh --engine original --mode brake --n 3
+  --start 900 --wet`, rain 0.7) reached the summary, but the old session-radio detector recognized
+  neither the observed checked center colors (`srgb(0,77,0)` / `srgb(0,105,0)`) nor the enabled
+  rows; no braking telemetry was produced. A detector adjustment was verified on run 910 to reach
+  the session setup, but it sampled mouse-hover colors and repeatedly toggled the final row. Run
+  920 moved farther through the setup, then remained for about five minutes in the 30-click
+  opponents loop. The active child was repeatedly running `xdotool mousemove --sync 810 700` at
+  the same point; this is consistent with `--sync` waiting for a movement notification that
+  cannot occur at an unchanged coordinate. The exact game/harness pair was stopped before any
+  measurement capture; no result is claimed.
+- The harness now moves the pointer away before reading session radio pixels and moves to the
+  opponents slider once before repeated clicks. `bash -n scripts/am_diff.sh` and a color-pattern
+  check passed. A complete original replicate has not yet validated these adjustments. Resume
+  with a single bounded wet run first; only collect a three-run batch after the visible session
+  marker, car identity, and telemetry capture all pass.
+
+**Current decision:** the existing positive control proves a port-side/ original-side wet slowdown,
+but no reliable cross-engine wetness match is available from the shared-map fields audited so far.
+Treat the mapping as unresolved. First repair and validate the original harness path, then seek a
+wheel/track observable that actually changes with applied wetness before interpreting a cross-engine
+wet-brake delta.
