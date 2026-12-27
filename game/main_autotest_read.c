@@ -491,6 +491,8 @@ static void autotest_read_drive_test_words(const char *text) {
     g_conehit = autotest_has_token(text, "conehit");
     g_carprobe = autotest_has_token(text, "carprobe");
     g_mixprobe = autotest_has_token(text, "mixprobe");
+    g_immfixture = autotest_has_token(text, "immfixture=zero") ? 1 :
+                   autotest_has_token(text, "immfixture=dry") ? 2 : 0;
     {
         const char *t = strstr(text, "immprobe=");
         int k = 0;

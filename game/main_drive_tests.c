@@ -457,6 +457,39 @@ int g_walldrive;
 int g_carprobe;
 char g_immprobe[64];
 int g_mixprobe;
+/* Test word "immfixture=zero|dry" (with walldrive): inject one controlled track-feeler contact whose terrain has
+   Dry=0 (classified as immovable) or Dry=1 (track control), then report the resulting per-kind impulse maxima. */
+int g_immfixture;
+static int g_immfixture_armed, g_immfixture_hit;
+static float g_immfixture_point[3], g_immfixture_normal[3];
+static TrackTerrain g_immfixture_terrain;
+
+static int immfixture_query(const float p[3], float rq, const float s[3], const float (*ends)[3], int n, PhysFeelerHit *hits) {
+    int i, mask = 0;
+    (void)p;
+    (void)rq;
+    if (!g_immfixture_armed) return 0;
+    for (i = 0; i < n; i++) {
+        float a = 0, b = 0;
+        int k;
+        for (k = 0; k < 3; k++) {
+            a += (s[k] - g_immfixture_point[k]) * g_immfixture_normal[k];
+            b += (ends[i][k] - g_immfixture_point[k]) * g_immfixture_normal[k];
+        }
+        if (a > 0.0f && b <= 0.0f) {
+            hits[i].t = a / (a - b);
+            memcpy(hits[i].n, g_immfixture_normal, sizeof(hits[i].n));
+            hits[i].terrain = &g_immfixture_terrain;
+            mask |= 1 << i;
+        }
+    }
+    if (mask) {
+        g_immfixture_hit = 1;
+        g_immfixture_armed = 0;
+        phys_set_track_query(track_feelers_game);
+    }
+    return mask;
+}
 /* Test word "wallthrottle=F" (with walldrive, the soft pieces' tests): the throttle held at F instead of 1 (a car that
    spins its wheels away at full throttle, as the F1 2000 in first gear). */
 float g_wallthrottle = 1.0f;
@@ -725,6 +758,34 @@ void walldrive_step(RaceInput *in) {
             log_line("carprobe: AI 0 has no live pose at t=4.0 s");
         }
     }
+    if (g_immfixture && t == 240) {
+        float pos[3], rot[9], forward[3], len;
+        char line[240];
+        phys_body(pos, rot, 0);
+        forward[0] = -rot[6];
+        forward[1] = 0.0f;
+        forward[2] = -rot[8];
+        len = sqrtf(forward[0] * forward[0] + forward[2] * forward[2]);
+        if (len > 0.001f) {
+            int k;
+            for (k = 0; k < 3; k++) {
+                forward[k] /= len;
+                g_immfixture_normal[k] = -forward[k];
+                g_immfixture_point[k] = pos[k] + 3.0f * forward[k];
+            }
+            memset(&g_immfixture_terrain, 0, sizeof(g_immfixture_terrain));
+            g_immfixture_terrain.dry = g_immfixture == 2 ? 1.0f : 0.0f;
+            g_immfixture_armed = 1;
+            g_immfixture_hit = 0;
+            phys_clear_impact_max();
+            phys_set_track_query(immfixture_query);
+            snprintf(line, sizeof(line), "immfixture: injected %s-dry plane 3 m ahead at t=%.2f s; waiting for feeler contact",
+                     g_immfixture == 2 ? "positive" : "zero", t / 60.0f);
+            log_line(line);
+        } else {
+            log_line("immfixture: car forward vector unavailable; fixture not armed");
+        }
+    }
     if (g_mixprobe && t == 330) {
         float car = phys_take_impact_max(PHYS_REC_CAR);
         float obj = phys_take_impact_max(PHYS_REC_OBJECT);
@@ -763,6 +824,21 @@ void walldrive_step(RaceInput *in) {
         char line[200];
         snprintf(line, sizeof(line), "mixprobe: phase=track-after-car t=%.2f car=%.0f object=%.0f track=%.0f immovable=%.0f N s",
                  t / 60.0f, car, obj, trk, imm);
+        log_line(line);
+    }
+    if (g_immfixture && t == 540) {
+        float track = phys_take_impact_max(PHYS_REC_TRACK);
+        float immovable = phys_take_impact_max(PHYS_REC_IMMOVABLE);
+        float age, impulse, pt[3];
+        char line[240];
+        if (g_immfixture_armed) {
+            g_immfixture_armed = 0;
+            phys_set_track_query(track_feelers_game);
+        }
+        phys_last_impact(&age, &impulse, pt);
+        snprintf(line, sizeof(line), "immfixture: hit=%d expected-kind=%d last-kind=%d last=%.0f N s age=%.2f s track-max=%.0f N s immovable-max=%.0f N s",
+                 g_immfixture_hit, g_immfixture == 2 ? PHYS_REC_TRACK : PHYS_REC_IMMOVABLE,
+                 phys_last_impact_kind(), impulse, age, track, immovable);
         log_line(line);
     }
     if (g_immprobe[0] && t >= (g_mixprobe ? 360 : 240) && t <= 720 && t % 15 == 0) {

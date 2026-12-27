@@ -101,5 +101,9 @@ zero-initializes TDF `[FEEDBACK]` records and only changes `dry` when it parses 
 Such a collision material would classify as `PHYS_REC_IMMOVABLE` in the residual predicate.
 This is source evidence about the port, not a live collision result or original-runtime parity.
 The installed GTR2 has no TDF, and a read-only scan of available RF1Vanilla location TDFs found no
-literal `Dry=0`. The existing `PhysTrackQuery` seam can provide a bounded fixture, but no fixture
-was run. Details and exact source path: `evidence/an2/ds_b8_follower_experiment_20261225.md` §28.
+literal `Dry=0`. A test-only `walldrive immfixture=zero` / `immfixture=dry` mode now injects one
+plane-feeler hit with zero-dry or positive-dry terrain, restores `track_feelers_game` after contact
+(or at the report deadline), and logs per-kind maxima. The Linux-hosted Windows-target build
+compiled the fixture; it has not run in a race, so neither contact nor kind classification is
+observed yet. It tests a controlled port path, not stock content or original-runtime parity.
+Details and exact source path: `evidence/an2/ds_b8_follower_experiment_20261225.md` §28.
