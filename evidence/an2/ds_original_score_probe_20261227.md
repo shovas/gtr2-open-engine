@@ -38,3 +38,19 @@ mission's T41, A1 Level 3, and positive-offset probes remain open.
 Raw launcher output and the menu capture are in machine-local
 `${TMPDIR:-/tmp}/open-gtr2/evidence/al_refenv/`; they are not acceptance evidence
 for scoring.
+
+## Second input-activation attempt (same date)
+
+- Repeated the attached launch and again obtained `VERDICT=MENU` (00:49:42 local).
+- Corrected xdotool invocation with `LD_LIBRARY_PATH="$XD/lib64"`. Mouse events
+  changed the visible selection to Driving School, so XTest input reached the
+  game. Repeating the click, pressing Return, and pressing Space did not produce
+  a confirmed submenu transition. The captured screen remained the main menu.
+- Stopped exact owned PID `2843527`; the attached launcher exited `rc=1` from
+  that intentional stop and `runtime_with_lock.sh` exited `rc=0` after releasing
+  the lock. No crash was observed.
+
+This narrows the problem from missing XTest delivery to menu activation/focus or
+control semantics. The next attempt should inspect the original control mapping
+and test a known clickable button/transition with a screenshot after each input;
+do not proceed into lesson scoring until the page transition is visibly proven.
