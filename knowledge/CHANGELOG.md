@@ -1,10 +1,10 @@
 # Knowledge Changelog
 
-## 2026-12-27 06:35:04 -0500
+## 2026-12-27 06:39:09 -0500
 
-- Extended the GTR2 shader-name scan: the L1 glass token is paired with `P123` in a contiguous
-  `.rdata` sequence of program IDs and L1 names. This supports a shader-table interpretation but
-  no code xref or material-level selection proof was found.
+- Corrected the GTR2 `.rdata` VA mapping and traced the code pair that maps P123 to the L1 glass
+  name. Three earlier alleged references were to an unrelated query diagnostic. The mapped name
+  still does not establish original Porsche material-path use or shader formula.
 
 ## 2026-12-27 06:33:42 -0500
 

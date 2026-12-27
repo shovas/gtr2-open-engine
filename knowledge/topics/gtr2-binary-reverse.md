@@ -172,16 +172,24 @@ copied into the repository. SHA-256 of the inspected file:
 | `L1CMAPADDALPHAREFLECTT0` | 1 at file offset `0x2AA350` | 0 | Token present in `.rdata` |
 | `L2CMAPSPECMAPADDGRAYSCALEREFLECTT0` | 0 | 0 | Exact token not found |
 
-The `.rdata` section starts at file offset `0x26A400`, VMA `0x66B000`. Therefore the L1
-string's link-time VA is `0x6AA950` and RVA is `0x2AA950` (ImageBase `0x400000`). At file
-offset `0x2AA348`, the immediately preceding NUL-delimited string is `P123`; nearby data is a
-contiguous sequence of `P###` identifiers interleaved with L1 shader names (`P124` /
-`L1CMAPLERPALPHAREFLECTT0`, `P123` / `L1CMAPADDALPHAREFLECTT0`, `P122` / `L1CMAPT0XT1`,
-etc.). This context is consistent with a shader-name/program table, stronger than an isolated
-token. The raw absolute-pointer search still found zero references to `0x6AA950`, so no code
-xref was established. **Interpretation:** the original binary likely recognizes the L1 name,
-but this scan does not prove that this material selects it or reveal its implementation
-formula. The absence of the exact L2 name suggests that name may be unknown to the original
-and fall back to L1, consistent with the documented §1.3 rule; this remains a hypothesis until
-code-xref or controlled runtime evidence. See the AO5 material report for the port's runtime
-selection and comparison boundary.
+The `.rdata` section starts at file offset `0x26A400`, VMA `0x66B000`. The section delta maps the
+L1 string to link-time VA `0x6AAF50` and RVA `0x2AAF50` (ImageBase `0x400000`); the preceding
+`P123` is at VA `0x6AAF48`. The earlier note's `0x6AA950`/`0x6AA94C` values were arithmetic errors
+off by `0x600`. At file offset `0x2AA348`, `P123` precedes the L1 name in a contiguous sequence
+of `P###` identifiers interleaved with L1 shader names (`P124` /
+`L1CMAPLERPALPHAREFLECTT0`, `P123` / `L1CMAPADDALPHAREFLECTT0`, `P122` /
+`L1CMAPT0XT1`, etc.).
+
+Corrected raw-pointer search found references to the pair at file offsets `0x1F8398` and
+`0x1F839D` (text VAs `0x5F8F98` and `0x5F8F9D`). At `0x5F8F97`, code loads the L1 string VA
+into ESI and P123 VA into EAX, then calls `0x5F8590`. The helper calls `0x63D0C9` with EAX and
+EDI; on a zero return, it copies the NUL-terminated string at ESI to the address in EDI and
+returns true. This supports a P123-to-L1-name mapping routine. The three earlier alleged P123
+refs (`0x1F2052`, `0x1F209E`, `0x1F2177`) actually load VA `0x6AA34C`, the unrelated diagnostic
+`No pending query for %s`; they were a false lead from the same address arithmetic error.
+
+**Boundary:** this establishes a code-level token/name mapping, not that the Porsche material
+path calls it, which renderer path wins, or the shader's formula. The absent exact L2 name and
+the documented §1.3 fallback rule do not prove the original active level. See the AO5 material
+report for the port's runtime selection and comparison boundary. No executable bytes or
+decompiled output were copied.

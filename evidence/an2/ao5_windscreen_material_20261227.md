@@ -144,26 +144,32 @@ alias or code change is justified from these sources. A clean-room follow-up
 needs either a controlled original/port glass scene with known active shader
 state or a separately documented derivation of the exact family behavior.
 
-### Original executable shader-name string scan (2026-12-27)
+### Original executable shader-name mapping evidence (2026-12-27)
 
 Read-only exact-byte search of the owned GTR2 1.1000 executable (SHA-256
 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`) found one
 ASCII occurrence of `L1CMAPADDALPHAREFLECTT0` at file offset `0x2AA350` and no
-ASCII or UTF-16LE occurrence of `L2CMAPSPECMAPADDGRAYSCALEREFLECTT0`. The string
-is in `.rdata` (file offset `0x26A400`, VMA `0x66B000`), so its link-time VA is
-`0x6AA950` (RVA `0x2AA950`, ImageBase `0x400000`). A raw little-endian absolute
-pointer search found no direct xref. This is evidence the original binary
-contains the L1 name token and lacks the exact L2 token; it does not prove the
-L1 string is reached by material-level selection or that the engine implements
-that shader. In combination with the documented fallback rule, L1 selection is
-a plausible original behavior, but remains unverified until a code xref or a
-controlled original runtime observation establishes it. The clean-room port
-must not copy binary output or infer the formula from the name alone.
+ASCII or UTF-16LE occurrence of `L2CMAPSPECMAPADDGRAYSCALEREFLECTT0`. The `.rdata`
+section maps file offset `0x26A400` to VMA `0x66B000`; applying that section
+delta gives the L1 string VA `0x6AAF50` (RVA `0x2AAF50`, ImageBase `0x400000`)
+and preceding `P123` VA `0x6AAF48`. The earlier note's `0x6AA950`/`0x6AA94C`
+addresses were arithmetic errors (off by `0x600`) and have been corrected.
 
-The L1 token is not isolated: it follows the NUL-terminated `P123` identifier
-at file offset `0x2AA348` within a contiguous `.rdata` sequence of `P###`
-identifiers interleaved with L1 shader names (`P124` /
-`L1CMAPLERPALPHAREFLECTT0`, `P123` / `L1CMAPADDALPHAREFLECTT0`, `P122` /
-`L1CMAPT0XT1`). This is consistent with an original shader-name/program table,
-but without a code xref or controlled selection observation the relationship
-and use remain inferred.
+The string pair is referenced in code at file offsets `0x1F8398` and `0x1F839D`
+(text VAs `0x5F8F98` and `0x5F8F9D`), in the same sequence of adjacent
+`P###`/shader-name pairs. At `0x5F8F97`, the code loads `0x6AAF50` into ESI and
+`0x6AAF48` into EAX, then calls `0x5F8590`. That helper passes EAX and EDI to
+`0x63D0C9`; when that routine returns zero, the helper copies the NUL-terminated
+string at ESI to the address in EDI and returns true. This is direct evidence
+that the pair participates in a token-to-name mapping routine. The three
+previously reported P123 references at file offsets `0x1F2052`, `0x1F209E`, and
+`0x1F2177` instead push `0x6AA34C`, which maps to the unrelated string `No
+pending query for %s`; they are not P123 references.
+
+This mapping supports recognition of P123 as `L1CMAPADDALPHAREFLECTT0` by that
+routine. The inspected call-site sequence alone does not establish whether the
+Porsche material path invokes it, which renderer implementation is selected, or
+the shader's pixel formula. The absent exact L2 token and documented fallback
+rule remain suggestive but do not prove the original material's active level.
+No shader alias or formula change is justified in the clean-room port from this
+evidence alone. No executable bytes or decompiled output were copied.
