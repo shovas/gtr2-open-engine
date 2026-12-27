@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:16:20 -0500
+
+- Replaced the pointer-only shader-watch check with a stable car-draw signature. The Imola run
+  matched the resolved glass program/level/stage/blend tuple in a car draw; because the signature
+  omits texture identity, exact material binding remains unconfirmed. The targeted run was
+  interrupted after recording this result; smoke criteria were pass, with no clean exit claimed.
+
 ## 2026-12-27 06:12:59 -0500
 
 - Added an opt-in shader watch and verified a one-car Imola Wine run. Porsche glass resolves to

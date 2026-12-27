@@ -105,20 +105,22 @@ alpha semantics based on the census alone.
 ### Runtime resolved-material probe (2026-12-27)
 
 Added an opt-in `OPEN_GTR2_SHADER_WATCH=WC_TEAM_WINDOWS_GL_A8` trace in
-`shader_resolve()`, plus a one-shot pointer-identity check in `shader_bind_lit()`.
-The release build linked, and a one-car Imola Wine run passed with no player
-crash or non-finite pose. Its shader log reported:
+`shader_resolve()`, plus a one-shot car-draw signature check in
+`shader_bind_lit()`. The release build linked. A one-car Imola Wine run emitted
+the resolved trace and this draw-signature line:
 
 ```text
 shaderwatch resolved: material=WC_TEAM_WINDOWS_GL_A8 requested=0 drawn=0 prog=0 t0=0 texture=PORSCHE_996GT3RS_WINDOWS.TGA blend=5/6
+shaderwatch draw-signature: car=1 prog=0 level=0 t0=0 blend=5/6 test=0
 ```
 
-This confirms the material resolves at L0 to stage 0 with the expected base
-texture and alpha blend during the run. The draw hook did not emit: the bind call
-receives a different `RMat` address, so pointer equality cannot establish whether
-the window geometry was drawn. This is a diagnostic limitation, not evidence the
-material was unused. The run's `track` summary reported 588 materials, 542
-textures, 12 programs, and zero program failures. Next match a stable resolved
-signature (including program, level, stage, and blend) in the bind path, gated by
-car draw state, and capture once more; avoid changing material semantics until
-the actual draw is identified.
+This establishes that a car draw used the same program/level/stage/blend signature
+as the resolved glass material. The signature is not unique by construction and
+does not carry the texture identity; it is strong candidate evidence, not proof
+that this exact material was bound. The smoke wrapper reported
+`pass=1 fail=0`, `player-crash=0`, and `nan-pose=0`, but the process was
+interrupted after the draw trace, so no clean end-of-run is claimed. Track summary:
+588 materials, 542 textures, 12 programs, zero program failures. Next add texture
+identity to the bind trace if a reliable handle-to-name lookup exists; otherwise
+keep the candidate limitation and inspect the windscreen region's material draw
+order. Do not change material semantics from this signature alone.

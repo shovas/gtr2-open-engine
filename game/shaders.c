@@ -80,8 +80,9 @@ static char g_shaders_dir[PATH_CAP];
 static char g_game_dir[PATH_CAP]; /* the game's folder (its working folder: a file name is read from it first) */
 static MasIndex g_core;     /* coreshaders.mas */
 static int g_core_open;
-static const RMat *g_shader_watch_mat;
 static int g_shader_watch_resolved, g_shader_watch_drawn;
+static int g_shader_watch_prog = -1, g_shader_watch_level = -1, g_shader_watch_stage = -1;
+static int g_shader_watch_src, g_shader_watch_dst;
 
 const ShDef *shader_def(const char *name) {
     int i;
@@ -1714,7 +1715,11 @@ void shader_resolve(const GmtMaterial *m, RMat *r) {
                      m->name, m->level, r->level, r->prog, t0,
                      t0 >= 0 && t0 < m->stage_count ? m->stages[t0].texture : "none", r->src, r->dst);
             shaders_log(line);
-            g_shader_watch_mat = r;
+            g_shader_watch_prog = r->prog;
+            g_shader_watch_level = r->level;
+            g_shader_watch_stage = t0;
+            g_shader_watch_src = r->src;
+            g_shader_watch_dst = r->dst;
             g_shader_watch_resolved = 1;
         }
     }
@@ -2209,9 +2214,11 @@ int shader_bind_lit(const RMat *r, const unsigned tex[RS_COUNT], const float tin
         shader_unbind();
         return 0;
     }
-    if (r == g_shader_watch_mat && !g_shader_watch_drawn) {
+    if (g_car_draw && g_shader_watch_resolved && !g_shader_watch_drawn && r->prog == g_shader_watch_prog &&
+        r->level == g_shader_watch_level && r->stage[RS_T0] == g_shader_watch_stage &&
+        r->src == g_shader_watch_src && r->dst == g_shader_watch_dst) {
         char line[192];
-        snprintf(line, sizeof(line), "shaderwatch draw: prog=%d level=%d t0=%d blend=%d/%d test=%d",
+        snprintf(line, sizeof(line), "shaderwatch draw-signature: car=1 prog=%d level=%d t0=%d blend=%d/%d test=%d",
                  prog, r->level, r->stage[RS_T0], r->src, r->dst, r->test);
         shaders_log(line);
         g_shader_watch_drawn = 1;
