@@ -250,6 +250,23 @@ PNG SHA-256 is `98583839fb2d5f10ff73c596744b896298b863db845727099a3cb4dc0415afb8
 The test-copy config was restored to `SHADERLEVEL=0`, the runtime lock was
 removed, and no GTR2 process remained.
 
+### Follow-up run with original trace preserved (2026-12-27)
+
+Run 403 was refused before launch because its scratch telemetry path already existed; no files
+were overwritten. Run 404 used the same visual-only recipe with the writable test copy's
+`Config.ini` changed byte-preservingly from `SHADERLEVEL=0` to `SHADERLEVEL=1` and restored by an
+exit trap. The Race monitor passed both session-name and enlarged-heading OCR, and the in-drive
+capture completed. No telemetry or physics verdict was collected. The preserved original
+`UserData/Log/trace.txt` has SHA-256
+`18032344a3ca989a3c4b846f8485d263b3bd713c8257afd274b5c022e202d7fe`; it contains no
+`SHADERLEVEL`/`ShaderLevel` marker. The frame SHA-256 is
+`50588f0e02d7f3df6338a98eae5bc57991154c5698b887c8c1808e6d0ccb6aa6`. This confirms the configured
+level-1 visual capture can be repeated with the session positively identified, but the log still
+does not expose the effective shader level. The key formatter found in the static trace is not
+emitted in this trace mode or this path. Raw screenshots, pose sidecar, launcher log and original
+trace are in `../open-gtr2-evidence/ao5_shaderlevel_20261227/original_run404/`. The config was
+read back as `SHADERLEVEL=0` after completion; the runtime lock was removed.
+
 ### Static Config.ini ShaderLevel trace (2026-12-27)
 
 Read-only disassembly found the key string at link address `0x66D26C` and a parser reference at
