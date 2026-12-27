@@ -132,7 +132,7 @@ typedef struct AutotestState {
                        ("crashtest=stack") calls without end (a stack overflow) */
     uintptr_t crashtest_at; /* that address, 0, kept in a variable so that the compiler leaves the write */
     int cam_row, cam_view, cam_wait, cam_cycle, cam_drive; /* "camrow=K", "camview=NAME", "camwait=S", "camcycle=S" of camhold; "camdrive=S" */
-    int cam_fix, cam_fixed; /* "camfix=tv|nose|swing|track": the player's camera set once in the car and kept (pictures) */
+    int cam_fix, cam_fixed; /* "camfix=N": 0 cockpit, 1 TV cockpit, 2 nose, 3 Swingman, 4 trackside; once and kept */
     int slow_time;          /* "slowtime" with camfix: the game's time at 0.12 (Ctrl+G) once in the car (pictures of motion) */
     int aiwear, aihit, aipart, aipit, ai_done;
     float ai_at;

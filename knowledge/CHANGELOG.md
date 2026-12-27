@@ -1,3 +1,7 @@
+## 2026-12-27 17:21:04 -0500
+
+- Recorded successful exact-material alpha-diagnostic program selection at the Porsche cockpit bind; paired output did not expose a distinct visible grayscale region, so per-fragment alpha and original GTR2 parity remain unresolved.
+
 ## 2026-12-27 17:09:00 -0500
 
 - Checked the candidate GTTF f32 at record offset +20 directly: it is finite and strictly increasing across 1,923 Imola and 860 Anderstorp frames. Recorded it as a supported time-field hypothesis, not proven semantics.
@@ -1467,3 +1471,6 @@
 
 - Corrected the B2 Race Weekend row detector from controlled before/after center pixels and added a fail-closed post-check. Invalidated seeded Weather=4 and Weather=0 assumptions with live monitor/readback: the mode-4 dry-seed run still showed Wet, while the local rainy mode-0 file was rewritten to Conditions=0 and showed Dry/Sunny. Compared original Weather=2 Wet (spec-backed 0.40) to port Weather=2 + `wcond=.82` (runtime 0.400): port runs437/438 averaged 2.938 s at 19.5/20.4 °C versus original wet runs265/419/421 at 3.207 s and 20.0/20.6 °C. Port same-mode dry run439 read zero wetness and stopped in 2.713 s at 19.5/21.4 °C. The original dry and direct original wetness readback remain open; updated mission, B2 evidence, telemetry/menu topics and weather-forcing memory.
 - Extended the B2 start-time-key search across all installed GTR2 `.exe` and `.dll` files; no exact ASCII key literals were found. This narrows but does not resolve the serialized PLR reader contract.
+## 2026-12-27 17:34:11 -0500
+
+- Completed the focused AO5 port-side alpha diagnostic view: a controlled Swingman pair now shows a visible grayscale change on the Porsche rear-window material, with exact shader bind and camera logs. Distinguished the visual diagnostic from raw alpha readback and original-engine parity; documented the `camfix=0` test-word trap, corrected the `camfix=3 camfixnow` route, and fixed the camera-index comments in the autotest help. Updated mission and AO5 evidence reports.

@@ -52,8 +52,9 @@
    player's car for the run, among the series' cars; the profile and the career keep their own); with "camhold":
    "camwait=S" (seconds in the car before the monitor, 30 without; the race only starts while the player sits in it),
    "camrow=K" (the standings' row watched), "camview=cockpit|tv|nose|swing|track", "camcycle=S" (those views in turn);
-   "camdrive=S" (the player stays in the car, its own cameras in turn: the views at the screen's size); "camfix=tv|nose|
-   swing|track" (that camera of the player's once in the car, kept: pictures; with "slowtime" the game's time at 0.12, as
+   "camdrive=S" (the player stays in the car, its own cameras in turn: the views at the screen's size); "camfix=0|1|2|3|4"
+   (0 cockpit, 1 TV cockpit, 2 nose, 3 Swingman, 4 trackside; that camera of the player's once in the car, kept: pictures;
+   with "camfixnow" set it as soon as the player is in the car); with "slowtime" the game's time at 0.12, as
    Ctrl+G); "occl=N" (the
    port's occlusion culling, occl.h: 0 off, else on with the tests of sum N).
    Without the file nothing changes. */

@@ -27,3 +27,5 @@ run two instances.
   race-weekend flow ignores or rewrites them (hypothesis: rewritten at save, unconfirmed). The
   port has `--wcond` (autotest `wcond=`). Original wet arms need the UI's conditions page or
   another mechanism; see `evidence/an2/wet_brake_clean_protocol_20261222.md`.
+
+2026-12-27 (tested): The current port autotest reader parses `camfix=` with `atoi()` (`game/main_autotest_read.c`); use numeric IDs 0 Cockpit, 1 TV Cockpit, 2 Nose, 3 Swingman, 4 Trackside. `camfix=0` holds Cockpit even if a temporary `default.cam` contains Swingman settings. For a prompt outside view before green, `camfix=3 camfixnow` selected Swingman in logs at session clock 4.02 s. Exact evidence and alpha-pair details: `evidence/an2/blocker_report_20261227_ao5_alpha_runtime.md`.

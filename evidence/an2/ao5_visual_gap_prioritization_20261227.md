@@ -54,11 +54,16 @@ and GFX StageState now map this material's groups as 0–2 (L0), 3–6 (L1), and
 7–9 (L2), with L2 types matching diffuse/specular/cube samplers. The port
 previously ignored those ranges and did not load the root GTR2 `gfx.gtr` core
 shader archive. A guarded source patch now decodes complete contiguous ranges
-and adds the root-archive fallback; this patch is not built or runtime-verified.
-Use the observed glass material as a fixture and do not generalize beyond the
-inspected corpus. Then instrument one isolated port glass draw to record
-resolved material, selected level, texture alpha, output alpha and blend state;
-pair it with a fresh original run using the same car, pose and configured
+and adds the root-archive fallback; it compiles and the exact cockpit mesh loads
+through the runtime parser. In the 62-degree diagnostic run, shader watch
+reported the material's selected L0/stage-0 program and exact base texture, but
+did not show L1/L2 binding or the shader's fragment output. Use the observed
+glass material as a fixture and do not generalize beyond the inspected corpus.
+The initial cockpit control/diagnostic screenshot did not expose a clear
+changed region; the corrected Swingman pair below now demonstrates a visible
+grayscale region on the target rear window. A known-linear target or direct
+readback would still be needed to interpret precise numerical alpha. Pair the
+port evidence with a fresh original run using the same car, pose and configured
 graphics level, retaining the run sidecar. If the original branch/output still
 cannot be observed, report that exact limitation rather than applying a guessed
 shader or alpha change. Existing shader and render-path analysis is in
@@ -102,18 +107,35 @@ same pipeline factors now select the diagnostic RGB fully and suppress the
 destination RGB. The blend-factor configuration is retained, but its effective
 behavior is intentionally changed. This can visualize the shader's surviving
 fragment alpha, but must not be described as preserving normal glass blending
-or as evidence about the original executable's output. The diagnostic code
-has not been built or run; first confirm the exact draw/program selection and
-that normal rendering is unchanged when the variable is absent, then either
-use it explicitly as an invasive pre-blend view or adjust the diagnostic
-pipeline/output contract so the captured quantity is unambiguous.
+or as evidence about the original executable's output. The initial 62-degree
+Imola cockpit pair confirmed a distinct diagnostic program (`prog=5` versus
+control `prog=4`) and the exact material bind but showed no distinct grayscale
+region (normalized RMSE 0.00484; about 0.146% of pixels changed). A temporary
+Swingman-camera attempt using `camfix=0` also stayed in Cockpit; the reader uses
+`atoi()`, so zero means Cockpit. Those captures are excluded from exterior
+analysis.
+
+A corrected paired run used `camfix=3 camfixnow`; both camera logs report
+`Swingman` at session clock 4.02–4.05 s. Shader watch reports program 4 for the
+control and 5 for the diagnostic, with the same exact bind: material
+`WC_TEAM_WINDOWS_GL_A8`, level 0/stage 0, `PORSCHE_996GT3RS_WINDOWS.TGA`,
+blend 5/6, alpha test off. Both runs had zero failed programs. The rear-window
+region is visibly gray only in the diagnostic capture. Full-frame normalized
+RMSE is 0.02911 and AE 0.0188163 (about 1.88% of pixels); for the 220x78 crop
+at offset (530,470), normalized RMSE is 0.175955 and AE 0.123202 (about 12.32%
+of pixels). This confirms visible output from the named port diagnostic on the
+target draw, not a raw GPU alpha readback or original-GTR2 behavior. Do not
+infer parity from this diagnostic. The exterior pair and logs are preserved in
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ao5_alpha_diag_swingman_corrected_pair_20261227/`.
 
 
-## Compile result (2026-12-27)
+## Compile and port runtime result (2026-12-27)
 
 Built with `scripts/build_pc_linux.sh --mode debug --jobs 4`. CMake compiled the
 Vulkan source and linked `dist/rfpc-debug/rfpc.exe`; 300 build steps completed.
-This is a compile result only: no runtime scene or alpha diagnostic was launched.
 The script emitted a separate provenance warning that existing
 `dist/rfpc/rfpc.exe` came from `dac43d1` while HEAD was `790d66b`; that
-pre-existing release output was not the debug target and was not modified.
+pre-existing release output was not the debug target and was not modified. The
+runtime pair, including the temporary 62-degree camera fixture and exact
+`shaderwatch` fields, is documented in
+[`blocker_report_20261227_ao5_alpha_runtime.md`](blocker_report_20261227_ao5_alpha_runtime.md).

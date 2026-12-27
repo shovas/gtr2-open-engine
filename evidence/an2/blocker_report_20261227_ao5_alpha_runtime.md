@@ -1,73 +1,110 @@
-# AO5 alpha diagnostic runtime blocker (2026-12-27)
+# AO5 alpha diagnostic runtime status (2026-12-27)
 
 ## Status
 
-**PARTIAL — code compiled; runtime behavior unverified.** This is not a native
-Windows blocker and not evidence of a renderer defect.
+**PARTIAL — the port diagnostic compiles, binds, and produces a visible change
+over the target rear-window region; numerical per-fragment readback and the
+original active glass branch remain unverified.** This is not a native Windows
+blocker and not evidence of a renderer defect.
 
-## Work completed
+## Source behavior
 
-- Added opt-in `OPEN_GTR2_ALPHA_DIAG=<material>` with a distinct program cache
-  key. The Vulkan fragment emitter displays the selected material's post-shader
-  alpha as grayscale; because diagnostic output alpha is 1.0, its normal blend
-  factors do not describe normal glass compositing.
-- Built with `scripts/build_pc_linux.sh --mode debug --jobs 4`; 300 steps
-  completed and linked `dist/rfpc-debug/rfpc.exe`.
-- Host capture inventory found no RenderDoc, apitrace or API-dump layer. The
-  discrete NVIDIA GPU/driver is present, so this is not a software-renderer
-  limitation.
+`OPEN_GTR2_ALPHA_DIAG=<material>` is off by default. For a case-insensitive
+exact material-name match, `shader_resolve()` sets a distinct field in the
+whole program key. The Vulkan emitter replaces final output with
+`vec4(vec3(o.a), 1.0)` after shader evaluation, fog/tint, and alpha-test
+discard. The grayscale represents surviving pre-blend alpha; output alpha 1.0
+changes the effective result of the material's configured `(5,6)` blend
+factors (`SRC_ALPHA` / `INV_SRC_ALPHA`). It does not preserve normal glass
+compositing.
 
-## Source-level scope review (2026-12-27)
+## Runtime result (2026-12-27)
 
-Re-read the implementation on the current tree (`game/shaders.c`,
-`game/gfx.h`, and `platforms/pc/src/vulkan/vk_prog_glsl.c`):
+Two bounded Imola captures used the same `putpose`, 62-degree cockpit camera,
+fixed weather seed `0x113493A4`, and `shotat=4`: one without the diagnostic and
+one with `OPEN_GTR2_ALPHA_DIAG=WC_TEAM_WINDOWS_GL_A8`. The temporary
+`default.cam` was derived from the writable test copy's `defviews.cam`; it was
+removed after both runs and the car directory's original mode 555 was restored.
+The owned source install was not modified.
 
-- `key_family()` zeroes the entire program key before fields are set. In
-  `shader_resolve()`, `diagnostic_alpha` is set only when the environment value
-  is nonempty and case-insensitively equals `m->name`.
-- `program_for()` compares the whole `GfxProgDesc` key with `memcmp()`, so the
-  diagnostic variant cannot alias the ordinary program key. With the variable
-  unset, that field remains zero and the ordinary key is requested.
-- `fragment_glsl()` emits `outColor = vec4(vec3(o.a), 1.0)` only for the
-  diagnostic key. The override follows shader evaluation, color clamp/HDR
-  handling, fog, tint, and alpha-test discard. Discarded fragments remain
-  discarded; surviving fragments show the resulting `o.a` as grayscale.
-- The output alpha of 1.0 makes this an invasive visualization for a blended
-  material: it does not preserve the original destination contribution. This
-  remains a pre-blend value display, not the normal composited glass result.
+Both runs exited 0. The normal program resolved as `prog=4`; the diagnostic
+resolved as `prog=5`. Both exact-bind records show
+`WC_TEAM_WINDOWS_GL_A8`, material index 3, selected level 0, stage 0,
+`PORSCHE_996GT3RS_WINDOWS.TGA`, blend 5/6, alpha test off. Both had 0 failed
+programs; the diagnostic run made 8 programs that were absent from its cache.
+Renderer: NVIDIA GeForce GTX 1060, Vulkan 1.4.312, driver 580.196.11.
 
-This is source inspection only. It does not confirm that a runtime material
-bind reaches the expected key, that the Vulkan program compiles on this path,
-or that only the intended draw changes in a capture. The original executable's
-active glass branch is also still not read back.
+The cockpit-pair screenshots are 1280x1024. ImageMagick reports normalized RMSE
+0.00484 and absolute-error metric 1,915 pixels (about 0.146%). Visual review
+does not reveal a clearly isolated grayscale region attributable to the
+diagnostic. The runs establish exact program selection and material binding,
+but not that visible fragments of this material were changed in the captured
+frame or what their output alpha was. These images are not original-GTR2 parity
+evidence.
 
-## Packaged original shader evidence (2026-12-27)
+A follow-up pair first attempted to use a temporary Swingman `default.cam`
+fixture, but both runtime camera logs remained `Cockpit`, FOV 45 degrees.
+Inspection found that the current test-word reader parses `camfix=` with
+`atoi()`; `camfix=0` explicitly holds Cockpit regardless of the camera file.
+Those captures are excluded. The fixture was removed and the test-copy
+directory mode was restored.
 
-A later read-only inventory found that the owned install's root `gfx.gtr`
-contains the exact L1/L2 Porsche glass definitions and their PS11/PS20 text
-assets. The archive-backed formula review is recorded in
-[`ao5_gfx_archive_shader_20261227.md`](ao5_gfx_archive_shader_20261227.md).
-This corrects the loose-file-only conclusion that the original shader source
-was unavailable. It establishes the source-level family behavior, but does not
-verify original runtime selection, port diagnostic output, stage/sampler
-mapping, or visual parity.
+The corrected exterior pair used the same Imola pose, car, weather seed and
+`shotat=4`, with `camfix=3 camfixnow`; both runtime logs confirm `Swingman` at
+session clock 4.02–4.05 s. Both exited 0. Shader watch resolved the normal
+material to program 4 and the diagnostic to program 5. Both exact-bind records
+show material `WC_TEAM_WINDOWS_GL_A8`, index 3, level 0, stage 0,
+`PORSCHE_996GT3RS_WINDOWS.TGA`, blend 5/6, alpha test off. Track summaries show
+16 and 17 programs respectively, with zero failures in both runs.
 
-## Remaining blocker
+In the paired 1280x1024 frames, the diagnostic makes the centered rear-window
+region visibly gray while the control retains its normal dark appearance. Full
+frame normalized RMSE is 0.02911 and ImageMagick AE is 0.0187955 (about 1.88%
+of pixels). On a 220x78 crop at offset (530,470), normalized RMSE is 0.176058
+and AE is 0.123239 (about 12.32% of pixels). This verifies a visible output
+change in the target draw and demonstrates the diagnostic's post-shader alpha
+surrogate on visible fragments. The JPEG and crop metrics are not a numerical
+GPU readback of alpha and do not establish original-GTR2 behavior or parity.
+The temporary fixtures were removed and the test-copy directory mode restored.
 
-The archive-backed stage/sampler contract is statically mapped for the
-inspected cockpit glass material. A guarded source implementation now decodes
-its contiguous level ranges in `gmt2_read_materials()` and loads root GTR2
-`gfx.gtr` if `coreshaders.mas` is missing. This code has not been built or
-runtime-verified. The runtime evidence step is to launch the port with
-`OPEN_GTR2_ALPHA_DIAG=WC_TEAM_WINDOWS_GL_A8` at the fixed Imola pose, capture
-its output and confirm only the named material is affected. No Wine launch or
-visual result was produced. Even a successful port capture would not establish
-parity because the original active glass branch remains unobserved.
+Run integrity: an exploratory pair invoked the lock wrapper from the debug
+folder and therefore did not use the repository's shared lock; it is not the
+cited result. A subsequent repository-root wrapper invocation had a shell
+quoting error that launched a menu without the intended autotest file; that
+process was stopped, its generated 163 MiB run folder was removed, and no data
+from it is used. The cited control/diagnostic pair was rerun with the wrapper
+from repository root holding `docs/locks/runtime.lock` across both runs; both
+races exited 0 and the wrapper removed the lock on exit.
 
-## Planner action
+Pair output remains under
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ao5_alpha_diag_62_pair_20261227/`.
+`control.jpg` SHA-256 is
+`92791639459aad9da38d3fd6aecd2d32d20763e9d2daebd995ec13c150bbf329`;
+`diagnostic.jpg` SHA-256 is
+`5177ae8d7c3ec001042112e68d628d2ff29a7da4fa21e1558b6768481ec280d4`.
 
-Resume with an explicitly authorized runtime verification of the diagnostic,
-recording selected level, texture/stage, alpha-test state and pre-blend
-interpretation. Do not change renderer behavior based on this diagnostic until
-the original active glass branch is independently established. Full context is
-in [`ao5_visual_gap_prioritization_20261227.md`](ao5_visual_gap_prioritization_20261227.md).
+## Initial runtime setup failure and correction
+
+The first ad-hoc debug staging directory lacked six transitive glslang/SPIR-V
+DLLs. Wine returned `ERROR_MOD_NOT_FOUND 126` while the `glslang.dll` file
+itself was present. Copying the dependencies already present in `dist/rfpc/`
+to the local debug staging allowed the diagnostic program to compile. This was
+a local staging issue; no build-script change was made.
+
+## Preserved output
+
+The successful exterior pair and compact logs remain under
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ao5_alpha_diag_swingman_corrected_pair_20261227/`.
+`control.jpg` SHA-256 is
+`a4eca2c22723a2f6678f4d83e0d8e927d174378367eb65e6db4247ab880f7f0d`;
+`diagnostic.jpg` SHA-256 is
+`95177d6a97d13a1e94aa53e6d76eb222b2e3d2ed5c1d9c8dd3a03d4223810c3e`.
+
+## Remaining work
+
+The focused port draw now visibly responds to the diagnostic; raw per-fragment
+readback and the original active glass branch remain unobserved. Use a distinct,
+evidence-backed route to inspect the original branch before claiming parity or
+changing normal renderer behavior. Full context is in
+[`ao5_visual_gap_prioritization_20261227.md`](ao5_visual_gap_prioritization_20261227.md)
+and [`ao5_gfx_archive_shader_20261227.md`](ao5_gfx_archive_shader_20261227.md).
