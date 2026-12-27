@@ -64,6 +64,36 @@ Read-only static trace of the owned `GTR2.exe` (PE32, ImageBase `0x400000`; sect
 - A second reference to the key at `0x5FA988` calls `0x5D9A20`; this separate path is not yet
   identified and should not be conflated with the parser above.
 
+## Driving School timing verdict path (B8, 2026-12-27)
+
+Read-only source trace of the owned GTR2 1.1000 reference decompilation (`/home/agentshare/gtr2.1`;
+no code or decompiler output copied here) narrowed the original scoring question:
+
+- `M_DrivingSchool_LoadGhostFile` at `0x2D160` reads `LineTimeTolerance` into object offset
+  `+0x24` and `GhostRelativeTime` into `+0x1A8` (source lines 84–90).
+- `M_DrivingSchool_StartLesson` at `0x2DEA0` resets result field `+0x403` to zero, loads the
+  ghost replay with a start-time argument derived from `+0x1A8` (source lines 42 and 95–101), and
+  initializes the lesson. This is evidence that the offset also participates in replay setup.
+- `M_DrivingSchool_ProcessFrame` at `0x2E2A0` computes a line-time difference into `+0x1E8`.
+  When `+0x1A8 == 0`, it adds tolerance `+0x24`; otherwise it subtracts `+0x1A8`. It clamps a
+  negative adjusted value to zero (lines 106–121). On the completion path, the adjusted value is
+  compared first to zero (result field `+0x403 = 2`), then to tolerance (result `3`), otherwise
+  result `4` (lines 217–278). A separate early outcome writes `7` (line 140).
+
+This is direct static evidence that the original uses different timing arithmetic for zero and
+nonzero `GhostRelativeTime`, and that the three timing branches use distinct result codes. It does
+**not** by itself identify the sign convention of the line-time difference, map result codes to
+visible Gold/Pass/Fail labels or persisted grades, or establish boundary behavior after float and
+replay sampling. The code therefore narrows but does not replace the planned original-runtime
+matrix. In particular, do not infer the visible grade from `2/3/4` or change the port classifier
+from this trace alone. Next correlate the source branch to visible/stored outcomes using the
+original runtime after a materially different, evidence-backed navigation route is found.
+
+**Consumer search limit:** a source-tree search for `mbr_0x403` found writes in StartLesson and
+ProcessFrame but no additional named-field reads in the available C source. This does not exclude
+unnamed or aliased accesses and did not map internal result codes to persisted lesson grades; the
+bounded search is recorded in `evidence/an2/ds_b8_original_score_static_trace_20261227.md`.
+
 **Correction:** the prior evidence note called this a parse/store/log path; the formatter's
 neighboring config-field writes make that label unsupported. The static trace establishes a
 parse/store path and a config-text formatting path. Cross-checking the existing RE spec adds the

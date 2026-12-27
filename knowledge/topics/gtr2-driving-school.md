@@ -113,3 +113,14 @@ The port logged NVIDIA GeForce GTX 1060, Vulkan 1.4.312, driver 580.196.11; sepa
 startup messages guessed llvmpipe, but the game selected and logged Vulkan/NVIDIA. Local run output
 is under `${TMPDIR:-/tmp}/open-gtr2/immfixture-run/`.
 Details and exact source path: `evidence/an2/ds_b8_follower_experiment_20261225.md` §28.
+
+## Original score branch trace (2026-12-27)
+
+Read-only inspection of original GTR2's local reference decompilation shows that the lesson loader
+reads both `LineTimeTolerance` and `GhostRelativeTime`; lesson start uses the latter in replay
+setup; and the frame processor applies different arithmetic for zero and nonzero relative-time
+before choosing internal result codes `2`, `3`, or `4`. This is direct binary-behavior evidence,
+but it does not establish the sign convention or the visible/persisted grade mapping. The 142/142
+description-derived formulas remain hypotheses pending original runtime results. Do not change
+`ds_classify_attempt()` based on the source trace alone. Details: `knowledge/topics/gtr2-binary-reverse.md`
+§Driving School timing verdict path and `evidence/an2/ds_b8_original_score_static_trace_20261227.md`.
