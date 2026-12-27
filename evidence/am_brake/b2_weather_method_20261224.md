@@ -382,3 +382,11 @@ readback alternative: `game/rf_shared.h` exposes elapsed/session time (`currentE
 `endET`, `lapStartET`) and ambient/track temperatures, but no track time-of-day
 field. The plugin reader therefore cannot directly prove whether a PLR start
 clock was applied. This is a schema fact, not a runtime capture result.
+
+A final read-only text/config inventory searched 703 installed `.plr`, `.ini`,
+`.txt`, and `.cfg` files for the four exact session start-time names. No match
+was returned. Together with the PE ASCII/UTF-16 scans, this rules out those
+literal names in the straightforward installed executable, DLL, profile and
+text-config locations. It does not rule out encoded packed data or a generic
+reader whose key is synthesized; no additional direct profile insertion is
+justified.

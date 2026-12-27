@@ -17,9 +17,7 @@ is not complete; the following decisions remain open and require new evidence.
    independently unobserved.
 2. **B2 PLR start-time setting — unresolved.** Three direct PLR forms were
    removed on save. An ASCII search of all installed PE executables and DLLs
-   found no ASCII or UTF-16LE/BE literal session start-time keys in 17 installed PE files; nearby `RaceStart` strings are
-   grouped with dedicated-server/session/lobby names and are not a demonstrated
-   PLR reader. Resume only with a traced generic key-registration/dataflow path
+   found no ASCII or UTF-16LE/BE literal session start-time keys in 17 installed PE files, and no key strings in 703 installed PLR/INI/TXT/CFG files; nearby `RaceStart` strings are grouped with dedicated-server/session/lobby names and are not a demonstrated PLR reader. Resume only with a traced generic key-registration/dataflow path
    or an authorized runtime time-of-day readback. Existing shared telemetry exposes elapsed time and temperatures, not track time-of-day (`game/rf_shared.h`), so it is not that readback. Do not repeat direct PLR insertion.
 3. **B8 original Driving School score matrix — blocked.** The original menu
    page activation path remains unresolved. The mission requires new
