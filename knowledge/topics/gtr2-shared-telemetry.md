@@ -30,6 +30,24 @@ install see, so it is what our port must emit. Layout facts were taken from the 
 interface (headers/spec, not code); no GPL code was copied — flag for **AQ1** (a factual
 layout in an MPL-2.0 tree; attribution in the header).
 
+### Position origin used by the port
+
+The top-level `rfShared.pos` and player `rfVehicleInfo.pos` written by `game/rfmap.c`
+come from `phys_vel_point_world()` and represent the player physics CG. They are not
+the front AIW reference point used by `phys_place_aiw()` / `race_test_put()`. A fixture
+that accepts shared-map XYZ therefore needs to convert CG to the AIW point before
+placement. The `putpose` test word now does so through `race_test_put_cg()` and
+`phys_place_aiw_cg()`. `tools/telemread.c` derives the original heading as
+`atan2(-oriZ.x, -oriZ.z)`. The port placement matrix gives that same expression as
+`180 degrees - placement_yaw` (wrapped), so the original run-300 `168.91 degrees`
+sample maps to port placement yaw `11.09 degrees` (`0.193557` rad). The Imola
+capture used `0.193560` rad, within the displayed telemetry precision, and rendered
+the pit wall, grandstand, and garage opening seen in the paired original pit-out
+frame. This supports both the position-origin and yaw conversions. The original
+active cockpit camera record is still unknown, so cockpit pixel/material comparison
+remains unvalidated. Detailed capture and image hash:
+[`evidence/an2/ao5_camera_pose_probe_20261227.md`](../../evidence/an2/ao5_camera_pose_probe_20261227.md).
+
 ### v2 `rfShared` field order (offsets, pack(1))
 
 `deltaTime@0 f32 · lapNumber@4 i32 · lapStartET@8 f32 · vehicleName@12 char[64] ·

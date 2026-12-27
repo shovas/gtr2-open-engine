@@ -147,7 +147,7 @@ void putwp_step(void) {
 }
 
 /* Test word "putpose=X,Y,Z,YAW_RAD[,T]" (port tool): at T s of the session clock (2 without),
-   put the player's car standing at the explicit world position and heading. This is for matched
+   put the player's car standing at the shared-map CG position and heading. This is for matched
    capture setups where a waypoint is not the target pose; yaw uses race_test_put's radians. */
 int g_putpose;
 float g_putpose_at[4];
@@ -157,7 +157,7 @@ void putpose_step(void) {
     char line[200];
     if (!g_putpose || done || !race_driving() || race_clock() < (double)g_putpose_t) return;
     done = 1;
-    race_test_put(g_putpose_at, g_putpose_at[3]);
+    race_test_put_cg(g_putpose_at, g_putpose_at[3]);
     snprintf(line, sizeof(line), "putpose: t %.2f position (%.3f %.3f %.3f) yaw %.6f rad",
              race_clock(), g_putpose_at[0], g_putpose_at[1], g_putpose_at[2], g_putpose_at[3]);
     log_line(line);

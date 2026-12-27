@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:57:55 -0500
+
+- Corrected `putpose` placement semantics: original telemetry supplies the player's CG, while
+  `race_test_put()` accepts AIW point R. Added a conversion helper and generated resimulation
+  symbol mapping. The same-CG Imola capture now aligns pit wall, grandstand, and garage-opening
+  landmarks with original run 300. Source math maps the telemetry's 168.91-degree heading to
+  port yaw 0.193557 rad, matching the capture argument within telemetry precision. The active
+  original cockpit camera and material parity remain unproven.
+
 ## 2026-12-27 05:52:24 -0500
 
 - Added `putpose=X,Y,Z,YAW_RAD[,T]` to the port autotest harness for exact capture placement.

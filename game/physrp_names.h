@@ -485,6 +485,7 @@
 #define phys_pit_value rp_phys_pit_value
 #define phys_place rp_phys_place
 #define phys_place_aiw rp_phys_place_aiw
+#define phys_place_aiw_cg rp_phys_place_aiw_cg
 #define phys_place_offset rp_phys_place_offset
 #define phys_player_ai rp_phys_player_ai
 #define phys_player_ai_session rp_phys_player_ai_session

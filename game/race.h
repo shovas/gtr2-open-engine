@@ -659,6 +659,7 @@ void race_test_grid_put(int slot);
 /* Test word "putwp" (main.c): the player's car put standing at pos with the heading yaw (its point R there), whatever
    the session. */
 void race_test_put(const float pos[3], float yaw);
+void race_test_put_cg(const float pos[3], float yaw);
 /* Test word "mppitswap=T" (port tool, main.c): the pit menu's DRIVER line set to the car's driver n (its option). */
 void race_test_pit_driver(int n);
 int race_test_pit_probe(RacePitProbe *p);

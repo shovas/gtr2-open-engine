@@ -109,18 +109,36 @@ regions. Do not change renderer or material behavior from these captures alone.
 ### Exact-pose placement hook (2026-12-27)
 
 Added test word `putpose=X,Y,Z,YAW_RAD[,T]`, implemented through the existing
-`race_test_put()` placement path. A short port run on Imola placed the car at
-`(-240.630,-27.330,424.820)` at 1.50 s. Two candidate headings, 0.193560 rad
-and 3.335150 rad, were tested; both rendered garage-interior views, while the
-original run 300 frame at the same telemetry XYZ shows the pit-out lane. The
-screenshots are preserved as
+placement path. The first implementation passed the requested XYZ directly to
+`race_test_put()`, which interprets that position as AIW point R at the body
+front. Source tracing then established that the original shared telemetry's
+XYZ is the player's CG (`rfmap.c` calls `phys_vel_point_world()`), not point R.
+Added `phys_place_aiw_cg()` to convert the requested CG into the AIW reference
+using the loaded car's local CG and front reference. Two earlier direct-AIW
+candidate headings, 0.193560 and 3.335150 rad, rendered different garage views;
+those are preserved as
 `../open-gtr2-evidence/ao5_camera_pose_20261227/port_pose_tests/yaw_0.19356.jpg`
-and `yaw_3.33515.jpg`. Thus the explicit placement path works, but the yaw
-conversion and/or original-to-port position convention is not yet matched.
-Do not interpret the remaining image differences as material defects.
+and `yaw_3.33515.jpg` as superseded pose trials.
 
-The release cross-build completed and linked `dist/rfpc/rfpc.exe`. Quick CI
-preflight's other checks passed, but `code_quality --check` remains red on the
-single existing 161-line `load_mesh` function in `game/track.c`; after moving
-the new parser block to a helper, no new long function remains. No production
-renderer or simulation behavior was changed.
+With CG conversion, a port Imola run placed the car at
+`(-240.630,-27.330,424.820)` at 1.50 s with yaw `0.193560` rad. This is the
+telemetry-derived placement yaw: `telemread` computes original heading as
+`atan2(-oriZ.x, -oriZ.z)`, while the port's placement matrix makes that value
+`180° - placement_yaw` (wrapped to the signed range). The paired original sample
+is `168.91°`, which maps to `11.09° = 0.193557` rad, matching the supplied value
+within the telemetry's displayed precision. The frame shows
+the same pit wall, grandstand, and garage opening as the original run 300
+pit-out frame. It is preserved as
+`../open-gtr2-evidence/ao5_camera_pose_20261227/port_pose_tests/shared_cg_yaw_0.19356.jpg`
+(SHA-256 `d07cc0ed6a6d8431cca04b01fe0dd240bf08bd66322b5d30c556950a7f20a796`).
+This supports the CG-to-AIW position conversion and the telemetry-to-placement
+yaw conversion, providing a same-track pose-matched scene view. It does not prove
+which original cockpit camera record was active; remaining cockpit brightness and
+material differences are not yet isolated from camera state.
+
+The release cross-build passed after adding the new physics helper to generated
+`physrp_names.h` mappings. Quick CI preflight's other checks passed, but
+`code_quality --check` remains red on the single existing 161-line `load_mesh`
+function in `game/track.c`; the new parser block was split into a helper and
+adds no long function. This change affects test-only placement, not simulation
+or renderer behavior.

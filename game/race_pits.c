@@ -614,6 +614,16 @@ void race_test_put(const float pos[3], float yaw) {
     phys_engine_start(1);
 }
 
+/* Test placement with the shared telemetry's CG position rather than the AIW point R used by race_test_put. */
+void race_test_put_cg(const float pos[3], float yaw) {
+    if (!g_active || !g_driving) return;
+    phys_place_aiw_cg(pos, yaw, spin_front_z(0));
+    phys_halt();
+    refresh_pose();
+    g_eye_valid = 0;
+    phys_engine_start(1);
+}
+
 int g_lf_contacts; /* "lanefollow": the player's car records with a car logged (race_test_lane_put) */
 
 /* Test word "lanefollow" (port tool, main.c): the player's car put standing in the pits: at its garage's spot (where

@@ -730,6 +730,17 @@ void phys_place_aiw(const float pos[3], float yaw, float front_z) {
     place_core(o, yaw, found ? best : pos[1]);
 }
 
+/* Telemetry exports the player's CG, while AIW placement takes point R at the body's front. Convert the requested CG
+   through the current car-local CG and the AIW point before using the normal ground-aware placement path. */
+void phys_place_aiw_cg(const float cg_pos[3], float yaw, float front_z) {
+    float q[2], p[3], cb = sim_cosf(yaw), sb = sim_sinf(yaw);
+    phys_aiw_q(front_z, q);
+    p[0] = cg_pos[0] + (q[0] - g_car.cg[0]) * cb + (q[1] - g_car.cg[2]) * sb;
+    p[1] = cg_pos[1];
+    p[2] = cg_pos[2] - (q[0] - g_car.cg[0]) * sb + (q[1] - g_car.cg[2]) * cb;
+    phys_place_aiw(p, yaw, front_z);
+}
+
 static void place_core(const float pos[3], float yaw, float gy) {
     Car *c = &g_car;
     float lift = 0;

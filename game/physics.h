@@ -137,6 +137,8 @@ void phys_place(const float pos[3], float yaw);
 /* AIW poses (garage, grid, pit): the point on the position is the body's front (front_z, from the model)
    on the CG axis, as in rFactor; the origin goes behind it and the car sits on the ground under its wheels. */
 void phys_place_aiw(const float pos[3], float yaw, float front_z);
+/* Place using the telemetry position at the player's local-velocity point (the car CG), converting to AIW point R. */
+void phys_place_aiw_cg(const float cg_pos[3], float yaw, float front_z);
 /* That point in the model frame: q[0] = x, q[1] = z. */
 void phys_aiw_q(float front_z, float q[2]);
 /* The player's car over dt in steps of 1/360 s, each one integration by the game's midpoint method
