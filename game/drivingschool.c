@@ -363,10 +363,110 @@ int ds_start(int index, int mode) {
     g_last_clock = 0.0;
     g_next_log_t = 0.0f;
     if (g_lesson.sample_count > 0) dur = g_lesson.samples[g_lesson.sample_count - 1].time;
-    ds_log("ds: loaded '%s' mode=%d track=%s car=%s samples=%d dur=%.2fs tol=%.2fs max_imp=%.0f",
+    ds_log("ds: loaded '%s' mode=%d track=%s car=%s samples=%d dur=%.2fs tol=%.2fs max_imp=%.0f rel=%.3f ghost_imp=%.0f dis_obs=%d stats=%d",
                g_lesson.title, g_status.mode, g_lesson.track_name, path_base(g_lesson.car_file),
-               g_lesson.sample_count, dur, g_lesson.line_time_tol, g_lesson.max_track_impulse);
+               g_lesson.sample_count, dur, g_lesson.line_time_tol, g_lesson.max_track_impulse,
+               g_lesson.ghost_rel_time, g_lesson.max_ghost_impulse, g_lesson.disable_observe,
+               g_lesson.suggested_stats);
     return 1;
+}
+
+typedef struct DsProgress {
+    char title[128];
+    int grade; /* 0=none, 1=pass, 2=gold */
+    float best_time;
+} DsProgress;
+
+static DsProgress g_ds_prog[DS_MAX_ENTRIES];
+static int g_ds_prog_count;
+static int g_ds_prog_loaded;
+
+static void ds_prog_path(char *out, size_t cap) {
+    snprintf(out, cap, "%s/drivingschool.ini", plat_port_dir());
+}
+
+static void ds_prog_load(void) {
+    char path[512], line[256];
+    FILE *f;
+    if (g_ds_prog_loaded) return;
+    g_ds_prog_loaded = 1;
+    ds_prog_path(path, sizeof(path));
+    f = fopen(path, "r");
+    if (!f) return;
+    while (fgets(line, sizeof(line), f) && g_ds_prog_count < DS_MAX_ENTRIES) {
+        char *eq = strchr(line, '='), *c2;
+        int grade;
+        float bt;
+        if (!eq) continue;
+        *eq++ = 0;
+        c2 = strchr(eq, ',');
+        if (!c2) continue;
+        *c2++ = 0;
+        grade = atoi(eq);
+        bt = (float)atof(c2);
+        str_copy(g_ds_prog[g_ds_prog_count].title, sizeof(g_ds_prog[0].title), trim_line(line));
+        g_ds_prog[g_ds_prog_count].grade = grade;
+        g_ds_prog[g_ds_prog_count].best_time = bt;
+        g_ds_prog_count++;
+    }
+    fclose(f);
+}
+
+static void ds_prog_save(void) {
+    char path[512];
+    FILE *f;
+    int i;
+    ds_prog_path(path, sizeof(path));
+    f = fopen(path, "w");
+    if (!f) return;
+    for (i = 0; i < g_ds_prog_count; i++)
+        fprintf(f, "%s=%d,%.3f\n", g_ds_prog[i].title, g_ds_prog[i].grade, g_ds_prog[i].best_time);
+    fclose(f);
+}
+
+static void ds_prog_record(const char *title, int grade, float elapsed) {
+    int i;
+    if (grade <= 0 || !title || !title[0]) return;
+    ds_prog_load();
+    for (i = 0; i < g_ds_prog_count; i++) {
+        if (strcasecmp(g_ds_prog[i].title, title) == 0) {
+            int changed = 0;
+            if (grade > g_ds_prog[i].grade) { g_ds_prog[i].grade = grade; changed = 1; }
+            if (g_ds_prog[i].best_time <= 0.0f || elapsed < g_ds_prog[i].best_time) {
+                g_ds_prog[i].best_time = elapsed;
+                changed = 1;
+            }
+            if (changed) ds_prog_save();
+            return;
+        }
+    }
+    if (g_ds_prog_count < DS_MAX_ENTRIES) {
+        str_copy(g_ds_prog[g_ds_prog_count].title, sizeof(g_ds_prog[0].title), title);
+        g_ds_prog[g_ds_prog_count].grade = grade;
+        g_ds_prog[g_ds_prog_count].best_time = elapsed;
+        g_ds_prog_count++;
+        ds_prog_save();
+    }
+}
+
+int ds_best_grade(int index) {
+    const DsEntry *e = ds_entry(index);
+    int i;
+    if (!e) return 0;
+    ds_prog_load();
+    for (i = 0; i < g_ds_prog_count; i++)
+        if (strcasecmp(g_ds_prog[i].title, e->title) == 0) return g_ds_prog[i].grade;
+    return 0;
+}
+
+float ds_best_time(int index) {
+    const DsEntry *e = ds_entry(index);
+    int i;
+    if (!e) return 0.0f;
+    ds_prog_load();
+    for (i = 0; i < g_ds_prog_count; i++)
+        if (strcasecmp(g_ds_prog[i].title, e->title) == 0) return g_ds_prog[i].best_time;
+    return 0.0f;
 }
 
 const DsLesson *ds_current(void) { return g_status.active ? &g_lesson : 0; }
@@ -443,11 +543,23 @@ void ds_eval_step(float dt, const float pos[3], float speed) {
     if (best >= g_lesson.sample_count - 2 && g_status.dist_to_end < 15.0f) {
         if (g_status.mode == DS_MODE_ATTEMPT) {
             float diff = g_status.elapsed - end_s->time;
-            int pass = (g_lesson.line_time_tol <= 0.0f || diff <= g_lesson.line_time_tol);
+            int gold = (diff < 0.0f);
+            int pass = gold || (g_lesson.line_time_tol <= 0.0f || diff <= g_lesson.line_time_tol);
             g_status.completed = 1;
             g_status.failed = !pass;
-            snprintf(g_status.verdict, sizeof(g_status.verdict), "%s (%.2fs vs %.2fs, tol %.2fs)",
-                     pass ? "PASS" : "FAIL", g_status.elapsed, end_s->time, g_lesson.line_time_tol);
+            g_status.gold = gold;
+            if (gold) {
+                snprintf(g_status.verdict, sizeof(g_status.verdict), "GOLD (%.2fs vs %.2fs)",
+                         g_status.elapsed, end_s->time);
+                ds_prog_record(g_lesson.title, 2, g_status.elapsed);
+            } else if (pass) {
+                snprintf(g_status.verdict, sizeof(g_status.verdict), "PASS (%.2fs vs %.2fs, tol %.2fs)",
+                         g_status.elapsed, end_s->time, g_lesson.line_time_tol);
+                ds_prog_record(g_lesson.title, 1, g_status.elapsed);
+            } else {
+                snprintf(g_status.verdict, sizeof(g_status.verdict), "FAIL (%.2fs vs %.2fs, tol %.2fs)",
+                         g_status.elapsed, end_s->time, g_lesson.line_time_tol);
+            }
             ds_log("ds: verdict %s '%s'", g_status.verdict, g_lesson.title);
         } else {
             g_status.completed = 1;

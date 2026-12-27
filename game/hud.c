@@ -2019,7 +2019,9 @@ static void gtr2_drivingschool_overlay(float sw, float sh) {
     delta_col = status->ghost_delta <= 0.0f ? RGBA8(70, 240, 110, 255)
                 : status->ghost_delta <= lesson->line_time_tol ? RGBA8(255, 220, 0, 255)
                 : RGBA8(255, 80, 60, 255);
-    color = status->completed ? (status->failed ? RGBA8(255, 70, 60, 255) : RGBA8(70, 240, 110, 255))
+    color = status->completed ? (status->failed ? RGBA8(255, 70, 60, 255)
+                                                : status->gold ? RGBA8(255, 215, 0, 255)
+                                                : RGBA8(70, 240, 110, 255))
                               : delta_col;
     gtr2_text(&g_gtr2.font_s, x + 8.0f, y + 3.0f, RGBA8(240, 240, 240, 255), 1.0f, title, 0);
     gtr2_text(&g_gtr2.font_s, x + 8.0f, y + lh, color, 1.0f,

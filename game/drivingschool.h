@@ -69,6 +69,7 @@ typedef struct DsStatus {
     int active;
     int completed;
     int failed;
+    int gold;
     int hit_failed;
     int nearest_idx;
     int cue_gear;
@@ -94,6 +95,8 @@ int ds_find_by_name(const char *query);
 int ds_pick(void);
 void ds_set_pick(int index);
 int ds_describe(int index, char *out, size_t cap);
+int ds_best_grade(int index); /* 0=none, 1=pass, 2=gold */
+float ds_best_time(int index); /* 0 if unrecorded */
 
 int ds_start(int index, int mode);
 void ds_stop(void);
