@@ -155,3 +155,12 @@ under similar row clicks, reinforcing that session state persists or is affected
 by prior probe state in a way the current model does not capture. No telemetry
 was started. Monitor capture:
 `../open-gtr2-evidence/b2_session_checkbox_20261227/run414/monitor.png`.
+
+
+Run 415 restarted the game and continued from the summary without toggling any
+rows. It showed `QUALIFYING 1` with `CONTINUE TO QUALIFY 2`, rather than run
+414's `QUALIFYING 1` / `CONTINUE TO RACE`. Thus the prior monitor's next-session
+label cannot be reused as proof of persisted selection across a fresh launch.
+The schedule must be read back within each run, and the row-state setup remains
+unresolved. No telemetry was started. Capture:
+`../open-gtr2-evidence/b2_session_checkbox_20261227/run415/monitor.png`.

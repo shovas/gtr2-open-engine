@@ -994,6 +994,15 @@ PYEOF
     done
     ocrw "$EV/original/run${i}_summary.png" | tr '[:upper:]' '[:lower:]' | grep -q distance \
       || fail "run $i: not on summary after 3 attempts"
+    if [ "${ORIG_SESSION_PROBE_CONTINUE_ONLY:-0}" = 1 ]; then
+      orig_shot "$EV/original/run${i}_session_probe_summary.png"
+      mv_ 1216 881; clk; sleep 8
+      orig_shot "$EV/original/run${i}_session_probe_monitor.png"
+      say "run $i: continued from summary without toggles; no telemetry was started"
+      pkill -u "$UID" -x GTR2.exe 2>/dev/null || true
+      sleep 2
+      continue
+    fi
     if [ -n "${ORIG_SESSION_TOGGLE_PROBE_Y:-}" ]; then
       local probe_y
       local -a probe_rows=()

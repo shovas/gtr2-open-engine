@@ -1,3 +1,9 @@
+## 2026-12-27 07:58:19 -0500
+
+- Checked whether the B2 Race-next label persists across launch. Run 415 continued without toggles
+  and returned to Qualifying 1 / Qualifying 2 next; no telemetry started. The session state must be
+  verified on each run. Evidence: `evidence/am_brake/b2_weather_method_20261224.md`.
+
 ## 2026-12-27 07:55:36 -0500
 
 - Continued B2 session probes: run 414 reached Qualifying 1 with Race next after the Warmup-row
