@@ -86,3 +86,15 @@ game-saved profile had no `RaceStartingTime` key. The measured time/temperature 
 establish whether the game read the setting before its startup save. This verifies the earlier
 report's account but adds no discriminator. Do not repeat this PLR edit; the reader/serialization
 contract remains unresolved.
+
+## Menu activation contract review
+
+A targeted review of the existing PC UI specification found that a generic main-menu button's
+class action and `Actions="Release"` execute on button release, provided the pointer is still
+inside the button; release elsewhere does nothing. The source is `docs/specs/spec_pc_video.md`
+§9.8.2. Therefore the failed staged click already included the UI's documented activation phase.
+This does not establish which Win32 window received the event or the game's client-message target,
+so it does not justify replaying the click through `mouse_event` or guessing another coordinate.
+The blocker remains WINE-EXTEND. A materially different next route would need evidence for the
+actual client HWND and a direct message contract before sending input; no such target evidence was
+found in this review.
