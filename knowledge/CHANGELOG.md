@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:23:49 -0500
+
+- Identified `phys_set_track_query()` as a deterministic injection seam for B8's residual
+  `PHYS_REC_IMMOVABLE` classifier. Recorded the positive-impulse and positive-dry control
+  requirements for a future fixture; no runtime result or collision behavior change is claimed.
+
 ## 2026-12-27 05:20:48 -0500
 
 - Traced the port runtime binding for the Porsche glass material: its survey parses ten ordered

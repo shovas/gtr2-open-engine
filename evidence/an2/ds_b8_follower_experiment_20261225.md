@@ -1290,4 +1290,16 @@ Executed the `7e3b84f` follow-up unit:
      through a controlled source/fixture check, or resume live evidence only after locating a
      concrete absent/nonpositive-dry terrain source. Original collision threshold semantics and
      other B8 score/lifecycle cases remain open independently.
+
+27. **Collision-query injection seam for the residual classifier (2026-12-27; source review):**
+   - `game/physics.h` exposes `PhysTrackQuery` and `phys_set_track_query()`. The callback receives
+     the current feeler endpoints and fills `PhysFeelerHit` records; `coll_meet_track()` uses it
+     in place of `track_feelers()` when installed. This is a deterministic seam for supplying a
+     static track hit without searching or driving another stock barrier.
+   - A useful fixture must create a real positive-impulse `CollRec` from a hit whose terrain is
+     null or has `dry <= 0`, then verify both `phys_last_impact_kind()==PHYS_REC_IMMOVABLE` and
+     the corresponding per-kind maximum. It should include a positive-dry control that reports
+     `PHYS_REC_TRACK`; a zero-impulse or unconsumed hit would not exercise `coll_impulses()`.
+   - This is an untested harness design, not runtime evidence. The callback's global lifetime and
+     the physics reset/cleanup needed to isolate it still need inspection before implementation.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
