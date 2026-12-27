@@ -321,17 +321,28 @@ time-setting parity still needs to be established before comparing times.
 
 #### Session-time override attempts (2026-12-27)
 
-Run441 inserted the incorrectly session-prefixed `FRACE RaceStartingTime="600"`;
-run442 inserted unprefixed `RaceStartingTime="600"` in `[ Race Conditions ]`,
-following the spec's key name. Both runs completed the brake measurement, but
-both telemetry files still read 20.0/27.0 °C near 100 km/h. The original game
-saved the PLR during startup and removed the inserted key before the race. Thus
-neither run proves the time override was accepted, and the unchanged readings
-do not establish that time has no effect. Stop this direct-insertion method
-until the exact reader/key contract or a runtime time-of-day readback is
-identified. Run441 stopped in 2.672 s; run442 in 2.679 s. Both monitor captures
-remain Race, but neither provides a changed-temperature trial. Run outputs are
-under `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/`.
+Run441 inserted `FRACE RaceStartingTime="600"`; run442 inserted unprefixed
+`RaceStartingTime="600"` in `[ Race Conditions ]`. Both were removed when the
+game saved the PLR, and both retained 20.0/27.0 °C near 100 km/h. Existing
+`spec_reglages.md` describes per-mode values saved under `QUICK`/`MULTI` and
+copied into `GPRIX`/`CURNT`, so run443 tested the spec-derived form:
+`QUICK RaceStartingTime="600"` in `[ Race Conditions ]`. The pre-run PLR copy
+confirms that exact input; after the game saved the profile, no
+`RaceStartingTime` line remained. Run443 also retained 20.0/27.0 °C at the
+100 km/h sample and stopped in 2.683 s. Its Race monitor and full crossing are
+valid, but this is not evidence that the setting was applied. Run441 and 442
+stopped in 2.672 s and 2.679 s respectively.
+
+The spec's `GPRIX` prefix conflicts with the installed profile's race-mode
+prefix `FRACE` for settings such as `Weather`; the game discards the `QUICK`
+time line as well. A bounded search of the owned executable found no literal
+`RaceStartingTime` string or direct reader reference (details and limits in
+[`gtr2-binary-reverse.md`](../../knowledge/topics/gtr2-binary-reverse.md)).
+These three attempts therefore leave the effective time unverified. Stop
+direct PLR insertion until the serialized reader/key contract is established
+or a runtime time-of-day readback can confirm application. Raw run443 input,
+telemetry and monitor captures are under
+`${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run443/`.
 
 Next: establish a verified original dry control at measured temperatures,
 then align the port dry control before reporting a cross-engine wet/dry delta.

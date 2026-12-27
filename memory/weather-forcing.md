@@ -37,14 +37,16 @@ stop. Both are verified dry states, but the 4 °C track-temperature mismatch
 means their brake times are not a controlled cross-engine comparison. See
 `evidence/am_brake/b2_weather_method_20261224.md`.
 
-The next source-backed temperature control is original per-session PLR
-`RaceStartingTime` (minutes after midnight; spec's player default 840/14:00,
-−1 keeps the track time). Weather uses start time plus session elapsed time.
-Two single-run attempts to insert 600 (session-prefixed and unprefixed) were
-removed when GTR2 saved the PLR; both retained 20.0/27.0 °C telemetry. This
-does not prove the setting ineffective because application was unverified.
-Identify a runtime time-of-day readback or exact reader/key contract before
-another sweep. Port parity is also unverified.
+Direct PLR start-time insertion is paused after three single-run attempts:
+`FRACE RaceStartingTime=600`, unprefixed `RaceStartingTime=600`, and
+spec-derived `QUICK RaceStartingTime=600`. All were removed during profile save;
+run443 stayed at 20.0/27.0 °C and stopped in 2.683 s. The settings spec says
+`GPRIX` copies `QUICK` into `CURNT`, but the installed PLR uses `FRACE` for its
+race mode and the owned executable has no literal start-time key. The exact
+serialized reader contract remains unresolved; do not repeat direct writes
+until it is established or a runtime time-of-day readback is available. See
+`evidence/am_brake/b2_weather_method_20261224.md` and the linked run443 bundle.
+Port parity remains unverified.
 
 Port probe 440 (tested 2026-12-27): `weather=1 wcond=0.65` read
 `w_on=w_off=0.000`, with ambient/track 22.4/23.0 °C and a 2.735 s 100→0

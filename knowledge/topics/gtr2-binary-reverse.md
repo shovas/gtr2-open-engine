@@ -142,6 +142,34 @@ role open; no animation state/timing has been observed. Do not infer the start-l
 format from material names alone; continue with observable runtime evidence. No game assets or
 decompiled output were copied into the repository.
 
+### Port-side signal routing check (2026-12-27)
+
+Read-only source trace found a concrete candidate for an AO5 difference. `game/track_scn.c`
+assigns each parsed scene instance's `q->light` from `signal_kind(top->name)`. The current
+`game/track_ground.c:signal_kind()` recognizes `STARTLIGHT`/`STARTGLOW` as start signals and
+`PITLIGHTOUT`/`PITGLOWOUT` as exit signals. Brno's scene instead names the relevant instances
+`STLITE`, `OBJ_STARTLIGHTS`, `PTLIT01`, and `PTLIT02` (`3Brno.trk`, lines 3652–3680); none match
+those four names. `track_build.c:adopt_prim()` routes state-controlled signal materials only when
+`req->light` is nonzero. `track.c:apply_signals()` then selects their texture frame from the
+race-state signal count.
+
+This means Brno's four named instances do not enter that port-side state-controlled path under
+their scene names. It is **not yet a visual defect finding**: `adopt_prim()` separately permits
+generic material-stage animation when the GMT stage is animated, and the Brno-specific animation
+frames/types/rates have not been read back. The next useful discriminator is a material/stage
+survey of those Brno GMTs plus a runtime observation through red-countdown and green. Do not map
+`STLITE`/`STLITA` into `signal_kind()` or change frame semantics based on names alone.
+
+**Content readback (same date; completed):** an in-memory walk of the four Brno GMT material
+tails, following `game/gmt.c:read_materials()`, parsed each member to exact end-of-file. `STLITE`
+`STLITA` has three stages (`stlit.tga`), each with `frames=5`, sequence `[0,0,1,2,3,3,4]`, type
+6, rate 0.2. Both PTLIT `PTLITA` materials have three equivalent stages (`ptlit.tga`), sequence
+`[1,1,2,2,3,3,4]`, type 6, rate 0.2. `OBJ_STARTLIGHTS` has one static stage. The existing
+`spec_circuits.md` §11.0 says type 6 does not step and includes lights among code-set images;
+the port's `texanim_moves()` advances only types 1–4. This makes an unchanging Brno light picture
+a concrete port-side candidate, but the state-to-picture mapping and actual runtime image remain
+unobserved. Full method and exact stage values: `evidence/an2/ao5_startlight_stage_readback_20261227.md`.
+
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 
 `spec_commandes` (`sub_4A0310`'s defaults) records bindings like `Accelerate (0,30)` and
@@ -305,3 +333,26 @@ The method entry `0x615EA0` has one raw pointer reference at file offset `0x2AB2
 `.rdata` words that form a dense sequence of code addresses. This is consistent with a vtable
 entry. A bounded search around the table found no nearby MSVC `.?AV`/`.?AU` type-name string;
 the owning class remains unknown. Do not assign a material class from this table alone.
+
+## PLR session start-time key string search (B2, 2026-12-27)
+
+Read-only check of the owned GTR2 1.1000 executable (same SHA-256 recorded above,
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`): searched raw bytes for
+the exact ASCII strings `RaceStartingTime`, `Practice1StartingTime`, `QualifyingStartingTime`,
+`WarmupStartingTime`, and `StartingTime`. None occurs. The only exact `RaceStart`-related hits in
+this bounded search were `RaceStart=%d` at file offset `0x27160C` and `RaceStart` at `0x271A40`.
+The `.rdata` mapping is file offset `0x26A400` to VMA `0x66B000`, so these strings map to VAs
+`0x67120C` and `0x671640`. Searching the image's bytes before `.rdata` for either little-endian
+32-bit VA found no direct raw pointer reference.
+
+This does **not** show the PLR option is unsupported: a generic section/key parser or indirect
+registration can consume names without these exact literals. The two `RaceStart` strings have no
+direct pointer reference in the searched text bytes, so their existence alone does not identify a
+reader. The reader and its serialization remain unresolved by this binary search. The actionable
+setting contract instead comes from the existing RE specification: `RaceStartingTime` is a
+per-mode value, saved for `QUICK` and `MULTI`, and `GPRIX` copies `QUICK` before copying its
+selected mode into `CURNT` (`docs/specs/spec_reglages.md` §§1, 13; `docs/specs/spec_seances.md`
+§7.3). The attempts tried `FRACE RaceStartingTime`, an unprefixed key, and the spec-derived
+`QUICK RaceStartingTime`; all three were removed by startup save. The installed profile's use of
+`FRACE` for `Weather` and the spec's `GPRIX` mapping are still unreconciled, so no exact serialized
+reader contract is claimed. No executable bytes or decompiled output were copied.
