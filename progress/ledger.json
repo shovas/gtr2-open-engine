@@ -556,7 +556,7 @@
       "evidence": [
         "evidence/an2/ds_b8_follower_experiment_20261225.md"
       ],
-      "note": "Deterministic 5/5 boundary matrix passes; original threshold and GhostRelativeTime final-score semantics remain unconfirmed."
+      "note": "Deterministic 5/5 matrix passes. Corpus audit finds 101 zero-offset and 41 nonzero-offset lessons whose text implies different PASS/GOLD rules; this hypothesis needs original runtime confirmation before classifier changes."
     },
     {
       "id": "scenario-ds-observe-disabled",
