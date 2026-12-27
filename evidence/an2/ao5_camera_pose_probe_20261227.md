@@ -70,6 +70,15 @@ left bend, and right-side pit wall. This gives corresponding fixed landmarks
 for alignment, but does not prove the same grid slot/world pose or the original
 active camera record. Surface-pixel and material comparisons remain premature.
 
+The original run 260 telemetry contains a stationary sample at
+`(x,y,z)=(-268.01,-27.31,401.21)` at elapsed 72.384 s. The port log's `track_grid`
+entry gives `(-270.250,-27.581,401.583)`, approximately 2.28 m away in 3D.
+These are nearby start-area positions, not an exact pose match: the original
+screenshot is not timestamp-linked to that CSV sample, and the port start-slot
+and orientation conventions are not yet reconciled. This telemetry narrows the
+alignment search but cannot establish which original camera pose produced the
+frame.
+
 The first launch attempt failed before window creation because `DISPLAY` was
 unset; the corrected `DISPLAY=:99` run completed and the temporary camera file
 and directory mode were restored. This was a launch-environment correction,

@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:35:36 -0500
+
+- Added an Imola start-area pose reference: an original stationary telemetry sample and the port
+  `track_grid` position are 2.28 m apart. The original screenshot is not timestamp-linked to the
+  sample, so the positions narrow alignment but do not establish a matched camera pose.
+
 ## 2026-12-27 05:33:47 -0500
 
 - Added a port cockpit capture on Imola to pair with original run 260's Imola frame, using the
