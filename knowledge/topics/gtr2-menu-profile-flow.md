@@ -87,7 +87,8 @@ probe reached Qualifying 2 with Race next, but the repeated sequence varied to
 Warmup; run 414 reached Qualifying 1 with Race next. Those are next-session
 labels, not Race monitors. A fresh launch in run 415 without toggles returned to
 Qualifying 1 / Continue to Qualifying 2, so run 414's next-session label did not
-persist as the fresh monitor state. Window geometry is 1280×1024 at (0,0); a
+persist as the fresh monitor state. Clicking all five visible rows once in run
+416 still reached Practice 1. Window geometry is 1280×1024 at (0,0); a
 guessed y offset was rejected.
 Indicator samples vary between lime/yellow and dark green, and no general
 checked-state color rule is established. The brake harness now requires a

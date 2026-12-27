@@ -164,3 +164,10 @@ label cannot be reused as proof of persisted selection across a fresh launch.
 The schedule must be read back within each run, and the row-state setup remains
 unresolved. No telemetry was started. Capture:
 `../open-gtr2-evidence/b2_session_checkbox_20261227/run415/monitor.png`.
+
+
+Run 416 clicked all five visible rows once from a fresh summary and continued.
+It still reached `PRACTICE 1` / `CONTINUE TO PRACTICE 2`; the all-rows-once
+strategy is not a reliable setup. The fail-closed guard stopped before telemetry.
+No brake result was collected. Capture:
+`../open-gtr2-evidence/b2_session_checkbox_20261227/run416/monitor.png`.

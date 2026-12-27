@@ -1,3 +1,9 @@
+## 2026-12-27 08:01:18 -0500
+
+- Tested clicking all five Race Weekend summary rows once from a fresh launch. Run 416 still
+  reached Practice 1 and the guard stopped before telemetry; no brake result was collected.
+  Evidence: `evidence/am_brake/b2_weather_method_20261224.md`.
+
 ## 2026-12-27 07:58:19 -0500
 
 - Checked whether the B2 Race-next label persists across launch. Run 415 continued without toggles
