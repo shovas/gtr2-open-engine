@@ -1716,7 +1716,8 @@ static int autotest_start(int req) {
             }
             ds_test_follow_mode(g_auto.ds_follow);
         } else {
-            log_line("autotest: drivingschool lesson not found");
+            log_line(idx >= 0 ? "autotest: drivingschool lesson unavailable or observe disabled"
+                              : "autotest: drivingschool lesson not found");
         }
     }
     if (g_auto.track[0] && !apps_pick_track(g_auto.track)) log_line("autotest: track not found");

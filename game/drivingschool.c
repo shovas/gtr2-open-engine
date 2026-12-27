@@ -376,10 +376,16 @@ int ds_start(int index, int mode) {
     }
     g_pick = index;
     g_status.mode = mode ? mode : DS_MODE_ATTEMPT;
+    if (g_status.mode == DS_MODE_OBSERVE && g_lesson.disable_observe) {
+        ds_log("ds: observe disabled for '%s'", g_lesson.title);
+        ds_stop();
+        return 0;
+    }
     g_status.active = 1;
     g_clock_set = 0;
     g_last_clock = 0.0;
     g_next_log_t = 0.0f;
+    phys_clear_impact_max();
     if (g_lesson.sample_count > 0) dur = g_lesson.samples[g_lesson.sample_count - 1].time;
     ds_log("ds: loaded '%s' mode=%d track=%s car=%s samples=%d dur=%.2fs tol=%.2fs max_imp=%.0f rel=%.3f ghost_imp=%.0f dis_obs=%d stats=%d",
                g_lesson.title, g_status.mode, g_lesson.track_name, path_base(g_lesson.car_file),
@@ -519,11 +525,19 @@ int ds_classify_attempt(float elapsed, float ref_time, float tol) {
 }
 
 static void ds_eval_impact(void) {
-    float age = -1.0f, imp = 0.0f, pt[3];
+    float trk, imm, obj, car, imp = 0.0f;
+    int kind = PHYS_REC_NONE;
     if (g_status.mode != DS_MODE_ATTEMPT || g_lesson.max_track_impulse <= 0.0f) return;
-    phys_last_impact(&age, &imp, pt);
-    if (age < 0.0f || age > 0.5f || age > g_status.elapsed) return;
-    imp = fabsf(imp);
+    trk = phys_take_impact_max(PHYS_REC_TRACK);
+    imm = phys_take_impact_max(PHYS_REC_IMMOVABLE);
+    obj = phys_take_impact_max(PHYS_REC_OBJECT);
+    car = phys_take_impact_max(PHYS_REC_CAR);
+    if (trk > imp) { imp = trk; kind = PHYS_REC_TRACK; }
+    if (imm > imp) { imp = imm; kind = PHYS_REC_IMMOVABLE; }
+    if (obj > imp) { imp = obj; kind = PHYS_REC_OBJECT; }
+    if (car > 0.0f && imp <= 0.0f) {
+        ds_log("ds: ignored car impact %.0f N s (max_track=%.0f)", car, g_lesson.max_track_impulse);
+    }
     if (imp > g_status.last_impact) g_status.last_impact = imp;
     if (imp > g_lesson.max_track_impulse) {
         g_status.completed = 1;
@@ -531,7 +545,8 @@ static void ds_eval_impact(void) {
         g_status.hit_failed = 1;
         snprintf(g_status.verdict, sizeof(g_status.verdict),
                  "FAIL (impact %.0f > %.0f N s)", imp, g_lesson.max_track_impulse);
-        ds_log("ds: verdict %s '%s'", g_status.verdict, g_lesson.title);
+        ds_log("ds: verdict %s kind=%d (trk=%.0f imm=%.0f obj=%.0f car=%.0f) '%s'",
+               g_status.verdict, kind, trk, imm, obj, car, g_lesson.title);
     }
 }
 
@@ -659,6 +674,7 @@ void ds_frame_tick(void) {
         race_test_put(first->pos, first->ori[1]);
         phys_set_forward_speed(first->speed > 0.0f ? first->speed : g_lesson.start_speed);
         if (g_lesson.tires_surface_temp > 0.0f) phys_set_tread_temp(g_lesson.tires_surface_temp);
+        phys_clear_impact_max();
         g_pose_started = 1;
         g_last_clock = now;
         g_clock_set = 1;

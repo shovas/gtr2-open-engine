@@ -855,6 +855,8 @@ typedef struct Car {
     unsigned li_steps;
     float li_j, li_p[3];
     int li_on;
+    int li_kind;
+    float imp_max[5]; /* per-PHYS_REC_* peak impulse (N s) since last clear/take */
     /* The strongest record of its passes since phys_take_hit (an AI car's hit sound, spec_contact 16.10): its size, what
        it hit (TERRAIN_SOUND_*) and the point in car space. */
     float snd_j, snd_pt[3];

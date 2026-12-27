@@ -393,6 +393,8 @@ static void rp_walk_contacts_and_damage(RpBuf *b) {
     rp_f(b, &c->li_j, 1, -RP_BIG, RP_BIG);
     rp_f(b, c->li_p, 3, -RP_BIG, RP_BIG);
     rp_i(b, &c->li_on, 1, 0, 1);
+    rp_i(b, &c->li_kind, 1, PHYS_REC_NONE, PHYS_REC_IMMOVABLE);
+    rp_f(b, c->imp_max, 5, 0.0f, RP_BIG);
     /* the aero's grounds (the wake is the call's environment) */
     rp_p(b, pa->h, BODY_POINTS, -RP_BIG, RP_BIG);
     rp_p(b, &pa->n[0][0], BODY_POINTS * 3, -2.0, 2.0);

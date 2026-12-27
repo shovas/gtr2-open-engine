@@ -396,6 +396,7 @@
 #define phys_brake_bias rp_phys_brake_bias
 #define phys_brake_input rp_phys_brake_input
 #define phys_cg_world rp_phys_cg_world
+#define phys_clear_impact_max rp_phys_clear_impact_max
 #define phys_cockpit_text rp_phys_cockpit_text
 #define phys_coll_stats rp_phys_coll_stats
 #define phys_compound_ai_grip rp_phys_compound_ai_grip
@@ -461,6 +462,7 @@
 #define phys_ignition_toggle rp_phys_ignition_toggle
 #define phys_inner_get rp_phys_inner_get
 #define phys_last_impact rp_phys_last_impact
+#define phys_last_impact_kind rp_phys_last_impact_kind
 #define phys_launch_control rp_phys_launch_control
 #define phys_launch_state rp_phys_launch_state
 #define phys_limiter_on rp_phys_limiter_on
@@ -602,6 +604,7 @@
 #define phys_take_hit rp_phys_take_hit
 #define phys_take_hub rp_phys_take_hub
 #define phys_take_impact rp_phys_take_impact
+#define phys_take_impact_max rp_phys_take_impact_max
 #define phys_take_launch_sounds rp_phys_take_launch_sounds
 #define phys_take_message rp_phys_take_message
 #define phys_take_moving rp_phys_take_moving

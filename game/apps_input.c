@@ -151,7 +151,9 @@ static int drivingschool_launch(int mode) {
     const DsLesson *l;
     ds_scan(g_game_root);
     if (!ds_start(ds_pick(), mode)) {
-        str_copy(g_msg, sizeof(g_msg), "Driving School lesson unavailable");
+        str_copy(g_msg, sizeof(g_msg),
+                 mode == DS_MODE_OBSERVE ? "Observe disabled or unavailable for this lesson"
+                                         : "Driving School lesson unavailable");
         return 1;
     }
     l = ds_current();

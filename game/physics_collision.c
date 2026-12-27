@@ -570,9 +570,10 @@ static void coll_move(Car *c, const float mv[3]) {
 
 /* The last impact (spec_contact 16.7): replaced by a larger size (signed: the struck car's is negative) or after 0.25 s;
    pt is the point in the car's axes from its CG. */
-static void coll_last_impact(Car *c, float j, const float pt[3]) {
+static void coll_last_impact(Car *c, float j, const float pt[3], int kind) {
     if (c->li_on && !(c->li_j < j) && c->coll_steps - c->li_steps <= COLL_IMPACT_STEPS) return;
     c->li_on = 1;
+    c->li_kind = kind;
     c->li_steps = c->coll_steps;
     c->li_j = j;
     memcpy(c->li_p, pt, sizeof(c->li_p));
@@ -604,6 +605,23 @@ void phys_last_impact(float *age, float *j, float pt[3]) {
         if (c->li_on) memcpy(pt, c->li_p, sizeof(c->li_p));
         else memset(pt, 0, 3 * sizeof(float));
     }
+}
+
+int phys_last_impact_kind(void) {
+    const Car *c = &g_car;
+    return c->li_on ? c->li_kind : PHYS_REC_NONE;
+}
+
+void phys_clear_impact_max(void) {
+    memset(g_car.imp_max, 0, sizeof(g_car.imp_max));
+}
+
+float phys_take_impact_max(int kind) {
+    float v;
+    if (kind < 0 || kind >= 5) return 0.0f;
+    v = g_car.imp_max[kind];
+    g_car.imp_max[kind] = 0.0f;
+    return v;
 }
 
 /* The struck car B of a car record takes its side at once (spec_contact 16.7): the record's impulse changed in sign, at
@@ -643,7 +661,7 @@ static void kick_state(Car *b, int id, const float imp[3], float j, const float 
         tl[k] = sim_dot3(b->rot + k * 3, loc);
         dl[k] = sim_dot3(b->rot + k * 3, imp) / j;
     }
-    coll_last_impact(b, -j, pl);
+    coll_last_impact(b, -j, pl, PHYS_REC_CAR);
     if (b->ai_body && g_contact_hook) g_contact_hook(id, pl[2], b->ai_mech);
     if (!b->ai_body) impact_damage(b, j, tl, dl, sound, 1);
     else if (!g_ai_spared || b->pl_car) impact_damage(b, j, tl, dl, sound, 0);
@@ -1119,7 +1137,15 @@ static void coll_impulses(Car *c, const CollPass *pass) {
                 pl[k] = sim_dot3(c->rot + k * 3, arm);
                 f[k] = q->c[k] - c->pos[k];
             }
-            coll_last_impact(c, q->j, pl);
+            {
+                int rec_kind = o ? PHYS_REC_CAR : q->obj >= 0 ? PHYS_REC_OBJECT :
+                               (q->ter && q->ter->dry > 0) ? PHYS_REC_TRACK : PHYS_REC_IMMOVABLE;
+                coll_last_impact(c, q->j, pl, rec_kind);
+                if (!pass->ai && rec_kind >= PHYS_REC_CAR && rec_kind <= PHYS_REC_IMMOVABLE &&
+                    q->j > c->imp_max[rec_kind]) {
+                    c->imp_max[rec_kind] = q->j;
+                }
+            }
             for (k = 0; k < 3; k++) {
                 loc[k] = sim_dot3(c->rot + k * 3, f);
                 dl[k] = sim_dot3(c->rot + k * 3, q->e);

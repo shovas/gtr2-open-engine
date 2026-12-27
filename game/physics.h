@@ -308,6 +308,12 @@ int phys_take_player_steps(void);
 /* The loaded car's last impact (spec_contact 16.7, the game's telemetry): its age (s, -1 none), size (N s, negative when
    the car was the one struck) and point (car axes from the CG). */
 void phys_last_impact(float *age, float *j, float pt[3]);
+/* Classification of the loaded car's last impact (PHYS_REC_*; PHYS_REC_NONE if none recorded). */
+int phys_last_impact_kind(void);
+/* Clear per-kind peak impact accumulators for the loaded car. */
+void phys_clear_impact_max(void);
+/* Read and clear the peak impact impulse (N s) recorded for one PHYS_REC_* kind. */
+float phys_take_impact_max(int kind);
 /* The loaded car's strongest record of its collision passes since the last call (its hit sound, spec_contact 16.10):
    its size (N s), what it hit (TERRAIN_SOUND_*) and its point (car space). 0 and nothing when there was none. */
 int phys_take_hit(float *j, int *surface, float pt[3]);
