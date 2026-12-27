@@ -568,7 +568,7 @@
       "evidence": [
         "evidence/an2/ds_b8_follower_experiment_20261225.md"
       ],
-      "note": "Lesson-list labels and temporary-file save code are wired, but no successful grade/readback runtime is shown; current remove-before-rename sequence has an interruption window."
+      "note": "plat_rename and a two-process persistence fixture verify grade/time merge and reload, but no earned in-game PASS/GOLD and fresh game-process lesson-list readback are evidenced; original scoring parity remains open."
     },
     {
       "id": "scenario-time-trial",

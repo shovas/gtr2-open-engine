@@ -754,13 +754,14 @@ Executed the autonomous plan from `7bbdf6a`/`277e4ee`:
      `ds_b8_train_brno_20261226/`, `ds_b8_o11_meta_20261226/`, and `ds_b8_a1_level3_obs_20261226/`.
 3. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
 
-## UI grade display, atomic save, classifier matrix, `A1_Level_3`, and `O13` (2026-12-26)
+## UI grade display, replacement save, classifier matrix, `A1_Level_3`, and `O13` (2026-12-26)
 
 Executed the `7e3b84f` follow-up unit:
 - **UI integration** (`game/apps_lists.c:878`): `rows_drivingschool()` displays `[G %.2fs]` / `[P %.2fs]`
   from `ds_best_grade()` / `ds_best_time()` right beside each lesson title.
-- **Atomic persistence** (`game/drivingschool.c`): `ds_prog_save()` writes to `<path>.tmp`, flushes,
-  closes, and renames over the target so interruptions cannot wipe prior progress.
+- **Replacement persistence** (`game/drivingschool.c`): `ds_prog_save()` writes to `<path>.tmp`,
+  flushes and closes, then replaces the target through `plat_rename()`. Platform-specific crash and
+  power-loss guarantees were not tested by this implementation check.
 - **Pure deterministic classifier** (`ds_classify_attempt()` in `game/drivingschool.h`/`.c`):
   boundary matrix unit test passed **5/5** (`26.21→GOLD`, `26.22→PASS`, `27.22→PASS`,
   `27.23→FAIL`, `27.57→FAIL` at `ref=26.22, tol=1.00`).
@@ -777,16 +778,16 @@ Executed the `7e3b84f` follow-up unit:
     and `ds_b8_o13_exact_20261226/`.
 - **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
 
-## Atomic `plat_rename` persistence fix & 2-process reload test (2026-12-26)
+## `plat_rename` persistence fix & 2-process reload test (2026-12-26)
 
 - **Fix (`game/drivingschool.c:444`):** replaced `remove(path); rename(tmp, path);` with
   `plat_rename(tmp, path)` (`MoveFileExW(..., MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED)`
-  on Windows in `platforms/pc/src/platform/plat_pc_fs.c:478`; atomic replace on POSIX), eliminating
-  the interruption window where the old `drivingschool.ini` was deleted before rename. Failed
-  close/rename cleans up via `plat_remove(tmp)`.
+  on Windows in `platforms/pc/src/platform/plat_pc_fs.c:478`; replacement rename on POSIX), removing
+  the explicit delete-before-rename loss window. Failed close/replace cleans up via `plat_remove(tmp)`.
 - **2-process persistence test:** verified across separate processes (`p1` → `p2`) that `FAIL`
   neither creates nor downgrades a grade, `PASS` saves & reloads (`27.100s`), slower `PASS`
   cannot worsen `best_time`, `GOLD` upgrades (`26.100s`), and no `.tmp` file remains.
-- **Note:** in-engine earned `PASS`/`GOLD` runtime capture and original GTR2 scoring/OBSERVE
-  comparisons remain open per `ff15991` (`docs/MISSION.md`).
+- **Limits:** in-engine earned `PASS`/`GOLD` runtime capture and original GTR2 scoring/OBSERVE
+  comparisons remain open. The two-process test does not establish power-loss durability or crash
+  atomicity across supported filesystems; it records functional replacement/readback for its setup.
 - **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
