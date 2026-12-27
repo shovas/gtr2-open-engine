@@ -98,3 +98,23 @@ so it does not justify replaying the click through `mouse_event` or guessing ano
 The blocker remains WINE-EXTEND. A materially different next route would need evidence for the
 actual client HWND and a direct message contract before sending input; no such target evidence was
 found in this review.
+
+## Live window and input-dispatch observation
+
+The launcher was held open at the OCR-verified main menu and a small 32-bit read-only Win32 probe
+queried `FindWindowW(NULL, L"GTR2")`, `GetClassNameW`, `GetWindowThreadProcessId`, and the window/client
+rectangles. It observed HWND `0x1005A`, class `CUBERealtime`, title `GTR2`, Win32 PID 216, thread
+220, window `(0,0)-(1280,1024)`, and client size `1280x1024`. The first probe ran after a prior
+launcher had closed and correctly found no window; the held-open probe found the live target. No
+input was sent by either probe. The external navigator uses the same exact-title `FindWindowW`
+lookup and obtains the client origin with `ClientToScreen`, but does not validate process/thread
+ownership before its physical cursor route.
+
+`docs/specs/spec_pc_video.md` §§9.8.1–9.8.2 establishes the supported UI flow at the behavioral
+level: the menu manager reads the three mouse-button states left by window messages each frame,
+derives press/held/release, captures the pressed widget, and dispatches a button's release action
+only when release occurs over that widget. The spec does not identify the exact Win32 message IDs
+or establish that posting them directly is equivalent to the game's window procedure. Thus the
+window target and ownership are now observed, but a direct-message route is not yet evidence-backed;
+no `PostMessage` probe was attempted. The next dependency is an exact message-ID/window-procedure
+contract, not another physical-click timing variant.
