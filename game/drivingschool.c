@@ -262,14 +262,40 @@ int ds_describe(int index, char *out, size_t cap) {
     while (*p && w + 2 < cap) {
         char *nl = strpbrk(p, "\r\n");
         char *line;
-        if (nl) *nl++ = 0;
+        if (nl) {
+            if (nl[0] == '\r' && nl[1] == '\n') { *nl++ = 0; *nl++ = 0; }
+            else *nl++ = 0;
+        }
         line = p;
         while (*line && isspace((unsigned char)*line)) line++;
         if (skip_next) {
-            skip_next = 0;
+            if (line[0]) skip_next = 0;
         } else if (line[0] == '<') {
-            if (strncasecmp(line, "<LOGO>", 6) == 0 || strncasecmp(line, "<SET_FONT>", 10) == 0)
+            if (strncasecmp(line, "<LOGO>", 6) == 0 || strncasecmp(line, "<SET_FONT>", 10) == 0) {
                 skip_next = 1;
+            } else if (strncasecmp(line, "<STATUS>", 8) == 0) {
+                int g = ds_best_grade(index);
+                const char *st = g == 2 ? "Status: GOLD" : g == 1 ? "Status: PASS" : "Status: Not completed";
+                size_t len = strlen(st);
+                if (w + len + 2 >= cap) len = cap - w - 2;
+                memcpy(out + w, st, len);
+                w += len;
+                out[w++] = '\n';
+                out[w] = 0;
+            } else if (strncasecmp(line, "<BESTTIME>", 10) == 0) {
+                float bt = ds_best_time(index);
+                if (bt > 0.0f) {
+                    char tb[64];
+                    int len = snprintf(tb, sizeof(tb), "Best Time: %.2fs", bt);
+                    if (len > 0) {
+                        if (w + (size_t)len + 2 >= cap) len = (int)(cap - w - 2);
+                        memcpy(out + w, tb, (size_t)len);
+                        w += (size_t)len;
+                        out[w++] = '\n';
+                        out[w] = 0;
+                    }
+                }
+            }
         } else if (line[0]) {
             size_t len = strlen(line);
             if (w + len + 2 >= cap) len = cap - w - 2;
