@@ -1474,3 +1474,6 @@
 ## 2026-12-27 17:34:11 -0500
 
 - Completed the focused AO5 port-side alpha diagnostic view: a controlled Swingman pair now shows a visible grayscale change on the Porsche rear-window material, with exact shader bind and camera logs. Distinguished the visual diagnostic from raw alpha readback and original-engine parity; documented the `camfix=0` test-word trap, corrected the `camfix=3 camfixnow` route, and fixed the camera-index comments in the autotest help. Updated mission and AO5 evidence reports.
+## 2026-12-27 17:50:42 -0500
+
+- Recorded the O13 test-driver ATTEMPT at 39.133 s vs its 38.70 s reference: current port behavior saved PASS, not GOLD. Kept original scoring semantics explicitly unresolved; noted the required `drive` autotest word after excluding a no-verdict invocation. Updated mission and Driving School evidence.

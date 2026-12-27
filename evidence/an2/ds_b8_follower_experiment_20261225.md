@@ -1330,3 +1330,25 @@ Executed the `7e3b84f` follow-up unit:
      control, then produce a positive impulse before checking latest impact kind and per-kind
      maxima. Keep original collision-threshold parity and live content evidence open.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
+
+
+## O13 known-margin ATTEMPT result (2026-12-27)
+
+A one-shot port test-driver ATTEMPT used the stock O13 lesson (`GhostRelativeTime=+0.5`,
+`LineTimeTolerance=2.00 s`) with the existing test-only `dsfollow=3` mode and no follower/source
+tuning. The exact run used `drivingschool=O13`, `dsmode=attempt`, and `drive`; it loaded the BMW M
+Coupe on nDonington and completed in 39.133 s against the 38.70 s lesson reference. The port
+reported `PASS (39.13s vs 38.70s, tol 2.00s)` and saved
+`Basics - Overtaking - O13Overtaking through a series of corners, part 1=1,39.133`. This does
+not earn GOLD. The corpus-derived original rule for nonzero `GhostRelativeTime` predicts PASS only
+at or before the reference and GOLD faster by tolerance, but remains a text-derived hypothesis
+awaiting original GTR2 runtime validation. This observed port PASS 0.433 s after the reference
+shows the port's current classifier behavior; do not present it as original parity or change the
+classifier from this comparison.
+
+An initial attempt omitted the autotest `drive` word: the lesson loaded but no attempt verdict was
+produced, so that run was stopped and excluded. The corrected attempt was run under the repository
+runtime lock. It saved the PASS record before the app was terminated with `ENGINE_RC=143` to avoid
+leaving an idle process; no clean shutdown is claimed. The raw `autotest.txt`, log, and saved store
+are under `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_o13_gold_attempt_20261227/`. Earned GOLD
+and post-GOLD retention remain open; stop follower tuning absent a concrete controller cause.
