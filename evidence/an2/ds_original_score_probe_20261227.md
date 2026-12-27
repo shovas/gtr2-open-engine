@@ -135,3 +135,16 @@ independent port-side B8 work while this remains unresolved.
 - Local captures and logs: `${TMPDIR:-/tmp}/open-gtr2/evidence/al_refenv/`
   (`menu_marker_check_20261227/`, `sendinput_mainmenu_20261227/`, and
   `win32_mouse_school_20261227/`).
+
+## Candidate activation route review (2026-12-27)
+
+The local `gtr2-agent-tools/docs/launcher-and-config.md` documents that the first
+click on the main-menu RACE WEEKEND item only hovers and that a second click
+activates it. This is not a new event-delivery mechanism. The focused B8 probe
+already tested a hover followed by a second click on the visible Options item;
+the page did not transition. Applying the same two-click sequence to Driving
+School would therefore be a weak discriminator and would repeat the input
+family the mission says to stop cycling. No new original run was made, no score
+observation was collected, and the menu activation gate remains open. A next
+attempt needs a distinct, evidence-backed navigation mechanism, not just a
+second click on another main-menu item.
