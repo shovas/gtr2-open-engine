@@ -568,6 +568,9 @@ typedef struct ScnInst {
     int place_req;
     float probe_lo[3], probe_hi[3];
     uint8_t probe_bounds;
+    float probe_face[3];
+    float probe_face_normal[3];
+    uint8_t probe_face_valid;
     int obj;
     float obj_off[3];
 } ScnInst;

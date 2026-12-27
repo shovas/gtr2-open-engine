@@ -417,6 +417,8 @@ void track_survey_write(TrackSurveyOut out, void *ctx, TrackSurveyCounts *counts
 int track_scn_instance_pose(const char *name, float pos[3], int *collidable);
 int track_scn_instance_bounds(const char *name, float lo[3], float hi[3], int *collidable);
 void track_scn_instance_bounds_set(const char *name, const float lo[3], const float hi[3]);
+void track_scn_instance_face_set(const char *name, const float center[3], const float normal[3]);
+int track_scn_instance_face(const char *name, float center[3], float normal[3]);
 /* Test word "carsolo" (port tool, the site's pictures of a car; race_test_car_solo): the main view draws the cars
    alone, without the sky, the scene, the crew, the effects, the shadows' and the beams' passes and the fog, over a
    background black and white in turn from one picture to the next. */

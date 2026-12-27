@@ -708,16 +708,18 @@ void walldrive_step(RaceInput *in) {
         }
     }
     if (g_immprobe[0] && t == 240) {
-        float lo[3], hi[3], pos[3], car_pos[3], rot[9], vel[3];
+        float lo[3], hi[3], pos[3], face[3], normal[3], car_pos[3], rot[9], vel[3];
         int collidable = 0;
-        if (track_scn_instance_bounds(g_immprobe, lo, hi, &collidable)) {
+        if (track_scn_instance_bounds(g_immprobe, lo, hi, &collidable) && track_scn_instance_face(g_immprobe, face, normal)) {
             char line[200];
             int k;
-            for (k = 0; k < 3; k++) pos[k] = 0.5f * (lo[k] + hi[k]);
+            float yaw;
+            for (k = 0; k < 3; k++) pos[k] = face[k] + 3.0f * normal[k];
+            yaw = atan2f(-normal[0], normal[2]);
             phys_body(car_pos, rot, vel);
-            race_test_put(pos, atan2f(-rot[6], -rot[8]));
-            snprintf(line, sizeof(line), "immprobe: placed at %s bounds center (%.2f %.2f %.2f), collidable=%d",
-                     g_immprobe, pos[0], pos[1], pos[2], collidable);
+            race_test_put(pos, yaw);
+            snprintf(line, sizeof(line), "immprobe: approach to %s face=(%.2f %.2f %.2f) normal=(%.2f %.2f %.2f) start=(%.2f %.2f %.2f) collidable=%d",
+                     g_immprobe, face[0], face[1], face[2], normal[0], normal[1], normal[2], pos[0], pos[1], pos[2], collidable);
             log_line(line);
         } else {
             char line[200];
@@ -729,8 +731,8 @@ void walldrive_step(RaceInput *in) {
         float age, impulse, pt[3];
         char line[200];
         phys_last_impact(&age, &impulse, pt);
-        snprintf(line, sizeof(line), "immprobe: t %.2f s player impact %.0f N s kind=%d age=%.2f s",
-                 t / 60.0f, impulse, phys_last_impact_kind(), age);
+        snprintf(line, sizeof(line), "immprobe: t %.2f s player impact %.0f N s kind=%d age=%.2f s pt=(%.2f %.2f %.2f)",
+                 t / 60.0f, impulse, phys_last_impact_kind(), age, pt[0], pt[1], pt[2]);
         log_line(line);
     }
     if (g_carprobe && t >= 240 && t <= 720 && t % 15 == 0) {

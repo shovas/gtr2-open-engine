@@ -924,6 +924,41 @@ static void reserve_lots(const MeshReq *reqs, int count) {
     glview_log(line);
 }
 
+static void barrier_face_consider(const MeshReq *req, const GmtPrim *prim, const uint16_t vi[3], float ymid,
+                                  float *best, float face[3], float face_normal[3], int *have_face) {
+    float p[3][3], e1[3], e2[3], n[3], len, area, cy, score;
+    int a, c;
+    if (!req || !prim || !vi || !best || !face || !face_normal || !have_face || vi[0] >= prim->vcount ||
+        vi[1] >= prim->vcount || vi[2] >= prim->vcount) return;
+    for (a = 0; a < 3; a++) {
+        const float *v = prim->verts + (size_t)vi[a] * 8;
+        for (c = 0; c < 3; c++)
+            p[a][c] = v[0] * (req->posed ? req->pose[c] : (c == 0)) +
+                      v[1] * (req->posed ? req->pose[3 + c] : (c == 1)) +
+                      v[2] * (req->posed ? req->pose[6 + c] : (c == 2)) +
+                      (req->posed ? req->pose[9 + c] : 0.0f);
+    }
+    for (c = 0; c < 3; c++) {
+        e1[c] = p[1][c] - p[0][c];
+        e2[c] = p[2][c] - p[0][c];
+    }
+    n[0] = e1[1] * e2[2] - e1[2] * e2[1];
+    n[1] = e1[2] * e2[0] - e1[0] * e2[2];
+    n[2] = e1[0] * e2[1] - e1[1] * e2[0];
+    len = sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+    if (len < 1e-6f || fabsf(n[1]) / len > 0.35f) return;
+    area = 0.5f * len;
+    cy = (p[0][1] + p[1][1] + p[2][1]) / 3.0f;
+    score = area / (1.0f + (cy - ymid) * (cy - ymid));
+    if (score <= *best) return;
+    *best = score;
+    for (c = 0; c < 3; c++) {
+        face[c] = (p[0][c] + p[1][c] + p[2][c]) / 3.0f;
+        face_normal[c] = n[c] / len;
+    }
+    *have_face = 1;
+}
+
 /* One mesh of the scene: its file read and parsed, its triangles counted for the collision check, the mesh adopted
    into the scene; 1 when it was. */
 static int load_mesh(MeshReq *reqs, int i, GmtMesh *mesh, int coll_refuse, uint64_t *t_gmt) {
@@ -964,6 +999,11 @@ static int load_mesh(MeshReq *reqs, int i, GmtMesh *mesh, int coll_refuse, uint6
             if (strcmp(reqs[i].name, "Barrier01") == 0 && mesh->prim_count > 0) {
                 float lo[3] = {3.4028235e38f, 3.4028235e38f, 3.4028235e38f};
                 float hi[3] = {-3.4028235e38f, -3.4028235e38f, -3.4028235e38f};
+                float face[3] = {0, 0, 0};
+                float face_normal[3] = {0, 0, 0};
+                float ymid;
+                float best = -1.0f;
+                int have_face = 0;
                 int pi, vi, vertices = 0;
                 for (pi = 0; pi < mesh->prim_count; pi++) {
                     const GmtPrim *prim = &mesh->prims[pi];
@@ -985,6 +1025,30 @@ static int load_mesh(MeshReq *reqs, int i, GmtMesh *mesh, int coll_refuse, uint6
                 if (vertices > 0) {
                     track_scn_instance_bounds_set(reqs[i].name, lo, hi);
                     gmt_survey_instance_bounds(reqs[i].name, reqs[i].file, vertices, lo, hi);
+                    ymid = 0.5f * (lo[1] + hi[1]);
+                    /* Pick an actual near-vertical collision triangle, preferring a large face near the car-height
+                       middle of the mesh. Its centroid is a direct point on the surface; unlike the render AABB
+                       center it is useful for a controlled overlap probe. */
+                    if (reqs[i].flags & MESH_COLL) {
+                        int ti;
+                        if (mesh->tris && mesh->tri_count > 0) {
+                            for (ti = 0; ti < mesh->tri_count; ti++) {
+                                const GmtTri *tr = &mesh->tris[ti];
+                                if (tr->prim < 0 || tr->prim >= mesh->prim_count) continue;
+                                barrier_face_consider(&reqs[i], &mesh->prims[tr->prim], tr->v, ymid, &best, face, face_normal, &have_face);
+                            }
+                        } else {
+                            int pi;
+                            for (pi = 0; pi < mesh->prim_count; pi++) {
+                                const GmtPrim *prim = &mesh->prims[pi];
+                                for (ti = 0; ti + 2 < prim->icount; ti += 3) {
+                                    uint16_t vi[3] = {prim->indices[ti], prim->indices[ti + 1], prim->indices[ti + 2]};
+                                    barrier_face_consider(&reqs[i], prim, vi, ymid, &best, face, face_normal, &have_face);
+                                }
+                            }
+                        }
+                    }
+                    if (have_face) track_scn_instance_face_set(reqs[i].name, face, face_normal);
                 }
             }
             /* The scene's one registry of materials by name (spec_materiaux_textures 1): a name read before keeps

@@ -1129,4 +1129,21 @@ Executed the `7e3b84f` follow-up unit:
      physical surface and normal. The loader's authoritative collision list is `GmtMesh.tris`
      consumed by `tri_append_mesh`; next derive transformed face candidates from that list and
      approach a vertical face centroid from its normal side. No kind-4 result is claimed.
+18. **Barrier01 transformed collision-face contact (2026-12-27; classified TRACK):**
+   - The first candidate selector handled only an explicit `GmtMesh.tris` array. On Imola's
+     Barrier01 that array was absent, while `tri_append_mesh()` uses primitive index triples as
+     its fallback. The first run logged `instance Barrier01 pose unavailable`; it was not a
+     contact test. The selector now mirrors both branches of `tri_append_mesh()`.
+   - The resulting largest near-vertical face near mesh mid-height had centroid
+     `(21.87,-27.00,408.19)` and normal `(-0.01,-0.00,-1.00)`. The probe placed the car's
+     position point 3 m along that normal and aimed it toward the face. At t=4.00 s there was no
+     impact; by t=5.75 s, the latest record was a fresh `66 N s`, kind 3, age `0.12 s`, local
+     point approximately `(0,0,-2.44)`. Subsequent fresh samples stayed kind 3 (56–66 N s,
+     ages 0.00–0.26 s) while the car was held against the face. The run exited cleanly (rc=0).
+     Raw log: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-immprobe-face.b2lu1m/stdout.txt`.
+   - This is positive evidence of contact with the selected Barrier01 face and `PHYS_REC_TRACK`
+     classification. It also confirms `HATTarget=False` does not imply a null/dry-zero terrain
+     pointer for collision records. It does not establish `PHYS_REC_IMMOVABLE`; search for a
+     collidable face whose mapped terrain is absent or has `dry <= 0`, then use the same normal
+     approach and require a fresh impact sample before classifying it.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
