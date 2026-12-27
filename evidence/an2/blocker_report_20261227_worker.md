@@ -63,3 +63,15 @@ At report time the scratch state is about 30 GiB against the 32 GiB soft review 
 shared `/tmp` mount is about 82% full. `open_gtr2_gc` removed no stale per-run directories. Keep
 future raw captures outside scratch as they are produced and review removable scratch content
 before another substantial run.
+
+## Queue reassessment after navigator-source review
+
+The current mission queue has not changed since the previous worker update. B8's first item
+still requires the original scoring matrix, which cannot proceed without a materially different
+menu activation route. The inspected external navigator's `goto` implementation was the same
+staged mouse-event route already tried, so it supplied no new discriminator. AO4 remains queued
+after B8 and its direct PLR time-key experiments remain paused by the documented unresolved
+serialization mismatch. No other dependency-free item in the current priority queue has a
+concrete next experiment that avoids these dependencies or repeats a ruled-out route. This is a
+scoped workstream blocker, not mission completion; resume when new evidence identifies an
+activation or start-time contract discriminator, or the Planner changes the queue.
