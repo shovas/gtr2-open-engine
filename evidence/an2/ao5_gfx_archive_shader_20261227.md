@@ -111,5 +111,19 @@ survey of this glass material, plus broader corpus checks before removing its
 conservative guard. Then use runtime capture when authorized to verify actual
 selection and draw state.
 
+## Port-side source integration review (2026-12-27)
+
+Read-only source review after the change found the expected static path:
+`shaders_init()` enumerates `.GFX` members from the opened core archive and
+passes each member to `gfx_parse()`; that parser stores shader definitions and
+the first pass's `StageState` sampler mappings. `shader_resolve()` selects the
+material's requested level name, looks up its definition, resolves stages from
+the material level range, then requests a generated program and resolves
+samplers. This shows no missing source-level handoff between archive parsing
+and stage resolution. It does not establish that the new archive opens on a
+real GTR2 startup, that the glass definition produces the expected program, or
+that the runtime draw binds the intended textures. Those remain build/runtime
+questions; no build or game launch was performed here.
+
 No tests or game launches were performed; the original install remained
 read-only.
