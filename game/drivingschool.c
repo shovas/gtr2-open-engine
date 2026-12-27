@@ -980,6 +980,9 @@ void ds_test_follow_input(struct RaceInput *in) {
             if (brake < add) brake = add;
             throttle = 0.0f;
         }
+        /* Test-only A1 follower probe: its recorded pedal can remain just below full throttle
+           while it is materially behind the target speed. Keep this isolated to mode 3. */
+        if (g_test_follow_mode == 3 && speed_err > 1.5f) throttle = 1.0f;
     }
     if (throttle < 0.0f) throttle = 0.0f;
     if (throttle > 1.0f) throttle = 1.0f;

@@ -917,6 +917,19 @@ Executed the `7e3b84f` follow-up unit:
      still need one earned `GOLD` run (`<13.93s`) and post-`GOLD` retention verification.
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_b1_l2_timefail/` and
      `ds_b8_a1_l1_gold/`.
+   - **Single-variable full-throttle follower probe (2026-12-27):** mode-3 ATTEMPT now commands
+     full throttle when target speed is at least 1.5 m/s ahead; this changes only the test follower.
+     On the same A1 Level 1 lesson, the 2.02 s sample changed from 12.15 to 12.26 m/s at a
+     18.29 m/s target, and finish improved from 14.033 to **13.967 s**. The evaluator logged
+     `PASS (13.97s vs 13.93s, tol 2.00s)` and the run-local store contains
+     `Basics - Acceleration - A1_Level 1=1,13.967`; GOLD requires elapsed `<13.93 s`, so the
+     result is still 0.037 s outside the boundary. At 12.07 s the full-throttle run had
+     49.35 m/s versus a 51.36 m/s target, gear 4, 6841 RPM and +250.4 shaft torque (the previous
+     run showed −15.8 at the same log interval). That supports the measured controller change,
+     but does not identify a production physics defect. Host timeout `ENGINE_RC=124` occurred
+     after the PASS was saved and before a clean `quitafter` exit; classify the verdict and
+     persistence as observed, with process shutdown unclean. Stop this follower tuning here.
+     Run log: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_l1_throttle_20261227/`.
 8. **Original GTR2 screenshot ground truth & canonical `TECHNIQUE TOTALS` wiring (`415ee40`, 2026-12-27):**
    - **Original GTR2 pixel verification** (`ds_b8_original_ui/school_page2.png` and
      `brno_challenges.png`):
