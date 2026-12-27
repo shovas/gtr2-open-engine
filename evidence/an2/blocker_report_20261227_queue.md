@@ -52,7 +52,12 @@ is not complete; the following decisions remain open and require new evidence.
    times at 63-byte spacing from offset 17,827 (Imola) and 860 times at 63-byte
    spacing from offset 10,087 (Anderstorp), corroborating frame count/stride
    without using the reference parser's decoder. It does not independently
-   decode the frame fields. The `SUMMARY_GHOST` menu exposes Skip Outlap,
+   decode the frame fields. Separately, interpreting each record's f32 at +20 as
+   a candidate time word yields 1,923/1,923 finite strictly increasing values
+   from 13.847939 to 115.993874 s in the Imola sample and 860/860 from
+   61.677601 to 106.961884 s in the Anderstorp sample; steps are 0.015579–
+   0.133812 s and 0.040939–0.125702 s. This supports, but by itself does not
+   prove, the time-field interpretation. The `SUMMARY_GHOST` menu exposes Skip Outlap,
    Visible Raceline, and Persistent controls, plus track/class selection and a
    Continue action to `MONITORPAGE`. These observations support a dedicated
    ghost/time-trial data flow, but do not prove its session kind or payload
