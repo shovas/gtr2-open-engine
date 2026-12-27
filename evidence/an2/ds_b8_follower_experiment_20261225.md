@@ -841,7 +841,31 @@ Executed the `7e3b84f` follow-up unit:
        `ds: verdict FAIL (27.57s vs 26.22s, tol 1.00s) 'Circuit Coaching - Brno - T41Sector 1'`.
      - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_brno_wall_621b549/` and
        `ds_b8_brno_follow_621b549/`.
-4. **Still open:**
+   - **Cone probe (`ds_b8_brno_conehit_621b549`, `walldrive wallthrottle=1.0 conehit`, `ENGINE_RC=0`):**
+     `conehit: object -1 set down 25 m ahead at 0.3 km/h` (Brno has no matching cone object type),
+     and `walldrive` repeated the live track-impact verdict:
+     `ds: verdict FAIL (impact 3922 > 3500 N s) kind=3 (trk=3922 imm=0 obj=0 car=0)`.
+4. **Fresh-process `MONITOR_SCHOOL` UI readback fixture & `ds_describe()` CRLF fix (`703fa13`):**
+   - Pre-seeded `<run>/drivingschool.ini` (`T41Sector 1` `GOLD 25.88s`, `A1_Level 1` `PASS 14.50s`)
+     in a fresh game process (`page=MONITOR_SCHOOL`, **fixture test — NOT player-earned**).
+   - **Before (`ds_b8_ui_readback_621b549`):** `monitor_school.png` proved
+     `[P 14.50s] Basics - Acceleration - A1_Level 1` renders in `rows_drivingschool()`, and exposed
+     a CRLF bug in `ds_describe()` (`strpbrk(p, "\r\n")` left `\n` as a blank line after
+     `<SET_FONT>`, resetting `skip_next` so raw `FT_LISTBOX_InPit`, `FT_LISTBOX_HEADER`,
+     `FT_LISTBOX_BLUE_SMALL`, `FT_Standard_TEXT_SMALL` leaked into the description pane).
+   - **Fix (`703fa13`):** consume `\r\n` together in `ds_describe()` (`game/drivingschool.c`),
+     only clear `skip_next` on a non-empty line, and render `<STATUS>` / `<BESTTIME>` from
+     `ds_best_grade()` / `ds_best_time()`.
+   - **After (`ds_b8_ui_readback_703fa13`):** `monitor_school.png` shows zero leaked `FT_*`
+     tokens, **`[P 14.50s] Basics - Acceleration - A1_Level 1`** in the list, and
+     **`Status: PASS`** / **`Best Time: 14.50s`** in the description pane.
+   - **Follow-up UI polish noticed in screenshot (not yet wired):**
+     - `TECHNIQUE TOTALS: Challenges Completed: 0 / 7` and Gold Gear count `0` remain static
+       (not yet wired to `ds_best_grade()`).
+     - Description pane wraps mid-word (`As s` / `oon`, `spi` / `n`).
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_brno_conehit_621b549/`,
+     `ds_b8_ui_readback_621b549/`, and `ds_b8_ui_readback_703fa13/`.
+5. **Still open:**
    - Separate live `PHYS_REC_OBJECT`, `PHYS_REC_IMMOVABLE`, and `PHYS_REC_CAR` runtime probes in
      Wine (only `PHYS_REC_TRACK` triggered in the Brno wall-hit test).
    - In-engine earned `PASS`/`GOLD` runtime verdict and fresh-game-process lesson-list `[G]`/`[P]`
