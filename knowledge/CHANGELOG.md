@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:36:49 -0500
+
+- Traced the original Imola screenshot loop in `scripts/am_diff.sh`: screenshots are retried after
+  eight-second waits but no session-clock value is recorded per image. Kept the nearby stationary
+  telemetry row explicitly unlinked; exact original pose needs synchronized image/telemetry capture.
+
 ## 2026-12-27 05:35:36 -0500
 
 - Added an Imola start-area pose reference: an original stationary telemetry sample and the port

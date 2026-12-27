@@ -79,6 +79,14 @@ and orientation conventions are not yet reconciled. This telemetry narrows the
 alignment search but cannot establish which original camera pose produced the
 frame.
 
+Source review of `scripts/am_diff.sh` explains the missing link: after clicking
+DRIVE the harness takes an opportunistic `indrive` screenshot, and if the
+monitor is still visible it retries after an 8-second wait (up to four shots).
+The screenshot loop does not log the game session clock with each image. The
+CSV's nearby stationary sample therefore cannot be assigned to this image from
+the current artifacts; exact pose recovery needs a recapture path that records
+both the image and telemetry time together.
+
 The first launch attempt failed before window creation because `DISPLAY` was
 unset; the corrected `DISPLAY=:99` run completed and the temporary camera file
 and directory mode were restored. This was a launch-environment correction,
