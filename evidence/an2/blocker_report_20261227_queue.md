@@ -47,7 +47,12 @@ is not complete; the following decisions remain open and require new evidence.
    sample times 13.848–115.994 s and 61.678–106.962 s respectively. It reports
    reconstructed position and several channels, but its own findings leave
    other frame fields opaque or only correlational; do not treat all channels
-   as a proven Time Trial contract. The `SUMMARY_GHOST` menu exposes Skip Outlap,
+   as a proven Time Trial contract. An independent read-only byte scan of the
+   two gzip payloads found the seven-byte `01 00 00 34 00 20 00` marker 1,923
+   times at 63-byte spacing from offset 17,827 (Imola) and 860 times at 63-byte
+   spacing from offset 10,087 (Anderstorp), corroborating frame count/stride
+   without using the reference parser's decoder. It does not independently
+   decode the frame fields. The `SUMMARY_GHOST` menu exposes Skip Outlap,
    Visible Raceline, and Persistent controls, plus track/class selection and a
    Continue action to `MONITORPAGE`. These observations support a dedicated
    ghost/time-trial data flow, but do not prove its session kind or payload

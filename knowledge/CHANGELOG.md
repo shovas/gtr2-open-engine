@@ -1,3 +1,7 @@
+## 2026-12-27 17:03:00 -0500
+
+- Independently confirmed the GTTF frame-grid extent directly in two owned gzip payloads: the seven-byte marker repeats at 63-byte spacing for all 1,923 Imola and 860 Anderstorp records. No field semantics were inferred from this count/stride check.
+
 ## 2026-12-27 16:54:00 -0500
 
 - Added original interface-spec counter-evidence to the Time Trial mapping blocker: Settings Type labels include Driving School and Replay Playback, not Time Trial; this does not map the GTR2 ghost page to an existing mode.
