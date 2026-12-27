@@ -125,3 +125,14 @@ but it does not establish the sign convention or the visible/persisted grade map
 description-derived formulas remain hypotheses pending original runtime results. Do not change
 `ds_classify_attempt()` based on the source trace alone. Details: `knowledge/topics/gtr2-binary-reverse.md`
 §Driving School timing verdict path and `evidence/an2/ds_b8_original_score_static_trace_20261227.md`.
+
+## O13 saved-result monitor probe (2026-12-27)
+
+The port's O13 ATTEMPT store contains grade 1 / 39.133 s, but a fresh process opening
+`MONITOR_SCHOOL` selected the default A1 Level 1 row (`Status: Not completed`, category total
+`0 / 7`). `page=MONITOR_SCHOOL` opens that page; `drivingschool=O13` is consumed by the direct
+lesson-start test path and does not select the monitor row. The O13 row is index 43 in the sorted
+142-lesson list. Simulated keyboard Down taps did not change the visible selection; the cause is
+unresolved, so this is not evidence that menu selection is broken. O13 visible UI persistence
+remains unverified. Capture and raw outputs:
+`../open-gtr2-evidence/ds_b8_o13_pass_ui_probe_20261227/`.

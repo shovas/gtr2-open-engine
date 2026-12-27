@@ -1352,3 +1352,22 @@ runtime lock. It saved the PASS record before the app was terminated with `ENGIN
 leaving an idle process; no clean shutdown is claimed. The raw `autotest.txt`, log, and saved store
 are under `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_o13_gold_attempt_20261227/`. Earned GOLD
 and post-GOLD retention remain open; stop follower tuning absent a concrete controller cause.
+
+### Fresh-process monitor probe (2026-12-27)
+
+The saved store was then reopened by a fresh port process under Wine using the correct separate
+game-root and run-root arguments. `MONITOR_SCHOOL` opened and the port scanned all 142 lessons,
+but its default selected row remained `Basics - Acceleration - A1_Level 1`; the visible detail
+panel said `Status: Not completed`, and the selected category showed `Challenges Completed: 0 / 7`.
+The saved file still contains O13 grade 1 / 39.133 s. This is not an O13 UI readback: the monitor
+page test word opens the page but does not select the `drivingschool=` lesson, which is consumed
+by the direct lesson-start path. O13 is sorted row index 43. Forty-three simulated Down taps left
+the visible selection unchanged; the evidence does not distinguish an unbound menu key from an
+input focus/dispatch issue. Do not claim that O13's saved result is visible until its row is
+selected.
+
+The fresh process was terminated after capture, so clean shutdown is not claimed. The screenshot,
+saved store, and monitor log are retained at
+`../open-gtr2-evidence/ds_b8_o13_pass_ui_probe_20261227/` (the screenshot SHA-256 is in that
+folder's README). This narrows the next step to the port's normal menu selection/input path; no
+evaluator or production scoring change follows from this probe.

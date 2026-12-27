@@ -1,3 +1,7 @@
+## 2026-12-27 18:04:31 -0500
+
+- Reopened the Driving School monitor in a fresh port process after the O13 PASS. The page defaulted to A1, so the stored O13 result is not yet verified in its selected UI row; recorded the selection limitation and next input-path discriminator.
+
 ## 2026-12-27 17:21:04 -0500
 
 - Recorded successful exact-material alpha-diagnostic program selection at the Porsche cockpit bind; paired output did not expose a distinct visible grayscale region, so per-fragment alpha and original GTR2 parity remain unresolved.
