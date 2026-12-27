@@ -46,6 +46,10 @@
 
 - Tightened the AO5 trace selector to compare the configured name against the requested GMT basename, so folder-qualified GEN references still match the documented setting.
 
+## 2026-12-27 16:55:36 -0500
+
+- Compile-checked the opt-in GMT load trace in a Windows x64 Zig debug build; it linked to a separate debug dist. No test or runtime survey was run.
+
 ## 2026-12-27 16:38:50 -0500
 
 - Recorded that a one-off Python transcription of the GMT cipher failed the decoded version-marker check and produced no census; this is a method failure, not evidence against the source decoder.

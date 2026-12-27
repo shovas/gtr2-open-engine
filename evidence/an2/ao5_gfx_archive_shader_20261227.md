@@ -147,7 +147,7 @@ This narrows the expected Teams archive source for that basename, but does not
 prove that a particular survey lookup requested this basename or that the
 runtime accepted the extracted bytes.
 
-## Opt-in production load trace (source only; 2026-12-27)
+## Opt-in production load trace (2026-12-27)
 
 To make the next permitted runtime survey discriminating, `load_request()` now
 has an opt-in `OPEN_GTR2_GMT_TRACE=<exact GMT basename>` trace. For the matching
@@ -156,10 +156,21 @@ FNV-1a 64-bit hash of the bytes before parsing, parser success, material count,
 and primitive count. With the variable unset or a different filename, the
 trace emits nothing. This records the exact production lookup and input
 identity without copying game bytes into tracked evidence. The source change
-has not been built or exercised; compile/runtime behavior remains unverified.
+was initially unbuilt; it has since passed the compile-only check below but
+remains unexercised at runtime.
 The selector compares case-insensitively against the requested file's basename,
 so a GEN reference that includes a folder can still be selected by the same
 exact GMT filename.
+
+## Compile-only check (2026-12-27)
+
+Ran `scripts/build_pc_linux.sh --mode debug --jobs 4 --nice 10 --ionice 3`.
+The Windows x64 Zig debug cross-build completed and compiled both
+`game/spin_load.c` and `game/shaders.c`, linking `dist/rfpc-debug/rfpc.exe`.
+The build warned that the separate staged `dist/rfpc/rfpc.exe` was built from
+older commit `dac43d1`, not the current HEAD; that release staging path was not
+overwritten. This is compile evidence only: the debug executable was not
+launched, and no GMT trace or survey output was produced.
 
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
