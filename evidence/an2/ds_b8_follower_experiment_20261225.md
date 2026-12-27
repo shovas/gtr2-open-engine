@@ -930,6 +930,12 @@ Executed the `7e3b84f` follow-up unit:
      after the PASS was saved and before a clean `quitafter` exit; classify the verdict and
      persistence as observed, with process shutdown unclean. Stop this follower tuning here.
      Run log: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_l1_throttle_20261227/`.
+   - **Fresh-process readback of the earned faster PASS (same date):** reused that run directory
+     in a separate port process with `page=MONITOR_SCHOOL`. The process exited cleanly by
+     `quitafter`; its screenshot visibly shows `[P 13.97s] Basics - Acceleration - A1_Level 1`,
+     `Status: PASS`, `Best Time: 13.97s`, `Challenges Completed: 1 / 7`, and Gold Gear `0`.
+     This confirms the 13.967 s ATTEMPT result persisted and the UI reads it back after relaunch;
+     it does not establish GOLD. Capture: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_l1_readback_20261227/`.
 8. **Original GTR2 screenshot ground truth & canonical `TECHNIQUE TOTALS` wiring (`415ee40`, 2026-12-27):**
    - **Original GTR2 pixel verification** (`ds_b8_original_ui/school_page2.png` and
      `brno_challenges.png`):
