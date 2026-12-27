@@ -71,3 +71,17 @@
 - Commits: `1c5b630`, `2c0d894`, `92ca8c7`, `90ae687`, `e4330f9`.
 - Evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/h3_proftest2.stdout`, `h5_ui_smoke_quick3.txt`,
   `h5_ui_smoke_normal2.txt`, `gtr2_ui_menu_{quick,normal}.png`, `j4_ui_smoke_after_edits.txt`.
+
+## Race Weekend summary session controls (2026-12-27)
+
+The stock `SUMMARY_GRANDPRIX` definition has one Practice checkbox gizmo
+(`APP_CHECKBOX_RUNPRACTICE1`), two Qualifying checkboxes
+(`APP_CHECKBOX_RUNQUALIFY`, `APP_CHECKBOX_RUNQUALIFY2`), and one Warmup checkbox
+(`APP_CHECKBOX_RUNWARMUP`). Practice 2 is a displayed text row, not another
+checkbox. This source mapping corrected the harness's list of click targets, but
+run 403 still opened Practice 1. The visual indicator pixel colors also differed
+from the prior known selected samples, so no checked/unchecked state rule is
+claimed. Keep the original brake experiment behind a visibly verified Race
+monitor marker. Evidence and captures:
+`evidence/am_brake/b2_weather_method_20261224.md` and
+`../open-gtr2-evidence/b2_session_checkbox_20261227/run403/`.

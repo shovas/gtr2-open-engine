@@ -1,3 +1,11 @@
+## 2026-12-27 07:26:00 -0500
+
+- Mapped the original Race Weekend summary's actual session checkbox gizmos and corrected the
+  B2 harness click list. One wet run still entered Practice; both the small label OCR and full
+  monitor OCR missed the visible Practice marker, so no brake result was accepted. The visual
+  checkbox color predicate also did not match the final observed colors. Details and preserved
+  captures: `evidence/am_brake/b2_weather_method_20261224.md`.
+
 ## 2026-12-27 07:19:47 -0500
 
 - Added an opt-in visual-only mode to the original AO5 capture flow. It allows a Practice monitor

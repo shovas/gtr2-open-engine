@@ -64,3 +64,30 @@ but no reliable cross-engine wetness match is available from the shared-map fiel
 Treat the mapping as unresolved. First repair and validate the original harness path, then seek a
 wheel/track observable that actually changes with applied wetness before interpreting a cross-engine
 wet-brake delta.
+
+
+### 2026-12-27 checkbox mapping follow-up (run 403)
+
+Read-only inspection of `../isimotor/GTR2Steam/UIData/gtr2ui.mnu`, page
+`SUMMARY_GRANDPRIX` (around lines 14565–14700), found one
+`APP_CHECKBOX_RUNPRACTICE1`, two qualifying checkbox gizmos, and one warmup
+checkbox. The second Practice date is an `APP_TEXT PRACTICE2` row, not a second
+checkbox. The harness was changed to click four logical checkbox rows rather
+than five visible date rows.
+
+One bounded wet run (403, Imola / Porsche, rain amount 0.7) still reached a
+monitor visibly marked `PRACTICE 1` with `CONTINUE TO PRACTICE 2`. The small
+session-name OCR was unreadable and the full-monitor OCR guard also missed the
+label. The output recognized only the `y=663` radio center with its old dark-
+green pixel predicate; the final summary's five sampled centers were lime/yellow
+rather than the previously measured `(0,77,0)` / `(0,105,0)` values. This shows
+the current pixel state classifier is not robust to the observed UI colors, and
+the checkbox-list correction alone did not select a race. The process was
+stopped before any brake result was accepted; run 403 is not a B2 measurement.
+Summary and monitor captures are preserved at
+`../open-gtr2-evidence/b2_session_checkbox_20261227/run403/`.
+
+Next: establish checkbox states from stable regions or a visibly verified
+selection transition, then require a positive Race marker before starting the
+telemetry reader. Do not infer that the existing green/yellow indicator colors
+mean selected or unselected until one controlled toggle is read back.

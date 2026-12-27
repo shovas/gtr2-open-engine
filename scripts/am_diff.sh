@@ -1007,7 +1007,10 @@ PYEOF
     # the live screen after each round and click again while any row is still ticked.
     for _try in 1 2 3; do
       _any=0
-      for ry in 443 492 612 663 783; do
+      # SUMMARY_GRANDPRIX defines one Practice checkbox (RUNPRACTICE1), two
+      # Qualifying checkboxes, and one Warmup checkbox. The second Practice date
+      # is a displayed session row, not a separate checkbox; do not click it.
+      for ry in 443 612 663 783; do
         convert "$EV/original/run${i}_summary.png" -crop 40x40+445+$((ry-20)) +repage \
           "$EV/original/run${i}_radio.png" 2>/dev/null
         px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
