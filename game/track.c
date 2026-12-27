@@ -996,6 +996,22 @@ static int load_mesh(MeshReq *reqs, int i, GmtMesh *mesh, int coll_refuse, uint6
             sv_req_result(i, parsed ? SVS_LOADED : empty ? SVS_EMPTY : SVS_UNREAD, parsed ? mesh : 0);
         }
         if (parsed) {
+            if (reqs[i].flags & MESH_COLL) {
+                int mi;
+                for (mi = 0; mi < mesh->material_count; mi++) {
+                    const TrackTerrain *terrain_data = 0;
+                    int mj, ter = terrain_for(mesh->materials[mi].name), ok = 0, seen = 0;
+                    float dry = -1.0f;
+                    for (mj = 0; mj < mi; mj++) {
+                        if (strcasecmp(mesh->materials[mj].name, mesh->materials[mi].name) == 0) { seen = 1; break; }
+                    }
+                    if (seen) continue;
+                    if (ter != TER_NONE) terrain_data = track_terrain_by_number(2 + ter, &ok);
+                    if (terrain_data && ok) dry = terrain_data->dry;
+                    gmt_survey_collision_terrain(reqs[i].name, reqs[i].file, mesh->materials[mi].name,
+                                                 terrain_data && ok ? ter : -1, dry);
+                }
+            }
             if (strncmp(reqs[i].name, "Barrier", 7) == 0 && mesh->prim_count > 0) {
                 float lo[3] = {3.4028235e38f, 3.4028235e38f, 3.4028235e38f};
                 float hi[3] = {-3.4028235e38f, -3.4028235e38f, -3.4028235e38f};

@@ -181,6 +181,17 @@ void gmt_survey_instance_bounds(const char *instance, const char *file, int vert
     g_gmtsurvey_n++;
 }
 
+/* Collision-only material mapping for the B8 immovable-contact candidate survey. */
+void gmt_survey_collision_terrain(const char *instance, const char *file, const char *material, int terrain, float dry) {
+    char line[512];
+    if (g_gmtsurvey_fd < 0 || !instance || !file || !material) return;
+    if (terrain < 0) snprintf(line, sizeof(line), "C %s file=%s material=%s terrain=none dry=%.3f", instance, file, material, dry);
+    else snprintf(line, sizeof(line), "C %s file=%s material=%s terrain=%d dry=%.3f", instance, file, material, terrain, dry);
+    plat_write(g_gmtsurvey_fd, line, strlen(line));
+    plat_write(g_gmtsurvey_fd, "\n", 1);
+    g_gmtsurvey_n++;
+}
+
 static void gmt_survey_material(const GmtMaterial *m) {
     char line[512];
     int i;

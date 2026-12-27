@@ -1171,4 +1171,20 @@ Executed the `7e3b84f` follow-up unit:
      kind-4 candidate. The next useful step is a survey of collidable triangle material→terrain
      mappings (including `dry`) so runtime placement is reserved for a face predicted to classify
      as IMMOVABLE; do not continue testing Barrier instances.
+21. **Imola collision material→terrain census (2026-12-27; no dry-zero candidate):**
+   - Added `C` census rows for each unique material on every loaded `CollTarget` mesh. Each row
+     records the instance, GMT, material, internal terrain index, and that terrain's `dry` value.
+     Correctly convert `terrain_for()`'s array index to the public terrain number (`2 + index`)
+     before looking up `TrackTerrain`; the first census attempt omitted this offset and its
+     `terrain=none` rows are invalid, not content evidence.
+   - The corrected Imola survey emitted 857 collision-material rows. **None** had
+     `terrain=none` or `dry=0.000`. Barrier01 materials map to terrain 0, `dry=1.000`; the
+     surveyed `GRASS*` materials map to terrain 1, `dry=0.600`. The runtime log confirms the
+     install has no `TerrainDataFile` and uses the documented name-classified fallback.
+   - Raw corrected survey:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-collision-terrain-survey.yLWTZH/gmtsurvey.txt`.
+     Because the fallback classifier maps all material names to one of its positive-dry terrains,
+     another static Imola collider is unlikely to produce kind 4. Next trace other collision
+     record sources and the original terrain rule; continue the planned mixed-contact accumulator
+     sequence independently. Do not interpret the first, offset-bugged census as a finding.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
