@@ -1,5 +1,13 @@
 # Knowledge Changelog
 
+## 2026-12-26 20:12:34 -0500
+
+- Updated B8 from the latest runtime evidence. Closed the radar-sign concern as falsified by the
+  Brno T1 screenshot; recorded port OBSERVE sample completion and coded lifecycle/stale-impact
+  fixes while keeping their dedicated regressions open. Corrected the non-Brno fixture to A1 Level 3
+  for its nonzero offset and preserved original ghost/grading/persistence gates (`docs/MISSION.md`,
+  `docs/WORKER_UNBLOCK_BLUEPRINTS.md`, `knowledge/topics/gtr2-driving-school.md`).
+
 ## 2026-12-26 18:15:22 -0500
 
 - Reassessed B8 Slice 2 against source, the 142-lesson corpus, the original manual and a
