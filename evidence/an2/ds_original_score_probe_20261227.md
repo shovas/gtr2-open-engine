@@ -74,3 +74,23 @@ activation path is still unproven: hover/highlight is visible, but these input
 events did not cause a page transition. Stop cycling the same mouse/Return
 inputs. Keep lesson scoring gated on a proven transition, and continue
 independent port-side B8 work while this remains unresolved.
+
+## Corrected menu detection and alternate input path (2026-12-27)
+
+- A later launch exposed a false positive in `original_gtr2_launch.sh`: its old
+  `gtr2.exe` + `colors > 2000` test classified the SimBin intro movie as `MENU`
+  about 8–9 s after launch. That captured frame had the intro logo, not menu
+  controls. After 18 more seconds, the actual main menu appeared; OCR found
+  `SINGLE PLAYER` and `RACE WEEKEND`.
+- Updated the launch gate to require both OCR markers. A follow-up launch returned
+  `VERDICT=MENU` with `main_menu_markers=1` at 19 s, and its capture contained both
+  labels. `tesseract` is now an explicit launcher requirement. This keeps intro
+  frames out of input-activation and score observations.
+- With that verified gate, one `user32.keybd_event` Return was sent through a
+  small Wine-run Win32 helper after focusing the GTR2 window. OCR before and after
+  still showed the main-menu labels; no page transition was confirmed. This was a
+  materially different input API from the earlier XTest attempt, but it did not
+  unblock navigation. Do not repeat Return, mouse-click or Space cycles. No
+  scoring observation was collected.
+- Local captures and logs: `${TMPDIR:-/tmp}/open-gtr2/evidence/al_refenv/`
+  (`menu_marker_check_20261227/` and `sendinput_mainmenu_20261227/`).

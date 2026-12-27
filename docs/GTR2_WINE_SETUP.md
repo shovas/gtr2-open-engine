@@ -29,7 +29,7 @@ _Status: verified 2026-12-16/18 on this host (GTR2 reaches its main menu and rac
 | Wine | **11.23**, 64-bit with WoW64 (32-bit games run through `syswow64`), at `$HOME/wine`. Any recent Wine 11 should do, but 11.23 is the measured one. |
 | Vulkan GPU + driver | DXVK needs it. Verify with `nvidia-smi` (or your vendor tool) and `vulkaninfo --summary` - do not assume. |
 | X server | `Xvfb` is enough (the game runs windowed). `xdpyinfo` to verify. |
-| GUI automation (optional) | `xdotool` for clicking GTR2Config's OK (a rootless install is possible without root: `dnf download` + `rpm2cpio`); ImageMagick `import`/`identify` for screenshots; `tesseract` for OCR. |
+| GUI automation | `xdotool` for clicking GTR2Config's OK (a rootless install is possible without root: `dnf download` + `rpm2cpio`); ImageMagick `import`/`identify` for screenshots; `tesseract` is required by `original_gtr2_launch.sh` to distinguish the real main menu from the intro movie. |
 | Fetch/extract (optional) | `curl`, `7z`, `sha256sum` for DXVK and the DirectX redist. |
 | GTR2 install | A legally owned copy, e.g. `../isimotor/GTR2Steam` in this project's layout. Keep it **read-only**. |
 | Disk | The install copy plus prefix; ~10-15 GB is plenty. |

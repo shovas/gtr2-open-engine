@@ -51,6 +51,7 @@ say() { printf '%s %s\n' "$(date +%T)" "$*"; }
 
 [ -x "$WINE" ] || { echo "wine not found: $WINE" >&2; exit 2; }
 [ -f "$ROOT/GTR2.exe" ] || { echo "GTR2.exe not found under $ROOT (use --root)" >&2; exit 2; }
+command -v tesseract >/dev/null 2>&1 || { echo "tesseract is required to distinguish the main menu from the intro movie" >&2; exit 2; }
 
 # --- display (pinned via --display, else our Xvfb; never touch another session's :X0) ---
 # Selection is shared with gtr2_env_setup.sh (scripts/lib_xdisplay.sh): leftover project Xvfb
@@ -108,7 +109,7 @@ trap 'exit 143' TERM
 
 # poll until the menu renders (a single shot at a fixed t can catch a still-black screen);
 # 20 x 4 s = 80 s — a FRESH prefix adds wineboot's inline init on the first wine call
-VERDICT=OTHER; WID=""; CRASH=0; GAME=0; COLORS=0; SHOT="$EV/launch_screen.png"
+VERDICT=OTHER; WID=""; CRASH=0; GAME=0; COLORS=0; MENU_MARKER=0; SHOT="$EV/launch_screen.png"; MENU_TEXT="$EV/launch_screen.txt"
 for _ in $(seq 1 20); do
   sleep 4
   LAUNCH_STAT=$(ps -o stat= -p "$LAUNCH_PID" 2>/dev/null | tr -d '[:space:]' || true)
@@ -124,13 +125,20 @@ for _ in $(seq 1 20); do
   COLORS=$(identify -format '%k' "$SHOT" 2>/dev/null || echo 0)
   if [ -n "$WID" ]; then VERDICT=CONFIG; break; fi
   if [ "$CRASH" -gt 0 ]; then VERDICT=CRASH; break; fi
-  if [ "$GAME" -gt 0 ] && [ "$COLORS" -gt 2000 ]; then VERDICT=MENU; break; fi
+  if [ "$GAME" -gt 0 ] && [ "$COLORS" -gt 2000 ]; then
+    tesseract "$SHOT" stdout 2>/dev/null > "$MENU_TEXT" || true
+    if grep -Eiq 'SINGLE[[:space:]]+PLAYER' "$MENU_TEXT" && grep -Eiq 'RACE[[:space:]]+WEEKEND' "$MENU_TEXT"; then
+      MENU_MARKER=1
+      VERDICT=MENU
+      break
+    fi
+  fi
 done
 
 VERDICT=OTHER
 if [ -n "$WID" ]; then VERDICT=CONFIG; elif [ "$CRASH" -gt 0 ]; then VERDICT=CRASH
-elif [ "$GAME" -gt 0 ] && [ "$COLORS" -gt 2000 ]; then VERDICT=MENU; fi
-say "VERDICT=$VERDICT (gtr2_windows=$GAME crash_dialog=$CRASH config_dialog=${WID:-none} colors=$COLORS)"
+elif [ "$MENU_MARKER" -eq 1 ]; then VERDICT=MENU; fi
+say "VERDICT=$VERDICT (gtr2_windows=$GAME crash_dialog=$CRASH config_dialog=${WID:-none} main_menu_markers=$MENU_MARKER colors=$COLORS)"
 
 if [ "$KEEP" = 1 ] && [ "$VERDICT" = MENU ] && [ "$WAIT_EXIT" = 0 ]; then
   LAUNCH_PRESERVE=1
