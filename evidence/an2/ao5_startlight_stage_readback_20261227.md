@@ -108,3 +108,25 @@ ambiguous by source file. Raw output is durable at
 `39b1850a09cff2898e2b67aba46df219d6cc0455a608ea9625c63822191590e4`, `runner.stdout` SHA-256
 `fbc66a33eb8a17eb788a04ec2f8d971263d79e2965f021b6a706fc8227f527f5`. Original red/green capture
 and state-to-picture parity remain open.
+
+
+## Port race-view capture (2026-12-27)
+
+A second bounded Brno run recorded the X11 display at 5 fps for 45 s while the game harness ran
+for up to 100 s. The capture includes the main menu, Race monitor, grid view, and cockpit view.
+Across the visible grid interval the overhead start-light panel does not show an identifiable
+red-to-green transition; the image alone does not establish its simulated state. The runner log
+reports `track anim: 0 animated batches, 0 clocks` and no lit signal lamps (`lamps 0 (0 lit; caution
+0, pit entry 1)`), which is consistent with the four instance names not entering the port's known
+state-controlled signal path. This is a port-side observation only, not evidence of original GTR2
+behavior. No mapping or animation change is justified from this capture.
+
+Durable files under `../open-gtr2-evidence/ao5_brno_material_context_20261227/`:
+
+- `port_capture.mp4` SHA-256 `978ed16f35e5914cafa87118a2700969afc9dc18290fd5bbbf17db92b70d0fb5`
+- `runner_capture.stdout` SHA-256 `0becd9e07ff533e7672fbfe6e55dcc2aa31b639b63b2bec679122e66ca4bf2ab`
+- `port_contact_sheet.png` SHA-256 `23c513af24bbb3edca66b02b29b8b976abbb34ca6fe78c35cddf037acb86452d`
+
+The harness ended at its 100 s timeout (`rc=124`) with the race still running. GPU selection was
+NVIDIA GTX 1060 / Vulkan 1.4.312 / driver 580.196.11. Original red-countdown/green comparison
+remains gated on the unresolved original menu activation route.
