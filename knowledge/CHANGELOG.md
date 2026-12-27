@@ -1,3 +1,9 @@
+## 2026-12-27 14:58:49 -0500
+
+- Bounded the search for GTR2 menu mouse-state acquisition: the observed `GetKeyboardState`
+  call is keyboard-only, and the inspected DirectInput setup covers keyboard/joystick without
+  establishing a mouse source. The exact menu-frame source remains open.
+
 ## 2026-12-27 14:57:09 -0500
 
 - Extended the GTR2 window trace through its queued-message loop and initial DirectInput setup.

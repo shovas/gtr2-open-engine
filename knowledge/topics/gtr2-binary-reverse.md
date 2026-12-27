@@ -458,3 +458,14 @@ Do not infer that DirectInput is or is not the menu mouse source from this parti
 **Remaining open:** map the input-manager frame-read call sites to their concrete source—queued
 window message state, a DirectInput mouse device, or another mechanism—before deciding whether
 direct messages can affect the menu. The evidence does not yet justify any new input event.
+
+### Mouse-state source search (bounded, 2026-12-27)
+
+The PE import table has one direct `GetKeyboardState` call site at link VA `0x460AA3`; this is a
+keyboard-state read and does not establish mouse acquisition. `SetCursorPos` is imported and has
+two call sites in the bounded disassembly, but neither is a cursor-position read. No
+`GetCursorPos`, `GetKeyState`, or `GetAsyncKeyState` import was found. The identified DirectInput
+initialization paths enumerate keyboard (`0x13`) and joystick (`0x14`) device types; no mouse
+enumeration was found in those paths. This narrows the known routes but is not exhaustive proof
+that GTR2 never obtains mouse state another way. The exact menu-frame update path remains open;
+the custom window procedure alone is insufficient to authorize direct message injection.

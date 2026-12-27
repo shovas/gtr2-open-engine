@@ -147,3 +147,14 @@ the nearby device setup enumerates DirectInput type `0x13` (keyboard) and type `
 No mouse device was established, and this partial setup trace does not rule one out elsewhere.
 The menu mouse-state source therefore remains unresolved. No input was sent; direct posting still
 has no demonstrated equivalence to the original input path.
+
+
+### Bounded mouse-state source search
+
+The GTR2 PE import/call-site review found `GetKeyboardState` called at link VA `0x460AA3`, which
+only establishes a keyboard-state read. `SetCursorPos` is imported, with two call sites, but is
+not a mouse-position read. No direct imports of `GetCursorPos`, `GetKeyState`, or
+`GetAsyncKeyState` were found. The inspected DirectInput setup enumerates keyboard and joystick
+types; it did not establish a mouse device. This is a bounded negative result, not proof that no
+other/internal mouse-state path exists. The menu-frame source remains unresolved; no input was
+sent.
