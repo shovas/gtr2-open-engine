@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:57:09 -0500
+
+- Extended the AO5 shader-definition inventory from the empty Shared directory to the complete
+  owned GTR2 install: no loose GFX/HLSL shader files were found. No local stock L1 source is
+  available to derive or port.
+
 ## 2026-12-27 06:55:16 -0500
 
 - Traced the port's generic unlit L0 output: `c * vCol` preserves base texture alpha. Alongside

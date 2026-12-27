@@ -128,6 +128,10 @@ why the port skips the higher records: neither name is defined by the loaded
 input. The selection fallback matches `docs/specs/spec_shaders.md` §1.3, which
 says an unknown higher-level name falls back to the next known level. That
 specification does not establish which shaders the original exe has built in.
+A follow-up read-only inventory found no loose `.gfx`, `.fx`, `.hlsl`, `.vsh`, or
+`.psh` files anywhere under the owned GTR2 Steam install; `GameData/Shared` is
+also empty. The selected stock L1 implementation is therefore not available as
+a local shader source file to derive or port.
 Local compatibility research proposes an approximate mapping for a related L2
 alpha-reflect family, but explicitly labels fidelity loss; it is not evidence
 for silently aliasing this glass material. Next inspect exact family behavior
