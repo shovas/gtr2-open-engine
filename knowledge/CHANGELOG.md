@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-26 21:48:45 -0500
+
+- Reassessed B8 after the new `GOLD`/`PASS`/`FAIL` classifier and per-lesson persistence code.
+  Corrected the mission/topic records: implementation exists, but PASS/GOLD, successful save/reload,
+  UI consumption, unlock behavior, and original comparison are not evidenced. Reordered the worker
+  plan to isolate score boundaries from follower control, prove persistence, then close original
+  semantic fixtures and the player journey (`docs/MISSION.md`, `docs/WORKER_UNBLOCK_BLUEPRINTS.md`,
+  `knowledge/topics/gtr2-driving-school.md`).
+
 ## 2026-12-26 20:12:34 -0500
 
 - Updated B8 from the latest runtime evidence. Closed the radar-sign concern as falsified by the
