@@ -182,4 +182,7 @@ therefore based on the observed vehicle and the inspected token rules. See
 GTR2 stage-to-level binding remain open; no renderer change follows from this census alone.
 The AO5 source audit confirms material blend `(5,6)` is preserved as D3D `SRCALPHA` /
 `INVSRCALPHA` through `gfx_blend_from_file()`; fragment alpha and original active-level parity
-remain unverified.
+remain unverified. The generic unlit L0 generated body returns `c * vCol`, preserving base
+texture alpha (multiplied by vertex-colour alpha); this makes the observed port transparency
+consistent with its L0 fallback but does not establish whether the original L1 shader behaves
+the same way.

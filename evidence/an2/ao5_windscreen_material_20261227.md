@@ -193,6 +193,14 @@ conversion. This does not establish the selected program's fragment alpha or
 whether the original uses the same L0 path; those remain plausible sources of
 the visible band difference.
 
+The port's generated unlit L0 body in `shader_pixel_body()` (`game/shaders.c`)
+emits `float4 o = c * vCol`; its own comment says DX7 keeps base alpha because
+the fixed stages combine the colour only. Thus texture alpha reaches the port's
+output multiplied by vertex-colour alpha. Together with the observed DXT5
+texture alpha and source-alpha blend, sky showing through is consistent with
+the port's L0 path. It is not evidence that this L0 behavior is wrong; original
+L1 pixel-alpha behavior is still unknown.
+
 ### Parser method table context
 
 The method entry `0x615EA0` has one raw pointer reference, at file offset

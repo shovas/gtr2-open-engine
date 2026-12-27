@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:55:16 -0500
+
+- Traced the port's generic unlit L0 output: `c * vCol` preserves base texture alpha. Alongside
+  the verified `(5,6)` blend, this explains why the port can show through the alpha-bearing glass
+  texture, while original L1 alpha behavior remains unknown.
+
 ## 2026-12-27 06:53:58 -0500
 
 - Audited the Porsche glass blend path in the port: its material `(5,6)` factors remain D3D
