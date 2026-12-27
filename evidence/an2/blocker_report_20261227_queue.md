@@ -3,7 +3,7 @@
 ## Scope and conclusion
 
 No additional dependency-free work unit is available in the current top-priority
-queue after the read-only B2 string-context investigation. The overall mission
+queue after the read-only B2 PE encoding, `RaceStart` context, and shared-telemetry schema investigations. The overall mission
 is not complete; the following decisions remain open and require new evidence.
 
 ## Blocked items and resume conditions
@@ -37,5 +37,8 @@ report.
 ## Planner action
 
 Choose the next work unit after one of the stated resume conditions becomes
-available, or assign a different dependency-free M1–M7 task. Keep the mission
+available, or assign a different dependency-free M1–M7 task. The latest B2
+readback candidate was checked against `game/rf_shared.h`; it contains elapsed
+session time and temperatures but no track time-of-day, so it does not remove
+the runtime/key-dataflow prerequisite. Keep the mission
 open and preserve its acceptance criteria.
