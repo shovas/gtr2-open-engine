@@ -92,5 +92,13 @@ independent port-side B8 work while this remains unresolved.
   materially different input API from the earlier XTest attempt, but it did not
   unblock navigation. Do not repeat Return, mouse-click or Space cycles. No
   scoring observation was collected.
+- **Win32 mouse API follow-up:** the local GTR2 navigator uses `user32.mouse_event`
+  with measured hover/press/release timing. A separate Wine-run helper used that
+  API once at the visible Driving School row (`(360,485)` in the 1280×1024 client)
+  after the corrected launch gate and explicit window focus. Before/after captures
+  both show the Single Player panel; no page transition occurred. This is the
+  evidence-backed mouse path tried once; do not repeat the same menu activation
+  inputs. The screen returned no scoring evidence.
 - Local captures and logs: `${TMPDIR:-/tmp}/open-gtr2/evidence/al_refenv/`
-  (`menu_marker_check_20261227/` and `sendinput_mainmenu_20261227/`).
+  (`menu_marker_check_20261227/`, `sendinput_mainmenu_20261227/`, and
+  `win32_mouse_school_20261227/`).
