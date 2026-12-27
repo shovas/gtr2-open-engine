@@ -97,6 +97,8 @@ void ds_set_pick(int index);
 int ds_describe(int index, char *out, size_t cap);
 int ds_best_grade(int index); /* 0=none, 1=pass, 2=gold */
 float ds_best_time(int index); /* 0 if unrecorded */
+/* Category completion totals derived from canonical per-lesson best grades. */
+void ds_category_totals(int index, int *passed, int *gold, int *total);
 int ds_classify_attempt(float elapsed, float ref_time, float tol); /* 0=fail, 1=pass, 2=gold */
 
 int ds_start(int index, int mode);

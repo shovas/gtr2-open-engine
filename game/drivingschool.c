@@ -525,6 +525,25 @@ float ds_best_time(int index) {
     return 0.0f;
 }
 
+void ds_category_totals(int index, int *passed, int *gold, int *total) {
+    const DsEntry *sel = ds_entry(index);
+    int i, p = 0, g = 0, n = 0;
+    if (sel) {
+        ds_prog_load();
+        for (i = 0; i < g_entry_count; i++) {
+            int gr;
+            if (strcasecmp(g_entries[i].category, sel->category) != 0) continue;
+            n++;
+            gr = ds_best_grade(i);
+            if (gr >= 1) p++;
+            if (gr == 2) g++;
+        }
+    }
+    if (passed) *passed = p;
+    if (gold) *gold = g;
+    if (total) *total = n;
+}
+
 const DsLesson *ds_current(void) { return g_status.active ? &g_lesson : 0; }
 const DsStatus *ds_status(void) { return &g_status; }
 

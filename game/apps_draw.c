@@ -12,6 +12,7 @@
 #include "content.h"
 #include "controls.h"
 #include "credits.h"
+#include "drivingschool.h"
 #include "fsutil.h"
 #include "garage.h"
 #include "glview.h"
@@ -562,6 +563,12 @@ void apps_draw(const Gizmo *g, int w, int h, int hover) {
             else str_copy(text, sizeof(text), lang_tr("*LIVE*"));
             draw_value(g, w, h, text, align);
         }
+    } else if (str_eq(k, "APP_TEXT_TECHNIQUEPASS") || str_eq(k, "APP_TEXT_TECHNIQUEGOLD")) {
+        int p = 0, gld = 0, n = 0;
+        ds_category_totals(ds_pick(), &p, &gld, &n);
+        if (str_eq(k, "APP_TEXT_TECHNIQUEPASS")) snprintf(text, sizeof(text), "%d / %d", p, n);
+        else snprintf(text, sizeof(text), "%d", gld);
+        draw_value(g, w, h, text, align);
     } else if (str_eq(k, "APP_TEXT_RF_REPLAYTIME")) {
         if (replay_file_active()) {
             double a, b;
