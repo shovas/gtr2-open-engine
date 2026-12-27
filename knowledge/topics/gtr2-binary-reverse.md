@@ -97,12 +97,28 @@ conclusion. No bytes or decompiled output were copied into the repository.
 
 ### Owned track asset association check (2026-12-27)
 
-A read-only manifest scan of 265 GTR2 `GameData` MAS archives found `OBJ_STARTLIGHTS.GMT` in
-multiple track archives, including Brno, Donington, Spa, Zhuhai, Magny-Cours, and Barcelona. The
-Brno archive member was decompressed in memory only: its 65,348-byte GMT payload contains neither
-plaintext `STLITA` nor `PTLITA`. The asset/member-name association is observed, but the executable
-string routine is not yet tied to that GMT's decoded material/object records. Do not infer a start
-light animation format from the shared word `STLITA` alone.
+A read-only scan of 15,492 selected scene, animation, and GMT members from the owned GTR2
+`GameData` archives found 51 plaintext token hits, with no decompression errors. `STLITA` occurs in
+`STLITE*.GMT` members and `PTLITA` in `PTLIT*.GMT` members across the track archives. In Brno,
+`STLITE.GMT` (7,720 bytes) parses as one mesh bound to one material named `STLITA`, with level
+names `L0DIFFUSET0`, `L1DIFFUSET0`, and `L2DIFFUSET0`; its texture string is `stlit.tga`. Brno's
+`PTLIT01.GMT` and `PTLIT02.GMT` each parse as one mesh bound to a `PTLITA` material with the same
+three level names and `ptlit.tga`. By contrast, Brno's `OBJ_STARTLIGHTS.GMT` (65,348 bytes) has no
+plaintext token and parses as one mesh/material named `OBJ_STARTLIGHTS`. The initial negative
+result was scoped to this latter member, not the separate light GMTs.
+
+The loose Brno scene file `Locations/Brno/3Brno.trk` provides the explicit instance-to-file link:
+`Instance=STLITE` uses `MeshFile=STLITE.gmt`, and separate `PTLIT01` / `PTLIT02` instances use
+their same-named GMTs (lines 3652–3680). A separate `OBJ_STARTLIGHTS` instance points to
+`OBJ_STARTLIGHTS.gmt`. All four are under `VisGroups=(32)`; the meaning of that value is not
+established here.
+
+The exact token match now connects the executable comparison vocabulary to real owned material
+names and scene instances, and separates these materials from the composite `OBJ_STARTLIGHTS` mesh.
+It still does not identify the compared runtime field, callers' roles, or any animation
+state/timing. Do not infer the start-light animation format from material names alone; continue
+with observable runtime evidence. No game assets or decompiled output were copied into the
+repository.
 
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 
