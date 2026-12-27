@@ -91,3 +91,25 @@ Next: establish checkbox states from stable regions or a visibly verified
 selection transition, then require a positive Race marker before starting the
 telemetry reader. Do not infer that the existing green/yellow indicator colors
 mean selected or unselected until one controlled toggle is read back.
+
+
+### 2026-12-27 monitor guard refinement
+
+Offline OCR comparison against two preserved monitor frames established a
+positive session-heading discriminator. Cropping and enlarging the upper-right
+session name yielded `RACE` on valid positive-control run 265 and `mate` on
+Practice run 403. Enlarging the full right monitor panel detected
+`CONTINUE TO PRACTICE 2` on run 403. `scripts/am_diff.sh` now uses both checks:
+Practice text rejects physics collection, while brake mode requires a positive
+Race heading before it starts the telemetry reader. The opt-in visual-only mode
+remains exempt because it collects no physics data. Offline assertions passed
+for both frames; this is not yet a new live brake run.
+
+
+Run 404 then exercised the revised gate live under Wine. The cropped heading
+OCR returned `mate` (not a positive `RACE` marker), and the enlarged right-panel
+OCR detected the Practice continuation text. The harness exited before launching
+`telemread`; no `run404/telem.csv` exists and no brake data was collected. The
+monitor and heading crops are preserved at
+`../open-gtr2-evidence/b2_session_checkbox_20261227/run404/`. This validates the
+fail-closed gate live; it does not solve session selection or produce a B2 result.

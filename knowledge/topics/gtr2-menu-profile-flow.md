@@ -81,7 +81,13 @@ The stock `SUMMARY_GRANDPRIX` definition has one Practice checkbox gizmo
 checkbox. This source mapping corrected the harness's list of click targets, but
 run 403 still opened Practice 1. The visual indicator pixel colors also differed
 from the prior known selected samples, so no checked/unchecked state rule is
-claimed. Keep the original brake experiment behind a visibly verified Race
-monitor marker. Evidence and captures:
+claimed. Run 403 also exposed OCR misses: a cropped and enlarged upper-right
+heading reads `RACE` on valid run 265 and `mate` on Practice run 403, while an
+enlarged right-panel crop finds `CONTINUE TO PRACTICE 2`. The brake harness now
+requires the positive Race heading and rejects the Practice panel before it
+starts telemetry. These checks were asserted offline against both captures, then run 404 exercised
+the guard live: it detected Practice and exited before telemetry. Session
+selection remains unresolved and there is no new live brake result. Evidence and
+captures:
 `evidence/am_brake/b2_weather_method_20261224.md` and
 `../open-gtr2-evidence/b2_session_checkbox_20261227/run403/`.

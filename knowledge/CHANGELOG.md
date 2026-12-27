@@ -1,3 +1,16 @@
+## 2026-12-27 07:33:38 -0500
+
+- Verified the revised B2 Practice/Race OCR guard live under Wine. Run 404 detected Practice and
+  exited before telemetry; no brake result was collected. Session selection remains unresolved.
+  Captures and details: `evidence/am_brake/b2_weather_method_20261224.md`.
+
+## 2026-12-27 07:31:00 -0500
+
+- Hardened B2 session validation after run 403's Practice monitor evaded full-screen OCR. An
+  enlarged right-panel crop detects the Practice continuation text, and brake mode requires a
+  positive Race heading before telemetry starts. Offline checks distinguish valid run 265 from
+  Practice run 403; a fresh live run is still needed.
+
 ## 2026-12-27 07:26:00 -0500
 
 - Mapped the original Race Weekend summary's actual session checkbox gizmos and corrected the

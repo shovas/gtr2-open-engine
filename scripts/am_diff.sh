@@ -1075,14 +1075,29 @@ PYEOF
     # The decorative session-name font defeats the small crop's OCR on some captures. The full
     # monitor text recognizes this button label reliably and must guard against collecting a
     # practice run as the planned race-grid brake experiment (run 930).
-    local monitor_text
-    monitor_text=$(ocrw "$EV/original/run${i}_monitor.png" | tr '[:upper:]' '[:lower:]' | tr '\n' ' ')
+    local monitor_text sess_head
+    # The old full-screen OCR missed the ornate CONTINUE TO PRACTICE label (run 403).
+    # Upscale the right panel for the Practice guard and read the session heading
+    # separately. The Race heading is the positive gate for B2 brake data.
+    convert "$EV/original/run${i}_monitor.png" -crop 200x520+1080+180 +repage \
+      -resize 600% -colorspace Gray -contrast-stretch 1%x1% \
+      "$EV/original/run${i}_monitor_right.png" 2>/dev/null
+    monitor_text=$(tesseract "$EV/original/run${i}_monitor_right.png" stdout --psm 6 2>/dev/null | tr '[:upper:]' '[:lower:]' | tr '\n' ' ')
+    convert "$EV/original/run${i}_monitor.png" -crop 200x70+1080+180 +repage \
+      -resize 800% -colorspace Gray -contrast-stretch 1%x1% \
+      "$EV/original/run${i}_sessmark.png" 2>/dev/null
+    sess_head=$(tesseract "$EV/original/run${i}_sessmark.png" stdout --psm 7 2>/dev/null | tr '[:upper:]' '[:lower:]')
+    say "run $i: enlarged session heading OCR: '$sess_head'"
     if echo "$monitor_text" | grep -qE 'continue to .*practice'; then
       if [ "$VISUAL_ONLY" = 1 ]; then
         say "run $i: Practice monitor accepted for visual-only capture; physics collection is disabled"
       else
-        fail "run $i: monitor is a practice session (button says Continue to Practice); no brake data collected"
+        fail "run $i: monitor is a practice session; no physics data collected"
       fi
+    fi
+    if [ "$MODE" = brake ] && [ "$VISUAL_ONLY" != 1 ] \
+        && ! echo "$sess_head" | grep -qE '(^|[^[:alpha:]])race([^[:alpha:]]|$)'; then
+      fail "run $i: no positive Race heading marker ('$sess_head'); refusing brake telemetry"
     fi
     case "$sess" in
       *qualifying*|*practice*|*warmup*)
