@@ -3,7 +3,8 @@
 - Corrected the AO5 start-light asset lead: `STLITA`/`PTLITA` are actual material names in
   separate owned `STLITE*.GMT`/`PTLIT*.GMT` members. The composite Brno `OBJ_STARTLIGHTS.GMT`
   remains token-free; `3Brno.trk` maps separate light instances to those GMTs. Animation semantics
-  are still unknown.
+  are still unknown. Disassembly context confirms an inline `+4` name comparison inside a
+  `0x1E4`-stride record walk, but does not identify the runtime type.
 
 ## 2026-12-27 08:01:18 -0500
 

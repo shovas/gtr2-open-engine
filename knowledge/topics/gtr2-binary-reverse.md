@@ -90,6 +90,14 @@ against `PTLITA`; if either comparison succeeds, it sets bit `0x10000` at `[edi]
 6 to offsets `+0xEC` and `+0xF0`. Direct call sites to the enclosing routine include `0x5E6BB5`,
 `0x5EA24C`, and `0x5FF88E`.
 
+A bounded caller/context read with `objdump -d -Mintel` refines the comparison without naming the
+runtime type. At `0x5E64E0` the routine forms the compared-string address with `lea [edi+4]`, so it
+reads inline bytes at object offset `+4` rather than loading a string pointer from that field. Its
+surrounding path walks records using a `0x1E4` stride from a base reached through `[edi+0x104]`.
+The three callers do not establish one common semantic type: `0x5E6BB5` passes `ESI`, `0x5EA24C`
+passes a pointer loaded from `[esi+eax+4]`, and `0x5FF88E` passes a stack-local pointer. These
+observations do not prove the record is a GMT material, scene instance, or animation controller.
+
 **Limit:** the compared field, object type, callers' roles, and relationship to start-light
 animation are unidentified. The neighboring names `PTLITA`/`STLITA` do not establish animation
 semantics, timing, or material behavior. This is a bounded owned-binary lead for AO5, not a format
@@ -115,10 +123,10 @@ established here.
 
 The exact token match now connects the executable comparison vocabulary to real owned material
 names and scene instances, and separates these materials from the composite `OBJ_STARTLIGHTS` mesh.
-It still does not identify the compared runtime field, callers' roles, or any animation
-state/timing. Do not infer the start-light animation format from material names alone; continue
-with observable runtime evidence. No game assets or decompiled output were copied into the
-repository.
+The routine's inline `+4` comparison and varied caller contexts leave the runtime type and field
+role open; no animation state/timing has been observed. Do not infer the start-light animation
+format from material names alone; continue with observable runtime evidence. No game assets or
+decompiled output were copied into the repository.
 
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 
