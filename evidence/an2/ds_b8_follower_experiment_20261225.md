@@ -980,4 +980,15 @@ Executed the `7e3b84f` follow-up unit:
    These are candidate locations only; static collidable meshes do not prove that the runtime
    exposes a droppable `OBJ_CONE`. A follow-up must assert `objects_test_drop() >= 0` and then
    observe the impact kind before interpreting any result.
+   **Imola runtime check (2026-12-27):** on `4Imol`, 0 AI, Saleen S7-R, test words `race drive
+   rfmap walldrive conehit quitafter=45`, the test reached `Race begins` and `walldrive` accelerated
+   to 131.1 km/h at 3.0 s. It then hit the track, lost speed, and entered repeated crash-track
+   relocation. At 4.0 s, `conehit` again logged `object -1` (0.6 km/h). Thus Imola's static
+   `ConesWithShadows` instances are not available to `objects_test_drop(OBJ_CONE, ...)` in this
+   path. No object collision or `PHYS_REC_OBJECT` reading occurred. The run was stopped after this
+   invalid result; its wrapper released the runtime lock. **First launch attempt** used stale `:90`
+   and failed before creating a window (`nodrv_CreateWindow`); the valid retry used fresh Xvfb `:91`.
+   It explicitly reported the renderer: NVIDIA GeForce GTX 1060, Vulkan 1.4.312, driver 580.196.11.
+   Build under test: MSVC `rfpc_msvc`, source `415ee40` (the subsequent commits were documentation-only).
+   Raw log: `${TMPDIR:-/tmp}/open-gtr2/ds-cone-imola.HhMIXf/log.txt`.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
