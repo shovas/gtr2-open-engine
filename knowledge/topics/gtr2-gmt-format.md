@@ -159,18 +159,15 @@ distinguishes the candidates. Details: `evidence/an2/ao5_windscreen_material_202
 Cross-checking `docs/specs/spec_modeles_voiture.md` §4.3–4.5 exposed a format-description
 conflict relevant to the AO5 material. That spec says each of three shader levels starts with
 `first stage`, `number of stages`, then a 64-byte shader name. In the owned GTR2 GMT layout
-measured here, each 264-byte level block instead begins with the shader name at block `+0`; the
-two final words at `+256/+260` are the stage-type-map fields used by the corpus survey. For
-`WC_TEAM_WINDOWS_GL_A8`, those pairs are `(3,4)`, `(7,3)`, and `(0,0)`, not self-evident
-first/count ranges. The surrounding material-size formula and parser offsets independently match
-the newer owned GTR2 corpus.
-
-Possible explanations include a version/layout distinction or a stale/inaccurate older
-description; the current evidence does not choose between them. Do not copy the spec's range
-interpretation into `game/gmt.c`, and do not reinterpret `+256/+260` as first/count without an
-independent record-boundary or runtime discriminator. The AO5 L0 prediction uses the shader-choice
-rule from `spec_shaders.md` plus the observed L0 shader name; it does not settle how the ten stage
-records divide among levels.
+measured here, each 264-byte level block instead begins with the shader name at block `+0`.
+Initially, the words at `+256/+260` were treated as stage-type-map fields and not range values.
+That interpretation was superseded by the 2026-12-27 archive-backed AO5 follow-up: for the
+Porsche glass material the three candidate pairs partition all ten records as `(0,3)`, `(3,4)`,
+and `(7,3)`, and the same pattern appears in eight materials across three cockpit styles. A
+guarded decoder is now in source, but broader corpus coverage and runtime binding remain
+unverified. Keep the distinction clear: this evidence supports those samples; it does not yet
+resolve whether the old spec describes another version/layout or whether all GTR2 2.10 materials
+use the same offsets.
 
 ## Cross-references
 - Gap list B2 (`evidence/y1_fidelity_gaps.md`); mission workstreams Y1/B3 (done — rank rule) and
