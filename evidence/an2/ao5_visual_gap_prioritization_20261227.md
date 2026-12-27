@@ -57,3 +57,19 @@ shader or alpha change. Existing shader and render-path analysis is in
 [`ao5_windscreen_material_20261227.md`](ao5_windscreen_material_20261227.md);
 pose derivation and limitations are in
 [`ao5_camera_pose_probe_20261227.md`](ao5_camera_pose_probe_20261227.md).
+
+## Port diagnostic feasibility review (2026-12-27)
+
+Read `game/spin_draw.c:bind_part_material()` and
+`game/shaders.c:shader_resolve()` against the existing shader-watch output.
+The opt-in exact-car-bind watch runs before `shader_bind_lit()` and reports the
+material index, texture handle, selected level, stage-0 index and blend factors;
+it does not observe a fragment. In `game/shaders.c:shader_pixel_body()`, the
+selected family emits a local `float4 o`. The Vulkan source emitter
+`platforms/pc/src/vulkan/vk_prog_glsl.c:fragment_glsl()` then assigns that
+value to `outColor`. There is no current host-side callback or buffer that
+reads each draw's fragment alpha back to the CPU. A useful alpha diagnostic
+therefore needs an explicitly scoped GPU capture path (or a graphics capture
+tool with per-draw shader inspection); extending the existing text log cannot
+answer it. This source review does not establish the original fragment result
+or justify a material change.
