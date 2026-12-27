@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:13:00 -0500
+
+- Closed AO4 against its preregistered wet-session decision/effect criterion using T8/T10: both
+  stop-cost outcomes, a completed tyre-caused stop with the Wet Compound fitted, and a measured
+  wet-session lap effect. Kept tyre-only grip isolation and the cross-engine wet-brake match open
+  under their existing evidence boundaries.
+
 ## 2026-12-27 05:09:23 -0500
 
 - Recorded a port cockpit-camera fixture using the original nominal 62-degree FOV and -0.07-rad
