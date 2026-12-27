@@ -55,16 +55,21 @@ Read-only static trace of the owned `GTR2.exe` (PE32, ImageBase `0x400000`; sect
   This is consistent with a config-key lookup and value store, though the object type and caller
   role are not yet named.
 - The format string is used at `0x41C621–0x41C630`: the value from `[esi+0x10C]` is pushed as
-  `%d`'s argument, then formatted with `SHADERLEVEL=%d`. This supports that the executable can
-  report the parsed field. It does not prove the value was logged in AO5 run 402 or that the
-  shader/material path used the expected level.
+  `%d`'s argument, then formatted with `SHADERLEVEL=%d`. Neighboring instructions in this routine
+  format other configuration fields as `key=value` strings and pass them through a common
+  string-building helper. This is more consistent with serializing configuration text than with
+  a runtime log statement. The formatter is not evidence that `trace.txt` should contain this
+  marker, nor does it prove that the value was logged in AO5 run 402 or that the shader/material
+  path used the expected level.
 - A second reference to the key at `0x5FA988` calls `0x5D9A20`; this separate path is not yet
   identified and should not be conflated with the parser above.
 
-**Limit:** this static trace confirms a parse/store/log path exists, not that a particular
-`Config.ini` value was accepted in the 2026-12-27 visual run, nor the runtime `ShaderLevel`, selected
-shader for `WC_TEAM_WINDOWS_GL_A8`, or original stage-to-level binding. A future discriminator
-should capture the original's effective log/state in the same run as a pose-matched cockpit frame.
+**Correction:** the prior evidence note called this a parse/store/log path; the formatter's
+neighboring config-field writes make that label unsupported. The static trace establishes a
+parse/store path and a config-text formatting path only. It does not establish the runtime
+`ShaderLevel`, selected shader for `WC_TEAM_WINDOWS_GL_A8`, or original stage-to-level binding. A
+future discriminator needs another observable runtime state source in the same run as a
+pose-matched cockpit frame; preserving `trace.txt` alone is insufficient.
 
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 

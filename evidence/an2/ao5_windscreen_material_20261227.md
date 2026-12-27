@@ -262,8 +262,9 @@ capture completed. No telemetry or physics verdict was collected. The preserved 
 `SHADERLEVEL`/`ShaderLevel` marker. The frame SHA-256 is
 `50588f0e02d7f3df6338a98eae5bc57991154c5698b887c8c1808e6d0ccb6aa6`. This confirms the configured
 level-1 visual capture can be repeated with the session positively identified, but the log still
-does not expose the effective shader level. The key formatter found in the static trace is not
-emitted in this trace mode or this path. Raw screenshots, pose sidecar, launcher log and original
+does not expose the effective shader level. Follow-up disassembly review found the `SHADERLEVEL=%d`
+formatter among adjacent configuration `key=value` serializers; it should not have been treated as
+a runtime logging path. Raw screenshots, pose sidecar, launcher log and original
 trace are in `../open-gtr2-evidence/ao5_shaderlevel_20261227/original_run404/`. The config was
 read back as `SHADERLEVEL=0` after completion; the runtime lock was removed.
 
@@ -271,9 +272,9 @@ read back as `SHADERLEVEL=0` after completion; the runtime lock was removed.
 
 Read-only disassembly found the key string at link address `0x66D26C` and a parser reference at
 `0x41D840`. That routine calls `0x622B80` with the key and stores the parsed integer at object
-offset `+0x10C` on a successful lookup (`0x41D855–0x41D85F`). A separate formatter at
-`0x41C621–0x41C630` prints `SHADERLEVEL=%d` from that same offset. A second key reference at
-`0x5FA988` remains unidentified. This confirms that the original executable has a static
-Config.ini parse/store/log path for the setting; it does not establish which path ran in run 402,
-the effective level in that frame, or the material's selected shader. Full address mapping and
+offset `+0x10C` on a successful lookup (`0x41D855–0x41D85F`). A formatter at `0x41C621–0x41C630`
+serializes `SHADERLEVEL=%d` from that same offset among neighboring config key/value fields. This
+supports a static config parse/store and serialization path, not a runtime logging path. A second
+key reference at `0x5FA988` remains unidentified. Neither the run 402 nor run 404 trace exposes
+the effective shader level or proves the material's selected shader. Full address mapping and
 method are recorded in `knowledge/topics/gtr2-binary-reverse.md`.
