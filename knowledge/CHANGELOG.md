@@ -1,5 +1,10 @@
 # Knowledge Changelog
 
+## 2026-12-27 07:03:26 -0500
+
+- Corrected stale AR5/AP2 mission text: the linked AP1 evidence already proves a native Linux
+  `mmap()` reader sees live changing telemetry from the Wine port. No additional AP2 run is needed.
+
 ## 2026-12-27 07:01:06 -0500
 
 - Cross-checked the failed original Driving School click against `gtr2ui.mnu`: the Win32 client
