@@ -416,7 +416,9 @@ A follow-up scanned the same 17 PE files for UTF-16LE and UTF-16BE encodings of
 the four exact session start-time key names. No encoded match was found. This
 closes the straightforward ASCII/UTF-16 literal search over installed PE files;
 it still does not cover packed archives, computed names, generic registration,
-or runtime-only transformations.
+or runtime-only transformations. A separate search of 703 installed `.plr`, `.ini`,
+`.txt`, and `.cfg` files also found no exact key names; this rules out only those
+straightforward on-disk text locations.
 
 ### Rejected `RaceStart` lead (2026-12-27)
 

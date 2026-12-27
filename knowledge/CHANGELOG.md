@@ -1,5 +1,6 @@
 ## 2026-12-27 15:07:42 -0500
 
+- Searched 703 installed GTR2 PLR/INI/TXT/CFG files for the exact B2 start-time names; no matches, closing the straightforward text/profile lead without changing profiles.
 - Updated the queue blocker after confirming shared telemetry has no track time-of-day field; remaining AO5/B2/B8 work requires runtime evidence or new input-dataflow evidence.
 - Checked the existing shared telemetry schema as a B2 time readback alternative: it exposes elapsed session time and temperatures, but no track time-of-day field.
 - Refreshed the queue blocker report after the B2 UTF-16 scan and `RaceStart` string-context review; remaining resume conditions are runtime or new-dataflow gated.
