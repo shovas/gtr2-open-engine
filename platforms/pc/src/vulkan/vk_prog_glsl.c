@@ -1878,7 +1878,10 @@ void fragment_glsl(const GfxProgDesc *k, GlslText *s) {
     if (k->test) glsl_put(s, " if (o.a < pc.mp.kr.y) discard;\n");
     /* (~Tone Mapping: the store dither of the HDR picture, vk_tone.c) */
     if (g_hdr_text) glsl_put(s, " o.rgb = rfv_hdr_dither(o.rgb);\n");
-    glsl_put(s, " outColor = o;\n}\n");
+    if (k->diagnostic_alpha)
+        glsl_put(s, " outColor = vec4(vec3(o.a), 1.0);\n}\n");
+    else
+        glsl_put(s, " outColor = o;\n}\n");
 }
 
 /* A program's HDR variant's fragment shader (~Tone Mapping, vk_tone.c): drawn into the world's picture of floating

@@ -3,6 +3,7 @@
 - Added an AO5 matched-scene capture contract and ranked the Porsche windscreen band as the first visible gap. Kept it as an observed difference with explicit camera/timing/weather limits and recorded the material-boundary evidence needed before a renderer change.
 - Traced the AO5 exact-glass watch boundary: it reports bind-time state before the fragment shader, while Vulkan's generated shader writes its computed colour to `outColor` with no existing per-fragment CPU readback. A follow-up alpha probe needs a scoped GPU capture mechanism.
 - Checked Vulkan capture availability: this host has a discrete NVIDIA GPU/driver but no RenderDoc, apitrace or API-dump layer, separating the current evidence limit from a software-renderer limitation.
+- Added opt-in `OPEN_GTR2_ALPHA_DIAG=<material>` Vulkan shader output, keyed separately in the program cache to visualize the named material's post-shader alpha. Build and runtime behavior remain unverified.
 
 ## 2026-12-27 15:02:37 -0500
 

@@ -441,6 +441,7 @@ typedef struct GfxProgDesc {
     int8_t uv[RS_COUNT];
     uint8_t uv_sets, tangents, test, skin;
     uint8_t has_tex[RS_COUNT];
+    uint8_t diagnostic_alpha; /* opt-in Vulkan view: resolved fragment alpha as grayscale */
     int16_t mod;
 } GfxProgDesc;
 

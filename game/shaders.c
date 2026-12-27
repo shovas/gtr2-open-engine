@@ -1685,6 +1685,11 @@ void shader_resolve(const GmtMaterial *m, RMat *r) {
         key_maps(r, &key);
         key_map_cap(&key);
         key_vertex(r, &key);
+        {
+            const char *alpha_diag = getenv("OPEN_GTR2_ALPHA_DIAG");
+            if (alpha_diag && alpha_diag[0] && strcasecmp(alpha_diag, m->name) == 0)
+                key.diagnostic_alpha = 1;
+        }
         snprintf(what, sizeof(what), "%s (%s)", name, m->name);
         r->prog = program_for(&key, what);
         r->uv_sets = key.uv_sets;

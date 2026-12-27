@@ -79,6 +79,12 @@ Checked the host's capture options after the source review: `renderdoccmd`,
 reports only the Mesa device-select and NVIDIA Optimus/present instance layers;
 there is no API-dump or capture layer installed. It identifies a discrete
 NVIDIA GPU with driver 580.196.11, so the current evidence limit is missing
-capture tooling rather than a software renderer. A capture-tool install or a
-purpose-built temporary shader diagnostic is still needed for per-fragment
-output evidence.
+capture tooling rather than a software renderer.
+
+Added an opt-in diagnostic variant: when `OPEN_GTR2_ALPHA_DIAG` exactly names
+a material, its `GfxProgDesc` gets a distinct cache key and the Vulkan fragment
+emitter replaces the final output with `vec4(vec3(o.a), 1.0)`. This makes the
+post-shader alpha visible as grayscale while retaining the material's blend
+pipeline; it is off by default and does not change other materials' cached
+programs. This is a code-path implementation only: it has not been built or
+run, and does not establish whether the original branch matches the port.
