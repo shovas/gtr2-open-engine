@@ -1,5 +1,9 @@
 ## 2026-12-27 15:38:24 -0500
 
+- Reconciled HUD capability row with existing Slice 2 evidence: native STEX/UIAssets loading and fallback captures already pass; remaining work is precise value placement, pit-branch visual coverage, and unwired assets.
+
+## 2026-12-27 15:38:24 -0500
+
 - Corrected the active HUD capability row: Mode-2 and its three-position visible-capture check were already implemented and evidenced; only native STEX/UIAssets runtime loading remains open.
 
 ## 2026-12-27 15:07:42 -0500
