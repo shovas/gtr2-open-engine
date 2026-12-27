@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:07:13 -0500
+
+- Traced Porsche style-1 `WC_TEAM_WINDOWS_GL_A8` in the port: L0 binds stage-0's alpha-bearing
+  windows texture and maps material blend `(5,6)` to source-alpha/inverse-source-alpha. This
+  rules out missing texture alpha and a default blend state in the inspected path; runtime draw
+  resolution and original shader-level parity remain open.
+
 ## 2026-12-27 06:05:44 -0500
 
 - Compared Imola cockpit frames after matching telemetry CG and heading. The original frame

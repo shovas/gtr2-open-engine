@@ -82,3 +82,22 @@ are still unobserved. Do not infer that those records should all be bound at
 L0 or change the parser from this output alone.
 
 Raw survey: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ao5aicars1/gmtsurvey.txt`.
+
+### Render-path trace after the pose-paired capture (2026-12-27)
+
+Traced the selected material through the current port source. `gmt.c` assigns this
+GTR2 material's L0 range to stage 0 only (`levels[0].first=0`, `count=1`).
+`shaders.c:stages_of()` therefore binds its base texture (`T0`) from stage 0 for
+`L0CMAPT0`; it does not consume records 1–9 at L0. `gfx.h:gfx_blend_from_file()`
+maps material blend factors `(5,6)` to `SRC_ALPHA` and `INV_SRC_ALPHA`, and
+`material_prepare()` carries those factors into the program pipeline. So the
+current path does select the alpha-bearing base texture and configure ordinary
+source-alpha blending. This rules out a missing alpha texture and a zero/default
+blend state in the inspected port path; it does not prove that every cockpit draw
+uses this resolved material or that the original selects L0/stage 0 identically.
+
+The matched-scene screenshot difference (original upper band opaque black, port
+sky visible) is therefore still unexplained. Next trace the actual cockpit draw's
+resolved material/level and alpha at runtime, then compare original shader-level
+selection if it can be observed. Do not regroup the ten GMT records or change
+alpha semantics based on the census alone.
