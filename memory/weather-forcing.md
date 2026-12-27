@@ -36,6 +36,11 @@ monitor plus wetness/temperature telemetry. It may avoid the Sunny mode's
 track heating, but do not treat the label as wetness proof. Details:
 `evidence/am_brake/b2_weather_method_20261224.md`.
 
+Port probe 440 (tested 2026-12-27): `weather=1 wcond=0.65` read
+`w_on=w_off=0.000`, with ambient/track 22.4/23.0 °C and a 2.735 s 100→0
+stop. The full crossing was captured before the harness timeout (rfpc rc=124).
+This establishes a port dry state, not temperature match to original run422.
+
 2026-12-22. Read when the original side needs rain/wet track (queue 3, AO4).
 
 - **The mechanism is `weather.txt` inside the install + `Weather="0"`**, not the

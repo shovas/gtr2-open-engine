@@ -287,13 +287,20 @@ telemetry SHA-256 is
 `spec_annexes_physique.md` §§6.2–6.3 says Weather=1 (Overcast) starts at
 Conditions 0.65 and the rain law returns zero at `c <= 0.65`; its initial
 on/off wetness should therefore be zero. This is a source-backed candidate,
-not yet a runtime observation. Try Weather=1 with Rain Amount=0, then require
-the Race monitor to say Overcast and telemetry to confirm the target
-ambient/track temperatures before accepting the brake run. On the port,
-Weather=1 with `wcond=0.65` should be checked through direct `drylog` readback.
-This may reduce sun heating compared with the Sunny Weather=0 dry runs; it does
-not guarantee a 20.0/20.6 °C match, so tune session start time only after one
-measured candidate. Do not substitute the mode's label for the wetness check.
+and now has a port observation. Run 440 used Weather=1 with `wcond=0.65`;
+`dryline` read `w_on=w_off=0.000`, telemetry at 100 km/h was 22.4/23.0 °C
+ambient/track, and the stop was 2.735 s. Its race output reached the complete
+brake crossing, but rfpc was later killed by the harness's 150 s timeout
+(rc=124); the measurement remains complete. It is a verified port dry state,
+not temperature matched to original run422's 10.9/20.0 °C. The actual port
+renderer was NVIDIA GeForce GTX 1060, Vulkan 1.4.312, driver 580.196.11.
+
+Original Weather=1 with Rain Amount=0 remains the next test: require the Race
+monitor to say Overcast and telemetry to confirm dry conditions and target
+temperatures before accepting its brake result. This may reduce sun heating
+compared with Sunny Weather=0 but does not guarantee a 20.0/20.6 °C match, so
+tune session start time only after one measured candidate. Do not substitute
+the mode label for the wetness check.
 
 Next: establish a verified original dry control at measured temperatures,
 then align the port dry control before reporting a cross-engine wet/dry delta.
