@@ -1064,6 +1064,14 @@ PYEOF
     local sess
     sess=$(tesseract "$EV/original/run${i}_sessname.png" stdout --psm 7 2>/dev/null | tr '[:upper:]' '[:lower:]')
     say "run $i: monitor session name: '$sess'"
+    # The decorative session-name font defeats the small crop's OCR on some captures. The full
+    # monitor text recognizes this button label reliably and must guard against collecting a
+    # practice run as the planned race-grid brake experiment (run 930).
+    local monitor_text
+    monitor_text=$(ocrw "$EV/original/run${i}_monitor.png" | tr '[:upper:]' '[:lower:]' | tr '\n' ' ')
+    if echo "$monitor_text" | grep -qE 'continue to .*practice'; then
+      fail "run $i: monitor is a practice session (button says Continue to Practice); no brake data collected"
+    fi
     case "$sess" in
       *qualifying*|*practice*|*warmup*)
         if [ -n "${ORIG_KEEP_Y:-}" ]; then

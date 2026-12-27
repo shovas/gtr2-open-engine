@@ -4,8 +4,9 @@
 
 - Audited the original B2 wet-brake positive control against shared-map wheel fields: `surfaceType`
   stayed dry-coded through the stop window, and tread-temperature scales differ between the
-  original and port captures without a verified conversion. Recorded two original harness stalls
-  and adjusted the session-radio and repeated-pointer handling for the next bounded attempt
+  original and port captures without a verified conversion. Recorded three original harness
+  attempts, adjusted session-radio/repeated-pointer handling, and added a full-monitor guard after
+  a visible Practice 1 marker was missed by the small crop OCR
   (`evidence/am_brake/b2_weather_method_20261224.md`, `knowledge/topics/gtr2-shared-telemetry.md`,
   `scripts/am_diff.sh`, `docs/MISSION.md`).
 

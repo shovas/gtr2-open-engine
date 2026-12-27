@@ -48,6 +48,16 @@
   check passed. A complete original replicate has not yet validated these adjustments. Resume
   with a single bounded wet run first; only collect a three-run batch after the visible session
   marker, car identity, and telemetry capture all pass.
+- Follow-up run 930 passed those first harness steps and reached the monitor, but the summary
+  screenshot still showed all five session indicators green and the monitor visibly said
+  `PRACTICE 1` (right-side button: `CONTINUE TO PRACTICE 2`). The small session-name crop OCR was
+  unreadable (`seen -i`), so the older script warned and continued. No drive or telemetry capture
+  was allowed to count. Added a full-monitor OCR guard for `continue to practice`; this guard is
+  verified offline against run 930's screenshot, but it has not yet been exercised in a new run.
+  The remaining actionable issue is to determine why the summary clicks do not turn off those
+  session indicators and how to select a valid race grid. Raw screenshots:
+  `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run930_summary.png` and
+  `run930_monitor.png`.
 
 **Current decision:** the existing positive control proves a port-side/ original-side wet slowdown,
 but no reliable cross-engine wetness match is available from the shared-map fields audited so far.
