@@ -371,3 +371,8 @@ configuration family, not proof of a PLR reader. It weakens `RaceStart` as a
 lead for the missing `RaceStartingTime` setting and does not justify another
 PLR insertion. Full limits are in
 [`knowledge/topics/gtr2-binary-reverse.md`](../../knowledge/topics/gtr2-binary-reverse.md).
+
+Follow-up UTF-16LE and UTF-16BE scans of the same 17 installed PE files found
+no exact session start-time key strings. This closes only straightforward
+ASCII/UTF-16 literal searches in those PE files; packed archives, generic key
+registration, computed names and runtime transforms remain outside scope.

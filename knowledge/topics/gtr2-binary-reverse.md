@@ -412,6 +412,12 @@ keys, or parser registrations, and does not prove the option is unsupported.
 Do not use this absence to justify another direct PLR edit. The runtime
 time-of-day readback or a traced generic key registration remains necessary.
 
+A follow-up scanned the same 17 PE files for UTF-16LE and UTF-16BE encodings of
+the four exact session start-time key names. No encoded match was found. This
+closes the straightforward ASCII/UTF-16 literal search over installed PE files;
+it still does not cover packed archives, computed names, generic registration,
+or runtime-only transformations.
+
 ### Rejected `RaceStart` lead (2026-12-27)
 
 A targeted search of the local reference RE tree found a `RaceStart` token parsed at routine

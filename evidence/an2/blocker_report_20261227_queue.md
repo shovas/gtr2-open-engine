@@ -17,7 +17,7 @@ is not complete; the following decisions remain open and require new evidence.
    independently unobserved.
 2. **B2 PLR start-time setting — unresolved.** Three direct PLR forms were
    removed on save. An ASCII search of all installed PE executables and DLLs
-   found no literal session start-time keys; nearby `RaceStart` strings are
+   found no ASCII or UTF-16LE/BE literal session start-time keys in 17 installed PE files; nearby `RaceStart` strings are
    grouped with dedicated-server/session/lobby names and are not a demonstrated
    PLR reader. Resume only with a traced generic key-registration/dataflow path
    or an authorized runtime time-of-day readback. Do not repeat direct PLR
