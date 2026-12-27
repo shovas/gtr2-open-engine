@@ -1,3 +1,7 @@
+## 2026-12-27 16:40:00 -0500
+
+- Traced the Time Trial menu seam: the installed menu's mode-selection gizmo has no explicit port handler, though the shared circuit-continue gizmo is handled. Recorded the UI gap without assigning unverified GTT/session semantics.
+
 ## 2026-12-27 16:32:00 -0500
 
 - Narrowed the GTR2 Time Trial format lead with a read-only reference-parser result: sampled GTTF v1.0 files use 63-byte frame grids (1,923 Imola; 860 Anderstorp). Kept the external CC BY-NC tool as reference only and did not claim opaque/correlational frame fields as semantics.

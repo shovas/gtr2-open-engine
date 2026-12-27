@@ -51,8 +51,12 @@ is not complete; the following decisions remain open and require new evidence.
    Visible Raceline, and Persistent controls, plus track/class selection and a
    Continue action to `MONITORPAGE`. These observations support a dedicated
    ghost/time-trial data flow, but do not prove its session kind or payload
-   semantics. Before changing enums or result behavior, decode the clean-room
-   file contract from owned samples/specs and trace the original menu-to-monitor
+   semantics. A port source trace shows `APP_BUTTON_GAMEMODESELECT_TIMETRIAL`
+   appears in the installed menu but not in `apps.c`'s handled-gizmo list or
+   `apps_input.c`'s mode-selection handlers. Generic `APP_BUTTON_CIRCUITSELECT`
+   is handled, so the current code has a menu target but no explicit Time Trial
+   mode selection. Before adding that handler, decode the clean-room file
+   contract from owned samples/specs and trace the original menu-to-monitor
    setup; the reference parser is research context only, not implementation
    input. Then map every kind-indexed consumer and define ghost, reset, timing,
    and best-lap semantics. Runtime journey evidence remains necessary to claim
