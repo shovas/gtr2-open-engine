@@ -95,6 +95,15 @@ animation are unidentified. The neighboring names `PTLITA`/`STLITA` do not estab
 semantics, timing, or material behavior. This is a bounded owned-binary lead for AO5, not a format
 conclusion. No bytes or decompiled output were copied into the repository.
 
+### Owned track asset association check (2026-12-27)
+
+A read-only manifest scan of 265 GTR2 `GameData` MAS archives found `OBJ_STARTLIGHTS.GMT` in
+multiple track archives, including Brno, Donington, Spa, Zhuhai, Magny-Cours, and Barcelona. The
+Brno archive member was decompressed in memory only: its 65,348-byte GMT payload contains neither
+plaintext `STLITA` nor `PTLITA`. The asset/member-name association is observed, but the executable
+string routine is not yet tied to that GMT's decoded material/object records. Do not infer a start
+light animation format from the shared word `STLITA` alone.
+
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 
 `spec_commandes` (`sub_4A0310`'s defaults) records bindings like `Accelerate (0,30)` and
