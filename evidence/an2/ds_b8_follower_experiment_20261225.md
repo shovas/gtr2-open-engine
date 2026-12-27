@@ -1158,4 +1158,17 @@ Executed the `7e3b84f` follow-up unit:
      candidate. Next switch candidate class to invisible collision-only meshes or use a track
      survey that identifies collidable faces with no positive-dry terrain before another runtime
      placement. Do not spend further placements on the same Barrier family.
+20. **Imola hidden collision-only Barrier30 (2026-12-27; still TRACK):**
+   - A read-only SCN block scan found `Barrier30` as the only `Render=False, CollTarget=True`
+     non-trigger instance among the inspected matches. The targeted selector was generalized to
+     `Barrier*` names, then the same 3 m normal-guided approach was run against Barrier30.
+   - The selected face was `(465.13,-10.10,278.52)`, normal `(-0.66,0,0.75)`, approach start
+     `(463.15,-10.10,280.77)`, `collidable=1`. Fresh kind-3 impacts occurred at t=6.75 s
+     (`89 N s`, age 0.08 s), t=8.50 s (`12452 N s`, age 0.09 s), and afterward. Run exited
+     cleanly. Raw log:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-immprobe-barrier30.xlZe5h/stdout.txt`.
+   - A hidden collision-only instance can still map to positive-dry terrain. Barrier30 is not a
+     kind-4 candidate. The next useful step is a survey of collidable triangle material→terrain
+     mappings (including `dry`) so runtime placement is reserved for a face predicted to classify
+     as IMMOVABLE; do not continue testing Barrier instances.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
