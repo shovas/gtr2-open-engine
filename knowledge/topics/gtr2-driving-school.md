@@ -90,3 +90,16 @@ not identify a candidate for live kind-4 contact. This is limited to the inspect
 it does not prove the residual branch unreachable at runtime or on other content. Do not repeat
 track barrier scans without a concrete terrain-source lead. Evidence and next-step bounds:
 `evidence/an2/ds_b8_follower_experiment_20261225.md` §26; mission queue B8.
+
+## Residual immovable source route (2026-12-27)
+
+The static track-feeler path resolves accepted hit tags through `terrain_of()`, which returns a
+non-null positive-dry default for invalid tags. A null terrain pointer is therefore not the normal
+track-query outcome. A valid zero-dry terrain is reachable in the port source: `ter_commit()`
+zero-initializes TDF `[FEEDBACK]` records and only changes `dry` when it parses `Dry=`; a matching
+`Materials=` prefix is retained through `terrain_for()`, `tri_append_one()` and the feeler hit.
+Such a collision material would classify as `PHYS_REC_IMMOVABLE` in the residual predicate.
+This is source evidence about the port, not a live collision result or original-runtime parity.
+The installed GTR2 has no TDF, and a read-only scan of available RF1Vanilla location TDFs found no
+literal `Dry=0`. The existing `PhysTrackQuery` seam can provide a bounded fixture, but no fixture
+was run. Details and exact source path: `evidence/an2/ds_b8_follower_experiment_20261225.md` §28.

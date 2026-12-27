@@ -1307,4 +1307,26 @@ Executed the `7e3b84f` follow-up unit:
      getter, the normal active-race callback is a named public function, so a fixture can restore
      it explicitly after the injected phase. It must do so before any subsequent physics step; do
      not leave a synthetic callback installed for the rest of the session.
+
+28. **Terrain-source trace for the residual classifier (2026-12-27; source review):**
+   - `track_ground.c:feeler_grid()` and `track_feelers_game()` assign every accepted static
+     collision hit `terrain_of(tag)`. `terrain_of()` returns a non-null positive-dry default
+     terrain for an invalid tag. Thus ordinary track-query hits do not naturally deliver a null
+     terrain pointer through this path; the meaningful content-driven residual case is a valid
+     terrain whose `dry` is nonpositive.
+   - `track_gdb.c:ter_commit()` zero-initializes each `[FEEDBACK]` terrain and sets `dry` only
+     when a `Dry=` token is present. `terrain_for()` binds a matching `Materials=` prefix to that
+     terrain index, `track_build.c:tri_append_one()` stores the index on the collision triangle,
+     and the feeler path resolves it back without replacing a valid zero-dry terrain. Therefore
+     a TDF `[FEEDBACK]` block with a matching collision material and omitted `Dry=` (or explicit
+     zero) is a concrete source-level route to `PHYS_REC_IMMOVABLE`. This is a port-source
+     conclusion, not evidence that original GTR2 uses the same rule or that any installed stock
+     track contains such a block.
+   - A read-only search of the available RF1Vanilla `GameData/Locations/*.tdf` files found no
+     literal `Dry=0`; their observed explicit dry values are positive or variable-backed. GTR2's
+     installed Locations tree has no TDF, so no already-installed runtime candidate was found.
+   - No fixture or runtime run was performed. The `PhysTrackQuery` injection seam remains the
+     bounded next source/fixture route: supply a non-null zero-dry `TrackTerrain` and a positive-dry
+     control, then produce a positive impulse before checking latest impact kind and per-kind
+     maxima. Keep original collision-threshold parity and live content evidence open.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
