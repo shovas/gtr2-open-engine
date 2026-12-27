@@ -9,7 +9,9 @@ The round-3 plan below is a **foundational milestone, complete** (gates 1/2/3/5/
 
 **Standing rules for this stage** (user guidance, 2026-12-16): the six acceptance gates below are **unchanged and must not be weakened** — gameplay/fidelity milestones are added *separately* (see Milestones); do not spend a session on documentation audits, release repackaging, test infrastructure or upstream sync unless it directly unblocks engine development; distinguish host-induced failures, inherited content limits and real engine defects; commit locally, and **no push / tag / VERSION change / full-mode checks without explicit authorization**; reassess periodically with the five questions in the Reassessment section.
 
-This file is the **source of truth** for the current mission status and the detailed next-steps plan. `AGENTS.md` points here. Work the tasks in the plan below in priority/dependency order, keep each task's status and evidence current, and do not mark the mission complete until every acceptance gate is met or explicitly recorded as an external/manual blocker.
+This file is the **source of truth** for mission scope, acceptance criteria, rationale, detailed next steps, and the underlying evidence. `progress/ledger.json` is the structured snapshot used for numeric progress reports; keep its reportable statuses synchronized with the evidence and decisions recorded here. If the two disagree, the mission evidence and criteria govern and the ledger must be reconciled before reporting. `AGENTS.md` points here. Work the tasks in the plan below in priority/dependency order, keep each task's status and evidence current, and do not mark the mission complete until every acceptance gate is met or explicitly recorded as an external/manual blocker.
+
+For report definitions and the read-only command, see [`docs/PROGRESS_REPORTING.md`](PROGRESS_REPORTING.md).
 
 ## Mission status and next queue - 2026-12-26g (Slice 2 runtime evidence, remaining parity gates)
 

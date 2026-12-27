@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "mission": "docs/MISSION.md",
+  "goal": "Complete, open-source, 64-bit drop-in replacement engine for GTR2, faithfully reproducing original functionality, simulation, appearance, and player experience.",
+  "gates": [
+    {
+      "id": "gate-rf1-smoke",
+      "label": "RF1 smoke",
+      "status": "met",
+      "evidence_revision": "0d6ff36",
+      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "note": "Mission records the closeout chain at 0d6ff36."
+    },
+    {
+      "id": "gate-gtr2-smoke",
+      "label": "GTR2 smoke",
+      "status": "met",
+      "evidence_revision": "0d6ff36",
+      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "note": "Mission records the closeout chain at 0d6ff36."
+    },
+    {
+      "id": "gate-release-package",
+      "label": "Windows release package and provenance",
+      "status": "met",
+      "evidence_revision": "0d6ff36",
+      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "note": "Mission records package verification at 0d6ff36; confirm freshness when release artifacts or relevant source change."
+    },
+    {
+      "id": "gate-native-windows-gui",
+      "label": "Native Windows GUI click-through",
+      "status": "external_blocked",
+      "evidence": ["docs/WINDOWS_RELEASE.md"],
+      "note": "External/manual blocker: no Windows host is currently available."
+    },
+    {
+      "id": "gate-documentation",
+      "label": "Documentation and checks",
+      "status": "met",
+      "evidence_revision": "0d6ff36",
+      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "note": "Mission records closeout checks at 0d6ff36."
+    },
+    {
+      "id": "gate-msvc-build",
+      "label": "Reproducible pure-MSVC build",
+      "status": "met",
+      "evidence_revision": "0d6ff36",
+      "evidence": ["docs/MISSION.md#acceptance-gate-status"],
+      "note": "Mission records the closeout build at 0d6ff36."
+    }
+  ],
+  "milestones": [
+    {"id": "M1", "label": "Original GTR2 reference environment", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
+    {"id": "M2", "label": "First original-versus-port differential comparison", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
+    {"id": "M3", "label": "Full player-facing race-weekend journey", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
+    {"id": "M4", "label": "Pit-stop correctness journey", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
+    {"id": "M5", "label": "Weather behavior", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
+    {"id": "M6", "label": "MSVC runtime shader compilation", "status": "met", "evidence": ["docs/MISSION.md#milestones"]},
+    {"id": "M7", "label": "Drop-in compatibility statement", "status": "met", "evidence": ["docs/MISSION.md#milestones"]}
+  ],
+  "capabilities": [
+    {"id": "cap-install-profile", "label": "Install detection, first launch, and profile flow", "classification": "PART"},
+    {"id": "cap-menus", "label": "Menus and navigation", "classification": "V-I"},
+    {"id": "cap-content", "label": "Tracks, cars, and archives", "classification": "V-I"},
+    {"id": "cap-session-start", "label": "Race session start and AI field", "classification": "V-I"},
+    {"id": "cap-physics", "label": "Physics: acceleration, braking, gearing, steering, tyres, suspension, aero, collisions", "classification": "PART"},
+    {"id": "cap-damage", "label": "Fuel, damage, and mechanical failures", "classification": "INH"},
+    {"id": "cap-ai-racecraft", "label": "AI pace, lines, overtaking, and racecraft", "classification": "INH"},
+    {"id": "cap-pit-stops", "label": "Pit stops: refuelling, tyres, and repairs", "classification": "V-I"},
+    {"id": "cap-weather", "label": "Weather and rain-tyre decisions", "classification": "INH/PART"},
+    {"id": "cap-session-types", "label": "Time Trial, Practice, Qualifying, and Race Weekend", "classification": "V-I"},
+    {"id": "cap-results", "label": "Race finish, results, and standings", "classification": "V-I"},
+    {"id": "cap-career", "label": "Championship, career progression, and persistence", "classification": "INH"},
+    {"id": "cap-driving-school", "label": "Driving School", "classification": "PART"},
+    {"id": "cap-replay", "label": "Replay save and playback", "classification": "PART"},
+    {"id": "cap-controls", "label": "Controls, force feedback, sound, cameras, and options", "classification": "INH"},
+    {"id": "cap-rendering", "label": "Rendering: lighting, shadows, transparency, and materials", "classification": "PART"},
+    {"id": "cap-video", "label": "Intro and menu video", "classification": "V-I"},
+    {"id": "cap-mods", "label": "Mod discovery and use", "classification": "PART"},
+    {"id": "cap-hud", "label": "In-race HUD, MFD, and pit-menu interaction", "classification": "PART"},
+    {"id": "cap-multiplayer", "label": "Multiplayer session lifecycle", "classification": "PART"},
+    {"id": "cap-telemetry", "label": "Shared-memory telemetry for external tools", "classification": "PART"},
+    {"id": "cap-plugin-ecosystem", "label": "32-bit plugin and internals ecosystem", "classification": "BLK"},
+    {"id": "cap-config", "label": "Configuration and profile file formats", "classification": "PART"},
+    {"id": "cap-dedicated-server", "label": "Dedicated server and external multiplayer tooling", "classification": "INH"}
+  ],
+  "coverage": [
+    {"id": "coverage-tracks", "label": "GTR2 tracks raced", "capability_id": "cap-content", "completed": 34, "total": 34, "evidence": ["docs/MISSION.md#capability-inventory"]},
+    {"id": "coverage-cars", "label": "GTR2 cars raced", "capability_id": "cap-content", "completed": 145, "total": 145, "evidence": ["docs/MISSION.md#capability-inventory"]}
+  ],
+  "active_tasks": [
+    {"id": "task-driving-school-parity", "label": "Driving School Slice 2 parity and player journey", "status": "in_progress", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]},
+    {"id": "task-wet-brake-comparison", "label": "Matched wet-brake comparison (B2)", "status": "planned", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]},
+    {"id": "task-cockpit-lighting", "label": "Dark cockpit lighting and windscreen sunstrip comparison", "status": "planned", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]},
+    {"id": "task-time-trial", "label": "Implement Time Trial as a distinct player journey", "status": "planned", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]},
+    {"id": "task-unresolved-ao5", "label": "Evidence-led review of remaining AO5 details", "status": "planned", "evidence": ["docs/MISSION.md#mission-status-and-next-queue"]}
+  ]
+}

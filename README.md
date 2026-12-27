@@ -69,6 +69,7 @@ See [docs/MISSION.md](docs/MISSION.md) for the current plan and evidenced state;
 | `docs/AGENTSHARE.md` | `/home/agentshare` resource map |
 | `docs/ISIMOTOR.md` | `../isimotor` ISI-motor asset library map |
 | `docs/MISSION.md` | Current mission, gates and task plan (the source of truth) |
+| `docs/PROGRESS_REPORTING.md` | Progress metric definitions and report command |
 | `docs/PLAN.md` | Working plan and status |
 | `knowledge/` | Persistent project memory (index/summary/sources/topics/changelog) |
 
