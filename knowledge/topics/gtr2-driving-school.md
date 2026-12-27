@@ -104,6 +104,12 @@ The installed GTR2 has no TDF, and a read-only scan of available RF1Vanilla loca
 literal `Dry=0`. A test-only `walldrive immfixture=zero` / `immfixture=dry` mode now injects one
 plane-feeler hit with zero-dry or positive-dry terrain, restores `track_feelers_game` after contact
 (or at the report deadline), and logs per-kind maxima. The Linux-hosted Windows-target build
-compiled the fixture; it has not run in a race, so neither contact nor kind classification is
-observed yet. It tests a controlled port path, not stock content or original-runtime parity.
+compiled it. Two Wine race runs on 2026-12-27 reached green and exited with status 0. The zero-dry
+run reported `hit=1`, expected kind 4, and an immovable max of 3256 N s; its track max was 874 N s
+after the one-shot query restored normal feelers. The positive-dry control reported `hit=1`,
+expected kind 3, track max 6202 N s, and immovable max 0. This exercises both controlled port
+classification paths with nonzero contact impulse, not stock content or original-runtime parity.
+The port logged NVIDIA GeForce GTX 1060, Vulkan 1.4.312, driver 580.196.11; separate Wine wined3d
+startup messages guessed llvmpipe, but the game selected and logged Vulkan/NVIDIA. Local run output
+is under `${TMPDIR:-/tmp}/open-gtr2/immfixture-run/`.
 Details and exact source path: `evidence/an2/ds_b8_follower_experiment_20261225.md` §28.
