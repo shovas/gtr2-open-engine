@@ -1,3 +1,7 @@
+## 2026-12-27 07:50:53 -0500
+
+- Added controlled Race Weekend session-toggle probes. Verified screen coordinates, observed Practice1→Practice2→Qualifying1 transitions, and reached Qualifying2 with Race next once; a repeat varied to Warmup, so selection is not yet deterministic. All probes stopped before telemetry. Evidence: `evidence/am_brake/b2_weather_method_20261224.md`.
+
 ## 2026-12-27 07:33:38 -0500
 
 - Verified the revised B2 Practice/Race OCR guard live under Wine. Run 404 detected Practice and

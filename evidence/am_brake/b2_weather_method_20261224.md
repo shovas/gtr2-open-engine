@@ -87,10 +87,9 @@ stopped before any brake result was accepted; run 403 is not a B2 measurement.
 Summary and monitor captures are preserved at
 `../open-gtr2-evidence/b2_session_checkbox_20261227/run403/`.
 
-Next: establish checkbox states from stable regions or a visibly verified
-selection transition, then require a positive Race marker before starting the
-telemetry reader. Do not infer that the existing green/yellow indicator colors
-mean selected or unselected until one controlled toggle is read back.
+Follow-up controlled toggles and monitor transitions are recorded below. The
+remaining need is a deterministic state-to-row mapping and a verified Race
+monitor; do not infer a generic on/off meaning from the current indicator colors.
 
 
 ### 2026-12-27 monitor guard refinement
@@ -113,3 +112,37 @@ OCR detected the Practice continuation text. The harness exited before launching
 monitor and heading crops are preserved at
 `../open-gtr2-evidence/b2_session_checkbox_20261227/run404/`. This validates the
 fail-closed gate live; it does not solve session selection or produce a B2 result.
+
+
+### 2026-12-27 controlled UI toggle probes (runs 405–413)
+
+The summary window geometry readback is a viewable `1280×1024` GTR2 window at
+`(0,0)`. This rejects the earlier idea that the click coordinates need a fixed
+vertical offset. A controlled click at the visible Practice1 center (y=443)
+changed that center pixel from `srgb(238,254,15)` to `srgb(0,77,0)` in run 408.
+A guessed y=223 click in run 407 changed no sampled indicator. Pixel color is
+still not assigned an on/off meaning from this alone.
+
+With the probe continuing to the monitor but never starting telemetry:
+
+- Run 410 clicked y=443 then Continue and reached `PRACTICE 2` /
+  `CONTINUE TO QUALIFY 1`.
+- Run 411 clicked y=492 then Continue and reached `QUALIFYING 1` /
+  `CONTINUE TO QUALIFY 2`.
+- Run 412 clicked y=612, 663, and 783 then Continue and reached
+  `QUALIFYING 2` / `CONTINUE TO RACE`.
+- Run 413 repeated those three row clicks and clicked the visible next-session
+  control; its captured screen still showed `QUALIFYING 2`, with
+  `CONTINUE TO WARMUP`. This schedule variation is not explained yet.
+
+These observations establish that the second Practice text row is actionable
+in the live UI despite having no separate checkbox gizmo in the inspected menu
+definition. They also show the earlier “checkbox list” simplification was not a
+sufficient model of the session schedule. The production auto-toggle loop keeps
+the five visible row targets, but its color predicate remains under investigation.
+All probes stopped before telemetry. Preserved before/after and monitor frames:
+`../open-gtr2-evidence/b2_session_checkbox_20261227/probes/`.
+
+Next: make a controlled per-row state transition deterministic, then verify a
+Race monitor before enabling the brake reader. Do not treat these probe runs as
+wet-brake measurements.

@@ -74,20 +74,19 @@
 
 ## Race Weekend summary session controls (2026-12-27)
 
-The stock `SUMMARY_GRANDPRIX` definition has one Practice checkbox gizmo
-(`APP_CHECKBOX_RUNPRACTICE1`), two Qualifying checkboxes
+The stock `SUMMARY_GRANDPRIX` definition contains one Practice checkbox gizmo
+(`APP_CHECKBOX_RUNPRACTICE1`), two Qualifying checkbox gizmos
 (`APP_CHECKBOX_RUNQUALIFY`, `APP_CHECKBOX_RUNQUALIFY2`), and one Warmup checkbox
-(`APP_CHECKBOX_RUNWARMUP`). Practice 2 is a displayed text row, not another
-checkbox. This source mapping corrected the harness's list of click targets, but
-run 403 still opened Practice 1. The visual indicator pixel colors also differed
-from the prior known selected samples, so no checked/unchecked state rule is
-claimed. Run 403 also exposed OCR misses: a cropped and enlarged upper-right
-heading reads `RACE` on valid run 265 and `mate` on Practice run 403, while an
-enlarged right-panel crop finds `CONTINUE TO PRACTICE 2`. The brake harness now
-requires the positive Race heading and rejects the Practice panel before it
-starts telemetry. These checks were asserted offline against both captures, then run 404 exercised
-the guard live: it detected Practice and exited before telemetry. Session
-selection remains unresolved and there is no new live brake result. Evidence and
-captures:
-`evidence/am_brake/b2_weather_method_20261224.md` and
-`../open-gtr2-evidence/b2_session_checkbox_20261227/run403/`.
+(`APP_CHECKBOX_RUNWARMUP`). Practice 2 is rendered as `APP_TEXT PRACTICE2`, but
+clicking its visible row at y=492 did advance the live schedule, so the MNU
+widget inventory alone is not a complete interaction map.
+
+Controlled probes under Wine showed clicking y=443 then Continue reached
+Practice 2; clicking y=492 then Continue reached Qualifying 1. A later three-row
+probe reached Qualifying 2 with Race next, but the repeated sequence varied to
+Warmup. Window geometry is 1280×1024 at (0,0); a guessed y offset was rejected.
+Indicator samples vary between lime/yellow and dark green, and no general
+checked-state color rule is established. The brake harness now requires a
+positive Race heading and rejects Practice before telemetry. Details and
+preserved captures: `evidence/am_brake/b2_weather_method_20261224.md` and
+`../open-gtr2-evidence/b2_session_checkbox_20261227/probes/`.

@@ -994,8 +994,41 @@ PYEOF
     done
     ocrw "$EV/original/run${i}_summary.png" | tr '[:upper:]' '[:lower:]' | grep -q distance \
       || fail "run $i: not on summary after 3 attempts"
-    # untick EVERY extra session (practice x2, qualifying x2, warmup) so the RACE is the
-    # first session -> standing grid start on the main straight (0-100 needs a straight line;
+    if [ -n "${ORIG_SESSION_TOGGLE_PROBE_Y:-}" ]; then
+      local probe_y
+      local -a probe_rows=()
+      IFS=, read -r -a probe_rows <<< "$ORIG_SESSION_TOGGLE_PROBE_Y"
+      [ "${#probe_rows[@]}" -gt 0 ] || fail "run $i: empty session probe rows"
+      xwininfo -display "$D" -id "$GWID" -stats > "$EV/original/run${i}_session_probe_window.txt" 2>&1 || true
+      orig_shot "$EV/original/run${i}_session_probe_before.png"
+      for probe_y in "${probe_rows[@]}"; do
+        case "$probe_y" in ''|*[!0-9]*) fail "run $i: invalid session probe y=$probe_y";; esac
+        [ "$probe_y" -ge 0 ] && [ "$probe_y" -le 1023 ] \
+          || fail "run $i: session probe y is outside the display"
+        mv_ 465 "$probe_y"; clk; sleep 1.0
+        say "run $i: clicked session probe y=$probe_y"
+      done
+      mv_ 1080 850
+      orig_shot "$EV/original/run${i}_session_probe_after.png"
+      if [ "${ORIG_SESSION_PROBE_CONTINUE:-0}" = 1 ]; then
+        mv_ 1216 881; clk; sleep 8
+        orig_shot "$EV/original/run${i}_session_probe_monitor.png"
+        if [ "${ORIG_SESSION_PROBE_NEXT:-0}" = 1 ]; then
+          mv_ 1170 620; clk; sleep 8
+          orig_shot "$EV/original/run${i}_session_probe_next.png"
+          say "run $i: next-session control clicked; no telemetry was started"
+        else
+          say "run $i: checkbox probe continued to monitor; no telemetry was started"
+        fi
+      else
+        say "run $i: single session checkbox probe at y=$ORIG_SESSION_TOGGLE_PROBE_Y; screenshots saved; no session was started"
+      fi
+      pkill -u "$UID" -x GTR2.exe 2>/dev/null || true
+      sleep 2
+      continue
+    fi
+    # Untick extra session rows so the RACE is first: the 0-100 protocol needs a straight grid,
+    # because the pit-exit start drove into the wall at ~58 km/h in all three early attempts.
     # the pit-exit start drove into the wall at ~58 km/h in all three first attempts).
     local ry px _try _any
     # Move off the final clicked radio before sampling: the mouse-hover fill is not the
@@ -1007,10 +1040,10 @@ PYEOF
     # the live screen after each round and click again while any row is still ticked.
     for _try in 1 2 3; do
       _any=0
-      # SUMMARY_GRANDPRIX defines one Practice checkbox (RUNPRACTICE1), two
-      # Qualifying checkboxes, and one Warmup checkbox. The second Practice date
-      # is a displayed session row, not a separate checkbox; do not click it.
-      for ry in 443 612 663 783; do
+      # SUMMARY_GRANDPRIX defines one Practice checkbox, two Qualifying checkboxes,
+      # and one Warmup checkbox. A controlled Continue probe showed the Practice2
+      # text row at y=492 also advances the session schedule, so retain that target.
+      for ry in 443 492 612 663 783; do
         convert "$EV/original/run${i}_summary.png" -crop 40x40+445+$((ry-20)) +repage \
           "$EV/original/run${i}_radio.png" 2>/dev/null
         px=$(convert "$EV/original/run${i}_radio.png" -format "%[pixel:p{20,20}]" info: 2>/dev/null)
