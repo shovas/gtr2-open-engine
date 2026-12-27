@@ -181,6 +181,18 @@ record as the Porsche material or establish the runtime level. No shader alias
 or formula change is justified in the clean-room port from this evidence alone.
 No executable bytes or decompiled output were copied.
 
+### Port blend-factor audit (2026-12-27)
+
+The port copies the GMT material's `(5,6)` source/destination pair into its
+render material. `game/shaders.c` marks an `RMat` blended when flags contain
+`0x20` or `0x40000`, then `material_prepare()` passes the stored factors through
+`gfx_blend_from_file()`. `game/gfx.h` defines values 5 and 6 as the D3D
+`SRCALPHA` and `INVSRCALPHA` factors and preserves D3D values 1–10. Thus the
+port-side material blend factors are not silently changed by the enum
+conversion. This does not establish the selected program's fragment alpha or
+whether the original uses the same L0 path; those remain plausible sources of
+the visible band difference.
+
 ### Parser method table context
 
 The method entry `0x615EA0` has one raw pointer reference, at file offset

@@ -180,3 +180,6 @@ log identifies car 03064 but does not print the expanded cockpit mesh path; styl
 therefore based on the observed vehicle and the inspected token rules. See
 `evidence/an2/ao5_windscreen_material_20261227.md`. The port's `levels[0].count = 1` and the
 GTR2 stage-to-level binding remain open; no renderer change follows from this census alone.
+The AO5 source audit confirms material blend `(5,6)` is preserved as D3D `SRCALPHA` /
+`INVSRCALPHA` through `gfx_blend_from_file()`; fragment alpha and original active-level parity
+remain unverified.

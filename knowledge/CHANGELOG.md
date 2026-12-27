@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:53:58 -0500
+
+- Audited the Porsche glass blend path in the port: its material `(5,6)` factors remain D3D
+  `SRCALPHA`/`INVSRCALPHA` through render preparation. The source does not settle fragment-alpha
+  output or original active-level parity.
+
 ## 2026-12-27 06:51:14 -0500
 
 - Cross-checked original run-300 camera selection: profile starts in Cockpit, the car has no
