@@ -242,9 +242,33 @@ as strong evidence for these sampled materials, not yet a corpus-wide offset
 rule. A source update adds guarded range decoding to
 `gmt2_read_materials()` (only complete contiguous partitions are applied; other
 materials keep the prior L0-only fallback) and makes `shaders_init()` fall
-back to the root `gfx.gtr` when `coreshaders.mas` is absent. This source change
-has not been built or runtime-verified; original run-300 level/draw selection
-also remains unobserved.
+back to the root `gfx.gtr` when `coreshaders.mas` is absent. The Windows x64
+debug build compiles this path. A targeted runtime trace now confirms that the
+exact Porsche cockpit GMT is archive-loaded and accepted by the GTR2 parser;
+this does not establish that the root `gfx.gtr` fallback is selected, that the
+guarded ranges bind in a draw, or which level/draw the original selected in
+run 300.
+
+## Packed cockpit GMT production parse trace (2026-12-27)
+
+With `OPEN_GTR2_GMT_TRACE=PORSCHE_996GT3RS_COCKPIT_CHASSIS_STYLE1.GMT`, one
+bounded Imola race survey reported the exact request from
+`GameData/Teams/NGT/Porsche 996 GT3 RS Teams/PORSCHE_996GT3RS_CPIT.GTR`, member
+`porsche_996gt3rs_cockpit_chassis_style1.gmt`. The pre-parse input was 135,580
+bytes (FNV-1a-64 `be2ad82ed2c30c1b`); the runtime parser returned success with
+5 materials and 5 primitives twice in the same run. The run used NVIDIA GeForce
+GTX 1060, Vulkan 1.4.312, driver 580.196.11; the race began and `gmtsurvey`
+completed. The survey is global and does not associate its material rows with
+the traced source GMT. Three generated render programs failed in the run, so
+this verifies archive lookup/parser acceptance, not rendering or visual parity.
+
+The initial debug launch lacked the run's SPIR-V cache and paired resource-
+limits DLL and stopped before content load; staging those existing artifacts
+allowed the retry to complete. The earlier offline helper rejection remains an
+unresolved data-path mismatch because its candidate payload bytes were not
+retained for hash comparison. No protected bytes were added to the repository;
+the original install remained read-only. Full evidence:
+`evidence/an2/ao5_gfx_archive_shader_20261227.md`.
 
 ## Brno runtime census and parser-method correction (2026-12-27)
 

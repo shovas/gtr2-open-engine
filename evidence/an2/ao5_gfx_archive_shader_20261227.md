@@ -149,15 +149,13 @@ runtime accepted the extracted bytes.
 
 ## Opt-in production load trace (2026-12-27)
 
-To make the next permitted runtime survey discriminating, `load_request()` now
+To make the runtime survey discriminating, `load_request()` now
 has an opt-in `OPEN_GTR2_GMT_TRACE=<exact GMT basename>` trace. For the matching
 request it logs the resolved `MasWhere` source/member, extracted byte count,
 FNV-1a 64-bit hash of the bytes before parsing, parser success, material count,
 and primitive count. With the variable unset or a different filename, the
 trace emits nothing. This records the exact production lookup and input
-identity without copying game bytes into tracked evidence. The source change
-was initially unbuilt; it has since passed the compile-only check below but
-remains unexercised at runtime.
+identity without copying game bytes into tracked evidence.
 The selector compares case-insensitively against the requested file's basename,
 so a GEN reference that includes a folder can still be selected by the same
 exact GMT filename.
@@ -169,30 +167,60 @@ The Windows x64 Zig debug cross-build completed and compiled both
 `game/spin_load.c` and `game/shaders.c`, linking `dist/rfpc-debug/rfpc.exe`.
 The build warned that the separate staged `dist/rfpc/rfpc.exe` was built from
 older commit `dac43d1`, not the current HEAD; that release staging path was not
-overwritten. This is compile evidence only: the debug executable was not
-launched, and no GMT trace or survey output was produced.
+overwritten. This was compile evidence only; the runtime trace below supersedes
+the prior "not launched" status.
+
+## Runtime production trace (2026-12-27)
+
+Ran one bounded Imola race survey with player `03064_NGT_PORSCHE_GT3.car`,
+three opponents, `gmtsurvey`, and the exact cockpit GMT trace enabled. The first
+debug launch stopped before content loading because the disposable debug run
+did not have its SPIR-V cache and resource-limits DLL staged. The retry seeded
+the existing SPIR-V cache and paired DLL from the already-built release
+staging; it completed with exit 0. Renderer readback identified NVIDIA GeForce
+GTX 1060, Vulkan 1.4.312, driver 580.196.11. The trace reported the requested
+basename from
+`GameData/Teams/NGT/Porsche 996 GT3 RS Teams/PORSCHE_996GT3RS_CPIT.GTR`, member
+`porsche_996gt3rs_cockpit_chassis_style1.gmt`, 135,580 pre-parse bytes,
+FNV-1a-64 `be2ad82ed2c30c1b`, and `parsed=1 materials=5 prims=5`. The same
+lookup/hash/result appeared twice during the run. `session: Race begins` was
+observed and a survey file was written.
+
+This establishes that the production archive lookup and GTR2 parser accept
+this exact packed member on the port. It does not preserve game bytes. The
+survey is global and does not associate its material rows with a source GMT;
+its matching names (including `WC_TEAM_WINDOWS_GL_A8`) therefore are not
+attributed to this mesh by this run. Three render programs also failed in the
+run while the mesh parser succeeded; this trace is not a visual/parity result.
+The earlier offline helper rejection remains a separate extraction-path
+mismatch because its candidate bytes were not retained for hash comparison.
+The guarded range decoder remains unchanged; this one successful mesh does not
+establish corpus-wide range semantics or original shader/draw selection.
+
+Raw text output remains under
+`${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ao5_gmt_runtime_trace_20261227/`.
+The read-only source install was not modified.
 
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
 range 0/1. `shaders_init()` searched loose `*.GFX` and `coreshaders.mas` under
 `ShadersDir`; it did not open the owned root `gfx.gtr`.
 
-The port now has a source-only implementation slice: `gmt2_read_materials()`
+The port now has an implementation slice: `gmt2_read_materials()`
 applies the candidate three-level ranges only if they form a contiguous,
 complete partition of all parsed records, otherwise retaining the previous
 L0-only fallback; `shaders_init()` falls back to root `gfx.gtr` when the
-existing `coreshaders.mas` archive is absent. This change is not built or
-runtime-verified. It does not prove the original run-300 active level/draw
-state or establish a generic range rule.
+existing `coreshaders.mas` archive is absent. It does not prove the original
+run-300 active level/draw state or establish a generic range rule.
 
 The descriptor and shader text establish available original shader definitions
 and their source-level behavior. They do not prove which level or draw state the
 original used in the run-300 image, whether all GTR2 2.10 materials use these
 range locations, or that the port's runtime draw selected the expected texture
-and alpha. The source change still needs compilation and a targeted runtime
-survey of this glass material, plus broader corpus checks before removing its
-conservative guard. Then use runtime capture when authorized to verify actual
-selection and draw state.
+and alpha. The targeted runtime parse now succeeds for the exact packed
+cockpit-GMT member. Broader corpus checks are still needed before removing its
+conservative guard. A runtime capture is still needed to verify actual draw
+selection and state.
 
 ## Port-side source integration review (2026-12-27)
 
@@ -203,10 +231,8 @@ the first pass's `StageState` sampler mappings. `shader_resolve()` selects the
 material's requested level name, looks up its definition, resolves stages from
 the material level range, then requests a generated program and resolves
 samplers. This shows no missing source-level handoff between archive parsing
-and stage resolution. It does not establish that the new archive opens on a
-real GTR2 startup, that the glass definition produces the expected program, or
-that the runtime draw binds the intended textures. Those remain build/runtime
-questions; no build or game launch was performed here.
-
-No tests or game launches were performed; the original install remained
+and stage resolution. The runtime trace confirms this archive member reaches
+the GTR2 parser, but it does not establish that the new root archive opens on
+startup, that the glass definition produces the expected program, or that the
+runtime draw binds the intended textures. The original install remained
 read-only.

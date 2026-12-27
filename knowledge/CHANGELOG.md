@@ -2,6 +2,10 @@
 
 - Checked the candidate GTTF f32 at record offset +20 directly: it is finite and strictly increasing across 1,923 Imola and 860 Anderstorp frames. Recorded it as a supported time-field hypothesis, not proven semantics.
 
+## 2026-12-27 17:05:00 -0500
+
+- Recorded a bounded production trace that accepts the exact Porsche cockpit GMT from its Teams archive; the global survey remains unlinked to source GMT rows and is not rendering evidence.
+
 ## 2026-12-27 17:03:00 -0500
 
 - Independently confirmed the GTTF frame-grid extent directly in two owned gzip payloads: the seven-byte marker repeats at 63-byte spacing for all 1,923 Imola and 860 Anderstorp records. No field semantics were inferred from this count/stride check.
