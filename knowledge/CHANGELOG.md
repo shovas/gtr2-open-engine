@@ -1,5 +1,6 @@
 ## 2026-12-27 15:07:42 -0500
 
+- Built the opt-in AO5 alpha diagnostic in the debug Windows-target build: 300 steps compiled and linked `dist/rfpc-debug/rfpc.exe`; runtime remains unverified. The build separately warned that the existing `dist/rfpc/rfpc.exe` artifact came from an older commit.
 - Added an AO5 matched-scene capture contract and ranked the Porsche windscreen band as the first visible gap. Kept it as an observed difference with explicit camera/timing/weather limits and recorded the material-boundary evidence needed before a renderer change.
 - Traced the AO5 exact-glass watch boundary: it reports bind-time state before the fragment shader, while Vulkan's generated shader writes its computed colour to `outColor` with no existing per-fragment CPU readback. A follow-up alpha probe needs a scoped GPU capture mechanism.
 - Checked Vulkan capture availability: this host has a discrete NVIDIA GPU/driver but no RenderDoc, apitrace or API-dump layer, separating the current evidence limit from a software-renderer limitation.

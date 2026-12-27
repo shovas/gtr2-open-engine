@@ -98,3 +98,13 @@ has not been built or run; first confirm the exact draw/program selection and
 that normal rendering is unchanged when the variable is absent, then either
 use it explicitly as an invasive pre-blend view or adjust the diagnostic
 pipeline/output contract so the captured quantity is unambiguous.
+
+
+## Compile result (2026-12-27)
+
+Built with `scripts/build_pc_linux.sh --mode debug --jobs 4`. CMake compiled the
+Vulkan source and linked `dist/rfpc-debug/rfpc.exe`; 300 build steps completed.
+This is a compile result only: no runtime scene or alpha diagnostic was launched.
+The script emitted a separate provenance warning that existing
+`dist/rfpc/rfpc.exe` came from `dac43d1` while HEAD was `790d66b`; that
+pre-existing release output was not the debug target and was not modified.
