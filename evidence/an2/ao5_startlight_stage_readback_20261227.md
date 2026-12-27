@@ -49,14 +49,16 @@ the 31 s session clock. The process was stopped by the 90 s harness timeout whil
 race continued (`rc=124`); this is not a race-start failure. The selected renderer was
 NVIDIA GeForce GTX 1060, Vulkan 1.4.312, NVIDIA driver 580.196.11.
 
-The port survey contains `OBJ_STARTLIGHTS` as one type-1 stage from
-`OBJ_STARTLIGHTS.gmt`. It contains two `PTLITA` rows, each one stage, texture
-`ptlit.tga`, type 7. It contains no `STLITA` or `STLITE` entries. This differs from the
-offline Brno archive readback above (three-stage type-6 `STLITA` and `PTLITA` records).
-The survey alone does not establish whether those archived GMTs are selected at runtime,
-whether the repeated `PTLITA` rows are another asset binding, or which picture is drawn
-during countdown/green. No screenshot was captured and no original-side transition was
-matched. Treat this as a runtime asset-selection discrepancy to resolve, not proof of a
+The port survey contains two `STLITA` material rows, each one stage with `stlit.tga`,
+type 7; two `PTLITA` rows, each one stage with `ptlit.tga`, type 7; and two
+`OBJ_STARTLIGHTS` rows, each one type-1 stage from `OBJ_STARTLIGHTS.DDS`. Correction to
+the first pass: `gmtsurvey` reports material names, not SCN instance names, so absence of
+the instance name `STLITE` from this file would not establish a missing asset. The
+runtime material records differ from the offline Brno archive readback above (three-stage
+type-6 `STLITA` and `PTLITA` records). The survey does not associate each material row
+with an SCN instance or source GMT, nor establish which picture is drawn during
+countdown/green. No screenshot was captured and no original-side transition was matched.
+Treat this as a runtime stage/source mapping discrepancy to resolve, not proof of a
 visible defect.
 
 Raw output is preserved outside the shared scratch mount at
