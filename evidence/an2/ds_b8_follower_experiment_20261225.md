@@ -1096,4 +1096,16 @@ Executed the `7e3b84f` follow-up unit:
      pose. It cannot by itself supply a Barrier approach point. A targeted scene-pose diagnostic
      or a GMT survey that resolves world-space collision vertices is needed; do not infer a
      pose from `CollTarget`/`HATTarget` flags alone.
+16. **Barrier first-mesh-origin placement (2026-12-27; inconclusive):**
+   - Added a narrow scene query for a named loaded instance's first-mesh posed origin and
+     collidable flag, plus `immprobe=NAME` to place the player there and log latest impact kind.
+     Release cross-build passed (164 steps).
+   - `immprobe=Barrier01` found the instance and reported `collidable=1`, but its first-mesh
+     origin was `(0,0,0)`. The player placed there logged kind 2 with 0 N s, then later kind 3
+     with 3806 N s. No kind-4 sample appeared. Since this is only the mesh origin and not its
+     collision vertex bounds, neither sample is attributable to Barrier01. The arm is not an
+     immovable-contact result. Run:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-immprobe.LldEP0/log.txt`.
+   - Next derive the GMT collision vertex bounds or add a targeted bounds readout; use that
+     measured geometry for placement before interpreting `PHYS_REC_IMMOVABLE`.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.

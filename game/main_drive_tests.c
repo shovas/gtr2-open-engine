@@ -438,6 +438,7 @@ int g_walldrive;
 /* Test word "carprobe" (with walldrive and an opponent): put the player 2 m ahead of AI 0 at t=4 s, then log the
    player's latest impact kind for 8 s without consuming its per-kind accumulators. */
 int g_carprobe;
+char g_immprobe[64];
 /* Test word "wallthrottle=F" (with walldrive, the soft pieces' tests): the throttle held at F instead of 1 (a car that
    spins its wheels away at full throttle, as the F1 2000 in first gear). */
 float g_wallthrottle = 1.0f;
@@ -705,6 +706,30 @@ void walldrive_step(RaceInput *in) {
         } else {
             log_line("carprobe: AI 0 has no live pose at t=4.0 s");
         }
+    }
+    if (g_immprobe[0] && t == 240) {
+        float pos[3], car_pos[3], rot[9], vel[3];
+        int collidable = 0;
+        if (track_scn_instance_pose(g_immprobe, pos, &collidable)) {
+            char line[200];
+            phys_body(car_pos, rot, vel);
+            race_test_put(pos, atan2f(-rot[6], -rot[8]));
+            snprintf(line, sizeof(line), "immprobe: placed at %s origin (%.2f %.2f %.2f), collidable=%d",
+                     g_immprobe, pos[0], pos[1], pos[2], collidable);
+            log_line(line);
+        } else {
+            char line[200];
+            snprintf(line, sizeof(line), "immprobe: instance %s pose unavailable", g_immprobe);
+            log_line(line);
+        }
+    }
+    if (g_immprobe[0] && t >= 240 && t <= 720 && t % 15 == 0) {
+        float age, impulse, pt[3];
+        char line[200];
+        phys_last_impact(&age, &impulse, pt);
+        snprintf(line, sizeof(line), "immprobe: t %.2f s player impact %.0f N s kind=%d age=%.2f s",
+                 t / 60.0f, impulse, phys_last_impact_kind(), age);
+        log_line(line);
     }
     if (g_carprobe && t >= 240 && t <= 720 && t % 15 == 0) {
         float age, impulse, pt[3];

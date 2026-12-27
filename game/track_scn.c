@@ -543,6 +543,20 @@ static int sinst_new(int parent) {
     return g_sinst_n++;
 }
 
+/* Port diagnostic: find a loaded scene instance by its SCN name and return the first mesh's posed origin. */
+int track_scn_instance_pose(const char *name, float pos[3], int *collidable) {
+    int i;
+    if (!name || !name[0] || !pos) return 0;
+    for (i = 0; i < g_sinst_n; i++) {
+        const ScnInst *si = &g_sinst[i];
+        if (strcasecmp(si->name, name) != 0 || si->place_req < 0 || si->dropped) continue;
+        memcpy(pos, si->place, sizeof(si->place));
+        if (collidable) *collidable = si->coll_bit && !si->moveable && !si->trigger;
+        return 1;
+    }
+    return 0;
+}
+
 /* ---- The water map's meshes of the instances Track Detail leaves out ----
    ~Rain Shelter's roofs and ~Sun Drying's shade read every instance of the scene, whatever Track Detail (its VisGroups
    mask): the water on the track, and so the grip, never depends on a graphics setting. An instance the setting leaves
@@ -928,7 +942,10 @@ static int scn_open_block(ScnRead *rd, ScnParse *ps) {
     }
     f->sv = ps->pending == 1 && g_survey.on ? sv_inst_open(ps->pending_name, parent && parent->kind == 1 ? parent->sv : -1, ps->depth - 1) : -1;
     /* Its name, for the groups' search (the game keeps every instance's). */
-    if (f->inst >= 0) g_sinst[f->inst].name_off = scg_pool_add(ps->pending_name);
+    if (f->inst >= 0) {
+        g_sinst[f->inst].name_off = scg_pool_add(ps->pending_name);
+        str_copy(g_sinst[f->inst].name, sizeof(g_sinst[f->inst].name), ps->pending_name);
+    }
     /* The glow it is in (spec_eclairage 5: NIGHTLIGHT<suffix>GLOW, itself or a parent). */
     f->glow[0] = 0;
     if (ps->pending == 1 && strlen(ps->pending_name) > 14 && strncasecmp(ps->pending_name, "NIGHTLIGHT", 10) == 0 &&

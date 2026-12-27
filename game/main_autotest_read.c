@@ -476,6 +476,16 @@ static void autotest_read_drive_test_words(const char *text) {
     g_conehit = autotest_has_token(text, "conehit");
     g_carprobe = autotest_has_token(text, "carprobe");
     {
+        const char *t = strstr(text, "immprobe=");
+        int k = 0;
+        g_immprobe[0] = 0;
+        if (t) {
+            t += 9;
+            while (*t > ' ' && k < 63) g_immprobe[k++] = *t++;
+            g_immprobe[k] = 0;
+        }
+    }
+    {
         const char *t = strstr(text, "conehitdist=");
         if (t) {
             float dist = (float)atof(t + 12);

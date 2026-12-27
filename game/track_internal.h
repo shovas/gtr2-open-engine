@@ -544,6 +544,7 @@ struct Frustum;
 /* The scene's instances (spec_scene_reflets 2): the parent, the pose given by Pos / Orient (it replaces the GMT's own). */
 typedef struct ScnInst {
     int parent;
+    char name[64];
     uint8_t own;
     float local[12];   /* rows 0..2 the turn (the game's yaw-pitch-roll of Orient), row 3 Pos */
     /* The game's search grid (spec_collisions_joueur 25): the instance's CollTarget bit (the last CollTarget= value of

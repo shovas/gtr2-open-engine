@@ -337,6 +337,7 @@ void rec_frame(void);
 extern int g_conehit;
 extern float g_conehit_dist;
 extern int g_carprobe;
+extern char g_immprobe[64];
 extern int g_partlog;
 extern int g_hublog;
 extern int g_camfix;

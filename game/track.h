@@ -413,6 +413,8 @@ typedef struct TrackSurveyCounts {
 } TrackSurveyCounts;
 void track_survey_begin(int on);
 void track_survey_write(TrackSurveyOut out, void *ctx, TrackSurveyCounts *counts);
+/* Port diagnostic: the first mesh's posed origin for a named loaded SCN instance (not its collision bounds). */
+int track_scn_instance_pose(const char *name, float pos[3], int *collidable);
 /* Test word "carsolo" (port tool, the site's pictures of a car; race_test_car_solo): the main view draws the cars
    alone, without the sky, the scene, the crew, the effects, the shadows' and the beams' passes and the fog, over a
    background black and white in turn from one picture to the next. */
