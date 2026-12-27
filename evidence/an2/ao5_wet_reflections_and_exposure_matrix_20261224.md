@@ -24,11 +24,15 @@
   `PORSCHE_996GT3RS.cas`, matching the stock original vehicle's graphics family. This removes
   different-car identity as the explanation for the framing difference.
 - The selected cockpit camera record and effective camera FOV/eye pose are still absent from the
-  capture metadata. Next inspect the original and port camera definitions selected for this car,
-  then align against fixed track landmarks or make a controlled recapture if the active camera
-  cannot be recovered from the existing logs. Only after that alignment should corresponding
-  dashboard/wheel regions be measured. Keep exposure at 1.5 and make no lighting/material change
-  from the current unaligned screenshots.
+  capture metadata. The inspected 03064 `.car` has no `Cameras=` or `Cockpit=` key, so the port
+  loader falls back to `default.cam`. The port's `GameData/Vehicles/default.cam` cockpit record
+  uses `Fov=(75.0, 72.5)` (vertical 72.5 degrees), `PositionOffset=(0,0,-0.01)`, and
+  `OrientationOffset=(-0.03,0,0)`. No loose GTR2 `default.cam` was found in the inspected
+  read-only install tree; the original resolver may obtain it from packaged content, so its
+  effective record remains unknown. Next locate the original packaged default-camera resource or
+  capture an explicit original camera diagnostic, then compare eye/FOV against the port record.
+  Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
+  exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
 
 ---
 
