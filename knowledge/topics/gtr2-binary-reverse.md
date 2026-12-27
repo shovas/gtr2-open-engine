@@ -78,8 +78,22 @@ the executable. Examples include `0x41D855` (the config parse store), `0x492E96`
 `0x4D87BC`; the repeated displacement appears with different base registers and in unrelated
 regions. This generic offset search does not identify the config object's type or a ShaderLevel
 consumer and is rejected as a discriminator. The next static step, if pursued, is to resolve the
-specific parser routine's callers and object construction/use chain rather than search the field
 offset globally. No runtime inference follows from these matches.
+
+## `STLITA` executable string lead (AO5, 2026-12-27)
+
+`strings -a -t x` finds `PTLITA` at file offset `0x2A8FF0` and `STLITA` at `0x2A8FF8`; using the
+PE section map above, the latter is link address `0x6A9BF8`. The only raw little-endian pointer
+reference found for that address is at file offset `0x1E5A0C`, corresponding to code address
+`0x5E660B`. There, the routine compares bytes beginning at `[edi+4]` against `STLITA` and then
+against `PTLITA`; if either comparison succeeds, it sets bit `0x10000` at `[edi]` and writes 5 and
+6 to offsets `+0xEC` and `+0xF0`. Direct call sites to the enclosing routine include `0x5E6BB5`,
+`0x5EA24C`, and `0x5FF88E`.
+
+**Limit:** the compared field, object type, callers' roles, and relationship to start-light
+animation are unidentified. The neighboring names `PTLITA`/`STLITA` do not establish animation
+semantics, timing, or material behavior. This is a bounded owned-binary lead for AO5, not a format
+conclusion. No bytes or decompiled output were copied into the repository.
 
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 
