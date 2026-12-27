@@ -205,6 +205,20 @@ texture alpha (multiplied by vertex-colour alpha); this makes the observed port 
 consistent with its L0 fallback but does not establish whether the original L1 shader behaves
 the same way.
 
+## Brno runtime material census discrepancy (2026-12-27)
+
+A port Brno race with `gmtsurvey` reported `STLITA` and `PTLITA` rows with one stage each,
+and `OBJ_STARTLIGHTS` with one stage. The `S` rows report a per-stage `type` value, not the
+separate animation-kind field recorded by the bounded offline walk; `gmtsurvey` does not
+report the animation sequence or associate each material row with an instance/source GMT.
+The follow-up `tracksurvey=Brno` confirms the four relevant SCN instances load their expected
+GMT members from `Brno.gtr` in both 3Brno and 4Brno, so missing scene assets do not explain
+the difference. The runtime material census still does not agree with the offline three-stage
+records, and neither run observes the red-to-green picture transition. Preserve this as an
+open parser/record-interpretation question; it does not yet justify changing level-to-stage
+binding or signal animation. Details and exact hashes:
+`evidence/an2/ao5_startlight_stage_readback_20261227.md`.
+
 A 2026-12-27 Practice-only visual capture launched with `SHADERLEVEL=1` configured and still
 shows an opaque-looking black upper windscreen band. It visually resembles the earlier Imola
 capture, but is not an exact-pose comparison. The game's trace did not print the effective level;

@@ -156,8 +156,9 @@ race-state signal count.
 This means Brno's four named instances do not enter that port-side state-controlled path under
 their scene names. It is **not yet a visual defect finding**: `adopt_prim()` separately permits
 generic material-stage animation when the GMT stage is animated, and the Brno-specific animation
-frames/types/rates have not been read back. The next useful discriminator is a material/stage
-survey of those Brno GMTs plus a runtime observation through red-countdown and green. Do not map
+frames/types/rates have not been read back. The next useful discriminator is a runtime
+observation through red-countdown and green, after resolving the material-row interpretation
+below. Do not map
 `STLITE`/`STLITA` into `signal_kind()` or change frame semantics based on names alone.
 
 **Content readback (same date; completed):** an in-memory walk of the four Brno GMT material
@@ -169,6 +170,18 @@ tails, following `game/gmt.c:read_materials()`, parsed each member to exact end-
 the port's `texanim_moves()` advances only types 1–4. This makes an unchanging Brno light picture
 a concrete port-side candidate, but the state-to-picture mapping and actual runtime image remain
 unobserved. Full method and exact stage values: `evidence/an2/ao5_startlight_stage_readback_20261227.md`.
+
+**Port runtime checks (tested 2026-12-27):** a bounded Brno race with `gmtsurvey` reported
+`STLITA` and `PTLITA` as one-stage rows (per-stage type 7) and `OBJ_STARTLIGHTS` as one-stage
+rows (per-stage type 1). `gmtsurvey` does not attach a row to its SCN instance or source GMT.
+The separate `tracksurvey=Brno` diagnostic matched both 3Brno and 4Brno and confirmed that
+`STLITE`, `OBJ_STARTLIGHTS`, `PTLIT01`, and `PTLIT02` are drawn in P/Q/W/R and load the expected
+GMT members from Brno.gtr. This rules out missing scene assets, but does not explain why the
+runtime material census rows differ in stage count from the bounded in-memory archive walk;
+the survey's per-stage type is distinct from the walk's animation-kind field. No red/green
+frame observation was made. Raw surveys and limits are in
+`evidence/an2/ao5_startlight_stage_readback_20261227.md` and the sibling
+`../open-gtr2-evidence/ao5_brno_*_20261227/` bundles.
 
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 
