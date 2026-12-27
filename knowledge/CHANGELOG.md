@@ -1,5 +1,6 @@
 ## 2026-12-27 15:07:42 -0500
 
+- Refreshed the queue blocker report after the B2 UTF-16 scan and `RaceStart` string-context review; remaining resume conditions are runtime or new-dataflow gated.
 - Scanned all 17 installed GTR2 PE files for UTF-16LE/BE start-time key strings; no exact matches, while packed/computed/generic registration remains open.
 - Consolidated current AO5/B2/B8 evidence gates into a bounded queue blocker report with exact resume conditions; mission remains open.
 - Inspected strings surrounding GTR2.exe `RaceStart` hits: nearby `DedicatedServer.ini`, `SeasonRaces`, session, lobby and reporting names make this a weak lead for the PLR start-time reader, not a resolved contract.
