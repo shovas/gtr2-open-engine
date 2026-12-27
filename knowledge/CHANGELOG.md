@@ -1,3 +1,7 @@
+## 2026-12-27 16:48:00 -0500
+
+- Confirmed the port Time Trial menu gap at source level: its installed gizmo has no handler, and the existing game-mode enum ends at Replay (6). Recorded that this is not evidence GTR2 requires a seventh mode.
+
 ## 2026-12-27 16:40:00 -0500
 
 - Traced the Time Trial menu seam: the installed menu's mode-selection gizmo has no explicit port handler, though the shared circuit-continue gizmo is handled. Recorded the UI gap without assigning unverified GTT/session semantics.

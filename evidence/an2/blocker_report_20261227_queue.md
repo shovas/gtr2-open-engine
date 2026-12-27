@@ -55,7 +55,11 @@ is not complete; the following decisions remain open and require new evidence.
    appears in the installed menu but not in `apps.c`'s handled-gizmo list or
    `apps_input.c`'s mode-selection handlers. Generic `APP_BUTTON_CIRCUITSELECT`
    is handled, so the current code has a menu target but no explicit Time Trial
-   mode selection. Before adding that handler, decode the clean-room file
+   mode selection. `game/nav.h` currently enumerates `GAME_MODE_NONE` plus
+   modes 1–6 only, and `main_session.c` treats Practice as the test-day mode;
+   there is no existing Time Trial slot to select. This confirms the port menu
+   gap but not the original GTR2 mapping. Before adding a handler or enum value,
+   decode the clean-room file
    contract from owned samples/specs and trace the original menu-to-monitor
    setup; the reference parser is research context only, not implementation
    input. Then map every kind-indexed consumer and define ghost, reset, timing,
