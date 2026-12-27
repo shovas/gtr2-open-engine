@@ -1091,4 +1091,9 @@ Executed the `7e3b84f` follow-up unit:
      the car at a measured approach point, and use `carprobe`'s non-consuming kind log (or a
      small generalized static-contact probe) to verify kind 4. No immovable runtime contact is
      claimed yet.
+   - Strategy check: the existing `tracksurvey` report records instance/mesh collision status
+     and triangle counts near AIW/grid/pit places, but does not expose each instance's world
+     pose. It cannot by itself supply a Barrier approach point. A targeted scene-pose diagnostic
+     or a GMT survey that resolves world-space collision vertices is needed; do not infer a
+     pose from `CollTarget`/`HATTarget` flags alone.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
