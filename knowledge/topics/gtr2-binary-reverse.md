@@ -422,7 +422,7 @@ The window-class registration path at link VA `0x6181B0` (file offset `0x2185B0`
 `WNDCLASS` whose window-procedure pointer is `0x617B90` (file offset `0x217F90`) and calls the
 imported `RegisterClassA`; it then calls `CreateWindowExA`. A held-open Wine runtime observation
 found the `GTR2`-titled `CUBERealtime` window owned by `GTR2.exe` (Win32 PID 208, thread 212; HWND
-`0x1005A`, client 1280×1024), associating this registered class with the target window.
+`0x1005A`, client 1280×1024), associating this registered class with the target window. A follow-up `EnumChildWindows` observation on the same held-open top-level window returned no children.
 
 **Observed procedure behavior:** the function at `0x617B90` compares its message argument with
 `0x1A0A`. That one value returns zero; all other messages are passed with their original HWND,

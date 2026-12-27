@@ -158,3 +158,11 @@ not a mouse-position read. No direct imports of `GetCursorPos`, `GetKeyState`, o
 types; it did not establish a mouse device. This is a bounded negative result, not proof that no
 other/internal mouse-state path exists. The menu-frame source remains unresolved; no input was
 sent.
+
+
+### Child-window ownership check
+
+With the verified main menu held open, a read-only `EnumChildWindows` probe found no child HWNDs
+under the top-level `CUBERealtime` window. `QueryFullProcessImageNameW` again identified its owner
+image as `GTR2.exe`. This rules out a child window as the event target for this observed launch,
+but does not identify the internal mouse-state source. No input was sent.

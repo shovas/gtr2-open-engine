@@ -1,3 +1,8 @@
+## 2026-12-27 15:00:21 -0500
+
+- Confirmed the held-open GTR2 main window has no child HWNDs and is owned by `GTR2.exe`;
+  the menu mouse-state acquisition path remains unresolved.
+
 ## 2026-12-27 14:58:49 -0500
 
 - Bounded the search for GTR2 menu mouse-state acquisition: the observed `GetKeyboardState`
