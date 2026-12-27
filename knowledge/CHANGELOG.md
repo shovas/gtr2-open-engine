@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-26 23:39:02 -0500
+
+- Recorded the first completed ATTEMPT→PASS→save→fresh-process UI sequence (A1 Level 1,
+  14.83 s) driven by test-only `dsfollow=3`. Reclassified the report outcome for earned PASS
+  readback as port-verified and added separate tracking for earned GOLD/retention. Clarified that
+  the neutral `dsfollow=2` run never completed and cannot count as a FAIL result; the follower
+  result is engine-path evidence, not human driving evidence (`docs/MISSION.md`,
+  `knowledge/topics/gtr2-driving-school.md`, `knowledge/INDEX.md`, `progress/ledger.json`).
+
 ## 2026-12-26 23:04:55 -0500
 
 - Recorded fresh-process `MONITOR_SCHOOL` rendering of a pre-seeded PASS/best-time in both the

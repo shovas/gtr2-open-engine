@@ -544,7 +544,7 @@
       "evidence": [
         "evidence/an2/ds_b8_follower_experiment_20261225.md"
       ],
-      "note": "The follower reaches FAIL at 27.57 s vs 26.22 s with a 1.00 s tolerance; no successful player attempt is evidenced."
+      "note": "The Brno follower reaches FAIL at 27.57 s vs 26.22 s with a 1.00 s tolerance; the A1 Level 1 test follower now earns PASS, but no human-driven completed attempt is evidenced."
     },
     {
       "id": "scenario-ds-classifier",
@@ -597,14 +597,26 @@
     {
       "id": "scenario-ds-persistence",
       "area_id": "game-modes",
-      "label": "Earn and show a saved Driving School grade after restart",
-      "stage": "implemented",
+      "label": "Earn a Driving School PASS and show it after restart",
+      "stage": "port_verified",
       "parity": "untested",
       "scope": "required",
       "evidence": [
         "evidence/an2/ds_b8_follower_experiment_20261225.md"
       ],
-      "note": "Storage merge/reload and pre-seeded fresh-process UI readback are separately verified; no earned in-game PASS/GOLD or ATTEMPT-to-store-to-UI lifecycle is evidenced, and original scoring parity remains open."
+      "note": "A1 Level 1 completed the real ATTEMPT evaluator at 14.83s PASS, saved grade/time, and displayed both after a fresh process. Test-only follower input is not human-control evidence; earned GOLD, completed FAIL-after-PASS, and original scoring parity remain open."
+    },
+    {
+      "id": "scenario-ds-gold-retention",
+      "area_id": "game-modes",
+      "label": "Earn GOLD and retain best grade/time through later ATTEMPT outcomes",
+      "stage": "implemented",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "docs/MISSION.md#mission-status-and-next-queue"
+      ],
+      "note": "Classifier and best-grade storage exist, but no earned GOLD or completed runtime FAIL-after-GOLD sequence is evidenced."
     },
     {
       "id": "scenario-time-trial",
