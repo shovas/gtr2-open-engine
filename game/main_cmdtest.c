@@ -58,7 +58,7 @@ static void cmdt_add(int cmd, float t, float d) {
     g_cmdt_n++;
 }
 
-/* The items of one "cmd=" word, up to the first blank. */
+/* The items of one "cmd=" word, through its timing/comma delimiters. */
 static void cmdt_parse(const char *p) {
     float t = g_cmdt_n ? g_cmdt[g_cmdt_n - 1].t + 1.0f : 5.0f;
     while (*p > ' ') {
@@ -66,7 +66,7 @@ static void cmdt_parse(const char *p) {
         float d = 0;
         int k = 0, cmd;
         size_t back = 0;
-        while (*p > ' ' && *p != ',' && *p != '@' && *p != '+' && k < (int)sizeof(name) - 1) name[k++] = *p++;
+        while (*p && *p != '\r' && *p != '\n' && *p != ',' && *p != '@' && *p != '+' && k < (int)sizeof(name) - 1) name[k++] = *p++;
         name[k] = 0;
         /* A control's name may hold spaces ("Toggle AI Control"): take the longest match
            at word boundaries, and give the rest of the token back for the next one (the

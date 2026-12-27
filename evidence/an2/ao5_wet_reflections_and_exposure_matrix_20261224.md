@@ -60,12 +60,17 @@
   landmarks remain vertically displaced. Thus FOV is controlled and cockpit imagery is captured,
   while camera pose/eye alignment remains incomplete. Do not use pixel brightness from these frames
   as a matched-surface measurement yet.
-- **Input-path diagnosis:** `cmd=Camera Change@...` does not work in the current test-word parser:
-  the parser stops the command token at whitespace, so the runtime log records
-  `cmd: test item "Camera" = UNKNOWN`. This explains the earlier absent transition. The PLR binds
-  camera change to DirectInput key code 42 (left Shift), but the attempted XTest injection did not
-  run because the local `xdotool` launcher could not load `libxdo.so.3`. No camera-change transition
-  is evidenced; a future retry needs the correct library path or another confirmed input route.
+- **Input-path diagnosis and parser fix:** before the fix, `cmd=Camera Change@...` was truncated at
+  whitespace and logged `"Camera" = UNKNOWN`. Changed `cmdt_parse()` to scan through spaces until
+  timing/comma/line delimiters, then let its existing longest control-name match resolve the full
+  control. Rebuilt the port and ran a bounded `quitafter=6` case with
+  `cmd=Camera Change@5+0.1`; the clean runtime log now says
+  `cmd: test item "Camera Change" = Push To change camera view at 5.00 s, held 0.10 s`.
+  This verifies parser recognition and scheduling, not that a camera transition completed; the
+  screenshot watcher expected the alias as the resolved display name and missed the correct log
+  string. The separate PLR-bound Shift injection also failed because `xdotool` could not load
+  `libxdo.so.3`. A future capture can use the now-working test command and wait for the camera
+  state/view log before saving a transition frame.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
   exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
 
