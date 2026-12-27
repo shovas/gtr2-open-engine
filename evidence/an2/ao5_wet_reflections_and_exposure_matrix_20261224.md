@@ -25,19 +25,19 @@
   different-car identity as the explanation for the framing difference.
 - The selected cockpit camera record and effective camera FOV/eye pose are still absent from the
   capture metadata. The inspected 03064 `.car` has no `Cameras=` or `Cockpit=` key, so the port
-  loader falls back to `default.cam`. The port's `GameData/Vehicles/default.cam` cockpit record
-  uses `Fov=(75.0, 72.5)` (vertical 72.5 degrees), `PositionOffset=(0,0,-0.01)`, and
-  `OrientationOffset=(-0.03,0,0)`. The original effective default is available in the installed
-  `UserData/defviews.cam`: its `LocalCam=COCKPIT` record has `Fov=(82.5, 62.0)`, zero position
-  offset, and `OrientationOffset=(-0.07,0,0)`. With the original PLR's FOV override absent and
-  the run's selected view cockpit, the two captures therefore differ by 10.5 degrees vertically
-  before any other camera-pose differences: original 62.0, port 72.5. The prior search for a loose
-  `default.cam` in `GameData` and the raw string scan of 623 `.GTR` files (about 1.5 GiB) were
-  unnecessary for this value; `UserData/defviews.cam` is the direct original source. Next make a
-  controlled port capture with `Vertical FOV Angle=62` in the writable test profile, check fixed
-  track landmarks and eye/seat offsets, then measure corresponding cockpit regions. This is a
-  camera-matching experiment only; do not change renderer/material behavior from the existing
-  unaligned screenshots.
+  loader requests `default.cam`, but no such camera file exists in the GTR2 test root and no raw
+  member-name string was found in its 623 `.GTR` files. Source fallback `vc_fixed()` in
+  `game/race_cameras.c` therefore creates the port's fixed cockpit camera with a 45-degree
+  vertical FOV and zero position/orientation offsets. **Correction:** the previously recorded
+  72.5-degree FOV and nonzero offsets came from the separate RF1Vanilla `default.cam`, not the
+  GTR2-root run, and were not valid for this comparison. The original's installed
+  `UserData/defviews.cam` `LocalCam=COCKPIT` record has `Fov=(82.5, 62.0)`, zero position offset,
+  and `OrientationOffset=(-0.07,0,0)`. With no PLR FOV override, the original/port FOV difference
+  is therefore 17 degrees (62 vs 45), and the pitch offset also differs. The controlled port run
+  with `Vertical FOV Angle=62` verifies that an override can close the FOV difference. Next align
+  original and port cockpit pose (including the known pitch-offset difference) and fixed track
+  landmarks, then measure corresponding cockpit regions. This is a camera-matching experiment
+  only; do not change renderer/material behavior from the existing unaligned screenshots.
 - **Controlled port FOV application and capture attempts (2026-12-27):** temporarily set
   `Vertical FOV Angle=62` in the writable GTR2 test profile and restored the exact profile from
   random temporary backups in `finally` paths. The first `am_diff.sh --engine port --mode brake`
