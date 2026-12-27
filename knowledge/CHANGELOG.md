@@ -1,3 +1,9 @@
+## 2026-12-27 10:35:01 -0500
+
+- Recorded a conflict between the older GMT-level range description in `spec_modeles_voiture.md`
+  and the measured owned GTR2 2.10 material blocks. Kept AO5's ten-stage grouping unresolved;
+  parser offsets were not changed.
+
 ## 2026-12-27 10:30:22 -0500
 
 - Cross-referenced AO5's run-404 Config.ini trace with the device-open ShaderLevel mapping in

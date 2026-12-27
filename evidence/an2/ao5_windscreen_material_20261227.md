@@ -285,3 +285,13 @@ this material at L0, so level selection alone does not explain its visible diffe
 key reference at `0x5FA988` remains unidentified; the broad `+0x10C` search remains
 nondiscriminating. Full address mapping and method are recorded in
 `knowledge/topics/gtr2-binary-reverse.md`.
+
+### Range-layout cross-check
+
+The source description in `docs/specs/spec_modeles_voiture.md` §4.3 says each level record begins
+with a first-stage index and stage count before its shader name. That does not match the measured
+GTR2 2.10 material blocks here: the shader name is at block `+0`, and the final words at `+256/+260`
+are the stage-type-map values. For the Porsche glass they are `(3,4)`, `(7,3)`, `(0,0)` across
+L0/L1/L2. They are not self-evident stage ranges. This may be a layout/version distinction or a
+problem in the older description; the current evidence cannot decide. No stage regrouping or GMT
+parser change follows. This mismatch is recorded in `knowledge/topics/gtr2-gmt-format.md`.
