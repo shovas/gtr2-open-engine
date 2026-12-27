@@ -1082,6 +1082,15 @@ PYEOF
       *race*) ;;
       *) say "run $i: WARNING session name unreadable — proceeding (sheet will show the truth)";;
     esac
+    # Start telemetry before entering the car so the in-drive screenshot can be paired with a
+    # freshly flushed shared-map sample. Each CSV row is flushed by telemread; the screenshot's
+    # sidecar below records the capture time and the latest available sample.
+    local TREAD="$REPO/build/telemread.exe"
+    [ -x "$TREAD" ] || fail "run $i: build/telemread.exe missing — python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c"
+    (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$TREAD" "Z:$EV/original/run$i/telem.csv" \
+      --seconds 140 --hz "$TELMHZ" --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
+    TREAD_PID=$!
+    sleep 1
     mv_ 1216 941; clk; sleep 10    # DRIVE
     timeout 10 env DISPLAY="$D" "$X" windowfocus --sync "$GWID" 2>/dev/null || true
     # Observe the result (runs 110 and 115: the click did not enter the car and the monitor
@@ -1091,6 +1100,12 @@ PYEOF
     local _px
     for _k in 1 2 3 4; do
       orig_shot "$EV/original/run${i}_indrive.png"
+      {
+        printf 'capture_epoch=%s\n' "$(date +%s.%N)"
+        printf 'telemetry_hz=%s\n' "$TELMHZ"
+        printf 'latest_sample='
+        tail -n 1 "$EV/original/run$i/telem.csv" 2>/dev/null || true
+      } > "$EV/original/run${i}_indrive.pose"
       _px=$(convert "$EV/original/run${i}_indrive.png" -format "%[pixel:p{1216,941}]" info: 2>/dev/null)
       if echo "$_px" | grep -qE 'srgb\((1[5-9][0-9]|2[0-9][0-9]),([0-9]|[1-9][0-9]),([0-9]|[1-9][0-9])\)'; then
         say "run $i: still on the monitor (RACE button $_px) - clicking again ($_k)"
@@ -1194,17 +1209,8 @@ PYEOF
     sleep 5
     orig_shot "$EV/original/run${i}_delay2.png"
     pgrep -u "$UID" -x GTR2.exe >/dev/null || fail "run $i: game died after DRIVE"
-    # --seconds 140 (was 90): the nav phases (launch+summary+unticks+DRIVE+engine-ensure+view
-    # search) eat ~30 s before the press — at 90 s the reader died BEFORE the coast release
-    # (validation run 3: NO_COAST seg=0, reader ended 06:59:15 vs release 06:59:19).
-    # identity capture (M2 content match): the session's telemetry records which
-    # car THIS run actually loads — asserted after the run (build/telemread.exe, the topic
-    # knowledge/topics/gtr2-shared-telemetry.md has the one-line build).
-    local TREAD="$REPO/build/telemread.exe"
-    [ -x "$TREAD" ] || fail "build/telemread.exe missing — python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c"
-    (env WINEPREFIX="$PREFIX" timeout 150 "$WINE" "$TREAD" "Z:$EV/original/run$i/telem.csv" \
-      --seconds 140 --hz "$TELMHZ" --vehicles > "$EV/original/run$i/telem.stdout" 2>&1) &
-    TREAD_PID=$!
+    # identity capture (M2 content match): the session's telemetry records which car THIS run
+    # actually loads; the reader already started before DRIVE for screenshot pose sidecars.
     # formation lap (Start Mode=1) holds the start — skip it with an explicit SPACE key event.
     # Detect on the top strip with psm 6 (full-frame default PSM misses the orange text).
     convert "$EV/original/run${i}_indrive.png" -crop 1280x60+0+0 +repage "$EV/original/run${i}_top.png" 2>/dev/null

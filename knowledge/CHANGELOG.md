@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:38:45 -0500
+
+- Updated the original AM capture path to start telemetry before DRIVE and write an `.pose`
+  sidecar for each in-drive screenshot with capture epoch, sample rate, and latest flushed row.
+  Shell syntax passes; original-runtime validation is still pending.
+
 ## 2026-12-27 05:36:49 -0500
 
 - Traced the original Imola screenshot loop in `scripts/am_diff.sh`: screenshots are retried after

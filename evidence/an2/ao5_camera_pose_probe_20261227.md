@@ -87,6 +87,13 @@ CSV's nearby stationary sample therefore cannot be assigned to this image from
 the current artifacts; exact pose recovery needs a recapture path that records
 both the image and telemetry time together.
 
+The capture path is now instrumented: `telemread` starts before DRIVE, and each
+`run${i}_indrive.png` gets a matching `.pose` sidecar with capture epoch, sample
+rate, and the latest flushed CSV row. This change passed shell syntax validation
+but has not yet been exercised in an original-game run. The existing run 260
+artifact remains unpaired; use a new run and verify the sidecar's `et`, session,
+track, and pose against the captured image before claiming a matched view.
+
 The first launch attempt failed before window creation because `DISPLAY` was
 unset; the corrected `DISPLAY=:99` run completed and the temporary camera file
 and directory mode were restored. This was a launch-environment correction,
