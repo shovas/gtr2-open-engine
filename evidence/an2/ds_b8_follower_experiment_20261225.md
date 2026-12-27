@@ -1146,4 +1146,16 @@ Executed the `7e3b84f` follow-up unit:
      pointer for collision records. It does not establish `PHYS_REC_IMMOVABLE`; search for a
      collidable face whose mapped terrain is absent or has `dry <= 0`, then use the same normal
      approach and require a fresh impact sample before classifying it.
+19. **Second Barrier family sample, Imola Barrier08A (2026-12-27; also TRACK):**
+   - Generalized the targeted face selector to named `Barrier*` instances and selected
+     Barrier08A's near-vertical face at `(-8.29,3.26,-15.93)`, normal `(0.71,0,0.71)`,
+     approaching from `(-6.17,3.25,-13.81)`. The instance reported `collidable=1`.
+   - At t=7.50 s the probe recorded a fresh 780 N s kind-3 impact, age 0.22 s, local point
+     `(0.98,0,-2.34)`. Follow-up samples remained kind 3 at 49–56 N s with fresh ages. The run
+     exited cleanly. Raw log:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-immprobe-barrier08a.r73uZr/stdout.txt`.
+   - This independently confirms the visible Imola Barrier family is not a useful immovable
+     candidate. Next switch candidate class to invisible collision-only meshes or use a track
+     survey that identifies collidable faces with no positive-dry terrain before another runtime
+     placement. Do not spend further placements on the same Barrier family.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.

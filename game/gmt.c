@@ -170,10 +170,10 @@ void gmt_survey_open(void) {
 
 int gmt_survey_lines(void) { return g_gmtsurvey_n; }
 
-/* The one targeted static-collider bounds line requested by the B8 immovable probe. */
+/* Targeted static-collider bounds lines requested by the B8 immovable probe. */
 void gmt_survey_instance_bounds(const char *instance, const char *file, int vertices, const float lo[3], const float hi[3]) {
     char line[512];
-    if (g_gmtsurvey_fd < 0 || !instance || strcmp(instance, "Barrier01") != 0 || !lo || !hi) return;
+    if (g_gmtsurvey_fd < 0 || !instance || strncmp(instance, "Barrier", 7) != 0 || !lo || !hi) return;
     snprintf(line, sizeof(line), "B %s file=%s vertices=%d lo=(%.3f %.3f %.3f) hi=(%.3f %.3f %.3f)",
              instance, file ? file : "", vertices, lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]);
     plat_write(g_gmtsurvey_fd, line, strlen(line));

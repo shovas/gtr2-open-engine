@@ -996,7 +996,7 @@ static int load_mesh(MeshReq *reqs, int i, GmtMesh *mesh, int coll_refuse, uint6
             sv_req_result(i, parsed ? SVS_LOADED : empty ? SVS_EMPTY : SVS_UNREAD, parsed ? mesh : 0);
         }
         if (parsed) {
-            if (strcmp(reqs[i].name, "Barrier01") == 0 && mesh->prim_count > 0) {
+            if (strncmp(reqs[i].name, "Barrier", 7) == 0 && mesh->prim_count > 0) {
                 float lo[3] = {3.4028235e38f, 3.4028235e38f, 3.4028235e38f};
                 float hi[3] = {-3.4028235e38f, -3.4028235e38f, -3.4028235e38f};
                 float face[3] = {0, 0, 0};
