@@ -115,6 +115,32 @@ this one Porsche archive; they do not validate the offsets across other cars,
 mods, or all material layouts. This was a read-only file census, not a runtime
 test or independent parser validation.
 
+## Owned Teams cross-car scan (2026-12-27)
+
+Extended the same read-only census to `../isimotor/GTR2Steam/GameData/Teams`:
+537 `.GTR`/`.MAS` archives (424 MiB on disk), with 3,576 `.GMT` members. The
+scan dispatched `GMOTORMAS10` members using the type-0 layout and other members
+using the classic MAS fields, inflated only compressed GMT members, then used
+the source material-walk formula, material-header predicate, stage-record
+predicate, and 16-stage ceiling before counting a partition. A result counted
+only when all three candidate ranges were nonempty, contiguous, began at zero,
+and ended at the parser's accepted stage count.
+
+| Scan result | Count |
+|---|---:|
+| Materials inside GMTs with complete material walks | 564 |
+| Complete candidate range partitions | 134 materials |
+| Archive files containing at least one such partition | 26 |
+| GMT members with unresolved material boundaries under the strict walk | 3,012 |
+| Failed reads or inflations | 0 |
+
+The 134 positives across 26 archives provide cross-car support for the guarded
+range interpretation, beyond the Porsche cockpit samples. This is a lower-bound
+static census: 3,012 members were not interpreted, the scan did not independently
+validate the source parser, and it did not check runtime level selection or
+texture binding. Do not remove the parser guard or claim all GTR2 materials use
+these offsets from this result alone.
+
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
 range 0/1. `shaders_init()` searched loose `*.GFX` and `coreshaders.mas` under

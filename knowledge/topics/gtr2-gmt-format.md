@@ -165,11 +165,13 @@ That interpretation was superseded by the 2026-12-27 archive-backed AO5 follow-u
 Porsche glass material the three candidate pairs partition all ten records as `(0,3)`, `(3,4)`,
 and `(7,3)`. A bounded scan of the same Porsche CPIT archive found complete candidate partitions
 in 24 materials across the three cockpit-chassis, two cockpit-style, and steering-wheel GMTs;
-three other GMT members did not yield reliable boundaries and were excluded. A guarded decoder is
-now in source, but cross-car corpus coverage and runtime binding remain unverified. Keep the
-distinction clear: this evidence supports those sampled Porsche materials; it does not yet resolve
-whether the old spec describes another version/layout or whether all GTR2 2.10 materials use the
-same offsets. Details and excluded files: `evidence/an2/ao5_gfx_archive_shader_20261227.md`.
+three other GMT members did not yield reliable boundaries and were excluded. A subsequent static
+scan of owned `GameData/Teams` archives found 134 complete candidate partitions among 564 walked
+materials across 26 archives; 3,012 GMT members had unresolved boundaries and were not interpreted.
+A guarded decoder is now in source, but runtime binding remains unverified. Keep the distinction
+clear: the cross-car scan supports the sampled layout but is a lower bound, not proof that all GTR2
+2.10 materials use these offsets. Details and limitations:
+`evidence/an2/ao5_gfx_archive_shader_20261227.md`.
 
 ## Cross-references
 - Gap list B2 (`evidence/y1_fidelity_gaps.md`); mission workstreams Y1/B3 (done — rank rule) and
