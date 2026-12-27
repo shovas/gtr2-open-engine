@@ -604,7 +604,19 @@
       "evidence": [
         "evidence/an2/ds_b8_follower_experiment_20261225.md"
       ],
-      "note": "A1 Level 1 completed the real ATTEMPT evaluator at 14.83s PASS, saved grade/time, and displayed both after a fresh process. Test-only follower input is not human-control evidence; earned GOLD, completed FAIL-after-PASS, and original scoring parity remain open."
+      "note": "A1 Level 1 completed the real ATTEMPT evaluator at 14.83s PASS, saved grade/time, and displayed both after a fresh process. Test-only follower input is not human-control evidence; earned GOLD, time-based FAIL, and original scoring parity remain open."
+    },
+    {
+      "id": "scenario-ds-fail-no-downgrade",
+      "area_id": "game-modes",
+      "label": "Keep an earned PASS after a completed Driving School impact FAIL",
+      "stage": "port_verified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ds_b8_follower_experiment_20261225.md"
+      ],
+      "note": "On B1 Level 1, earned PASS 19.267s then an over-limit track impact produced FAIL 5366 N s; stored PASS/time and timestamp were unchanged. Time-based FAIL and original parity remain open."
     },
     {
       "id": "scenario-ds-gold-retention",
@@ -616,7 +628,7 @@
       "evidence": [
         "docs/MISSION.md#mission-status-and-next-queue"
       ],
-      "note": "Classifier and best-grade storage exist, but no earned GOLD or completed runtime FAIL-after-GOLD sequence is evidenced."
+      "note": "Classifier and best-grade storage exist, but no earned GOLD, slower-PASS retention, or completed runtime FAIL-after-GOLD sequence is evidenced."
     },
     {
       "id": "scenario-time-trial",

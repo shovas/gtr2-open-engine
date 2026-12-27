@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-26 23:48:00 -0500
+
+- Recorded B1 Level 1's earned PASS followed by a completed impact FAIL that left the saved
+  PASS/time and timestamp unchanged. Added a separate goal outcome for runtime FAIL non-downgrade;
+  kept time-based FAIL and GOLD retention distinct. Classified the wet A1 Level 7 run as
+  inconclusive because the test follower spun out before a verdict, not as physics evidence.
+  Directed the worker to continue the rolling B8 queue autonomously (`docs/MISSION.md`,
+  `knowledge/topics/gtr2-driving-school.md`, `progress/ledger.json`).
+
 ## 2026-12-26 23:39:02 -0500
 
 - Recorded the first completed ATTEMPT→PASS→save→fresh-process UI sequence (A1 Level 1,
