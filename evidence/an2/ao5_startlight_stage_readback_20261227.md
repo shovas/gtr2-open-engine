@@ -37,12 +37,35 @@ alone.
 The Brno scene instance names are `STLITE`, `OBJ_STARTLIGHTS`, `PTLIT01`, and `PTLIT02`.
 The port derives state-controlled signal kind from the instance name, but currently
 recognizes only `STARTLIGHT`/`STARTGLOW` and `PITLIGHTOUT`/`PITGLOWOUT`. Its generic
-material animation path advances only low animation kinds 1–4. Together with the type-6
-readback, this makes a concrete candidate that Brno's separate start-light assets remain
-at their loaded picture in the port. No runtime screenshot or frame-by-frame original
-comparison was collected here, so this is a source/content gap candidate, not yet a
-visual parity verdict.
+material animation path advances only low animation kinds 1–4. These remain candidate
+reasons for a mismatch, not a visual parity verdict.
 
-Next discriminator: observe the original and port on Brno during the red countdown and
-green transition, and read back which picture each instance displays. Implement instance
-or state mapping only after those observations establish the state-to-picture contract.
+## Port runtime survey (tested 2026-12-27)
+
+Ran the port on Brno with the Viper 03004, `race`, `drive`, and `gmtsurvey`, under the
+existing Wine prefix and the runtime lock. The run loaded `3Brno.gdb` / `3Brno.trk`,
+started a standing-start race with four AI, presented its first frame, and advanced to
+the 31 s session clock. The process was stopped by the 90 s harness timeout while the
+race continued (`rc=124`); this is not a race-start failure. The selected renderer was
+NVIDIA GeForce GTX 1060, Vulkan 1.4.312, NVIDIA driver 580.196.11.
+
+The port survey contains `OBJ_STARTLIGHTS` as one type-1 stage from
+`OBJ_STARTLIGHTS.gmt`. It contains two `PTLITA` rows, each one stage, texture
+`ptlit.tga`, type 7. It contains no `STLITA` or `STLITE` entries. This differs from the
+offline Brno archive readback above (three-stage type-6 `STLITA` and `PTLITA` records).
+The survey alone does not establish whether those archived GMTs are selected at runtime,
+whether the repeated `PTLITA` rows are another asset binding, or which picture is drawn
+during countdown/green. No screenshot was captured and no original-side transition was
+matched. Treat this as a runtime asset-selection discrepancy to resolve, not proof of a
+visible defect.
+
+Raw output is preserved outside the shared scratch mount at
+`../open-gtr2-evidence/ao5_brno_port_run_20261227/`:
+
+- `gmtsurvey.txt` SHA-256 `acfb62531bbacf9cce237edac69642a600bdfcaaeaf28b808aa60cb31d5c292e`
+- `runner.stdout` SHA-256 `a0fdd6622fb93812adec72017818f86443e9d5aa43856b92af2f3b875dd52ddb`
+
+Next discriminator: determine which Brno GMT filenames and instance/material bindings
+the port actually selects for the start-light instances, then capture both engines during
+red countdown and green. Do not add aliases or alter frame semantics until that mapping
+and state-to-picture contract are observed.
