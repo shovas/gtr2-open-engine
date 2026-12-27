@@ -138,3 +138,6 @@ path in `platforms/pc/src/platform/plat_pc_input.c:832–840` remains separate. 
 did not exercise the menu's d-pad selection path and do not show a selection defect. O13 visible
 UI persistence remains unverified. Capture and raw outputs:
 `../open-gtr2-evidence/ds_b8_o13_pass_ui_probe_20261227/`.
+A port-side XTest click sequence on the lesson-list scrollbar and first row also left the monitor
+on A1. The screen coordinates were not confirmed by an input log, so this is a failed readback
+attempt, not evidence of a port menu defect.

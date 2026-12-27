@@ -1,3 +1,7 @@
+## 2026-12-27 18:08:00 -0500
+
+- Tried the port lesson-list scrollbar and first-row click for O13 readback; the monitor remained on A1. The coordinates were not independently confirmed, so the UI result remains unresolved rather than a port defect.
+
 ## 2026-12-27 18:06:00 -0500
 
 - Traced the O13 monitor-selection input path: the port list uses pad-direction bits, not the separately read PC keyboard arrow state. The prior simulated Down taps therefore do not test selection and leave visible O13 readback open.

@@ -1371,5 +1371,7 @@ that O13's saved result is visible until its row is selected through a supported
 The fresh process was terminated after capture, so clean shutdown is not claimed. The screenshot,
 saved store, and monitor log are retained at
 `../open-gtr2-evidence/ds_b8_o13_pass_ui_probe_20261227/` (the screenshot SHA-256 is in that
-folder's README). This narrows the next step to the port's normal menu selection/input path; no
-evaluator or production scoring change follows from this probe.
+folder's README). A port mouse follow-up sent 43 left-clicks to the lesson-list lower scrollbar
+arrow, then clicked the first visible row; the screenshot remained on A1 with `0 / 7`. The click
+coordinates were not confirmed by an input log, so this does not establish a port UI defect. O13
+UI readback remains open; no evaluator or production scoring change follows.
