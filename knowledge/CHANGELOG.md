@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:25:35 -0500
+
+- Traced the B8 track-query callback lifecycle: races install `track_feelers_game` and session
+  teardown clears it. A future injected-contact fixture must restore the named callback before
+  the next physics step; the synthetic path remains untested.
+
 ## 2026-12-27 05:23:49 -0500
 
 - Identified `phys_set_track_query()` as a deterministic injection seam for B8's residual

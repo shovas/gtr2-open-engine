@@ -1302,4 +1302,9 @@ Executed the `7e3b84f` follow-up unit:
      `PHYS_REC_TRACK`; a zero-impulse or unconsumed hit would not exercise `coll_impulses()`.
    - This is an untested harness design, not runtime evidence. The callback's global lifetime and
      the physics reset/cleanup needed to isolate it still need inspection before implementation.
+   - Follow-up lifecycle trace: an active race installs `track_feelers_game` in
+     `race_session.c`; session teardown clears the callback to null. Although the setter has no
+     getter, the normal active-race callback is a named public function, so a fixture can restore
+     it explicitly after the injected phase. It must do so before any subsequent physics step; do
+     not leave a synthetic callback installed for the rest of the session.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
