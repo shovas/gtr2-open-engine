@@ -38,12 +38,19 @@ is not complete; the following decisions remain open and require new evidence.
    settle GTR2's added menu mode. The mission's intended next work proposes a
    distinct kind; first establish whether GTR2 maps Time Trials to the inherited
    test-day session, a custom setup/session flow, or genuinely new session
-   semantics. Inspect its menu/config behavior and identify the user's
-   `TimeTrial/` data contract before changing enums or result behavior. Then map
-   every kind-indexed consumer and define ghost, reset, timing, and best-lap
-   semantics. Runtime journey evidence remains necessary to claim support. This
-   source scan found no isolated one-file change that would be safe to call Time
-   Trial support.
+   semantics. A read-only inspection of the owned install found per-track gzip
+   `.GTT` files. The first 1 KiB of four samples share a `GTTF` marker and
+   include track, AIW, driver, car, and livery strings; this is only a header
+   census, not a decoded format. The `SUMMARY_GHOST` menu exposes Skip Outlap,
+   Visible Raceline, and Persistent controls, plus track/class selection and a
+   Continue action to `MONITORPAGE`. These observations support a dedicated
+   ghost/time-trial data flow, but do not prove its session kind or payload
+   semantics. Before changing enums or result behavior, decode the clean-room
+   file contract from owned samples/specs and trace the original menu-to-monitor
+   setup; then map every kind-indexed consumer and define ghost, reset, timing,
+   and best-lap semantics. Runtime journey evidence remains necessary to claim
+   support. This source scan found no isolated one-file change that would be
+   safe to call Time Trial support.
 
 These are bounded evidence blockers, not native-Windows requirements or
 renderer/scoring defects. No original game files were modified. Completed

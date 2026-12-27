@@ -1,3 +1,7 @@
+## 2026-12-27 16:24:00 -0500
+
+- Inspected GTR2's Time Trial menu and four owned `.GTT` samples read-only: the menu exposes three ghost controls and a monitor transition; samples share a `GTTF` marker and early track/AIW/driver/car/livery strings. Recorded this as a format lead, not a decoded contract or proof of a distinct session kind.
+
 ## 2026-12-27 16:18:00 -0500
 
 - Corrected the Time Trial implementation premise with the local rFactor 1.255 session specification: Hotlap denotes a replay file/server setting, not a session kind. GTR2's added Time Trial mapping remains unverified; the queue now requires resolving it before session-kind changes.
