@@ -1078,4 +1078,17 @@ Executed the `7e3b84f` follow-up unit:
    - The release cross-build passed after adding the probe (35 steps); the 2 m-ahead refinement
      rebuilt and linked successfully (21 steps). Runtime logs are in the path above. The
      first exact-pose run is at `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-carprobe.u33iMr/log.txt`.
+15. **Static immovable-contact candidate review (2026-12-27):**
+   - The live classifier in `game/physics_collision.c` assigns track kind when `q->ter` exists
+     with `dry > 0`; otherwise, absent a car or free object, it assigns
+     `PHYS_REC_IMMOVABLE`. Thus a trackside collidable mesh is only a candidate until its
+     runtime collision record is observed.
+   - Read-only inspection of the installed Imola track descriptor found `Barrier01` at
+     `GameData/Locations/Imola/4Imol.trk` with `CollTarget=True`, `HATTarget=False`, and
+     `ShadowReceiver=True` (the same pattern continues through the numbered Barrier instances).
+     HAT exclusion does not establish the collision record's terrain pointer or dry value.
+   - Next: recover a Barrier instance's world pose from the port's scene survey/GMT data, place
+     the car at a measured approach point, and use `carprobe`'s non-consuming kind log (or a
+     small generalized static-contact probe) to verify kind 4. No immovable runtime contact is
+     claimed yet.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
