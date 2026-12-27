@@ -1236,4 +1236,19 @@ Executed the `7e3b84f` follow-up unit:
    - This closes the current-corpus collision check. It does not establish stability across
      content renames, category moves, or user-created lessons; those would leave old title-keyed
      records orphaned. No stable ID migration is justified for this corpus by collision evidence.
+
+25. **Persistence replacement source review (2026-12-28; static evidence only):**
+   - `ds_prog_load()` opens only `<port_dir>/drivingschool.ini`; it never reads or promotes the
+     sibling `.tmp`. A stale temporary file is therefore ignored by the current loader.
+   - `ds_prog_save()` writes the sibling temporary file, checks `fclose()`, calls `plat_rename()`,
+     and removes the temporary file when close or rename reports failure. The destination is not
+     explicitly removed before replacement. `plat_rename()` in the Windows PC layer uses
+     `MoveFileExW(..., MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED)` and reports the API
+     result.
+   - This is source-level control-flow evidence, not a failed-replacement test. No fault injection
+     established whether a failed `MoveFileExW` leaves the old destination intact on every
+     supported filesystem; `fflush()`'s return is also not checked directly. The successful
+     two-process Wine fixture remains the runtime evidence. Neither filesystem-crash nor power-loss
+     durability has been tested. No failure harness was added because there is no observed failure
+     or declared crash-durability guarantee to support it.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.

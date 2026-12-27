@@ -1,5 +1,9 @@
 # Knowledge Changelog
 
+## 2026-12-27 03:37:45 -0500
+
+- Reviewed Driving School persistence control flow: stale temp files are ignored, replacement failures are checked and cleaned up, but old-target preservation and crash durability remain untested. Updated the mission and B8 evidence with the platform and runtime boundary.
+
 ## 2026-12-27 03:22:41 -0500
 
 - Corrected AO5 cockpit brightness claims: original and port camera framing differs, so the same-coordinate crop means are not comparable surface measurements. The validated `DAY`-dome evidence is now linked as completed rather than a pending test.

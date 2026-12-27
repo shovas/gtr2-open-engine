@@ -60,3 +60,15 @@ The classical Pure Pursuit report describes the lookahead tradeoff and notes tha
 tracker does not model actuator capability ([Coulter, CMU-RI-TR-92](https://publications.ri.cmu.edu/implementation-of-the-pure-pursuit-path-tracking-algorithm)).
 The lesson mode stays experimental until an original-comparable player ATTEMPT produces a
 validated result and returns to the UI.
+
+## Persistence file review (2026-12-27)
+
+Source review of `game/drivingschool.c:439–481` confirms that `ds_prog_load()` reads only
+`drivingschool.ini`, not its `.tmp` sibling. `ds_prog_save()` checks `fclose()` and the result of
+`plat_rename()`, removing the temp file on either reported failure without explicitly deleting the
+destination first. The Windows PC implementation at `platforms/pc/src/platform/plat_pc_fs.c:476`
+uses `MoveFileExW` with replace-existing and copy-allowed flags. This does not prove that a failed
+replacement preserves the old destination on every supported filesystem; no failure was injected.
+The successful two-process persistence fixture ran the Windows PC executable under Wine. No
+power-loss or filesystem-crash guarantee is claimed, and no separate POSIX PC implementation was
+found in this source path. Full evidence and limits: `evidence/an2/ds_b8_follower_experiment_20261225.md` §25.
