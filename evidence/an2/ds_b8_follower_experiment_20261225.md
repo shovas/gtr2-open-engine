@@ -753,3 +753,26 @@ Executed the autonomous plan from `7bbdf6a`/`277e4ee`:
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_radar_right_proof_20261226/`,
      `ds_b8_train_brno_20261226/`, `ds_b8_o11_meta_20261226/`, and `ds_b8_a1_level3_obs_20261226/`.
 3. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
+
+## UI grade display, atomic save, classifier matrix, `A1_Level_3`, and `O13` (2026-12-26)
+
+Executed the `7e3b84f` follow-up unit:
+- **UI integration** (`game/apps_lists.c:878`): `rows_drivingschool()` displays `[G %.2fs]` / `[P %.2fs]`
+  from `ds_best_grade()` / `ds_best_time()` right beside each lesson title.
+- **Atomic persistence** (`game/drivingschool.c`): `ds_prog_save()` writes to `<path>.tmp`, flushes,
+  closes, and renames over the target so interruptions cannot wipe prior progress.
+- **Pure deterministic classifier** (`ds_classify_attempt()` in `game/drivingschool.h`/`.c`):
+  boundary matrix unit test passed **5/5** (`26.21→GOLD`, `26.22→PASS`, `27.22→PASS`,
+  `27.23→FAIL`, `27.57→FAIL` at `ref=26.22, tol=1.00`).
+- **Selector normalization** (`ds_find_by_name()`): treats `_` and `' '` interchangeably so
+  `drivingschool=A1_Level_3` targets `A1_Level 3.ds` unambiguously (removed unused `ds_contains_ci`).
+- **Targeted Wine verification** (`dist/rfpc_msvc`, `TMPDIR=/tmp`, `ENGINE_RC=0` on both):
+  - **`A1_Level_3`** (`ds_b8_a1_level3_exact_20261226`, `3ANDERSTORP`, Lotus Elise):
+    `rel=-0.100 ghost_imp=0 dis_obs=0 stats=1 tol=0.30s`; at `t=0.02s`:
+    `ghost_t=-0.08s delta=+0.10s`.
+  - **`O13`** (`ds_b8_o13_exact_20261226`, `nDonington`, BMW M Coupe):
+    `rel=0.500 ghost_imp=3500 dis_obs=1 stats=0 tol=2.00s`; at `t=0.02s`:
+    `ghost_t=0.53s delta=-0.51s`.
+  - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_level3_exact_20261226/`
+    and `ds_b8_o13_exact_20261226/`.
+- **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
