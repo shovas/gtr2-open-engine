@@ -1,3 +1,9 @@
+## 2026-12-27 07:55:36 -0500
+
+- Continued B2 session probes: run 414 reached Qualifying 1 with Race next after the Warmup-row
+  toggle. This is not a Race monitor or brake result; prior state still makes transitions vary.
+  Captured at `../open-gtr2-evidence/b2_session_checkbox_20261227/run414/monitor.png`.
+
 ## 2026-12-27 07:50:53 -0500
 
 - Added controlled Race Weekend session-toggle probes. Verified screen coordinates, observed Practice1→Practice2→Qualifying1 transitions, and reached Qualifying2 with Race next once; a repeat varied to Warmup, so selection is not yet deterministic. All probes stopped before telemetry. Evidence: `evidence/am_brake/b2_weather_method_20261224.md`.

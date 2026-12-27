@@ -84,7 +84,9 @@ widget inventory alone is not a complete interaction map.
 Controlled probes under Wine showed clicking y=443 then Continue reached
 Practice 2; clicking y=492 then Continue reached Qualifying 1. A later three-row
 probe reached Qualifying 2 with Race next, but the repeated sequence varied to
-Warmup. Window geometry is 1280×1024 at (0,0); a guessed y offset was rejected.
+Warmup; run 414 reached Qualifying 1 with Race next. Those are next-session
+labels, not Race monitors. Window geometry is 1280×1024 at (0,0); a guessed y
+offset was rejected.
 Indicator samples vary between lime/yellow and dark green, and no general
 checked-state color rule is established. The brake harness now requires a
 positive Race heading and rejects Practice before telemetry. Details and

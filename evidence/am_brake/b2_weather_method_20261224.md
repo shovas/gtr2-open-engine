@@ -146,3 +146,12 @@ All probes stopped before telemetry. Preserved before/after and monitor frames:
 Next: make a controlled per-row state transition deterministic, then verify a
 Race monitor before enabling the brake reader. Do not treat these probe runs as
 wet-brake measurements.
+
+
+Run 414 toggled y=783 and continued to the monitor, which showed
+`QUALIFYING 1` with `CONTINUE TO RACE`. This is a Race-next schedule marker,
+not a Race monitor and not a brake result. Its state differs from runs 412/413
+under similar row clicks, reinforcing that session state persists or is affected
+by prior probe state in a way the current model does not capture. No telemetry
+was started. Monitor capture:
+`../open-gtr2-evidence/b2_session_checkbox_20261227/run414/monitor.png`.
