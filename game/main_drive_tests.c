@@ -535,7 +535,7 @@ int g_conehit;
 
 static void conehit_step(int t) {
     static int id = -1;
-    char line[200];
+    char line[240];
     if (!g_conehit) return;
     if (t == 240) {
         float pos[3], rot[9], vel[3];
@@ -549,8 +549,8 @@ static void conehit_step(int t) {
         int awake;
         if (!objects_test_state(id, p, up, &v, &awake)) return;
         phys_last_impact(&age, &j, pt);
-        snprintf(line, sizeof(line), "conehit: t %.2f s object (%.2f %.2f %.2f) up (%.2f %.2f %.2f) %.2f m/s awake %d; player last impact %.0f N s %.2f s ago",
-                 t / 60.0f, p[0], p[1], p[2], up[0], up[1], up[2], v, awake, j, age);
+        snprintf(line, sizeof(line), "conehit: t %.2f s object (%.2f %.2f %.2f) up (%.2f %.2f %.2f) %.2f m/s awake %d; player last impact %.0f N s kind=%d %.2f s ago",
+                 t / 60.0f, p[0], p[1], p[2], up[0], up[1], up[2], v, awake, j, phys_last_impact_kind(), age);
         log_line(line);
     }
 }

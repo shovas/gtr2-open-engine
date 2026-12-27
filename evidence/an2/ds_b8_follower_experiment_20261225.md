@@ -999,4 +999,27 @@ Executed the `7e3b84f` follow-up unit:
    fresh Xvfb `:91` made the run succeed. Build under test: MSVC `rfpc_msvc`, source `415ee40`
    (subsequent commits were documentation-only). Successful run log:
    `${TMPDIR:-/tmp}/open-gtr2/ds-cone-imola.HhMIXf/log.txt`.
+
+11. **Non-consuming impact-kind diagnostic and Imola runtime follow-up (2026-12-27):**
+   - `game/main_drive_tests.c`'s existing `conehit` diagnostic now logs
+     `phys_last_impact_kind()` with `phys_last_impact()`. The kind accessor does not consume the
+     per-kind accumulators. The line buffer was increased to 240 bytes for the added field.
+   - Built with `scripts/build_pc_msvc_full.sh --mode normal --jobs 1 --out
+     dist/rfpc_msvc_dsprobe`: **354/354 game/platform objects passed**, link exit 0, staged 9,041,408-byte
+     executable. Existing `/FORCE` link warnings remain in the builder output and did not prevent
+     the link. Build log: `${TMPDIR:-/tmp}/open-gtr2/evidence/msvc_full_normal_20261227-011130.log`.
+   - Safe-speed ordinary race (`4Imol`, Saleen S7-R, 0 AI, `wallthrottle=0.25`, `walldrive
+     conehit`, Xvfb `:91`) placed object 0 at 37.8 km/h. At t=5.00 s the object was awake and
+     moving 8.42 m/s; the contemporaneous last impact was 12 N s, kind **2** (`PHYS_REC_OBJECT`),
+     0.03 s old. At t=5.25 s it was still moving 10.66 m/s and last impact kind remained 2.
+     Renderer: NVIDIA GeForce GTX 1060, Vulkan 1.4.312, NVIDIA 580.196.11. Run log:
+     `${TMPDIR:-/tmp}/open-gtr2/ds-cone-kind.NnqrK5/log.txt`.
+   - Stock lesson ATTEMPT (`Ta2Lap Challenge, Level 1`, `TrackName=4Imol`, Ferrari 360 Modena,
+     `MaxTrackCollisionImpulse=3500`, same safe throttle plus `conehit`) loaded correctly. It
+     placed object 0, but the object remained asleep through the probe. Logged hits were kind 3
+     (`PHYS_REC_TRACK`), up to 123 N s; no object-kind contact and no impact verdict occurred.
+     This is a valid test-driver lesson attempt but not object-threshold evidence. The 25 m drop
+     point misses the lesson follower's trajectory; add a configurable drop distance or otherwise
+     place the cone on the observed player trajectory before rerunning. Run log:
+     `${TMPDIR:-/tmp}/open-gtr2/ds-attempt-cone.u79iHn/log.txt`.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
