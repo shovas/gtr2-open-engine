@@ -791,3 +791,54 @@ Executed the `7e3b84f` follow-up unit:
   comparisons remain open. The two-process test does not establish power-loss durability or crash
   atomicity across supported filesystems; it records functional replacement/readback for its setup.
 - **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
+
+## Title-key audit, `DisableObserve` enforcement, and per-kind peak impacts (2026-12-26)
+
+1. **142-lesson corpus title-key audit** (read-only Python scan of all `.ds` files under
+   `GTR2Steam`): **142** `.ds` files, **142** unique lowercase titles (**0 collisions**),
+   **0** titles containing `=`, and **55** titles containing `,` (safe because
+   `ds_prog_load()` splits on `=` before searching for `,` in the value portion).
+2. **`DisableObserve` enforcement fix (`621b549`):**
+   - **Before** (`ds_b8_o11_observe_dis_20261226`, `ENGINE_RC=0`): `drivingschool=O11 dsmode=observe`
+     bypassed the UI-only check in `game/apps_input.c` and entered `OBSERVE` (`mode=1`) despite
+     `dis_obs=1` (`ds: mode=1 start pose initialized at (-670.64 8.17 131.58)...`).
+   - **Fix:** moved enforcement into `ds_start()` (`game/drivingschool.c`) so both UI and autotest
+     paths refuse `DS_MODE_OBSERVE` when `disable_observe != 0`; updated `apps_input.c` and
+     `main.c` refusal messages.
+   - **After** (`ds_b8_o11_observe_refused_20261226`, `ENGINE_RC=0`):
+     `ds: observe disabled for 'Basics - Overtaking - O11Overtaking on a straight line'`.
+   - **Verified on rebuilt `621b549` (`ENGINE_RC=0` on all 3):**
+     - `ds_b8_o11_obs_621b549` (`dsmode=observe`): refused (`ds: observe disabled ...` +
+       `autotest: drivingschool lesson unavailable or observe disabled`, no start pose).
+     - `ds_b8_o11_att_621b549` (`dsmode=attempt`): launches and evaluates normally
+       (`mode=3 start pose initialized`, `t=0.08s delta=-0.23s`).
+     - `ds_b8_o11_train_621b549` (`dsmode=train`): launches and tracks normally
+       (`mode=2 start pose initialized`, `t=0.08s delta=-0.23s`, ungraded).
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_o11_observe_dis_20261226/`,
+     `ds_b8_o11_observe_refused_20261226/`, `ds_b8_o11_obs_621b549/`,
+     `ds_b8_o11_att_621b549/`, and `ds_b8_o11_train_621b549/`.
+3. **Per-kind peak impact accumulators (`621b549`, addressing `92249e4`):**
+   - Added `int li_kind` and `float imp_max[5]` (indexed by `PHYS_REC_*`) to `Car` in
+     `game/physics_internal.h` and serialized both in `game/physics_resim.c`.
+   - Added `phys_last_impact_kind()`, `phys_clear_impact_max()`, and clear-on-read
+     `phys_take_impact_max(kind)` in `game/physics.h` / `game/physics_collision.c`
+     (regenerated `game/physrp_names.h`).
+   - This prevents a stronger `PHYS_REC_CAR` impact from masking a smaller
+     `PHYS_REC_TRACK` / `PHYS_REC_IMMOVABLE` / `PHYS_REC_OBJECT` hit inside
+     `coll_last_impact()`'s 0.25 s retention window. `ds_eval_impact()` now reads each kind
+     independently, logs ignored car-only hits, and prints `(trk=... imm=... obj=... car=...)`
+     on impact fail. Accumulators are cleared in both `ds_start()` and first-pose init in
+     `ds_frame_tick()`.
+   - Standalone mixed-contact unit test (`imp_max[5]`): **PASS (3/3)** — simultaneous
+     `car=9000`, `track=4000`, `obj=1200` preserved independently; clear-on-read zeroes next
+     tick; `phys_clear_impact_max()` drops stale pre-lesson impact.
+4. **Still open:**
+   - Runtime wall/object/car collision probe in Wine on `dist/rfpc_msvc` (confirm live
+     `PHYS_REC_*` classification and `ds_eval_impact()` verdict in-engine).
+   - In-engine earned `PASS`/`GOLD` runtime verdict and fresh-game-process lesson-list `[G]`/`[P]`
+     readback.
+   - Original GTR2 scoring (`ATTEMPT` tiers and `GhostRelativeTime` effect) and `OBSERVE`
+     parity under AL1.
+   - `SuggestedStats` and `MaxGhostCollisionImpulse` behavioral consumers (deferred until
+     original semantics/ghost contact source are established).
+5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
