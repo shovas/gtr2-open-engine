@@ -4,6 +4,7 @@
 
 - Corrected AO5 cockpit brightness claims: original and port camera framing differs, so the same-coordinate crop means are not comparable surface measurements. The validated `DAY`-dome evidence is now linked as completed rather than a pending test.
 - Audited stock Driving School persistence identity against all 142 `.ds` lesson files: 142 unique case-folded `category - lesson stem` keys; recorded the rename/custom-content limitation and updated the mission and topic index.
+- Inspected the Porsche 996 GT3 RS cockpit window materials and team-prefixed DXT5 alpha from owned archives; recorded active-style and stage-binding unknowns without changing rendering behavior.
 
 ## 2026-12-27 03:13:13 -0500
 

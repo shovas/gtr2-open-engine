@@ -146,3 +146,21 @@ formula) and the chroma/key field's real location (the record's `0x80` key bit a
 - `knowledge/topics/gtr2-mas-gmotormas10.md` (the archive container these GMTs live in),
   `autotest-log-forensics.md` (probe method), RF1 side: `docs/specs/spec_modeles_voiture.md` §4,
   `spec_shaders*.md`.
+
+## AO5 example — Porsche 996 GT3 RS cockpit windows (2026-12-27)
+
+The owned `PORSCHE_996GT3RS_COCKPIT_CHASSIS_STYLE1.GMT` in
+`../isimotor/GTR2Steam/GameData/Teams/NGT/Porsche 996 GT3 RS Teams/PORSCHE_996GT3RS_CPIT.GTR`
+provides a concrete multi-level example. At GMT file offsets `0x1ED98` and `0x20718` are
+`WC_TEAM_WINDOWS_PA` and `WC_TEAM_WINDOWS_GL_A8`; the latter has flags `0x68910063`, blend `(5,6)`,
+white ambient/diffuse, levels `L0CMAPT0` / `L1CMAPADDALPHAREFLECTT0` /
+`L2CMAPSPECMAPADDGRAYSCALEREFLECTT0`, and ten stage records naming the windows map and
+`EMAP_GLASS.DDS`. The separate paint material uses blend `(2,1)` and `EMAP_PAINT.DDS`.
+
+The base `PORSCHE_996GT3RS_WINDOWS.DDS` in the shared TEX archive is DXT5 128×128 with alpha
+range 0–1 (mean 0.899). The AB Motorsport team archive contains the 512×512 DXT5
+`03064_PORSCHE_996GT3RS_WINDOWS.DDS` (alpha mean 0.794); the port run log confirms it resolves the
+team-prefixed override. This rules out an absent alpha channel for that asset, but the run log
+does not identify which chassis-style GMT was active. See
+`evidence/an2/ao5_windscreen_material_20261227.md`. The port's `levels[0].count = 1` and the
+GTR2 stage-to-level binding remain open; no renderer change follows from this census alone.
