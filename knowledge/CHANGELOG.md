@@ -1,5 +1,10 @@
 # Knowledge Changelog
 
+## 2026-12-27 07:09:28 -0500
+
+- A ShaderLevel-1 original capture attempt aborted before driving because the harness detected
+  `Continue to Practice`; no shader comparison was produced. The temporary config value was restored.
+
 ## 2026-12-27 07:03:26 -0500
 
 - Corrected stale AR5/AP2 mission text: the linked AP1 evidence already proves a native Linux

@@ -214,3 +214,17 @@ The method entry `0x615EA0` has one raw pointer reference, at file offset
 table. A bounded search found no nearby MSVC `.?AV`/`.?AU` type-name string, so
 the class owning this table is not identified. This does not strengthen the
 specific Porsche-material link beyond the shader-related parser context above.
+
+### Original ShaderLevel contrast attempt (2026-12-27)
+
+Attempted one original run with the writable test copy's `Config.ini`
+temporarily changed from `SHADERLEVEL=0` to `SHADERLEVEL=1`, retaining the
+03064 Porsche and Imola recipe. `scripts/am_diff.sh --engine original --mode
+accel --n 1 --start 400` reached its summary flow but its fail-closed monitor
+check recognized `Continue to Practice` instead of a valid race session and
+stopped before the in-car capture. Therefore this produced no ShaderLevel-1
+frame and no evidence about original alpha or active shader selection. The
+configuration was restored to `SHADERLEVEL=0`, the runtime lock was removed,
+and the exact owned `GTR2.exe` process left by the failed wrapper was stopped.
+This is a session-selection/harness limitation, not a renderer result; do not
+count it as the planned shader-level contrast.
