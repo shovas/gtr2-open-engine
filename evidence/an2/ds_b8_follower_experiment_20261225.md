@@ -1201,4 +1201,29 @@ Executed the `7e3b84f` follow-up unit:
    - Next continue the planned mixed-contact runtime sequence (car/object followed by track,
      checking the independent per-kind maxima), then investigate an owned track with an explicit
      TDF or a specific unmapped/nonpositive-dry collision material for live IMMOVABLE evidence.
+
+23. **Mixed car→track accumulator sequence (2026-12-27; port-side PASS):**
+   - The first extended 2 m-ahead run captured `car=3385`, `object=28`, and `track=2217 N s` at
+     t=5.50 s, then `car=0`, `object=0`, and `track=16098 N s` at t=9.00 s after Barrier30
+     contact. It showed independent retention but did not establish a car peak above the 3500 N s
+     lesson threshold. That attempt hit the external runtime timeout before its clean-exit marker,
+     so it is tuning evidence only.
+   - Tightened the test-only `carprobe` placement from 2 m to 1 m ahead of AI 0. The repeat logged
+     a player/AI contact incident and, at t=5.50 s, read per-kind maxima `car=10463`, `object=0`,
+     `track=4310`, `immovable=0 N s`. The car peak is above the 3500 N s lesson threshold.
+   - At t=6.00 s the player was placed 3 m along the selected Barrier30 face normal. Fresh
+     kind-3 contacts followed; the peak reached 16960 N s. At t=9.00 s, the second consuming
+     checkpoint read `car=0`, `object=0`, `track=16960`, `immovable=0 N s`. The later track
+     threshold-sized maximum remained independently visible after the stronger car-kind maximum
+     was read and cleared. This validates the port's per-kind accumulator path in a race harness;
+     it does not validate the original game's collision semantics or produce a Driving School
+     verdict.
+   - Run exited cleanly (`quitafter: clean exit requested`, runtime rc=0). Full output:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-mixprobe-near.2tdsnr/stdout.txt`; game log:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-mixprobe-near.2tdsnr/log.txt`. The release
+     cross-build after the 1 m test-only placement edit passed (210 build steps).
+   - A separate 45 s attempt ended around simulated t=8.50 s, before the t=9.00 checkpoint; it
+     established no second-phase result. Extending the bounded race timeout produced the complete
+     sequence above. Next: find an owned track/material with absent or nonpositive-dry collision
+     terrain for live `PHYS_REC_IMMOVABLE`; do not repeat the mixed-contact sequence.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.

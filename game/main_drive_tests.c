@@ -435,10 +435,11 @@ void gearlog_frame(const ControlState *cs, int steps_before) {
    "serial" and "parallel" get the same commands), until it meets whatever lies ahead; its speed and place go to the
    log every half second. */
 int g_walldrive;
-/* Test word "carprobe" (with walldrive and an opponent): put the player 2 m ahead of AI 0 at t=4 s, then log the
+/* Test word "carprobe" (with walldrive and an opponent): put the player 1 m ahead of AI 0 at t=4 s, then log the
    player's latest impact kind for 8 s without consuming its per-kind accumulators. */
 int g_carprobe;
 char g_immprobe[64];
+int g_mixprobe;
 /* Test word "wallthrottle=F" (with walldrive, the soft pieces' tests): the throttle held at F instead of 1 (a car that
    spins its wheels away at full throttle, as the F1 2000 in first gear). */
 float g_wallthrottle = 1.0f;
@@ -697,17 +698,27 @@ void walldrive_step(RaceInput *in) {
         float pos[3], rot[9], vel[3];
         if (ai_rival(0, pos, rot, vel)) {
             char line[200];
-            pos[0] -= rot[6] * 2.0f;
-            pos[2] -= rot[8] * 2.0f;
+            pos[0] -= rot[6];
+            pos[2] -= rot[8];
             race_test_put(pos, atan2f(-rot[6], -rot[8]));
-            snprintf(line, sizeof(line), "carprobe: player placed 2 m ahead of AI 0 (%.2f %.2f %.2f), AI speed %.2f m/s",
+            snprintf(line, sizeof(line), "carprobe: player placed 1 m ahead of AI 0 (%.2f %.2f %.2f), AI speed %.2f m/s",
                      pos[0], pos[1], pos[2], sqrtf(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]));
             log_line(line);
         } else {
             log_line("carprobe: AI 0 has no live pose at t=4.0 s");
         }
     }
-    if (g_immprobe[0] && t == 240) {
+    if (g_mixprobe && t == 330) {
+        float car = phys_take_impact_max(PHYS_REC_CAR);
+        float obj = phys_take_impact_max(PHYS_REC_OBJECT);
+        float trk = phys_take_impact_max(PHYS_REC_TRACK);
+        float imm = phys_take_impact_max(PHYS_REC_IMMOVABLE);
+        char line[200];
+        snprintf(line, sizeof(line), "mixprobe: phase=car-before-track t=%.2f car=%.0f object=%.0f track=%.0f immovable=%.0f N s",
+                 t / 60.0f, car, obj, trk, imm);
+        log_line(line);
+    }
+    if (g_immprobe[0] && t == (g_mixprobe ? 360 : 240)) {
         float lo[3], hi[3], pos[3], face[3], normal[3], car_pos[3], rot[9], vel[3];
         int collidable = 0;
         if (track_scn_instance_bounds(g_immprobe, lo, hi, &collidable) && track_scn_instance_face(g_immprobe, face, normal)) {
@@ -727,7 +738,17 @@ void walldrive_step(RaceInput *in) {
             log_line(line);
         }
     }
-    if (g_immprobe[0] && t >= 240 && t <= 720 && t % 15 == 0) {
+    if (g_mixprobe && t == 540) {
+        float car = phys_take_impact_max(PHYS_REC_CAR);
+        float obj = phys_take_impact_max(PHYS_REC_OBJECT);
+        float trk = phys_take_impact_max(PHYS_REC_TRACK);
+        float imm = phys_take_impact_max(PHYS_REC_IMMOVABLE);
+        char line[200];
+        snprintf(line, sizeof(line), "mixprobe: phase=track-after-car t=%.2f car=%.0f object=%.0f track=%.0f immovable=%.0f N s",
+                 t / 60.0f, car, obj, trk, imm);
+        log_line(line);
+    }
+    if (g_immprobe[0] && t >= (g_mixprobe ? 360 : 240) && t <= 720 && t % 15 == 0) {
         float age, impulse, pt[3];
         char line[200];
         phys_last_impact(&age, &impulse, pt);
