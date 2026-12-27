@@ -28,6 +28,11 @@ not claim Driving School support as a finished player mode.
   page before further input; a blue-line cockpit screenshot is not attributed to OBSERVE.
   Pause-menu Return to Garage also did not respond in the ATTEMPT probe. Evidence:
   `evidence/an2/ds_b8_original_ui_observations_20261225.md`.
+- A corrected original launcher now verifies the actual menu by OCR. XTest selection, one
+  `keybd_event` Return, one `mouse_event` click, and one VK-neutral `SendInput` Enter scancode
+  (`wVk=0`, scan `0x1c`) each failed to establish a page transition. Do not repeat those input
+  cycles; scoring and original OBSERVE remain gated on a visible school-page/challenge-list
+  transition. Evidence: `evidence/an2/ds_original_score_probe_20261227.md`.
 
 ## Controller experiments and limits
 

@@ -55,6 +55,27 @@ control semantics. The next attempt should inspect the original control mapping
 and test a known clickable button/transition with a screenshot after each input;
 do not proceed into lesson scoring until the page transition is visibly proven.
 
+## Third input-activation path: Win32 `SendInput` hardware scancode (2026-12-27)
+
+- The corrected launcher again reached a main menu, verified by both OCR markers
+  (`SINGLE PLAYER` and `RACE WEEKEND`). The GTR2 window was focused.
+- Sent one Enter press/release through Win32 `SendInput` with `wVk=0`, scan code
+  `0x1c`, and `KEYEVENTF_SCANCODE` / `KEYEVENTF_KEYUP`. This is the hardware-
+  scancode route recommended by the local GTR2 navigation notes; it is distinct
+  from the earlier virtual-key `keybd_event` call.
+- OCR before and two seconds after still showed the Single Player main-menu
+  labels. No page transition, Driving School page, challenge list, attempt,
+  timing, verdict, or stored grade was observed.
+- The owned GTR2 process was stopped by its exact PID. `runtime_with_lock.sh`
+  returned 0 and released the shared lock; no crash was observed. Screenshots
+  and OCR captures remain in `${TMPDIR:-/tmp}/open-gtr2/evidence/al_refenv/`
+  (`sendinput_scancode_before/after`).
+
+This closes the remaining documented single-input activation route. Do not
+repeat Enter, mouse-click, or Space activation cycles. Resume original scoring
+only after a materially different, evidence-backed page-activation path is
+identified.
+
 ## Focused reversible-menu check (same date)
 
 - Attached launch again reached `VERDICT=MENU` (00:53:31 local). The game window

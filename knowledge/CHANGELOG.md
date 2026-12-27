@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:09:23 -0500
+
+- Recorded a port cockpit-camera fixture using the original nominal 62-degree FOV and -0.07-rad
+  pitch. Runtime camera telemetry confirms the values applied; matched track pose and material
+  comparison remain open. Also recorded one unsuccessful hardware-scancode menu activation probe
+  and updated the original Driving School navigation boundary.
+
 ## 2026-12-27 03:41:05 -0500
 
 - Audited the installed GTR2 location tree for a stock `PHYS_REC_IMMOVABLE` terrain candidate. Found 34 GDBs, no TDF files/references, and a no-TDF fallback whose mapped terrain entries all have positive dry values. Updated the B8 next-step boundary so repeated stock barrier scans are not scheduled without a concrete terrain-source lead.
