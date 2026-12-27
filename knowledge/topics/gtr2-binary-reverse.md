@@ -43,6 +43,29 @@ stdlib-only `gtr2-ui/minidump.py` (drive `MiniDump(path).report()` directly — 
   ADVAPI32, SHELL32, Net.dll, **d3d9**, binkw32.
 - Version 1.1.0.0 (GTR2 1.1000); ~12.2 MB.
 
+## Config.ini ShaderLevel parse/log path (AO5, 2026-12-27)
+
+Read-only static trace of the owned `GTR2.exe` (PE32, ImageBase `0x400000`; section map above):
+
+- `strings -a -t x` places `SHADERLEVEL=%d` at file offset `0x26C374`, mapping through `.rdata`
+  (`VMA 0x66B000`, file offset `0x26A400`) to link address `0x66CF74`. `SHADERLEVEL` is at
+  file offset `0x26C66C` / link address `0x66D26C`.
+- The key address is pushed at `0x41D840` before a call to `0x622B80`; on a successful return,
+  the parsed integer from `[esp+0x0C]` is stored at object offset `+0x10C` (`0x41D855–0x41D85F`).
+  This is consistent with a config-key lookup and value store, though the object type and caller
+  role are not yet named.
+- The format string is used at `0x41C621–0x41C630`: the value from `[esi+0x10C]` is pushed as
+  `%d`'s argument, then formatted with `SHADERLEVEL=%d`. This supports that the executable can
+  report the parsed field. It does not prove the value was logged in AO5 run 402 or that the
+  shader/material path used the expected level.
+- A second reference to the key at `0x5FA988` calls `0x5D9A20`; this separate path is not yet
+  identified and should not be conflated with the parser above.
+
+**Limit:** this static trace confirms a parse/store/log path exists, not that a particular
+`Config.ini` value was accepted in the 2026-12-27 visual run, nor the runtime `ShaderLevel`, selected
+shader for `WC_TEAM_WINDOWS_GL_A8`, or original stage-to-level binding. A future discriminator
+should capture the original's effective log/state in the same run as a pose-matched cockpit frame.
+
 ## Keyboard control DIK codes — the `(0, N)` pairs are DECIMAL DirectInput codes (T6 — 2026-12-17)
 
 `spec_commandes` (`sub_4A0310`'s defaults) records bindings like `Accelerate (0,30)` and

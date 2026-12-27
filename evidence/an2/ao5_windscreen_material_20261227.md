@@ -249,3 +249,14 @@ change is justified. Durable captures are in
 PNG SHA-256 is `98583839fb2d5f10ff73c596744b896298b863db845727099a3cb4dc0415afb8`.
 The test-copy config was restored to `SHADERLEVEL=0`, the runtime lock was
 removed, and no GTR2 process remained.
+
+### Static Config.ini ShaderLevel trace (2026-12-27)
+
+Read-only disassembly found the key string at link address `0x66D26C` and a parser reference at
+`0x41D840`. That routine calls `0x622B80` with the key and stores the parsed integer at object
+offset `+0x10C` on a successful lookup (`0x41D855–0x41D85F`). A separate formatter at
+`0x41C621–0x41C630` prints `SHADERLEVEL=%d` from that same offset. A second key reference at
+`0x5FA988` remains unidentified. This confirms that the original executable has a static
+Config.ini parse/store/log path for the setting; it does not establish which path ran in run 402,
+the effective level in that frame, or the material's selected shader. Full address mapping and
+method are recorded in `knowledge/topics/gtr2-binary-reverse.md`.
