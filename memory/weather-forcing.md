@@ -29,11 +29,12 @@ Wet, its telemetry is 20.0/20.6 °C near 100 km/h, and its result is 3.197 s.
 The run folder lacks weather input provenance, so do not add it to the
 controlled Weather=2 mean yet. `run422` visibly says Dry at 10.9/20.0 °C.
 
-Candidate for the B2 dry control (inferred from source, not yet tested):
-Weather=1 is Overcast and starts at Conditions=0.65; the documented rain law
-has zero rain when c<=0.65. Try Weather=1 with Rain Amount=0 and verify the
-monitor plus wetness/temperature telemetry. It may avoid the Sunny mode's
-track heating, but do not treat the label as wetness proof. Details:
+Weather=1 dry-control result (tested 2026-12-27): original run440 used
+Weather=1 / Rain Amount=0; the Race monitor said Dry, telemetry was 20.0/27.0
+°C at 100 km/h, and braking was 2.678 s. Port run440 used weather=1 /
+wcond=0.65; dryline read zero and telemetry was 22.4/23.0 °C with a 2.735 s
+stop. Both are verified dry states, but the 4 °C track-temperature mismatch
+means their brake times are not a controlled cross-engine comparison. See
 `evidence/am_brake/b2_weather_method_20261224.md`.
 
 Port probe 440 (tested 2026-12-27): `weather=1 wcond=0.65` read

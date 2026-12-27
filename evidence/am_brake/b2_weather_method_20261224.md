@@ -295,12 +295,19 @@ brake crossing, but rfpc was later killed by the harness's 150 s timeout
 not temperature matched to original run422's 10.9/20.0 °C. The actual port
 renderer was NVIDIA GeForce GTX 1060, Vulkan 1.4.312, driver 580.196.11.
 
-Original Weather=1 with Rain Amount=0 remains the next test: require the Race
-monitor to say Overcast and telemetry to confirm dry conditions and target
-temperatures before accepting its brake result. This may reduce sun heating
-compared with Sunny Weather=0 but does not guarantee a 20.0/20.6 °C match, so
-tune session start time only after one measured candidate. Do not substitute
-the mode label for the wetness check.
+Original run440 tested Weather=1 with Rain Amount=0. The Race monitor visibly
+said Dry (sunny conditions icon); telemetry near 100 km/h read 20.0/27.0 °C
+ambient/track, and the stop was 2.678 s. This verifies an original dry state,
+but its track temperature is about 4 °C above port run440 (22.4/23.0 °C), so
+the braking values are not a matched-temperature cross-engine comparison.
+The capture reached the requested brake measurement and exited through the
+normal harness path. DXVK's startup log selected NVIDIA GeForce GTX 1060 with
+driver 580.196.11 and skipped llvmpipe. Local results are under
+`${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/`.
+
+Weather=1 is therefore verified dry on both sides, but temperature alignment
+remains open. If pursuing alignment, vary the session start time only after
+measuring a candidate, and keep direct wetness/monitor checks on each engine.
 
 Next: establish a verified original dry control at measured temperatures,
 then align the port dry control before reporting a cross-engine wet/dry delta.
