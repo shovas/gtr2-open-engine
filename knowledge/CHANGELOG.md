@@ -34,6 +34,10 @@
 
 - Found no loose copy of the Porsche cockpit GMT under either install; source search order therefore points to an archive for a production load, though the exact survey lookup and parse result remain uncaptured.
 
+## 2026-12-27 16:48:07 -0500
+
+- Matched the exact Porsche cockpit GMT basename to one member in the 537 owned Teams archives, narrowing the expected source archive without claiming a runtime lookup or successful parse.
+
 ## 2026-12-27 16:38:50 -0500
 
 - Recorded that a one-off Python transcription of the GMT cipher failed the decoded version-marker check and produced no census; this is a method failure, not evidence against the source decoder.

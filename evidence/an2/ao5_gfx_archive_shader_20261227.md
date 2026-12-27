@@ -141,6 +141,12 @@ named mesh should come from an archive. This still does not prove that the
 existing `gmtsurvey` record came from this exact mesh instance; capture that
 lookup's `MasWhere` result and parser outcome to close the loop.
 
+A directory-only scan of the 537 owned Teams archives found the exact GMT
+member name once, in `NGT/Porsche 996 GT3 RS Teams/PORSCHE_996GT3RS_CPIT.GTR`.
+This narrows the expected Teams archive source for that basename, but does not
+prove that a particular survey lookup requested this basename or that the
+runtime accepted the extracted bytes.
+
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
 range 0/1. `shaders_init()` searched loose `*.GFX` and `coreshaders.mas` under
