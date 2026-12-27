@@ -11,10 +11,21 @@ is not complete; the following decisions remain open and require new evidence.
 1. **AO5 windscreen alpha diagnostic — PARTIAL.** The opt-in shader variant
    compiles in the debug Windows-target build, but its named-material runtime
    capture has not been run under the current instruction not to run tests or
-   runtime verification unless explicitly requested. Resume with a Wine capture
-   at the fixed Imola pose and record the diagnostic's selected program/level,
-   alpha-test state, and pre-blend meaning. Original active glass branch remains
-   independently unobserved.
+   runtime verification unless explicitly requested. A new read-only inventory
+   of the owned root `gfx.gtr` found the exact L1/L2 glass shader definitions
+   and their packaged PS11/PS20 text assets; both source paths carry base-map
+   alpha, while L2 adds specular and grayscale-masked cube reflection to RGB.
+   Read-only stage-range words and GFX StageState map the inspected glass
+   material's groups to L0 0–2, L1 3–6, and L2 7–9; L2's type-1/2/11 records
+   match diffuse/specular/cube samplers. This corrects the earlier loose-file-
+   only claim that the L1 source was unavailable and narrows the port gap:
+   `gmt2_read_materials()` ignores ranges and `shaders_init()` does not open
+   root `gfx.gtr`. Next implement this evidence-backed range/archive path, then
+   resume with an explicitly authorized Wine capture at the fixed Imola pose to
+   record actual selected program/level, alpha-test state, and pre-blend
+   meaning. Original run-300 draw state and visual parity remain unverified.
+   See
+   `evidence/an2/ao5_gfx_archive_shader_20261227.md`.
 2. **B2 PLR start-time setting — unresolved.** Three direct PLR forms were
    removed on save. Read-only ASCII/UTF-16LE/BE searches found no literal session start-time keys in 17 installed PE files, and no key strings in 703 installed PLR/INI/TXT/CFG files; nearby `RaceStart` strings are grouped with dedicated-server/session/lobby names and are not a demonstrated PLR reader. Resume only with a traced generic key-registration/dataflow path
    or an authorized runtime time-of-day readback. Existing shared telemetry exposes elapsed time and temperatures, not track time-of-day (`game/rf_shared.h`), so it is not that readback. Do not repeat direct PLR insertion.
@@ -91,10 +102,11 @@ report.
 
 ## Planner action
 
-Choose the next work unit after one of the stated resume conditions becomes
-available, or assign a different dependency-free M1–M7 task. The Time Trial
-source scan above adds a concrete inventory-first route for that alternative;
-it does not close the capability. The latest B2
+The next dependency-free engine work unit is now concrete: implement and
+cross-check the AO5 GTR2 2.10 stage-range decode and root `gfx.gtr` shader archive
+path against the inspected Porsche glass records. The Time Trial source scan
+above remains a separate inventory-first route and does not close that
+capability. The latest B2
 readback candidate was checked against `game/rf_shared.h`; it contains elapsed
 session time and temperatures but no track time-of-day, so it does not remove
 the runtime/key-dataflow prerequisite. Keep the mission

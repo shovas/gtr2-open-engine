@@ -41,9 +41,23 @@ bind reaches the expected key, that the Vulkan program compiles on this path,
 or that only the intended draw changes in a capture. The original executable's
 active glass branch is also still not read back.
 
+## Packaged original shader evidence (2026-12-27)
+
+A later read-only inventory found that the owned install's root `gfx.gtr`
+contains the exact L1/L2 Porsche glass definitions and their PS11/PS20 text
+assets. The archive-backed formula review is recorded in
+[`ao5_gfx_archive_shader_20261227.md`](ao5_gfx_archive_shader_20261227.md).
+This corrects the loose-file-only conclusion that the original shader source
+was unavailable. It establishes the source-level family behavior, but does not
+verify original runtime selection, port diagnostic output, stage/sampler
+mapping, or visual parity.
+
 ## Remaining blocker
 
-The next runtime evidence step is to launch the port with
+The archive-backed stage/sampler contract is now statically mapped for the
+inspected cockpit glass material. The immediate source task is to decode its
+level ranges in `gmt2_read_materials()` and load the root GTR2 `gfx.gtr` core
+shader archive. The runtime evidence step is then to launch the port with
 `OPEN_GTR2_ALPHA_DIAG=WC_TEAM_WINDOWS_GL_A8` at the fixed Imola pose, capture
 its output and confirm only the named material is affected. No Wine launch or
 visual result was produced. Even a successful port capture would not establish

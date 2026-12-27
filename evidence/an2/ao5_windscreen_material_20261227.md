@@ -130,23 +130,24 @@ says an unknown higher-level name falls back to the next known level. That
 specification does not establish which shaders the original exe has built in.
 A follow-up read-only inventory found no loose `.gfx`, `.fx`, `.hlsl`, `.vsh`, or
 `.psh` files anywhere under the owned GTR2 Steam install; `GameData/Shared` is
-also empty. The selected stock L1 implementation is therefore not available as
-a local shader source file to derive or port.
-Local compatibility research proposes an approximate mapping for a related L2
-alpha-reflect family, but explicitly labels fidelity loss; it is not evidence
-for silently aliasing this glass material. Next inspect exact family behavior
-from clean-room owned-content/runtime evidence and decide whether the port needs
-a built-in equivalent; do not promote L1/L2 based on name presence alone.
+also empty. **Correction (2026-12-27):** that inventory missed the root
+`gfx.gtr` core archive. Its `CUBEMAP.GFX` defines the exact material L1 and L2
+tokens, and the corresponding PS11/PS20 text shader assets are packaged in the
+same archive. The archive-backed static behavior and record offsets are
+documented in [`ao5_gfx_archive_shader_20261227.md`](ao5_gfx_archive_shader_20261227.md).
 
-The spec review found only the general level-selection rule and an example table
-for a related body shader (`docs/specs/spec_shaders.md` §1.3 and its material
-example). It does not define this exact L1/L2 glass pair's pixel formula. The
-local `gsc_stage_compat.py` audit maps a related alpha-reflect family to a
-grayscale-reflect template and explicitly says the alpha-reflect mask is not
-reproduced. That is an approximation record, not a fidelity target. No shader
-alias or code change is justified from these sources. A clean-room follow-up
-needs either a controlled original/port glass scene with known active shader
-state or a separately documented derivation of the exact family behavior.
+The original archive's L1 path uses base-map alpha to attenuate cube reflection
+and carries that alpha through lighting and vertex colour. Its exact L2
+grayscale-reflect path adds specular and masked cube-reflection contributions
+to RGB while carrying base-map alpha through diffuse and vertex colour. This
+source evidence does not show that L2 alone makes the windscreen opaque. The
+archive-backed stage-range review now maps this material's ten records to L0
+0–2, L1 3–6, and L2 7–9, with L2 types matching its diffuse/specular/cube
+samplers; it is detailed in `ao5_gfx_archive_shader_20261227.md`. The prior
+statement that the stock L1 source was unavailable is withdrawn. Original
+run-300 level/draw selection remains open, and the observed sample does not
+prove that these range-word offsets generalize to all GTR2 2.10 materials. No
+shader alias or parser change follows from this evidence alone.
 
 ### Original executable shader-name mapping evidence (2026-12-27)
 

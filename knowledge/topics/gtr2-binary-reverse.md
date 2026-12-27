@@ -361,8 +361,13 @@ refs (`0x1F2052`, `0x1F209E`, `0x1F2177`) actually load VA `0x6AA34C`, the unrel
 **Boundary:** this establishes a code-level token/name mapping, not that the Porsche material
 path calls it, which renderer path wins, or the shader's formula. The absent exact L2 name and
 the documented §1.3 fallback rule do not prove the original active level. See the AO5 material
-report for the port's runtime selection and comparison boundary. No executable bytes or
-decompiled output were copied.
+report for the port's runtime selection and comparison boundary. **Correction from an archive
+review (2026-12-27):** absence of the exact L2 token in the executable's raw string table does
+not mean the shader is unavailable; the owned root `gfx.gtr` contains the material's L2 GFX
+definition and its PS20 shader asset. That archive establishes packaged shader behavior, but does
+not identify the original run-300 active level or draw state. See
+`evidence/an2/ao5_gfx_archive_shader_20261227.md`. No executable bytes or decompiled output were
+copied.
 
 The mapping routine has a caller at text VA `0x615EA0`: it obtains a string from an object field
 at offset `+4` through `0x5E55E0` (argument `3`), copies it to a stack buffer, passes that buffer

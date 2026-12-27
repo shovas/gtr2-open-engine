@@ -196,14 +196,56 @@ team-prefixed override. Car `03064_NGT_PORSCHE_GT3.car` has `GenString=121071`; 
 chassis and `<6>` cockpit tokens both resolve to style 1 under `game/spin_gen.c:178–195`. The run
 log identifies car 03064 but does not print the expanded cockpit mesh path; style attribution is
 therefore based on the observed vehicle and the inspected token rules. See
-`evidence/an2/ao5_windscreen_material_20261227.md`. The port's `levels[0].count = 1` and the
-GTR2 stage-to-level binding remain open; no renderer change follows from this census alone.
+`evidence/an2/ao5_windscreen_material_20261227.md`. The port's `levels[0].count = 1` remains a
+source-confirmed limitation. The exact GTR2 2.10 stage ranges for the three cockpit window
+material styles are now recorded below; that single-asset finding does not prove a general parser
+rule or justify a renderer change by itself.
 The AO5 source audit confirms material blend `(5,6)` is preserved as D3D `SRCALPHA` /
 `INVSRCALPHA` through `gfx_blend_from_file()`; fragment alpha and original active-level parity
 remain unverified. The generic unlit L0 generated body returns `c * vCol`, preserving base
 texture alpha (multiplied by vertex-colour alpha); this makes the observed port transparency
 consistent with its L0 fallback but does not establish whether the original L1 shader behaves
 the same way.
+
+## GTR2 core shader archive for the Porsche glass material (2026-12-27)
+
+The earlier loose-file scan did not include the owned install's root `gfx.gtr`.
+This is a `GMOTORMAS10` type-0 archive with 100 directory records. Its selected
+members include `CUBEMAP.GFX` (data-relative offset `0x84D1`, raw/stored
+36,332/2,341 bytes), `PS11_BLINNCMAPADDALPHAREFLECTT0.PSH` (`0x2B5B`,
+1,192/454), and `PS20_BLINNCMAPSPECMAP.PSH` (`0x0934`, 2,643/902). The archive
+format and read-only inspection are recorded in
+`evidence/an2/ao5_gfx_archive_shader_20261227.md`; no archive member was copied
+into the repository.
+
+`CUBEMAP.GFX` defines `L1CmapAddAlphaReflectT0` at level 1 / DX8, with the L0
+fallback and L2 upgrade, and defines `L2CmapSpecMapAddGrayscaleReflectT0` at
+level 2 / DX9 with an L1 downgrade. The L2 definition references the packaged
+PS20 shader asset with `NUMTEX=1` and `ADDALPHA=1`; its StageState entries map
+samplers 0/1/2 to DiffuseMap/SpecularMap/CubeMap. This proves that the exact
+material tokens are in the original core shader library; the prior finding of
+zero shaders under `GameData/Shared` described the port's loaded mod-GFX input,
+not the original install's core archive.
+
+The PS11 source-level RGB path adds cube reflection to base RGB with base alpha
+as the reflection weight. The PS20 grayscale-reflect path adds a specular-map
+term and a grayscale-specular-masked cube-reflection term to diffuse base RGB,
+then multiplies by vertex colour. Both paths carry base-map alpha through the
+lighting and vertex-colour multipliers; the L2 source does not establish that
+the level change alone makes the glass opaque.
+
+For `WC_TEAM_WINDOWS_GL_A8` at GMT offset `0x20718`, candidate range words
+partition the ten records as L0 `(0,3)`, L1 `(3,4)`, and L2 `(7,3)`. L0's pair
+is at material `+144/+148`; L1 and L2 pairs are at the end of the preceding
+264-byte level blocks (`+152+256/+260` and `+152+264+256/+260`). The old spec
+positions `+64/+68` contain zero. The L2 record-type sequence (1, 2, 11)
+matches the shader's diffuse/specular/cube roles. The same range partition
+appeared in 8 materials across the three style-1/2/3 cockpit GMTs. Treat this
+as strong evidence for these sampled materials, not yet a corpus-wide offset
+rule. The port currently reads the names but hardcodes L0 `(0,1)` and does not
+open the original install's root `gfx.gtr`; its source-level support gap is
+therefore concrete, while original run-300 level/draw selection remains
+unobserved.
 
 ## Brno runtime census and parser-method correction (2026-12-27)
 

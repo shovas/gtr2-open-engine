@@ -1,0 +1,109 @@
+# AO5 GTR2 core shader archive evidence — 2026-12-27
+
+## Question
+
+The earlier AO5 review searched for loose GFX/HLSL/VSH/PSH files and found none.
+This read-only follow-up checks the owned install's root `gfx.gtr` archive for
+the exact shader definitions named by the Porsche 03064 cockpit glass material.
+
+## Method
+
+- Read `../isimotor/GTR2Steam/gfx.gtr` without modifying it.
+- Parsed its `GMOTORMAS10` type-0 directory using the repository's documented
+  layout: count at `+16`, directory at `+24`, 0x100-byte records, data area
+  immediately after the records. Decompressed selected members in memory only.
+- Matched shader names and file references in the GFX descriptor to archive
+  members. Inspected the corresponding text shader assets for behavior; no
+  game code, shader source, or binary asset was copied into the repository.
+
+## Findings
+
+The archive has 100 members. Its directory includes:
+
+| Member | Data-relative offset | Raw bytes | Stored bytes |
+|---|---:|---:|---:|
+| `CUBEMAP.GFX` | `0x84D1` | 36,332 | 2,341 |
+| `PS11_BLINNCMAPADDALPHAREFLECTT0.PSH` | `0x2B5B` | 1,192 | 454 |
+| `PS20_BLINNCMAPSPECMAP.PSH` | `0x0934` | 2,643 | 902 |
+
+`CUBEMAP.GFX` defines the exact case-insensitive material tokens from
+`WC_TEAM_WINDOWS_GL_A8`:
+
+- `L1CmapAddAlphaReflectT0` is level 1 (DX8), upgrades to
+  `L2CmapAddAlphaReflectT0`, and downgrades to `L0CmapT0`. Its regular and
+  omni variants refer to the packaged PS11 shader asset.
+- `L2CmapSpecMapAddGrayscaleReflectT0` is level 2 (DX9) and downgrades to the
+  L1 alpha-reflect program. It references the packaged PS20 shader asset with
+  `NUMTEX=1` and `ADDALPHA=1`.
+
+The PS11 text asset's ordinary variant samples the base and cube maps, computes
+lighting, adds cube-map RGB attenuated by base-map alpha to the base RGB, then
+multiplies by lighting and vertex colour. It initializes output alpha from the
+base map before those lighting and vertex-colour multipliers.
+
+The PS20 text asset's exact grayscale-reflect variant combines base diffuse,
+specular-map contribution, and a cube reflection scaled by a grayscale value
+derived from the specular map; the result is multiplied by vertex colour. The
+specular and cube contributions have zero output alpha, so the resulting alpha
+is base-map alpha multiplied by diffuse and vertex alpha.
+
+Both available family implementations therefore preserve a base-map alpha
+contribution. The L2 program changes RGB reflection/specular behavior; these
+source formulas do not support a claim that selecting L2 alone makes the glass
+opaque. The original/port upper-band difference remains unexplained and could
+still involve stage binding, material/draw state, texture selection, or another
+runtime detail.
+
+## Interpretation and limits
+
+This corrects the earlier statement that the selected stock shader source was
+unavailable locally: the loose-file search missed the root `gfx.gtr` archive.
+The previous observation that the port loads zero mod GFX definitions remains
+accurate; it is separate from the original install's packaged core shader
+library.
+
+## GTR2 2.10 stage-range cross-check
+
+Read-only extraction of the style-1 cockpit GMT from the same owned `CPIT.GTR`
+showed that the three level ranges are not at the old spec's `+64/+68` positions
+inside each 264-byte level block; those words are zero in this material. For
+`WC_TEAM_WINDOWS_GL_A8`, candidate range words read:
+
+| Level | Range-word location relative to material start | First | Count | Records |
+|---|---|---:|---:|---|
+| L0 | `+144/+148` | 0 | 3 | 0–2 |
+| L1 | `+152+256/+260` | 3 | 4 | 3–6 |
+| L2 | `+152+264+256/+260` | 7 | 3 | 7–9 |
+
+These ranges partition the ten stage records without gaps or overlap. The
+groups are consistent with their names/types:
+
+- L0: base windows map, `EMAP_GLASS`, `MATH`.
+- L1: base windows map, `EMAP_GLASS`, two `MATH` stages.
+- L2: base windows map (type 1), windows mask (type 2), `EMAP_GLASS` (type 11).
+
+The L2 `CUBEMAP.GFX` block assigns samplers 0/1/2 to DiffuseMap, SpecularMap,
+and CubeMap respectively. That matches the L2 record types 1/2/11 and the
+PS20 entry's three sampled roles. The same candidate contiguous range pattern
+appeared in 8 materials across the three style-1/2/3 cockpit GMTs (3/5, 2/4,
+and 3/5 materials respectively); this supports the offset interpretation for
+these samples, not a claim that every GTR2 2.10 material follows it.
+
+The port source currently ignores these fields in `gmt2_read_materials()`,
+reads only the shader names, keeps every stage record in one flat array, and
+sets L0 to range 0/1. `shaders_init()` searches loose `*.GFX` and
+`coreshaders.mas` under `ShadersDir`; it does not open the owned root `gfx.gtr`.
+These are concrete port-side gaps for this material. They do not prove the
+original run-300 active level/draw state or establish a generic range rule.
+
+The descriptor and shader text establish available original shader definitions
+and their source-level behavior. They do not prove which level or draw state the
+original used in the run-300 image, whether all GTR2 2.10 materials use these
+range locations, or that the port's runtime draw selected the expected texture
+and alpha. Next implementation work can target the evidenced material-range
+decode and root shader archive path, with the observed glass records as a
+fixture; do not generalize the layout without a wider corpus check. Then use
+runtime capture when authorized to verify actual selection and draw state.
+
+No tests or game launches were performed; the original install remained
+read-only.
