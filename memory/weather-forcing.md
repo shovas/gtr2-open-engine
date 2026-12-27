@@ -29,6 +29,13 @@ Wet, its telemetry is 20.0/20.6 °C near 100 km/h, and its result is 3.197 s.
 The run folder lacks weather input provenance, so do not add it to the
 controlled Weather=2 mean yet. `run422` visibly says Dry at 10.9/20.0 °C.
 
+Candidate for the B2 dry control (inferred from source, not yet tested):
+Weather=1 is Overcast and starts at Conditions=0.65; the documented rain law
+has zero rain when c<=0.65. Try Weather=1 with Rain Amount=0 and verify the
+monitor plus wetness/temperature telemetry. It may avoid the Sunny mode's
+track heating, but do not treat the label as wetness proof. Details:
+`evidence/am_brake/b2_weather_method_20261224.md`.
+
 2026-12-22. Read when the original side needs rain/wet track (queue 3, AO4).
 
 - **The mechanism is `weather.txt` inside the install + `Weather="0"`**, not the

@@ -282,6 +282,19 @@ The run423 screenshot SHA-256 is
 telemetry SHA-256 is
 `c3dc53498bb9fd991a9e4e7f15fbf00e779fd33cd9ce64075d5f4d13e00ada2d`.
 
+#### Candidate dry method from the weather law
+
+`spec_annexes_physique.md` §§6.2–6.3 says Weather=1 (Overcast) starts at
+Conditions 0.65 and the rain law returns zero at `c <= 0.65`; its initial
+on/off wetness should therefore be zero. This is a source-backed candidate,
+not yet a runtime observation. Try Weather=1 with Rain Amount=0, then require
+the Race monitor to say Overcast and telemetry to confirm the target
+ambient/track temperatures before accepting the brake run. On the port,
+Weather=1 with `wcond=0.65` should be checked through direct `drylog` readback.
+This may reduce sun heating compared with the Sunny Weather=0 dry runs; it does
+not guarantee a 20.0/20.6 °C match, so tune session start time only after one
+measured candidate. Do not substitute the mode's label for the wetness check.
+
 Next: establish a verified original dry control at measured temperatures,
 then align the port dry control before reporting a cross-engine wet/dry delta.
 Do not change physics. Full raw captures, monitor images and weather files:
