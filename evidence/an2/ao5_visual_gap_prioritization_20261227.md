@@ -83,8 +83,18 @@ capture tooling rather than a software renderer.
 
 Added an opt-in diagnostic variant: when `OPEN_GTR2_ALPHA_DIAG` exactly names
 a material, its `GfxProgDesc` gets a distinct cache key and the Vulkan fragment
-emitter replaces the final output with `vec4(vec3(o.a), 1.0)`. This makes the
-post-shader alpha visible as grayscale while retaining the material's blend
-pipeline; it is off by default and does not change other materials' cached
-programs. This is a code-path implementation only: it has not been built or
-run, and does not establish whether the original branch matches the port.
+emitter replaces the final output with `vec4(vec3(o.a), 1.0)`. It is off by
+default and uses a distinct program key. The grayscale encodes `o.a` after
+material shading, fog/tint and alpha-test evaluation, immediately before the
+output override; it is therefore a pre-blend alpha diagnostic, not the normal
+composited glass result. In the observed glass bind, factors `(5,6)` are
+`SRC_ALPHA` / `INV_SRC_ALPHA`. Since the diagnostic writes alpha `1.0`, those
+same pipeline factors now select the diagnostic RGB fully and suppress the
+destination RGB. The blend-factor configuration is retained, but its effective
+behavior is intentionally changed. This can visualize the shader's surviving
+fragment alpha, but must not be described as preserving normal glass blending
+or as evidence about the original executable's output. The diagnostic code
+has not been built or run; first confirm the exact draw/program selection and
+that normal rendering is unchanged when the variable is absent, then either
+use it explicitly as an invasive pre-blend view or adjust the diagnostic
+pipeline/output contract so the captured quantity is unambiguous.
