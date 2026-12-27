@@ -50,6 +50,16 @@
   cockpit screenshot or brightness comparison. The second run log is
   `${TMPDIR:-/tmp}/open-gtr2/evidence/ao5_cockpit_fov62_camera_change_20261227.log`; the first run files remain under
   `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/run980/`.
+- **Bounded cockpit capture (same date):** a direct `quitafter=6` race run at 62° exited cleanly
+  (`quitafter: clean exit requested`) and saved a valid cockpit frame at
+  `${TMPDIR:-/tmp}/open-gtr2/evidence/ao5_fov62_shiftcam_20261227.png`; the run log is beside it.
+  Runtime log records `fov 62.0` and player body `03064_NGT_PORSCHE_GT3.car`. The attempted
+  Shift key event did not execute (`xdotool` could not load `libxdo.so.3`), so the frame reflects
+  the run's starting view, not a proven camera-change transition. Visually, the fixed Imola start
+  line is close in vertical position to original run 260, but the overhead bridge and cockpit
+  landmarks remain vertically displaced. Thus FOV is controlled and cockpit imagery is captured,
+  while camera pose/eye alignment remains incomplete. Do not use pixel brightness from these frames
+  as a matched-surface measurement yet.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
   exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
 
