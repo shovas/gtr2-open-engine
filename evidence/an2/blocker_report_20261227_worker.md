@@ -110,11 +110,12 @@ input was sent by either probe. The external navigator uses the same exact-title
 lookup and obtains the client origin with `ClientToScreen`, but does not validate process/thread
 ownership before its physical cursor route.
 
-`docs/specs/spec_pc_video.md` §§9.8.1–9.8.2 establishes the supported UI flow at the behavioral
-level: the menu manager reads the three mouse-button states left by window messages each frame,
-derives press/held/release, captures the pressed widget, and dispatches a button's release action
-only when release occurs over that widget. The spec does not identify the exact Win32 message IDs
-or establish that posting them directly is equivalent to the game's window procedure. Thus the
-window target and ownership are now observed, but a direct-message route is not yet evidence-backed;
-no `PostMessage` probe was attempted. The next dependency is an exact message-ID/window-procedure
-contract, not another physical-click timing variant.
+`docs/specs/spec_pc_video.md` §§9.8.1–9.8.2 describes the rFactor 1 reference behavior: its menu
+manager reads mouse-button state left by window messages each frame, derives press/held/release,
+captures the pressed widget, and dispatches a button's release action only when release occurs over
+that widget. It does not name the exact Win32 message IDs. This is useful context but is not direct
+evidence of GTR2's window procedure or proof that direct posting is equivalent. The live probe
+establishes a matching title/class and owner PID/thread, but did not query the owner's executable
+path; the ownership relationship is therefore observed only to that extent. No `PostMessage` probe
+was attempted. The next dependency is GTR2-specific message-ID/window-procedure evidence, not
+another physical-click timing variant.
