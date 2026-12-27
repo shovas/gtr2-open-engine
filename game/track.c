@@ -996,6 +996,7 @@ static int load_mesh(MeshReq *reqs, int i, GmtMesh *mesh, int coll_refuse, uint6
             sv_req_result(i, parsed ? SVS_LOADED : empty ? SVS_EMPTY : SVS_UNREAD, parsed ? mesh : 0);
         }
         if (parsed) {
+            gmt_survey_instance_materials(reqs[i].name, reqs[i].file, mesh);
             if (reqs[i].flags & MESH_COLL) {
                 int mi;
                 for (mi = 0; mi < mesh->material_count; mi++) {

@@ -179,3 +179,5 @@ void gmt_survey_open(void);
 int gmt_survey_lines(void);
 void gmt_survey_instance_bounds(const char *instance, const char *file, int vertices, const float lo[3], const float hi[3]);
 void gmt_survey_collision_terrain(const char *instance, const char *file, const char *material, int terrain, float dry);
+/* Targeted gmtsurvey context for Brno's four start/pit-light scene instances. */
+void gmt_survey_instance_materials(const char *instance, const char *file, const GmtMesh *mesh);

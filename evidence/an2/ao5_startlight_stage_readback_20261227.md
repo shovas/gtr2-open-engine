@@ -87,3 +87,15 @@ Next discriminator: re-read the Brno members with the GTR2 2.10 material layout 
 correlate runtime census rows to loaded GMTs. Then capture the original and port during
 red countdown and green. The original race-menu route is currently failing under the
 Wine automation path; do not infer the state-to-picture contract or alter frame semantics.
+
+## Targeted source-instance survey added (2026-12-27)
+
+`gmt_survey_instance_materials()` now writes `I`/`J` rows for only `STLITE`,
+`OBJ_STARTLIGHTS`, `PTLIT01`, and `PTLIT02` from the parsed `GmtMesh` at the scene load
+boundary. The rows include scene instance, `MeshFile`, material name, active level, stage
+count/shader, and each active GTR2 2.10 stage's texture, flags, mip count, type, and op. This
+joins the parser census to the actual source GMT without changing material interpretation or
+rendering. The source compiled in the Linux-hosted Windows release build. A new Brno runtime
+survey has not yet been run: `${TMPDIR:-/tmp}/open-gtr2` was 29.7 GiB against the 32 GiB soft
+review threshold, so no additional runtime logs were generated in this pass. Original red/green
+capture and state-to-picture parity remain open.

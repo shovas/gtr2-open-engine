@@ -192,6 +192,32 @@ void gmt_survey_collision_terrain(const char *instance, const char *file, const 
     g_gmtsurvey_n++;
 }
 
+/* Tie GTR2 2.10 parser rows back to the scene instance and MeshFile that loaded them. */
+void gmt_survey_instance_materials(const char *instance, const char *file, const GmtMesh *mesh) {
+    char line[512];
+    int i, j;
+    if (g_gmtsurvey_fd < 0 || !instance || !file || !mesh ||
+        (c_icmp(instance, "STLITE") != 0 && c_icmp(instance, "OBJ_STARTLIGHTS") != 0 &&
+         c_icmp(instance, "PTLIT01") != 0 && c_icmp(instance, "PTLIT02") != 0)) return;
+    for (i = 0; i < mesh->material_count; i++) {
+        const GmtMaterial *m = &mesh->materials[i];
+        int level = m->level >= 0 && m->level < 3 ? m->level : 0;
+        snprintf(line, sizeof(line), "I %s file=%s material=%s lvl=%d stages=%d shader=%s",
+                 instance, file, m->name, m->level, m->stage_count, m->levels[level].shader);
+        plat_write(g_gmtsurvey_fd, line, strlen(line));
+        plat_write(g_gmtsurvey_fd, "\n", 1);
+        g_gmtsurvey_n++;
+        for (j = 0; j < m->stage_count && j < GMT_MAX_STAGES; j++) {
+            const GmtStage *st = &m->stages[j];
+            snprintf(line, sizeof(line), "J %s file=%s material=%s#%d tex=%s flags=0x%x mip=%d type=%d op=%d",
+                     instance, file, m->name, j, st->texture, st->flags, st->mip_levels, st->type, st->op);
+            plat_write(g_gmtsurvey_fd, line, strlen(line));
+            plat_write(g_gmtsurvey_fd, "\n", 1);
+            g_gmtsurvey_n++;
+        }
+    }
+}
+
 static void gmt_survey_material(const GmtMaterial *m) {
     char line[512];
     int i;
