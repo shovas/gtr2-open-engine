@@ -1,5 +1,6 @@
 ## 2026-12-27 15:07:42 -0500
 
+- Checked the existing shared telemetry schema as a B2 time readback alternative: it exposes elapsed session time and temperatures, but no track time-of-day field.
 - Refreshed the queue blocker report after the B2 UTF-16 scan and `RaceStart` string-context review; remaining resume conditions are runtime or new-dataflow gated.
 - Scanned all 17 installed GTR2 PE files for UTF-16LE/BE start-time key strings; no exact matches, while packed/computed/generic registration remains open.
 - Consolidated current AO5/B2/B8 evidence gates into a bounded queue blocker report with exact resume conditions; mission remains open.

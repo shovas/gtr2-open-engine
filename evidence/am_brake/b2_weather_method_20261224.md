@@ -376,3 +376,9 @@ Follow-up UTF-16LE and UTF-16BE scans of the same 17 installed PE files found
 no exact session start-time key strings. This closes only straightforward
 ASCII/UTF-16 literal searches in those PE files; packed archives, generic key
 registration, computed names and runtime transforms remain outside scope.
+
+The existing shared-memory telemetry schema was also checked as a no-UI
+readback alternative: `game/rf_shared.h` exposes elapsed/session time (`currentET`,
+`endET`, `lapStartET`) and ambient/track temperatures, but no track time-of-day
+field. The plugin reader therefore cannot directly prove whether a PLR start
+clock was applied. This is a schema fact, not a runtime capture result.
