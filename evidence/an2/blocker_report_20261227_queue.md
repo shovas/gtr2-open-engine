@@ -30,13 +30,20 @@ is not complete; the following decisions remain open and require new evidence.
    entries, and race classification/result/career paths branch directly on those
    kinds. `replay_hotlap()` and `replay_end()` provide existing hotlap persistence,
    but this alone does not establish the original Time Trial's reset, ghost,
-   timing, or result contract. The mission's intended next work is a distinct
-   session kind plus a player-facing journey. Before changing enums or result
-   behavior, inspect the local GTR2 menu/spec/session behavior and map every
-   kind-indexed consumer; then implement a minimal journey with defined ghost
-   and best-lap semantics. Runtime journey evidence remains necessary to claim
-   support. This source scan found no isolated one-file change that would be
-   safe to call Time Trial support.
+   timing, or result contract. More importantly, the local clean-room session
+   specification for rFactor 1.255 explicitly says there is no Hotlap session:
+   “hotlap” means the best-lap `.Vcr` plus a dedicated-server completion setting
+   (`docs/specs/spec_seances.md` §0 item 10 and §6.2). That is evidence against
+   assuming a distinct session kind from the word “Time Trial,” but it does not
+   settle GTR2's added menu mode. The mission's intended next work proposes a
+   distinct kind; first establish whether GTR2 maps Time Trials to the inherited
+   test-day session, a custom setup/session flow, or genuinely new session
+   semantics. Inspect its menu/config behavior and identify the user's
+   `TimeTrial/` data contract before changing enums or result behavior. Then map
+   every kind-indexed consumer and define ghost, reset, timing, and best-lap
+   semantics. Runtime journey evidence remains necessary to claim support. This
+   source scan found no isolated one-file change that would be safe to call Time
+   Trial support.
 
 These are bounded evidence blockers, not native-Windows requirements or
 renderer/scoring defects. No original game files were modified. Completed

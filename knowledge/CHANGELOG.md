@@ -1,3 +1,7 @@
+## 2026-12-27 16:18:00 -0500
+
+- Corrected the Time Trial implementation premise with the local rFactor 1.255 session specification: Hotlap denotes a replay file/server setting, not a session kind. GTR2's added Time Trial mapping remains unverified; the queue now requires resolving it before session-kind changes.
+
 ## 2026-12-27 16:12:00 -0500
 
 - Mapped the open Time Trial extension at source level: session kinds and name storage are fixed at eight, and result/career consumers branch on them; existing hotlap persistence does not establish Time Trial semantics. Added an inventory-first implementation route to the queue blocker report.
