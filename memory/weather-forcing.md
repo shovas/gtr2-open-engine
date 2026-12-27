@@ -37,6 +37,12 @@ stop. Both are verified dry states, but the 4 °C track-temperature mismatch
 means their brake times are not a controlled cross-engine comparison. See
 `evidence/am_brake/b2_weather_method_20261224.md`.
 
+The next source-backed temperature control is original per-session PLR
+`RaceStartingTime` (minutes after midnight; spec's player default 840/14:00,
+−1 keeps the track time). Weather uses start time plus session elapsed time.
+The scratch profile has no explicit key; vary one time at a time and measure
+temperature at the speed crossing. Port parity for this setting is unverified.
+
 Port probe 440 (tested 2026-12-27): `weather=1 wcond=0.65` read
 `w_on=w_off=0.000`, with ambient/track 22.4/23.0 °C and a 2.735 s 100→0
 stop. The full crossing was captured before the harness timeout (rfpc rc=124).

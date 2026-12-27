@@ -308,8 +308,16 @@ driver 580.196.11 and skipped llvmpipe. Local results are under
 `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/`.
 
 Weather=1 is therefore verified dry on both sides, but temperature alignment
-remains open. If pursuing alignment, vary the session start time only after
-measuring a candidate, and keep direct wetness/monitor checks on each engine.
+remains open. The source-backed control knob is session start time: the original
+uses per-mode PLR `RaceStartingTime` (minutes after midnight; player default
+840/14:00; −1 keeps the track's time), and the weather update uses start time
+plus elapsed session time (`spec_seances.md` §7.3; `spec_annexes_physique.md`
+§6.3). The scratch profile has no explicit `RaceStartingTime` key, so the
+current run is on the default path. The GDB's `RaceStart=11:30` only applies
+when the PLR keeps the track time. Next, make one explicit time change at a
+time, measure both temperatures at the 100 km/h crossing, and verify the Race
+monitor remains Dry; don't infer a match from the time setting alone. Port
+time-setting parity still needs to be established before comparing times.
 
 Next: establish a verified original dry control at measured temperatures,
 then align the port dry control before reporting a cross-engine wet/dry delta.
