@@ -1108,4 +1108,9 @@ Executed the `7e3b84f` follow-up unit:
      `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-immprobe.LldEP0/log.txt`.
    - Next derive the GMT collision vertex bounds or add a targeted bounds readout; use that
      measured geometry for placement before interpreting `PHYS_REC_IMMOVABLE`.
+   - Survey-path check: `gmtsurvey` currently writes material and stage records from
+     `gmt_survey_material()`; it does not report mesh vertex bounds. The parsed `GmtMesh` retains
+     primitive vertices, while the track loader has both the instance name and request pose.
+     The narrow next implementation is a Barrier01-only bounds line at that join, leaving the
+     general census output unchanged.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
