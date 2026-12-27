@@ -297,7 +297,9 @@ renderer was NVIDIA GeForce GTX 1060, Vulkan 1.4.312, driver 580.196.11.
 
 Original run440 tested Weather=1 with Rain Amount=0. The Race monitor visibly
 said Dry (sunny conditions icon); telemetry near 100 km/h read 20.0/27.0 °C
-ambient/track, and the stop was 2.678 s. This verifies an original dry state,
+ambient/track, and the stop was 2.678 s. The monitor screenshot was taken near
+session start and its displayed 20 °C is not the later telemetry temperature.
+This verifies an original dry state,
 but its track temperature is about 4 °C above port run440 (22.4/23.0 °C), so
 the braking values are not a matched-temperature cross-engine comparison.
 The capture reached the requested brake measurement and exited through the
