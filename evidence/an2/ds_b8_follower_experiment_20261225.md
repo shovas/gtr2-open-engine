@@ -865,7 +865,29 @@ Executed the `7e3b84f` follow-up unit:
      - Description pane wraps mid-word (`As s` / `oon`, `spi` / `n`).
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_brno_conehit_621b549/`,
      `ds_b8_ui_readback_621b549/`, and `ds_b8_ui_readback_703fa13/`.
-5. **Still open:**
+5. **First end-to-end earned `PASS` & fresh-process `MONITOR_SCHOOL` readback (`A1_Level_1`, 2026-12-26):**
+   - **Standing-start root cause:** `A1_Level 1.ds` (`3ANDERSTORP`, Lotus Elise, `13.93s` target,
+     `tol=2.00s`) begins at `Gear=(0)`.
+     - `dsfollow=1` (`ds_b8_a1_earn_703fa13`) stayed in neutral at `8399 RPM`.
+     - Original `dsfollow=3` (`ds_b8_a1_earn_m3_703fa13`, hardcoded Saleen `40/50/60/70 m/s`
+       starting in 2nd) bounced on the 2nd-gear rev limiter at `36.15 m/s` and still finished
+       **`16.63s vs 13.93s, tol 2.00s` (`FAIL`)**.
+   - **Fix (test-only `dsfollow=3`, `game/drivingschool.c`):** shift from 1st gear (`g < 1 -> 1`)
+     and upshift at `0.93 * phys_rev_limit()`.
+   - **Step 1 — Earned `PASS` (no pre-seeded `drivingschool.ini`, `ds_b8_a1_earn_seq`, `ENGINE_RC=0`):**
+     `ds: verdict PASS (14.83s vs 13.93s, tol 2.00s) 'Basics - Acceleration - A1_Level 1'`
+     wrote `drivingschool.ini`: `Basics - Acceleration - A1_Level 1=1,14.833`.
+   - **Step 2 — Fresh game process readback (`ds_b8_a1_earn_seq_step2_ui`, same `--run` dir):**
+     `monitor_school_earned.png` shows **`[P 14.83s] Basics - Acceleration - A1_Level 1`** in
+     the lesson list and **`Status: PASS`** / **`Best Time: 14.83s`** in the description pane,
+     with zero leaked `FT_*` tokens.
+   - **Step 3 note (`ds_b8_a1_earn_seq_step3_fail`, `ENGINE_RC=0`):** `dsfollow=2` stayed in
+     neutral (`gear=0`) and did not reach a finish `FAIL` verdict; `drivingschool.ini` remained
+     unchanged at `1,14.833` with no `.tmp` leftover.
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_earn_703fa13/`,
+     `ds_b8_a1_earn_m3_703fa13/`, `ds_b8_a1_earn_seq_step1/`, `ds_b8_a1_earn_seq_step2_ui/`,
+     and `ds_b8_a1_earn_seq_step3_fail/`.
+6. **Still open:**
    - Separate live `PHYS_REC_OBJECT`, `PHYS_REC_IMMOVABLE`, and `PHYS_REC_CAR` runtime probes in
      Wine (only `PHYS_REC_TRACK` triggered in the Brno wall-hit test).
    - In-engine earned `PASS`/`GOLD` runtime verdict and fresh-game-process lesson-list `[G]`/`[P]`
