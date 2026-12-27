@@ -91,8 +91,9 @@ original runtime after a materially different, evidence-backed navigation route 
 
 **Consumer search limit:** a source-tree search for `mbr_0x403` found writes in StartLesson and
 ProcessFrame but no additional named-field reads in the available C source. This does not exclude
-unnamed or aliased accesses and did not map internal result codes to persisted lesson grades; the
-bounded search is recorded in `evidence/an2/ds_b8_original_score_static_trace_20261227.md`.
+unnamed or aliased accesses and did not map internal result codes to persisted lesson grades. The
+main loop at `0x336F0` calls ProcessFrame without using its return value. The bounded search is
+recorded in `evidence/an2/ds_b8_original_score_static_trace_20261227.md`.
 
 **Correction:** the prior evidence note called this a parse/store/log path; the formatter's
 neighboring config-field writes make that label unsupported. The static trace establishes a

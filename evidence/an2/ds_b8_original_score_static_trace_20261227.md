@@ -40,3 +40,6 @@ A source-tree search for `mbr_0x403` found writes in `M_DrivingSchool_StartLesso
 `M_FinishReplaySession` initializes `field_0x40c` and clears `mbr_0x408`. This search does not
 exclude unnamed/aliased accesses in other generated decompilation, so it is not proof that a
 consumer is absent. The search did not map internal result codes to persisted lesson grades.
+The main game loop (`M_Game_MainGameLoop` at `0x336F0`, source line 103) calls
+`M_DrivingSchool_ProcessFrame` without assigning its return value, so that call site does not
+provide a result-code mapping either.
