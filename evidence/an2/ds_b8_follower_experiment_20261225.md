@@ -776,3 +776,17 @@ Executed the `7e3b84f` follow-up unit:
   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_level3_exact_20261226/`
     and `ds_b8_o13_exact_20261226/`.
 - **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
+
+## Atomic `plat_rename` persistence fix & 2-process reload test (2026-12-26)
+
+- **Fix (`game/drivingschool.c:444`):** replaced `remove(path); rename(tmp, path);` with
+  `plat_rename(tmp, path)` (`MoveFileExW(..., MOVEFILE_REPLACE_EXISTING | MOVEFILE_COPY_ALLOWED)`
+  on Windows in `platforms/pc/src/platform/plat_pc_fs.c:478`; atomic replace on POSIX), eliminating
+  the interruption window where the old `drivingschool.ini` was deleted before rename. Failed
+  close/rename cleans up via `plat_remove(tmp)`.
+- **2-process persistence test:** verified across separate processes (`p1` → `p2`) that `FAIL`
+  neither creates nor downgrades a grade, `PASS` saves & reloads (`27.100s`), slower `PASS`
+  cannot worsen `best_time`, `GOLD` upgrades (`26.100s`), and no `.tmp` file remains.
+- **Note:** in-engine earned `PASS`/`GOLD` runtime capture and original GTR2 scoring/OBSERVE
+  comparisons remain open per `ff15991` (`docs/MISSION.md`).
+- **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
