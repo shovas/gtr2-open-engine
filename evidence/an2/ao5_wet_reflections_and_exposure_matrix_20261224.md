@@ -4,6 +4,26 @@
 
 **Raw captures & logs:** `${TMPDIR:-/tmp}/open-gtr2/evidence/ao5_matrix_20261224/` (port) and `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run26{0,3,4,5}_indrive.png` (original).
 
+## Camera-setting audit (2026-12-27)
+
+- Read the original GTR2 `UserData/Shovas/Shovas.PLR` and the port capture profile at
+  `${TMPDIR:-/tmp}/open-gtr2/game-installs/RF1Vanilla/UserData/Shovas/Shovas.PLR` (read-only).
+  Both use `Starting View="1"` (cockpit). The original profile has no `Vertical FOV Angle`
+  key; the port profile contains `Vertical FOV Angle="9"`. The port's `display_vfov_rule()`
+  clamps values below 34 to 34 with its default PC setting, and 34 selects the vehicle-camera
+  FOV (`game/display.c:167-176`, `game/race_cameras.c:447-450`). Thus neither capture establishes
+  an explicit FOV override; both are expected to use the selected vehicle camera's own FOV.
+- Seat settings are effectively zero in the inspected profiles: original `Seat Adjustment Aft`
+  is `-0.00023256`, original Up is `0`; port Aft and Up are `0`. This tiny longitudinal difference
+  does not explain the visibly different framing by itself. No FOV/seat adjustment is justified
+  from the current screenshots.
+- Next step: confirm both captures use the same Porsche vehicle and selected cockpit camera record,
+  then compare camera-file FOV and eye offsets and align against fixed track landmarks. The original
+  screenshot's metadata names the `GT3 RS`, but the port capture log/car identity should be checked
+  before treating the model and camera as matched. Only after that alignment should corresponding
+  dashboard/wheel regions be measured. Keep exposure at 1.5 and make no lighting/material change
+  from the current unaligned screenshots.
+
 ---
 
 ## 1. Quantitative Multi-Scene Crop Matrix (`1280×1024`)
