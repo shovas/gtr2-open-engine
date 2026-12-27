@@ -975,7 +975,7 @@ void ds_test_follow_input(struct RaceInput *in) {
         int g = phys_gear();
         float lim = phys_rev_limit();
         if (g < 1) in->select_gear = 1;
-        else if (g < 6 && lim > 0.0f && phys_rpm() >= 0.93f * lim) in->select_gear = g + 1;
+        else if (g < 6 && (g > 1 || speed >= 18.0f) && lim > 0.0f && phys_rpm() >= 0.93f * lim) in->select_gear = g + 1;
     } else if (cur->gear > 0 && phys_gear() != cur->gear) {
         in->select_gear = cur->gear;
     }
