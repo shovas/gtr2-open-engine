@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:42:23 -0500
+
+- Followed the P123-to-L1-name mapper into its callers: the routine processes copied strings
+  extracted from structured object fields, then the caller compares the normalized result. The
+  record type and Porsche material linkage remain unresolved.
+
 ## 2026-12-27 06:39:09 -0500
 
 - Corrected the GTR2 `.rdata` VA mapping and traced the code pair that maps P123 to the L1 glass

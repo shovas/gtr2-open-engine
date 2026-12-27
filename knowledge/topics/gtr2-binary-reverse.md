@@ -193,3 +193,10 @@ path calls it, which renderer path wins, or the shader's formula. The absent exa
 the documented §1.3 fallback rule do not prove the original active level. See the AO5 material
 report for the port's runtime selection and comparison boundary. No executable bytes or
 decompiled output were copied.
+
+The mapping routine has a caller at text VA `0x615EA0`: it obtains a string from an object field
+at offset `+4` through `0x5E55E0` (argument `3`), copies it to a stack buffer, passes that buffer
+to `0x5F8BE0`, and then compares the converted string against another name. Other visible calls
+to `0x5F8BE0` occur at `0x615F73` and `0x616014` after string extraction with argument `1`.
+These call sites show the mapping is used in a structured-record string-processing path, but
+they do not identify the record as the Porsche material or prove the renderer's chosen level.

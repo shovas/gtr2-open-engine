@@ -171,5 +171,10 @@ routine. The inspected call-site sequence alone does not establish whether the
 Porsche material path invokes it, which renderer implementation is selected, or
 the shader's pixel formula. The absent exact L2 token and documented fallback
 rule remain suggestive but do not prove the original material's active level.
-No shader alias or formula change is justified in the clean-room port from this
-evidence alone. No executable bytes or decompiled output were copied.
+One caller at text VA `0x615EA0` copies a string returned from a field at object
+offset `+4` into a stack buffer, passes that buffer to the mapping routine at
+`0x5F8BE0`, then compares the converted result to another string. This confirms
+the routine is used by a structured-record string path, but the inspected caller
+does not identify that record as the Porsche material. No shader alias or
+formula change is justified in the clean-room port from this evidence alone. No
+executable bytes or decompiled output were copied.

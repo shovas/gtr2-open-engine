@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-27au (AO5 code maps P123 to the L1 glass name; original material-path use remains unproven.)_
+_Last updated: 2026-12-27av (AO5 maps P123 to the L1 glass name in a structured-record string path; Porsche material use remains unproven.)_
 
 ## Mission (active)
 Produce a **complete, open-source, 64-bit, drop-in replacement engine for GTR2**, based on Open-rFactor, capable of **faithfully running original GTR2 content and reproducing the original game's functionality, simulation behavior, appearance and player experience** — an engine that eventually *replaces* GTR2 as a game and simulator, not one that merely demonstrates its assets can be loaded.
