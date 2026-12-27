@@ -18,6 +18,10 @@
 
 - Traced the Time Trial menu seam: the installed menu's mode-selection gizmo has no explicit port handler, though the shared circuit-continue gizmo is handled. Recorded the UI gap without assigning unverified GTT/session semantics.
 
+## 2026-12-27 16:41:35 -0500
+
+- Tested the existing GMT plaintext helper as a read-only data path: it rejected all 3,576 decompressed Teams GMT members at its version-marker check. Recorded this as a dispatch/path mismatch lead, not a runtime parser failure.
+
 ## 2026-12-27 16:38:50 -0500
 
 - Recorded that a one-off Python transcription of the GMT cipher failed the decoded version-marker check and produced no census; this is a method failure, not evidence against the source decoder.

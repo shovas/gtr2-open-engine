@@ -109,9 +109,15 @@ records accepted by the same predicates as the production parser. Keep game
 archives read-only; do not claim results until that discriminator succeeds.
 A one-off Python transcription of `gmt_crypt_key()` and
 `gmt_crypt_apply_to()` was attempted against the Porsche member, but no decoded
-candidate passed `gmt_version_ok()` at `+0x1D4`. This failure may be in the
-transcription or assumptions about the member and is not evidence that the
-source decoder fails. No decrypted census was produced.
+candidate passed `gmt_version_ok()` at `+0x1D4`. I then compiled the existing
+`game/gmtcrypt.c` helper into a temporary shared library and called
+`gmt_plain_copy()` read-only on all 3,576 Teams GMT members after MAS
+decompression. It returned null for all 3,576, so no member passed its
+version-marker discriminator and no decrypted census was produced. This does
+not show that the runtime GMT parser fails; it shows that this helper/API path
+does not accept these payloads as supplied. The next step is to trace the
+production archive-to-GMT path and determine its actual decryption/format
+dispatch, then re-run only on marker-validated plaintext.
 
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
