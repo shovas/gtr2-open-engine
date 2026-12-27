@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:05:44 -0500
+
+- Compared Imola cockpit frames after matching telemetry CG and heading. The original frame
+  visibly uses cockpit view; its upper windscreen band is opaque black while the port shows sky
+  through the corresponding region. Recorded this as an observed glass/material discriminator,
+  separate from the darker port dashboard. The original runtime camera state is still unlogged.
+
 ## 2026-12-27 05:57:55 -0500
 
 - Corrected `putpose` placement semantics: original telemetry supplies the player's CG, while

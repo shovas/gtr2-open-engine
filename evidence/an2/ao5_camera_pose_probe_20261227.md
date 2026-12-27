@@ -136,6 +136,23 @@ yaw conversion, providing a same-track pose-matched scene view. It does not prov
 which original cockpit camera record was active; remaining cockpit brightness and
 material differences are not yet isolated from camera state.
 
+### Cockpit and windscreen observation (2026-12-27)
+
+The paired original frame visibly includes the cockpit, steering wheel, dash, and
+windscreen. The writable test profile currently records `Starting View=1`; the
+GTR2 camera specification maps 1 to Cockpit. This is consistent with, but is not
+a runtime log of, the view selected during run 300. Both saved pose-pair images
+are 1280×1024. At the matched Imola scene landmarks, the original's upper
+windscreen band is opaque black, while the port frame shows sky through the
+corresponding region. This is a direct observed rendering difference and makes
+windshield alpha/blend or material setup the first AO5 discriminator to inspect.
+The much darker port dashboard is a separate observation; do not attribute it to
+the glass path without a controlled material/light comparison. Original frame
+SHA-256 `034c4ee9afd09a00e1f9671613818198f96299a43f6c8c3720a85c2b62c4b6b1`;
+port frame hash is recorded above. Camera state and subpixel pose remain unlogged
+for the original frame, so this is scene-matched visual evidence rather than a
+pixel-exact camera comparison.
+
 The release cross-build passed after adding the new physics helper to generated
 `physrp_names.h` mappings. Quick CI preflight's other checks passed, but
 `code_quality --check` remains red on the single existing 161-line `load_mesh`
