@@ -80,6 +80,8 @@ static char g_shaders_dir[PATH_CAP];
 static char g_game_dir[PATH_CAP]; /* the game's folder (its working folder: a file name is read from it first) */
 static MasIndex g_core;     /* coreshaders.mas */
 static int g_core_open;
+static const RMat *g_shader_watch_mat;
+static int g_shader_watch_resolved, g_shader_watch_drawn;
 
 const ShDef *shader_def(const char *name) {
     int i;
@@ -1703,6 +1705,19 @@ void shader_resolve(const GmtMaterial *m, RMat *r) {
     r->base_uv = (uint8_t)stage_uv(r, RS_T0);
     if (r->base_uv >= r->uv_sets) r->base_uv = 0;
     resolve_stage_bias(m, r);
+    {
+        const char *watch = getenv("OPEN_GTR2_SHADER_WATCH");
+        if (!g_shader_watch_resolved && watch && watch[0] && strcasecmp(watch, m->name) == 0) {
+            char line[320];
+            int t0 = r->stage[RS_T0];
+            snprintf(line, sizeof(line), "shaderwatch resolved: material=%s requested=%d drawn=%d prog=%d t0=%d texture=%s blend=%d/%d",
+                     m->name, m->level, r->level, r->prog, t0,
+                     t0 >= 0 && t0 < m->stage_count ? m->stages[t0].texture : "none", r->src, r->dst);
+            shaders_log(line);
+            g_shader_watch_mat = r;
+            g_shader_watch_resolved = 1;
+        }
+    }
     /* Every material may receive a headlight's projection (spec_phares 6.4): its layout's program is made now. */
     shader_proj_ready(r);
     material_prepare(r);
@@ -2193,6 +2208,13 @@ int shader_bind_lit(const RMat *r, const unsigned tex[RS_COUNT], const float tin
     if (prog < 0 || prog >= g_prog_count || !g_progs[prog].ok) {
         shader_unbind();
         return 0;
+    }
+    if (r == g_shader_watch_mat && !g_shader_watch_drawn) {
+        char line[192];
+        snprintf(line, sizeof(line), "shaderwatch draw: prog=%d level=%d t0=%d blend=%d/%d test=%d",
+                 prog, r->level, r->stage[RS_T0], r->src, r->dst, r->test);
+        shaders_log(line);
+        g_shader_watch_drawn = 1;
     }
     /* The scene's omni lights (spec_eclairage 3, 4): the material's program with them, and its object's list. */
     if (lit) prog = r->prog_omni;

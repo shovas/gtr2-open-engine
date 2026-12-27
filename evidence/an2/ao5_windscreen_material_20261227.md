@@ -101,3 +101,24 @@ sky visible) is therefore still unexplained. Next trace the actual cockpit draw'
 resolved material/level and alpha at runtime, then compare original shader-level
 selection if it can be observed. Do not regroup the ten GMT records or change
 alpha semantics based on the census alone.
+
+### Runtime resolved-material probe (2026-12-27)
+
+Added an opt-in `OPEN_GTR2_SHADER_WATCH=WC_TEAM_WINDOWS_GL_A8` trace in
+`shader_resolve()`, plus a one-shot pointer-identity check in `shader_bind_lit()`.
+The release build linked, and a one-car Imola Wine run passed with no player
+crash or non-finite pose. Its shader log reported:
+
+```text
+shaderwatch resolved: material=WC_TEAM_WINDOWS_GL_A8 requested=0 drawn=0 prog=0 t0=0 texture=PORSCHE_996GT3RS_WINDOWS.TGA blend=5/6
+```
+
+This confirms the material resolves at L0 to stage 0 with the expected base
+texture and alpha blend during the run. The draw hook did not emit: the bind call
+receives a different `RMat` address, so pointer equality cannot establish whether
+the window geometry was drawn. This is a diagnostic limitation, not evidence the
+material was unused. The run's `track` summary reported 588 materials, 542
+textures, 12 programs, and zero program failures. Next match a stable resolved
+signature (including program, level, stage, and blend) in the bind path, gated by
+car draw state, and capture once more; avoid changing material semantics until
+the actual draw is identified.

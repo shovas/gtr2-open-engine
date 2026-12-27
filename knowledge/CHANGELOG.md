@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:12:59 -0500
+
+- Added an opt-in shader watch and verified a one-car Imola Wine run. Porsche glass resolves to
+  L0/stage 0, the expected windows texture, and blend 5/6. The bind hook's pointer identity did
+  not match the resolved `RMat`, so actual draw use is not established; follow up with a stable
+  signature before renderer changes.
+
 ## 2026-12-27 06:07:13 -0500
 
 - Traced Porsche style-1 `WC_TEAM_WINDOWS_GL_A8` in the port: L0 binds stage-0's alpha-bearing
