@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-26 22:52:13 -0500
+
+- Recorded the new B8 evidence: direct O11 `DisableObserve` refusal with ATTEMPT/TRAIN
+  availability, a 3/3 per-kind impact accumulator check, and a live Brno track-wall FAIL at
+  3932 N s against the 3500 N s threshold. Added separate report outcomes for disabled-OBSERVE
+  refusal and track-impact failure. Kept original collision semantics, other live collision kinds,
+  earned PASS/GOLD, and the complete player journey open (`docs/MISSION.md`,
+  `knowledge/topics/gtr2-driving-school.md`, `knowledge/INDEX.md`, `progress/ledger.json`).
+
 ## 2026-12-26 22:13:14 -0500
 
 - Added goal-oriented report areas for startup, content, workflows, modes, simulation, player

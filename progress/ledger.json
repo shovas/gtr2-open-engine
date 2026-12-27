@@ -559,6 +559,30 @@
       "note": "Deterministic 5/5 boundary matrix passes; original threshold and GhostRelativeTime final-score semantics remain unconfirmed."
     },
     {
+      "id": "scenario-ds-observe-disabled",
+      "area_id": "game-modes",
+      "label": "Refuse OBSERVE for a lesson with DisableObserve enabled",
+      "stage": "port_verified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ds_b8_follower_experiment_20261225.md"
+      ],
+      "note": "O11 direct OBSERVE start is refused; ATTEMPT and TRAIN still launch. Original menu flow and OBSERVE parity remain unverified."
+    },
+    {
+      "id": "scenario-ds-track-impact",
+      "area_id": "game-modes",
+      "label": "Fail ATTEMPT after an over-limit track impact",
+      "stage": "port_verified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ds_b8_follower_experiment_20261225.md"
+      ],
+      "note": "A live Brno wall hit recorded PHYS_REC_TRACK=3932 N s and failed the 3500 N s threshold; original contact-kind semantics and object/immovable/car probes remain open."
+    },
+    {
       "id": "scenario-ds-persistence",
       "area_id": "game-modes",
       "label": "Earn and show a saved Driving School grade after restart",
