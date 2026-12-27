@@ -917,7 +917,31 @@ Executed the `7e3b84f` follow-up unit:
      still need one earned `GOLD` run (`<13.93s`) and post-`GOLD` retention verification.
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_b1_l2_timefail/` and
      `ds_b8_a1_l1_gold/`.
-8. **Still open:**
+8. **Original GTR2 screenshot ground truth & canonical `TECHNIQUE TOTALS` wiring (`415ee40`, 2026-12-27):**
+   - **Original GTR2 pixel verification** (`ds_b8_original_ui/school_page2.png` and
+     `brno_challenges.png`):
+     - `Pass: Reach the goal no more than 1 second behind the instructor` and
+       `Gold Gear: Beat the instructor to the goal line` — matches `ds_classify_attempt()`.
+     - `CAREER TOTALS` (`school_page2.png`): `Challenges Completed: 0 of 142` and Gold Gear `0`
+       across all 20 categories.
+     - `TECHNIQUE TOTALS` (`brno_challenges.png`): `Challenges Completed: 0 / 7`
+       (`APP_TEXT_TECHNIQUEPASS`) and Gold Gear `0` (`APP_TEXT_TECHNIQUEGOLD`) for the **selected
+       category**.
+   - **Canonical implementation (`415ee40`):** added `ds_category_totals(index, &p, &g, &n)`
+     (`game/drivingschool.h`/`.c`) derived live from `ds_best_grade()` (zero separate mutable
+     counters); wired `APP_TEXT_TECHNIQUEPASS` and `APP_TEXT_TECHNIQUEGOLD` in
+     `game/apps.c` / `game/apps_draw.c`.
+   - **Visual verification (`ds_b8_totals_ui_415ee40`, pre-seeded UI fixture — NOT player-earned):**
+     with `A1_Level 1=GOLD (13.50s)`, `A1_Level 2=PASS (14.50s)`, and
+     `Brno T41Sector 1=GOLD (25.88s)`, `monitor_school_totals.png` displays:
+     - **`[G 13.50s] Basics - Acceleration - A1_Level 1`** and
+       **`[P 14.50s] Basics - Acceleration - A1_Level 2`**
+     - **`Challenges Completed: 2 / 7`** (correctly excludes Brno)
+     - **Gold Gear: `1`** (correctly excludes `A1_Level 2` PASS and Brno GOLD)
+     - **`Status: GOLD`** / **`Best Time: 13.50s`** in the detail pane.
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_totals_ui_415ee40/`.
+   - **CI:** `code_quality --check` passed (`long_functions: 0`).
+9. **Still open:**
    - Separate live `PHYS_REC_OBJECT`, `PHYS_REC_IMMOVABLE`, and `PHYS_REC_CAR` runtime probes in
      Wine (only `PHYS_REC_TRACK` triggered in the Brno wall-hit test).
    - In-engine earned `PASS`/`GOLD` runtime verdict and fresh-game-process lesson-list `[G]`/`[P]`
