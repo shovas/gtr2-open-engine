@@ -126,6 +126,13 @@ unresolved; the next discriminator is the exact extracted bytes and parse
 result for one known successfully loaded packed GMT, not another guessed
 decrypt transcription.
 
+The writable test install's `PORSCHE_996GT3RS_CPIT.GTR` is byte-identical to
+the owned read-only source archive (SHA-256
+`781e4c03872f18409b799e2c9a11de13017d09799577682a5af090f29205db09`). This
+rules out an install-copy content difference for this archive, but does not
+resolve why the helper rejects the member or independently capture the
+production parser's result.
+
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
 range 0/1. `shaders_init()` searched loose `*.GFX` and `coreshaders.mas` under
