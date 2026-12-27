@@ -557,6 +557,33 @@ int track_scn_instance_pose(const char *name, float pos[3], int *collidable) {
     return 0;
 }
 
+void track_scn_instance_bounds_set(const char *name, const float lo[3], const float hi[3]) {
+    int i;
+    if (!name || !lo || !hi) return;
+    for (i = 0; i < g_sinst_n; i++) {
+        ScnInst *si = &g_sinst[i];
+        if (strcasecmp(si->name, name) != 0) continue;
+        memcpy(si->probe_lo, lo, sizeof(si->probe_lo));
+        memcpy(si->probe_hi, hi, sizeof(si->probe_hi));
+        si->probe_bounds = 1;
+        return;
+    }
+}
+
+int track_scn_instance_bounds(const char *name, float lo[3], float hi[3], int *collidable) {
+    int i;
+    if (!name || !lo || !hi) return 0;
+    for (i = 0; i < g_sinst_n; i++) {
+        const ScnInst *si = &g_sinst[i];
+        if (strcasecmp(si->name, name) != 0 || !si->probe_bounds || si->dropped) continue;
+        memcpy(lo, si->probe_lo, sizeof(si->probe_lo));
+        memcpy(hi, si->probe_hi, sizeof(si->probe_hi));
+        if (collidable) *collidable = si->coll_bit && !si->moveable && !si->trigger;
+        return 1;
+    }
+    return 0;
+}
+
 /* ---- The water map's meshes of the instances Track Detail leaves out ----
    ~Rain Shelter's roofs and ~Sun Drying's shade read every instance of the scene, whatever Track Detail (its VisGroups
    mask): the water on the track, and so the grip, never depends on a graphics setting. An instance the setting leaves

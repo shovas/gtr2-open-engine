@@ -961,6 +961,32 @@ static int load_mesh(MeshReq *reqs, int i, GmtMesh *mesh, int coll_refuse, uint6
             sv_req_result(i, parsed ? SVS_LOADED : empty ? SVS_EMPTY : SVS_UNREAD, parsed ? mesh : 0);
         }
         if (parsed) {
+            if (strcmp(reqs[i].name, "Barrier01") == 0 && mesh->prim_count > 0) {
+                float lo[3] = {3.4028235e38f, 3.4028235e38f, 3.4028235e38f};
+                float hi[3] = {-3.4028235e38f, -3.4028235e38f, -3.4028235e38f};
+                int pi, vi, vertices = 0;
+                for (pi = 0; pi < mesh->prim_count; pi++) {
+                    const GmtPrim *prim = &mesh->prims[pi];
+                    for (vi = 0; vi < prim->vcount; vi++) {
+                        const float *v = prim->verts + vi * 8;
+                        float p[3];
+                        int c, k;
+                        for (c = 0; c < 3; c++) {
+                            p[c] = v[0] * (reqs[i].posed ? reqs[i].pose[c] : (c == 0)) +
+                                   v[1] * (reqs[i].posed ? reqs[i].pose[3 + c] : (c == 1)) +
+                                   v[2] * (reqs[i].posed ? reqs[i].pose[6 + c] : (c == 2)) +
+                                   (reqs[i].posed ? reqs[i].pose[9 + c] : 0.0f);
+                            if (p[c] < lo[c]) lo[c] = p[c];
+                            if (p[c] > hi[c]) hi[c] = p[c];
+                        }
+                        vertices++;
+                    }
+                }
+                if (vertices > 0) {
+                    track_scn_instance_bounds_set(reqs[i].name, lo, hi);
+                    gmt_survey_instance_bounds(reqs[i].name, reqs[i].file, vertices, lo, hi);
+                }
+            }
             /* The scene's one registry of materials by name (spec_materiaux_textures 1): a name read before keeps
                its first definition. */
             if (matreg_mesh(mesh, &g_matreg)) g_track_matreg_taken++;

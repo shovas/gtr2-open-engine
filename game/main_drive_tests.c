@@ -708,13 +708,15 @@ void walldrive_step(RaceInput *in) {
         }
     }
     if (g_immprobe[0] && t == 240) {
-        float pos[3], car_pos[3], rot[9], vel[3];
+        float lo[3], hi[3], pos[3], car_pos[3], rot[9], vel[3];
         int collidable = 0;
-        if (track_scn_instance_pose(g_immprobe, pos, &collidable)) {
+        if (track_scn_instance_bounds(g_immprobe, lo, hi, &collidable)) {
             char line[200];
+            int k;
+            for (k = 0; k < 3; k++) pos[k] = 0.5f * (lo[k] + hi[k]);
             phys_body(car_pos, rot, vel);
             race_test_put(pos, atan2f(-rot[6], -rot[8]));
-            snprintf(line, sizeof(line), "immprobe: placed at %s origin (%.2f %.2f %.2f), collidable=%d",
+            snprintf(line, sizeof(line), "immprobe: placed at %s bounds center (%.2f %.2f %.2f), collidable=%d",
                      g_immprobe, pos[0], pos[1], pos[2], collidable);
             log_line(line);
         } else {

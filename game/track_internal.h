@@ -566,6 +566,8 @@ typedef struct ScnInst {
        (-1) and that place from the object's centre of gravity, so that the place follows the object. */
     float place[3];
     int place_req;
+    float probe_lo[3], probe_hi[3];
+    uint8_t probe_bounds;
     int obj;
     float obj_off[3];
 } ScnInst;

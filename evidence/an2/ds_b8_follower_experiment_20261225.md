@@ -1106,11 +1106,27 @@ Executed the `7e3b84f` follow-up unit:
      collision vertex bounds, neither sample is attributable to Barrier01. The arm is not an
      immovable-contact result. Run:
      `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-immprobe.LldEP0/log.txt`.
-   - Next derive the GMT collision vertex bounds or add a targeted bounds readout; use that
-     measured geometry for placement before interpreting `PHYS_REC_IMMOVABLE`.
-   - Survey-path check: `gmtsurvey` currently writes material and stage records from
-     `gmt_survey_material()`; it does not report mesh vertex bounds. The parsed `GmtMesh` retains
-     primitive vertices, while the track loader has both the instance name and request pose.
-     The narrow next implementation is a Barrier01-only bounds line at that join, leaving the
-     general census output unchanged.
+   - The attempted all-vertex bounds placement and its no-contact result are recorded in
+     section 17; use transformed collision-face geometry before interpreting
+     `PHYS_REC_IMMOVABLE`.
+   - Survey-path check: `gmtsurvey` writes material and stage records from
+     `gmt_survey_material()`; a narrow Barrier01-only bounds line was added at the track-loader
+     join. The resulting bounds are documented in section 17. They include render-mesh vertices
+     and did not produce a contact placement, so the next diagnostic must use the collision
+     triangle list and a face normal.
+17. **Barrier render-mesh AABB placement (2026-12-27; no contact):**
+   - The targeted census reported 439 transformed Barrier01 vertices with bounds
+     `lo=(-118.203,-28.453,329.149)`, `hi=(306.421,-24.952,410.526)`. The bounds were computed
+     from all primitive vertices after applying the scene request pose, not from a selected
+     collision face.
+   - The runtime probe placed the player at the AABB center `(94.11,-26.70,369.84)` and
+     reported `collidable=1`. The wall follower drove through approximately x=92 to x=173
+     while z moved from 370 to 357; all latest-impact samples from game t=4.00 through 8.75 s
+     remained `0 N s kind=0`. The run exited with rc=0. Raw log:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-immprobe-bounds.e96gHe/stdout.txt`.
+   - This is a failed contact placement, not evidence that Barrier01 is absent from collision
+     or that its runtime kind is not immovable. The render-mesh AABB is too broad to identify a
+     physical surface and normal. The loader's authoritative collision list is `GmtMesh.tris`
+     consumed by `tri_append_mesh`; next derive transformed face candidates from that list and
+     approach a vertical face centroid from its normal side. No kind-4 result is claimed.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
