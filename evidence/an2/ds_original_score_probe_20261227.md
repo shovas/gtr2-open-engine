@@ -55,6 +55,18 @@ control semantics. The next attempt should inspect the original control mapping
 and test a known clickable button/transition with a screenshot after each input;
 do not proceed into lesson scoring until the page transition is visibly proven.
 
+### Menu-definition target cross-check (2026-12-27)
+
+Read-only inspection of the owned `UIData/gtr2ui.mnu` shows the exact main-menu
+item is `APP_BUTTON_GAMEMODESELECT_DRIVINGSCHOOL`, at `(50,270)` with size
+`340x30` in the 800x600 menu, with `Actions="Release"` and
+`Do_Page="DRIVERSTANDING_SCHOOL"`. The recorded Win32 click `(360,485)` in the
+1280x1024 client scales to approximately `(225,284)`, inside that button. Thus
+the failed activation was not a coordinate miss: the app button received focus,
+but its release did not produce the documented page transition. Do not repeat
+the same route with adjusted coordinates; a new attempt needs a different
+event-delivery or UI-navigation mechanism and a visible transition check.
+
 ## Third input-activation path: Win32 `SendInput` hardware scancode (2026-12-27)
 
 - The corrected launcher again reached a main menu, verified by both OCR markers

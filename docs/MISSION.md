@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-27bb (AO5 stock install has no loose shader source; original L1 alpha behavior remains unknown.)_
+_Last updated: 2026-12-27bc (DS row click was inside the defined button; activation remains unresolved and should not be retried by coordinate changes.)_
 
 ## Mission (active)
 Produce a **complete, open-source, 64-bit, drop-in replacement engine for GTR2**, based on Open-rFactor, capable of **faithfully running original GTR2 content and reproducing the original game's functionality, simulation behavior, appearance and player experience** — an engine that eventually *replaces* GTR2 as a game and simulator, not one that merely demonstrates its assets can be loaded.
@@ -13,7 +13,7 @@ This file is the **source of truth** for mission scope, acceptance criteria, rat
 
 For report definitions and the read-only command, see [`docs/PROGRESS_REPORTING.md`](PROGRESS_REPORTING.md).
 
-## Mission status and next queue - 2026-12-27bb (AO5 port L0 alpha path explains transparency; original L1 alpha parity remains open)
+## Mission status and next queue - 2026-12-27bc (AO5 port L0 alpha path explains transparency; original L1 alpha parity remains open)
 
 **Start here:** B8 now has earned PASS, time/impact FAIL and non-downgrade paths, plus selected-category totals derived from stored grades. A read-only audit of all 142 matching lesson descriptions found 39 explicit Gold margins (0.2–2 s), while the current classifier awards GOLD for any faster time. Resolve that likely parity gap against original runtime before further follower tuning or treating a Gold outcome as meaningful. Category-total UI fixture passes, but original `GhostRelativeTime`, global career totals, collision/OBSERVE parity, and full player journey remain open. Keep row 13 PART.
 

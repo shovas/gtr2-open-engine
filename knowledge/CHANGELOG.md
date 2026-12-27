@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 07:01:06 -0500
+
+- Cross-checked the failed original Driving School click against `gtr2ui.mnu`: the Win32 client
+  coordinate maps inside the defined button. Coordinate retries are ruled out; activation needs a
+  different event route with a visible page-transition check.
+
 ## 2026-12-27 06:57:09 -0500
 
 - Extended the AO5 shader-definition inventory from the empty Shared directory to the complete
