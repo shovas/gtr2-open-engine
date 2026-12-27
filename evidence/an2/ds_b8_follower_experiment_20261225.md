@@ -1075,4 +1075,7 @@ Executed the `7e3b84f` follow-up unit:
      `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-carprobe-ahead.dJRVWJ/log.txt`.
    - This controlled setup is the replacement for the natural one-opponent discriminator in
      section 13; that earlier negative result remains valid only for its natural setup.
+   - The release cross-build passed after adding the probe (35 steps); the 2 m-ahead refinement
+     rebuilt and linked successfully (21 steps). Runtime logs are in the path above. The
+     first exact-pose run is at `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-carprobe.u33iMr/log.txt`.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
