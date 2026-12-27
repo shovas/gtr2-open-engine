@@ -203,12 +203,30 @@ void ds_set_pick(int index) {
     if (index >= 0 && index < g_entry_count) g_pick = index;
 }
 
-static int ds_contains_ci(const char *hay, const char *needle) {
+static int ds_name_eq_ci(const char *a, const char *b) {
+    while (*a && *b) {
+        int ca = *a == '_' ? ' ' : tolower((unsigned char)*a);
+        int cb = *b == '_' ? ' ' : tolower((unsigned char)*b);
+        if (ca != cb) return 0;
+        a++;
+        b++;
+    }
+    return *a == 0 && *b == 0;
+}
+
+static int ds_contains_norm_ci(const char *hay, const char *needle) {
     size_t nlen = strlen(needle);
     const char *p;
     if (!nlen) return 1;
     for (p = hay; *p; p++) {
-        if (strncasecmp(p, needle, nlen) == 0) return 1;
+        size_t j = 0;
+        while (j < nlen && p[j]) {
+            int ca = p[j] == '_' ? ' ' : tolower((unsigned char)p[j]);
+            int cb = needle[j] == '_' ? ' ' : tolower((unsigned char)needle[j]);
+            if (ca != cb) break;
+            j++;
+        }
+        if (j == nlen) return 1;
     }
     return 0;
 }
@@ -219,10 +237,10 @@ int ds_find_by_name(const char *query) {
     for (i = 0; i < g_entry_count; i++) {
         char stem[96];
         path_stem(g_entries[i].ds_path, stem, sizeof(stem));
-        if (strcasecmp(stem, query) == 0 || strcasecmp(g_entries[i].title, query) == 0) return i;
+        if (ds_name_eq_ci(stem, query) || ds_name_eq_ci(g_entries[i].title, query)) return i;
     }
     for (i = 0; i < g_entry_count; i++) {
-        if (ds_contains_ci(g_entries[i].ds_path, query) || ds_contains_ci(g_entries[i].title, query)) return i;
+        if (ds_contains_norm_ci(g_entries[i].ds_path, query) || ds_contains_norm_ci(g_entries[i].title, query)) return i;
     }
     return -1;
 }
@@ -413,15 +431,22 @@ static void ds_prog_load(void) {
 }
 
 static void ds_prog_save(void) {
-    char path[512];
+    char path[512], tmp[520];
     FILE *f;
     int i;
     ds_prog_path(path, sizeof(path));
-    f = fopen(path, "w");
+    snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+    f = fopen(tmp, "w");
     if (!f) return;
     for (i = 0; i < g_ds_prog_count; i++)
         fprintf(f, "%s=%d,%.3f\n", g_ds_prog[i].title, g_ds_prog[i].grade, g_ds_prog[i].best_time);
-    fclose(f);
+    fflush(f);
+    if (fclose(f) != 0) {
+        remove(tmp);
+        return;
+    }
+    remove(path);
+    rename(tmp, path);
 }
 
 static void ds_prog_record(const char *title, int grade, float elapsed) {
@@ -487,6 +512,13 @@ static void ds_goal_point(const DsLesson *l, float out[3]) {
     out[2] = end_s->pos[2] + end_s->perp[2] * l->goal_x_offset + fz * l->goal_y_offset;
 }
 
+int ds_classify_attempt(float elapsed, float ref_time, float tol) {
+    float diff = elapsed - ref_time;
+    if (diff < 0.0f) return 2;
+    if (tol <= 0.0f || diff <= tol) return 1;
+    return 0;
+}
+
 static void ds_eval_impact(void) {
     float age = -1.0f, imp = 0.0f, pt[3];
     if (g_status.mode != DS_MODE_ATTEMPT || g_lesson.max_track_impulse <= 0.0f) return;
@@ -542,9 +574,9 @@ void ds_eval_step(float dt, const float pos[3], float speed) {
     if (g_status.completed) return;
     if (best >= g_lesson.sample_count - 2 && g_status.dist_to_end < 15.0f) {
         if (g_status.mode == DS_MODE_ATTEMPT) {
-            float diff = g_status.elapsed - end_s->time;
-            int gold = (diff < 0.0f);
-            int pass = gold || (g_lesson.line_time_tol <= 0.0f || diff <= g_lesson.line_time_tol);
+            int grade = ds_classify_attempt(g_status.elapsed, end_s->time, g_lesson.line_time_tol);
+            int gold = (grade == 2);
+            int pass = (grade >= 1);
             g_status.completed = 1;
             g_status.failed = !pass;
             g_status.gold = gold;

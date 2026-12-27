@@ -877,7 +877,16 @@ static void rows_drivingschool(void) {
     n = ds_count();
     for (i = 0; i < n; i++) {
         const DsEntry *e = ds_entry(i);
-        Row *row = e ? push_row(e->title, ROW_LEAF, 0, i) : 0;
+        char label[160];
+        Row *row = 0;
+        if (e) {
+            int g = ds_best_grade(i);
+            float bt = ds_best_time(i);
+            if (g == 2) snprintf(label, sizeof(label), "[G %.2fs] %s", bt, e->title);
+            else if (g == 1) snprintf(label, sizeof(label), "[P %.2fs] %s", bt, e->title);
+            else str_copy(label, sizeof(label), e->title);
+            row = push_row(label, ROW_LEAF, 0, i);
+        }
         if (row) row->selected = (char)(i == ds_pick());
     }
 }
