@@ -28,7 +28,9 @@
   loader falls back to `default.cam`. The port's `GameData/Vehicles/default.cam` cockpit record
   uses `Fov=(75.0, 72.5)` (vertical 72.5 degrees), `PositionOffset=(0,0,-0.01)`, and
   `OrientationOffset=(-0.03,0,0)`. No loose GTR2 `default.cam` was found in the inspected
-  read-only install tree; the original resolver may obtain it from packaged content, so its
+  read-only install tree. GTR2 car `.car` resources and cockpit assets are present as `.GTR`
+  archives, while the only loose `.cam` files found in the GTR2 tree are track camera files. The
+  original resolver may therefore obtain `default.cam` through the archive/resource layer; its
   effective record remains unknown. Next locate the original packaged default-camera resource or
   capture an explicit original camera diagnostic, then compare eye/FOV against the port record.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
