@@ -18,9 +18,13 @@
 
 - Traced the Time Trial menu seam: the installed menu's mode-selection gizmo has no explicit port handler, though the shared circuit-continue gizmo is handled. Recorded the UI gap without assigning unverified GTT/session semantics.
 
+## 2026-12-27 16:36:56 -0500
+
+- Corrected two AO5 census claims after discovering that the archived GMT payloads were still encrypted after MAS decompression. Withdrew the false 24- and 134-partition counts and recorded the required clean-room decryption step.
+
 ## 2026-12-27 16:34:20 -0500
 
-- Extended the AO5 stage-range census across owned GTR2 Teams archives: 134 complete candidate partitions among 564 materials with resolved boundaries in 26 archives; 3,012 GMT members remain unresolved, so the result is a lower bound rather than a universal layout claim.
+- **Withdrawn:** the reported 134-partition Teams census treated encrypted GMT bytes as records. The later 16:36 correction supersedes this result.
 
 ## 2026-12-27 16:32:00 -0500
 
@@ -28,7 +32,7 @@
 
 ## 2026-12-27 16:31:24 -0500
 
-- Extended the AO5 level-range evidence within one owned Porsche CPIT archive: 24 materials across cockpit and steering-wheel GMTs form complete candidate partitions; three members were excluded for unresolved boundaries. Cross-car and runtime claims remain open.
+- **Withdrawn:** the reported 24-material Porsche census treated encrypted GMT bytes as records. The documented eight cockpit-chassis samples remain the valid range evidence.
 
 ## 2026-12-27 16:28:27 -0500
 

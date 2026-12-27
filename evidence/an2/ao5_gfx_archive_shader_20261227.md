@@ -89,57 +89,24 @@ appeared in 8 materials across the three style-1/2/3 cockpit GMTs (3/5, 2/4,
 and 3/5 materials respectively); this supports the offset interpretation for
 these samples, not a claim that every GTR2 2.10 material follows it.
 
-## Wider Porsche archive census (2026-12-27)
+## Rejected broad-census attempt (2026-12-27)
 
-A read-only Python census then parsed the containing `PORSCHE_996GT3RS_CPIT.GTR`
-as GMOTORMAS10 type 0 (count at `+16`, 0x100-byte directory at `+24`, data
-area after the directory). An initial attempt treated it as a classic MAS and
-read an invalid member count; the header check corrected the method before any
-results were used. The census mirrored `gmt2_walk_starts()` material sizing
-and `gmt2_stage_looks()` record guards, then counted only range triples that
-start at zero, are contiguous, and end at the parsed stage count.
+The first wider Porsche/Teams census results in this session are invalid and
+must not be used: although the MAS members were inflated, the GMT payloads were
+still encrypted. A follow-up header read of the owned Porsche cockpit GMT
+showed ciphertext at offset `+0x08`, whereas `game/gmt.c` requires
+`GMOTOR_GMT_2.10` there after decrypting the 16-byte prefix. The earlier counts
+(24 Porsche partitions and 134 partitions across 26 Teams archives) were
+therefore produced by interpreting ciphertext as GMT records. They are
+withdrawn; the saved outputs and mission/knowledge references to those counts
+must be removed. The valid eight-material Porsche result above came from the
+prior documented decryption-aware investigation and is unchanged.
 
-| GMT member | Declared materials | Walked boundaries | Complete candidate partitions |
-|---|---:|---:|---:|
-| `...COCKPIT_CHASSIS_STYLE1.GMT` | 5 | 5 | 3 |
-| `...COCKPIT_CHASSIS_STYLE2.GMT` | 4 | 4 | 2 |
-| `...COCKPIT_CHASSIS_STYLE3.GMT` | 5 | 5 | 3 |
-| `...COCKPIT_STYLE1.GMT` | 10 | 10 | 7 |
-| `...COCKPIT_STYLE2.GMT` | 10 | 10 | 7 |
-| `...STEERINGWHEEL_A.GMT` | 2 | 2 | 2 |
-
-Three other members (`MOTEC_ADL2`, `RAINSCREEN`, `SCREENDIRT`) did not yield
-reliable boundaries under this bounded walk and are excluded. The 16 additional
-complete partitions outside the three chassis files extend the pattern within
-this one Porsche archive; they do not validate the offsets across other cars,
-mods, or all material layouts. This was a read-only file census, not a runtime
-test or independent parser validation.
-
-## Owned Teams cross-car scan (2026-12-27)
-
-Extended the same read-only census to `../isimotor/GTR2Steam/GameData/Teams`:
-537 `.GTR`/`.MAS` archives (424 MiB on disk), with 3,576 `.GMT` members. The
-scan dispatched `GMOTORMAS10` members using the type-0 layout and other members
-using the classic MAS fields, inflated only compressed GMT members, then used
-the source material-walk formula, material-header predicate, stage-record
-predicate, and 16-stage ceiling before counting a partition. A result counted
-only when all three candidate ranges were nonempty, contiguous, began at zero,
-and ended at the parser's accepted stage count.
-
-| Scan result | Count |
-|---|---:|
-| Materials inside GMTs with complete material walks | 564 |
-| Complete candidate range partitions | 134 materials |
-| Archive files containing at least one such partition | 26 |
-| GMT members with unresolved material boundaries under the strict walk | 3,012 |
-| Failed reads or inflations | 0 |
-
-The 134 positives across 26 archives provide cross-car support for the guarded
-range interpretation, beyond the Porsche cockpit samples. This is a lower-bound
-static census: 3,012 members were not interpreted, the scan did not independently
-validate the source parser, and it did not check runtime level selection or
-texture binding. Do not remove the parser guard or claim all GTR2 materials use
-these offsets from this result alone.
+Next route: reuse the existing clean-room `gmtcrypt` implementation or an
+already-supported owned-file loader to decrypt each GMT before applying the
+material walk. Validate the decoded version marker first, then count only
+records accepted by the same predicates as the production parser. Keep game
+archives read-only; do not claim results until that discriminator succeeds.
 
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
