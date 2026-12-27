@@ -1,3 +1,7 @@
+## 2026-12-27 15:38:24 -0500
+
+- Corrected the active HUD capability row: Mode-2 and its three-position visible-capture check were already implemented and evidenced; only native STEX/UIAssets runtime loading remains open.
+
 ## 2026-12-27 15:07:42 -0500
 
 - Searched 703 installed GTR2 PLR/INI/TXT/CFG files for the exact B2 start-time names; no matches, closing the straightforward text/profile lead without changing profiles.
