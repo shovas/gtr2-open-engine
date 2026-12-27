@@ -966,4 +966,12 @@ Executed the `7e3b84f` follow-up unit:
      parity under AL1.
    - `SuggestedStats` and `MaxGhostCollisionImpulse` behavioral consumers (deferred until
      original semantics/ghost contact source are established).
+
+   **Object-probe qualification:** the earlier `ds_b8_brno_conehit_621b549` run is not a live
+   `PHYS_REC_OBJECT` observation. Its log records `conehit: object -1 set down 25 m ahead at
+   0.3 km/h`; no cone was created and no object collision occurred. The same run's DS verdict
+   was the already-established track hit (`kind=3`, `trk=3922`, `obj=0`, `imm=0`, `car=0`).
+   Do not count the conehit test word as object-kind coverage. A future probe needs to prove
+   successful object creation and a nonzero object-kind accumulator before judging the lesson
+   threshold behavior. Raw run: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_brno_conehit_621b549/log.txt`.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.
