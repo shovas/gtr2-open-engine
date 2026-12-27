@@ -474,6 +474,7 @@ static void autotest_read_drive_test_words(const char *text) {
         if (t) sscanf(t + 6, "%d,%f", &g_putwp, &g_putwp_t);
     }
     g_conehit = autotest_has_token(text, "conehit");
+    g_carprobe = autotest_has_token(text, "carprobe");
     {
         const char *t = strstr(text, "conehitdist=");
         if (t) {

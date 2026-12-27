@@ -1059,4 +1059,20 @@ Executed the `7e3b84f` follow-up unit:
    - The `walldrive` straight-ahead arm does not create a controlled player/AI encounter. Next
      car probe needs a controlled overlap or another measured contact setup; the existing
      `aihit` word strikes AI 0, not the player's car, so it is not sufficient by itself.
+14. **Controlled player/AI contact probe (2026-12-27):**
+   - Added test-only `carprobe` (used with `walldrive` and at least one opponent). At t=4 s it
+     reads AI 0's live pose, puts the player 2 m ahead along AI 0's heading, and logs the
+     player's latest impact kind without consuming per-kind accumulators.
+   - The first exact-pose attempt produced only `PHYS_REC_TRACK` (peak latest sample 1890 N s).
+     The player was stationary at the AI pose while AI 0 was moving at 31.07 m/s, so exact
+     overlap was too brief to establish a car contact.
+   - The 2 m-ahead refinement produced kind 1 (`PHYS_REC_CAR`) at t=4.25 s with a signed latest
+     impulse of -909 N s, then -111 N s at t=4.50 s. Later samples changed to kind 3
+     (`PHYS_REC_TRACK`). These signed latest-impact values are not the per-kind positive peak
+     accumulator used by the lesson evaluator. The probe establishes live car-kind
+     classification only; it does not test lesson threshold exclusion or mixed-contact
+     retention. Run:
+     `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds-carprobe-ahead.dJRVWJ/log.txt`.
+   - This controlled setup is the replacement for the natural one-opponent discriminator in
+     section 13; that earlier negative result remains valid only for its natural setup.
 5. **CI:** `./scripts/ci_preflight.sh --mode quick` passed all 7 checks.

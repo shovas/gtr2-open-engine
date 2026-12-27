@@ -435,6 +435,9 @@ void gearlog_frame(const ControlState *cs, int steps_before) {
    "serial" and "parallel" get the same commands), until it meets whatever lies ahead; its speed and place go to the
    log every half second. */
 int g_walldrive;
+/* Test word "carprobe" (with walldrive and an opponent): put the player 2 m ahead of AI 0 at t=4 s, then log the
+   player's latest impact kind for 8 s without consuming its per-kind accumulators. */
+int g_carprobe;
 /* Test word "wallthrottle=F" (with walldrive, the soft pieces' tests): the throttle held at F instead of 1 (a car that
    spins its wheels away at full throttle, as the F1 2000 in first gear). */
 float g_wallthrottle = 1.0f;
@@ -689,6 +692,28 @@ void walldrive_step(RaceInput *in) {
     int t;
     if (!g_walldrive || !race_driving() || !race_green()) return;
     t = frame++;
+    if (g_carprobe && t == 240) {
+        float pos[3], rot[9], vel[3];
+        if (ai_rival(0, pos, rot, vel)) {
+            char line[200];
+            pos[0] -= rot[6] * 2.0f;
+            pos[2] -= rot[8] * 2.0f;
+            race_test_put(pos, atan2f(-rot[6], -rot[8]));
+            snprintf(line, sizeof(line), "carprobe: player placed 2 m ahead of AI 0 (%.2f %.2f %.2f), AI speed %.2f m/s",
+                     pos[0], pos[1], pos[2], sqrtf(vel[0] * vel[0] + vel[1] * vel[1] + vel[2] * vel[2]));
+            log_line(line);
+        } else {
+            log_line("carprobe: AI 0 has no live pose at t=4.0 s");
+        }
+    }
+    if (g_carprobe && t >= 240 && t <= 720 && t % 15 == 0) {
+        float age, impulse, pt[3];
+        char line[200];
+        phys_last_impact(&age, &impulse, pt);
+        snprintf(line, sizeof(line), "carprobe: t %.2f s player impact %.0f N s kind=%d age=%.2f s",
+                 t / 60.0f, impulse, phys_last_impact_kind(), age);
+        log_line(line);
+    }
     conehit_step(t);
     partlog_step(t);
     in->forced = 1;
