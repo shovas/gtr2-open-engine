@@ -1,3 +1,7 @@
+## 2026-12-27 18:24:34 -0500
+
+- Recorded the GTR2 DirectInput initializer caller context: it invokes the known keyboard helper and the known joystick helper for stored devices, adding no separate mouse-device evidence. This does not establish the menu mouse-state source.
+
 ## 2026-12-27 18:22:28 -0500
 
 - Added a full imported-API census for GTR2 mouse/input acquisition to the B8 reverse-engineering topic. It found no direct raw-input, cursor-read, or DirectInput polling imports; dynamic/COM/internal routes remain possible, so the result does not authorize another menu input probe.

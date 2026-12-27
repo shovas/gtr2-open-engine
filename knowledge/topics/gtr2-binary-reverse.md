@@ -523,3 +523,9 @@ new negative import evidence, not proof against dynamically resolved APIs, COM/v
 internal polling. It did not identify a new input target or authorize another probe. The next
 useful discriminator remains a call-path trace from the menu/input-manager frame read to its
 actual source.
+
+**Caller-context follow-up:** the initializer around `0x469104` calls `DirectInput8Create`, then
+calls the previously identified keyboard setup helper at `0x461110` and the previously identified
+joystick helper at `0x4617C0` for its three stored device objects. This caller view adds no separate
+mouse-device setup and does not change the bounded conclusion above; internal or indirect acquisition
+remains possible.
