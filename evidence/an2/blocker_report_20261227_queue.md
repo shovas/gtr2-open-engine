@@ -24,6 +24,19 @@ is not complete; the following decisions remain open and require new evidence.
    previously tried input variants must not be repeated. Resume when a concrete
    acquisition path or materially different event-recipient hypothesis is
    established.
+4. **Time Trial journey — identified, not yet safely bounded for implementation.** A
+   source-level check confirms `race_internal.h` defines only eight session kinds
+   (`SES_TEST` through `SES_RACE`); session-name storage is also fixed at eight
+   entries, and race classification/result/career paths branch directly on those
+   kinds. `replay_hotlap()` and `replay_end()` provide existing hotlap persistence,
+   but this alone does not establish the original Time Trial's reset, ghost,
+   timing, or result contract. The mission's intended next work is a distinct
+   session kind plus a player-facing journey. Before changing enums or result
+   behavior, inspect the local GTR2 menu/spec/session behavior and map every
+   kind-indexed consumer; then implement a minimal journey with defined ghost
+   and best-lap semantics. Runtime journey evidence remains necessary to claim
+   support. This source scan found no isolated one-file change that would be
+   safe to call Time Trial support.
 
 These are bounded evidence blockers, not native-Windows requirements or
 renderer/scoring defects. No original game files were modified. Completed
@@ -34,7 +47,9 @@ report.
 ## Planner action
 
 Choose the next work unit after one of the stated resume conditions becomes
-available, or assign a different dependency-free M1–M7 task. The latest B2
+available, or assign a different dependency-free M1–M7 task. The Time Trial
+source scan above adds a concrete inventory-first route for that alternative;
+it does not close the capability. The latest B2
 readback candidate was checked against `game/rf_shared.h`; it contains elapsed
 session time and temperatures but no track time-of-day, so it does not remove
 the runtime/key-dataflow prerequisite. Keep the mission

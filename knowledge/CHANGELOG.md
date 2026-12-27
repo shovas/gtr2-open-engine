@@ -1,3 +1,7 @@
+## 2026-12-27 16:12:00 -0500
+
+- Mapped the open Time Trial extension at source level: session kinds and name storage are fixed at eight, and result/career consumers branch on them; existing hotlap persistence does not establish Time Trial semantics. Added an inventory-first implementation route to the queue blocker report.
+
 ## 2026-12-27 16:02:00 -0500
 
 - Re-reviewed AO5 alpha diagnostic source: exact-name opt-in and distinct cache key are explicit; output is post shader/fog/tint/alpha-test and remains a pre-blend, runtime-unverified view. Updated mission resume steps to avoid repeating the completed build/source review.
