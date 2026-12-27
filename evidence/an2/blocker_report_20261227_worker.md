@@ -77,3 +77,12 @@ does not justify another PLR edit. No other dependency-free item in the current 
 has a concrete next experiment that avoids these dependencies or repeats a ruled-out route. This is a
 scoped workstream blocker, not mission completion; resume when new evidence identifies an
 activation or start-time contract discriminator, or the Planner changes the queue.
+
+## AO4 artifact recheck
+
+The retained run 443 README confirms the attempted input was exactly
+`[Race Conditions] QUICK RaceStartingTime="600"`, with a pre-run profile hash; after the run the
+game-saved profile had no `RaceStartingTime` key. The measured time/temperature outcome does not
+establish whether the game read the setting before its startup save. This verifies the earlier
+report's account but adds no discriminator. Do not repeat this PLR edit; the reader/serialization
+contract remains unresolved.
