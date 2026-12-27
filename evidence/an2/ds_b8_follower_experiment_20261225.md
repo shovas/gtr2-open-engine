@@ -902,7 +902,22 @@ Executed the `7e3b84f` follow-up unit:
      `PHYS_REC_TRACK` impact fail proof.
    - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_a1_l7_gold_try/`,
      `ds_b8_b1_l1_m3/`, and `ds_b8_b1_l1_m3_fail_after_pass/`.
-7. **Still open:**
+7. **Time-based `FAIL` (`B1_Level_2`) & `A1_Level_1` 1st-gear launch hold (2026-12-27):**
+   - **Time-based `FAIL` (`ds_b8_b1_l2_timefail`, `3Magny`, `tol=1.00s`, `ENGINE_RC=0`):**
+     `ds: verdict FAIL (19.27s vs 17.78s, tol 1.00s) 'Basics - Braking - B1_Level 2'`,
+     no `drivingschool.ini` written (clean contrast with `B1_Level_1`'s `19.27s` `PASS` at
+     `tol=2.00s`; distinct from impact `FAIL`).
+   - **1st-gear launch hold in test-only `dsfollow=3` (`game/drivingschool.c`):**
+     in `ds_b8_a1_earn_seq_step1`, wheelspin/clutch spike right after `in->select_gear = 1`
+     triggered an immediate `1→2` upshift (`speed=8.98 m/s`, `gear=2`, `rpm=2120` at `t=2.02s`).
+     Adding `g > 1 || speed >= 18.0f` before upshifting dropped `A1_Level_1`
+     (`ds_b8_a1_l1_gold`, `ENGINE_RC=0`) from **`14.83s → 14.03s vs 13.93s`** (**`-0.80 s`**,
+     **`+0.10 s`** from `GOLD`; wrote `Basics - Acceleration - A1_Level 1=1,14.033`).
+   - Note: `t=2.02s` showed `thr=0.96` (slight lift) and `t=12.07s` showed `torque=-15.8`;
+     still need one earned `GOLD` run (`<13.93s`) and post-`GOLD` retention verification.
+   - Durable evidence: `${TMPDIR:-/tmp}/open-gtr2/evidence/an2/ds_b8_b1_l2_timefail/` and
+     `ds_b8_a1_l1_gold/`.
+8. **Still open:**
    - Separate live `PHYS_REC_OBJECT`, `PHYS_REC_IMMOVABLE`, and `PHYS_REC_CAR` runtime probes in
      Wine (only `PHYS_REC_TRACK` triggered in the Brno wall-hit test).
    - In-engine earned `PASS`/`GOLD` runtime verdict and fresh-game-process lesson-list `[G]`/`[P]`
