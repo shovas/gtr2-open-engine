@@ -71,7 +71,9 @@ still requires the original scoring matrix, which cannot proceed without a mater
 menu activation route. The inspected external navigator's `goto` implementation was the same
 staged mouse-event route already tried, so it supplied no new discriminator. AO4 remains queued
 after B8 and its direct PLR time-key experiments remain paused by the documented unresolved
-serialization mismatch. No other dependency-free item in the current priority queue has a
-concrete next experiment that avoids these dependencies or repeats a ruled-out route. This is a
+serialization mismatch. A bounded reference-RE search found `RaceStart` only in a launch/session
+token parser alongside lobby and formation tokens, not in the per-mode PLR contract; this lead
+does not justify another PLR edit. No other dependency-free item in the current priority queue
+has a concrete next experiment that avoids these dependencies or repeats a ruled-out route. This is a
 scoped workstream blocker, not mission completion; resume when new evidence identifies an
 activation or start-time contract discriminator, or the Planner changes the queue.

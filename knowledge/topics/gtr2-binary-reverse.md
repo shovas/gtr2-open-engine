@@ -399,3 +399,13 @@ selected mode into `CURNT` (`docs/specs/spec_reglages.md` §§1, 13; `docs/specs
 `QUICK RaceStartingTime`; all three were removed by startup save. The installed profile's use of
 `FRACE` for `Weather` and the spec's `GPRIX` mapping are still unreconciled, so no exact serialized
 reader contract is claimed. No executable bytes or decompiled output were copied.
+
+### Rejected `RaceStart` lead (2026-12-27)
+
+A targeted search of the local reference RE tree found a `RaceStart` token parsed at routine
+`0x00082C80`, in the `C_CommandLineParser` path alongside lobby/live-reporting and formation-skip
+tokens. That context identifies it as a launch/session token path, not the per-mode PLR setting
+reader described by the settings/session specs. The owned executable's raw `RaceStart` strings
+also had no direct pointer reference in the earlier bounded search. Therefore this token does not
+resolve the PLR serialization mismatch and is not a reason to try another PLR edit. Reference
+source examined: `/home/agentshare/gtr2.1/src/race_career/0x00082c80_M_PointerReferenceCounter_class_EMotionFX__StandardMaterialLayer__LoadGameSettings.c`.
