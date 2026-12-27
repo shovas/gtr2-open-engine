@@ -95,7 +95,16 @@ Wine automation path; do not infer the state-to-picture contract or alter frame 
 boundary. The rows include scene instance, `MeshFile`, material name, active level, stage
 count/shader, and each active GTR2 2.10 stage's texture, flags, mip count, type, and op. This
 joins the parser census to the actual source GMT without changing material interpretation or
-rendering. The source compiled in the Linux-hosted Windows release build. A new Brno runtime
-survey has not yet been run: `${TMPDIR:-/tmp}/open-gtr2` was 29.7 GiB against the 32 GiB soft
-review threshold, so no additional runtime logs were generated in this pass. Original red/green
-capture and state-to-picture parity remain open.
+rendering. The source compiled in the Linux-hosted Windows release build. A bounded Brno runtime survey then
+ran under the existing Wine prefix on NVIDIA GTX 1060 / Vulkan 1.4.312 / driver 580.196.11. It
+reached a standing-start race with four AI and passed session clock 26 s before the 100 s harness
+timeout (`rc=124`; race still running). The four `I`/`J` pairs in the output map STLITE →
+STLITE.gmt/STLITA, OBJ_STARTLIGHTS → OBJ_STARTLIGHTS.gmt/OBJ_STARTLIGHTS, and PTLIT01/PTLIT02 →
+their respective GMTs/PTLITA. Each light GMT parses as one active stage through GTR2 2.10; STLITE
+uses `stlit.tga`, while both PTLIT instances use `ptlit.tga`. OBJ_STARTLIGHTS uses
+`OBJ_STARTLIGHTS.DDS`. Its stage metadata matches the existing runtime census and is no longer
+ambiguous by source file. Raw output is durable at
+`../open-gtr2-evidence/ao5_brno_material_context_20261227/`: `gmtsurvey.txt` SHA-256
+`39b1850a09cff2898e2b67aba46df219d6cc0455a608ea9625c63822191590e4`, `runner.stdout` SHA-256
+`fbc66a33eb8a17eb788a04ec2f8d971263d79e2965f021b6a706fc8227f527f5`. Original red/green capture
+and state-to-picture parity remain open.
