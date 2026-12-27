@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:31:03 -0500
+
+- Reviewed the shader spec and local family audit for the unknown Porsche glass L1/L2 names. The
+  spec gives fallback rules but no exact formula for this pair; the proposed related-family map
+  explicitly loses the alpha-reflect mask. Recorded that no alias is justified without original
+  behavior evidence or a clean-room derivation.
+
 ## 2026-12-27 06:29:34 -0500
 
 - Confirmed the writable test install has an empty `GameData/Shared` and the port loads zero GFX

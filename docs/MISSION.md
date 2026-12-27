@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-27aq (AO5 test install has no GFX definitions; unknown higher levels correctly fall back, original built-in behavior remains open.)_
+_Last updated: 2026-12-27ar (AO5 specs do not define this exact glass shader formula; approximation audit is explicitly non-equivalent.)_
 
 ## Mission (active)
 Produce a **complete, open-source, 64-bit, drop-in replacement engine for GTR2**, based on Open-rFactor, capable of **faithfully running original GTR2 content and reproducing the original game's functionality, simulation behavior, appearance and player experience** — an engine that eventually *replaces* GTR2 as a game and simulator, not one that merely demonstrates its assets can be loaded.
@@ -13,7 +13,7 @@ This file is the **source of truth** for mission scope, acceptance criteria, rat
 
 For report definitions and the read-only command, see [`docs/PROGRESS_REPORTING.md`](PROGRESS_REPORTING.md).
 
-## Mission status and next queue - 2026-12-27aq (AO5 exact glass bind confirmed; original L1/L2 behavior still needs evidence)
+## Mission status and next queue - 2026-12-27ar (AO5 no evidence supports aliasing the unknown L1/L2 glass shaders)
 
 **Start here:** B8 now has earned PASS, time/impact FAIL and non-downgrade paths, plus selected-category totals derived from stored grades. A read-only audit of all 142 matching lesson descriptions found 39 explicit Gold margins (0.2–2 s), while the current classifier awards GOLD for any faster time. Resolve that likely parity gap against original runtime before further follower tuning or treating a Gold outcome as meaningful. Category-total UI fixture passes, but original `GhostRelativeTime`, global career totals, collision/OBSERVE parity, and full player journey remain open. Keep row 13 PART.
 
@@ -23,7 +23,7 @@ For report definitions and the read-only command, see [`docs/PROGRESS_REPORTING.
 
 **Worker direction:** Continue through the rolling queue below autonomously, in dependency order, completing as many runnable steps as possible in the same workstream. Do not stop after a plan or a fixture result when the next listed experiment is executable. Keep test-driver results distinguished from human-input evidence, update evidence and ledger after each result, commit each prompt's changes locally, and never push without a fresh explicit request.
 
-**Next queue (priority order, updated 2026-12-27ae):**
+**Next queue (priority order, updated 2026-12-27af):**
 
 1. **Driving School grading, progression, and player journey — IN PROGRESS (AUTONOMOUS):**
    - **Evidence now established:** Brno ATTEMPT overlay/cues and radar proof; port OBSERVE sample playback; O11 disabled OBSERVE refusal with ATTEMPT/TRAIN availability; one TRAIN run without a false FAIL; O11/O13 and exact A1 Level 3 metadata selection; classifier matrix **5/5**; lesson-list labels; two-process persistence fixture; fresh-process pre-seeded UI readback; CRLF description parsing fix; per-kind accumulator matrix **3/3**; live Brno track-wall verdict at 3932 N s over the 3500 N s limit; live Imola object and player/AI car contacts; and a mixed runtime sequence with a 10,463 N s car-kind accumulator followed by a separately read 16,960 N s track-kind accumulator. A1 Level 1 earned PASS and fresh-process readback; B1 Level 1 earned PASS followed by impact FAIL without downgrade; B1 Level 2 time-based FAIL without changing the PASS record; and a single-variable test-only follower probe improved A1 Level 1 to 13.967 s, still 0.037 s slower than its 13.93 s GOLD boundary. A separate process read back the saved 13.967 s PASS and showed category totals 1/7, Gold Gear 0; the attempt process itself ended by host timeout after saving its verdict. The Brno timing follower remains FAIL at 27.57 s vs 26.22 s with a 1.00 s tolerance. Still absent: earned GOLD and post-GOLD retention, original scoring/collision comparison, live immovable contact, original category totals/gold-gear semantics, full result/progression flow, and original OBSERVE parity.

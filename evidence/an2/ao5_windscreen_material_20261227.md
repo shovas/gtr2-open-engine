@@ -133,3 +133,13 @@ alpha-reflect family, but explicitly labels fidelity loss; it is not evidence
 for silently aliasing this glass material. Next inspect exact family behavior
 from clean-room owned-content/runtime evidence and decide whether the port needs
 a built-in equivalent; do not promote L1/L2 based on name presence alone.
+
+The spec review found only the general level-selection rule and an example table
+for a related body shader (`docs/specs/spec_shaders.md` §1.3 and its material
+example). It does not define this exact L1/L2 glass pair's pixel formula. The
+local `gsc_stage_compat.py` audit maps a related alpha-reflect family to a
+grayscale-reflect template and explicitly says the alpha-reflect mask is not
+reproduced. That is an approximation record, not a fidelity target. No shader
+alias or code change is justified from these sources. A clean-room follow-up
+needs either a controlled original/port glass scene with known active shader
+state or a separately documented derivation of the exact family behavior.
