@@ -27,14 +27,17 @@
   capture metadata. The inspected 03064 `.car` has no `Cameras=` or `Cockpit=` key, so the port
   loader falls back to `default.cam`. The port's `GameData/Vehicles/default.cam` cockpit record
   uses `Fov=(75.0, 72.5)` (vertical 72.5 degrees), `PositionOffset=(0,0,-0.01)`, and
-  `OrientationOffset=(-0.03,0,0)`. No loose GTR2 `default.cam` was found in the inspected
-  read-only install tree. GTR2 car `.car` resources and cockpit assets are present as `.GTR`
-  archives, while the only loose `.cam` files found in the GTR2 tree are track camera files. The
-  read-only scan of all 623 `.GTR` files (about 1.5 GiB) also found no raw `default.cam` member-name
-  string. This does not rule out a compressed/encoded member, engine-internal default, or another
-  resource lookup convention. The original effective record remains unknown. Next obtain an
-  original runtime camera diagnostic or establish the relevant archive lookup from observable
-  behavior, then compare eye/FOV against the port record.
+  `OrientationOffset=(-0.03,0,0)`. The original effective default is available in the installed
+  `UserData/defviews.cam`: its `LocalCam=COCKPIT` record has `Fov=(82.5, 62.0)`, zero position
+  offset, and `OrientationOffset=(-0.07,0,0)`. With the original PLR's FOV override absent and
+  the run's selected view cockpit, the two captures therefore differ by 10.5 degrees vertically
+  before any other camera-pose differences: original 62.0, port 72.5. The prior search for a loose
+  `default.cam` in `GameData` and the raw string scan of 623 `.GTR` files (about 1.5 GiB) were
+  unnecessary for this value; `UserData/defviews.cam` is the direct original source. Next make a
+  controlled port capture with `Vertical FOV Angle=62` in the writable test profile, check fixed
+  track landmarks and eye/seat offsets, then measure corresponding cockpit regions. This is a
+  camera-matching experiment only; do not change renderer/material behavior from the existing
+  unaligned screenshots.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
   exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
 
