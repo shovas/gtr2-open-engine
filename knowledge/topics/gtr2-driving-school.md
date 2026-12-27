@@ -132,7 +132,9 @@ The port's O13 ATTEMPT store contains grade 1 / 39.133 s, but a fresh process op
 `MONITOR_SCHOOL` selected the default A1 Level 1 row (`Status: Not completed`, category total
 `0 / 7`). `page=MONITOR_SCHOOL` opens that page; `drivingschool=O13` is consumed by the direct
 lesson-start test path and does not select the monitor row. The O13 row is index 43 in the sorted
-142-lesson list. Simulated keyboard Down taps did not change the visible selection; the cause is
-unresolved, so this is not evidence that menu selection is broken. O13 visible UI persistence
-remains unverified. Capture and raw outputs:
+142-lesson list. Simulated keyboard Down taps did not change the visible selection. Source review
+shows menu list movement consumes pad-direction bits in `game/main.c:1427–1434`; the PC keyboard
+path in `platforms/pc/src/platform/plat_pc_input.c:832–840` remains separate. The taps therefore
+did not exercise the menu's d-pad selection path and do not show a selection defect. O13 visible
+UI persistence remains unverified. Capture and raw outputs:
 `../open-gtr2-evidence/ds_b8_o13_pass_ui_probe_20261227/`.

@@ -1361,10 +1361,12 @@ but its default selected row remained `Basics - Acceleration - A1_Level 1`; the 
 panel said `Status: Not completed`, and the selected category showed `Challenges Completed: 0 / 7`.
 The saved file still contains O13 grade 1 / 39.133 s. This is not an O13 UI readback: the monitor
 page test word opens the page but does not select the `drivingschool=` lesson, which is consumed
-by the direct lesson-start path. O13 is sorted row index 43. Forty-three simulated Down taps left
-the visible selection unchanged; the evidence does not distinguish an unbound menu key from an
-input focus/dispatch issue. Do not claim that O13's saved result is visible until its row is
-selected.
+by the direct lesson-start path. O13 is sorted row index 43. Forty-three simulated keyboard Down
+taps left the visible selection unchanged. Follow-up source review found that `menus_press()`
+calls `apps_move()` only for `frame->pressed` pad-direction bits (`game/main.c:1427–1434`); the
+PC keyboard is read separately and does not synthesize those pad bits (`plat_pc_input.c:832–840`).
+Thus the keyboard taps were not a valid test of the list's d-pad selection path. Do not claim
+that O13's saved result is visible until its row is selected through a supported menu input.
 
 The fresh process was terminated after capture, so clean shutdown is not claimed. The screenshot,
 saved store, and monitor log are retained at

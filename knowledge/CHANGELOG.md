@@ -1,3 +1,7 @@
+## 2026-12-27 18:06:00 -0500
+
+- Traced the O13 monitor-selection input path: the port list uses pad-direction bits, not the separately read PC keyboard arrow state. The prior simulated Down taps therefore do not test selection and leave visible O13 readback open.
+
 ## 2026-12-27 18:04:31 -0500
 
 - Reopened the Driving School monitor in a fresh port process after the O13 PASS. The page defaulted to A1, so the stored O13 result is not yet verified in its selected UI row; recorded the selection limitation and next input-path discriminator.
