@@ -22,6 +22,10 @@
 
 - Narrowed the GTR2 Time Trial format lead with a read-only reference-parser result: sampled GTTF v1.0 files use 63-byte frame grids (1,923 Imola; 860 Anderstorp). Kept the external CC BY-NC tool as reference only and did not claim opaque/correlational frame fields as semantics.
 
+## 2026-12-27 16:31:24 -0500
+
+- Extended the AO5 level-range evidence within one owned Porsche CPIT archive: 24 materials across cockpit and steering-wheel GMTs form complete candidate partitions; three members were excluded for unresolved boundaries. Cross-car and runtime claims remain open.
+
 ## 2026-12-27 16:28:27 -0500
 
 - Reviewed the AO5 port-side archive-to-shader source path: core GFX members reach definition parsing, and material level ranges reach stage resolution; actual archive opening, program selection, and texture binding remain unverified.

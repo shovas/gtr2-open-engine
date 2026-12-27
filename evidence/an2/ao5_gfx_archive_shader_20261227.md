@@ -89,6 +89,32 @@ appeared in 8 materials across the three style-1/2/3 cockpit GMTs (3/5, 2/4,
 and 3/5 materials respectively); this supports the offset interpretation for
 these samples, not a claim that every GTR2 2.10 material follows it.
 
+## Wider Porsche archive census (2026-12-27)
+
+A read-only Python census then parsed the containing `PORSCHE_996GT3RS_CPIT.GTR`
+as GMOTORMAS10 type 0 (count at `+16`, 0x100-byte directory at `+24`, data
+area after the directory). An initial attempt treated it as a classic MAS and
+read an invalid member count; the header check corrected the method before any
+results were used. The census mirrored `gmt2_walk_starts()` material sizing
+and `gmt2_stage_looks()` record guards, then counted only range triples that
+start at zero, are contiguous, and end at the parsed stage count.
+
+| GMT member | Declared materials | Walked boundaries | Complete candidate partitions |
+|---|---:|---:|---:|
+| `...COCKPIT_CHASSIS_STYLE1.GMT` | 5 | 5 | 3 |
+| `...COCKPIT_CHASSIS_STYLE2.GMT` | 4 | 4 | 2 |
+| `...COCKPIT_CHASSIS_STYLE3.GMT` | 5 | 5 | 3 |
+| `...COCKPIT_STYLE1.GMT` | 10 | 10 | 7 |
+| `...COCKPIT_STYLE2.GMT` | 10 | 10 | 7 |
+| `...STEERINGWHEEL_A.GMT` | 2 | 2 | 2 |
+
+Three other members (`MOTEC_ADL2`, `RAINSCREEN`, `SCREENDIRT`) did not yield
+reliable boundaries under this bounded walk and are excluded. The 16 additional
+complete partitions outside the three chassis files extend the pattern within
+this one Porsche archive; they do not validate the offsets across other cars,
+mods, or all material layouts. This was a read-only file census, not a runtime
+test or independent parser validation.
+
 Before this source change, `gmt2_read_materials()` ignored these fields, read
 only the shader names, kept every stage record in one flat array, and set L0 to
 range 0/1. `shaders_init()` searched loose `*.GFX` and `coreshaders.mas` under

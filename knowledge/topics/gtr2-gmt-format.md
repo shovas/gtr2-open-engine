@@ -163,11 +163,13 @@ measured here, each 264-byte level block instead begins with the shader name at 
 Initially, the words at `+256/+260` were treated as stage-type-map fields and not range values.
 That interpretation was superseded by the 2026-12-27 archive-backed AO5 follow-up: for the
 Porsche glass material the three candidate pairs partition all ten records as `(0,3)`, `(3,4)`,
-and `(7,3)`, and the same pattern appears in eight materials across three cockpit styles. A
-guarded decoder is now in source, but broader corpus coverage and runtime binding remain
-unverified. Keep the distinction clear: this evidence supports those samples; it does not yet
-resolve whether the old spec describes another version/layout or whether all GTR2 2.10 materials
-use the same offsets.
+and `(7,3)`. A bounded scan of the same Porsche CPIT archive found complete candidate partitions
+in 24 materials across the three cockpit-chassis, two cockpit-style, and steering-wheel GMTs;
+three other GMT members did not yield reliable boundaries and were excluded. A guarded decoder is
+now in source, but cross-car corpus coverage and runtime binding remain unverified. Keep the
+distinction clear: this evidence supports those sampled Porsche materials; it does not yet resolve
+whether the old spec describes another version/layout or whether all GTR2 2.10 materials use the
+same offsets. Details and excluded files: `evidence/an2/ao5_gfx_archive_shader_20261227.md`.
 
 ## Cross-references
 - Gap list B2 (`evidence/y1_fidelity_gaps.md`); mission workstreams Y1/B3 (done — rank rule) and
