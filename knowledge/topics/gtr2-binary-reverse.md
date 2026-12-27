@@ -77,9 +77,13 @@ uses `WINDOWEDMODE=1` and measured-good `VIDEOMODE=0` (`docs/GTR2_WINE_SETUP.md`
 0 is a valid enumerated mode in this environment, the documented synthesized-mode exception does
 not fit the run's known setup. **Inference from the config and static device path:** the device
 should have applied the level-1/DX7 cap in run 404. This is stronger than the earlier “configured
-only” reading, but still is not a runtime readback. It does not identify the selected shader for
-`WC_TEAM_WINDOWS_GL_A8`, prove its stage-to-level binding, or explain the black band. Keep those
-material/visual claims open; the missing trace marker is not evidence against the device setting.
+only” reading, but still is not a runtime readback. `docs/specs/spec_shaders.md` §1.3 maps the
+effective DX7 capability to a material's level 0, unless its shader is unavailable and the
+documented fallback applies. The owned Porsche glass GMT's level-0 name is `L0CMAPT0`. Thus run
+404 is source-predicted to select `L0CMAPT0` for `WC_TEAM_WINDOWS_GL_A8`; direct runtime readback
+is still absent. The port also draws this material at L0, so the black-band difference is not
+explained by a level-index mismatch alone. Keep shader implementation, stage binding, and visual
+parity open; the missing trace marker is not evidence against the device setting.
 
 ### Field-offset cross-reference attempt (2026-12-27)
 

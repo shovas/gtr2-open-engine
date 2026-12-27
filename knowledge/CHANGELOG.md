@@ -1,8 +1,9 @@
 ## 2026-12-27 10:30:22 -0500
 
 - Cross-referenced AO5's run-404 Config.ini trace with the device-open ShaderLevel mapping in
-  `spec_pc_video.md` §9.12. With the measured-valid `VIDEOMODE=0`, the configured level 1 is
-  source-supported as applying the DX7 cap; Porsche material binding remains unobserved.
+  `spec_pc_video.md` §9.12 and shader-choice rule in `spec_shaders.md` §1.3. With the measured-valid
+  `VIDEOMODE=0`, level 1 is source-predicted to select Porsche glass `L0CMAPT0`; runtime readback
+  and the visual difference remain open.
 
 ## 2026-12-27 10:16:14 -0500
 

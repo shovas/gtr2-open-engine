@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-27 (B2 Race-first selection fixed; original mode-4 weather pair and port wetness readback captured; AO5 run 404's level-1/DX7 device cap is source-supported, material binding remains unknown; owned STLITE/PTLIT GMT materials match executable tokens, animation semantics open.)_
+_Last updated: 2026-12-27 (B2 Race-first selection fixed; original mode-4 weather pair and port wetness readback captured; AO5 run 404 is source-predicted to select Porsche glass L0CMAPT0; owned STLITE/PTLIT GMT materials match executable tokens, animation semantics open.)_
 
 ## Mission (active)
 Produce a **complete, open-source, 64-bit, drop-in replacement engine for GTR2**, based on Open-rFactor, capable of **faithfully running original GTR2 content and reproducing the original game's functionality, simulation behavior, appearance and player experience** — an engine that eventually *replaces* GTR2 as a game and simulator, not one that merely demonstrates its assets can be loaded.
@@ -13,7 +13,7 @@ This file is the **source of truth** for mission scope, acceptance criteria, rat
 
 For report definitions and the read-only command, see [`docs/PROGRESS_REPORTING.md`](PROGRESS_REPORTING.md).
 
-## Mission status and next queue - 2026-12-27 (B2 original mode-4 wet/dry pair captured; cross-engine differential remains open; AO5 Porsche material binding and start-light animation semantics remain open)
+## Mission status and next queue - 2026-12-27 (B2 original mode-4 wet/dry pair captured; cross-engine differential remains open; AO5 original L0 runtime readback and shader behavior plus start-light animation semantics remain open)
 
 **Start here:** B8 now has earned PASS, time/impact FAIL and non-downgrade paths, plus selected-category totals derived from stored grades. A read-only audit of all 142 matching lesson descriptions found 39 explicit Gold margins (0.2–2 s), while the current classifier awards GOLD for any faster time. Resolve that likely parity gap against original runtime before further follower tuning or treating a Gold outcome as meaningful. Category-total UI fixture passes, but original `GhostRelativeTime`, global career totals, collision/OBSERVE parity, and full player journey remain open. Keep row 13 PART.
 

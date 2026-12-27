@@ -278,7 +278,10 @@ project RE spec `docs/specs/spec_pc_video.md` §9.12 documents the device-open m
 parsed setting to a capability flag. Run 404's known `WINDOWEDMODE=1` and measured-valid
 `VIDEOMODE=0` do not match the spec's exception for a windowed mode synthesized because it is
 absent from the mode list. Therefore the level-1/DX7 cap is source-supported as applied in run
-404, although no runtime readback exists. The screenshot still does not prove which Porsche
-shader/material branch was selected. A second key reference at `0x5FA988` remains unidentified;
-the broad `+0x10C` search remains nondiscriminating. Full address mapping and method are recorded
-in `knowledge/topics/gtr2-binary-reverse.md`.
+404, although no runtime readback exists. Under `docs/specs/spec_shaders.md` §1.3 this cap selects
+the material's L0 shader; the owned Porsche glass GMT names that shader `L0CMAPT0`. Run 404's
+original L0 selection is therefore source-predicted, not directly read back. The port also draws
+this material at L0, so level selection alone does not explain its visible difference. A second
+key reference at `0x5FA988` remains unidentified; the broad `+0x10C` search remains
+nondiscriminating. Full address mapping and method are recorded in
+`knowledge/topics/gtr2-binary-reverse.md`.
