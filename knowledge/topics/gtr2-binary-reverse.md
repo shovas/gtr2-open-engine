@@ -511,3 +511,15 @@ the custom window procedure alone is insufficient to authorize direct message in
 `GetKeyboardState` at `0x460AA3`, then calls `MapVirtualKeyExA` and `ToAsciiEx` using its key-code
 argument and keyboard layout. This establishes that this call site translates a key to a character;
 it is not evidence of mouse-button polling or menu mouse-state collection.
+
+### Additional imported-API census (2026-12-27)
+
+A read-only `objdump -p` scan of the complete `GTR2.exe` import table, filtered for raw-input,
+cursor, mouse, keyboard-state, DirectInput polling, and message-loop API names, returned only
+`DirectInput8Create`, `GetMessageA`, `DispatchMessageA`, and `PeekMessageA` among the matched
+names. In particular, no direct imports matched `GetRawInputData`, `RegisterRawInputDevices`,
+`GetDeviceState`, `GetDeviceData`, `GetCursorPos`, `GetAsyncKeyState`, or `GetKeyState`. This is
+new negative import evidence, not proof against dynamically resolved APIs, COM/vtable calls, or
+internal polling. It did not identify a new input target or authorize another probe. The next
+useful discriminator remains a call-path trace from the menu/input-manager frame read to its
+actual source.

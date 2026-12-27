@@ -1493,3 +1493,7 @@
 ## 2026-12-27 17:50:42 -0500
 
 - Recorded the O13 test-driver ATTEMPT at 39.133 s vs its 38.70 s reference: current port behavior saved PASS, not GOLD. Kept original scoring semantics explicitly unresolved; noted the required `drive` autotest word after excluding a no-verdict invocation. Updated mission and Driving School evidence.
+# 2026-12-27 18:22:28 -0500
+
+- Added a full imported-API census for GTR2 mouse/input acquisition to the B8 reverse-engineering topic. It found no direct raw-input, cursor-read, or DirectInput polling imports; dynamic/COM/internal routes remain possible, so the result does not authorize another menu input probe.
+
