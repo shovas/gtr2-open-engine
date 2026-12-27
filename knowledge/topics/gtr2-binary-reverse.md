@@ -66,19 +66,29 @@ Read-only static trace of the owned `GTR2.exe` (PE32, ImageBase `0x400000`; sect
 
 **Correction:** the prior evidence note called this a parse/store/log path; the formatter's
 neighboring config-field writes make that label unsupported. The static trace establishes a
-parse/store path and a config-text formatting path only. It does not establish the runtime
-`ShaderLevel`, selected shader for `WC_TEAM_WINDOWS_GL_A8`, or original stage-to-level binding. A
-future discriminator needs another observable runtime state source in the same run as a
-pose-matched cockpit frame; preserving `trace.txt` alone is insufficient.
+parse/store path and a config-text formatting path. Cross-checking the existing RE spec adds the
+device path: `docs/specs/spec_pc_video.md` §9.12 says `SHADERLEVEL` becomes a device flag at
+`sub_48DEA0` (`1→4`, `2→8`, `3→0x10`, other values→none), and the capabilities are capped
+accordingly. It also documents one exception: in windowed mode a display mode synthesized because
+it is missing from the mode list does not call the flag setter.
+
+Run 404 changed only `SHADERLEVEL` to 1 in the writable test copy; the established local config
+uses `WINDOWEDMODE=1` and measured-good `VIDEOMODE=0` (`docs/GTR2_WINE_SETUP.md` §5c). Since index
+0 is a valid enumerated mode in this environment, the documented synthesized-mode exception does
+not fit the run's known setup. **Inference from the config and static device path:** the device
+should have applied the level-1/DX7 cap in run 404. This is stronger than the earlier “configured
+only” reading, but still is not a runtime readback. It does not identify the selected shader for
+`WC_TEAM_WINDOWS_GL_A8`, prove its stage-to-level binding, or explain the black band. Keep those
+material/visual claims open; the missing trace marker is not evidence against the device setting.
 
 ### Field-offset cross-reference attempt (2026-12-27)
 
 A read-only `objdump -d` search for operands using displacement `0x10C` returned 498 matches across
 the executable. Examples include `0x41D855` (the config parse store), `0x492E96`, `0x4A11D0`, and
 `0x4D87BC`; the repeated displacement appears with different base registers and in unrelated
-regions. This generic offset search does not identify the config object's type or a ShaderLevel
-consumer and is rejected as a discriminator. The next static step, if pursued, is to resolve the
-offset globally. No runtime inference follows from these matches.
+regions. This generic offset search did not identify the config object's type or a ShaderLevel
+consumer. The adjacent RE spec's device path provides a better discriminator; the broad offset
+search itself remains rejected. No direct runtime readback of the level was obtained.
 
 ## `STLITA` executable string lead (AO5, 2026-12-27)
 

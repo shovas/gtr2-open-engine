@@ -1,3 +1,9 @@
+## 2026-12-27 10:30:22 -0500
+
+- Cross-referenced AO5's run-404 Config.ini trace with the device-open ShaderLevel mapping in
+  `spec_pc_video.md` §9.12. With the measured-valid `VIDEOMODE=0`, the configured level 1 is
+  source-supported as applying the DX7 cap; Porsche material binding remains unobserved.
+
 ## 2026-12-27 10:16:14 -0500
 
 - Corrected the AO5 start-light asset lead: `STLITA`/`PTLITA` are actual material names in

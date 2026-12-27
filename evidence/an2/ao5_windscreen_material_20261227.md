@@ -273,10 +273,12 @@ read back as `SHADERLEVEL=0` after completion; the runtime lock was removed.
 Read-only disassembly found the key string at link address `0x66D26C` and a parser reference at
 `0x41D840`. That routine calls `0x622B80` with the key and stores the parsed integer at object
 offset `+0x10C` on a successful lookup (`0x41D855–0x41D85F`). A formatter at `0x41C621–0x41C630`
-serializes `SHADERLEVEL=%d` from that same offset among neighboring config key/value fields. This
-supports a static config parse/store and serialization path, not a runtime logging path. A second
-key reference at `0x5FA988` remains unidentified. Neither the run 402 nor run 404 trace exposes
-the effective shader level or proves the material's selected shader. A global search for the
-stored `+0x10C` displacement returned 498 matches across unrelated regions and did not identify
-the config object's type or shader consumer. Full address mapping and method are recorded in
-`knowledge/topics/gtr2-binary-reverse.md`.
+serializes `SHADERLEVEL=%d` from that same offset among neighboring config key/value fields. The
+project RE spec `docs/specs/spec_pc_video.md` §9.12 documents the device-open mapping from the
+parsed setting to a capability flag. Run 404's known `WINDOWEDMODE=1` and measured-valid
+`VIDEOMODE=0` do not match the spec's exception for a windowed mode synthesized because it is
+absent from the mode list. Therefore the level-1/DX7 cap is source-supported as applied in run
+404, although no runtime readback exists. The screenshot still does not prove which Porsche
+shader/material branch was selected. A second key reference at `0x5FA988` remains unidentified;
+the broad `+0x10C` search remains nondiscriminating. Full address mapping and method are recorded
+in `knowledge/topics/gtr2-binary-reverse.md`.
