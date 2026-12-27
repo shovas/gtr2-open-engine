@@ -1,5 +1,14 @@
 # Knowledge Changelog
 
+## 2026-12-27 00:00:00 -0500
+
+- Recorded a completed B1 Level 2 time-based FAIL at 19.27 s against a 17.78 s reference and
+  1.00 s tolerance; the stored B1 Level 1 PASS was not overwritten. Recorded A1 Level 1's
+  test-only follower improvement to 14.03 s (still 0.10 s slower than GOLD) and capped further
+  tuning to one causal, pre-registered adjustment after score semantics are checked. Added the
+  time-fail outcome and removed the stale claim that time FAIL was untested (`docs/MISSION.md`,
+  `knowledge/topics/gtr2-driving-school.md`, `progress/ledger.json`).
+
 ## 2026-12-26 23:48:00 -0500
 
 - Recorded B1 Level 1's earned PASS followed by a completed impact FAIL that left the saved

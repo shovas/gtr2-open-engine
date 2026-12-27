@@ -616,7 +616,19 @@
       "evidence": [
         "evidence/an2/ds_b8_follower_experiment_20261225.md"
       ],
-      "note": "On B1 Level 1, earned PASS 19.267s then an over-limit track impact produced FAIL 5366 N s; stored PASS/time and timestamp were unchanged. Time-based FAIL and original parity remain open."
+      "note": "On B1 Level 1, earned PASS 19.267s then an over-limit track impact produced FAIL 5366 N s; stored PASS/time and timestamp were unchanged. Original collision/scoring parity remains open."
+    },
+    {
+      "id": "scenario-ds-time-fail",
+      "area_id": "game-modes",
+      "label": "Reach a completed time-based Driving School FAIL without overwriting PASS",
+      "stage": "port_verified",
+      "parity": "untested",
+      "scope": "required",
+      "evidence": [
+        "evidence/an2/ds_b8_follower_experiment_20261225.md"
+      ],
+      "note": "B1 Level 2 completed at 19.27s against a 17.78s reference with 1.00s tolerance and wrote no result file; existing B1 Level 1 PASS stayed intact. Original scoring parity remains open."
     },
     {
       "id": "scenario-ds-gold-retention",
