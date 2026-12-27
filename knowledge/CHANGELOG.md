@@ -1,3 +1,7 @@
+## 2026-12-27 18:26:14 -0500
+
+- Traced three GTR2 input-frame calls into the shared DirectInput `GetDeviceState` reader and associated them with the previously identified joystick objects. Recorded this as joystick-only evidence; it does not identify menu mouse-state acquisition.
+
 ## 2026-12-27 18:24:34 -0500
 
 - Recorded the GTR2 DirectInput initializer caller context: it invokes the known keyboard helper and the known joystick helper for stored devices, adding no separate mouse-device evidence. This does not establish the menu mouse-state source.

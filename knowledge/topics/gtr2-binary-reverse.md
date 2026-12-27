@@ -529,3 +529,11 @@ calls the previously identified keyboard setup helper at `0x461110` and the prev
 joystick helper at `0x4617C0` for its three stored device objects. This caller view adds no separate
 mouse-device setup and does not change the bounded conclusion above; internal or indirect acquisition
 remains possible.
+
+**Frame-read follow-up:** the three input-object updates at `0x462FD6`, `0x463611`, and `0x463C4D`
+call the shared reader at `0x461950` on object fields `+0xD8C`, `+0x1190`, and `+0x1594`, matching
+the three objects passed to the `0x4617C0` joystick initializer. At `0x461950`, the object stored
+at `[this+0x80]` is invoked through vtable offset `+0x24` with a `0x50`-byte state buffer; this is
+the DirectInput device `GetDeviceState` slot. Thus the traced frame polling is joystick-device
+state. It does not prove that another internal mouse path is absent, and it does not identify a
+menu mouse-state source. Do not treat this joystick read as authorization for a new menu probe.
