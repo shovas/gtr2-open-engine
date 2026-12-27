@@ -38,13 +38,17 @@
   track landmarks and eye/seat offsets, then measure corresponding cockpit regions. This is a
   camera-matching experiment only; do not change renderer/material behavior from the existing
   unaligned screenshots.
-- **Controlled port FOV application (2026-12-27):** temporarily set `Vertical FOV Angle=62` in the
-  writable GTR2 test profile, ran one `am_diff.sh --engine port --mode brake` case, and restored
-  the exact profile from a random temporary backup in a `finally` path. The runtime log contains
-  `fov 62.0`, confirming that the setting reached the active port view. The run captured a
-  `100->0` telemetry result of 2.672 s, but `rfpc` ended at the harness's 180 s timeout (`rc=124`)
-  and the test did not save a cockpit screenshot. Therefore this confirms setting application
-  only; no visual alignment or brightness comparison is claimed. Run artifacts:
+- **Controlled port FOV application and capture attempts (2026-12-27):** temporarily set
+  `Vertical FOV Angle=62` in the writable GTR2 test profile and restored the exact profile from
+  random temporary backups in `finally` paths. The first `am_diff.sh --engine port --mode brake`
+  run's log contains `fov 62.0`, confirming the setting reached the port runtime; it captured a
+  `100->0` telemetry result of 2.672 s but ended at the harness's 180 s timeout (`rc=124`). A
+  bounded `quitafter=6` capture then exited cleanly and saved a frame, but the frame was a rear
+  view rather than the cockpit (`${TMPDIR:-/tmp}/open-gtr2/evidence/ao5_fov62_rear_view_20261227.png`). A second bounded run tried
+  the test command `Camera_Change@1+0.1`; the command was absent from the runtime log and no frame
+  was captured. These attempts verify FOV setting application but do not provide a matched
+  cockpit screenshot or brightness comparison. The second run log is
+  `${TMPDIR:-/tmp}/open-gtr2/evidence/ao5_cockpit_fov62_camera_change_20261227.log`; the first run files remain under
   `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/run980/`.
   Only after that alignment should corresponding dashboard/wheel regions be measured. Keep
   exposure at 1.5 and make no lighting/material change from the current unaligned screenshots.
