@@ -117,7 +117,12 @@ shaderwatch draw-signature: car=1 prog=0 level=0 t0=0 blend=5/6 test=0
 This establishes that a car draw used the same program/level/stage/blend signature
 as the resolved glass material. The signature is not unique by construction and
 does not carry the texture identity; it is strong candidate evidence, not proof
-that this exact material was bound. The smoke wrapper reported
+that this exact material was bound. Source tracing found the car path at
+`spin_draw.c:bind_part_material()`: it has `SpinPart.mat`, the per-part texture
+handle, and calls `shader_bind_lit()`. `SpinMat` retains resolved `RMat` and
+texture handles, but not the source material name, so an exact watch needs a
+name-to-material-index association established during mesh adoption, or an
+equivalent stable tag. The smoke wrapper reported
 `pass=1 fail=0`, `player-crash=0`, and `nan-pose=0`, but the process was
 interrupted after the draw trace, so no clean end-of-run is claimed. Track summary:
 588 materials, 542 textures, 12 programs, zero program failures. Next add texture

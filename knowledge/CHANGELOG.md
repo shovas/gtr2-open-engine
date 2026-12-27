@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:19:10 -0500
+
+- Traced the candidate car draw to `spin_draw.c:bind_part_material()`, where material index and
+  texture handle are both available. `SpinMat` has no source material name, so exact attribution
+  needs a name-to-index association during mesh adoption or a stable material tag.
+
 ## 2026-12-27 06:16:20 -0500
 
 - Replaced the pointer-only shader-watch check with a stable car-draw signature. The Imola run
