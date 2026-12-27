@@ -1697,6 +1697,9 @@ makes the table of the anomalies (two runs side by side: before and after a chan
 folder). Test word `putwp=K[,T]`: at T s of the session the player's car is put standing on point K of the AI's path,
 heading to the next one; with `cmd=Toggle_AI_Control@...` the AI drives it on from there, `carlog` logging where it goes:
 a drive through a place without the lap before it.
+Test word `putpose=X,Y,Z,YAW_RAD[,T]` places the player's car standing at an explicit world position and heading at T s
+(2 s by default). `YAW_RAD` uses `race_test_put`'s radians and is intended for controlled capture placement; verify the
+heading convention against the target source before comparing screenshots.
 
 **What the survey found, the game's rule, what changed** (the user's catalogue: 142 scenes of the game, of RallyWorld
 read from his archive and of his other archives; before / after this change):

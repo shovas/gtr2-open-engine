@@ -533,6 +533,7 @@ static float drive_hud_input(const ControlState *cs, RaceInput *in, HudInput *hi
     pitdrive_step(in);
     lanefollow_step(in);
     putwp_step();
+    putpose_step();
     fuelat_step();
     {
         /* test word "padline": its driver's gear changes (inputtest.h) */

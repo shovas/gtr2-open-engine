@@ -317,6 +317,9 @@ extern int g_limitdrive, g_limitdrive_slot;
 extern int g_putwp;
 extern float g_putwp_t;
 void putwp_step(void);
+extern int g_putpose;
+extern float g_putpose_at[4], g_putpose_t;
+void putpose_step(void);
 extern int g_cornerdrive;
 extern char g_setupsvm[256];   /* test word setupsvm=: an .svm applied over the player's factory setup */
 extern float g_cornerdrive_at[10]; /* 0 entry_kmh 1 throttle 2 steer 3 hold 4 T 5 gear 6 ramp_k 7 offpath_m 8 flick_t 9 flick_steer */

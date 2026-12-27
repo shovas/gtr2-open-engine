@@ -1,5 +1,11 @@
 # Knowledge Changelog
 
+## 2026-12-27 05:52:24 -0500
+
+- Added `putpose=X,Y,Z,YAW_RAD[,T]` to the port autotest harness for exact capture placement.
+  Build and two Imola trials confirmed placement, but neither candidate yaw reproduced the
+  original pit-out view at the sampled XYZ; the coordinate/heading convention remains open.
+
 ## 2026-12-27 05:44:12 -0500
 
 - Validated screenshot/telemetry sidecars in original Imola run 300: the in-drive pit-out frame

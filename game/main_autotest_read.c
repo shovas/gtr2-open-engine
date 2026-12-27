@@ -442,6 +442,20 @@ static int autotest_has_token(const char *text, const char *token) {
     return 0;
 }
 
+static void autotest_read_putpose(const char *text) {
+    const char *t = strstr(text, "putpose=");
+    float at_time = 2.0f;
+    int fields;
+    if (!t) return;
+    fields = sscanf(t + 8, "%f,%f,%f,%f,%f", &g_putpose_at[0], &g_putpose_at[1],
+                    &g_putpose_at[2], &g_putpose_at[3], &at_time);
+    if (fields >= 4) {
+        g_putpose = 1;
+        g_putpose_t = at_time;
+        test_word_name("putpose");
+    } else log_line("putpose: expected X,Y,Z,YAW_RAD[,T]");
+}
+
 static void autotest_read_drive_test_words(const char *text) {
     g_walldrive = strstr(text, "walldrive") != 0;
     g_geardrive = strstr(text, "geardrive") != 0;
@@ -473,6 +487,7 @@ static void autotest_read_drive_test_words(const char *text) {
         t = strstr(text, "putwp=");
         if (t) sscanf(t + 6, "%d,%f", &g_putwp, &g_putwp_t);
     }
+    autotest_read_putpose(text);
     g_conehit = autotest_has_token(text, "conehit");
     g_carprobe = autotest_has_token(text, "carprobe");
     g_mixprobe = autotest_has_token(text, "mixprobe");

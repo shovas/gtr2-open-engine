@@ -105,3 +105,22 @@ and directory mode were restored. This was a launch-environment correction,
 not a renderer change. Next align the fixed landmarks and recover the original
 frame's timestamp/pose before measuring corresponding dashboard or windscreen
 regions. Do not change renderer or material behavior from these captures alone.
+
+### Exact-pose placement hook (2026-12-27)
+
+Added test word `putpose=X,Y,Z,YAW_RAD[,T]`, implemented through the existing
+`race_test_put()` placement path. A short port run on Imola placed the car at
+`(-240.630,-27.330,424.820)` at 1.50 s. Two candidate headings, 0.193560 rad
+and 3.335150 rad, were tested; both rendered garage-interior views, while the
+original run 300 frame at the same telemetry XYZ shows the pit-out lane. The
+screenshots are preserved as
+`../open-gtr2-evidence/ao5_camera_pose_20261227/port_pose_tests/yaw_0.19356.jpg`
+and `yaw_3.33515.jpg`. Thus the explicit placement path works, but the yaw
+conversion and/or original-to-port position convention is not yet matched.
+Do not interpret the remaining image differences as material defects.
+
+The release cross-build completed and linked `dist/rfpc/rfpc.exe`. Quick CI
+preflight's other checks passed, but `code_quality --check` remains red on the
+single existing 161-line `load_mesh` function in `game/track.c`; after moving
+the new parser block to a helper, no new long function remains. No production
+renderer or simulation behavior was changed.
