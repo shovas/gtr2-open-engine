@@ -143,3 +143,19 @@ reproduced. That is an approximation record, not a fidelity target. No shader
 alias or code change is justified from these sources. A clean-room follow-up
 needs either a controlled original/port glass scene with known active shader
 state or a separately documented derivation of the exact family behavior.
+
+### Original executable shader-name string scan (2026-12-27)
+
+Read-only exact-byte search of the owned GTR2 1.1000 executable (SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`) found one
+ASCII occurrence of `L1CMAPADDALPHAREFLECTT0` at file offset `0x2AA350` and no
+ASCII or UTF-16LE occurrence of `L2CMAPSPECMAPADDGRAYSCALEREFLECTT0`. The string
+is in `.rdata` (file offset `0x26A400`, VMA `0x66B000`), so its link-time VA is
+`0x6AA950` (RVA `0x2AA950`, ImageBase `0x400000`). A raw little-endian absolute
+pointer search found no direct xref. This is evidence the original binary
+contains the L1 name token and lacks the exact L2 token; it does not prove the
+L1 string is reached by material-level selection or that the engine implements
+that shader. In combination with the documented fallback rule, L1 selection is
+a plausible original behavior, but remains unverified until a code xref or a
+controlled original runtime observation establishes it. The clean-room port
+must not copy binary output or infer the formula from the name alone.

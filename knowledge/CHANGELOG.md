@@ -1,5 +1,12 @@
 # Knowledge Changelog
 
+## 2026-12-27 06:33:42 -0500
+
+- A bounded read-only GTR2.exe string scan found the exact L1 glass shader name once in `.rdata`
+  and no ASCII/UTF-16LE occurrence of the GMT's L2 name. Recorded section/file offsets and SHA.
+  Token presence does not prove runtime use; L1 fallback remains a hypothesis pending xref or
+  original runtime evidence.
+
 ## 2026-12-27 06:31:03 -0500
 
 - Reviewed the shader spec and local family audit for the unknown Porsche glass L1/L2 names. The

@@ -158,3 +158,25 @@ stays a GT car (needs the game's own selection flow to build a consistent state)
 
 **Consolidated with the selection facts in `knowledge/topics/gtr2-car-selection.md` (T21,
 2026-12-18)** — the candidate-cause table there carries this question's status (OPEN).
+
+## GTR2 glass shader name tokens (AO5, 2026-12-27)
+
+**Method:** read-only Python byte search in the owned GTR2 1.1000 `GTR2.exe`; searched each
+exact ASCII string and its UTF-16LE encoding, then searched the raw image for the string
+address as a little-endian 32-bit absolute pointer. No disassembly or executable bytes were
+copied into the repository. SHA-256 of the inspected file:
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`.
+
+| Token | ASCII hits | UTF-16LE hits | Result |
+|---|---:|---:|---|
+| `L1CMAPADDALPHAREFLECTT0` | 1 at file offset `0x2AA350` | 0 | Token present in `.rdata` |
+| `L2CMAPSPECMAPADDGRAYSCALEREFLECTT0` | 0 | 0 | Exact token not found |
+
+The `.rdata` section starts at file offset `0x26A400`, VMA `0x66B000`. Therefore the L1
+string's link-time VA is `0x6AA950` and RVA is `0x2AA950` (ImageBase `0x400000`). The raw
+absolute-pointer search found zero references to `0x6AA950`. **Interpretation:** the original
+binary contains an L1 name token but this scan does not establish its use by the material
+selector or the implementation formula. The absence of the exact L2 name suggests that name
+may be unknown to the original and fall back to L1, consistent with the documented §1.3 rule,
+but that remains a hypothesis until code-xref or controlled runtime evidence. See the AO5
+material report for the port's runtime selection and the comparison boundary.
