@@ -319,6 +319,20 @@ time, measure both temperatures at the 100 km/h crossing, and verify the Race
 monitor remains Dry; don't infer a match from the time setting alone. Port
 time-setting parity still needs to be established before comparing times.
 
+#### Session-time override attempts (2026-12-27)
+
+Run441 inserted the incorrectly session-prefixed `FRACE RaceStartingTime="600"`;
+run442 inserted unprefixed `RaceStartingTime="600"` in `[ Race Conditions ]`,
+following the spec's key name. Both runs completed the brake measurement, but
+both telemetry files still read 20.0/27.0 °C near 100 km/h. The original game
+saved the PLR during startup and removed the inserted key before the race. Thus
+neither run proves the time override was accepted, and the unchanged readings
+do not establish that time has no effect. Stop this direct-insertion method
+until the exact reader/key contract or a runtime time-of-day readback is
+identified. Run441 stopped in 2.672 s; run442 in 2.679 s. Both monitor captures
+remain Race, but neither provides a changed-temperature trial. Run outputs are
+under `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/`.
+
 Next: establish a verified original dry control at measured temperatures,
 then align the port dry control before reporting a cross-engine wet/dry delta.
 Do not change physics. Full raw captures, monitor images and weather files:
