@@ -43,25 +43,54 @@ MAX_IDLE_PASSES="${OPENGTR2_MAX_IDLE_PASSES:-3}"
 
 command -v "$CODEX_BIN" >/dev/null 2>&1 || { printf 'Codex executable not found: %s\n' "$CODEX_BIN" >&2; exit 127; }
 command -v flock >/dev/null 2>&1 || { printf 'flock is required.\n' >&2; exit 127; }
-legacy_loop_pids="$(python3 - <<'PY'
+legacy_loop_conflicts="$(OPENGTR2_LOOP_PROJECT="$PROJECT_DIR" python3 - <<'PY'
 import os
+from pathlib import Path
 import subprocess
 
+repo_root = Path(os.environ["OPENGTR2_LOOP_PROJECT"]).resolve()
+current_uid = os.geteuid()
 rows = subprocess.run(
-    ["ps", "-eo", "pid=,comm=,args="], check=True, text=True, capture_output=True
+    ["ps", "-eo", "pid=,ppid=,uid=,comm=,args="], check=True, text=True, capture_output=True
 ).stdout.splitlines()
+processes = {}
+children = {}
 for row in rows:
-    fields = row.strip().split(maxsplit=2)
-    if len(fields) != 3:
+    fields = row.strip().split(maxsplit=4)
+    if len(fields) != 5:
         continue
-    pid, comm, command = fields
+    pid, ppid, uid_text, comm, command = fields
+    processes[pid] = (ppid, int(uid_text), comm, command)
+    children.setdefault(ppid, []).append(pid)
+
+for pid, (ppid, uid, comm, command) in processes.items():
     argv = command.split()
-    if comm in {"sh", "bash"} and len(argv) > 1 and os.path.basename(argv[1]) == "do-planner-worker-loop.sh":
-        print(pid)
+    if comm not in {"sh", "bash"} or len(argv) < 2 or os.path.basename(argv[1]) != "do-planner-worker-loop.sh":
+        continue
+    subtree = [pid]
+    for parent in subtree:
+        subtree.extend(children.get(parent, []))
+    observed_cwds = []
+    for child_pid in subtree:
+        try:
+            observed_cwds.append(Path(os.readlink(f"/proc/{child_pid}/cwd")).resolve())
+        except (OSError, RuntimeError):
+            pass
+    if repo_root in observed_cwds:
+        detail = "same checkout verified"
+    elif uid == current_uid:
+        detail = "owned here; checkout could not be ruled out"
+    elif not observed_cwds:
+        detail = "foreign owner; checkout could not be inspected"
+    else:
+        continue
+    owner = "owned here" if uid == current_uid else f"foreign uid {uid}"
+    print(f"{pid} ({owner}; {detail})")
 PY
 )"
-if [[ -n "$legacy_loop_pids" ]]; then
-	printf 'Legacy home loop(s) are still running (PID(s): %s). Stop them before starting the tracked loop.\n' "${legacy_loop_pids//$'\n'/, }" >&2
+if [[ -n "$legacy_loop_conflicts" ]]; then
+	printf 'Legacy loop(s) conflict with or cannot be ruled out from this checkout:\n%s\n' "$legacy_loop_conflicts" >&2
+	printf 'No process was signalled. Stop each loop from its owning account before starting the tracked loop.\n' >&2
 	exit 2
 fi
 GIT_COMMON_DIR="$(git rev-parse --path-format=absolute --git-common-dir)"
