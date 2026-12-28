@@ -1,3 +1,7 @@
+## 2026-12-27 20:40:00 -0500
+
+- Recorded a completed A1 Level 1 Driving School TRAIN journey under Wine. The test-only follower now accepts TRAIN mode; the course emitted TRAIN COMPLETE at 13.98 s without a grade verdict or progress file. The run was host-timeout terminated after the completion log, and it does not establish original-engine parity or human-input quality.
+
 ## 2026-12-27 20:25:00 -0500
 
 - Added the Wine/Linux `perf_bench` execution adapter and recorded a three-repeat bounded GTX 1060/Vulkan case (35.301 ms mean, 0.343 ms sample SD). The run establishes adapter operation and per-case repeat variability only; it does not alter the no-mandatory-performance-gate decision or certify native Windows performance.

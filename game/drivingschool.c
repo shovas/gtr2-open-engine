@@ -885,7 +885,8 @@ void ds_test_follow_input(struct RaceInput *in) {
     float target_bearing, path_heading, path_yaw_error, previous_input, measured_lock;
     float wheel_steer[4], wheel_roll[4], wheel_offset[4][3];
     int i, k;
-    if (!in || !g_test_follow_mode || !g_status.active || g_status.mode != DS_MODE_ATTEMPT ||
+    if (!in || !g_test_follow_mode || !g_status.active ||
+        (g_status.mode != DS_MODE_ATTEMPT && g_status.mode != DS_MODE_TRAIN) ||
         !g_pose_started || g_status.completed || g_status.failed || g_lesson.sample_count <= 0)
         return;
     phys_body(pos, rot, vel);
