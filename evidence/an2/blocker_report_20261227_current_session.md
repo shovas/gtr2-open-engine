@@ -62,3 +62,13 @@ fresh original session and matched 20 Hz telemetry through a DRY window, plus th
 capture. The current original page/session route and turn-bound tool runtime do not provide a safe
 way to complete and preserve that longer paired run here. No new AM2 measurements were collected;
 resume only when a persistent run channel and a valid DRY original arm can be captured.
+
+## AM2 harness capability check (2026-12-27)
+
+The existing `scripts/am_diff.sh --engine port --mode corner` path already writes `rfmap` data
+through `build/telemread.exe` at 20 Hz and runs the shared corner parser; this was verified by
+reading the runner rather than changing it. Thus no tooling work is required for the port arm.
+Running that arm alone would not make the AM2 comparison row classifiable. The dependency is a
+valid original DRY arm under the same input/direction/speed/path protocol. Preserve the existing
+runner and the documented continuous-hold/sign corrections; do not revive the old pulse or
+legacy `hr` analysis.
