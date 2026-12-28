@@ -1,5 +1,21 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## AN2-DS-MENU-STATE-CONSUMER (`aa2d755`, 2026-12-28)
+
+Targeted disassembly of `GTR2.exe` at `0x4617C0–0x461990`,
+`0x462FC0–0x463010`, and `0x618130–0x618220` confirms only the already-known
+joystick state path and the window-message dispatcher in these ranges. The
+DirectInput helper enumerates type `0x14`; caller `0x462FD6` passes its object
+to reader `0x461950`, whose `+0x24` vtable call reads a 0x50-byte state buffer.
+The window loop dispatches but does not inspect mouse state. No menu-manager
+mouse coordinate/button consumer was found in the known references, so there is
+no consumer from which to trace a producer and no distinct route to probe. This
+bounded search does not rule out a consumer elsewhere or indirect acquisition.
+Keep activation blocked. Next discriminator: identify a concrete menu-manager
+mouse-state consumer outside these known paths, then trace its producer. Full
+limits and disassembly references: `knowledge/topics/gtr2-binary-reverse.md`
+§“Menu-state consumer trace boundary”.
+
 ## AN2-DS-MOUSE-PRODUCER-TRACE (`70e1886`, 2026-12-28)
 
 The bounded read-only producer trace reached its documented boundary without

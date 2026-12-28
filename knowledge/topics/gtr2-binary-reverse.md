@@ -603,3 +603,23 @@ dynamically resolved, or internal acquisition is absent. No input was sent and n
 new activation route is established. A future discriminator must first identify a
 concrete menu-manager mouse-state consumer and trace its producer; without that
 callsite, no controlled probe is justified.
+
+### Menu-state consumer trace boundary (2026-12-28)
+
+For task AN2-DS-MENU-STATE-CONSUMER, targeted `objdump -d` reads of the owned
+GTR2 1.1000 image at `0x004617C0–0x00461990`, `0x00462FC0–0x00463010`, and
+`0x00618130–0x00618220` were compared with the earlier callsite notes. The
+`0x4617C0` helper passes DirectInput device type `0x14` to its enumeration call
+and then initializes a device object; caller `0x462FD6` passes the corresponding
+object at `[owner+0xD8C]` into shared reader `0x461950`. The reader invokes the
+device vtable at `+0x24` with a `0x50`-byte state buffer. The examined `0x618130`
+window loop peeks/gets and dispatches messages but contains no mouse-state
+consumer. These ranges therefore identify joystick polling and message dispatch,
+not a menu manager field that reads cursor coordinates or button edges.
+
+The trace boundary is the missing consumer: the known disassembly references do
+not provide a concrete menu-manager object/field or caller from which a mouse
+producer can be traced. This does not rule out a consumer outside the examined
+ranges, nor indirect/dynamic mouse acquisition. No route or controlled probe is
+justified. Next discriminator remains identification of a concrete menu-manager
+mouse-state consumer, followed by a dataflow trace to its producer.
