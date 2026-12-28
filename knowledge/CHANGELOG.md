@@ -1,6 +1,6 @@
 ## 2026-12-27 19:56:29 -0500
 
-- Recorded the AL2 renderer matrix: verified hardware Vulkan and llvmpipe port backends, quantified their bounded frame costs, selected hardware Vulkan for AM rendering comparisons, and documented the original WineD3D zero-VRAM configuration gate. The evidence retains the non-completed spans and workload mismatch as limits.
+- Recorded the AL2 renderer matrix: verified hardware Vulkan and llvmpipe port backends, completed a matched 60-frame early-scene comparison (28.6 FPS vs 3.1 FPS), selected hardware Vulkan for AM rendering comparisons, and documented the original WineD3D zero-VRAM configuration gate. The evidence retains the non-completed spans and workload mismatch as limits.
 
 ## 2026-12-27 19:11:15 -0500
 
