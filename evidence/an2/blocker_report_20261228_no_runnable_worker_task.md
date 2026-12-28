@@ -1,5 +1,14 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`ce95438`)
+
+The planner supplied no commit. `progress/ledger.json` still has no `in_progress`
+task: the two AN2 port tasks are complete and six listed tasks remain blocked. The
+mission's B8 first scoring-matrix step is waiting on original runtime activation;
+B2, AO5, Time Trial, and Championship retain their separately named prerequisites.
+No new evidence or changed prerequisite was supplied at this revision, so there is
+no authorized dependency-free acceptance step to execute.
+
 ## Planner handoff recheck (`0671619`)
 
 The planner supplied no changes. The 8 `active_tasks` remain two completed and six
