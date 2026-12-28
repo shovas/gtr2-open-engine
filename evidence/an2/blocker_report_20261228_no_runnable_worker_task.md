@@ -1,5 +1,15 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`bd54abe`)
+
+No planner commit was supplied. The current ledger still contains no `in_progress`
+task; the two completed AN2 tasks and six blocked prerequisites are unchanged. The
+mission's priority-1 item remains the original Driving School scoring matrix, whose
+acceptance requires original runtime outcomes after a distinct activation route is
+identified. The already-tested activation paths are explicitly ruled out, and the
+static result-code trace does not map outcomes to persisted grades. No new route or
+acceptance evidence is present at this revision.
+
 ## Planner handoff recheck (`ce95438`)
 
 The planner supplied no commit. `progress/ledger.json` still has no `in_progress`
