@@ -581,3 +581,25 @@ the debugger. Follow-up found no GTR2 process and the runtime lock was clear. Do
 input sequence or infer a new activation target from it. Per the mission plan, stop B8 input
 experiments until distinct evidence changes the route hypothesis. Full capture, screenshots, and
 commands are in `../open-gtr2-evidence/b8_winedbg_canary_20261227/gtr2_wndproc_mouse_route_20261227.md`.
+
+### Menu-manager mouse producer trace reassessment (2026-12-28)
+
+For task AN2-DS-MOUSE-PRODUCER-TRACE, the prior static slices were re-read against the
+owned GTR2 1.1000 executable (SHA-256 above). Targeted `objdump -d` review of
+`0x00461000–0x00470000` and the recorded callers confirms the available chain is
+limited to DirectInput initialization at `0x469104`, keyboard enumeration helper
+`0x461110`, joystick enumeration helper `0x4617C0`, and frame reader `0x461950`.
+The three traced state reads (`0x462FD6`, `0x463611`, `0x463C4D`) consume the
+joystick objects, not a mouse object. The window-message side ends at the
+`CUBERealtime` procedure `0x617B90`, whose only custom branch is message `0x1A0A`;
+the dispatcher examined at `0x618130` does not inspect input messages.
+
+This review does not identify the menu-manager field/callsite that consumes mouse
+coordinates or button edges, so its producer cannot yet be followed backwards.
+The static evidence therefore reaches a boundary rather than a producer: it
+identifies joystick polling and default window dispatch but neither a DirectInput
+mouse object nor an alternate UI-event producer. This is not proof that indirect,
+dynamically resolved, or internal acquisition is absent. No input was sent and no
+new activation route is established. A future discriminator must first identify a
+concrete menu-manager mouse-state consumer and trace its producer; without that
+callsite, no controlled probe is justified.

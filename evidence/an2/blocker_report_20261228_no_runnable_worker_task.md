@@ -1,5 +1,20 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## AN2-DS-MOUSE-PRODUCER-TRACE (`70e1886`, 2026-12-28)
+
+The bounded read-only producer trace reached its documented boundary without
+identifying the menu-manager's mouse-state consumer. Targeted disassembly review
+confirms the existing chain at `0x469104` → keyboard/joystick helpers
+`0x461110`/`0x4617C0`, with the three frame reads routed through joystick state
+reader `0x461950`; the window procedure `0x617B90` has no mouse-specific branch.
+Therefore no DirectInput mouse or alternate UI-event producer is established.
+Indirect or dynamically resolved acquisition remains possible, so this is not a
+proof of absence and does not authorize a probe. Keep the original activation
+blocker unchanged. Next discriminator: identify a concrete menu-manager field or
+callsite that consumes mouse coordinates/button edges, then trace that producer;
+do not repeat event attempts without such evidence. Details: `knowledge/topics/gtr2-binary-reverse.md`
+§“Menu-manager mouse producer trace reassessment”.
+
 ## AN2-DS-ROUTE-STATIC review (`c826604`, 2026-12-28)
 
 The requested read-only review found no distinct route to probe in the existing
