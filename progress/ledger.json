@@ -303,7 +303,15 @@
     {
       "id": "task-championship-route",
       "label": "Correct and verify the bounded championship entry test route against the actual GTR2 menu (route-only until a compatible rFm is available)",
-      "status": "in_progress",
+      "status": "completed",
+      "evidence": [
+        "evidence/an2/ds_lifecycle_race_reentry_20261228.md"
+      ]
+    },
+    {
+      "id": "task-championship-season-round",
+      "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
+      "status": "blocked",
       "evidence": [
         "evidence/an2/ds_lifecycle_race_reentry_20261228.md"
       ]

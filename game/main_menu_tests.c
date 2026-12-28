@@ -197,6 +197,23 @@ static const NavStep k_champtest[] = {
     {NT_LOG, "done", 0, 0, 0, 0},
 };
 
+static void ct_champ_route_page(void) {
+    char line[128];
+    snprintf(line, sizeof(line), "champtest: expected RESUMEORNEW_CHAMP, found %s",
+             nav_page() ? nav_page()->name : "<none>");
+    if (nav_is("RESUMEORNEW_CHAMP")) strncat(line, " PASS", sizeof(line) - strlen(line) - 1);
+    else strncat(line, " FAIL", sizeof(line) - strlen(line) - 1);
+    log_line(line);
+}
+
+/* Route-only discriminator for a GTR2 install with no season-bearing rFm available. */
+static const NavStep k_champroute[] = {
+    {NT_LOG, "start (route only; no season selected)", 0, 0, 0, 0},
+    {NT_PRESS, "APP_BUTTON_GAMEMODESELECT_CHAMPIONSHIP", 0, 0, 0, 0},
+    {NT_FN, "championship entry page assertion", 0, 0, 0, ct_champ_route_page},
+    {NT_LOG, "championship entry route done", 0, 0, 0, 0},
+};
+
 static void champtest_line(char *out, size_t cap) {
     size_t n = (size_t)snprintf(out, cap, " | session %d \"%s\"", race_active(), race_active() ? race_session_name() : "");
     if (n < cap) apps_champ_test_line(out + n, cap - n);
@@ -1136,6 +1153,7 @@ unsigned navtest_frame(Nav *nav, int *cursor_x, int *cursor_y, int *tap) {
     char line[768];
     unsigned keys = 0;
     const NavStep *steps;
+    void (*line_fn)(char *out, size_t cap);
     int n;
     if (!g_navtest) return 0;
     {
@@ -1144,7 +1162,13 @@ unsigned navtest_frame(Nav *nav, int *cursor_x, int *cursor_y, int *tap) {
         if (which != g_navtest) which = g_navtest, frame = step = 0;
     }
     steps = k_scripts[g_navtest - 1].steps;
+    line_fn = k_scripts[g_navtest - 1].line;
     n = k_scripts[g_navtest - 1].count;
+    if (g_navtest == 7 && !g_champ_season[0]) {
+        steps = k_champroute;
+        line_fn = champtest_line;
+        n = (int)(sizeof(k_champroute) / sizeof(k_champroute[0]));
+    }
     if (step > n) return 0;
     ++frame;
     if (frame % 90 == 45 && step > 0) {
@@ -1155,9 +1179,9 @@ unsigned navtest_frame(Nav *nav, int *cursor_x, int *cursor_y, int *tap) {
         snprintf(line, sizeof(line), "navtest %d (%s): page \"%s\" depth %d modal %d under \"%s\" mode %d box \"%s\" keyboard %d", step,
                  steps[step - 1].arg, page ? page->name : "", nav_depth(), page ? page->modal : 0, under ? under->name : "",
                  nav_game_mode(), textinput_text("TEXTINPUT_NEWPROFILENAME"), textinput_active());
-        if (k_scripts[g_navtest - 1].line) {
+        if (line_fn) {
             size_t used = strlen(line);
-            k_scripts[g_navtest - 1].line(line + used, sizeof(line) - used);
+            line_fn(line + used, sizeof(line) - used);
         }
         log_line(line);
         if (step == n) step++;

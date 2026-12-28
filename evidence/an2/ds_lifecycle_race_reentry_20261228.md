@@ -96,4 +96,26 @@ GTR2 season behavior and was not done. Next discriminator: first correct the bou
 test to press the existing `APP_BUTTON_GAMEMODESELECT_CHAMPIONSHIP` on `MAIN MENU` and
 assert the resulting `RESUMEORNEW_CHAMP` page using a route-only run. Season creation
 and round progression then require a GTR2-compatible rFm source; do not infer that
-compatibility from RF1 files. The route-only correction remains locally actionable.
+compatibility from RF1 files. The route-only correction was the next local discriminator.
+
+That route-only discriminator was then implemented and run. `k_champtest` now selects a
+short route-only script when no season argument is supplied; it presses the existing
+`APP_BUTTON_GAMEMODESELECT_CHAMPIONSHIP` and asserts `nav_is("RESUMEORNEW_CHAMP")`.
+Command: `scripts/runtime_with_lock.sh codex AN2-CHAMPIONSHIP-ROUTE -- timeout 45
+xvfb-run -a env WINEPREFIX="${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2"
+"$HOME/wine/bin/wine" "$PWD/dist/rfpc/rfpc.exe" --root
+"${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam" --run
+run/champroute.kKk7wv --loglevel 2`, with `autotest.txt` containing `log nopad`,
+`champtest`, `quitafter=6`. Runtime markers were:
+
+```text
+navtest 1 (start (route only; no season selected)): page "MAIN MENU" ...
+navtest 2 (APP_BUTTON_GAMEMODESELECT_CHAMPIONSHIP): page "RESUMEORNEW_CHAMP" ...
+champtest: expected RESUMEORNEW_CHAMP, found RESUMEORNEW_CHAMP PASS
+navtest 3 (championship entry page assertion): page "RESUMEORNEW_CHAMP" ...
+quitafter: clean exit requested
+```
+
+Wrapper exit code was 0 and the runtime lock was removed. This closes the route-only test
+task. It does not create a season or validate championship rounds; that next journey needs
+a GTR2-compatible rFm input, currently absent from the installed GTR2 tree.
