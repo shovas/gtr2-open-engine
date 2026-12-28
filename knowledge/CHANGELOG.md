@@ -1,3 +1,7 @@
+## 2026-12-27 20:25:00 -0500
+
+- Added the Wine/Linux `perf_bench` execution adapter and recorded a three-repeat bounded GTX 1060/Vulkan case (35.301 ms mean, 0.343 ms sample SD). The run establishes adapter operation and per-case repeat variability only; it does not alter the no-mandatory-performance-gate decision or certify native Windows performance.
+
 ## 2026-12-27 19:56:29 -0500
 
 - Recorded the AL2 renderer matrix: verified hardware Vulkan and llvmpipe port backends, completed a matched 60-frame early-scene comparison (28.6 FPS vs 3.1 FPS), selected hardware Vulkan for AM rendering comparisons, and documented the original WineD3D zero-VRAM configuration gate. The evidence retains the non-completed spans and workload mismatch as limits.

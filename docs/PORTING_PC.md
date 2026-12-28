@@ -1954,6 +1954,30 @@ iGPU). The processor's part is predicted from a run on four E-cores times the pu
 target's processor (Celeron 4205U). Its figures are predictions, never measures: `perf_bench.py --out <folder>
 --again --model` prints them after the measures.
 
+**Wine/Linux execution adapter** (`tools/perf_bench_wine.py`, added 2026-12-27): use the same upstream benchmark and
+parser without changing its Windows command. The adapter converts the executable, run folder and install root with
+`winepath -w`, sets an explicit `WINEPREFIX` (and optional `DISPLAY` and `VK_ICD_FILENAMES`), and repeats the same
+case into separate output folders. It translates `--affinity`'s Windows mask to the selected available Linux CPUs
+and uses `taskset`; mask bits map in order onto the sorted CPUs allowed to this process. `--nice` and `--ionice`
+default to 10 and class 3; use `--nice 0` for frame measurements to avoid lowering game CPU priority. The wrapper
+prints sample mean, standard deviation, min/max and labels the output **Wine/Linux measurement, not native Windows
+performance certification**. It does not run `perf_model.py`; that model's RTX 4090 / UHD 610 assumptions are not
+measurements for this machine. Example (one case, three measurements):
+
+```sh
+tools/perf_bench_wine.py --prefix "${TMPDIR:-/tmp}/open-gtr2/wineprefix-gtr2" --display :99 \
+  --icd /usr/share/vulkan/icd.d/nvidia_icd.x86_64.json \
+  --out "${TMPDIR:-/tmp}/open-gtr2/perf-wine" --repeat 3 --nice 0 \
+  --exe dist/rfpc/rfpc.exe --root "${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam" \
+  --userdata "${TMPDIR:-/tmp}/open-gtr2/game-installs/GTR2Steam/UserData/Shovas" \
+  --scenes dry --track 4Imol --rfm "" --veh 03004_GT_VIPER.car --opponents 0 \
+  --scales 1 --fsaa 0 --window 1280x720 --camseq 0:0 --spans 1-2:cockpit --timeout 120
+```
+
+The first bounded GTX 1060 case (three runs, 60 frames each) measured 35.68, 35.02 and 35.20 ms/frame: mean
+35.30 ms, sample standard deviation 0.34 ms (0.97% coefficient of variation), or 28.33 FPS from the mean frame
+time. It is a Wine/Linux measurement only; the no-mandatory-performance-gate decision remains unchanged.
+
 ### 43.4 The render scale (8 December 2026)
 
 `RenderScale` (rfpc.ini or `--RenderScale`; `plat_pc_input.c` `pc_render_scale`): the surface the game draws on is
