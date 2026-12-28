@@ -65,5 +65,9 @@ repetition is justified by the current evidence.
   physics rows and original result-format capture. Updated weather/rain-stop behavior
   from “unverified” to the M5/AO4 port-side evidence, retaining PART and stating that
   original parity is still unknown. No whole-capability parity claim was added.
+- Continued that inventory refresh with the 2026-12-28 AN2 evidence: the Race Weekend
+  row now includes the test-only Driving School exit/re-entry result, and the
+  Championship row distinguishes the verified menu route from still-unverified season
+  creation/rounds. No additional status was promoted.
 - No production behavior, acceptance gate, release metadata, or external artifact was
   changed in this reassessment.
