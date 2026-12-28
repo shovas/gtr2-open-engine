@@ -1,5 +1,13 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`f505074`)
+
+No planner commit was supplied. `progress/ledger.json` still has no `in_progress`
+row; two tasks are complete and six remain blocked. The unchanged blockers require
+new original menu activation evidence, a B2 start-time/temperature readback, an
+original AO5 scene, Time Trial mode/file semantics, or a compatible GTR2 season file.
+No new discriminator or runnable acceptance step appeared at this handoff.
+
 ## Planner handoff recheck (`49c2300`)
 
 The planner supplied no commit. The ledger has no `in_progress` task, and the mission
