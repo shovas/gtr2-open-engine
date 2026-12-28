@@ -49,5 +49,10 @@ repetition is justified by the current evidence.
   by both mission and ledger. This does not create another runnable task.
 - Corrected the active-stage definition-of-done milestone checkbox: M1–M7 are all met.
   Other active-stage acceptance items remain open and the six gates were not changed.
+- Completed the next dependency-free stage step: refreshed the capability inventory's
+  existing AM/M3 evidence and added explicit V-O observations for the three measured
+  physics rows and original result-format capture. Updated weather/rain-stop behavior
+  from “unverified” to the M5/AO4 port-side evidence, retaining PART and stating that
+  original parity is still unknown. No whole-capability parity claim was added.
 - No production behavior, acceptance gate, release metadata, or external artifact was
   changed in this reassessment.

@@ -173,7 +173,7 @@
     {
       "id": "cap-weather",
       "label": "Weather and rain-tyre decisions",
-      "classification": "INH/PART",
+      "classification": "PART",
       "area_id": "simulation"
     },
     {
