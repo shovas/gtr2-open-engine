@@ -1,5 +1,15 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`0671619`)
+
+The planner supplied no changes. The 8 `active_tasks` remain two completed and six
+blocked, with no `in_progress` status. The 40 `goal_scenarios` entries remain inventory
+records and add no task/status fields. The mission's current priority queue still
+requires an original activation/dataflow discriminator for B8, a readable timing
+contract for B2, a held original scene for AO5, original mode/format semantics for
+Time Trial, or compatible GTR2 season content for Championship rounds. No prerequisite
+changed at this revision; no dependency-free acceptance step is runnable.
+
 ## Planner handoff recheck (`75b6bd1`)
 
 The planner supplied no commit. `active_tasks` still has no `in_progress` status; the
