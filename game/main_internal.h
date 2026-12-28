@@ -155,6 +155,7 @@ typedef struct AutotestState {
     char drivingschool[64]; /* "drivingschool=LESSON": load GTR2 Driving School .ds lesson */
     int ds_follow; /* "dsfollow=1|slow": test-only trajectory follower for B8 */
     int ds_mode;   /* "dsmode=attempt|train|observe": test-only DS launch mode for B8 */
+    int ds_lifecycle; /* "dslifecycle": test-only lesson -> main menu -> race-weekend workflow phase */
     int opponents;  /* "opponents=N": the AI cars of the race weekend (stage E tests); -1 the profile's */
     int session;    /* "session=N" (without "race"): the weekend's N-th session after the first (the monitor's Next Session) */
     float quit_after; /* "quitafter=S": exit cleanly after S seconds of session clock (test harness). */
@@ -604,4 +605,5 @@ void join_failure_log(void);
 int mpused_frame(Nav *nav);
 unsigned navtest_frame(Nav *nav, int *cursor_x, int *cursor_y, int *tap);
 int menu_test_press(const char *kind);
+void autotest_ds_lifecycle_race_start(void);
 unsigned sessiontest_frame(int *cursor_x, int *cursor_y, int *tap);

@@ -612,6 +612,16 @@ static void journey_next(int from_kind, int to_kind) {
     log_line(line);
 }
 
+/* Start the existing one-process Race Weekend navigation only after the test-only Driving
+   School lifecycle phase has returned to the main menu. */
+void autotest_ds_lifecycle_race_start(void) {
+    race_set_next_hook(journey_next);
+    g_auto.journey = 1;
+    g_navtest = 14;
+    g_auto.stage = 2;
+    g_auto.ds_lifecycle = 3;
+}
+
 /* The setup words' two first groups (the testday/kiosk/chat and simlog/steps blocks), split out of
    autotest_read_log_words so it stays within the project's 150-line figure (code_quality). */
 static void autotest_read_words_setup(const char *text) {
@@ -737,6 +747,7 @@ static void autotest_read_log_words(const char *text) {
         g_auto.quit_after = t ? (float)atof(t + 10) : 0;
         t = strstr(text, "journey");
         g_auto.journey = t ? 1 : 0;
+        g_auto.ds_lifecycle = strstr(text, "dslifecycle") != 0;
         g_auto.forcepit = strstr(text, "forcepit") != 0;
         if (g_auto.journey) {
             /* The journey rides the gtr2nav click-through (k_gtr2nav) so the weekend loads through the
@@ -1244,4 +1255,10 @@ void autotest_read(void) {
     autotest_read_content_words(text);
     autotest_read_weather_words(text);
     autotest_read_option_words(text);
+    /* The content words (including drivingschool=) are parsed after the log/test words. Validate
+       this cross-word option only once both groups are available. */
+    if (g_auto.ds_lifecycle && !g_auto.drivingschool[0]) {
+        log_line("autotest: dslifecycle requires drivingschool=LESSON");
+        g_auto.ds_lifecycle = 0;
+    }
 }

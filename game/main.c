@@ -848,6 +848,30 @@ static float j_ai_last = -1e9f;
 /* The test words of a driving frame (autotest.txt): the crew's and the monitor's times, the menu of Escape, the
    session left from the car. */
 static void driving_tests(ProgramState *state) {
+    /* "dslifecycle" (AN2): let the real lesson evaluator reach a terminal result, clear every
+       Driving School test/controller field, and return to a menu before the second race flow.
+       This is deliberately an autotest-only phase edge; normal navigation is untouched. */
+    if (g_auto.on && g_auto.ds_lifecycle == 1 && race_active() && race_driving()) {
+        const DsStatus *ds = ds_status();
+        if (ds && (ds->completed || ds->failed)) {
+            char line[192];
+            snprintf(line, sizeof(line), "dslifecycle: lesson terminal (%s), leaving the lesson session",
+                     ds->verdict[0] ? ds->verdict : (ds->failed ? "failed" : "completed"));
+            log_line(line);
+            ds_stop();
+            ds = ds_status();
+            if (ds_current() || ds->active) {
+                log_line("dslifecycle: FAIL lesson state remained active after ds_stop");
+                g_auto.ds_lifecycle = -1;
+            } else {
+                log_line("dslifecycle: lesson state cleared; follower/input and HUD lesson source stopped");
+                race_stop_drive();
+                g_auto.ds_lifecycle = 2;
+                state->branch = 0;
+                log_line("dslifecycle: transition 1/3 lesson terminal -> monitor");
+            }
+        }
+    }
     if (g_auto.on && g_auto.crew_escape != 0 && race_driving()) {
         float ct[5];
         int have = crew_test_clock(0, ct);
@@ -1698,6 +1722,7 @@ static int autotest_start(int req) {
     if (g_auto.autocal) settings_test_value("Autocalibrate AI Mode", 1.0f);
     if (g_auto.drivingschool[0]) {
         int idx;
+        if (g_auto.ds_lifecycle) apps_test_game_mode(GAME_MODE_PRACTICE);
         ds_scan(apps_root());
         idx = ds_find_by_name(g_auto.drivingschool);
         if (idx >= 0 && ds_start(idx, g_auto.ds_mode ? g_auto.ds_mode : DS_MODE_ATTEMPT)) {
@@ -1903,6 +1928,26 @@ static int autotest_frame(ProgramState *state, int req) {
 /* The test words at the monitor: back to it, its camera, its DRIVE pressed again, the crew's pictures, the next
    session, the replay. */
 static void autotest_monitor_frame(ProgramState *state) {
+    if (g_auto.on && g_auto.ds_lifecycle == 2 && race_active() && !race_driving()) {
+        const DsStatus *ds = ds_status();
+        if (ds_current() || ds->active) {
+            log_line("dslifecycle: FAIL lesson still active at monitor; stopping before race re-entry");
+            g_auto.ds_lifecycle = -1;
+        } else {
+            log_line("dslifecycle: transition 2/3 monitor -> main menu via Check, then goto Main");
+            run_code(&state->nav, "Check, then goto Main");
+            run_code(&state->nav, "Reset Main Nav Menu");
+            nav_open(PAGE_MAIN);
+            state->branch = 0;
+            if (!nav_is(PAGE_MAIN)) {
+                log_line("dslifecycle: FAIL main menu was not reached after leave-session navigation");
+                g_auto.ds_lifecycle = -1;
+            } else {
+                autotest_ds_lifecycle_race_start();
+                log_line("dslifecycle: transition 3/3 main menu -> normal Race Weekend navigation");
+            }
+        }
+    }
     if (g_auto.to_monitor) {
         g_auto.to_monitor = 0;
         if (nav_open(PAGE_MONITOR)) state->branch = 0;
@@ -1946,6 +1991,11 @@ static void autotest_monitor_frame(ProgramState *state) {
             run_code(&state->nav, "Check, then goto Main");
             log_line("journey: DONE at the main menu");
             g_auto.journey = 0;
+            if (g_auto.ds_lifecycle == 3) {
+                g_auto.ds_lifecycle = 4;
+                log_line("dslifecycle: DONE; Race Weekend returned to main menu with no active lesson");
+                state->running = 0;
+            }
         } else if (kind == j_drove) {
             char line[144];
             snprintf(line, sizeof(line), "journey: session kind %d ended, next pressed", kind);
@@ -2463,6 +2513,12 @@ static void bootstrap_select(void) {
     }
 }
 
+/* The lifecycle's quitafter is an acceptance guard for the post-lesson Race session. Applying
+   it to Practice/Qualifying/Warmup would stop the very journey this test is meant to traverse. */
+static int autotest_quitafter_allowed(void) {
+    return !g_auto.ds_lifecycle || (race_active() && race_session_is_race());
+}
+
 int main(void) {
     ProgramState state;
 
@@ -2530,7 +2586,7 @@ int main(void) {
             if (race_driving()) {
                 driving_frame(&state, &frame);
                 state.prev_buttons = frame.pad.buttons;
-                if (g_auto.quit_after > 0) {
+                if (g_auto.quit_after > 0 && autotest_quitafter_allowed()) {
                     float t = race_active() ? race_clock() : (float)g_auto.frame * (1.0f / 60.0f);
                     if (t >= g_auto.quit_after) { log_line("quitafter: clean exit requested"); break; }
                 }
@@ -2541,7 +2597,7 @@ int main(void) {
         state.prev_buttons = frame.pad.buttons;
         state.prev_touch = frame.touching;
         state.prev_ptr = frame.ptr_buttons;
-        if (g_auto.quit_after > 0) {
+        if (g_auto.quit_after > 0 && autotest_quitafter_allowed()) {
             float t = race_active() ? race_clock() : (float)g_auto.frame * (1.0f / 60.0f);
             if (t >= g_auto.quit_after) { log_line("quitafter: clean exit requested"); break; }
         }
