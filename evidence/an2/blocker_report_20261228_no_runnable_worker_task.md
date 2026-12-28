@@ -1,5 +1,17 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`cd17057`)
+
+No planner commit was supplied and the ledger still has no `in_progress` row. I
+rechecked the original-menu evidence and the available external navigator source.
+The documented remaining controls are the previously attempted XTest/Win32 input
+paths; `gtr2-nav.py`'s `goto` also uses the same staged `SetCursorPos`/`mouse_event`
+path already tested. This source inspection yields no materially different route
+to try and does not satisfy the original scoring matrix's activation prerequisite.
+Next discriminator remains a new activation mechanism with independent evidence
+that it differs from those paths; until then, do not replay them or infer scoring
+from static strings.
+
 ## Planner handoff recheck (`01a810d`)
 
 No planner commit was supplied. `progress/ledger.json` still has no `in_progress`
