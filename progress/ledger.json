@@ -311,9 +311,9 @@
     {
       "id": "task-ds-capability-inventory",
       "label": "Reconcile Driving School inventory with test-only lifecycle evidence while preserving unverified player-driven UI gaps",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
-        "docs/MISSION.md#mission-status-and-next-queue",
+        "docs/MISSION.md#capability-inventory",
         "evidence/an2/ds_lifecycle_race_reentry_20261228.md"
       ]
     },
