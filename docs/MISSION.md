@@ -1,6 +1,6 @@
 # Current Mission (Open-GTR2)
 
-_Last updated: 2026-12-28 (planner queue reset: blocked original-comparison tasks separated from a runnable port-side Driving School→menu→Race Weekend lifecycle check.)_
+_Last updated: 2026-12-28 (Driving School lifecycle accepted; championship route follow-up active.)_
 
 ## Mission (active)
 Produce a **complete, open-source, 64-bit, drop-in replacement engine for GTR2**, based on Open-rFactor, capable of **faithfully running original GTR2 content and reproducing the original game's functionality, simulation behavior, appearance and player experience** — an engine that eventually *replaces* GTR2 as a game and simulator, not one that merely demonstrates its assets can be loaded.
@@ -15,7 +15,7 @@ For report definitions and the read-only command, see [`docs/PROGRESS_REPORTING.
 
 ## Mission status and next queue - 2026-12-28 (B8/AL2 blockers unchanged; next runnable port lifecycle task selected)
 
-**Why the planner-worker loop stalled:** the 2026-12-27 reassessment correctly stopped repeated original-menu inputs and ruled out unpaired AO5/B2 comparisons, but ended by telling the next worker to "select" an independent task without naming one or defining a pass condition. The ledger still showed those gated workstreams as `planned`, so the report presented a queue without a runnable first step. A port-only Driving School→normal-race lifecycle check is already called out in the Driving School knowledge note, needs no original-game observation, and directly tests player-facing engine behavior. Make that the current task; keep original parity items blocked until their named prerequisites exist.
+**Why the planner-worker loop stalled:** the 2026-12-27 reassessment correctly stopped repeated original-menu inputs and ruled out unpaired AO5/B2 comparisons, but ended by telling the next worker to "select" an independent task without naming one or defining a pass condition. The ledger still showed those gated workstreams as `planned`, so the report presented a queue without a runnable first step. A port-only Driving School→normal-race lifecycle check was assigned, executed and accepted below; it needed no original-game observation and directly tested player-facing engine behavior. The current follow-up checks the existing championship journey route. Keep original parity items blocked until their named prerequisites exist.
 
 **AN2-DS-LIFECYCLE [x] DONE 2026-12-28:** a test-only phase switched from Driving School ATTEMPT terminal state through monitor and main menu into normal Race Weekend. In one process, Practice, Qualifying, Warmup and Race began, race `perf drive` was recorded, no `ds:`/`dsfollow:` records occurred after cleanup, and the process exited 0. The lesson verdict was FAIL; this lifecycle task required a terminal state, not a passing score. No production navigation or follower tuning changed. **Evidence:** [`evidence/an2/ds_lifecycle_race_reentry_20261228.md`](../evidence/an2/ds_lifecycle_race_reentry_20261228.md).
 
