@@ -1,5 +1,12 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`3941586`)
+
+The planner supplied no commit. The ledger again has no `in_progress` task; two
+tasks are complete and six are blocked. The remaining mission work still lacks its
+recorded original-runtime, timing, scene, format/mode, or GTR2 season prerequisites.
+No new discriminator is present at this revision.
+
 ## Planner handoff recheck (`05c2620`)
 
 No planner commit was supplied. The ledger still has no `in_progress` task; two
