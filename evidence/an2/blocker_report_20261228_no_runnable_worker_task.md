@@ -1,5 +1,15 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`7b09db4`)
+
+No planner commit was supplied. The ledger has no `in_progress` row, and all remaining
+listed work remains prerequisite-gated. The current AO5 note does not offer a new
+port-only acceptance step: it says prioritize by player visibility and compare the
+top items against original frames, while the latest port captures are already
+inventoried and the selected original scene cannot be held. AN2's older “then the
+rest” wording is clarified by completed M5 and the currently blocked Time Trial and
+championship prerequisites below. No new dependency-free step is identified.
+
 ## Planner handoff recheck (`5f8ec53`)
 
 The supplied revision adds no planner changes. The ledger still has no `in_progress`
