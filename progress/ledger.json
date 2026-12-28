@@ -313,7 +313,8 @@
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
       "evidence": [
-        "evidence/an2/ds_lifecycle_race_reentry_20261228.md"
+        "evidence/an2/ds_lifecycle_race_reentry_20261228.md",
+        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
       ]
     },
     {
@@ -321,7 +322,8 @@
       "label": "Driving School grading, progression, and player journey",
       "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance",
+        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
       ]
     },
     {
@@ -329,7 +331,8 @@
       "label": "Matched wet-brake comparison (B2)",
       "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance",
+        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
       ]
     },
     {
@@ -337,7 +340,8 @@
       "label": "Dark cockpit lighting and windscreen sunstrip comparison",
       "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance",
+        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
       ]
     },
     {
@@ -345,7 +349,8 @@
       "label": "Implement Time Trial as a distinct player journey",
       "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance",
+        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
       ]
     },
     {
@@ -353,7 +358,8 @@
       "label": "Evidence-led review of remaining AO5 details",
       "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance",
+        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
       ]
     }
   ],

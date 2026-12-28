@@ -1,0 +1,44 @@
+# Worker queue reassessment: no unblocked task (2026-12-28)
+
+## Decision
+
+There is no `in_progress` task in `progress/ledger.json` after the two assigned
+port-side tasks completed. I checked the current mission's top queue and the active
+ledger before stopping. This is a scoped queue blocker, not mission completion and
+not a claim that all gameplay or fidelity work is blocked.
+
+## Completed work carried into this reassessment
+
+- `AN2-DS-LIFECYCLE` passed: a single process left a terminal Driving School ATTEMPT,
+  returned through Main Menu, entered a normal Race Weekend, recorded race driving,
+  and exited 0. Full evidence:
+  `evidence/an2/ds_lifecycle_race_reentry_20261228.md`.
+- `AN2-CHAMPIONSHIP-ROUTE` passed: the route-only test presses the actual main-menu
+  Championship button and asserts `RESUMEORNEW_CHAMP`, then exits 0. Season creation
+  and round progression were attempted before this correction; they could not proceed
+  because the test used absent page names and the GTR2 install has no season `.rfm`.
+
+## Remaining queue and concrete prerequisites
+
+| Work | Current status | Resume discriminator |
+|---|---|---|
+| Original Driving School scoring/parity | Blocked; do not repeat tested Return, click, scancode or staged-click paths. | New GTR2-specific evidence identifies a materially different menu activation route; then collect original runtime outcomes for the prelisted scoring matrix. |
+| Championship season/round | Blocked after route-only pass; the installed GTR2 tree has no `.rfm` input, and RF1 rFm files are not validated GTR2 content. | Locate or provide a legally owned, GTR2-compatible season definition, then run creation/readback before extending the round workflow. |
+| Matched wet-brake comparison (B2) | Blocked on readable start-time and temperature alignment; direct PLR edits are paused. | Establish a runtime or serialized readback for the start-time contract, then preregister a temperature-matched pair. |
+| AO5 original glass/start-light comparison | Port-side slices are recorded; original comparison needs a held original scene. | Obtain a materially different, evidence-backed way to hold the required original scene and capture its active material/state. |
+| Time Trial | Blocked on original mode mapping and opaque `.GTT` channel semantics. | Establish what `SUMMARY_GHOST` does in original GTR2 and independently identify the relevant `.GTT` fields before adding an enum or result path. |
+
+The current top-level queue also sequences additional Driving School persistence,
+GOLD, aggregate progression, and OBSERVE semantics after original scoring. They are
+not independent of that first scoring prerequisite, and the evidence note above
+already closes the newly assigned port lifecycle slice. No follower tuning or input
+repetition is justified by the current evidence.
+
+## Verification
+
+- `progress/ledger.json`: no task has status `in_progress`; all listed remaining tasks
+  are explicitly blocked by the evidence/prerequisites above.
+- `docs/MISSION.md`: lifecycle and route tasks are recorded as complete; prior blockers
+  remain scoped and acceptance gates are unchanged.
+- No production behavior, acceptance gate, release metadata, or external artifact was
+  changed in this reassessment.
