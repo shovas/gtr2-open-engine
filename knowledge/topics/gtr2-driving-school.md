@@ -18,6 +18,15 @@ not claim Driving School support as a finished player mode.
 
 ## Verified behavior
 
+- **2026-12-28, source review for `AN2-DS-LIFECYCLE` (inferred, not runtime-tested):**
+  `autotest_start()` in `game/main.c` starts the lesson when `drivingschool=` is present;
+  `gtr2nav` independently initializes `g_navtest=14` and runs `k_gtr2nav` from the main menu.
+  That script reaches the Race Weekend monitor and advances its session buttons, but has no
+  Driving School entry/exit phase. Combining the existing startup words therefore does not
+  establish the required lesson → main menu → second Race Weekend sequence. Next discriminator:
+  add a bounded test-only phase transition that uses the existing `apps_click`/navigation actions
+  after the lesson reaches terminal state, then run one process and capture each transition.
+
 - Corpus audit: 20 `.dst` categories and 142 `.ds` lessons matched once; sample times are
   monotonic and the expected pose/velocity/pedal fields parse. Evidence:
   `evidence/an2/ds_b8_runtime_validation_20261225.md`.
