@@ -1,5 +1,13 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`75b6bd1`)
+
+The planner supplied no commit. `active_tasks` still has no `in_progress` status; the
+ledger's `goal_scenarios` entries are inventory rows without execution statuses or
+next-task fields, so they do not reveal an untracked runnable item. The B8 and AO5
+prerequisites remain as recorded above. No new acceptance step was available to run
+at this revision.
+
 ## Planner handoff recheck (`c8a9314`)
 
 No planner commit was supplied, and the ledger still has no `in_progress` item. I
