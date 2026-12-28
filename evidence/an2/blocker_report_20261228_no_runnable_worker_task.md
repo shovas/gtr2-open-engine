@@ -1,5 +1,14 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`3f6a5d1`)
+
+No planner commit was supplied. The ledger remains without an `in_progress` task:
+`task-ds-race-reentry` and `task-championship-route` are completed, and the other six
+listed tasks remain blocked. The mission's first B8 scoring-matrix step is explicitly
+waiting for original runtime activation evidence; the observed Gold-margin descriptions
+do not meet that condition. No changed prerequisite or new dependency-free task appears
+at this revision.
+
 ## Planner handoff recheck (`ad33d5b`)
 
 The planner supplied no new commit. The ledger has no `in_progress` task, and the
