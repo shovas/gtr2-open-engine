@@ -1,5 +1,16 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`ff9224d`)
+
+The supplied planner revision adds no commit. The ledger still has no `in_progress`
+task; its two completed port tasks remain complete, and all five remaining listed
+tasks retain their evidence-based prerequisites. The `Start here` B8 item still needs
+original scoring evidence, so the observed port Gold-margin discrepancy does not
+authorize treating lesson-description margins as proven runtime semantics. The
+capability-inventory step is represented by the prior section below and its evidence
+updates; remaining stage-wide inventory/record currency work is not a newly opened
+worker task. No new dependency-free experiment is identified at this revision.
+
 ## Decision
 
 There is no `in_progress` task in `progress/ledger.json` after the two assigned
