@@ -96,3 +96,15 @@ says not to spend a session on test infrastructure unless it directly unblocks e
 so it is outside this active gameplay/fidelity work unit and was not run. AL1/AL2 and AO4 are
 already closed in the mission. No additional active, dependency-free implementation or measurement
 was identified in the current queue.
+
+## Queue reassessment after T22 correction (2026-12-27)
+
+Re-read the mission status and current AL–AQ queue after correcting the T22 record. No newer
+plan or locally actionable dependency-free item has appeared. AM2's gear-3 T22 and standing-start
+T23 evidence are already present; its remaining original-vs-port cornering row still needs a
+valid original dry arm. AO5 already has the port-side material/stage investigations recorded,
+but the original active windscreen branch and red/green light behavior remain unavailable behind
+the unresolved original menu transition. AR4 remains the scoped-out portability/test-infrastructure
+audit. Do not repeat the tried original menu input routes, run a port-only cornering arm as if it
+were a comparison, or change mappings from unpaired evidence. No source or harness change is
+justified; resume these rows only when their missing original-runtime observation is available.
