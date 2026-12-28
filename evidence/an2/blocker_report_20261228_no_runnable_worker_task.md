@@ -1,5 +1,13 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`ce59b5d`)
+
+No planner commit was supplied. The ledger remains without an `in_progress` task;
+the two completed port tasks and six blocked rows are unchanged. The first mission
+queue item still needs a distinct original-game activation route before scoring
+outcomes can be collected, and no new route evidence or prerequisite change is
+present at this revision. No dependency-free task is currently actionable.
+
 ## Planner handoff recheck (`4779065`)
 
 The planner supplied no commit. The ledger still reports no `in_progress` task; two
