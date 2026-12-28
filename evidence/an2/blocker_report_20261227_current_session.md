@@ -32,3 +32,13 @@ an engine mapping change. The B8 TRAIN-without-grade path is already completed a
 currently available. Resume on a materially distinct menu-event route, start-time readback, or a
 persistent build-job facility; do not repeat ruled-out input cycles or infer parity from static
 materials.
+
+## AO5 start-light recheck (2026-12-27)
+
+Re-read the binary-reverse evidence and the current `track_scn.c` signal-name mapping. The
+existing evidence already establishes the STLITE/PTLIT asset-to-instance links and that the port
+signal path currently recognizes different generic names. It does not establish the original
+signal semantics or the visible red/green effect. The mission explicitly gates a mapping/frame
+change on a red-countdown/green comparison, and the original Race Weekend activation route is
+still blocked. This review found no new runtime observation or safe source change; the correct
+next step remains the distinct original activation route, not speculative renaming.
