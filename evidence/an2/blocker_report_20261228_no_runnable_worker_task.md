@@ -1,5 +1,15 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`f2ce365`)
+
+The planner supplied no commit. The ledger's `active_tasks` array still has no
+`in_progress` item: two tasks are complete and six are blocked. The mission's
+highest-priority Driving School scoring matrix still requires a materially
+different, evidence-backed original-game activation route; the other listed work
+remains gated on its recorded runtime, scene, data-format, or compatible-content
+prerequisite. This handoff adds no such evidence, so no dependency-free acceptance
+step is currently available.
+
 ## Planner handoff recheck (`8a59e20`)
 
 The planner supplied no commit. The ledger still has no `in_progress` task, with the
