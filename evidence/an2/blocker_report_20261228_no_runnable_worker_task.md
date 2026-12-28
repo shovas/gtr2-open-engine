@@ -1,5 +1,13 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`fdbf12e`)
+
+No planner commit was supplied. The ledger still has no `in_progress` task; completed
+and blocked rows are unchanged from the prior recheck. No new prerequisite evidence
+was included to resume B8 scoring, B2 alignment, AO5 original capture, Time Trial
+mapping, or Championship season progression. The worker queue remains prerequisite-
+gated at this revision.
+
 ## Planner handoff recheck (`f505074`)
 
 No planner commit was supplied. `progress/ledger.json` still has no `in_progress`
