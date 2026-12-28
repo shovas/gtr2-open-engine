@@ -1,5 +1,14 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`ad33d5b`)
+
+The planner supplied no new commit. The ledger has no `in_progress` task, and the
+remaining listed items are still blocked by their explicit prerequisites. The top
+“Start here” item is not an independent port-only scoring change: it explicitly
+requires original runtime scoring semantics before a Gold-classifier change or more
+follower tuning. The already-recorded menu/dataflow checks produced no activation
+target. No new dependency-free experiment is identified at this revision.
+
 ## Planner handoff recheck (`d37748f`)
 
 The planner supplied no new commit. `progress/ledger.json` still has no `in_progress`
