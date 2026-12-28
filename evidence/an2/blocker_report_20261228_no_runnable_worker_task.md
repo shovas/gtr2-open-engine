@@ -1,5 +1,15 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`c2d6859`)
+
+No planner commit was supplied and the ledger still has no `in_progress` row. I
+cross-checked the older 2026-12-27 queue report's proposed AO5 stage-range follow-up
+against the current mission's AO5 record: the guarded candidate L0/L1/L2 range decoder
+is already present, but L1/L2 binding and visible fragment-alpha behavior were not
+observed. The current queue explicitly says not to change binding from static mapping
+alone and that port-side investigation is complete pending a comparable original scene.
+The older proposal is therefore superseded; it does not supply a new runnable task.
+
 ## Planner handoff recheck (`3f6a5d1`)
 
 No planner commit was supplied. The ledger remains without an `in_progress` task:
