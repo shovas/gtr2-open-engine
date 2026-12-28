@@ -1,5 +1,13 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`f5982fc`)
+
+No planner commit was supplied. `progress/ledger.json` still has no `in_progress`
+task, with the same two completed and six blocked entries. The current mission
+prerequisites have not changed; no new original-runtime route, scene observation,
+timing readback, format mapping, or compatible season input was supplied. No
+dependency-free acceptance step is newly available.
+
 ## Planner handoff recheck (`3ab71af`)
 
 The planner supplied no commit. The ledger remains at two completed and six blocked
