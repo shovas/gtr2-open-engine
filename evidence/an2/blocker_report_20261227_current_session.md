@@ -72,3 +72,13 @@ Running that arm alone would not make the AM2 comparison row classifiable. The d
 valid original DRY arm under the same input/direction/speed/path protocol. Preserve the existing
 runner and the documented continuous-hold/sign corrections; do not revive the old pulse or
 legacy `hr` analysis.
+
+## AM2 fixed-gear queue check (2026-12-27)
+
+The mission also lists fixed-gear rolling acceleration as a queued discriminator. In
+`scripts/am_diff.sh`, `--mode fixedgear` is analysis-only (`--analyze` consumes existing
+`telem.csv` files); the runner does not capture a matched fixed-gear maneuver. Adding such a
+capture is a harness task, and a useful differential result still needs both port and original
+telemetry. This session lacks a persistent original-session run channel, so I did not add a
+partial capture path or claim a comparison. Revisit when the original run can be captured and
+retained end-to-end.
