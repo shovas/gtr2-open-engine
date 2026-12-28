@@ -1,5 +1,15 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`d37748f`)
+
+The planner supplied no new commit. `progress/ledger.json` still has no `in_progress`
+task, and its remaining rows are blocked for the prerequisites below. I re-read the
+B8 route evidence in `knowledge/topics/gtr2-binary-reverse.md` §§499–539 and the
+corresponding raw WineDbg transcript: the latest bounded trace still identifies only
+keyboard/joystick frame polling and no menu mouse-state source. It adds no new
+GTR2-specific route evidence, so no input was sent and no scoring or route change is
+justified. Resume B8 only after a distinct dataflow or activation target is identified.
+
 ## Planner handoff recheck (`ff9224d`)
 
 The supplied planner revision adds no commit. The ledger still has no `in_progress`
