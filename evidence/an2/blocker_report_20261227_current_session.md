@@ -51,3 +51,14 @@ consumer/enforcement path is present. This matches the existing Driving School t
 identify what original GTR2 should do with either field, so wiring a behavior now would be a guess.
 The mission orders this semantic work after original score rules and identification of an
 observable ghost-contact source. No implementation change is justified by this source-only check.
+
+## AM2 cornering queue recheck (2026-12-27)
+
+The mission's comparison-set row remains open, and the latest stored cornering review still
+classifies the original arm as invalid (off-road/grass samples and the wrong-direction pulse
+harness in earlier runs). The continuous-hold harness correction and axis sign are already
+recorded; do not repeat the old pulse or circle-fit method. A useful next comparison needs a
+fresh original session and matched 20 Hz telemetry through a DRY window, plus the port's shared-map
+capture. The current original page/session route and turn-bound tool runtime do not provide a safe
+way to complete and preserve that longer paired run here. No new AM2 measurements were collected;
+resume only when a persistent run channel and a valid DRY original arm can be captured.
