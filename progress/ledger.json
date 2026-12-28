@@ -320,9 +320,9 @@
     {
       "id": "task-ds-route-static",
       "label": "Review GTR2 input evidence for a distinct Driving School menu activation dataflow",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
-        "docs/MISSION.md#mission-status-and-next-queue",
+        "knowledge/topics/gtr2-binary-reverse.md",
         "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
       ]
     },

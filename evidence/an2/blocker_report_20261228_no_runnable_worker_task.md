@@ -1,5 +1,24 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## AN2-DS-ROUTE-STATIC review (`c826604`, 2026-12-28)
+
+The requested read-only review found no distinct route to probe in the existing
+GTR2 1.1000 evidence. The registered `CUBERealtime` window procedure at link VA
+`0x617B90` only special-cases message `0x1A0A` and forwards other messages to
+`DefWindowProcA`; its message-loop caller does not inspect input messages. The
+bounded DirectInput setup at `0x469104` calls keyboard helper `0x461110` and
+joystick helper `0x4617C0`; the three traced frame readers at `0x462FD6`,
+`0x463611`, and `0x463C4D` read those joystick objects through the shared
+`GetDeviceState` slot at `0x461950`. No mouse-device setup appears in that traced
+path. The import census also finds no direct raw-input, cursor-read, mouse-state,
+or DirectInput polling imports. These are bounded negative findings only: an
+indirect or dynamically resolved mouse source remains possible, and no callsite
+was found that would make posted window messages equivalent to the game’s input
+state. No input was sent. The original activation blocker is unchanged; the next
+discriminator remains a call-path trace from menu-manager mouse state to its
+producer, or independent evidence of a distinct event route. Source details and
+limits: `knowledge/topics/gtr2-binary-reverse.md` §§450–583.
+
 ## Planner handoff recheck (`cd17057`)
 
 No planner commit was supplied and the ledger still has no `in_progress` row. I
