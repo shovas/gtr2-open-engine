@@ -1,5 +1,12 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`2751d20`)
+
+The planner supplied no commit. `active_tasks` still reports no `in_progress` task;
+the same two tasks are complete and six are blocked. No changed evidence or
+prerequisite is present to resume the original-scoring, B2, AO5, Time Trial, or
+Championship work. The queue remains scoped-blocked, not complete.
+
 ## Planner handoff recheck (`a69e19a`)
 
 No planner commit was supplied. The ledger still has no `in_progress` task and its
