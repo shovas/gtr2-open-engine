@@ -550,3 +550,34 @@ involved. The command, process/lifecycle observations, and exact limits are in t
 `../open-gtr2-evidence/b8_winedbg_canary_20261227/README.md`. Next: use verified module bases and
 export/vtable addresses for a short GTR2 trace only if debugger control proves reliable; otherwise
 record the exact unsupported boundary and continue with another genuinely runnable mission task.
+
+### WineDbg GTR2 window-procedure mouse-message trace (2026-12-27)
+
+The owned GTR2 1.1000 executable was launched under the existing Wine 11.23 prefix through the
+WineDbg GDB proxy. `info files` reported a preferred `.text` start at `0x00401000` and a relocated
+start at `0x00de1000`; subtracting the section RVA `0x1000` gave this run's image base `0x00de0000`.
+The known registered procedure link VA `0x617B90` therefore mapped to runtime `0x00FF7B90`, where
+GDB installed a breakpoint. This verifies this run's address translation and breakpoint placement.
+
+An initial unfiltered stop at the procedure was reached through Wine `user32!call_window_proc`.
+At function entry, the stack's first dword was the return address; the next dwords were HWND
+`0x1006e`, message `0x24` (`WM_GETMINMAXINFO`), and `wParam=0`. That is a startup non-input message,
+not a mouse event.
+
+A second short run installed a conditional breakpoint at the same link-derived procedure for
+message values `0x200`–`0x20d` (`WM_MOUSEMOVE` through `WM_MOUSEHWHEEL`). The launcher reached a
+screen OCR-verified with `SINGLE PLAYER` and `RACE WEEKEND`. On that screen, one XTest pointer move
+to the visually blank client point `(640,700)` and one left-button down/up pair were sent. GDB
+recorded no conditional hit or message stack. The post-input screenshot still visibly shows the
+same main menu; Tesseract retained `RACE WEEKEND` but omitted `SINGLE PLAYER` on that frame. Thus
+this trial pins a negative boundary for this Wine/XTest route: it did not dispatch a mouse-range
+message to the verified registered GTR2 procedure during the observed interval.
+
+This does not prove that GTR2 has no other mouse-state producer or consumer. This trial did not
+break on all USER32 exports, inspect a new DirectInput mouse object, or compare device-state buffers;
+the earlier import census and joystick-only frame reader retain their bounded scope. The GDB
+harness then attempted `kill` while remote execution was still running and timed out; it force-ended
+the debugger. Follow-up found no GTR2 process and the runtime lock was clear. Do not repeat this
+input sequence or infer a new activation target from it. Per the mission plan, stop B8 input
+experiments until distinct evidence changes the route hypothesis. Full capture, screenshots, and
+commands are in `../open-gtr2-evidence/b8_winedbg_canary_20261227/gtr2_wndproc_mouse_route_20261227.md`.

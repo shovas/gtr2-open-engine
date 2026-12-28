@@ -1510,3 +1510,7 @@
 
 - Recorded the O13 test-driver ATTEMPT at 39.133 s vs its 38.70 s reference: current port behavior saved PASS, not GOLD. Kept original scoring semantics explicitly unresolved; noted the required `drive` autotest word after excluding a no-verdict invocation. Updated mission and Driving School evidence.
 
+
+## 2026-12-27 19:29:27 -0500
+
+- Verified the relocated GTR2 window procedure under WineDbg/GDB, captured an initial `WM_GETMINMAXINFO`, and ran one OCR-gated blank-client pointer/down/up trace. No `WM_MOUSE*` breakpoint fired at that procedure; bounded the result to this Wine/XTest route and stopped B8 input attempts per the mission rule. Recorded the debugger cleanup timeout separately from the no-leftover-process result. Queued AL2's rendering-path matrix as the next dependency-free mission item.
