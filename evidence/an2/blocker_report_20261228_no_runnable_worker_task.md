@@ -1,5 +1,15 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`5f8ec53`)
+
+The supplied revision adds no planner changes. The ledger still has no `in_progress`
+task. I rechecked the AN/AO definitions: AN2 lifecycle and Championship-entry route
+are complete, weather behavior is already met under M5/AO4, and Time Trial remains
+gated on original mode and `.GTT` semantics. AO5's remaining comparison requires the
+original scene; no listed acceptance step can be completed from the current port-only
+captures without guessing. The earlier AN2 “then the rest” wording is historical and
+does not open a runnable weather or Time Trial task at this revision.
+
 ## Planner handoff recheck (`c2d6859`)
 
 No planner commit was supplied and the ledger still has no `in_progress` row. I
