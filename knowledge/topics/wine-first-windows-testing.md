@@ -168,3 +168,11 @@ around them? When an investigation stops yielding progress: record the evidence 
   `topics/wine-setup.md` (prefix/display mechanics), `topics/msvc-probe-build.md` (MSVC under Wine),
   `topics/tmp-cleanup-and-limits.md` (TMPDIR + storage rules), `/home/agentshare/gtr2-agent-tools`
   (the reference environment's operational map — `docs/launcher-and-config.md` first).
+
+
+## AL2 renderer-path evidence (2026-12-27)
+
+- On this Wine 11.23/Xvfb host, Open-GTR2 selects NVIDIA GTX 1060 / driver 580.196.11 when pinned to the installed `nvidia_icd.x86_64.json`; its measured 1280x720 dry 4Imol cockpit span was 24.3 FPS / 41.07 ms per frame (GPU 22.68 ms). A bounded llvmpipe Vulkan run identified Mesa 26.1.1 and produced 2.1–3.1 FPS blocks (about 320–473 ms/frame), but did not reach its requested 3–8 s span in 150 s. Both are Wine/Linux measurements, not Windows performance certification.
+- The original GTR2 DXVK 3.2.1 x32 main-menu sample used the same GTX 1060 and showed 36.5 FPS (24.0–67.4 ms HUD range); this is not comparable to the port race workload.
+- Explicitly selecting Wine builtin D3D9 (`WINEDLLOVERRIDES=d3d9=b`) made the original load WineD3D with llvmpipe, but it reported `VideoMemorySize is 0 but must be >0` and spawned GTR2Config instead of entering gameplay. The WineD3D path therefore has no original frame-cost measurement here. WineD3D also reported no DRI3 device on the current Xvfb, so the hardware-GL cell is unavailable without a separate non-interfering GPU-backed X server.
+- Evidence, exact incomplete-cell boundaries, screenshots and raw logs: `../open-gtr2-evidence/al2_renderer_matrix_20261227/renderer_matrix_20261227.md`. The first NVIDIA-pin failure used the wrong manifest filename and is a harness setup error, not an engine failure.
