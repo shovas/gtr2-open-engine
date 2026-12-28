@@ -40,5 +40,14 @@ repetition is justified by the current evidence.
   are explicitly blocked by the evidence/prerequisites above.
 - `docs/MISSION.md`: lifecycle and route tasks are recorded as complete; prior blockers
   remain scoped and acceptance gates are unchanged.
+- Rechecked AO3/M6 after finding conflicting mission text: the Dec 24 closeout evidence
+  documents the completed MSVC build, header/DLL provenance, and runtime compilation
+  (39 shaders compiled, two sun-probe passes, zero failures). Its run directory began
+  with no `.spv` files but read 13 from the staged cache, so the record now avoids
+  claiming a fully empty-cache run. The older Dec 27 execution-channel recovery note
+  was stale and has been removed from the active AO3 plan; M6 remains met as recorded
+  by both mission and ledger. This does not create another runnable task.
+- Corrected the active-stage definition-of-done milestone checkbox: M1–M7 are all met.
+  Other active-stage acceptance items remain open and the six gates were not changed.
 - No production behavior, acceptance gate, release metadata, or external artifact was
   changed in this reassessment.
