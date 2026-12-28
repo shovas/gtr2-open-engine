@@ -42,3 +42,12 @@ signal semantics or the visible red/green effect. The mission explicitly gates a
 change on a red-countdown/green comparison, and the original Race Weekend activation route is
 still blocked. This review found no new runtime observation or safe source change; the correct
 next step remains the distinct original activation route, not speculative renaming.
+
+## B8 field-consumer check (2026-12-27)
+
+A source search confirmed `SuggestedStats` is parsed into `g_lesson.suggested_stats` and logged,
+with no other source consumer; `MaxGhostCollisionImpulse` is likewise parsed/logged, and no
+consumer/enforcement path is present. This matches the existing Driving School topic. It does not
+identify what original GTR2 should do with either field, so wiring a behavior now would be a guess.
+The mission orders this semantic work after original score rules and identification of an
+observable ghost-contact source. No implementation change is justified by this source-only check.
