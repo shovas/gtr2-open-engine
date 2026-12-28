@@ -110,3 +110,14 @@ gear 3** and is NOT broadened. The per-gear failure reasons (same gates, no rela
 
 So the broadened citation the guidance asked about is **not available from this data**: the
 honest statement remains "in-gear parity at gear 3, 114–143 km/h, matched SafetyCar".
+
+## Existing-capture revalidation (2026-12-27)
+
+The registered inputs were rechecked under the configured scratch root, without launching either
+game: original runs 13/16/17/18 and port runs 1/2/3. Re-running
+`scripts/am_diff.sh --analyze` produced four valid gear-3 windows for the original (slopes
+21.992, 20.929, 21.369, 20.840 km/h/s) and three for the port (21.874, 22.025, 22.018
+km/h/s), with all seven R² values ≥0.9956. Identity evidence remains in each original
+`result.txt` (`vehicle='2003 SafetyCar'`) and the port run logs; the results agree with the
+registered table and outcome (b). This revalidation corrects a later blocker note that said
+the fixed-gear row had no retained captures. It adds no new run or broader gear claim.

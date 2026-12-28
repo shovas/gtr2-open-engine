@@ -73,20 +73,23 @@ valid original DRY arm under the same input/direction/speed/path protocol. Prese
 runner and the documented continuous-hold/sign corrections; do not revive the old pulse or
 legacy `hr` analysis.
 
-## AM2 fixed-gear queue check (2026-12-27)
+## AM2 fixed-gear queue correction (2026-12-27)
 
-The mission also lists fixed-gear rolling acceleration as a queued discriminator. In
-`scripts/am_diff.sh`, `--mode fixedgear` is analysis-only (`--analyze` consumes existing
-`telem.csv` files); the runner does not capture a matched fixed-gear maneuver. Adding such a
-capture is a harness task, and a useful differential result still needs both port and original
-telemetry. This session lacks a persistent original-session run channel, so I did not add a
-partial capture path or claim a comparison. Revisit when the original run can be captured and
-retained end-to-end.
+The earlier note in this report was wrong: it treated fixed-gear analysis as an uncaptured
+future row and overlooked T22's already registered matched SafetyCar data. The original
+captures at `${TMPDIR:-/tmp}/open-gtr2/evidence/am_diff/original/run{13,16,17,18}/telem.csv`
+and port captures at `${TMPDIR:-/tmp}/open-gtr2/evidence/am_brake/port/run{1,2,3}/telem.csv`
+were present and readable. Re-running `scripts/am_diff.sh --analyze` confirmed four valid
+original and three valid port gear-3 windows, matching T22's slopes and validity gates. T22's
+outcome remains (b): the 95% interval includes zero, so no measurable in-gear powertrain delta
+was found. The mission queue is corrected to mark T22 complete; AM2's still-blocked original
+cornering arm remains separate. No new game run or capture infrastructure was needed.
 
 ## Open-task census (2026-12-27)
 
 A scan of remaining unchecked mission task headers found AM2, AO5, and legacy P3 AR4. AM2's
-remaining differential rows need paired original telemetry as recorded above. AO5's current
+fixed-gear T22 row is complete and revalidated above; its remaining cornering differential needs
+a valid original telemetry arm as recorded above. AO5's current
 prioritized discriminators need the original activation/active-branch evidence before any mapping
 or renderer change. AR4 is a PowerShell portability/test-infrastructure audit; the user's stage rule
 says not to spend a session on test infrastructure unless it directly unblocks engine development,
