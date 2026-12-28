@@ -82,3 +82,14 @@ capture is a harness task, and a useful differential result still needs both por
 telemetry. This session lacks a persistent original-session run channel, so I did not add a
 partial capture path or claim a comparison. Revisit when the original run can be captured and
 retained end-to-end.
+
+## Open-task census (2026-12-27)
+
+A scan of remaining unchecked mission task headers found AM2, AO5, and legacy P3 AR4. AM2's
+remaining differential rows need paired original telemetry as recorded above. AO5's current
+prioritized discriminators need the original activation/active-branch evidence before any mapping
+or renderer change. AR4 is a PowerShell portability/test-infrastructure audit; the user's stage rule
+says not to spend a session on test infrastructure unless it directly unblocks engine development,
+so it is outside this active gameplay/fidelity work unit and was not run. AL1/AL2 and AO4 are
+already closed in the mission. No additional active, dependency-free implementation or measurement
+was identified in the current queue.
