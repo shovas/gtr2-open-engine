@@ -327,6 +327,16 @@
       ]
     },
     {
+      "id": "task-ds-mouse-producer-trace",
+      "label": "Trace the GTR2 menu-manager mouse-state producer using bounded read-only disassembly",
+      "status": "in_progress",
+      "evidence": [
+        "docs/MISSION.md#mission-status-and-next-queue",
+        "knowledge/topics/gtr2-binary-reverse.md",
+        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
+      ]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
