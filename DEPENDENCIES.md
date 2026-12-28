@@ -80,6 +80,11 @@ Two build paths produce the Win64 `rfpc.exe`:
 
 ## Optional / useful local references
 
+- **Codex CLI, Bash, `flock`, and `ps` (planner-worker automation only)** — the tracked
+  `scripts/planner_worker_loop.sh` resumes two user-configured Codex sessions, serializes loop
+  instances with a Git-common-dir lock, and records local role reports under the user's state dir.
+  Session IDs stay in a mode-0600 file outside the repository; setup and handoff behavior are in
+  `docs/PLANNER_WORKER_LOOP.md`.
 - GTR2 install/corpus (e.g. `/home/agentshare/gtr2` currently empty; other GTR2 corpora may exist elsewhere on the system) — for format/behavior verification.
 - `/home/agentshare/isimotor` ISI tool/doc repos (rfactortools, ISI-Documentation-Archive, etc.).
 - `/home/agentshare/gtr2.1` (GTR2 decomp/rebuild research) — reference only; **not** a clean-room source to copy code from.
