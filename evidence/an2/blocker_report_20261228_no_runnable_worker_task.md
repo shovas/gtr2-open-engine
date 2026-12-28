@@ -1,5 +1,14 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`01a810d`)
+
+No planner commit was supplied. `progress/ledger.json` still has no `in_progress`
+entry. The mission names original-menu activation as the prerequisite for the first
+Driving School scoring observation and prohibits repeating the already-tested input
+cycles; it gives no new route or runnable discriminator in this handoff. The other
+queue items retain their separate content, scene, and mapping prerequisites. No
+acceptance step can proceed from the supplied evidence alone.
+
 ## Planner handoff recheck (`f2ce365`)
 
 The planner supplied no commit. The ledger's `active_tasks` array still has no
