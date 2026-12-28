@@ -1,5 +1,14 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`3d59077`)
+
+The supplied planner revision contains no commit. The ledger has no `in_progress`
+task, and all six remaining tasks are still blocked. The mission's B8 first step
+still waits on a materially different, evidence-backed original activation route;
+the Championship route-only step is complete but season/round work still lacks a
+compatible GTR2 `.rfm`. No changed prerequisite or new acceptance evidence appears
+at this revision.
+
 ## Planner handoff recheck (`def73c3`)
 
 No planner commit was supplied. The ledger still has no `in_progress` task. The
