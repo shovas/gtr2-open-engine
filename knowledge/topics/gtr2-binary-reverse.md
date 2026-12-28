@@ -537,3 +537,16 @@ at `[this+0x80]` is invoked through vtable offset `+0x24` with a `0x50`-byte sta
 the DirectInput device `GetDeviceState` slot. Thus the traced frame polling is joystick-device
 state. It does not prove that another internal mouse path is absent, and it does not identify a
 menu mouse-state source. Do not treat this joystick read as authorization for a new menu probe.
+
+### WineDbg GDB-proxy canary (2026-12-27)
+
+With the existing rootless Wine 11.23 bundle and project prefix, `wine winedbg --gdb notepad.exe`
+launched Wine's built-in Notepad, initialized a GNU GDB 17.2 remote target, stopped at
+`ntdll.dll`'s `process_breakpoint()`, and detached after `quit` with exit status 0. This proves
+proxy startup on a benign target, not attach to GTR2 or breakpoint accuracy for its menu path.
+GDB reported missing shared-library symbols for 21 libraries and Wine logged a missing
+`winemenubuilder.exe` launch (error 2); the handshake still succeeded. No game or menu input was
+involved. The command, process/lifecycle observations, and exact limits are in the durable report
+`../open-gtr2-evidence/b8_winedbg_canary_20261227/README.md`. Next: use verified module bases and
+export/vtable addresses for a short GTR2 trace only if debugger control proves reliable; otherwise
+record the exact unsupported boundary and continue with another genuinely runnable mission task.

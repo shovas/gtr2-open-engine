@@ -1,3 +1,7 @@
+## 2026-12-27 19:11:15 -0500
+
+- Passed a bounded WineDbg GDB-proxy canary on built-in Notepad using the existing Wine prefix. Recorded successful remote-target startup/detach and the missing shared-library-symbol limitation; the canary does not prove GTR2 breakpoint reliability or menu mouse routing.
+
 ## 2026-12-27 18:26:14 -0500
 
 - Traced three GTR2 input-frame calls into the shared DirectInput `GetDeviceState` reader and associated them with the previously identified joystick objects. Recorded this as joystick-only evidence; it does not identify menu mouse-state acquisition.
