@@ -1,5 +1,13 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`def73c3`)
+
+No planner commit was supplied. The ledger still has no `in_progress` task. The
+mission continues to place B8 first, waiting for original activation evidence; its
+known input paths remain explicitly closed. The other listed blocked tasks still
+need their recorded timing, scene, mode/format, or GTR2 content prerequisites. No
+new evidence changed those conditions at this revision.
+
 ## Planner handoff recheck (`bd54abe`)
 
 No planner commit was supplied. The current ledger still contains no `in_progress`
