@@ -108,3 +108,18 @@ the unresolved original menu transition. AR4 remains the scoped-out portability/
 audit. Do not repeat the tried original menu input routes, run a port-only cornering arm as if it
 were a comparison, or change mappings from unpaired evidence. No source or harness change is
 justified; resume these rows only when their missing original-runtime observation is available.
+
+## Active rolling-queue reassessment (2026-12-27)
+
+The current mission's `2026-12-27bm` queue was reread, including its newer B8/B2/AO5 steps.
+B8 is still first: its original scoring matrix is required before follower tuning or classifier
+changes, and the mission records the attempted input routes as exhausted. The subsequent B8
+steps either depend on those score semantics or are explicitly not to be repeated/injected
+without a concrete support guarantee. B2 follows B8 and remains gated on resolving the start-time
+readback mismatch or obtaining runtime time-of-day evidence; the mission explicitly pauses
+direct PLR edits. AO5 permits parallel work while B2 waits, but the port-side slice and static
+shader follow-ups are already recorded; the remaining discriminator is the original active glass
+branch, and the mission says not to make a renderer fix from unpaired diagnostics. AM2's original
+cornering arm remains invalid. Thus the broader current queue does not expose an additional
+safe, dependency-free step in this session. Resume on materially new original-page route evidence,
+the B2 time/temperature discriminator, or a genuinely new AM2 original capture opportunity.
