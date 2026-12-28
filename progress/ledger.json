@@ -293,43 +293,51 @@
   ],
   "active_tasks": [
     {
-      "id": "task-driving-school-parity",
-      "label": "Driving School grading, progression, and player journey",
+      "id": "task-ds-race-reentry",
+      "label": "Driving School to normal Race Weekend cleanup in one port process",
       "status": "in_progress",
       "evidence": [
         "docs/MISSION.md#mission-status-and-next-queue"
       ]
     },
     {
+      "id": "task-driving-school-parity",
+      "label": "Driving School grading, progression, and player journey",
+      "status": "blocked",
+      "evidence": [
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
+      ]
+    },
+    {
       "id": "task-wet-brake-comparison",
       "label": "Matched wet-brake comparison (B2)",
-      "status": "planned",
+      "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#mission-status-and-next-queue"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
       ]
     },
     {
       "id": "task-cockpit-lighting",
       "label": "Dark cockpit lighting and windscreen sunstrip comparison",
-      "status": "planned",
+      "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#mission-status-and-next-queue"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
       ]
     },
     {
       "id": "task-time-trial",
       "label": "Implement Time Trial as a distinct player journey",
-      "status": "planned",
+      "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#mission-status-and-next-queue"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
       ]
     },
     {
       "id": "task-unresolved-ao5",
       "label": "Evidence-led review of remaining AO5 details",
-      "status": "planned",
+      "status": "blocked",
       "evidence": [
-        "docs/MISSION.md#mission-status-and-next-queue"
+        "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance"
       ]
     }
   ],
