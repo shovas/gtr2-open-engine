@@ -1,5 +1,13 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`495adda`)
+
+The planner supplied no commit. `active_tasks` still has no `in_progress` row and the
+mission queue still names original activation as the first B8 prerequisite; the
+remaining B2/AO5/Time Trial/Championship items also retain their existing blockers.
+No evidence in this handoff changes a resume condition, so there is no runnable
+acceptance step at this revision.
+
 ## Planner handoff recheck (`fdbf12e`)
 
 No planner commit was supplied. The ledger still has no `in_progress` task; completed
