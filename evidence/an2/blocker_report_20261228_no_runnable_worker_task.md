@@ -1,5 +1,13 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`604c155`)
+
+No planner commit was supplied. The ledger still contains no `in_progress` task;
+its completed and blocked statuses are unchanged. The current mission queue still
+waits for a distinct original Driving School activation route before its first
+scoring-matrix run, and the other items retain their documented prerequisites. No
+new evidence or changed acceptance condition was found at this revision.
+
 ## Planner handoff recheck (`00990c7`)
 
 The planner supplied no commit, and the ledger still has no `in_progress` task. The
