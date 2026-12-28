@@ -18,3 +18,17 @@ The mission remains open. This report records remaining dependencies after compl
 3. Complete AO3/M6 only with a persistent background-job facility, retaining the existing build → header/DLL provenance → empty shader cache → bounded runtime criteria.
 
 No acceptance gate was weakened, no proprietary install was modified, and no push was performed.
+
+## Reassessment after latest mission read (2026-12-27)
+
+No new route evidence or persistent-job facility is available in this session. The latest queue
+still gates B8 original score boundaries on reaching the original Driving School page. AO4's next
+matched-temperature step is explicitly deferred until the installed start-time key mismatch is
+resolved or a runtime time-of-day readback exists; the mission says not to make another direct
+PLR edit in the meantime. AO5's remaining windscreen active-branch and start-light red/green
+comparisons require original page activation; static asset/material correlations do not authorize
+an engine mapping change. The B8 TRAIN-without-grade path is already completed and recorded in
+`evidence/an2/ds_train_no_grade_20261227.md`. No further source change is justified by the evidence
+currently available. Resume on a materially distinct menu-event route, start-time readback, or a
+persistent build-job facility; do not repeat ruled-out input cycles or infer parity from static
+materials.
