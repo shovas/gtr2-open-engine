@@ -123,3 +123,24 @@ branch, and the mission says not to make a renderer fix from unpaired diagnostic
 cornering arm remains invalid. Thus the broader current queue does not expose an additional
 safe, dependency-free step in this session. Resume on materially new original-page route evidence,
 the B2 time/temperature discriminator, or a genuinely new AM2 original capture opportunity.
+
+## Queue recheck after AL2 disposition (2026-12-27)
+
+Re-read the latest active mission queue and checked the worktree at HEAD `611a238`. AL2 is
+now complete with its renderer matrix measured and dispositioned. The active queue still
+prioritizes original Driving School scoring, but its required original runtime observations
+are gated on a materially different page-activation route; the mission explicitly closes the
+tried input paths. B2 remains gated on a start-time/readback discriminator and forbids further
+PLR edits in the meantime. AO5's remaining glass-active-branch and start-light comparisons
+need an original comparable scene; port-only follow-up or a mapping change would not answer
+those comparisons. AM2's remaining cornering row still lacks a valid original dry arm.
+
+I checked for an independent runnable item among the current queue and relevant open workstream
+rows. The remaining candidate outside these gates is AR4, a PowerShell portability/test-infra
+audit; it does not directly unblock engine development and is excluded by the stage rule.
+No other concrete dependency-free implementation or measurement with a decision-quality result
+was identified. No ruled-out input, PLR, or unpaired renderer experiment was repeated, and no
+source change was made. This is a scoped queue blocker, not project completion. Resume when a
+new original-page activation route, readable start-time contract, comparable original visual
+state, or valid original cornering capture is available, or when the Planner supplies a new
+concrete local engine task.
