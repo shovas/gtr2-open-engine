@@ -1,5 +1,15 @@
 # Worker queue reassessment: no unblocked task (2026-12-28)
 
+## Planner handoff recheck (`c8a9314`)
+
+No planner commit was supplied, and the ledger still has no `in_progress` item. I
+followed the B8 static-trace note's next local cross-reference: available decompilation
+source writes internal result field `+0x403` in `StartLesson` and `ProcessFrame`, but
+the bounded source search found no named consumer, and the main loop ignores the
+ProcessFrame return value. This does not map codes `2/3/4/7` to visible or persisted
+grades. The next useful discriminator remains an original runtime result or a newly
+identified consumer; current evidence does not justify changing port classification.
+
 ## Planner handoff recheck (`7b09db4`)
 
 No planner commit was supplied. The ledger has no `in_progress` row, and all remaining
