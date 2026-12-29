@@ -98,21 +98,14 @@ before the session loader reads it. **Unknown:** selector-to-PLR mapping,
 actual per-run file opens/content, writer/reader path prefixes, and whether
 generation has a random input.
 
-## Next discriminator (one session, no fuel comparison)
+## Runtime follow-up (2026-12-29)
 
-Use one existing writable-copy Race Weekend session with the unmodified saved
-profile and no weather-file edit. Capture the first-open/read/write events for
-both candidate `weather.txt` locations (install `UserData/Log` and the Wine
-Documents GTR2 log path), with timestamps, while correlating the selected
-`FRACE Weather` metadata and first live ambient/track readback. Prefer a
-path-filtered host syscall trace attached to the ordinary existing launch
-workflow; preserve its trace directly under `../open-gtr2-evidence/`. Do not
-run another fuel differential, change start time, seed a file, or change
-physics. If the trace cannot resolve a read because the game path is dynamic,
-stop and retain the exact trace limitation rather than broadening to a second
-session. Budget: one session, 20 minutes wall time, one file-access observation
-and one temperature readback. Stop if another runtime lock is held, the menu
-route fails, resource preflight fails, or the capture would exceed the stated
-budget. Acceptance: the report distinguishes writer from reader for the
-observed session or gives the exact unresolved path boundary; evidence hashes
-verify; restore/check the writable copy's tracked state before closing.
+The one-session path-filtered attempt is recorded at
+[`fuel_weather_runtime_read_trace_20261229.md`](fuel_weather_runtime_read_trace_20261229.md).
+The existing launcher reached the verified main menu, but one previously used
+click / Return / click Race Weekend route did not advance. The trace therefore
+contains no `weather.txt` path event before the session, and no telemetry or
+session result metadata was produced. Saved Config.ini, PLR and weather-file
+hashes were unchanged. This is a navigation stop, not evidence against a
+session read. Do not repeat that route or make another weather/fuel run until a
+materially different, evidenced session-start route is available.

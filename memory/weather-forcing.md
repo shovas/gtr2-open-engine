@@ -102,3 +102,12 @@ This establishes a port dry state, not temperature match to original run422.
   content consumed by 217/435/453/454 remain unresolved. Do not repeat weather
   seeds or fuel comparisons before one per-session file-access observation.
   Evidence: `../evidence/am3/fuel_weather_source_reproducibility_20261229.md`.
+- 2026-12-29 observed follow-up: one guarded original launch reached the
+  verified main menu, but the previously used Race Weekend click / Return /
+  click sequence did not advance. The filtered trace had no candidate
+  `weather.txt` event before a session, and no session telemetry/result exists.
+  Saved Config.ini, PLR and install weather hashes matched before/after. Do not
+  repeat that route; resume only when a materially different, evidenced
+  Race Weekend start route is available. This is not a no-read conclusion.
+  Evidence: `evidence/am3/fuel_weather_runtime_read_trace_20261229.md` and
+  `../open-gtr2-evidence/am3_fuel_weather_read_trace_20261229/SHA256SUMS`.

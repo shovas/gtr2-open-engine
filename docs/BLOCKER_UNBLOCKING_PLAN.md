@@ -5,6 +5,12 @@ _Companion compact note: [`memory/blockers.md`](../memory/blockers.md) · Exact 
 
 This document inventories every open, partial, missing, or previously-marked-blocked item across Open-GTR2, separates **false/stale blockers** from genuine technical or external constraints using the Wine-first classification (`LOCAL` / `WINE` / `WINE-EXTEND` / `PARTIAL` / `NATIVE` / `OTHER`), and records ranked, concrete **solution candidates** for implementation sessions to discover and execute.
 
+> **Historical candidate inventory, not the live queue.** Current task status and
+> ordering in [`docs/MISSION.md`](MISSION.md) supersede older priorities here.
+> In particular, B6's port-only probes are exhausted and AL2 is complete; the
+> remaining AO5 comparison is gated on a distinct, evidence-backed original-GTR2
+> route. Do not resume a candidate below unless the current mission queue reopens it.
+
 ---
 
 ## Executive Summary — Four "Blockers" Busted by Direct Verification (2026-12-23)
@@ -13,7 +19,7 @@ This document inventories every open, partial, missing, or previously-marked-blo
 |---|---|---|---|
 | **B5 — M6 / AO3 MSVC shader provenance** | `docs/MISSION.md` claimed MSVC toolchain is *"absent here — a U-set check"* | **FALSE.** Both `$HOME/opt/msvc/VC/Tools/MSVC/14.52.37025` (MSVC 14) and `${TMPDIR:-/tmp}/open-gtr2/vs2010/VC/bin/x86_amd64/cl.exe` (VS2010) + `sdk7-x64lib-full` + `glslangpkg` are present on this host. | Pin real glslang header+DLL SHA-256, remove/guard `$ZINC` stub, run cold empty-cache MSVC build under Wine → close M6 locally. |
 | **B9 — AQ1 GPLv2 JCA tables in MPL-2.0 engine** | Assumed `game/jca_tables_gpl2.c` must stay linked into `rfpc.exe` | **0 / 3,985 files in `GTR2Steam` have `JCA_MAGIC` (`0xFFFFB10F`).** JCA is Race 07 / GTR Evo (2007+), unused by retail GTR2 (`game/fsutil.c:318`). | Gate JCA behind opt-in `RFV_ENABLE_JCA=OFF` default → default Open-GTR2 `rfpc.exe` becomes **100% pure MPL-2.0** with zero retail GTR2 impact. |
-| **B2 — Original GTR2 wet weather forcing** | The 2026-12-22 planner review attributed run 217's temperature shift to a seeded file | **That attribution is superseded.** Run 217 retains a 21.2/30.3 °C reading but no seed bytes/hash or read trace. A 2026-12-29 PE audit found separate internal-selector-0 generation/write and session-restart load paths; its mapping to `FRACE Weather=0` and run-specific file reads remain unknown. | One non-editing, path-filtered Race Weekend I/O observation is now queued in `docs/MISSION.md`; no more seeds or fuel comparisons before it. See `evidence/am3/fuel_weather_source_reproducibility_20261229.md`. |
+| **B2 — Original GTR2 wet weather forcing** | The 2026-12-22 planner review attributed run 217's temperature shift to a seeded file | **That attribution is superseded.** Run 217 retains a 21.2/30.3 °C reading but no seed bytes/hash or read trace. The 2026-12-29 PE audit found separate internal-selector-0 generation/write and session-restart load paths; its mapping to `FRACE Weather=0` and run-specific file reads remain unknown. One guarded launch reached the main menu, but a single previously used Race Weekend activation sequence did not advance; the path-filtered trace had no weather event before a session. | **Currently blocked:** resume only with a materially different, independently evidenced original Race Weekend session-start route while the no-edit trace is attached. No seed, direct PLR edit, or fuel comparison. The one-attempt boundary is in `evidence/am3/fuel_weather_runtime_read_trace_20261229.md`; static facts remain in `evidence/am3/fuel_weather_source_reproducibility_20261229.md`. |
 | **B8 — Driving School (`MISS`, Row 13)** | Assumed opaque binary lesson/ghost format needing deep RE | **`.dst` AND `.ds` files are 100% plain ASCII!** `A1_Level 1.ds` contains full lesson setup/weather/thresholds **and** the entire time-indexed instructor ghost path (`Pos`/`Perp`/`Ori`/`Time`/`Gear`/`Speed`/`Pedals`). | Build clean-room `.dst`/`.ds` ASCII parser + lesson launcher + ghost polyline renderer (Slice 1); inspect `.DSI` only for optional extras (Slice 2). |
 
 ---
@@ -29,7 +35,7 @@ This document inventories every open, partial, missing, or previously-marked-blo
 
 ### B2. Original GTR2 Wet Weather Forcing — AO4 & Wet Brake Clean Protocol (`WINE`)
 - **Problem:** the old fraction-unit seed and run 435's rewritten seed did not produce a verified wet state. The static trace does not show that one run's configured `FRACE Weather=0` necessarily selects the binary's internal selector-0 path.
-- **Current next discriminator:** follow the one-session, no-edit original file-access observation in [`docs/MISSION.md`](MISSION.md) and preserve exact open/read/write timing plus first live temperature. This is `WINE` execution under the existing writable-copy policy, not a native-Windows requirement.
+- **Current next discriminator:** blocked on a materially different, independently evidenced original Race Weekend activation route. The 2026-12-29 single attempt reached the verified main menu but did not enter Race Weekend; no candidate weather path was observed before a session. This is a current route/evidence blocker, not a native-Windows requirement. Exact result: `evidence/am3/fuel_weather_runtime_read_trace_20261229.md`.
 - **Do not execute the stale candidates below:** the percent-unit installer/`chmod 444` retry plan was superseded by the 2026-12-29 source trace and the run217 evidence correction. A future wet comparison requires per-run file-path/content and live-condition evidence; do not seed weather or modify `scripts/am_diff.sh` now.
 
 ### B3. Low-Speed Cornering Aids-OFF Gap (`cm46/47`) & Uncontrollable SC Probes (`LOCAL` / `WINE`)
@@ -57,14 +63,26 @@ This document inventories every open, partial, missing, or previously-marked-blo
   1. **Harden `scripts/build_pc_msvc_full.sh` & close M6 (Primary):** (a) Refuse to compile `vk_prog.c` against the broken `$ZINC` `glslang_c_interface.h` stub (require real `glslang 16.7.0` headers unless an explicit `--allow-stub` probe flag is passed); (b) capture `/showIncludes` for `vk_prog.c` confirming the real `glslangpkg` header path; (c) record SHA-256 of both `glslang_c_interface.h` and the shipped `glslang.dll` in `BUILD_INFO.txt`; (d) run one cold-build empty-shader-cache GTR2 drive under Wine (`dist/rfpc_msvc`) asserting `glslang 16.7.0 loaded` and `failed 0`.
   2. **Compile-time ABI tripwire (Defense-in-depth):** Add a `_Static_assert(offsetof(glslang_input_t, code) == 24, ...)` (for x64 glslang 16.x) in `vk_prog.c` so a mismatched stub header can never silently miscompile again.
 
-### B6. AO5 Visual Correctness — Four Stark Imola Rendering Defects (`WINE`)
-- **Problem:** Side-by-side `run245_hudtoggle_3.png` vs `hudmulticar6/frame.png` shows (1) pitch-black sky despite `sky and clouds 7.66 ms`, (2) pitch-black Imola road asphalt vs lit curbs/walls/trees, (3) untextured flat-grey & skeletal-alpha AI cars, and (4) opaque grey windscreen band + start-gantry green crosshairs.
-- **Solution candidates (1-step discriminators; full detail in `evidence/an2/planner_review_20261223b.md` §4):**
-  1. **Black sky:** A/B `~Sky After The Scene=0` vs `1` (`port.h`) and inspect `skyboxi.gmt` depth-test/far-plane clamp + `Imola.gtr` vs `sky.mas` texture binding.
-  2. **Black road asphalt:** Inspect `gmtsurvey.txt` for Imola road materials (`ROADA*`/`ASPH*`): verify whether AE1's real multi-stage shader names route road surfaces to a shader whose secondary/detail/specular stage binds a missing/black texture (multiplying diffuse to 0) while single-stage walls/curbs render lit.
-  3. **Grey / skeletal AI cars:** Audit per-AI `.GTR` livery archive mounting when multiple AI cars spawn, and verify alpha-test vs alpha-blend sort order on glass/wheel-arch submeshes.
-  4. **Windscreen & start lights:** Audit `SRCALPHA/INVSRCALPHA` blend flags on cockpit glass (`COCKPIT_WINDOWS`) and chroma-key / additive flare state on start-gantry billboards (`STARTLIGHT*`).
-  5. **Hardware Vulkan vs llvmpipe control (links to AL2):** Capture 1 frame on GTX 1060 hardware Vulkan (`VK_ICD_FILENAMES` NVIDIA ICD) vs llvmpipe to confirm none of the 4 defects are software-ICD artifacts.
+### B6. AO5 visual correctness — historical hypotheses superseded; original comparison blocked
+
+The 2026-12-23 candidates are not current tasks. Later evidence supersedes the
+sky and road hypotheses with validated port fixes and multi-scene dynamic-sky
+behavior (`evidence/an2/ao5_rreflect_sky_fix_20261224.md`,
+`evidence/an2/ao5_dynsky_day_dome_visual_proof_20261224.md`); the AI archive
+fallback is recorded in `evidence/an2/ao5_ai_paint_prefix_fix_20261223.md`.
+The hardware-Vulkan/llvmpipe matrix is complete under AL2, with its disposition
+and exact WINE limits recorded in `docs/MISSION.md` and
+`../open-gtr2-evidence/al2_renderer_matrix_20261227/renderer_matrix_20261227.md`.
+
+The remaining glass and start-light questions have completed their port-side
+material, stage and runtime-context investigations. The original active glass
+branch and red-countdown/green state remain unobserved because the original
+Race Weekend transition is unresolved. No port renderer or animation change is
+justified from the unpaired diagnostics. Reopen only when a materially
+different, evidence-backed route holds the original game in the required
+comparison state. See `evidence/an2/ao5_windscreen_material_20261227.md`,
+`evidence/an2/ao5_startlight_stage_readback_20261227.md`, and the current AO5
+queue entry in `docs/MISSION.md`.
 
 ### B7. AO6 MSVC Package Video Playback (`bink_none` vs Zig `main.bik`) (`WINE-EXTEND`)
 - **Problem:** Zig release plays `main.bik`, while `scripts/build_pc_msvc_full.sh:646` substitutes `game/bink_none.c` because MSVC lacks `.lib` import libraries for FFmpeg.
@@ -131,7 +149,7 @@ This document inventories every open, partial, missing, or previously-marked-blo
 
 ---
 
-## Recommended Unblocking Order (Highest Leverage First)
+## Recommended Unblocking Order (historical; superseded by `docs/MISSION.md`)
 
 1. **B1 + B3 (`LOCAL`/`WINE`):** Fix `gen_physrp.py` CI break + land unified `g_gtr2_mode` & `SLIP_MIN_SPEED = 8.0f` + `race.c`/`settings.c`/`netreplay.c` GTR2 TC cleanup → close AM2 Row 5.
 2. **B4 (`LOCAL`/`WINE`):** Close HUD Slice 1B (Mode-2 box + 1 visible multi-car PNG with `Allow HUD in cockpit=1` + deterministic corner-diff checker) → Slice 2 (`STEX.GTR`/`UIAssets.GTR`).

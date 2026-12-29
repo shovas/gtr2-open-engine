@@ -498,7 +498,7 @@
     {
       "id": "task-fuel-weather-read-trace",
       "label": "Observe original GTR2 weather-file reads/writes for one unchanged Race Weekend session",
-      "status": "in_progress",
+      "status": "blocked",
       "capability_ids": [
         "cap-weather",
         "cap-damage"
@@ -520,7 +520,7 @@
         "evidence/am3/fuel_weather_runtime_read_trace_20261229.md",
         "../open-gtr2-evidence/am3_fuel_weather_read_trace_20261229/SHA256SUMS"
       ],
-      "result": "Pending one-session file-access observation; no session launched by the static audit."
+      "result": "One guarded original-GTR2 launch reached the OCR-verified main menu. The single existing Race Weekend click/Return/click route did not advance, so no session read, result metadata or live telemetry was observed. The path-filter canary passed, but the 49,931-byte filtered game trace had no candidate weather.txt event before session entry. Pre/post Config.ini, saved PLR and install weather.txt hashes matched. Blocker: a materially different, independently evidenced way to enter Race Weekend with the trace attached. Do not repeat the route or substitute a weather seed/fuel run. Reopen only when that route exists."
     },
     {
       "id": "task-championship-season-round",
