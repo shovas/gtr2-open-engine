@@ -730,6 +730,34 @@ contains `RaceStart=11:30`, `RaceDate=August 30`, `Average rain=0.1`, and no
 input. Exact method, run-evidence table and next one-session read/write
 discriminator: `evidence/am3/fuel_weather_source_reproducibility_20261229.md`.
 
+### AM3 saved-weather selector link boundary (2026-12-29)
+
+A three-pivot, read-only trace of the same owned GTR2 1.1000 PE confirmed the
+weather options control's live-value pointer: `0x0049c18a–0x0049c1a0`
+computes `0x00950b98 + 36 * *(uint32_t *)0x00952894` and stores it at UI
+object offset `+0x364`; `0x0049c220–0x0049c250` reads through it, while
+`0x0048f5f6–0x0048f630` can write selector value zero through it. The UI
+strings at `0x00672e08`, `0x00672e40`, `0x00679770`, and `0x00679768`
+label indices 0–3 **Changeable, Dry, Raining, Monsoon**. Profile registration
+at `0x005147c8–0x00514808` constructs a 0–3 `Weather` descriptor for each
+mode with `0x24` stride; prefix helper `0x00509900` selects `FRACE ` VA
+`0x006940e8` for mode index 3. The generation and session-load branches
+read selector root `0x00950b98` at `0x005a599e` and `0x005a7aaa`.
+
+This confirms the UI index semantics and the exact registered `FRACE Weather`
+name, but not the PLR descriptor's assignment into the selector/current-game
+slot. The bounded direct-xref list has reads and address-taking but no direct
+constant-address write; indirect copying is possible. Equal descriptor and
+selector strides are insufficient to equate storage. The original's saved
+`FRACE Weather=0` accompanied generated-file/read behavior and file-matching
+temperatures in the later Qualify2 trace, while the port describes PLR mode 0
+as Sunny and mode 4 as file-based random. The numeric runtime mapping and a
+port defect remain **inferred, not proven**. Next discriminator: inspect the
+profile load/assignment chain for the Weather descriptor and active game mode,
+or separately authorize one scoped runtime selector read at the known branch
+sites. Exact PE slices, source leads, three-pivot limit and alternatives:
+`evidence/am3/weather_selector_link_20261229.md`.
+
 ### AN2 replay file-block read boundary (2026-12-29)
 
 For the same owned GTR2 1.1000 PE32 image (SHA-256

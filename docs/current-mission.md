@@ -72,9 +72,15 @@ input on controller guards (literal OCR, same-position synchronized move, then
 OCR segmentation). The repaired guard then reached a session and the weather
 write/read boundary, satisfying the deferred AM3-FUEL-WEATHER-READ-TRACE
 observation while preserving its earlier menu-only negative result. Next,
-**AM3-WEATHER-SELECTOR-LINK** traces the saved FRACE weather mode to internal
-selector `0x00950b98` offline with 2–3 targeted PE pivots; there is no reason
-for another live weather run to answer that mapping question.
+**AM3-WEATHER-SELECTOR-LINK** has closed its three targeted PE pivots: original
+UI index 0 is Changeable, the UI selects `0x950b98+36*gameMode`, and the
+registered descriptor for mode index 3 is `FRACE Weather`; how its saved value
+is transferred to the active selector remains unproved. The port currently
+reads QUICK Weather for a non-championship weekend and labels index 0 Sunny.
+**AM3-WEATHER-MODE-CONTRAST** is the next bounded discriminator: change only
+saved FRACE Weather 0→1 on the writable copy for one original session, retain
+the byte diff and file-I/O/temperature evidence, then restore the exact input.
+Do not infer a port fix from the UI labels or file/telemetry match alone.
 Driving School/AO5 original comparisons share that activation prerequisite, and
 championship progression lacks a GTR2-compatible `.rfm`. The CCGEP route review is recorded at
 [`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).

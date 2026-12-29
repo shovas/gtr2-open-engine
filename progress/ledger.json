@@ -597,7 +597,7 @@
     {
       "id": "task-weather-selector-link",
       "label": "Trace the saved FRACE weather mode to the original internal selector",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-weather-guard-repair"],
       "capability_ids": ["cap-weather"],
       "acceptance": "Using only the owned PE and source-labelled reference as a lead, corroborate the explicit assignment chain from FRACE Weather and game-mode identity to selector 0x00950b98 with instruction addresses; otherwise record the first unresolved edge after 2-3 targeted pivots and the smallest next discriminator.",
@@ -605,6 +605,20 @@
       "evidence_destination": "evidence/am3/weather_selector_link_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
       "baseline_evidence": ["evidence/am3/fuel_weather_source_reproducibility_20261229.md", "evidence/am3/fuel_weather_guard_repair_20261229.md"],
+      "evidence": ["evidence/am3/weather_selector_link_20261229.md", "knowledge/topics/gtr2-binary-reverse.md"],
+      "result": "Owned PE confirms index 0 Changeable, 1 Dry, 2 Raining, 3 Monsoon; UI pointer 0x950b98+36*gameMode and 0-3 indirect writes; per-mode Weather descriptor index 3 has FRACE prefix. Generation/session-load helpers read selector root. The registered saved value's transfer to live/current slot is unresolved after three targeted pivots. Port QUICK source and Sunny index 0 are source-confirmed, but runtime cross-engine mapping is not yet proved."
+    },
+    {
+      "id": "task-weather-mode-contrast",
+      "label": "Discriminate original FRACE and CURNT weather selection in one controlled session",
+      "status": "in_progress",
+      "dependencies": ["task-weather-selector-link"],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "Change only saved FRACE Weather 0 to 1 on the writable test copy, retain byte diff and all before/after mode values, then under one original Race Weekend session capture summary, monitor, first live ambient/track telemetry and path-filtered install/Documents weather events. Compare write vs read with restored baseline run and classify supported/unknown selection; restore exact pre-input PLR/weather by hash.",
+      "budget": "One original launch, at most three navigation attempts, 20 minutes wall and 100 MiB trace after runtime-lock/renderer/free-space preflight; no fuel, seed, brake, port or original-install edit.",
+      "evidence_destination": "evidence/am3/weather_mode_contrast_20261229.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/am3_weather_mode_contrast_20261229/",
+      "baseline_evidence": ["evidence/am3/fuel_weather_guard_repair_20261229.md", "evidence/am3/weather_selector_link_20261229.md"],
       "evidence": []
     },
     {
