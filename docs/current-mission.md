@@ -55,10 +55,11 @@ about a persistent-job facility has been removed from current guidance.
 
 ## Next ordered work
 
-The AM2 offline endpoint/tail audit is complete. The next runnable item is
-**AN2-VCR-ORIGINAL**, a bounded import/playback check on two owned original
-GTR2 replays using the existing port studio path. Its exact scope, limits and
-acceptance are in [`MISSION.md`](MISSION.md). The offline
+The AM2 offline endpoint/tail audit is complete. **AN2-VCR-ORIGINAL** reached
+a concrete format boundary: original Imola was listed but rejected before
+playback, and two owned headers differ from the inherited RF1 layout. The
+next replay step is the bounded, read-only **AN2-VCR-HEADER-MAP** card before
+any parser edit. Exact limits and acceptance are in [`MISSION.md`](MISSION.md). The offline
 **AN2-ORIGINAL-NAV-DIFF** review is complete: the successful runner used a
 focused 400 ms hover, 80 ms hold and bounded OCR retry, while the failed
 trace did not retain exact input timing or display. One **AM3-WEATHER-PROVEN-NAV**

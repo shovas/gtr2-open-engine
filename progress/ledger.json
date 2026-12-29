@@ -543,7 +543,7 @@
     {
       "id": "task-original-vcr-interchange",
       "label": "Import and play two owned original GTR2 Vcr replays in the port",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "capability_ids": ["cap-replay"],
       "acceptance": "For Imola.Vcr and Monza HOT LAP.Vcr, record file identity, load verdict, advancing replay time and posed-car evidence under Wine. If either fails, identify the exact parser/playback boundary and make at most one minimal demonstrated compatibility fix, then rerun the failing case. Distinguish structural playback from original visual parity.",
@@ -551,7 +551,8 @@
       "evidence_destination": "evidence/an2/original_vcr_interchange_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/an2_original_vcr_interchange_20261229/",
       "baseline_evidence": ["evidence/an2_replaytest_20261221.md", "docs/specs/spec_replay.md", "docs/DROP_IN_COMPATIBILITY.md"],
-      "evidence": []
+      "evidence": ["evidence/an2/original_vcr_interchange_20261229.md", "../open-gtr2-evidence/an2_original_vcr_interchange_20261229/SHA256SUMS"],
+      "result": "One bounded Imola port Wine run listed the owned replay but rejected it before playback. Two owned headers match gzip/IRSR/1.05 yet begin with TRK and AIW strings where the inherited RF1 reader expects rfm/season/scn/aiw; the third word exceeds the string-length guard. The GTR2 replay page is also absent from the inherited studio test route. No clock/car pose, code change or original-side playback claim. Broader layout mapping is the next dependency."
     },
     {
       "id": "task-original-nav-condition-diff",
@@ -568,7 +569,7 @@
     {
       "id": "task-weather-proven-nav",
       "label": "Trace one original weather session using the proven Race Weekend navigator",
-      "status": "planned",
+      "status": "in_progress",
       "dependencies": ["task-original-nav-condition-diff"],
       "capability_ids": ["cap-weather", "cap-damage"],
       "acceptance": "Under one no-edit original launch, record resolved argv/prefix/display/window, per-attempt summary OCR, a Race session marker, the first ambient/track telemetry, and weather path I/O; or preserve the exact stopped boundary. A menu-only trace cannot adjudicate session weather reads.",
@@ -576,6 +577,19 @@
       "evidence_destination": "evidence/am3/fuel_weather_proven_nav_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_weather_proven_nav_20261229/",
       "baseline_evidence": ["evidence/an2/original_nav_condition_diff_20261229.md", "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"],
+      "evidence": []
+    },
+    {
+      "id": "task-gtr2-vcr-header-map",
+      "label": "Map the owned GTR2 Vcr header and car-entry boundary across samples",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-interchange"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Read-only field/offset table through car entries and frame-count/timeline start corroborated by Imola and Monza HOT LAP, then checked against one additional owned Vcr. Mark first unresolved boundary and decide whether a small GTR2 reader branch is supported.",
+      "budget": "60 minutes; at most three owned files, no game launch, copied bytes, code change or broad binary sweep. Stop at unknown field length or incompatible variant and record the smallest discriminator.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_header_map_20261229.md",
+      "knowledge_destination": "knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": ["evidence/an2/original_vcr_interchange_20261229.md", "docs/specs/spec_replay.md"],
       "evidence": []
     },
     {
