@@ -82,6 +82,19 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
   invalid, it falls back cleanly to a pagefile-backed `$rFactorShared$` named mapping with no file
   created (`evidence/telemetry/ap1_file_backed_telemap_20261224.md`).
 
+## Fuel measurement precision (2026-12-28)
+
+The v2 `rfShared.fuel` field is a `float` in litres at offset 280, but the current CSV writer in
+`tools/telemread.c` formats it with `%.1f`. A visible 0.1 L step in existing short AM1 traces is
+therefore a formatting limit; it does not show that the shared-memory field itself is quantized.
+For the AM3 fuel pilot, retain the field name/order and increase only CSV output precision to at
+least 0.001 L before estimating short-run burn. Keep the original and port identities, initial
+fuel, input, RPM, timing and weather context; one rounded start/end pair cannot establish a rate
+or parity. A public secondary GTR2 MoTeC guide lists Fuel Level and Fuel Used per Lap channels
+(see [`SOURCES.md`](../SOURCES.md)); it may offer an optional original-side cross-check if an
+existing logger output is available, but it is not an authoritative specification of the shared
+map or engine formula.
+
 ## Open questions
 
 - **Wetness observability for AO4/B2 (2026-12-27):** Original GTR2 run 265 had the wet inputs

@@ -1,3 +1,7 @@
+## 2026-12-28
+
+- Indexed a public secondary GTR2 MoTeC guide that illustrates `Fuel Level [l]` and `Fuel Used per Lap [l]` channels. Its use is limited to a possible independent readback; it is not treated as an engine specification. The finding supports the new AM3 fuel-consumption measurement plan in `docs/MISSION.md`.
+
 ## 2026-12-27 20:40:00 -0500
 
 - Recorded a completed A1 Level 1 Driving School TRAIN journey under Wine. The test-only follower now accepts TRAIN mode; the course emitted TRAIN COMPLETE at 13.98 s without a grade verdict or progress file. The run was host-timeout terminated after the completion log, and it does not establish original-engine parity or human-input quality.

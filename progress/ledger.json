@@ -345,6 +345,21 @@
       ]
     },
     {
+      "id": "task-fuel-burn-pilot",
+      "label": "Measure same-car fuel consumption on the original and port engines",
+      "status": "planned",
+      "capability_ids": [
+        "cap-damage"
+      ],
+      "dependencies": [],
+      "acceptance": "At least 3 valid same-condition runs per engine, correct track and vehicle identity, initial fuel within 0.1 L, each run loses at least 0.02 L, no measured-window fuel increase above 0.002 L, and a durable per-run/range/SD report that explicitly does not claim parity.",
+      "baseline_evidence": [
+        "evidence/am_diff/REPORT.md"
+      ],
+      "evidence_destination": "evidence/am3/fuel_burn_pilot_20261228.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_burn_20261228/"
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
