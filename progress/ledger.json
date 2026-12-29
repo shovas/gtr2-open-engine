@@ -810,7 +810,7 @@
     {
       "id": "task-ao5-pit-hud-fresh-route",
       "label": "Capture port player pit HUD service, leaving and exit on a new source-specified route",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "capability_ids": ["cap-hud"],
       "acceptance": "Private preregistered Imola/Porsche journey+forcepit input, then state/log-matched images for player service, leaving and none with overlay disposition, or exact first missing route/clock prerequisite. Retained state1 evidence may be reused; no original parity claim.",
@@ -821,8 +821,26 @@
         "evidence/journey/t19_preregister.md",
         "evidence/an2/hud_verify_ao5_20261223.md"
       ],
+      "evidence": ["evidence/ao5/pit_hud_fresh_route_20261229.md"],
+      "result": "Preflight stopped before launch: GREEN_DELAY=30 and sesmins=0.5 give non-Race session clocks up to 60, while shotat keeps a static cross-session index. The proposed 40–82 schedule can fire before Race; no HUD state capture. A different log-triggered mechanism follows."
+    },
+    {
+      "id": "task-ao5-pit-hud-log-capture",
+      "label": "Capture port pit HUD on actual player state-log transitions",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": ["cap-hud"],
+      "acceptance": "Private port log-triggered service/leaving/none screenshots with exact trigger/capture times and hashes, resolving PITMENU visibility and exit, or first failed trigger. Retain prior state1/2 evidence and no original parity claim.",
+      "budget": "Offline watcher replay/preflight first; one private <=240s port launch, <=7 PNGs, <200MiB planned, runtime lock/renderer/scratch guards. No original game, speculative HUD edit, broad suite, package, VERSION or push; stop on missed state, excess capture latency or no Race.",
+      "evidence_destination": "evidence/ao5/pit_hud_log_capture_20261229.md; external SHA-256 raw bundle",
+      "baseline_evidence": [
+        "evidence/ao5/pit_hud_lifecycle_20261229.md",
+        "evidence/ao5/pit_hud_fresh_route_20261229.md",
+        "evidence/journey/t19_preregister.md",
+        "evidence/an2/hud_verify_ao5_20261223.md"
+      ],
       "evidence": [],
-      "result": "New port-only source-specified route replaces an unrecoverable exact T19 replay; fresh input/clock proof required before the one allowed run."
+      "result": "Assigned after source preflight invalidated shotat across sessions; external watcher uses actual pittest state logs instead of session-clock guesses."
     },
     {
       "id": "task-gtr2-vcr-header-map",
