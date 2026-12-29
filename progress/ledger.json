@@ -541,6 +541,30 @@
       "result": "Archived N4 records PowerShell 7.4.6 parse, argument/preflight and fake-rfpc.exe orchestration coverage for smoke_windows.ps1. Git history shows the script unchanged since d171354. The raw evidence/n4_windows_smoke.txt file is absent from the current tree; the detailed archive entry is retained. Portable validation is complete; native Windows U2 remains deferred and is not satisfied by this result."
     },
     {
+      "id": "task-original-vcr-interchange",
+      "label": "Import and play two owned original GTR2 Vcr replays in the port",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "For Imola.Vcr and Monza HOT LAP.Vcr, record file identity, load verdict, advancing replay time and posed-car evidence under Wine. If either fails, identify the exact parser/playback boundary and make at most one minimal demonstrated compatibility fix, then rerun the failing case. Distinguish structural playback from original visual parity.",
+      "budget": "Two sequential port-only Wine runs of at most 150 s each, after lock and scratch/free-space preflight; no original game launch, proprietary asset commit, new harness or broad format redesign. Stop and preserve evidence on missing content or resource failure.",
+      "evidence_destination": "evidence/an2/original_vcr_interchange_20261229.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/an2_original_vcr_interchange_20261229/",
+      "baseline_evidence": ["evidence/an2_replaytest_20261221.md", "docs/specs/spec_replay.md", "docs/DROP_IN_COMPATIBILITY.md"],
+      "evidence": []
+    },
+    {
+      "id": "task-original-nav-condition-diff",
+      "label": "Compare successful original Race Weekend navigation with the failed weather trace conditions",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Document successful and failed launcher, prefix, display, focus, dwell/hold, OCR and retry/reset evidence in a source-linked table, separating proved differences from missing failed argv/timing. Name one materially distinct runtime discriminator or keep the blocker without a new launch.",
+      "budget": "Read-only 45-minute comparison; no game launch or repeated input attempt.",
+      "evidence_destination": "evidence/an2/original_nav_condition_diff_20261229.md",
+      "baseline_evidence": ["scripts/am_diff.sh", "evidence/am3/fuel_burn_start_time_ui_20261228.md", "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"],
+      "evidence": []
+    },
+    {
       "id": "task-fuel-weather-read-trace",
       "label": "Observe original GTR2 weather-file reads/writes for one unchanged Race Weekend session",
       "status": "blocked",

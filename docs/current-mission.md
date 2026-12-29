@@ -55,8 +55,12 @@ about a persistent-job facility has been removed from current guidance.
 
 ## Next ordered work
 
-The AM2 offline endpoint/tail audit is complete. No unblocked item is currently
-identified in the ordered mission queue: AM3-FUEL-WEATHER-READ-TRACE remains blocked
+The AM2 offline endpoint/tail audit is complete. The next runnable item is
+**AN2-VCR-ORIGINAL**, a bounded import/playback check on two owned original
+GTR2 replays using the existing port studio path. Its exact scope, limits and
+acceptance are in [`MISSION.md`](MISSION.md). Then perform the offline
+**AN2-ORIGINAL-NAV-DIFF** review of the earlier successful navigator against
+the failed trace conditions. AM3-FUEL-WEATHER-READ-TRACE remains blocked
 on a materially different and evidenced original Race Weekend session-start route;
 Driving School/AO5 original comparisons share that activation prerequisite, and
 championship progression lacks a GTR2-compatible `.rfm`. The CCGEP route review is recorded at
