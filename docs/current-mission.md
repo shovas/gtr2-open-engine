@@ -22,8 +22,12 @@ main menu, but its single existing Race Weekend activation sequence did not
 advance; the trace has no candidate weather path event before a session. There
 is no live telemetry or result metadata from this attempt. The exact blocker is
 a materially different, independently evidenced route into Race Weekend while
-the path trace is attached. Do not repeat the route or run another fuel/seed
-comparison. Static method: [`evidence/am3/fuel_weather_source_reproducibility_20261229.md`](../evidence/am3/fuel_weather_source_reproducibility_20261229.md);
+the path trace is attached. CCGEP's `-cclsr` shortcut was considered, but its
+manual lists an always-enabled changeable-weather patch; it cannot be used as
+stock weather evidence without an independently established equivalence. It
+was not installed or run, and does not change the blocker. Do not repeat the
+route or run another fuel/seed comparison. Static method:
+[`evidence/am3/fuel_weather_source_reproducibility_20261229.md`](../evidence/am3/fuel_weather_source_reproducibility_20261229.md);
 runtime result and checksums: [`evidence/am3/fuel_weather_runtime_read_trace_20261229.md`](../evidence/am3/fuel_weather_runtime_read_trace_20261229.md)
 and `../open-gtr2-evidence/am3_fuel_weather_read_trace_20261229/`.
 
@@ -35,9 +39,13 @@ weather-file pair 450/451 and incomplete run 453 remain negative results.
 
 No queued task is currently unblocked. The first item, AM3-FUEL-WEATHER-READ-TRACE,
 is blocked on a materially different and evidenced original Race Weekend
-session-start route. The remaining mission tasks retain their existing evidence
+session-start route. The CCGEP route review is recorded at
+[`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).
+The remaining mission tasks retain their existing evidence
 prerequisites in [`MISSION.md`](MISSION.md); do not reassign or repeat them
-unchanged. Reopen this discriminator when a distinct route is supported by new
-evidence. No controlled fuel pair is allowed before that result.
+unchanged. Reopen this discriminator only on a distinct plugin-free route or
+independent evidence that an alternate route is stock-equivalent and has a
+valid saved Race Weekend input. No controlled fuel pair is allowed before a
+valid session trace result.
 
 No push or tag was performed.

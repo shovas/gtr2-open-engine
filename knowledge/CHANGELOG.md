@@ -1,3 +1,7 @@
+## 2026-12-29
+
+- Reassessed CCGEP's documented `-cclsr` last-saved-race shortcut as an AM3 route lead. The plugin manual also lists an always-enabled changeable-weather patch, so this altered runtime cannot provide stock GTR2 weather-file evidence without an independently established equivalence. The plugin was absent from the checked game trees and was not installed or run; the mission blocker and queue remain unchanged. See `topics/gtr2-menu-profile-flow.md` and `../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`.
+
 ## 2026-12-28 23:49:44 -0500
 
 - Added original GTR2 run 454 to the stock-time experiment. It persisted the same 15:00 selection as incomplete run 453 but read 19.4 °C ambient versus 10.4 °C; its valid interval is only 3.4 °C above valid run 452, below the registered 5 °C pair gate. No fuel sensitivity is claimed. Replaced the one-more-run plan with a bounded read-only weather/ambient provenance trace. Community weather descriptions are indexed as low-confidence leads only. See `../evidence/am3/fuel_burn_start_time_ui_20261228.md`.

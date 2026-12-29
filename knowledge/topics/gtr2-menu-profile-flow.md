@@ -136,3 +136,17 @@ phase-5/full-throttle rows or result bundle, so no fuel-sensitivity claim
 follows. The failure's exact runner command/exit status was not retained. See
 `evidence/am3/fuel_burn_start_time_ui_20261228.md` and the active AM3 card in
 `docs/MISSION.md`.
+
+## External last-saved-race route candidate (2026-12-29)
+
+CCGEP's manual documents `-cclsr` as loading the last saved race weekend for
+repeated content/track testing. The same manual lists its Jstn changeable-
+weather patch among always-enabled fixes and gives no disable switch. Since
+AM3 needs stock GTR2 weather behavior, the shortcut is a plausible navigation
+lead but is not an acceptable stock-baseline trace route without evidence that
+the patch leaves the relevant weather-file behavior unchanged. The plugin was
+not found in the checked original or writable GTR2 trees, and it was not
+installed or run. Keep the existing route blocker; do not repeat a runtime
+probe based only on this lead. Reconsider only on a plugin-free route or
+stock-equivalence evidence plus a confirmed saved-race input. Method, sources,
+limits, and exact decision: `evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`.
