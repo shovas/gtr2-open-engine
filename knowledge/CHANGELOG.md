@@ -1,5 +1,9 @@
 ## 2026-12-29
 
+- Audited the shipped shared map and retained original Wet/Dry runs for a numeric rain readback. No validated scalar exists in the bounded set; all four `surf_*` fields were zero across every row of runs 419–422. Preserved the physical-consumer gap instead of treating an internal curve as gameplay parity. See `../evidence/ao4/rain_numeric_readback_audit_20261229.md`.
+
+- Followed the original selector-2 condition node through a time-stepped object and same-object curve. The physical rain/wetness consumer and Grand Prix restart identity remain unresolved; no port formula is inferred. See `topics/gtr2-binary-reverse.md` and `../evidence/ao4/rain_amount_consumer_trace_20261229.md`.
+
 - Traced the original GTR2 selector-2 Rain Amount field through a computed condition input and node/converter on the successful allocation branch. Kept Race Weekend object identity and physical wetness output unresolved; queued a bounded consumer trace before a port physics change. See `topics/gtr2-binary-reverse.md` and `../evidence/ao4/rain_amount_runtime_trace_20261229.md`.
 
 - Verified the scoped port stock Grand Prix Rainfall binding against held-menu screenshots, byte-identical pre-Continue profiles, exact middle/endpoint saved weather pairs and reached Race selectors. The original PE mapping remains in `topics/gtr2-binary-reverse.md`; the port UI evidence and limitations are in `../evidence/ao4/gtr2_stock_rainfall_binding_20261229.md`. Generic-tab cancellation and rain-intensity physics remain open.

@@ -895,6 +895,38 @@ original selector-2 Rain Amount 0.2/0.8 session pair with downstream
 conditions/wetness readback is the next discriminator. Method, raw-bundle
 hash, exact branch and stop conditions: `evidence/ao4/rain_amount_runtime_trace_20261229.md`.
 
+### GTR2 amount-dependent condition curve boundary (2026-12-29)
+
+A separate three-pivot read-only continuation of the same PE followed the
+successful selector-2 node path. `0x005a7b79–0x005a7b96` passes node `+8` to
+converter `0x005a0e20`, then copies converted object `+0x28` to `+0x2c/+0x30`.
+At `0x005a7bcb`, it calls `0x005a6f30`; that loop reconverts node `+8` and
+repeatedly invokes `0x005a1870`. This routine selects/interpolates node `+8`
+by time at `0x005a1871–0x005a18d6`, calls the converter at `0x005a18e2`,
+stores a derived scalar at object `+0x34` at `0x005a18ea`, and updates
+`+0x2c/+0x30` from the converted target through `0x005a1a12`. The subsequent
+`0x005a0c00` call derives a same-object table at `+0x70..+0xac`, using getters
+at `0x005a0be0/0x005a0bf0` for `+0x2c/+0x30`. Exact timing, units and
+downstream consumers are unknown. This is an amount-dependent time-stepped
+object/curve path, conditional on selector 2 and the earlier non-4/8 branch;
+it does not prove surface wetness, visible rain or tyre-grip effects.
+
+The first unresolved edge is from object `+0x2c/+0x30` or `+0x70..+0xac` to
+a physical/output consumer, and Grand Prix path identity at restart also
+requires runtime confirmation. A controlled original Rain Amount 0.2/0.8
+pair could inspect selector, mode index and weather-object values at relocated
+PE `0x005a18e7`, then correlate independent surface readback. No game run or
+port code change occurred. See `evidence/ao4/rain_amount_consumer_trace_20261229.md`
+and its SHA-256 external raw bundle.
+
+A separate offline shared-map/retained-run audit found no validated numeric
+original rain or track-wetness channel. All four `surf_*` CSV columns stayed
+zero throughout retained original Wet controls 419/421 and dry controls
+420/422; `gripFract` is contact sliding, not a direct wetness scalar. The
+internal curve breakpoint cannot establish physical parity without a
+downstream producer or controlled response. See
+`evidence/ao4/rain_numeric_readback_audit_20261229.md`.
+
 ### AN2 replay file-block read boundary (2026-12-29)
 
 For the same owned GTR2 1.1000 PE32 image (SHA-256

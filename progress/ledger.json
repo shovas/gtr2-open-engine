@@ -757,7 +757,7 @@
     {
       "id": "task-gtr2-rain-amount-consumer",
       "label": "Trace original selector-2 condition node toward physical weather output",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-gtr2-rain-amount-runtime-trace"],
       "capability_ids": ["cap-weather"],
       "acceptance": "Identify a concrete original field-to-physical-output chain and minimal GTR2-only change with a falsifiable test, or first unresolved indirect edge and exact runtime readback for a controlled 0.2/0.8 original pair.",
@@ -767,8 +767,29 @@
         "evidence/ao4/rain_amount_runtime_trace_20261229.md",
         "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"
       ],
-      "evidence": [],
-      "result": "Assigned after the original mode-2 condition-input trace; physical consumer and Race Weekend object identity remain unresolved."
+      "evidence": [
+        "evidence/ao4/rain_amount_consumer_trace_20261229.md",
+        "knowledge/topics/gtr2-binary-reverse.md",
+        "../open-gtr2-evidence/ao4_rain_amount_consumer_20261229/SHA256SUMS"
+      ],
+      "result": "Three bounded pivots proved an amount-dependent time-stepped condition object and same-object curve. The first unresolved edge is from object +0x2c/+0x30 or table +0x70..+0xac to a physical/output consumer; Grand Prix restart identity is unverified. This meets the boundary/discriminator branch only; no port physics changed."
+    },
+    {
+      "id": "task-gtr2-rain-numeric-readback-audit",
+      "label": "Find a numeric original GTR2 rain or track-wetness readback before an amount pair",
+      "status": "completed",
+      "dependencies": ["task-gtr2-rain-amount-consumer"],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "Exact original downstream numeric field, producer and unit with a controlled 0.2/0.8 protocol, or bounded negative coverage and the first missing observation; do not count setup curve or categorical monitor as physical readback.",
+      "budget": "<=30 minutes read-only audit of existing shared-map/log/telemetry definitions and retained B2/AO4 artifacts. No game launch, PE sweep, port edit, heavy scratch write, full suite, package or push.",
+      "evidence_destination": "evidence/ao4/rain_numeric_readback_audit_20261229.md",
+      "baseline_evidence": [
+        "evidence/ao4/rain_amount_consumer_trace_20261229.md",
+        "evidence/am_brake/b2_weather_method_20261224.md",
+        "evidence/ao4/original_wetness_watch_final_20261229.md"
+      ],
+      "evidence": ["evidence/ao4/rain_numeric_readback_audit_20261229.md"],
+      "result": "Negative bounded audit: shipped shared map has no rain/Conditions/wetness scalar; all four surf_* columns were zero over all rows in retained wet 419/421 and dry 420/422. Curve breakpoint is internal, Wet label categorical, and stop-time/temperature confounded. A numeric downstream producer or controlled physical response is the missing observation; no new original pair or port physics patch is justified yet."
     },
     {
       "id": "task-gtr2-vcr-header-map",

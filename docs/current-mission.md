@@ -191,3 +191,17 @@ not yet identified; no port physics was changed. A bounded consumer trace is
 the next queue item. A new heavy original run is deferred pending review of
 the 32.7 GiB scratch state and 7.9 GiB shared-mount free space. See
 [`evidence/ao4/rain_amount_runtime_trace_20261229.md`](../evidence/ao4/rain_amount_runtime_trace_20261229.md).
+
+The bounded consumer continuation found an amount-dependent, time-stepped
+condition object and curve. It did not reach a physical rain, surface or tyre
+consumer. The next discriminator is a controlled original FRACE2 pair with
+0.2/0.8 Rain Amount and a verified downstream readback, after reviewing the
+existing route and scratch capacity. See
+[`evidence/ao4/rain_amount_consumer_trace_20261229.md`](../evidence/ao4/rain_amount_consumer_trace_20261229.md).
+
+The offline numeric-readback audit found no validated original rain/wetness
+scalar in the shipped shared map or retained Wet/Dry runs; all `surf_*` fields
+were zero throughout those CSVs. The curve breakpoint can test internal
+propagation only. A downstream producer or controlled physical response is
+the reconsideration condition before a physics-parity claim. See
+[`evidence/ao4/rain_numeric_readback_audit_20261229.md`](../evidence/ao4/rain_numeric_readback_audit_20261229.md).
