@@ -41,6 +41,16 @@ timeline/frame start are unresolved. The RF1 reader's four-string assumption
 rejects at its third `rd_str()` before playback; its shorter car-entry stride
 would also misalign the following records.
 
+A follow-up bounded scan (`evidence/an2/gtr2_vcr_frame_boundary_20261229.md`)
+tested candidate frame starts from entry-end +9 through +127 in all three
+files using the inherited RF1/port f32-time, u16-count and encoded element-size
+rules (`game/replay_playback.c:143–171`). None yielded more than 20 valid
+consecutive frames. The post-entry u32 pairs are 1,985/5,815, 7,260/142,974,
+and 4,920/78,264, respectively; they are plausible frame/item counts but
+have no independent identification. The next two f32 values also lack a
+confirmed timeline role. The first unresolved length is therefore the
+post-entry block itself; do not infer a frame start from these numbers.
+
 The bounded Imola port run reached the menu and listed one file, then logged
 `Not a replay file of this version` and `replaytest: file not loaded`. This
 message reflects structural rejection, not an observed version mismatch.
@@ -50,8 +60,10 @@ GTR2 menu. No replay time advance, posed car or visual fidelity is proven.
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry
-count-like fields and first frame record through a bounded read-only walk
-corroborated across these three files. Do not add a GTR2 reader branch by
-guessing field lengths. After a verified record map, test listing and load
-separately from GTR2 Replay Studio navigation and rendered playback. Keep
-RF1 behavior unchanged and original assets out of the repository.
+count-like fields and first frame record with an independent loader
+read/seek observation or a GTR2-specific format source. Validate any proposed
+length/record contract across at least two files and against file-end
+alignment. Do not add a GTR2 reader branch by guessing field lengths. After
+a verified record map, test listing and load separately from GTR2 Replay
+Studio navigation and rendered playback. Keep RF1 behavior unchanged and
+original assets out of the repository.
