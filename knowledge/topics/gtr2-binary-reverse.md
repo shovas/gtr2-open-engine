@@ -682,7 +682,7 @@ its input reproducibility is understood. Full boundary and reproduction
 commands: `evidence/am3/fuel_burn_runtime_trace_20261228.md`.
 
 
-### AM3 session-weather input boundary (2026-12-28)
+### AM3 session-weather input boundary (updated 2026-12-29)
 
 Runs 453 and 454 used the same saved Race start hour (15) on Imola/SafetyCar,
 with `FRACE Weather=0` in recorded result metadata. Live ambient/track readings
@@ -696,3 +696,36 @@ unresolved until a bounded trace establishes the original session input path.
 The local weather specs are rFactor 1.255 references; community wiki statements
 about GTR2 weather.txt regeneration are hypotheses only. Detailed run evidence:
 `evidence/am3/fuel_burn_start_time_ui_20261228.md`.
+
+Read-only follow-up against the owned PE (SHA-256 unchanged from the AM3 fuel
+traces) used `strings`, `objdump -d` slices and a radare2 xref lookup. `Game::Init`
+at VA `0x004333d0` calls `0x005a5990` at `0x0043348b`. This callee compares
+global `0x00950b98` to zero; the zero branch calls `0x005a52d0`, pushes the
+`%s%sweather.txt` template at `0x006a5168` (file offset `0x002a4568`) with two
+global path values, formats the path, then calls `0x005a22a0`. In the same PE,
+`Game::Restart` at `0x00433570` calls `0x005a7a30` at `0x004335e2` when its
+restart flag is zero. The callee checks the same selector and, on zero, formats
+`%sweather.txt` at `0x006a5188` and calls `0x005a21f0`. These are direct
+instruction/call/path-template observations. The labels
+`M_Weather_ReadWeatherFile`, `M_Weather_GenerateWeatherData`,
+`M_Weather_WriteWeatherFile`, `M_Weather_InitSessionWeather`, and
+`M_Weather_LoadWeatherConfig` are from the local Ghidra-derived reference
+`../agentshare/gtr2.1/src/` and were checked against those binary addresses; no
+decompiled code was copied. The loader's analysis record looks up a `Weather`
+block and parses `AmbientTemp`/`TrackTemp` values and series.
+
+This supports a generated-then-file-backed sequence for the **internal
+selector value zero** only. It does not map selector `0x00950b98` to the
+recorded PLR/result value `FRACE Weather=0`, resolve the dynamic path prefixes,
+identify file bytes consumed by runs 217/435/453/454, or show whether generation
+has random inputs. Run 217's temperature shift is observed, but its bundle has
+no weather seed or file-read evidence; the previous “seeded file was read”
+attribution is superseded. Run 435 directly records input and after-load files,
+with the latter rewritten dry and dry-like telemetry/monitor; that cannot
+distinguish no read from read then replace/override. Imola's writable-copy
+`4Imol.gdb` hash is
+`49e3e70df317d7c5dc264774f9f40572219cfc33c3993e59f20fbd7e6ab091f8`; it
+contains `RaceStart=11:30`, `RaceDate=August 30`, `Average rain=0.1`, and no
+`Average Day Temp`. The current weather file is post-run state, not per-run
+input. Exact method, run-evidence table and next one-session read/write
+discriminator: `evidence/am3/fuel_weather_source_reproducibility_20261229.md`.

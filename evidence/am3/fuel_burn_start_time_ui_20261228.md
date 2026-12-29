@@ -58,8 +58,10 @@ External community references provide hypotheses, not authority. The
 [Simwiki GTR2 Weather page](https://www.simwiki.net/wiki/GTR2_Weather) says the
 game automatically generates `UserData\Log\weather.txt` each race session and
 that only in-game Changeable weather uses that file. This must be reconciled
-with the project-local forcing observations: earlier run 217 read seeded values,
-while run 435 rewrote the file and did not honor the seed. The
+with the project-local forcing observations: run 217's temperature shift is
+observed, but its seed/read attribution was not preserved; run 435 rewrote its
+file and showed a dry result, without distinguishing no read from read then
+replace/override. The
 [Simwiki GTR2 page](https://www.simwiki.net/wiki/GTR2) includes further
 user-reported rainfall/temperature behavior; treat those reports as low-confidence
 leads only. No external source resolves the original executable's actual mode-0

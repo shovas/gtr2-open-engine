@@ -81,25 +81,29 @@ stays BLOCKED on this mechanism; the port-side wet/dry factor 1.124 stands on it
 - generation input (GDB `Average rain` 0.1 -> 1.0) with mode 4, run 218: 100->0 = **2.713 s**
   (ambient still ~20 deg C). No wet effect.
 
-**Closed as BLOCKED (2026-12-22):** five attempts (Rain Amount, FRACE Weather=2, forecast mode
-4, forecast mode 0, GDB Average rain + mode 4) all give dry-spread brake times; the game
-regenerates its forecast at load, and the race-weekend flow ignores the PLR weather keys. The
-original wet arm needs a different route (driving the conditions UI, or a dedicated-server
-weather setting) and is recorded as blocked. The port wet/dry factor 1.124 stands alone.
+**Closed as BLOCKED (2026-12-22; source attribution corrected 2026-12-29):** five attempts
+(Rain Amount, FRACE Weather=2, forecast mode 4, forecast mode 0, GDB Average rain + mode 4)
+gave dry-spread brake outcomes. Those observations did not prove that GTR2 always regenerates
+the forecast or ignores a seed. A later read-only PE trace found an internal-selector-0
+generation/write path during `Game::Init` and a separate internal-selector-0 session-restart
+load path; the mapping to result metadata `FRACE Weather=0` and the file consumed by each run
+remain unresolved. The port wet/dry factor 1.124 stands alone. The exact source boundary and
+current one-session read/write discriminator are in
+`evidence/am3/fuel_weather_source_reproducibility_20261229.md` and `docs/MISSION.md`.
 
-## Planner correction 2026-12-22c — REOPENED: the seeded file was read; values were fractions, not percent
+## Planner correction 2026-12-22c — superseded by the 2026-12-29 run-input audit
 
 Run 217 (mode 0) is not a dry baseline: its telemetry ambient/tracktemp is
 **21.2 / 30.3 deg C** vs **20.0 / 26.8-27.1** in every dry run (130-133, 211-215, 216,
-218). The seeded forecast was read. The brake stayed dry because the file used
+218). The retained run217 files do not include the seed, a before/after hash, or a read
+trace, so the seed-read assertion is unsupported. The described forecast used
 fraction units (Conditions 0.97, wetness 1.00): GTR2's weather.txt stores
 **percentages** (the game's own DoD/dedicated file `Conditions=10.53`, the agentshare
-rainy file `79.59`; our `weather_random_text` writes 100x). `Conditions=0.97` gives
-c=0.0097 -> rain h=0 and sun-heated track (30.3), exactly as observed. The game's own
-forecast written to the file after the run does not prove the seed was not read at
-load. Mode 4 regenerates its own file (run 216 = baseline); mode 0 is the file mode.
-Retry with percent values (Conditions 98-100, OnPathWetness/OffPathWetness 100,
-Ambient/Track ~20) in all 8 session blocks, a committed generator + install/backup/
-restore (currently only the PLR keys are in am_diff.sh), and both telemetry
-temperatures + wet brake (~1.12x) as controls. Details:
-`evidence/an2/planner_review_20261222c.md` §3 and `memory/weather-forcing.md`.
+rainy file `79.59`; our `weather_random_text` writes 100x). `Conditions=0.97` would give
+c=0.0097 -> rain h=0 if those were the input bytes; the exact run217 bytes are not retained,
+so this does not explain its 30.3 deg C track reading. Run 435's input and after-load files
+show a rewrite to a dry forecast, but do not distinguish no read from read then
+replace/override. The old percent-seed retry plan is paused until one original
+file-access trace identifies which candidate files are written and read. The static path and
+scope are now recorded in `evidence/am3/fuel_weather_source_reproducibility_20261229.md` and
+`memory/weather-forcing.md`.

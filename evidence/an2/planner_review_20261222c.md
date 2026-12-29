@@ -63,7 +63,7 @@ reproduces; the +0.300 s T23 metric is retired. Close T25.
      law (binary RE / a direct measurement of original front-wheel angle if a route
      exists, e.g. replay/derived geometry), not more understeer regression.
 
-## 3. Wet arm: reopen — run 217 read the seeded forecast, and the values were in the wrong unit
+## 3. Wet arm: reopen — run 217 input attribution is unresolved; the described values were in the wrong unit
 
 The worker closed the original wet arm after five attempts, saying the game regenerates
 `weather.txt` at load and ignores the seeded file. Two pieces of evidence contradict the
@@ -72,22 +72,31 @@ The worker closed the original wet arm after five attempts, saying the game rege
 - **Mode 0 run 217 is not a baseline dry run:** its telemetry ambient/tracktemp are
   **21.2 / 30.3 deg C**, versus every dry run's **20.0 / 26.8-27.1** (runs 130-133,
   211-215, 216, 218; workspace `/tmp/open-gtr2/evidence/am_diff/original/run217/telem.csv`).
-  The seeded file was read and changed the weather/temperature path. Mode 4 run 216
-  stayed at 20.0/27.0 (mode 4 generates its own forecast).
-- **The worker's seeded forecast used fractions, not percentages.** The evidence
+  This is a real telemetry difference. The retained run217 folder has no seed file,
+  pre/post hash, or read trace, so it does **not** establish that the seed caused the
+  change. Mode 4 run 216 stayed at 20.0/27.0; that single output does not identify
+  mode 4's file behavior.
+- **The described worker seed used fractions, not percentages.** The evidence
   text says `Conditions 0.97 monsoon, wetness 1.00, Ambient/Track 18 deg C`. GTR2's
   weather file (and the repo's own generator `game/weather.c` `weather_random_text`,
   and GTR2's own written `UserData/Log_Dedicated/weather.txt`) store **percentages**
   (e.g. `Conditions=10.53`, `Conditions=79.59` in the agentshare rainy file; wetness
-  `0.00..100.00`). With `Conditions=0.97` the weather law `h = min(1, (c-0.70)/0.30)`
-  gives `c=0.0097` -> h=0, dry, and the uncapped sun contribution raises the track
-  temperature to 30.3 - exactly what run 217 shows. The game's later write of its own
-  forecast to the same file does not prove it was not read at session start.
+  `0.00..100.00`). If the described `Conditions=0.97` bytes were used, the law
+  `h = min(1, (c-0.70)/0.30)` gives `c=0.0097` -> h=0, dry. This unit
+  interpretation does not attribute run217's 30.3 C reading to that seed because
+  the exact bytes are not retained.
 - **Tooling gap:** `scripts/am_diff.sh` only edits the five PLR `Weather` keys
   (`ORIG_WEATHER_FILE`); there is no committed generator/installer/backup/restore for
   `weather.txt`. That attempt lived outside the script (unreproducible); put it in a
   tracked helper/block.
-- **Correct retry:** write a weekend forecast using `Weather=0` (mode 0) and
+- **Superseded 2026-12-29:** do not retry a percent-scale weather seed yet. The
+  owned GTR2 PE has an internal selector-0 path that can generate/write a forecast
+  during game initialization and a separate selector-0 path that loads a forecast
+  during session restart. Selector mapping to result metadata `FRACE Weather=0`
+  and the actual run-specific file read are unresolved. See
+  `../am3/fuel_weather_source_reproducibility_20261229.md` before proposing another
+  weather or fuel run. The old proposed retry was:
+  write a weekend forecast using `Weather=0` (mode 0) and
   **percent** values for all eight session blocks, e.g. `Conditions=98.00`,
   `OnPathWetness=100.00`, `OffPathWetness=100.00`, `AmbientTemp=20.00`,
   `TrackTemp=20.00`, with per-minute sub-blocks at the same conditions; install it
@@ -165,8 +174,10 @@ The worker closed the original wet arm after five attempts, saying the game rege
    those tests. Do not treat K or force-vs-body-slip as attributing the cause.
 2. T25: **closed** (+0.136 s, shared 20 Hz method; T23 +0.300 s retired). Optional
    Row-2 n>=6 brake repeats remain, not blocking.
-3. Wet brake/AO4: retry original weather with the percent-scale mode-0 forecast
-   (§3), then the clean original dry/wet brake, second car/wetness steps, AO4 evidence.
+3. Wet brake/AO4: **paused** until an original file-access observation establishes
+   what the mode-0 session actually reads. Do not repeat the superseded forecast
+   seed. Reconsider a controlled wet comparison only with per-run path/content and
+   live-condition evidence.
 4. HUD: PC default + trace cleanup + working-layout verification; align default
    overlay with the captured original; capture more states; do not invent RF1 pages.
 5. Then the reassessment (AO5 vs AN Driving School/Time Trial).

@@ -1,4 +1,4 @@
-# Current mission status — 2026-12-28
+# Current mission status — 2026-12-29
 
 The authoritative objective, six unchanged acceptance gates, gameplay milestones,
 capability inventory and ordered work queue are in [`MISSION.md`](MISSION.md).
@@ -14,13 +14,16 @@ produced a valid 13.830 s window. The 9.0 °C same-time difference undermines
 repeatability; the valid intervals differ by only 3.4 °C, below the registered
 5 °C gate. No temperature-sensitive fuel comparison or parity claim is accepted.
 
-Next: a bounded, read-only audit of original GTR2 session-weather/ambient input
-provenance. Do not run more burn sessions until the source of the same-time
-variance is understood or the smallest useful discriminator is recorded. Raw
-captures and method: [`evidence/am3/fuel_burn_start_time_ui_20261228.md`](../evidence/am3/fuel_burn_start_time_ui_20261228.md) and
-`../open-gtr2-evidence/am3_fuel_start_time_20261228/`. The runner's explicit
-key-injection diagnostics have static syntax checks only; run 454 does not test
-the failure branch.
+The bounded static provenance audit found an internal selector-0 generation /
+write path at game initialization and a separate selector-0 file load during
+session restart. It did not map that selector to `FRACE Weather=0` or identify
+the run-specific file read. The old run-217 seed-read attribution was corrected:
+only a temperature shift is retained, not a causal input claim. The next item is
+one unmodified original Race Weekend session with a path-filtered file-access
+trace and first live temperature readback; no further burn comparison or weather
+seed is allowed until that discriminator. Static method: [`evidence/am3/fuel_weather_source_reproducibility_20261229.md`](../evidence/am3/fuel_weather_source_reproducibility_20261229.md).
+The original-runner key-injection diagnostics have syntax/docs checks only; run
+454 does not test the failure branch.
 
 AM3 pilot/formula/runtime traces remain complete, with capability 6 `INH`;
 original/port parity and original operand semantics remain unproven. The failed
@@ -28,11 +31,12 @@ weather-file pair 450/451 and incomplete run 453 remain negative results.
 
 ## Next ordered work
 
-1. **AM3-FUEL-WEATHER-PROVENANCE** — trace the original `FRACE Weather=0`
-   session input path and reconcile it with existing writable-copy file and
-   telemetry evidence. This is static/read-only, ≤60 minutes and two call-chain
-   pivots. Report exact facts, inferences and stop boundary as defined in
-   [`MISSION.md`](MISSION.md).
+1. **AM3-FUEL-WEATHER-READ-TRACE** — one unmodified Race Weekend session, ≤20
+   minutes, to distinguish candidate weather-file writes from session reads and
+   correlate with FRACE metadata and first ambient/track telemetry. Preserve the
+   filtered trace outside scratch. No PLR/weather edits or fuel comparison. Stop
+   if the lock/preflight/navigation/trace budget fails; record the exact boundary.
+   See the card in [`MISSION.md`](MISSION.md).
 2. Reconsider a controlled fuel pair only after the provenance question yields a
    repeatable input or a specific one-run discriminator. Otherwise continue the
    existing queue in its recorded prerequisite order.

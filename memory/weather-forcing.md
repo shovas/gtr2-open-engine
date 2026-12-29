@@ -1,14 +1,15 @@
 # Forcing weather on the original GTR2 (wet comparisons)
 
-**Correction from 2026-12-27:** the historical file-forcing claims below do
-not reproduce reliably in this Wine test copy. Run 435 installed the exact
-rainy forecast file cited below, but the Race monitor showed Dry/Sunny and
-the game rewrote the file on load with `Conditions=0` (raw input and after-load
-hashes are in `../open-gtr2-evidence/b2_session_checkbox_20261227/run435/`).
-Mode 4 is also not a deterministic seed here: run 429 showed Wet despite a
-dry-seeded file. A wet-seeded mode-4 file in run 433 requested 22.4/21.0 °C,
+**Correction from 2026-12-29:** weather-file input attribution remains
+unresolved. Run 435 installed a rainy forecast file, but the Race monitor
+showed Dry/Sunny and the game rewrote the file on load with `Conditions=0`
+(raw input and after-load hashes: `../open-gtr2-evidence/b2_session_checkbox_20261227/run435/`).
+This proves a rewrite and no observed effective rainy state; it does not
+distinguish “seed not read” from “read then replaced/overridden.” Mode 4 is
+not a deterministic seed in these observations: run 429 showed Wet despite a
+dry-seeded file. Run 433 requested 22.4/21.0 °C from a wet-seeded mode-4 file
 but telemetry stayed 20.0/20.6 °C. Do not infer effective wetness or
-temperature from those installed file bytes alone.
+temperature from installed bytes alone.
 
 The current defensible original wet mode is Weather=2: run 419's monitor
 showed Wet, and `docs/specs/spec_annexes_physique.md` §§6.2–6.3 specifies
@@ -86,22 +87,18 @@ This establishes a port dry state, not temperature match to original run422.
   at 100 with cold discs (port wet/dry = 1.124 already) and later the AO4 wet evidence.
   (planned, worker unit)
 
-## Update 2026-12-22c — percent units, not fractions; mode 0 read the seeded file
+## Correction 2026-12-29 — run 217 seed input was not captured
 
-- The worker's forecast attempt (`ORIG_WEATHER_FILE=1`, mode 0, run 217) **did** read the
-  seeded file: telemetry ambient/tracktemp = **21.2 / 30.3** vs every dry run's
-  20.0 / 26.8-27.1. The brake stayed dry because the seeded values were fractions
-  (`Conditions 0.97`, wetness `1.00`): GTR2's weather.txt uses **percentages**
-  (`Conditions=79.59` in the agentshare rainy file; `Conditions=10.53` in the game's
-  own `UserData/Log_Dedicated/weather.txt`; our `game/weather.c` writes `100*`).
-  `0.97` -> c=0.0097 -> rain h=(c-0.70)/0.30 = 0 -> dry and sun-heated track.
-  (tested: run217 telem.csv vs dry runs; observed after run: the game rewrites its own
-  forecast file at some point - that does not prove the seed was not read at load)
-- Mode 4 runs regenerate their own forecast (run 216: ambient 20.0) - mode **0** is the
-  one to use in GTR2. The `ORIG_WEATHER_FILE` PLR edit exists in `scripts/am_diff.sh`;
-  the forecast file generation/install/backup/restore was **not committed** - add it.
-- Retry: all 8 session blocks, `Conditions=98.00` (or 100), `OnPathWetness=100.00`,
-  `OffPathWetness=100.00`, AmbientTemp/TrackTemp ~20, minute sub-blocks same; install
-  as scratch `UserData/Log/weather.txt`, record hash, restore after. Positive control:
-  ambient/track shift + wet brake ~1.12x (3.09 vs 2.75 s). (`evidence/an2/
-  planner_review_20261222c.md` §3)
+- Run 217 telemetry ambient/track = **21.2 / 30.3 °C**, unlike cited dry runs,
+  but its retained bundle has no input file, pre/post hash, or read trace. It is
+  an observed shift correlated with the old seed attempt, not proof that the
+  seed was read. Its described `Conditions=0.97` / wetness `1.00` are fractions
+  under a percentage file format; if those were the actual bytes they would
+  encode a dry condition. The exact input bytes are not preserved.
+- A 2026-12-29 read-only PE trace found an internal selector-0 path that can
+  generate and write `weather.txt` during `Game::Init`, plus a distinct
+  selector-0 session-restart path that loads a `Weather` block. The mapping
+  from result metadata `FRACE Weather=0` to this internal selector and the file
+  content consumed by 217/435/453/454 remain unresolved. Do not repeat weather
+  seeds or fuel comparisons before one per-session file-access observation.
+  Evidence: `../evidence/am3/fuel_weather_source_reproducibility_20261229.md`.

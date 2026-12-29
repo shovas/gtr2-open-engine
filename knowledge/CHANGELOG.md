@@ -1541,3 +1541,6 @@
 ## 2026-12-27 19:29:27 -0500
 
 - Verified the relocated GTR2 window procedure under WineDbg/GDB, captured an initial `WM_GETMINMAXINFO`, and ran one OCR-gated blank-client pointer/down/up trace. No `WM_MOUSE*` breakpoint fired at that procedure; bounded the result to this Wine/XTest route and stopped B8 input attempts per the mission rule. Recorded the debugger cleanup timeout separately from the no-leftover-process result. Queued AL2's rendering-path matrix as the next dependency-free mission item.
+## 2026-12-29
+
+- Added a read-only GTR2 PE weather-source trace: internal selector 0 can generate/write a dynamic `weather.txt` during initialization and separately load a `Weather` block during session restart. Kept FRACE-to-selector and run-specific read provenance unresolved. Corrected run217 seed-read attribution in weather memory and the historical AM2 review; queued one non-editing runtime I/O observation.

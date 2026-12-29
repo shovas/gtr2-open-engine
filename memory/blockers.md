@@ -49,11 +49,13 @@ Full playbook: `docs/BLOCKER_UNBLOCKING_PLAN.md` · Exact file/line blueprints: 
   Race 07 / GTR Evo, not retail GTR2; single call site `game/fsutil.c:318`). Unblock: default
   `RFV_ENABLE_JCA=OFF` → 100% pure MPL-2.0 `rfpc.exe` with zero retail GTR2 impact (optional
   separate `jca_decrypt.dll` or opt-in flag for Race 07 / encrypted mods).
-- **Original GTR2 wet weather forcing (AO4 / wet brake) — FALSE BLOCKER (tested):** Run 217
-  (`mode=0`) DID read `UserData/Log/weather.txt` (`ambient/track 21.2/30.3 °C` vs dry `20.0/26.8`),
-  but used fractions (`0.97`) instead of percentages (`98.00`). Unblock: commit percent-unit
-  generator + backup/restore in `scripts/am_diff.sh` (`mode=0`, all 8 blocks, `Conditions=98.00`,
-  wetness `100.00`), run IDs `250+`; fallback: `chmod 444` seed or UI Conditions slider.
+- **Original GTR2 wet weather forcing (AO4 / wet brake) — input provenance unresolved:** Run 217
+  has 21.2/30.3 °C telemetry but no retained seed, file hash or read trace; do not attribute
+  the temperature shift to the seed. The 2026-12-29 PE trace found internal-selector-0
+  generation/write during `Game::Init` and a separate session-restart load path, but no mapping
+  to result metadata `FRACE Weather=0` or run-specific file read. Next discriminator: one
+  no-edit, path-filtered Race Weekend file-access observation from the current queue in
+  `docs/MISSION.md`; no weather seed or fuel comparison before it.
 - **Driving School (`MISS`, Row 13) — PLAIN ASCII FORMAT (tested):** Both `*.dst` and
   `<Track>/*.ds` (e.g. `Anderstorp/A1_Level 1.ds`) are plain ASCII key-value files containing
   track/car/setup/weather/thresholds AND the full instructor ghost path (`Pos`/`Perp`/`Ori`/
