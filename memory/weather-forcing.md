@@ -1,14 +1,12 @@
 # Forcing weather on the original GTR2 (wet comparisons)
 
-**Tested 2026-12-29:** stock Grand Prix Rainfall UI is a slider, not the
-weather spinner. A controlled original FRACE1 drag changed its visible value
-from NONE to CHANGEABLE, but PLR remained byte-identical immediately and after
-BACK. Owned-PE instructions prove the forward active-mode → slider-value path
-(mode 1→0/NONE; mode 0→11/CHANGEABLE); reverse drag commit is unproved. Do not
-map the port slider to FRACE on visual evidence alone. The next bounded work is
-the generic slider input/commit trace in `docs/MISSION.md`; see
-`evidence/ao4/original_rainfall_slider_20261229.md` and
-`evidence/ao4/original_wetness_setter_trace_20261229.md`.
+**Tested 2026-12-29:** a bounded original WineDbg run observed `APP_SLIDER_WETNESS` during one held drag: slider 0→FRACE mode 1/NONE; 1..10→mode 2 with Rain Amount=value/10; 11→mode 0/CHANGEABLE, preserving the last Rain Amount. Hardware watches saw selector 1→2→0 and Rain Amount 0→1. The PLR was unchanged immediately after drag but saved FRACE1→0 and Rain Amount0→1 after Continue. The first two watch launches stopped on harness guards and did not provide a save verdict; the final run did. Exact raw evidence and limits: `evidence/ao4/original_wetness_watch_final_20261229.md`. The port stock slider is still unbound; the mission has the scoped implementation card.
+
+**Tested 2026-12-29 (historical negative boundary):** the first controlled
+stock slider drag changed NONE to CHANGEABLE, but the PLR remained
+byte-identical immediately and after BACK. This located the later Continue
+save boundary found above; see `evidence/ao4/original_rainfall_slider_20261229.md`.
+The stock Grand Prix control is a slider, not the weather spinner.
 
 **Tested 2026-12-29:** a controlled original Race Weekend saved-FRACE 0→1
 one-byte contrast, with QUICK=1 and CURNT=0 at input, changed the reached

@@ -793,12 +793,48 @@ writes only `[edi]` at `0x004d3370`; independent `llvm-objdump` confirmed the
 call/store. A candidate `+0xa0` caller at `0x004df020` is **not** established
 as this slider's dispatch because its argument/return convention does not
 match `0x004d32e0`'s plain return. The separate generic `+0x9c` visual
-refresh calls this widget's `+0xb0` formatter. Thus the mouse-event caller
+refresh calls this widget's `+0xb0` method. A later watch run established that this method also calls weather setters; the earlier formatter-only inference was incomplete. Thus the mouse-event caller
 and any later Continue commit are unresolved, and no direct weather-global or
 PLR store appears in the bounded handler. See
 `evidence/ao4/original_wetness_input_commit_20261229.md`; a separately
 budgeted WineDbg breakpoint on relocated `0x004d32e0` and write watches on
 the active weather fields is the next discriminator.
+
+A later WineDbg retry reached the actual drag dispatch: with image base
+`0x00bb0000`, breakpoint runtime `0x00c832e0` hit during the first held-drag
+step on a receiver with relocated wetness vtable `0x00e2891c` and widget
+`+0x130=0`. Stack return `0x00c8497a` maps to PE `0x004d497a`, immediately
+after `0x004d4975 call 0x004d2610`; independent PE disassembly shows
+`0x004d2663–0x004d266e` tail-dispatching through virtual `+0xa0`. This closes
+the earlier mouse-event caller edge for that drag. At the stop active mode
+index 3 selected field `0x01100c04=1` and Rain Amount `0x01100dd8=0`.
+Both GDB hardware watches installed, but a case-sensitive harness check
+stopped before resuming, so there is no watched-write or PLR-save result.
+See `evidence/ao4/original_wetness_watch_retry_20261229.md`. That attempt stopped before resuming, but a final controlled run below resolved the field-write and save boundary.
+
+**Final watched drag and Continue (2026-12-29):** with image base
+`0x002c0000`, the wetness handler hit at runtime `0x003932e0`. Hardware
+watches on active mode-3 selector `0x00810c04` and Rain Amount `0x00810dd8`
+observed selector `1→2→0` and Rain Amount
+`0→0.2→0.3→0.5→0.6→0.8→0.9→1.0` during one left-to-right held drag.
+The mode write PC `0x003dc962` maps to PE `0x0051c962`, immediately after
+`0x0051c960 mov [eax],edx`; the rain write PC `0x002ca79a` maps to PE
+`0x0040a79a`, after `0x0040a797 fstp [ecx+0x14]`. Independent owned-PE
+disassembly confirmed both stores and `0x004a3499–0x004a3587`: widget
+value 0 branches to mode setter 1/NONE, values 1..10 call mode setter 2
+and rain setter with value/10, and value 11 branches to mode setter
+0/CHANGEABLE. **Correction:** `0x004a3480` is not merely a display formatter;
+its branches perform these setting writes. At 11 it does not itself call the
+rain setter, so the final Rain Amount 1.0 came from traversing value 10.
+The PLR stayed byte-identical immediately after drag; after one Continue to
+the Qualify2 monitor, `FRACE Weather` changed 1→0 and `Rain Amount`
+0.00000→1.00000, alongside `CURNT Weather` 0→1 and `Run Qualify2` 0→1.
+`QUICK Weather` remained 1. This establishes a delayed Continue save for
+the stock Grand Prix path, not original generator/physics parity. Exact
+raw transcript/screenshots/profile diff and restoration are in
+`evidence/ao4/original_wetness_watch_final_20261229.md` and its external
+SHA-256 bundle. The port's Rainfall slider binding can now be implemented
+with endpoint semantics and an explicit save/readback check.
 
 The owned GTR2 1.1000 PE32 image above (SHA-256
 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`)

@@ -117,6 +117,48 @@ drag and Continue, with exact writable-copy restoration. See
 [`evidence/ao4/original_wetness_setter_trace_20261229.md`](../evidence/ao4/original_wetness_setter_trace_20261229.md)
 and [`evidence/ao4/original_wetness_input_commit_20261229.md`](../evidence/ao4/original_wetness_input_commit_20261229.md).
 
+The first WineDbg watch launch accepted the relocated breakpoint and visibly
+reached the original summary, but full-screen OCR missed `DISTANCE` three
+times. It stopped before drag, watchpoints or Continue; no save-path verdict
+follows. Exact writable inputs were restored and the raw manifest verified.
+A 225×45 cropped OCR guard now reads `DISTANCE` on the retained summary and
+reads nothing on the retained menu, independently verified offline. One
+separately bounded debugger retry is eligible after the RF1 runtime lock
+clears; this does not yet show a drag or save. See
+[`evidence/ao4/original_wetness_watch_20261229.md`](../evidence/ao4/original_wetness_watch_20261229.md)
+and [`evidence/ao4/original_wetness_watch_guard_20261229.md`](../evidence/ao4/original_wetness_watch_guard_20261229.md).
+
+The cropped-guard debugger retry reached the wetness handler during the
+first held drag and identified its caller through PE `0x004d4975` and the
+virtual `+0xa0` dispatch. Both active-field hardware watches installed, but
+a case-sensitive runner check rejected GDB’s lowercase `watchpoint` wording
+and stopped before resuming, Continue or PLR save. The retained transcript passed an independently checked case-insensitive
+watchpoint confirmation. The post-install GDB command lists still need
+offline runner review and live prompt verification before one final bounded
+retry; there is still no watched-write verdict. See
+[`evidence/ao4/original_wetness_watch_retry_20261229.md`](../evidence/ao4/original_wetness_watch_retry_20261229.md).
+
+The final original watch run resolved the stock Rainfall slider mapping:
+0 selects FRACE1/NONE, 1..10 selects FRACE2 and Rain Amount=value/10, and
+11 selects FRACE0/CHANGEABLE while retaining Rain Amount. The active fields
+changed during one drag, but the PLR saved only after Continue. Exact input
+bytes were restored and the raw manifest verified. A scoped Grand Prix-only
+port slider adapter is now the next implementation slice; saved thumb, player
+move, save and session effect must be checked separately. See
+[`evidence/ao4/original_wetness_watch_final_20261229.md`](../evidence/ao4/original_wetness_watch_final_20261229.md).
+
+The parallel RF1 selector matrix stopped after two isolated 60-second cases.
+A selected QUICK2 (mode 2) on the post-cleanup executable. B with
+`weather=4` logged mode 5 and generated a Race block, but a one-line parser
+missed the file’s two-line `Race`/`{` format; independent file inspection
+confirmed the block. No live monitor value was captured at roughly 0.2 fps,
+so B readback and the unrun C/D overrides remain open. Correct the parser
+offline and inspect a live readback route before budgeting only missing cases.
+A later C run logged Variable=1 and mode 6 in sessions 1/5 without a generated
+file, but timed out during grid loading before Race; D was not launched.
+No four-case pass is claimed. Identify a faster/earlier selector marker before
+new C/D runtime work. See [`evidence/ao4/rf1_weather_regression_20261229.md`](../evidence/ao4/rf1_weather_regression_20261229.md).
+
 Driving School/AO5 original comparisons share that activation prerequisite, and
 championship progression lacks a GTR2-compatible `.rfm`. The CCGEP route review is recorded at
 [`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).
