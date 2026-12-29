@@ -175,3 +175,19 @@ ambiguous, and a first endpoint probe stopped on a controller pointer trap;
 the corrected endpoint run passed. Generic-tab/Back cancellation and RF1
 Variable/test-override cases remain unmet. See
 [`evidence/ao4/gtr2_stock_rainfall_binding_20261229.md`](../evidence/ao4/gtr2_stock_rainfall_binding_20261229.md).
+
+A guarded generic OPTIONS departure preserved the unsaved PLR through Main Menu,
+but two runs stopped on OCR before Race Weekend reentry; live cancellation
+remains unverified. RF1 standalone `weather=6` with Variable off reached the
+effective session-1 mode-6 marker without a weather file on the current
+executable; post-marker private cleanup failed and was repaired without a
+relaunch. This is selector evidence, not full Race or wet-physics parity.
+See the AO4 stock Rainfall and RF1 regression evidence reports.
+
+The next read-only AO4 trace found an original selector-2 Rain Amount path
+that computes an approximately `0.7 + 0.3*amount` condition input and feeds
+a node/converter. The node's Race Weekend use and physical wetness output are
+not yet identified; no port physics was changed. A bounded consumer trace is
+the next queue item. A new heavy original run is deferred pending review of
+the 32.7 GiB scratch state and 7.9 GiB shared-mount free space. See
+[`evidence/ao4/rain_amount_runtime_trace_20261229.md`](../evidence/ao4/rain_amount_runtime_trace_20261229.md).

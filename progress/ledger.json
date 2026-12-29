@@ -691,7 +691,7 @@
         "cap-session-types"
       ],
       "acceptance": "GTR2 Grand Prix/Race Weekend chooses saved FRACE over QUICK: 0 generated/file-backed and 1 fixed dry (port Practice1 controls done). Bind the actual stock APP_SLIDER_WETNESS UI using original-watch semantics: integer 0->FRACE1/NONE, 1..10->FRACE2/Rain Amount=value/10, 11->FRACE0/CHANGEABLE while retaining Rain Amount. Verify saved-value thumb/readback, a player move through 0/middle/11, navigation persistence, and reached-session effect. Preserve RF1/champ/multi and test-only weather=4/6 paths with focused regressions; disclose any unverified original generator/physics or save-timing parity.",
-      "budget": "Core implementation and two focused builds complete. Four private port UI launches total after one explicit plan amendment for a known controller `xdotool --sync` failure: timed target0 ambiguous, held target5 passed, first held target11 stopped on pointer trap, corrected held target11 passed. Next unmet slice requires offline route/marker review first; then at most one private generic-tab/Back cancellation run and two missing RF1 selector/override runs, <=120 s each, runtime lock/renderer/scratch guards, stop on first ambiguous edge. No original run, broad suite, package, VERSION or push. See docs/MISSION.md AO4 stock Rainfall UI result.",
+      "budget": "Core GTR2 UI binding, two focused builds, held 50%/CHANGEABLE save checks and current-build RF1 D selector probe are complete. Two cancellation UI launches stopped on distinct OCR guards before Race Weekend reentry; no more OCR-only retry in this slice. Next inspect port Rain Amount mode-2 consumers and original contract read-only, then select a bounded engine change only if supported. Reopen cancellation runtime proof only with a deterministic page-state/readback discriminator. No original run, broad suite, package, VERSION or push; preserve scratch soft-limit review.",
       "evidence_destination": "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md; next: focused cancellation and RF1 selector regression evidence under evidence/ao4/",
       "baseline_evidence": [
         "evidence/am3/weather_mode_contrast_20261229.md",
@@ -724,9 +724,51 @@
         "../open-gtr2-evidence/ao4_port_rainfall_binding_20261229/SHA256SUMS",
         "../open-gtr2-evidence/ao4_port_rainfall_held_20261229/SHA256SUMS",
         "../open-gtr2-evidence/ao4_port_rainfall_held11_20261229/SHA256SUMS",
-        "../open-gtr2-evidence/ao4_port_rainfall_held11_retry_20261229/SHA256SUMS"
+        "../open-gtr2-evidence/ao4_port_rainfall_held11_retry_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_port_rainfall_cancel_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_port_rainfall_cancel_retry_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_rf1_weather_d_current_fixed_prepared_20261229/SHA256SUMS"
       ],
-      "result": "GTR2 Grand Prix-only stock Rainfall adapter implemented. Original watch proved 0..11 mapping and Continue save. Held port UI verified initial NONE, settled 50% and CHANGEABLE previews, byte-identical PLR through drag, exact FRACE2/Rain0.5 and FRACE0/Rain1.0 writes after manual Continue, and reached Race modes 2 and 5. Earlier paired Practice1 runs established FRACE0 file-backed versus FRACE1 fixed dry. Timed-nav target0 save interval ambiguous; first endpoint attempt stopped on controller pointer trap, corrected retry passed. Generic-tab/Back cancel is source-reviewed only. RF1 Variable-on/test weather=6 and Rain Amount physical effect remain unverified; task stays in progress for bounded regression/navigation acceptance."
+      "result": "Stock GTR2 Grand Prix Rainfall maps 0..11 to FRACE/Rain Amount, previews without PLR write and saves on validated Continue. Held UI runs established 50%→FRACE2/Rain0.5/mode2 Race and CHANGEABLE→FRACE0/Rain1.0/mode5 Race. Initial NONE thumb shown; earlier paired Practice1 runs established FRACE0 file-backed and FRACE1 fixed dry. Generic OPTIONS and Back to MAIN MENU with 50% preview retained unchanged PLR, but reentry/cancel readback was stopped twice by OCR, so live cancellation remains unverified. RF1 A/B/C historical and current-build standalone D show expected early selector branches; D Variable off/weather=6 reached session1 mode6 with no generated file, though the controller exited 1 during post-marker private cleanup. C/D differ by executable revision; full Race matrix and original wet-physics fidelity remain unverified. Task remains in_progress for these explicit gaps."
+    },
+    {
+      "id": "task-gtr2-rain-amount-runtime-trace",
+      "label": "Trace original GTR2 Rain Amount into session weather output",
+      "status": "completed",
+      "dependencies": [],
+      "capability_ids": [
+        "cap-weather"
+      ],
+      "acceptance": "Owned-PE-addressed Rain Amount field-to-weather/physics output chain with mode context and operands sufficient for a bounded engine fix, or first unresolved indirect edge plus a single discriminating runtime observation; no speculative scaling.",
+      "budget": "Read-only owned PE/source/local specs, <=45 minutes and <=3 targeted data/caller pivots. No original game launch, port edit, broad xref sweep, full suite, package or push. Stop on conflicting object identity or exhausted pivots.",
+      "evidence_destination": "evidence/ao4/rain_amount_runtime_trace_20261229.md; knowledge/topics/gtr2-binary-reverse.md",
+      "baseline_evidence": [
+        "evidence/ao4/original_wetness_watch_final_20261229.md",
+        "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md",
+        "evidence/am_brake/b2_weather_method_20261224.md"
+      ],
+      "evidence": [
+        "evidence/ao4/rain_amount_runtime_trace_20261229.md",
+        "knowledge/topics/gtr2-binary-reverse.md",
+        "../open-gtr2-evidence/ao4_rain_amount_runtime_trace_20261229/SHA256SUMS"
+      ],
+      "result": "Three owned-PE pivots found a selector-2 Rain Amount read, approximate 0.7+0.3*amount condition input, successful node+8 store and converter call. The node's Race Weekend use and surface wetness/physical output remain unresolved; this meets the card's explicit boundary/discriminator branch, not gameplay parity. No port code or game runtime changed."
+    },
+    {
+      "id": "task-gtr2-rain-amount-consumer",
+      "label": "Trace original selector-2 condition node toward physical weather output",
+      "status": "in_progress",
+      "dependencies": ["task-gtr2-rain-amount-runtime-trace"],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "Identify a concrete original field-to-physical-output chain and minimal GTR2-only change with a falsifiable test, or first unresolved indirect edge and exact runtime readback for a controlled 0.2/0.8 original pair.",
+      "budget": "Read-only owned PE/source/local specs, <=45 minutes and <=3 bounded caller/data pivots from node+8/converter 0x5a0e20. No game launch, port edit, broad xref sweep, heavy scratch write, full suite, package or push. Stop on conflicting object identity or exhausted pivots.",
+      "evidence_destination": "evidence/ao4/rain_amount_consumer_trace_20261229.md; knowledge/topics/gtr2-binary-reverse.md",
+      "baseline_evidence": [
+        "evidence/ao4/rain_amount_runtime_trace_20261229.md",
+        "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"
+      ],
+      "evidence": [],
+      "result": "Assigned after the original mode-2 condition-input trace; physical consumer and Race Weekend object identity remain unresolved."
     },
     {
       "id": "task-gtr2-vcr-header-map",

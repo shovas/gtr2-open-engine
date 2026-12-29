@@ -833,8 +833,10 @@ the Qualify2 monitor, `FRACE Weather` changed 1→0 and `Rain Amount`
 the stock Grand Prix path, not original generator/physics parity. Exact
 raw transcript/screenshots/profile diff and restoration are in
 `evidence/ao4/original_wetness_watch_final_20261229.md` and its external
-SHA-256 bundle. The port's Rainfall slider binding can now be implemented
-with endpoint semantics and an explicit save/readback check.
+SHA-256 bundle. The port now implements this Grand Prix binding; held-menu
+checks verified the middle and CHANGEABLE saved pairs. Generic-tab
+cancellation after reentry and rain-intensity physics remain unverified; see
+`evidence/ao4/gtr2_stock_rainfall_binding_20261229.md`.
 
 The owned GTR2 1.1000 PE32 image above (SHA-256
 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`)
@@ -862,6 +864,36 @@ port session split therefore verifies saved-value selection, not the stock
 player control. Next discriminator: one original Race Weekend summary
 Rainfall-slider movement with visible thumb and byte-exact PLR before/after,
 then exact input restoration. No new game run was part of this static review.
+
+### GTR2 Rain Amount mode-2 runtime boundary (2026-12-29)
+
+Read-only `llvm-objdump`/`objdump` inspection of the same owned PE32 image
+(SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`)
+followed three targeted pivots from the watched f32 Rain Amount field
+`0x00950dd8`. Direct `.text` references are at `0x00411066`,
+`0x004a3469` (UI), `0x0057d0a1`, `0x0059f1e8`, `0x005a7032`, and
+`0x005a7b16`. The first, third, fourth, and fifth are bounded selector/amount
+checks, not identified surface-weather consumers.
+
+At `0x005a7ae8–0x005a7b30`, selector `0x00950b98=2` normally reads
+`0x00950dd8` and computes approximately `0.7 + 0.3*Rain Amount` from
+double operands `0x0066cb48` and `0x0066cad8`, storing a f32 temporary.
+The branch diverts to an approximately 0.85 constant at `0x00677544` when
+`0x00952894` is 4 or 8; the global's meaning is unresolved. On a successful
+allocation path, `0x005a7b68–0x005a7b85` stores this temporary in a node at
+`+8` and calls `0x005a0e20` with it. That converter's upper branch
+`0x005a0e91–0x005a0ea3` yields first component 1 and second component
+`(conditions-0.7)/0.3`; `0x005a6f51–0x005a6f58` later calls it on node
+`+8` too. Independent bounded disassembly confirmed the allocation branch's
+instruction alignment. The zero-allocation branch looks crash-prone, but its
+reachability was not studied and no runtime crash is inferred.
+
+**Boundary:** the node's ownership, Race Weekend path entry and eventual
+surface-wetness/rainfall effect are unknown. The formula is a condition-input
+candidate, not a physical parity contract for the port. A controlled
+original selector-2 Rain Amount 0.2/0.8 session pair with downstream
+conditions/wetness readback is the next discriminator. Method, raw-bundle
+hash, exact branch and stop conditions: `evidence/ao4/rain_amount_runtime_trace_20261229.md`.
 
 ### AN2 replay file-block read boundary (2026-12-29)
 
