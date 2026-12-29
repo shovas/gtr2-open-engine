@@ -794,7 +794,7 @@
     {
       "id": "task-ao5-pit-hud-lifecycle",
       "label": "Verify port player pit HUD states through service, leaving and exit",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "capability_ids": ["cap-hud"],
       "acceptance": "Join actual player pittest state logs to port screenshots for HUD states 2/3/4 and verify state-4 exit to none, or document exact missing route; retain prior state-1 PITBOARD evidence and original-parity caveat.",
@@ -804,8 +804,25 @@
         "evidence/journey/t19_preregister.md",
         "evidence/an2/hud_verify_ao5_20261223.md"
       ],
+      "evidence": ["evidence/ao5/pit_hud_lifecycle_20261229.md"],
+      "result": "Stopped before launch under the exact-input gate: retained T5 autotest.txt omits documented forcepit, T19 cites cmd=Toggle AI Control@27 while T15 says it was dropped and current source has its own handover. Existing state1/2 captures stand; no state3/4 image or HUD verdict. A separately specified fresh route follows."
+    },
+    {
+      "id": "task-ao5-pit-hud-fresh-route",
+      "label": "Capture port player pit HUD service, leaving and exit on a new source-specified route",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": ["cap-hud"],
+      "acceptance": "Private preregistered Imola/Porsche journey+forcepit input, then state/log-matched images for player service, leaving and none with overlay disposition, or exact first missing route/clock prerequisite. Retained state1 evidence may be reused; no original parity claim.",
+      "budget": "Pre-register exact input/exe/HUD/shot-clock and matching rule; at most one private port run <=240 s with <=22 shotat captures across race clock 40–82 s (~115 MiB TGA), runtime lock/renderer/scratch guards. No original run, speculative HUD correction, broad suite, package, VERSION or push. Stop on missed state4 or ambiguity.",
+      "evidence_destination": "evidence/ao5/pit_hud_fresh_route_20261229.md; external SHA-256 raw bundle",
+      "baseline_evidence": [
+        "evidence/ao5/pit_hud_lifecycle_20261229.md",
+        "evidence/journey/t19_preregister.md",
+        "evidence/an2/hud_verify_ao5_20261223.md"
+      ],
       "evidence": [],
-      "result": "Read-only source/inventory review found PIT_REQUESTED/APPROACH/SERVICE/LEAVING mapped to HUD 1/2/3/4, but retained visual checks cover only 1/2. Final T19 player route reached service/leaving/none."
+      "result": "New port-only source-specified route replaces an unrecoverable exact T19 replay; fresh input/clock proof required before the one allowed run."
     },
     {
       "id": "task-gtr2-vcr-header-map",

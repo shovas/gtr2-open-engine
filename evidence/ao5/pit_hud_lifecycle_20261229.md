@@ -19,7 +19,7 @@ pieces would be a new, unverified route rather than a replay of the accepted T19
   `cmd=Toggle AI Control@27`, and records the player lifecycle `service` at about 41.5 s,
   `leaving` at about 53.4 s, and `none` at about 57.4 s. Its final-tree confirmation records
   service at about 41.7 s, leaving at 53.7 s, and none from about 59.7 s onward.
-- The retained copy `/tmp/open-gtr2/evidence/journey/run_m4_1/autotest.txt` contains exactly:
+- The retained copy `${TMPDIR:-/tmp}/open-gtr2/evidence/journey/run_m4_1/autotest.txt` contains exactly:
 
   ```text
   track=4Imol
@@ -82,7 +82,7 @@ port-only route, with its own preregistration—not described as replaying T19.
 - `cat memory/INDEX.md`; read applicable HUD/runtime notes and `knowledge/INDEX.md`.
 - Read `docs/MISSION.md`, T5/T15/T19 records, HUD verification evidence, and the source ranges
   cited above.
-- `cat /tmp/open-gtr2/evidence/journey/run_m4_1/autotest.txt`
+- `cat "${TMPDIR:-/tmp}/open-gtr2/evidence/journey/run_m4_1/autotest.txt"`
 - `git show -s --format='%h %s' HEAD`; `git diff --name-only bca3cc7..HEAD -- game`
 - `scripts/check_limits.sh`
 - `ps` process listing and inspection of `docs/locks` (no launch or lock creation).
