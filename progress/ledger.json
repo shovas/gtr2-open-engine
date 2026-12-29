@@ -611,7 +611,7 @@
     {
       "id": "task-weather-mode-contrast",
       "label": "Discriminate original FRACE and CURNT weather selection in one controlled session",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-weather-selector-link"],
       "capability_ids": ["cap-weather"],
       "acceptance": "Change only saved FRACE Weather 0 to 1 on the writable test copy, retain byte diff and all before/after mode values, then under one original Race Weekend session capture summary, monitor, first live ambient/track telemetry and path-filtered install/Documents weather events. Compare write vs read with restored baseline run and classify supported/unknown selection; restore exact pre-input PLR/weather by hash.",
@@ -619,6 +619,19 @@
       "evidence_destination": "evidence/am3/weather_mode_contrast_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_weather_mode_contrast_20261229/",
       "baseline_evidence": ["evidence/am3/fuel_weather_guard_repair_20261229.md", "evidence/am3/weather_selector_link_20261229.md"],
+      "evidence": ["evidence/am3/weather_mode_contrast_20261229.md", "../open-gtr2-evidence/am3_weather_mode_contrast_20261229/SHA256SUMS"],
+      "result": "One-byte FRACE Weather 0 to 1 edit persisted through summary. In Qualifying 2, CURNT Weather became 1, live telemetry was 20.0/20.0-20.1 C and monitor Dry 20/20; 48,991 B target-path trace had zero weather.txt events, file hash unchanged. Baseline FRACE0 wrote/read install weather and read 30.0/38.3 C. Strong behavioral FRACE selection, but internal copy instruction and broader parity unproved. Exact pre-input PLR/weather/Config restored and 31-file manifest verified."
+    },
+    {
+      "id": "task-gtr2-weather-mode-binding",
+      "label": "Bind GTR2 Race Weekend weather UI and runtime to evidenced FRACE modes",
+      "status": "in_progress",
+      "dependencies": ["task-weather-mode-contrast"],
+      "capability_ids": ["cap-weather", "cap-session-types"],
+      "acceptance": "For GTR2 Grand Prix/Race Weekend, a conflicting PLR chooses FRACE over QUICK; spinner shows Changeable/Dry for values 0/1 and saves FRACE; UI0 reaches generated/file-backed mode4 and UI1 fixed dry. Preserve RF1 QUICK/champ/multi and test-only weather=4/6 behavior, with focused checks and one bounded GTR2 port race smoke. Do not claim original generator or physics parity.",
+      "budget": "Settings/weather mode binding and required call sites only; at most two focused build/test runs plus one port smoke <=150 s after runtime lock clear; no original run, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/ao4/gtr2_weather_mode_binding_20261229.md",
+      "baseline_evidence": ["evidence/am3/weather_mode_contrast_20261229.md", "evidence/am3/weather_selector_link_20261229.md"],
       "evidence": []
     },
     {

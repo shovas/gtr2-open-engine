@@ -77,10 +77,16 @@ UI index 0 is Changeable, the UI selects `0x950b98+36*gameMode`, and the
 registered descriptor for mode index 3 is `FRACE Weather`; how its saved value
 is transferred to the active selector remains unproved. The port currently
 reads QUICK Weather for a non-championship weekend and labels index 0 Sunny.
-**AM3-WEATHER-MODE-CONTRAST** is the next bounded discriminator: change only
-saved FRACE Weather 0→1 on the writable copy for one original session, retain
-the byte diff and file-I/O/temperature evidence, then restore the exact input.
-Do not infer a port fix from the UI labels or file/telemetry match alone.
+**AM3-WEATHER-MODE-CONTRAST** is complete. With only saved FRACE Weather 0→1,
+the original retained the edit through summary, copied mode 1 into CURNT by
+Qualifying 2, showed Dry 20/20 °C with 42 live rows, and made no observed
+weather-file access; the prior mode-0 session generated/read a file and showed
+30.0/38.3 °C. Exact writable inputs were restored. The instruction copying
+FRACE to the live selector was not found, and broader weather/fuel parity is
+unproved. The next task, **AO4-GTR2-WEATHER-MODE-BINDING**, corrects the port's
+GTR2 Race Weekend FRACE source and mode-0/1 UI/runtime meaning with focused
+RF1 and test-override regression checks and one bounded port smoke. Its scope,
+acceptance and stop conditions are in [`MISSION.md`](MISSION.md).
 Driving School/AO5 original comparisons share that activation prerequisite, and
 championship progression lacks a GTR2-compatible `.rfm`. The CCGEP route review is recorded at
 [`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).
