@@ -716,7 +716,19 @@ PYEOF
 
 # ---------------------------------------------------------------- original mode
 ocrw() { tesseract "$1" stdout 2>/dev/null; }
-orig_key() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; sleep "${2:-0.15}"; timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
+orig_key() {
+  local key="$1" delay="${2:-0.15}" down_rc up_rc
+  timeout 10 env DISPLAY="$D" "$X" keydown "$key"
+  down_rc=$?
+  sleep "$delay"
+  timeout 10 env DISPLAY="$D" "$X" keyup "$key"
+  up_rc=$?
+  if [ "$down_rc" -ne 0 ] || [ "$up_rc" -ne 0 ]; then
+    say "original input key=$key failed (keydown_rc=$down_rc keyup_rc=$up_rc)"
+    return 1
+  fi
+  return 0
+}
 orig_down() { timeout 10 env DISPLAY="$D" "$X" keydown "$1"; }
 orig_up() { timeout 10 env DISPLAY="$D" "$X" keyup "$1"; }
 # AN2 results: the pause menu's highlighted row (orange text) as a 0-based index: the row bands of
@@ -768,7 +780,12 @@ scan_speedview() {
     # ImageMagick needs the x+Y geometry form (the colon form tiles the image!)
     convert "$EV/original/run${i}_view$v.png" -crop 140x95+1135+895 +repage \
       "$EV/original/run${i}_box$v.png" 2>/dev/null
-    [ -f "$EV/original/run${i}_box$v.png" ] || { say "run $i view $v: crop failed"; orig_key Shift_L; sleep 1.2; continue; }
+    [ -f "$EV/original/run${i}_box$v.png" ] || {
+      say "run $i view $v: crop failed"
+      orig_key Shift_L || { say "run $i: view scan stopped after key injection failure"; return 2; }
+      sleep 1.2
+      continue
+    }
     orange=$(convert "$EV/original/run${i}_box$v.png" -colorspace RGB \
       -fx "(r>0.7)&&(g>0.35)&&(g<0.8)&&(b<0.35)?1:0" -format "%[fx:mean]" info: 2>/dev/null)
     say "run $i view $v: orange=$orange"
@@ -776,7 +793,8 @@ scan_speedview() {
       SPEEDVIEW=$v
       return
     fi
-    orig_key Shift_L; sleep 1.2
+    orig_key Shift_L || { say "run $i: view scan stopped after key injection failure"; return 2; }
+    sleep 1.2
   done
 }
 
@@ -1010,6 +1028,32 @@ PYEOF
     done
     ocrw "$EV/original/run${i}_summary.png" | tr '[:upper:]' '[:lower:]' | grep -q distance \
       || fail "run $i: not on summary after 3 attempts"
+    if [ -n "${ORIG_START_TIME_STEPS:-}" ]; then
+      case "$ORIG_START_TIME_STEPS" in
+        -[0-9]*|[0-9]*) ;;
+        *) fail "run $i: ORIG_START_TIME_STEPS must be a signed integer";;
+      esac
+      [[ "$ORIG_START_TIME_STEPS" =~ ^-?[0-9]+$ ]] \
+        || fail "run $i: ORIG_START_TIME_STEPS must be a signed integer"
+      [ "$ORIG_START_TIME_STEPS" -ge -48 ] && [ "$ORIG_START_TIME_STEPS" -le 48 ] \
+        || fail "run $i: ORIG_START_TIME_STEPS must be within -48..48 one-hour clicks"
+      # This is the stock Race Weekend SUMMARY_GRANDPRIX RACE START TIME spinner.
+      # Its two arrow centers were read from the captured 1280x1024 original UI; the
+      # value is verified later from the screenshot and session result metadata.
+      local _st_n _st_click_x _st_dir _st_k
+      if [ "$ORIG_START_TIME_STEPS" -lt 0 ]; then _st_dir=left; _st_n=$((-ORIG_START_TIME_STEPS)); _st_click_x=818
+      else _st_dir=right; _st_n=$ORIG_START_TIME_STEPS; _st_click_x=1018
+      fi
+      orig_shot "$EV/original/run${i}_starttime_before.png"
+      say "run $i: applying $_st_n stock start-time spinner click(s) (direction $_st_dir)"
+      mv_ "$_st_click_x" 552
+      for ((_st_k=0; _st_k<_st_n; _st_k++)); do
+        clk
+        sleep 0.2
+      done
+      mv_ 1080 850
+      orig_shot "$EV/original/run${i}_starttime_after.png"
+    fi
     if [ "${ORIG_SESSION_PROBE_CONTINUE_ONLY:-0}" = 1 ]; then
       orig_shot "$EV/original/run${i}_session_probe_summary.png"
       mv_ 1216 881; clk; sleep 8
@@ -1339,11 +1383,11 @@ PYEOF
     # F0: observe the dash first - do not poke the car. The view loop's orange-pixel
     # test is read-only; the throttle-tap probes and the brake-back (the documented stall
     # trigger) are only for a dark dash, so the healthy path never moves the car.
-    scan_speedview
+    scan_speedview || fail "run $i: speed-view scan stopped after input failure"
     if [ -z "$SPEEDVIEW" ]; then
       say "run $i: dash dark in every view - ignition T + starter S"
       orig_key t; sleep 1; orig_key s; sleep 2.5
-      scan_speedview
+      scan_speedview || fail "run $i: speed-view scan stopped after input failure"
     fi
     speedview="$SPEEDVIEW"
     if [ -z "$speedview" ]; then
@@ -1393,7 +1437,7 @@ PYEOF
           fail "run $i: engine still dead after starter S — protocol cannot continue"
         fi
       fi
-      scan_speedview
+      scan_speedview || fail "run $i: speed-view scan stopped after input failure"
       speedview="$SPEEDVIEW"
     fi
     if [ -z "$speedview" ]; then

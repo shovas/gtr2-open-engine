@@ -105,3 +105,34 @@ to select bright centers and fail if any remain, original runs419–424, 429 and
 additional runs also validate the Race-first gate across the older, mode-4 and
 mode-0 weather probes.
 See the B2 method entry for exact runs and preserved screenshots.
+
+## Race start-time control as a temperature discriminator (2026-12-28)
+
+Read-only inspection of the writable original-GTR2 test copy's
+`UIData/gtr2ui.mnu` found `APP_SPINBOXSTARTHOUR` at the `SINGLERACE LAYER` /
+`SUMMARY_GRANDPRIX` boundary. The same widget name also appears in the test-day
+and ghost layers. The installed page presents a `RACE START TIME` value with
+left/right arrows; a retained Race Weekend summary capture showed `13:00`.
+This is a concrete stock-UI route to test the serialized start-time path without
+editing a PLR key directly.
+
+The `APP_SPINBOX_RACECOND_WEATHER` occurrence in that MNU is inside
+`SUMMARY_MPCLIENT`, not the solo `SUMMARY_GRANDPRIX` page. The searched MNU
+tokens contain monitor temperature readouts but no explicit ambient/track
+temperature input. This is a bounded token/page survey only; it does not trace
+the original UI widget handler or rule out controls represented by other names
+or data structures.
+
+Weather spec §2.1 states that the original's time-of-day clock is
+`(session-start + scale × elapsed-time) mod 86400`, while Imola's GDB has
+`RaceStart = 11:30`. Runs 452/453 then observed the stock spinner change
+13:00→03:00→15:00, with run 452 session metadata reading
+`Race Start Hour="3"` and the writable profile after run 453 reading `15`.
+Live telemetry showed 16.0 versus 10.4 °C ambient and Dry/sun monitor state for
+both. This is tested evidence that the UI route discriminated effective
+temperature in these runs, not a general deterministic-mapping guarantee. Run
+452 had a valid fuel interval; run 453 ended at 74.550 s without any
+phase-5/full-throttle rows or result bundle, so no fuel-sensitivity claim
+follows. The failure's exact runner command/exit status was not retained. See
+`evidence/am3/fuel_burn_start_time_ui_20261228.md` and the active AM3 card in
+`docs/MISSION.md`.

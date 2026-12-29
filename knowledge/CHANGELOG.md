@@ -1,3 +1,7 @@
+## 2026-12-28 23:08:32 -0500
+
+- Validated the stock Race Weekend start-time spinner as an effective-temperature discriminator: selected 03:00/15:00 runs showed 16.0/10.4 °C ambient and Dry/sun state. Only the low-time run produced a valid fuel interval; no temperature sensitivity is claimed. Preserved the incomplete high-time capture and queued bounded runner triage before one replacement session. See `../evidence/am3/fuel_burn_start_time_ui_20261228.md`.
+
 ## 2026-12-28
 
 - Reached a candidate original-GTR2 fuel field chain from parsed `FuelConsumption` through a derived coefficient to the tank-update sequence; recorded exact addresses and the pointer-provenance/operand boundary. The next AM3 discriminator is a same-original temperature pair with live telemetry validation. See `topics/gtr2-binary-reverse.md` and `../evidence/am3/fuel_burn_runtime_trace_20261228.md`.

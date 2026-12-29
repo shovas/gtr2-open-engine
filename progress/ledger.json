@@ -398,20 +398,70 @@
         "evidence/am3/fuel_burn_runtime_trace_20261228.md",
         "knowledge/topics/gtr2-binary-reverse.md#am3-fuel-runtime-field-trace"
       ],
-      "result": "Static field-level trace reached a candidate coefficient used by the original fuel-tank update: loader ESI+0x740 \u2192 setup this+0x4328 \u2192 decrement of this+0x431c. Pointer identity from loader to setup input and semantic/temperature provenance of other operands remain unproven; no direct temperature operand appears in the observed sequence."
+      "result": "Static field-level trace reached a candidate coefficient used by the original fuel-tank update: loader ESI+0x740 → setup this+0x4328 → decrement of this+0x431c. Pointer identity from loader to setup input and semantic/temperature provenance of other operands remain unproven; no direct temperature operand appears in the observed sequence."
     },
     {
       "id": "task-fuel-temp-differential",
       "label": "Validate original fuel burn across a controlled effective-temperature differential",
-      "status": "in_progress",
+      "status": "completed",
       "capability_ids": [
         "cap-damage"
       ],
       "dependencies": [],
-      "acceptance": "First run one low/high pair on the same writable original-GTR2 Wine copy, Imola/SafetyCar, dry session, 50.000 L session-start readback, and the same phase-5 full-throttle telemetry protocol. Continue to three accepted runs per temperature only if live telemetry confirms at least 5 \u00b0C ambient separation, both effective states remain dry, the same vehicle/track/session and start fuel hold, and each trace contains a 13.7\u201313.8 s full-throttle window; otherwise stop after the pair and record the exact failure. Report each run and group mean/range/sample SD, alongside track temperature. No fuel/physics tuning and no cross-engine parity claim.",
+      "acceptance": "First run one low/high pair on the same writable original-GTR2 Wine copy, Imola/SafetyCar, dry session, 50.000 L session-start readback, and the same phase-5 full-throttle telemetry protocol. Continue to three accepted runs per temperature only if live telemetry confirms at least 5 °C ambient separation, both effective states remain dry, the same vehicle/track/session and start fuel hold, and each trace contains a 13.7–13.8 s full-throttle window; otherwise stop after the pair and record the exact failure. Report each run and group mean/range/sample SD, alongside track temperature. No fuel/physics tuning and no cross-engine parity claim.",
       "evidence_destination": "evidence/am3/fuel_burn_temperature_differential_20261228.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_temperature_20261228/",
-      "budget": "At most six original sessions and 60 minutes; first pair is a validation gate. No original-install writes; use only the existing writable test copy. Do not repeat direct-PLR start-time edits or mode-4 temperature/weather probes."
+      "budget": "At most six original sessions and 60 minutes; first pair is a validation gate. No original-install writes; use only the existing writable test copy. Do not repeat direct-PLR start-time edits or mode-4 temperature/weather probes.",
+      "evidence": [
+        "evidence/am3/fuel_burn_temperature_differential_20261228.md",
+        "../open-gtr2-evidence/am3_fuel_temperature_20261228/SHA256SUMS"
+      ],
+      "result": "Pre-registered first-pair gate failed: live ambient differed by 2.0 °C (<5 °C), track temperature moved oppositely, and the dry state remained Dry/Sunny. Stopped after two runs; no accepted fuel-temperature comparison or sensitivity claim."
+    },
+    {
+      "id": "task-fuel-start-time-ui",
+      "label": "Validate the stock Race Weekend start-time UI as an effective-temperature control",
+      "status": "completed",
+      "capability_ids": [
+        "cap-damage"
+      ],
+      "dependencies": [
+        "task-fuel-temp-differential"
+      ],
+      "acceptance": "On the existing writable original-GTR2 Wine copy, use only the stock SUMMARY_GRANDPRIX APP_SPINBOXSTARTHOUR UI to select two times; preserve screenshots and saved/session readback, then confirm live Imola/SafetyCar Race telemetry has 50.000 L starting fuel, dry monitor state and at least 5 °C ambient separation. Treat this as a control discriminator only; do not require or claim a valid fuel-burn interval from both runs.",
+      "evidence_destination": "evidence/am3/fuel_burn_start_time_ui_20261228.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_start_time_20261228/",
+      "budget": "At most two original sessions and 30 minutes for this first-pair validation; use the existing writable copy, one session at a time, and stop at the gate.",
+      "evidence": [
+        "evidence/am3/fuel_burn_start_time_ui_20261228.md",
+        "../open-gtr2-evidence/am3_fuel_start_time_20261228/SHA256SUMS"
+      ],
+      "result": "Completed UI/control discrimination only: run452 selected/read back 03:00 and run453 selected/persisted 15:00; same Imola/SafetyCar, 50.000 L start, dry/sun monitor and 5.6 °C ambient separation. Run452 had a valid phase-5/full-throttle interval; run453 had none and ended before result.txt, so the fuel pair remains incomplete and no temperature sensitivity is claimed."
+    },
+    {
+      "id": "task-fuel-start-time-pair",
+      "label": "Complete one valid high-time member of the original fuel-burn differential",
+      "status": "in_progress",
+      "capability_ids": [
+        "cap-damage"
+      ],
+      "dependencies": [
+        "task-fuel-start-time-ui"
+      ],
+      "acceptance": "The current source instrumentation records key-down/key-up return codes and fails the speed-view scan explicitly; verify it with syntax/help checks. Then run at most one original session with the stock UI selection at 15:00. Accept only if the session reads back 15:00, same writable copy/Imola/SafetyCar/dry Race/50.000 L start hold, ambient remains at least 5 °C separated from valid run452, and telemetry contains a 13.7–13.9 s phase-5/full-throttle interval with a fuel delta. If not, preserve exact status and stop; no repeat series, tuning, or parity claim.",
+      "baseline_evidence": [
+        "evidence/am3/fuel_burn_start_time_ui_20261228.md",
+        "evidence/am3/fuel_burn_temperature_differential_20261228.md",
+        "scripts/am_diff.sh"
+      ],
+      "evidence_destination": "evidence/am3/fuel_burn_start_time_ui_20261228.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_start_time_20261228/",
+      "budget": "Offline runner triage first; after its checks, at most one original session and 20 minutes. No direct PLR time writes, weather-file/mode-4 probes, original-install writes, fuel tuning, or physics changes.",
+      "evidence": [
+        "evidence/am3/fuel_burn_start_time_ui_20261228.md",
+        "../open-gtr2-evidence/am3_fuel_start_time_20261228/SHA256SUMS"
+      ],
+      "result": "The run 453 capture ended at 74.550 s with no phase-5/full-throttle interval. Source inspection found unchecked original key injection in scan_speedview(); the runner now records key-down/key-up exit codes, aborts the scan explicitly on injection failure, and corrects the observed one-hour-per-click wording. Runtime validation and a valid 15:00 fuel interval remain outstanding."
     },
     {
       "id": "task-championship-season-round",
