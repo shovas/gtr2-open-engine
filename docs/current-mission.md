@@ -5,6 +5,16 @@ capability inventory and ordered work queue are in [`MISSION.md`](MISSION.md).
 
 ## Latest verified work
 
+The offline AM2 endpoint/tail audit re-ran the analyzer over all six accepted T24
+neutral-coast captures. The registered sample means reproduce (3.311 s port, 3.303 s
+original; +0.24%). Interpolating only the 145 km/h endpoint gives a +0.79% sensitivity;
+interpolating both thresholds gives +1.30%. These are not replacements for the
+pre-registered sample metric. The old port acceleration fields were captured before the
+Dec. 22 mapping/window changes, so later axis evidence does not validate T24's historical
+`ay` gate. No stronger drivetrain attribution follows. Details and raw hashes:
+[`evidence/am_brake/am2_endpoint_tail_audit_20261229.md`](../evidence/am_brake/am2_endpoint_tail_audit_20261229.md)
+and `../open-gtr2-evidence/am2_endpoint_tail_audit_20261229/SHA256SUMS`.
+
 The stock Race Weekend start-time UI persisted 03:00 and 15:00 selections on the
 writable original-GTR2 copy. All three runs 452/453/454 used the same Imola /
 SafetyCar Race and 50.000 L start fuel, with Dry/sun monitor state. At 03:00,
@@ -37,11 +47,11 @@ weather-file pair 450/451 and incomplete run 453 remain negative results.
 
 ## Next ordered work
 
-The first item is the offline AM2 endpoint/tail audit of six existing telemetry
-captures, with zero game sessions or builds; its bounded plan and acceptance
-are in [`MISSION.md`](MISSION.md). AM3-FUEL-WEATHER-READ-TRACE remains blocked
-on a materially different and evidenced original Race Weekend session-start
-route. The CCGEP route review is recorded at
+The AM2 offline endpoint/tail audit is complete. No unblocked item is currently
+identified in the ordered mission queue: AM3-FUEL-WEATHER-READ-TRACE remains blocked
+on a materially different and evidenced original Race Weekend session-start route;
+Driving School/AO5 original comparisons share that activation prerequisite, and
+championship progression lacks a GTR2-compatible `.rfm`. The CCGEP route review is recorded at
 [`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).
 The remaining mission tasks retain their existing evidence
 prerequisites in [`MISSION.md`](MISSION.md); do not reassign or repeat them

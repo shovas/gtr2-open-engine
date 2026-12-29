@@ -498,7 +498,7 @@
     {
       "id": "task-am2-endpoint-tail-audit",
       "label": "Resolve the AM2 telemetry tail and endpoint treatment offline",
-      "status": "in_progress",
+      "status": "completed",
       "capability_ids": [
         "cap-physics",
         "cap-telemetry"
@@ -519,7 +519,12 @@
       "evidence_destination": "evidence/am_brake/am2_endpoint_tail_audit_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-shared-telemetry.md",
       "budget": "At most 60 minutes of offline read-only analysis; zero game launches, builds or conversions. Stop if any of the six inputs is missing/corrupt or if a conclusion requires fresh runtime data.",
-      "evidence": []
+      "evidence": [
+        "evidence/am_brake/am2_endpoint_tail_audit_20261229.md",
+        "../open-gtr2-evidence/am2_endpoint_tail_audit_20261229/SHA256SUMS",
+        "knowledge/topics/gtr2-shared-telemetry.md#am2-t24-endpoint-and-acceleration-version-audit"
+      ],
+      "result": "Re-ran the registered analyzer on all six captures; all windows and gates reproduce. The sample metric remains +0.24%; endpoint-only and both-crossing interpolation are +0.79% and +1.30% sensitivity, not replacements. Dec. 18 port acceleration data predate the Dec. 22 transform/window changes, so the historical port ay gate is not validated by later axis evidence. No physics/analyzer change or stronger attribution."
     },
     {
       "id": "task-fuel-weather-read-trace",

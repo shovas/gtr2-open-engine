@@ -106,6 +106,26 @@ that dependency from these six runs or use the secondary MoTeC guide as an engin
 specification. The guide's Fuel Level and Fuel Used per Lap channels remain only a
 possible independent readback if logger output exists.
 
+## AM2 T24 endpoint and acceleration-version audit (2026-12-29)
+
+The offline audit at [`evidence/am_brake/am2_endpoint_tail_audit_20261229.md`](../../evidence/am_brake/am2_endpoint_tail_audit_20261229.md)
+reproduced `scripts/am_diff.sh --analyze-coast` on T24 port runs 4/5/8 and original
+runs 29/30/32. The saved sample means remain 3.311 s and 3.303 s (+0.24%). Linear
+interpolation is only sensitivity: +0.79% when replacing the sampled 145 km/h endpoint,
++1.30% when interpolating both 165 and 145 crossings. Do not replace the pre-registered
+metric or infer parity from these point estimates.
+
+The port CSVs were captured on Dec. 18, before `677c77d` changed `localVel` to the
+current body transform and changed acceleration from a local-velocity difference to
+world-velocity differentiation projected on current axes; `bb9adfb` then changed the
+estimate to a 0.10 s least-squares window. Consequently the old port `ay` threshold is
+reproduced as an analyzer rule but its axis meaning is not established by later Dec. 22
+straight/turn evidence. The current implementation's axis/window evidence remains valid
+for its own revision. The six straight coast traces cannot resolve the old channel
+mapping; the smallest discriminator is a same-revision known straight and signed turn
+with world velocity, body rotation, and exported map values. T24's historical result is
+unchanged and no physics/analyzer change was made.
+
 ## Open questions
 
 - **Wetness observability for AO4/B2 (2026-12-27):** Original GTR2 run 265 had the wet inputs
