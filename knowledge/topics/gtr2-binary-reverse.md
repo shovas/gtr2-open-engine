@@ -675,6 +675,24 @@ This is a field-level static bridge, not a debugger readback: the loader's objec
 pointer and the setup routine's stack-local second-argument pointer were not
 proven identical in this bounded pass. Do not assign meanings to `+0x433c`, `+0x3f04`, or the entry `ESP+0x4`
 value from offset proximity alone. No direct temperature operand appears in the
-arithmetic shown, but those intermediate inputs may have upstream dependencies. The next measured discriminator is a controlled
-same-original temperature pair verified by live telemetry. Full boundary and
-reproduction commands: `evidence/am3/fuel_burn_runtime_trace_20261228.md`.
+arithmetic shown, but those intermediate inputs may have upstream dependencies.
+After the start-time trial, the next discriminator is a read-only trace of the
+original session-weather/ambient source; do not repeat a fuel comparison until
+its input reproducibility is understood. Full boundary and reproduction
+commands: `evidence/am3/fuel_burn_runtime_trace_20261228.md`.
+
+
+### AM3 session-weather input boundary (2026-12-28)
+
+Runs 453 and 454 used the same saved Race start hour (15) on Imola/SafetyCar,
+with `FRACE Weather=0` in recorded result metadata. Live ambient/track readings
+were 10.4/17.1 °C and 19.4/28.4 °C respectively, although both monitor states
+were Dry/sun. This is tested evidence of 9.0 °C same-time ambient variation,
+not evidence for its source or randomness. The 03:00 run 452 read 16.0/25.0–25.1
+°C; its valid fuel interval and run454's interval therefore differ by only
+3.4 °C ambient, below the registered 5 °C comparison gate. Run453 was incomplete
+and contributes no fuel interval. Preserve the effective-weather source as
+unresolved until a bounded trace establishes the original session input path.
+The local weather specs are rFactor 1.255 references; community wiki statements
+about GTR2 weather.txt regeneration are hypotheses only. Detailed run evidence:
+`evidence/am3/fuel_burn_start_time_ui_20261228.md`.

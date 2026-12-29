@@ -1,62 +1,78 @@
-# AM3 stock start-time UI temperature-control trial (2026-12-28)
+# AM3 stock start-time and effective-temperature trial (2026-12-28)
 
-## Disposition
+## Result and limits
 
-The stock Race Weekend start-time control is an effective **temperature
-discriminator** in this two-session trial: its value was visibly changed from
-13:00 to 03:00 and then 15:00, with matching session/profile evidence, and the
-resulting live ambient readings were 16.0 °C and 10.4 °C (5.6 °C apart). Both
-Race monitors showed Dry and sun. This closes the UI-control discriminator only.
-It does **not** complete a fuel-burn comparison: run 453 ended before any
-phase-5/full-throttle rows, so no paired burn result or temperature-sensitivity
-claim is accepted.
+The stock Race Weekend UI value is controllable and persists: the summary moved
+from 13:00 to 03:00 for run 452, then to 15:00 for runs 453 and 454. Run 452
+`result.txt` reads `Race Start Hour="3"`; run 454 `result.txt` reads
+`Race Start Hour="15"`. All three runs identify the same Imola/SafetyCar Race,
+start at 50.000 L and show Dry/sun on the monitor.
 
-## Method and observations
+The selected time is **not yet a repeatable temperature control** in this
+experiment. Run 452 at 03:00 read 16.0 °C ambient and 25.0–25.1 °C track. At the
+same selected 15:00, runs 453 and 454 read 10.4/17.1 °C and 19.4/28.4 °C
+ambient/track: a 9.0 °C ambient difference between nominally identical UI time
+selections. The valid run 452/run 454 fuel intervals are separated by only
+3.4 °C ambient, below the pre-registered 5 °C gate. Run 453 had no
+phase-5/full-throttle rows. **No accepted temperature-controlled fuel pair,
+means, sensitivity estimate, or parity claim follows.**
 
-Used the existing writable original-GTR2 Wine copy, `scripts/am_diff.sh`,
-Imola/SafetyCar, Race, and a 50.000 L session-start fuel readback. No direct PLR
-start-time write, weather-file temperature seed, mode-4 probe, fuel tuning, or
-physics change was used. UI clicks were made on the Race Weekend
-`SUMMARY_GRANDPRIX` start-time spinner. The screenshot sequence shows 13:00 →
-03:00 for run 452 and 03:00 → 15:00 for run 453. Thus the observed spinner
-increment is one hour per click; the current runner's “half-hour clicks” error
-text/comment is stale and should be corrected before another UI-driven run.
+## Run observations
 
-| Run | UI selection | Readback | Ambient | Track temp | State | Fuel / interval |
-|---|---:|---|---:|---:|---|---|
-| 452 | 03:00 | `result.txt` has `Race Start Hour="3"`; screenshot says 3:00 | 16.0 °C | 25.0–25.1 °C | monitor Dry / sun | 50.000 L start; phase-5/full throttle 78.700–92.446 s (13.746 s, 275 rows), 49.921→49.472 L (0.449 L loss), max sampled rise 0.000 L |
-| 453 | 15:00 | screenshot says 15:00; saved writable-copy profile reads `Race Start Hour="15"` | 10.4 °C | 17.1 °C | monitor Dry / sun | 50.000 L start; no phase-5/full-throttle rows; telemetry ends at 74.550 s |
+| Run | UI / session readback | Ambient / track | Fuel / valid interval | Decision |
+|---|---|---:|---|---|
+| 452 | 03:00 screenshot; result `Race Start Hour="3"` | 16.0 / 25.0–25.1 °C | 50.000 L start; 78.700–92.446 s (13.746 s, 275 rows), 49.921→49.472 L (0.449 L loss), max sampled rise 0.000 L | Valid low-time member, but no matching high-time temperature |
+| 453 | 15:00 screenshot; saved writable-copy profile says 15 | 10.4 / 17.1 °C | 50.000 L start; no phase-5/full-throttle rows; telemetry ends 74.550 s | Incomplete run; no `result.txt` |
+| 454 | persisted 15:00; result `Race Start Hour="15"` | 19.4 / 28.4 °C | 50.000 L start; 78.913–92.743 s (13.830 s, 272 rows), 49.920→49.466 L (0.454 L loss), max sampled rise 0.000 L | Valid interval, but only 3.4 °C ambient from run 452 |
 
-The ambient separation is 5.6 °C; the track-temperature separation is 7.9–8.0
-°C. Run 453 has 2,438 phase-5 samples, but none satisfy `thr >= 0.999`. Its
-`result.txt` was not produced. The available capture sequence ends after the
-first speed-view scan artifact (`run453_view1.png`); the game and telemetry
-reader were no longer running when checked, and the retained CSV ends at
-74.550 s. This establishes a harness/run termination boundary, not an engine
-defect. The precise failing command/exit status was not retained. A follow-up source change now records `keydown` and `keyup` return codes for original key injection and aborts the speed-view scan with an explicit message on failure; this instrumentation has not yet been runtime-validated against GTR2.
+Run 453's retained capture ends after `run453_view1.png`; its command/exit status
+was not preserved. A source follow-up now logs original key-down/key-up return
+codes and aborts a speed-view scan explicitly on input failure. This change has
+syntax/docs checks only; it has not been validated against GTR2. Run 454
+completed after that change. It does not show that the earlier exit was caused
+by key injection, nor does it prove the instrumentation's failure branch.
 
-## Next bounded step
+Observed changes 13:00→03:00 over ten left clicks and 03:00→15:00 over twelve
+right clicks imply one hour per click. The prior “half-hour clicks” error text
+was corrected. That UI serialization fact is independent of the inconsistent
+ambient outputs.
 
-First inspect and instrument the existing `scan_speedview()` / `orig_key()`
-boundary offline, including explicit status/exit reporting and preservation of
-the last reader/sample state. Correct the stale one-hour spinner wording at the
-same point. Then, only after the failure path is observable and non-game checks
-pass, make at most **one** original session at the already selected 15:00 value
-to complete the high-time member against run 452. Acceptance requires session
-readback of 15:00, same Imola/SafetyCar dry Race, 50.000 L start, at least 5 °C
-ambient separation from run 452, and a 13.7–13.9 s phase-5/full-throttle
-interval. If the runner still exits before that interval, preserve the status
-and stop; do not begin three-per-time repeats. This is a direct unblock to the
-AM3 engine-fidelity question, not a general test-infrastructure project.
+## Reassessment and next plan
+
+Do not spend another burn run merely repeating 15:00 or extend to three-per-time
+replicates yet. The new high-value question is the original session-weather
+input path: determine whether the observed same-time ambient variance comes
+from a generated weather file, mode-specific defaults, track/date climate data,
+or another session-start source. The implementation agent should first do a
+bounded read-only original-binary/data audit: reconcile `FRACE Weather=0`,
+`Race Start Hour`, the writable test copy's weather file and Imola date/climate
+inputs with existing original weather traces; follow only the weather/ambient
+load path needed to identify source and repeatability. Record exact PE identity,
+addresses/call/data boundaries, and distinguish direct evidence from inference.
+Do not edit a PLR/weather file, launch the game, or copy decompiled code. Budget:
+60 minutes, one focused source path, at most two call-chain pivots. If the input
+source is still unresolved, state the smallest non-invasive runtime observation
+that would discriminate the candidates before proposing another burn comparison.
+
+External community references provide hypotheses, not authority. The
+[Simwiki GTR2 Weather page](https://www.simwiki.net/wiki/GTR2_Weather) says the
+game automatically generates `UserData\Log\weather.txt` each race session and
+that only in-game Changeable weather uses that file. This must be reconciled
+with the project-local forcing observations: earlier run 217 read seeded values,
+while run 435 rewrote the file and did not honor the seed. The
+[Simwiki GTR2 page](https://www.simwiki.net/wiki/GTR2) includes further
+user-reported rainfall/temperature behavior; treat those reports as low-confidence
+leads only. No external source resolves the original executable's actual mode-0
+input path.
 
 ## Raw evidence and integrity
 
-Screenshots, telemetry, the completed run 452 result, and the partial run 453
-capture are preserved at
-`../open-gtr2-evidence/am3_fuel_start_time_20261228/`. All files listed in its
-`SHA256SUMS` verified with `sha256sum -c SHA256SUMS`. Manifest SHA-256:
+Run 452/453/454 telemetry, result text, monitor and UI screenshots, and associated
+capture files are preserved at
+`../open-gtr2-evidence/am3_fuel_start_time_20261228/`. Every listed file passed
+`sha256sum -c SHA256SUMS`; manifest SHA-256:
 
-`072524482fe0a35709fa39aa534ee0c33f1ffeb8e1fcc6a0fa37568ec9716351`
+`cf9aa69c68ce7d741476a03e148c070dea7ced25314882abb953beaa83fba1b7`
 
-This evidence was collected on the original game's writable test copy. It is
-not a claim of original/port parity or of a fuel-temperature effect.
+All runs used the original game's writable test copy. These results do not
+establish original/port parity or a fuel-temperature effect.

@@ -1,3 +1,7 @@
+## 2026-12-28 23:49:44 -0500
+
+- Added original GTR2 run 454 to the stock-time experiment. It persisted the same 15:00 selection as incomplete run 453 but read 19.4 °C ambient versus 10.4 °C; its valid interval is only 3.4 °C above valid run 452, below the registered 5 °C pair gate. No fuel sensitivity is claimed. Replaced the one-more-run plan with a bounded read-only weather/ambient provenance trace. Community weather descriptions are indexed as low-confidence leads only. See `../evidence/am3/fuel_burn_start_time_ui_20261228.md`.
+
 ## 2026-12-28 23:08:32 -0500
 
 - Validated the stock Race Weekend start-time spinner as an effective-temperature discriminator: selected 03:00/15:00 runs showed 16.0/10.4 °C ambient and Dry/sun state. Only the low-time run produced a valid fuel interval; no temperature sensitivity is claimed. Preserved the incomplete high-time capture and queued bounded runner triage before one replacement session. See `../evidence/am3/fuel_burn_start_time_ui_20261228.md`.
