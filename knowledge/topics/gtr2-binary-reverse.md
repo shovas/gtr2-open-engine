@@ -649,12 +649,32 @@ uses/copies also occur at `0x00456d07` and `0x0058cfd9`; neither was enough to
 establish the runtime tank decrement. The nearby embedded source marker is
 `..\Source\vehload.cpp`.
 
-**Interpretation and limit:** the original binary's engine-file parameter ingestion
-is evidenced, while the connection from that engine-data object to the live player
-fuel decrement is not. Therefore the port's direct temperature independence is
-not a claim about original GTR2. A string census of temperature labels is not a
-dataflow trace. The next discriminator is the original player per-step fuel store:
-map the loaded field through its copy/vehicle object to the decrement and record
-all operands. If that remains unresolved, use a one-variable original runtime
-temperature comparison with all fuel/input conditions held fixed. Full method and
-clean-room summary: `evidence/am3/fuel_burn_formula_trace_20261228.md`.
+**Interpretation and limit:** the original binary's engine-file parameter load is
+now connected by a candidate field-layout path to a derived coefficient consumed
+by a later tank-update sequence. The concrete pointer provenance between the
+loader object and the setup routine's stack-local input remains unproven, as do
+the semantics/temperature provenance of the other decrement operands. The
+observed update arithmetic has no direct ambient/track-temperature operand, but
+that does not prove indirect independence. No parity claim follows. Exact method,
+addresses and the remaining pointer boundary: `evidence/am3/fuel_burn_runtime_trace_20261228.md`.
+
+### AM3 fuel runtime field trace (2026-12-28)
+
+For the same GTR2 1.1000 PE32 image and hash recorded in the formula-trace
+section, bounded read-only `objdump` slices plus a two-pivot radare2 call-context
+review found a candidate chain: loader field `ESI+0x740`; `fcn.0058c0b0` reads a
+second-argument object at the same offset and derives `this+0x4328`; a sequence
+beginning at `0x00588590` subtracts the product of `this+0x433c`, `this+0x4328`,
+`this+0x3f04`, and the stack value at entry `ESP+0x4` from `this+0x431c`, writing the result
+back at `0x005885cc`. The setup's static multiplier operands are at
+`0x00953388`, `0x009525a0`, and `0x00b6ad80`. `FuelEstimate`'s adjacent field is
+separately copied to `+0x432c` and is not substituted for the consumed `+0x4328`
+coefficient.
+
+This is a field-level static bridge, not a debugger readback: the loader's object
+pointer and the setup routine's stack-local second-argument pointer were not
+proven identical in this bounded pass. Do not assign meanings to `+0x433c`, `+0x3f04`, or the entry `ESP+0x4`
+value from offset proximity alone. No direct temperature operand appears in the
+arithmetic shown, but those intermediate inputs may have upstream dependencies. The next measured discriminator is a controlled
+same-original temperature pair verified by live telemetry. Full boundary and
+reproduction commands: `evidence/am3/fuel_burn_runtime_trace_20261228.md`.

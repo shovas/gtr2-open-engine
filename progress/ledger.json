@@ -385,7 +385,7 @@
     {
       "id": "task-fuel-runtime-trace",
       "label": "Trace original GTR2 per-step player fuel decrement from the loaded engine coefficient",
-      "status": "planned",
+      "status": "completed",
       "capability_ids": [
         "cap-damage"
       ],
@@ -393,7 +393,25 @@
       "acceptance": "Use a read-only debugger or bounded static cross-reference on one writable Wine runtime copy to connect the original FuelConsumption engine-data field to the live player tank decrement and identify its operands; if not possible, record the exact attachment/dataflow boundary and smallest next discriminator. Do not modify original assets, fuel settings or physics, and do not claim parity.",
       "evidence_destination": "evidence/am3/fuel_burn_runtime_trace_20261228.md",
       "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
-      "budget": "One original Race session only if scratch preflight permits; at most 60 minutes and two new call-chain pivots; no original-install writes."
+      "budget": "One original Race session only if scratch preflight permits; at most 60 minutes and two new call-chain pivots; no original-install writes.",
+      "evidence": [
+        "evidence/am3/fuel_burn_runtime_trace_20261228.md",
+        "knowledge/topics/gtr2-binary-reverse.md#am3-fuel-runtime-field-trace"
+      ],
+      "result": "Static field-level trace reached a candidate coefficient used by the original fuel-tank update: loader ESI+0x740 \u2192 setup this+0x4328 \u2192 decrement of this+0x431c. Pointer identity from loader to setup input and semantic/temperature provenance of other operands remain unproven; no direct temperature operand appears in the observed sequence."
+    },
+    {
+      "id": "task-fuel-temp-differential",
+      "label": "Validate original fuel burn across a controlled effective-temperature differential",
+      "status": "planned",
+      "capability_ids": [
+        "cap-damage"
+      ],
+      "dependencies": [],
+      "acceptance": "First run one low/high pair on the same writable original-GTR2 Wine copy, Imola/SafetyCar, dry session, 50.000 L session-start readback, and the same phase-5 full-throttle telemetry protocol. Continue to three accepted runs per temperature only if live telemetry confirms at least 5 \u00b0C ambient separation, both effective states remain dry, the same vehicle/track/session and start fuel hold, and each trace contains a 13.7\u201313.8 s full-throttle window; otherwise stop after the pair and record the exact failure. Report each run and group mean/range/sample SD, alongside track temperature. No fuel/physics tuning and no cross-engine parity claim.",
+      "evidence_destination": "evidence/am3/fuel_burn_temperature_differential_20261228.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_temperature_20261228/",
+      "budget": "At most six original sessions and 60 minutes; first pair is a validation gate. No original-install writes; use only the existing writable test copy. Do not repeat direct-PLR start-time edits or mode-4 temperature/weather probes."
     },
     {
       "id": "task-championship-season-round",
