@@ -367,7 +367,7 @@
     {
       "id": "task-fuel-formula-trace",
       "label": "Trace fuel-burn formula inputs in port source and original GTR2 binary",
-      "status": "planned",
+      "status": "completed",
       "capability_ids": [
         "cap-damage"
       ],
@@ -375,7 +375,25 @@
       "acceptance": "Within a bounded read-only static investigation, record the port source path and original function/address chain, the relevant formula operands, and whether ambient/track temperature is a direct input; if unresolved, document the exact trace boundary and smallest next discriminator. No proprietary code or decompiled output is copied, no physics is modified, and no parity is claimed.",
       "evidence_destination": "evidence/am3/fuel_burn_formula_trace_20261228.md",
       "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
-      "budget": "At most 90 minutes of source/binary investigation, no game launch, at most two focused call-chain pivots."
+      "budget": "At most 90 minutes of source/binary investigation, no game launch, at most two focused call-chain pivots.",
+      "evidence": [
+        "evidence/am3/fuel_burn_formula_trace_20261228.md",
+        "knowledge/topics/gtr2-binary-reverse.md#fuel-burn-formula-trace-boundary"
+      ],
+      "result": "Port direct fuel decrement has no direct temperature operand. Original trace reaches FuelConsumption load and nearby data uses but not the per-step tank decrement; original temperature dependence remains unresolved."
+    },
+    {
+      "id": "task-fuel-runtime-trace",
+      "label": "Trace original GTR2 per-step player fuel decrement from the loaded engine coefficient",
+      "status": "planned",
+      "capability_ids": [
+        "cap-damage"
+      ],
+      "dependencies": [],
+      "acceptance": "Use a read-only debugger or bounded static cross-reference on one writable Wine runtime copy to connect the original FuelConsumption engine-data field to the live player tank decrement and identify its operands; if not possible, record the exact attachment/dataflow boundary and smallest next discriminator. Do not modify original assets, fuel settings or physics, and do not claim parity.",
+      "evidence_destination": "evidence/am3/fuel_burn_runtime_trace_20261228.md",
+      "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
+      "budget": "One original Race session only if scratch preflight permits; at most 60 minutes and two new call-chain pivots; no original-install writes."
     },
     {
       "id": "task-championship-season-round",

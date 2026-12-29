@@ -623,3 +623,38 @@ producer can be traced. This does not rule out a consumer outside the examined
 ranges, nor indirect/dynamic mouse acquisition. No route or controlled probe is
 justified. Next discriminator remains identification of a concrete menu-manager
 mouse-state consumer, followed by a dataflow trace to its producer.
+
+## Fuel-burn formula trace boundary (2026-12-28)
+
+**Source fact (port):** `game/physics_files.c:837` reads engine-file
+`FuelConsumption` into `c->fuel_use`; `game/physics_load.c:1638` composes the
+player multiplier from the game setting and track multiplier. The direct player
+per-step subtraction is in `game/physics_engine_life.c:426–428`, using fuel-use,
+throttle-chain output, absolute engine angular speed, boost/ram factors, timestep
+and the multiplier. That expression has no direct ambient or track-temperature
+operand. `engine_heat_after` uses ambient for thermal behavior separately; this
+does not, by itself, prove that temperature has no indirect effect on fuel use.
+
+**Original binary observation (read-only, 2026-12-28):** for the locally owned
+GTR2 executable with SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`, `strings`
+located `FuelConsumption` at file offset `0x2a1bd0`. `objdump -h` established the
+PE32 section map; radare2 `aaa`/`axt` found a direct reference from
+`fcn.005957c0` at `0x005958c6` to string VA `0x006a27d0`. Surrounding read-only
+disassembly prepares a destination at `ESI+0x740` (`0x005958bf`), pushes the key,
+and calls parser helper `0x00622ea0` (`0x005958d2`). The adjacent `FuelEstimate`
+load targets `ESI+0x748`. A derived-data path at `0x00598557–0x0059856b` multiplies
+those fields, but it is not identified as the per-step player fuel update. Candidate
+uses/copies also occur at `0x00456d07` and `0x0058cfd9`; neither was enough to
+establish the runtime tank decrement. The nearby embedded source marker is
+`..\Source\vehload.cpp`.
+
+**Interpretation and limit:** the original binary's engine-file parameter ingestion
+is evidenced, while the connection from that engine-data object to the live player
+fuel decrement is not. Therefore the port's direct temperature independence is
+not a claim about original GTR2. A string census of temperature labels is not a
+dataflow trace. The next discriminator is the original player per-step fuel store:
+map the loaded field through its copy/vehicle object to the decrement and record
+all operands. If that remains unresolved, use a one-variable original runtime
+temperature comparison with all fuel/input conditions held fixed. Full method and
+clean-room summary: `evidence/am3/fuel_burn_formula_trace_20261228.md`.
