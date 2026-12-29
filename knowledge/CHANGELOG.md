@@ -1,5 +1,7 @@
 ## 2026-12-29
 
+- Verified the scoped port stock Grand Prix Rainfall binding against held-menu screenshots, byte-identical pre-Continue profiles, exact middle/endpoint saved weather pairs and reached Race selectors. The original PE mapping remains in `topics/gtr2-binary-reverse.md`; the port UI evidence and limitations are in `../evidence/ao4/gtr2_stock_rainfall_binding_20261229.md`. Generic-tab cancellation and rain-intensity physics remain open.
+
 - Reproduced the six existing AM2 T24 coast windows and audited the terminal samples: the pre-registered sample metric remains +0.24%, while end-only/both-crossing interpolation are +0.79%/+1.30% sensitivity values. Preserved the metric and historical conclusion; documented that the Dec. 18 port acceleration gate predates Dec. 22 `localVel`/`localAccel` changes, so later axis checks do not validate the old port `ay` semantics. No physics or analyzer change. See `../evidence/am_brake/am2_endpoint_tail_audit_20261229.md` and `topics/gtr2-shared-telemetry.md`.
 - Reassessed CCGEP's documented `-cclsr` last-saved-race shortcut as an AM3 route lead. The plugin manual also lists an always-enabled changeable-weather patch, so this altered runtime cannot provide stock GTR2 weather-file evidence without an independently established equivalence. The plugin was absent from the checked game trees and was not installed or run; the mission blocker and queue remain unchanged. See `topics/gtr2-menu-profile-flow.md` and `../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`.
 

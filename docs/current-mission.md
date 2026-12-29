@@ -167,3 +167,11 @@ The remaining mission tasks retain their existing evidence prerequisites in
 repeatable effective weather and a verified drivable scene.
 
 No push or tag was performed.
+
+The scoped Grand Prix Rainfall adapter now passes held-menu 50% and CHANGEABLE
+preview/save checks: exact FRACE/Rain Amount writes occur on manual Continue,
+and Race sessions reach modes 2 and 5. The first timed-nav target-0 run was
+ambiguous, and a first endpoint probe stopped on a controller pointer trap;
+the corrected endpoint run passed. Generic-tab/Back cancellation and RF1
+Variable/test-override cases remain unmet. See
+[`evidence/ao4/gtr2_stock_rainfall_binding_20261229.md`](../evidence/ao4/gtr2_stock_rainfall_binding_20261229.md).

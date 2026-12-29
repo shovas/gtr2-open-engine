@@ -8,6 +8,7 @@
 #include "garage.h"
 #include "lang.h"
 #include "net.h"
+#include "settings.h"
 
 #include <strings.h>
 
@@ -22,6 +23,17 @@ static int g_hist_n;
 static int g_game_mode = GAME_MODE_NONE;
 static int g_credits;
 static void (*g_log)(const char *line);
+
+/* Navigation can leave this summary through generic tabs and Do_Page actions, which
+   never visit apps_click. Continue commits first in circuit_select_click; every
+   other successful departure discards the unsaved Rainfall preview. */
+static void wetness_depart(PageRef to) {
+    const Page *from;
+    if (!g_menu || !settings_gtr2_mode() || g_game_mode != GAME_MODE_GRANDPRIX ||
+        (to.layer == g_cur.layer && to.page == g_cur.page)) return;
+    from = nav_page();
+    if (from && str_eq(from->name, "SUMMARY_GRANDPRIX")) settings_gtr2_wetness_cancel();
+}
 
 int nav_game_mode(void) {
     return g_game_mode;
@@ -202,6 +214,7 @@ int nav_open(const char *name) {
         }
     }
     if (to.layer == g_cur.layer && to.page == g_cur.page) return 1;
+    wetness_depart(to);
     for (i = g_hist_n - 1; i >= 0; i--) {
         if (g_hist[i].layer == to.layer && g_hist[i].page == to.page) {
             g_hist_n = i;
@@ -221,6 +234,7 @@ int nav_open(const char *name) {
 int nav_back(int count) {
     int done = 0;
     while (count-- > 0 && g_hist_n > 0) {
+        wetness_depart(g_hist[g_hist_n - 1]);
         g_cur = g_hist[--g_hist_n];
         done++;
     }

@@ -704,6 +704,14 @@ int spinner_click(const Gizmo *g, int w, int h, int x, int y) {
 static SliderState g_sliders[SLIDER_STATES];
 static int g_slider_n;
 
+/* This stock widget also occurs on other summaries. Only the observed Grand Prix summary
+   uses the FRACE/Rain Amount pair; the other pages keep their existing behavior. */
+static int grandprix_wetness(const Gizmo *g) {
+    const Page *page = nav_page();
+    return settings_gtr2_mode() && nav_game_mode() == GAME_MODE_GRANDPRIX && page &&
+           str_eq(page->name, "SUMMARY_GRANDPRIX") && str_eq(g->kind, "APP_SLIDER_WETNESS");
+}
+
 SliderState *slider_state(const Gizmo *g) {
     int i;
     for (i = 0; i < g_slider_n; i++) {
@@ -734,7 +742,13 @@ void slider_track(const Gizmo *g, const Attribute *a, int *l, int *t, int *r, in
 
 /* The class's range and whether its value is an integer. */
 void slider_range(const Gizmo *g, float *lo, float *hi, int *integer) {
-    const SettingDef *def = garage_is_slider(g->kind) ? 0 : settings_find(g->kind);
+    const SettingDef *def = garage_is_slider(g->kind) || grandprix_wetness(g) ? 0 : settings_find(g->kind);
+    if (grandprix_wetness(g)) {
+        *lo = 0.0f;
+        *hi = 11.0f;
+        *integer = 1;
+        return;
+    }
     *lo = 0.0f;
     *hi = 1.0f;
     *integer = 0;
@@ -746,6 +760,7 @@ void slider_range(const Gizmo *g, float *lo, float *hi, int *integer) {
 
 float slider_get(const Gizmo *g, const SliderState *st) {
     const SettingDef *def;
+    if (grandprix_wetness(g)) return (float)settings_gtr2_wetness_index();
     if (garage_is_slider(g->kind)) return st->value;
     def = settings_find(g->kind);
     return def ? settings_get(def) : 0.0f;
@@ -755,7 +770,7 @@ float slider_get(const Gizmo *g, const SliderState *st) {
    player's (the rules of a change by hand), else the widget's own refresh. */
 static void slider_write(const Gizmo *g, SliderState *st, int by_hand) {
     const Attribute *a = attr_of(g);
-    const SettingDef *def = garage_is_slider(g->kind) ? 0 : settings_find(g->kind);
+    const SettingDef *def = garage_is_slider(g->kind) || grandprix_wetness(g) ? 0 : settings_find(g->kind);
     int l, t, r, b, w;
     float lo, hi, v;
     int integer;
@@ -775,6 +790,8 @@ static void slider_write(const Gizmo *g, SliderState *st, int by_hand) {
     }
     if (garage_is_slider(g->kind)) {
         st->value = v;
+    } else if (grandprix_wetness(g)) {
+        if (by_hand) settings_gtr2_wetness_preview((int)v);
     } else if (def && by_hand) {
         settings_set(def, v);
         if (strncmp(def->key, "FFB ", 4) == 0 && race_active()) ffb_settings_touched();
@@ -848,10 +865,15 @@ void slider_release(const Gizmo *g) {
    without arrow keys. */
 static void slider_arrow(const Gizmo *g, int dir) {
     SliderState *st = slider_state(g);
-    const SettingDef *def = garage_is_slider(g->kind) ? 0 : settings_find(g->kind);
+    const SettingDef *def = garage_is_slider(g->kind) || grandprix_wetness(g) ? 0 : settings_find(g->kind);
     float lo, hi;
     int integer;
     slider_range(g, &lo, &hi, &integer);
+    if (grandprix_wetness(g)) {
+        settings_gtr2_wetness_preview(settings_gtr2_wetness_index() + dir);
+        slider_refresh(g, st);
+        return;
+    }
     if (garage_is_slider(g->kind)) {
         if (!garage_slider_live()) return;
         st->p += dir;
@@ -872,7 +894,8 @@ static void slider_arrow(const Gizmo *g, int dir) {
 /* The page shown (+0xA0): the pixel back to 0 unless the class keeps it; the garage's value read again. */
 void slider_page_shown(const Gizmo *g) {
     SliderState *st = slider_state(g);
-    const SettingDef *def = garage_is_slider(g->kind) ? 0 : settings_find(g->kind);
+    const SettingDef *def = garage_is_slider(g->kind) || grandprix_wetness(g) ? 0 : settings_find(g->kind);
+    if (str_eq(g->kind, "APP_SLIDER_WETNESS")) settings_gtr2_wetness_cancel();
     st->held = 0;
     if (garage_is_slider(g->kind)) {
         st->value = garage_slider_get(g->kind);
@@ -884,7 +907,7 @@ void slider_page_shown(const Gizmo *g) {
 
 void draw_slider(const Gizmo *g, int w, int h, int hover) {
     const Attribute *a = attr_of(g);
-    const SettingDef *def = settings_find(g->kind);
+    const SettingDef *def = grandprix_wetness(g) ? 0 : settings_find(g->kind);
     SliderState *st = slider_state(g);
     char value[32];
     int garage = garage_is_slider(g->kind), thumb = 1;
@@ -898,7 +921,12 @@ void draw_slider(const Gizmo *g, int w, int h, int hover) {
     }
     /* The frame's refresh, then the class's text (+0xB0): the garage's value the garage's while not held. */
     slider_refresh(g, st);
-    if (garage) {
+    if (grandprix_wetness(g)) {
+        int index = settings_gtr2_wetness_index();
+        if (index == 0) str_copy(value, sizeof(value), "NONE");
+        else if (index == 11) str_copy(value, sizeof(value), "CHANGEABLE");
+        else snprintf(value, sizeof(value), "%d%%", index * 10);
+    } else if (garage) {
         /* While the setup is custom, "Custom", the thumb hidden (+0x130) and the widget's value 0.5, held or not: the
            first press gives the garage that 0.5, so the other three rows show their thumbs at the garage's values (0.5
            unless the setup's [BASIC] said otherwise) once the flag is cleared. */

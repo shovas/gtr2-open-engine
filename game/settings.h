@@ -122,6 +122,12 @@ void settings_basic_labels(const char *labels);
 /* GTR2 mode: the Throttle Control levels and the Race Weekend weather source. */
 void settings_set_gtr2_mode(int on);
 int settings_gtr2_mode(void);
+/* The stock GTR2 Grand Prix Rainfall slider is a 0..11 view of FRACE Weather and Rain Amount.
+   Preview changes the live values only; Continue commits them to the PLR. */
+int settings_gtr2_wetness_index(void);
+void settings_gtr2_wetness_preview(int index);
+void settings_gtr2_wetness_commit(void);
+void settings_gtr2_wetness_cancel(void);
 /* The drivers' spinners of the player's car: its n drivers' names (4 at most). */
 void settings_driver_labels(const char (*names)[64], int n);
 /* Championship (spec_reglages E.3). The 26 per-mode options of the career file's season block (GAMEOPT_*, RACECOND_*,

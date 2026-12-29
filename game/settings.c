@@ -72,6 +72,8 @@ static char g_aicd_labels[256] = "None|Driver 1", g_sd_labels[300] = "";
 #define WEATHER_GAME "Sunny|Overcast|Raining|Monsoon"
 static char g_weather_labels[48] = WEATHER_GAME;
 static int g_settings_gtr2;
+static int g_wetness_pending, g_wetness_rain_touched;
+static float g_wetness_old_mode, g_wetness_old_rain;
 /* Throttle Control's spinner: RF1 Off|Low|Medium|High, GTR2 Off|Low|High (settings_set_gtr2_mode). */
 static char g_tc_labels[40] = "Off|Low|Medium|High";
 void settings_set_gtr2_mode(int on) {
@@ -79,6 +81,56 @@ void settings_set_gtr2_mode(int on) {
     snprintf(g_tc_labels, sizeof(g_tc_labels), "%s", on ? "Off|Low|High" : "Off|Low|Medium|High");
 }
 int settings_gtr2_mode(void) { return g_settings_gtr2; }
+
+int settings_gtr2_wetness_index(void) {
+    int mode = (int)settings_value("FRACE Weather", 1.0f);
+    float rain = settings_value("Rain Amount", 0.0f);
+    int index;
+    if (mode == 0) return 11;
+    if (mode == 1) return 0;
+    /* The original reads Rain Amount for every other selector value, including 3.
+       Clamp before converting a malformed PLR value to an integer. */
+    if (!(rain >= 0.0f)) return 0;
+    if (rain >= 1.1f) return 11;
+    index = (int)floorf(rain * 10.0f + 0.5f);
+    if (index < 0) index = 0;
+    if (index > 11) index = 11;
+    return index;
+}
+
+void settings_gtr2_wetness_preview(int index) {
+    if (!g_settings_gtr2) return;
+    if (index < 0) index = 0;
+    if (index > 11) index = 11;
+    if (!g_wetness_pending) {
+        g_wetness_old_mode = settings_value("FRACE Weather", 1.0f);
+        g_wetness_old_rain = settings_value("Rain Amount", 0.0f);
+        g_wetness_rain_touched = 0;
+        g_wetness_pending = 1;
+    }
+    settings_test_value("FRACE Weather", index == 0 ? 1.0f : index == 11 ? 0.0f : 2.0f);
+    if (index > 0 && index < 11) {
+        settings_test_value("Rain Amount", (float)index / 10.0f);
+        g_wetness_rain_touched = 1;
+    }
+}
+
+void settings_gtr2_wetness_commit(void) {
+    if (!g_wetness_pending) return;
+    settings_store("FRACE Weather", settings_value("FRACE Weather", 1.0f));
+    if (g_wetness_rain_touched) settings_store("Rain Amount", settings_value("Rain Amount", 0.0f));
+    g_wetness_pending = 0;
+    g_wetness_rain_touched = 0;
+    settings_save();
+}
+
+void settings_gtr2_wetness_cancel(void) {
+    if (!g_wetness_pending) return;
+    settings_test_value("FRACE Weather", g_wetness_old_mode);
+    if (g_wetness_rain_touched) settings_test_value("Rain Amount", g_wetness_old_rain);
+    g_wetness_pending = 0;
+    g_wetness_rain_touched = 0;
+}
 
 /* Labels are the spinner item lists of the game, in value order. Keys, defaults and bounds are those the game
    registers for the player file (see menu_audit.md, a local audit): per-mode options are the "QUICK " keys, the
@@ -717,6 +769,7 @@ void settings_load(const char *root, const char *player) {
     char path[PATH_CAP];
     char name[160];
     const char *control;
+    g_wetness_pending = g_wetness_rain_touched = 0;
     g_value_count = 0;
     g_text_count = 0;
     g_path[0] = 0;
