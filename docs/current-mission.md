@@ -205,3 +205,21 @@ were zero throughout those CSVs. The curve breakpoint can test internal
 propagation only. A downstream producer or controlled physical response is
 the reconsideration condition before a physics-parity claim. See
 [`evidence/ao4/rain_numeric_readback_audit_20261229.md`](../evidence/ao4/rain_numeric_readback_audit_20261229.md).
+
+AO5 pit HUD coverage advanced without a production code change. Exact T19
+input could not be recovered; a fresh `shotat` route was stopped before launch
+because non-Race clocks can reach 60 s. A log-triggered journey then timed out
+in Qualifying at 240 s. A direct test-only Race reached player service and
+leaving; its state-matched screenshots show the PITMENU sheet in both states.
+The stationary test did not reach the lane exit or a none state by the cap.
+Source review points to the test-held brake and XPITOUT-cleared pit state, but
+does not prove the runtime cause. The next bounded HUD task is a source-backed
+post-service exit route, with no further variant under this turn's run budget.
+See [`evidence/ao5/pit_hud_direct_race_20261229.md`](../evidence/ao5/pit_hud_direct_race_20261229.md).
+
+The bounded source review found that the normal leaving→none transition occurs
+at XPITOUT, while the direct test holds the brake during leaving. This does
+not prove the brake was the only cause of the missed exit. A new opt-in
+test-only post-service motion route is queued for the next focused build/run
+budget; it must reach XPITOUT and show the overlay gone without forcing the
+pit state. See [`evidence/ao5/pit_hud_exit_route.md`](../evidence/ao5/pit_hud_exit_route.md).

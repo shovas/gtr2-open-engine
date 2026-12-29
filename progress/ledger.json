@@ -848,7 +848,7 @@
     {
       "id": "task-ao5-pit-hud-direct-race",
       "label": "Capture player pit HUD states on a direct test-only Race route",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "capability_ids": ["cap-hud"],
       "acceptance": "Direct private Race reaches player pittest service, leaving and none with actual log-aligned screenshots for each, or first missing route/phase/trigger; preserve no-original-parity caveat.",
@@ -859,8 +859,44 @@
         "evidence/journey/t19_preregister.md",
         "evidence/an2/hud_verify_ao5_20261223.md"
       ],
+      "evidence": [
+        "evidence/ao5/pit_hud_direct_race_20261229.md",
+        "../open-gtr2-evidence/ao5/pit_hud_direct_race_20261229/SHA256SUMS.raw"
+      ],
+      "result": "One 240s direct port Race reached player pittest; 14 service and 106 leaving logs. Log-triggered PNGs independently show full PITMENU with PIT 3/PIT 4; capture latency 1.373/1.454s. No none after leaving before cap, so overlay exit and original parity remain unverified. Source suggests held test brake prevents XPITOUT, but runtime cause not proved. Lock/process/watcher clean; no HUD code change."
+    },
+    {
+      "id": "task-ao5-pit-hud-exit-route",
+      "label": "Resolve player pit HUD exit capture without bypassing XPITOUT",
+      "status": "completed",
+      "dependencies": ["task-ao5-pit-hud-direct-race"],
+      "capability_ids": ["cap-hud"],
+      "acceptance": "One source-backed minimal test-only control route that reaches XPITOUT after service, then bounded port none-after-leaving log plus overlay-exit image; or first unresolved control/exit edge documented without a new run.",
+      "budget": "<=3 source pivots first. At most one <=240s port runtime only under a separately reviewed plan and fresh lock/renderer/scratch guards; no original run, speculative production HUD edit, broad suite, package, VERSION or push. This turn's direct-Race one-run budget is exhausted.",
+      "evidence_destination": "evidence/ao5/pit_hud_exit_route.md",
+      "baseline_evidence": [
+        "evidence/ao5/pit_hud_direct_race_20261229.md",
+        "evidence/journey/t19_preregister.md"
+      ],
+      "evidence": ["evidence/ao5/pit_hud_exit_route.md"],
+      "result": "Source boundary: pittest holds brake during the leaving interval, while pit_object_out clears LEAVING only at XPITOUT. Held brake is a plausible, uninstrumented cause of no exit. Existing AI-to-player handover is before placement; no exact post-service motion route is proven. This meets the first-unresolved-control-edge branch; no new run or HUD edit."
+    },
+    {
+      "id": "task-ao5-pit-hud-exit-control",
+      "label": "Add an opt-in test-only post-service pit exit route and verify HUD dismissal",
+      "status": "in_progress",
+      "dependencies": ["task-ao5-pit-hud-exit-route"],
+      "capability_ids": ["cap-hud"],
+      "acceptance": "Source-backed post-service motion reaches XPITOUT with service->leaving->none log, retained fuel/tyre service and state-matched image showing PITMENU absent at none; or exact unsafe/unresolved control edge before code/run. No original visual parity claim.",
+      "budget": "Compare bounded brake release/low throttle against AI handover first; opt-in test-only game/main_autotest* and required logging only, <=1 focused build and one <=240s private Wine run after fresh lock/renderer/scratch guards. This turn's direct-Race run budget is exhausted. No production HUD edit, broad suite, original run, package, VERSION or push.",
+      "evidence_destination": "evidence/ao5/pit_hud_exit_control.md",
+      "baseline_evidence": [
+        "evidence/ao5/pit_hud_exit_route.md",
+        "evidence/ao5/pit_hud_direct_race_20261229.md",
+        "evidence/journey/t19_preregister.md"
+      ],
       "evidence": [],
-      "result": "Source-specified direct test-only Race avoids the prior 240s multi-session journey; awaiting exact input/stage preflight and one bounded run."
+      "result": "Next eligible HUD slice after completed port state3/4 coverage; normal XPITOUT exit still unverified in the direct stationary test."
     },
     {
       "id": "task-gtr2-vcr-header-map",
