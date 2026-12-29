@@ -82,18 +82,29 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
   invalid, it falls back cleanly to a pagefile-backed `$rFactorShared$` named mapping with no file
   created (`evidence/telemetry/ap1_file_backed_telemap_20261224.md`).
 
-## Fuel measurement precision (2026-12-28)
+## Fuel measurement precision and AM3 pilot (2026-12-28)
 
-The v2 `rfShared.fuel` field is a `float` in litres at offset 280, but the current CSV writer in
-`tools/telemread.c` formats it with `%.1f`. A visible 0.1 L step in existing short AM1 traces is
-therefore a formatting limit; it does not show that the shared-memory field itself is quantized.
-For the AM3 fuel pilot, retain the field name/order and increase only CSV output precision to at
-least 0.001 L before estimating short-run burn. Keep the original and port identities, initial
-fuel, input, RPM, timing and weather context; one rounded start/end pair cannot establish a rate
-or parity. A public secondary GTR2 MoTeC guide lists Fuel Level and Fuel Used per Lap channels
-(see [`SOURCES.md`](../SOURCES.md)); it may offer an optional original-side cross-check if an
-existing logger output is available, but it is not an authoritative specification of the shared
-map or engine formula.
+The v2 `rfShared.fuel` field is a float in litres at offset 280. `tools/telemread.c`
+now emits the CSV fuel field with three decimal places; the field name, order and
+remaining columns are unchanged. This resolves the old reader-format limit of 0.1 L
+for short-window measurements. The AM3 report records three original and three port
+Imola/SafetyCar windows, their exact row-selection rule and per-run statistics:
+[`evidence/am3/fuel_burn_pilot_20261228.md`](../../evidence/am3/fuel_burn_pilot_20261228.md).
+
+Observed losses were 0.450–0.471 L original (mean 0.4573, sample SD 0.01185) and
+0.406–0.472 L port (mean 0.4480, sample SD 0.03650) over roughly 14-second,
+phase-5 full-throttle intervals. Maximum within-window upward step was 0.000 L at
+the displayed precision. Ambient/mean track temperatures differed (20.0/27.11 °C
+original, 22.4/22.78 °C port), and the port sample spread is larger. These data are
+a bounded measurement pilot; **fuel parity is not established**. Fuel, damage and
+mechanical failures remain capability `INH`.
+
+The port's `.eng` `FuelConsumption` source path is a test lead, not a runtime
+explanation. The next planned work is a bounded, read-only trace of original and
+port formula inputs, especially any direct temperature dependency. Do not infer
+that dependency from these six runs or use the secondary MoTeC guide as an engine
+specification. The guide's Fuel Level and Fuel Used per Lap channels remain only a
+possible independent readback if logger output exists.
 
 ## Open questions
 

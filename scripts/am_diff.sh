@@ -4,6 +4,7 @@
 #
 #   scripts/am_diff.sh --engine port     [--n 3] [--start I] [--press S]
 #   scripts/am_diff.sh --engine original [--n 3] [--start I] [--press-offset S]
+#   scripts/am_diff.sh --engine port --telemetry --hz 20   # also capture shared-map telemetry
 #   scripts/am_diff.sh --report                    # combine evidence/am_diff/{port,original}/run*/ into a table
 #
 # Same content on both sides: track 4Imol (Imola), car 03064_NGT_PORSCHE_GT3.car (996 GT3 RS —
@@ -11,7 +12,7 @@
 # (grid: port autotest place-on-grid; original Start Mode=0 profile edit), full throttle held.
 # t0 = interpolated 0.3 m/s (1.08 km/h) crossing (port: carlog 0.25 s session-clock grid; original:
 # scene-motion frame-diff onset); t100 = interpolated 100 km/h crossing both sides.
-# --press = the port's cmd=Accelerate@S (release stays at t=22); --press-offset = seconds from
+# --press = the port's cmd=Accelerate@S (release defaults to t=22); --press-offset = seconds from
 # the original's video start to the A keydown (default 1.5; 0.3 = the early-press gate test).
 set -u
 ulimit -u "$(ulimit -H -u)" 2>/dev/null || true
@@ -38,7 +39,7 @@ TRACK=4Imol
 VEH=03064_NGT_PORSCHE_GT3.car
 VEH_NAME=""   # the telemetry display name to assert per run (e.g. "2003 SafetyCar"); empty = record only
 
-ENGINE="" N=3 START=1 FORCE=0 PRESS=8 PRESS_OFFSET=1.5 VISUAL_ONLY=0
+ENGINE="" N=3 START=1 FORCE=0 PRESS=8 RELEASE=22 PRESS_OFFSET=1.5 VISUAL_ONLY=0 PORT_TELEMETRY=0 SHIFT_AT=""
 # T22 / review #27.2: the fixed-gear (rolling) accel windows — a single gear isolates the
 # powertrain (torque x final drive) from the launch, the shifts, brake and drag. Reads any
 # telem.csv (the shared schema, csv-parsed so the quoted track name with its comma is safe);
@@ -347,9 +348,12 @@ while [ $# -gt 0 ]; do
     --force) FORCE=1; shift;;
     --visual-only) VISUAL_ONLY=1; shift;; # original cockpit capture only; never parse physics
     --wet) export ORIG_WEATHER="${ORIG_WEATHER:-2}"; export ORIG_RAIN_AMOUNT="${ORIG_RAIN_AMOUNT:-0.7}"; shift;;
-    --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS (release stays 22)
+    --press) PRESS="$2"; shift 2;;              # port: cmd=Accelerate@PRESS
+    --release) RELEASE="$2"; shift 2;;         # port: release time in session seconds (default 22)
     --press-offset) PRESS_OFFSET="$2"; shift 2;; # original: seconds from video start to the A keydown
     --mode) MODE="$2"; shift 2;;                # accel | brake (T6: 100->0) | corner (T17) | fixedgear (T22, analysis-only)
+    --telemetry) PORT_TELEMETRY=1; shift;;      # port-only shared-map CSV alongside carlog
+    --shift-at) SHIFT_AT="$2"; shift 2;;       # port: explicit Shift_Up timestamps after session start
     --coast-gear) COAST_GEAR="$2"; shift 2;;    # neutral (T24) | ingear (T7)
     --analyze) shift; analyze_fixedgear "$@"; exit $?;;  # T22: parse the given telem.csv files, no game runs
     --analyze-start) shift; analyze_start "$@"; exit $?;;  # T23: the standing-start decomposition, no game runs
@@ -364,6 +368,10 @@ done
 export COAST_GEAR
 if [ "$VISUAL_ONLY" = 1 ] && [ "$ENGINE" != original ]; then
   echo "--visual-only is only valid with --engine original" >&2
+  exit 2
+fi
+if [ "$PORT_TELEMETRY" = 1 ] && [ "$ENGINE" != port ]; then
+  echo "--telemetry is only valid with --engine port" >&2
   exit 2
 fi
 if [ "$TELMHZ_SET" = 0 ] && [ "$MODE" != accel ]; then
@@ -432,8 +440,10 @@ run_port() {
     mkdir -p "$REPO/dist/rfpc/run/am1_$i"
     cp -r "$REPO/dist/rfpc/run/cache" "$REPO/dist/rfpc/run/am1_$i/" 2>/dev/null || true
     # hold = 22 - press (float: $(( )) cannot subtract decimals — awk), min 2 s
-    local hold
-    hold=$(awk -v p="$PRESS" 'BEGIN{h=22-p; if (h<2) h=2; printf "%.2f", h}')
+    local hold rfmap_word="" shift_commands="" _sat
+    hold=$(awk -v p="$PRESS" -v r="$RELEASE" 'BEGIN{h=r-p; if (h<2) h=2; printf "%.2f", h}')
+    for _sat in $SHIFT_AT; do shift_commands="${shift_commands}cmd=Shift_Up@${_sat}+0.2"$'\n'; done
+    if [ "$MODE" = corner ] || [ "$PORT_TELEMETRY" = 1 ]; then rfmap_word="rfmap"; fi
     if [ "$MODE" = corner ]; then
       cat > "$REPO/dist/rfpc/run/am1_$i/autotest.txt" <<EOF
 track=$TRACK
@@ -441,7 +451,7 @@ veh=$VEH
 race
 drive
 carlog
-rfmap
+$rfmap_word
 cmd=Accelerate@${PRESS}+${CORNER_ACC}
 cmd=Steer_Left@${CORNER_STEER_AT}+${CORNER_STEER_HOLD}
 EOF
@@ -452,17 +462,20 @@ veh=$VEH
 race
 drive
 carlog
+$rfmap_word
+${shift_commands}
 cmd=Accelerate@${PRESS}+${hold}
 EOF
     fi
     say "port run $i: launching rfpc.exe"
     timeout 5 xdpyinfo -display "$D" >/dev/null 2>&1 || { Xvfb "$D" -screen 0 1280x1024x24 >/dev/null 2>&1 & sleep 2; }
-    # T17 corner: the carlog's 0.25 s grid gives only 4-5 samples in the ~1.2 s on-track
-    # window — stream the port's rfShared block at 20 Hz instead (the `rfmap` word above).
+    # T17 corner, or an explicit --telemetry request: stream the port's rfShared block
+    # (the `rfmap` word above). The optional path lets AM3 record fuel at higher precision
+    # without changing the established carlog-based acceleration metric.
     local TREAD_PID=""
-    if [ "$MODE" = corner ]; then
+    if [ "$MODE" = corner ] || [ "$PORT_TELEMETRY" = 1 ]; then
       (env WINEPREFIX="$PREFIX" timeout 70 "$WINE" "$REPO/build/telemread.exe" "Z:$rundir/telem.csv" \
-        --seconds 55 --hz 20 --vehicles > "$rundir/telem.stdout" 2>&1) &
+        --seconds 55 --hz "$TELMHZ" --vehicles > "$rundir/telem.stdout" 2>&1) &
       TREAD_PID=$!
       sleep 2
     fi
@@ -470,6 +483,9 @@ EOF
       timeout 180 "$WINE" rfpc.exe --root "$ROOT" --run "run/am1_$i" --loglevel 2 \
       > "$rundir/stdout.txt" 2>&1)
     [ -n "$TREAD_PID" ] && { kill "$TREAD_PID" 2>/dev/null; wait "$TREAD_PID" 2>/dev/null; }
+    if [ "$PORT_TELEMETRY" = 1 ] && [ ! -s "$rundir/telem.csv" ]; then
+      fail "port run $i: --telemetry requested but shared-map CSV is empty (see $rundir/telem.stdout)"
+    fi
     cp "$REPO/dist/rfpc/run/am1_$i/log.txt" "$rundir/log.txt" 2>/dev/null \
       || fail "port run $i: no log.txt"
     grep -q "session:" "$rundir/log.txt" || say "WARNING run $i: no session line"

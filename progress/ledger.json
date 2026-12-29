@@ -347,17 +347,35 @@
     {
       "id": "task-fuel-burn-pilot",
       "label": "Measure same-car fuel consumption on the original and port engines",
+      "status": "completed",
+      "capability_ids": [
+        "cap-damage"
+      ],
+      "dependencies": [],
+      "acceptance": "At least 3 valid repeat runs per engine on the same track, vehicle and phase-5 full-throttle protocol; session-start fuel readings within 0.1 L; each measured interval loses at least 0.02 L; no measured-window fuel increase above 0.002 L; and a durable per-run/range/sample-SD report that records temperatures and explicitly does not claim parity. Cross-engine temperature matching is a limitation to report, not a hidden pass condition.",
+      "baseline_evidence": [
+        "evidence/am_diff/REPORT.md"
+      ],
+      "evidence_destination": "evidence/am3/fuel_burn_pilot_20261228.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_burn_20261228/",
+      "evidence": [
+        "evidence/am3/fuel_burn_pilot_20261228.md",
+        "../open-gtr2-evidence/am3_fuel_burn_20261228/SHA256SUMS"
+      ],
+      "result": "Three original and three port phase-5 full-throttle fuel traces met pilot thresholds; temperature mismatch and higher port sample spread mean parity is not established. Capability 6 stays INH."
+    },
+    {
+      "id": "task-fuel-formula-trace",
+      "label": "Trace fuel-burn formula inputs in port source and original GTR2 binary",
       "status": "planned",
       "capability_ids": [
         "cap-damage"
       ],
       "dependencies": [],
-      "acceptance": "At least 3 valid same-condition runs per engine, correct track and vehicle identity, initial fuel within 0.1 L, each run loses at least 0.02 L, no measured-window fuel increase above 0.002 L, and a durable per-run/range/SD report that explicitly does not claim parity.",
-      "baseline_evidence": [
-        "evidence/am_diff/REPORT.md"
-      ],
-      "evidence_destination": "evidence/am3/fuel_burn_pilot_20261228.md",
-      "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_burn_20261228/"
+      "acceptance": "Within a bounded read-only static investigation, record the port source path and original function/address chain, the relevant formula operands, and whether ambient/track temperature is a direct input; if unresolved, document the exact trace boundary and smallest next discriminator. No proprietary code or decompiled output is copied, no physics is modified, and no parity is claimed.",
+      "evidence_destination": "evidence/am3/fuel_burn_formula_trace_20261228.md",
+      "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
+      "budget": "At most 90 minutes of source/binary investigation, no game launch, at most two focused call-chain pivots."
     },
     {
       "id": "task-championship-season-round",

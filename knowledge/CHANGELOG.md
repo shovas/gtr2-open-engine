@@ -1,5 +1,6 @@
 ## 2026-12-28
 
+- Measured the AM3 shared-telemetry fuel pilot: three original and three port traces met the interval, identity, minimum-loss and monotonicity checks. Updated the reader's fuel output precision to 0.001 L and documented that temperature mismatch and wider port variance mean parity is not established. The next planned discriminator is a bounded read-only formula-input trace. See `topics/gtr2-shared-telemetry.md` and `../evidence/am3/fuel_burn_pilot_20261228.md`.
 - Indexed a public secondary GTR2 MoTeC guide that illustrates `Fuel Level [l]` and `Fuel Used per Lap [l]` channels. Its use is limited to a possible independent readback; it is not treated as an engine specification. The finding supports the new AM3 fuel-consumption measurement plan in `docs/MISSION.md`.
 
 ## 2026-12-27 20:40:00 -0500
