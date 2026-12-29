@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-29 16:05:44 -0500
+
+- **GTR2 Race Weekend sessions now read the saved FRACE weather choice.** A bounded port Practice 1 pair confirmed generated, file-backed weather for FRACE0 and fixed dry weather for FRACE1 despite conflicting QUICK values. The stock Grand Prix page uses a Rainfall slider that this change does not yet bind, so player selection through that control and original temperature parity remain open (`evidence/ao4/gtr2_weather_mode_binding_20261229.md`).
+
 ## 2026-12-25 09:11:30 -0500
 
 - **Driving School lesson loading and Brno ATTEMPT are now available as an experimental slice.** The engine parses the stock `.dst`/`.ds` lesson corpus, initializes the Brno challenge at its recorded pose, and displays timing feedback. The current test follower loses the first high-speed turn and stalls without an evaluator verdict; complete pass/fail behavior, ghost guidance, OBSERVE semantics, and return-to-school remain unverified. Driving School is not yet a supported complete mode (`evidence/an2/ds_b8_runtime_validation_20261225.md`, `evidence/an2/ds_b8_follower_experiment_20261225.md`).

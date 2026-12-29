@@ -75,18 +75,48 @@ observation while preserving its earlier menu-only negative result. Next,
 **AM3-WEATHER-SELECTOR-LINK** has closed its three targeted PE pivots: original
 UI index 0 is Changeable, the UI selects `0x950b98+36*gameMode`, and the
 registered descriptor for mode index 3 is `FRACE Weather`; how its saved value
-is transferred to the active selector remains unproved. The port currently
-reads QUICK Weather for a non-championship weekend and labels index 0 Sunny.
+is transferred to the active selector remains unproved. Before the AO4 code change, the port
+read QUICK Weather for a non-championship weekend and labelled index 0 Sunny.
 **AM3-WEATHER-MODE-CONTRAST** is complete. With only saved FRACE Weather 0→1,
 the original retained the edit through summary, copied mode 1 into CURNT by
 Qualifying 2, showed Dry 20/20 °C with 42 live rows, and made no observed
 weather-file access; the prior mode-0 session generated/read a file and showed
 30.0/38.3 °C. Exact writable inputs were restored. The instruction copying
 FRACE to the live selector was not found, and broader weather/fuel parity is
-unproved. The next task, **AO4-GTR2-WEATHER-MODE-BINDING**, corrects the port's
-GTR2 Race Weekend FRACE source and mode-0/1 UI/runtime meaning with focused
-RF1 and test-override regression checks and one bounded port smoke. Its scope,
-acceptance and stop conditions are in [`MISSION.md`](MISSION.md).
+unproved. **AO4-GTR2-WEATHER-MODE-BINDING** now has a scoped code change and
+a passing 175/175 incremental Windows-target build. Two plain GTR2 port runs
+reached Race but their weather-mode log could not distinguish parsed-block
+load from fallback. A distinct paired `journey carlog` check reached Practice 1:
+FRACE0/QUICK1 generated a weather file whose 19.79/18.42 °C Practice1 block
+agreed with live monitor 20/18 °C; FRACE1/QUICK0 generated no file and logged
+fixed dry mode 0 at 25/24 °C. These are port session observations, not a
+completed Race journey or a matched original temperature comparison. The stock Grand Prix Rainfall control is `APP_SLIDER_WETNESS`, not the weather
+spinner; the port currently saves its generic slider value to an unrelated
+port-only key. Original FRACE0/1 screenshots show CHANGEABLE/NONE at opposite
+slider endpoints. A controlled original drag visibly changed NONE to CHANGEABLE,
+but the PLR stayed byte-identical immediately and after an OCR-confirmed BACK
+page exit. Full-screen OCR missed both visible labels, so the first pre-input
+stop and the retry script’s negative label result are guard errors. The next
+bounded task is a read-only, at-most-three-pivot owned-PE setter/commit trace
+toward the slider’s persistence boundary. After that, design only an evidenced
+stock slider binding; focused RF1/test-override regressions remain. Bounds and
+stop conditions are in [`MISSION.md`](MISSION.md); evidence is
+[`evidence/ao4/gtr2_weather_mode_binding_20261229.md`](../evidence/ao4/gtr2_weather_mode_binding_20261229.md)
+and [`evidence/ao4/original_rainfall_slider_20261229.md`](../evidence/ao4/original_rainfall_slider_20261229.md).
+The bounded owned-PE trace then proved the active weather mode populates the
+original slider: mode 1 writes thumb value 0 (NONE), mode 0 writes 11
+(CHANGEABLE). It did not identify a drag-to-setting write. The final
+post-cleanup Windows-target build passed and linked executable SHA-256
+`6b0d060cab9d654548e8dd34066702681eba289e1eb241be0b18a145b5d5d9ab`;
+the paired port runs used the earlier executable. A second bounded PE trace
+showed the wetness slider drag handler writes only its widget value; its
+mouse-event caller and a later Continue commit remain unresolved. A candidate
+caller was rejected on calling-convention mismatch. Next is one scoped
+WineDbg/GDB breakpoint and active-field write-watch run through one proven
+drag and Continue, with exact writable-copy restoration. See
+[`evidence/ao4/original_wetness_setter_trace_20261229.md`](../evidence/ao4/original_wetness_setter_trace_20261229.md)
+and [`evidence/ao4/original_wetness_input_commit_20261229.md`](../evidence/ao4/original_wetness_input_commit_20261229.md).
+
 Driving School/AO5 original comparisons share that activation prerequisite, and
 championship progression lacks a GTR2-compatible `.rfm`. The CCGEP route review is recorded at
 [`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).

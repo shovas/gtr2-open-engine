@@ -1,5 +1,29 @@
 # Forcing weather on the original GTR2 (wet comparisons)
 
+**Tested 2026-12-29:** stock Grand Prix Rainfall UI is a slider, not the
+weather spinner. A controlled original FRACE1 drag changed its visible value
+from NONE to CHANGEABLE, but PLR remained byte-identical immediately and after
+BACK. Owned-PE instructions prove the forward active-mode → slider-value path
+(mode 1→0/NONE; mode 0→11/CHANGEABLE); reverse drag commit is unproved. Do not
+map the port slider to FRACE on visual evidence alone. The next bounded work is
+the generic slider input/commit trace in `docs/MISSION.md`; see
+`evidence/ao4/original_rainfall_slider_20261229.md` and
+`evidence/ao4/original_wetness_setter_trace_20261229.md`.
+
+**Tested 2026-12-29:** a controlled original Race Weekend saved-FRACE 0→1
+one-byte contrast, with QUICK=1 and CURNT=0 at input, changed the reached
+Qualify2 session from generated/read weather (30.0/38.3 °C) to no observed
+target-path weather access and Dry 20/20 °C; CURNT became 1 by monitor. This
+supports the behavioral FRACE mode choice but does not identify the internal
+copy instruction. The port's scoped FRACE binding then produced a generated
+Practice1 block at 19.79/18.42 °C, read back as monitor 20/18 °C, for
+FRACE0/QUICK1; FRACE1/QUICK0 used fixed dry 25/24 °C without a generated file.
+The port sessions used a different track/session from the original comparison;
+temperature parity remains untested. Exact evidence:
+`evidence/am3/weather_mode_contrast_20261229.md` and
+`evidence/ao4/gtr2_weather_mode_binding_20261229.md`. Avoid repeating plain
+`gtr2nav+carlog`: it does not set telemetry stage 2; `journey carlog` did.
+
 **Correction from 2026-12-29:** weather-file input attribution remains
 unresolved. Run 435 installed a rainy forecast file, but the Race monitor
 showed Dry/Sunny and the game rewrote the file on load with `Conditions=0`
@@ -98,16 +122,19 @@ This establishes a port dry state, not temperature match to original run422.
 - A 2026-12-29 read-only PE trace found an internal selector-0 path that can
   generate and write `weather.txt` during `Game::Init`, plus a distinct
   selector-0 session-restart path that loads a `Weather` block. The mapping
-  from result metadata `FRACE Weather=0` to this internal selector and the file
-  content consumed by 217/435/453/454 remain unresolved. Do not repeat weather
-  seeds or fuel comparisons before one per-session file-access observation.
+  from result metadata `FRACE Weather=0` to the internal selector's exact copy
+  instruction and the file content consumed by 217/435/453/454 remain unresolved.
+  A later session did observe generated-file write/read with FRACE0, and the
+  controlled FRACE1 contrast above followed it. Do not repeat weather seeds
+  or fuel comparisons without an independently controlled effective-weather plan.
   Evidence: `../evidence/am3/fuel_weather_source_reproducibility_20261229.md`.
-- 2026-12-29 observed follow-up: one guarded original launch reached the
+- 2026-12-29 historical negative attempt: one guarded original launch reached the
   verified main menu, but the previously used Race Weekend click / Return /
   click sequence did not advance. The filtered trace had no candidate
   `weather.txt` event before a session, and no session telemetry/result exists.
   Saved Config.ini, PLR and install weather hashes matched before/after. Do not
-  repeat that route; resume only when a materially different, evidenced
-  Race Weekend start route is available. This is not a no-read conclusion.
+  repeat that route; a later focused-hover/OCR-guard-repaired route did reach
+  Qualify2 and observe write/read. The menu-only attempt was never a no-read
+  conclusion.
   Evidence: `evidence/am3/fuel_weather_runtime_read_trace_20261229.md` and
   `../open-gtr2-evidence/am3_fuel_weather_read_trace_20261229/SHA256SUMS`.

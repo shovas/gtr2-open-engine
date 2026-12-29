@@ -67,14 +67,18 @@ static char g_basic_labels[200] = BASIC_VITA;
    the player car's drivers ("None", "Driver 1", then with two drivers "Driver 2", "Drivers 1, 2"...), and Starting
    Driver's "Driver %d: <name>" per named driver; no page of the installed UI.OSC holds them (a mod's may). */
 static char g_aicd_labels[256] = "None|Driver 1", g_sd_labels[300] = "";
-/* The weather's spinner (Sunny, Overcast, Raining, Monsoon), with the port's fifth entry "Variable" when ~Variable
-   Weather is on (settings_load): its value 4 is saved as the game's 4, "Changing weather" (race_weather.c
-   weather_option). */
+/* The weather spinner: Sunny/Overcast/Raining/Monsoon, with the port's optional fifth entry Variable.
+   The stock GTR2 Race Weekend uses APP_SLIDER_WETNESS instead; its mapping needs separate evidence. */
 #define WEATHER_GAME "Sunny|Overcast|Raining|Monsoon"
 static char g_weather_labels[48] = WEATHER_GAME;
+static int g_settings_gtr2;
 /* Throttle Control's spinner: RF1 Off|Low|Medium|High, GTR2 Off|Low|High (settings_set_gtr2_mode). */
 static char g_tc_labels[40] = "Off|Low|Medium|High";
-void settings_set_gtr2_mode(int on) { snprintf(g_tc_labels, sizeof(g_tc_labels), "%s", on ? "Off|Low|High" : "Off|Low|Medium|High"); }
+void settings_set_gtr2_mode(int on) {
+    g_settings_gtr2 = on != 0;
+    snprintf(g_tc_labels, sizeof(g_tc_labels), "%s", on ? "Off|Low|High" : "Off|Low|Medium|High");
+}
+int settings_gtr2_mode(void) { return g_settings_gtr2; }
 
 /* Labels are the spinner item lists of the game, in value order. Keys, defaults and bounds are those the game
    registers for the player file (see menu_audit.md, a local audit): per-mode options are the "QUICK " keys, the

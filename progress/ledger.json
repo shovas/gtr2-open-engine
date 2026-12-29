@@ -545,13 +545,22 @@
       "label": "Import and play two owned original GTR2 Vcr replays in the port",
       "status": "completed",
       "dependencies": [],
-      "capability_ids": ["cap-replay"],
+      "capability_ids": [
+        "cap-replay"
+      ],
       "acceptance": "For Imola.Vcr and Monza HOT LAP.Vcr, record file identity, load verdict, advancing replay time and posed-car evidence under Wine. If either fails, identify the exact parser/playback boundary and make at most one minimal demonstrated compatibility fix, then rerun the failing case. Distinguish structural playback from original visual parity.",
       "budget": "Two sequential port-only Wine runs of at most 150 s each, after lock and scratch/free-space preflight; no original game launch, proprietary asset commit, new harness or broad format redesign. Stop and preserve evidence on missing content or resource failure.",
       "evidence_destination": "evidence/an2/original_vcr_interchange_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/an2_original_vcr_interchange_20261229/",
-      "baseline_evidence": ["evidence/an2_replaytest_20261221.md", "docs/specs/spec_replay.md", "docs/DROP_IN_COMPATIBILITY.md"],
-      "evidence": ["evidence/an2/original_vcr_interchange_20261229.md", "../open-gtr2-evidence/an2_original_vcr_interchange_20261229/SHA256SUMS"],
+      "baseline_evidence": [
+        "evidence/an2_replaytest_20261221.md",
+        "docs/specs/spec_replay.md",
+        "docs/DROP_IN_COMPATIBILITY.md"
+      ],
+      "evidence": [
+        "evidence/an2/original_vcr_interchange_20261229.md",
+        "../open-gtr2-evidence/an2_original_vcr_interchange_20261229/SHA256SUMS"
+      ],
       "result": "One bounded Imola port Wine run listed the owned replay but rejected it before playback. Two owned headers match gzip/IRSR/1.05 yet begin with TRK and AIW strings where the inherited RF1 reader expects rfm/season/scn/aiw; the third word exceeds the string-length guard. The GTR2 replay page is also absent from the inherited studio test route. No clock/car pose, code change or original-side playback claim. Broader layout mapping is the next dependency."
     },
     {
@@ -562,146 +571,267 @@
       "acceptance": "Document successful and failed launcher, prefix, display, focus, dwell/hold, OCR and retry/reset evidence in a source-linked table, separating proved differences from missing failed argv/timing. Name one materially distinct runtime discriminator or keep the blocker without a new launch.",
       "budget": "Read-only 45-minute comparison; no game launch or repeated input attempt.",
       "evidence_destination": "evidence/an2/original_nav_condition_diff_20261229.md",
-      "baseline_evidence": ["scripts/am_diff.sh", "evidence/am3/fuel_burn_start_time_ui_20261228.md", "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"],
-      "evidence": ["evidence/an2/original_nav_condition_diff_20261229.md"],
+      "baseline_evidence": [
+        "scripts/am_diff.sh",
+        "evidence/am3/fuel_burn_start_time_ui_20261228.md",
+        "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"
+      ],
+      "evidence": [
+        "evidence/an2/original_nav_condition_diff_20261229.md"
+      ],
       "result": "Successful runs 452/454 used the source-backed focused 400 ms hover, 80 ms mouse hold, 150 ms Return, second click and OCR-checked reset/retry protocol. The failed trace records only one click/Return/click sequence and lacks exact argv/display/focus/timing. Install/prefix sameness is default-based, not fully proved. One guarded no-edit trace with only the successful navigator is now justified."
     },
     {
       "id": "task-weather-proven-nav",
       "label": "Trace one original weather session using the proven Race Weekend navigator",
       "status": "completed",
-      "dependencies": ["task-original-nav-condition-diff"],
-      "capability_ids": ["cap-weather", "cap-damage"],
+      "dependencies": [
+        "task-original-nav-condition-diff"
+      ],
+      "capability_ids": [
+        "cap-weather",
+        "cap-damage"
+      ],
       "acceptance": "Under one no-edit original launch, record resolved argv/prefix/display/window, per-attempt summary OCR, a Race session marker, the first ambient/track telemetry, and weather path I/O; or preserve the exact stopped boundary. A menu-only trace cannot adjudicate session weather reads.",
       "budget": "Two launches stopped before input: an exact OCR false negative, then a synchronized pointer move likely to its current position. One final launch may use unsynchronized move plus position readback or skip movement when already at target; at most three navigation attempts, 20 minutes wall and 100 MiB trace, after runtime-lock/free-space preflight. Stop on pointer readback failure. No weather/PLR/Config.ini edits, fuel comparison or full am_diff.sh run.",
       "evidence_destination": "evidence/am3/fuel_weather_proven_nav_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_weather_proven_nav_20261229/",
-      "baseline_evidence": ["evidence/an2/original_nav_condition_diff_20261229.md", "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"],
-      "evidence": ["evidence/am3/fuel_weather_proven_nav_20261229.md", "../open-gtr2-evidence/am3_weather_proven_nav_20261229/SHA256SUMS"],
+      "baseline_evidence": [
+        "evidence/an2/original_nav_condition_diff_20261229.md",
+        "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"
+      ],
+      "evidence": [
+        "evidence/am3/fuel_weather_proven_nav_20261229.md",
+        "../open-gtr2-evidence/am3_weather_proven_nav_20261229/SHA256SUMS"
+      ],
       "result": "All three launches reached a verified original menu but stopped before input: literal OCR punctuation, synchronized pointer move to a likely unchanged target, then psm6 OCR segmentation missing a visible RACE WEEKEND row (psm11 reads it offline). No navigation or weather-read verdict. Raw bundles and equal pre/post hashes preserved; guard repair is the next card."
     },
     {
       "id": "task-weather-guard-repair",
       "label": "Validate original menu controller guards offline and attempt one no-edit weather session",
       "status": "completed",
-      "dependencies": ["task-weather-proven-nav"],
-      "capability_ids": ["cap-weather", "cap-damage"],
+      "dependencies": [
+        "task-weather-proven-nav"
+      ],
+      "capability_ids": [
+        "cap-weather",
+        "cap-damage"
+      ],
       "acceptance": "Offline revised guard accepts all three retained menu screenshots using launcher's verified MENU marker; pointer readback succeeds. Then one no-edit launch either yields summary, session, first temperature and weather path I/O, or the first actual navigation failure with exact screenshot/command.",
       "budget": "Offline guard matrix plus one low-load launch only, at most three OCR summary attempts, 20 minutes and 100 MiB trace. Stop on offline guard failure, saturated host, failed pointer readback, three summary failures or missing session marker. No further launch under this card.",
       "evidence_destination": "evidence/am3/fuel_weather_guard_repair_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_weather_guard_repair_20261229/",
-      "baseline_evidence": ["evidence/am3/fuel_weather_proven_nav_20261229.md", "scripts/am_diff.sh"],
-      "evidence": ["evidence/am3/fuel_weather_guard_repair_20261229.md", "../open-gtr2-evidence/am3_weather_guard_repair_20261229/SHA256SUMS"],
+      "baseline_evidence": [
+        "evidence/am3/fuel_weather_proven_nav_20261229.md",
+        "scripts/am_diff.sh"
+      ],
+      "evidence": [
+        "evidence/am3/fuel_weather_guard_repair_20261229.md",
+        "../open-gtr2-evidence/am3_weather_guard_repair_20261229/SHA256SUMS"
+      ],
       "result": "Offline menu guard accepted all three saved cases. One original launch reached Race Weekend summary and Qualifying 2 monitor; 25 live rows read 30.0/38.3 C ambient/track. Game wrote 3,419 B to install weather.txt, then read 3,419 B 5.56 s later. Qualify2 file values 30.00/38.32 C match telemetry after rounding. Config unchanged; PLR changed only Run Qualify2 0 to 1. Drivable scene, temperature causality and internal selector mapping unproved."
     },
     {
       "id": "task-weather-selector-link",
       "label": "Trace the saved FRACE weather mode to the original internal selector",
       "status": "completed",
-      "dependencies": ["task-weather-guard-repair"],
-      "capability_ids": ["cap-weather"],
+      "dependencies": [
+        "task-weather-guard-repair"
+      ],
+      "capability_ids": [
+        "cap-weather"
+      ],
       "acceptance": "Using only the owned PE and source-labelled reference as a lead, corroborate the explicit assignment chain from FRACE Weather and game-mode identity to selector 0x00950b98 with instruction addresses; otherwise record the first unresolved edge after 2-3 targeted pivots and the smallest next discriminator.",
       "budget": "Read-only 90 minutes; no game launch, original-content edit, code change or broad binary sweep.",
       "evidence_destination": "evidence/am3/weather_selector_link_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
-      "baseline_evidence": ["evidence/am3/fuel_weather_source_reproducibility_20261229.md", "evidence/am3/fuel_weather_guard_repair_20261229.md"],
-      "evidence": ["evidence/am3/weather_selector_link_20261229.md", "knowledge/topics/gtr2-binary-reverse.md"],
+      "baseline_evidence": [
+        "evidence/am3/fuel_weather_source_reproducibility_20261229.md",
+        "evidence/am3/fuel_weather_guard_repair_20261229.md"
+      ],
+      "evidence": [
+        "evidence/am3/weather_selector_link_20261229.md",
+        "knowledge/topics/gtr2-binary-reverse.md"
+      ],
       "result": "Owned PE confirms index 0 Changeable, 1 Dry, 2 Raining, 3 Monsoon; UI pointer 0x950b98+36*gameMode and 0-3 indirect writes; per-mode Weather descriptor index 3 has FRACE prefix. Generation/session-load helpers read selector root. The registered saved value's transfer to live/current slot is unresolved after three targeted pivots. Port QUICK source and Sunny index 0 are source-confirmed, but runtime cross-engine mapping is not yet proved."
     },
     {
       "id": "task-weather-mode-contrast",
       "label": "Discriminate original FRACE and CURNT weather selection in one controlled session",
       "status": "completed",
-      "dependencies": ["task-weather-selector-link"],
-      "capability_ids": ["cap-weather"],
+      "dependencies": [
+        "task-weather-selector-link"
+      ],
+      "capability_ids": [
+        "cap-weather"
+      ],
       "acceptance": "Change only saved FRACE Weather 0 to 1 on the writable test copy, retain byte diff and all before/after mode values, then under one original Race Weekend session capture summary, monitor, first live ambient/track telemetry and path-filtered install/Documents weather events. Compare write vs read with restored baseline run and classify supported/unknown selection; restore exact pre-input PLR/weather by hash.",
       "budget": "One original launch, at most three navigation attempts, 20 minutes wall and 100 MiB trace after runtime-lock/renderer/free-space preflight; no fuel, seed, brake, port or original-install edit.",
       "evidence_destination": "evidence/am3/weather_mode_contrast_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_weather_mode_contrast_20261229/",
-      "baseline_evidence": ["evidence/am3/fuel_weather_guard_repair_20261229.md", "evidence/am3/weather_selector_link_20261229.md"],
-      "evidence": ["evidence/am3/weather_mode_contrast_20261229.md", "../open-gtr2-evidence/am3_weather_mode_contrast_20261229/SHA256SUMS"],
+      "baseline_evidence": [
+        "evidence/am3/fuel_weather_guard_repair_20261229.md",
+        "evidence/am3/weather_selector_link_20261229.md"
+      ],
+      "evidence": [
+        "evidence/am3/weather_mode_contrast_20261229.md",
+        "../open-gtr2-evidence/am3_weather_mode_contrast_20261229/SHA256SUMS"
+      ],
       "result": "One-byte FRACE Weather 0 to 1 edit persisted through summary. In Qualifying 2, CURNT Weather became 1, live telemetry was 20.0/20.0-20.1 C and monitor Dry 20/20; 48,991 B target-path trace had zero weather.txt events, file hash unchanged. Baseline FRACE0 wrote/read install weather and read 30.0/38.3 C. Strong behavioral FRACE selection, but internal copy instruction and broader parity unproved. Exact pre-input PLR/weather/Config restored and 31-file manifest verified."
     },
     {
       "id": "task-gtr2-weather-mode-binding",
       "label": "Bind GTR2 Race Weekend weather UI and runtime to evidenced FRACE modes",
       "status": "in_progress",
-      "dependencies": ["task-weather-mode-contrast"],
-      "capability_ids": ["cap-weather", "cap-session-types"],
-      "acceptance": "For GTR2 Grand Prix/Race Weekend, a conflicting PLR chooses FRACE over QUICK; spinner shows Changeable/Dry for values 0/1 and saves FRACE; UI0 reaches generated/file-backed mode4 and UI1 fixed dry. Preserve RF1 QUICK/champ/multi and test-only weather=4/6 behavior, with focused checks and one bounded GTR2 port race smoke. Do not claim original generator or physics parity.",
-      "budget": "Settings/weather mode binding and required call sites only; at most two focused build/test runs plus one port smoke <=150 s after runtime lock clear; no original run, full suite, package, VERSION or push.",
-      "evidence_destination": "evidence/ao4/gtr2_weather_mode_binding_20261229.md",
-      "baseline_evidence": ["evidence/am3/weather_mode_contrast_20261229.md", "evidence/am3/weather_selector_link_20261229.md"],
-      "evidence": []
+      "dependencies": [
+        "task-weather-mode-contrast"
+      ],
+      "capability_ids": [
+        "cap-weather",
+        "cap-session-types"
+      ],
+      "acceptance": "For GTR2 Grand Prix/Race Weekend, a conflicting PLR chooses FRACE over QUICK and FRACE0 reaches generated/file-backed mode4 while FRACE1 reaches fixed dry. Establish the stock APP_SLIDER_WETNESS Rainfall control's original save semantics, then bind and verify that actual port UI control and its session effect. Preserve RF1 QUICK/champ/multi and test-only weather=4/6 behavior with focused regressions. Do not claim original generator or physics parity.",
+      "budget": "FRACE runtime code, paired Practice1 controls and final post-cleanup Windows-target build completed. Original drag/BACK yielded no PLR write. Two bounded three-pivot owned-PE traces proved mode-to-display and widget-only drag handler, but actual mouse-event caller and later Continue commit remain unresolved. Next AO4-WETNESS-WATCH: one original writable-copy WineDbg/GDB run <=20 minutes and 100 MiB transcript, one proven drag and Continue, breakpoint on relocated 0x004d32e0 and write watches on active selector/Rain Amount; exact restoration, lock/renderer/scratch preflight. Stop on debugger/navigation/resource failure or missing transition. Then implement only evidenced slider mapping and focused RF1/test overrides; no full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/ao4/gtr2_weather_mode_binding_20261229.md; evidence/ao4/original_rainfall_slider_20261229.md; evidence/ao4/original_wetness_setter_trace_20261229.md; evidence/ao4/original_wetness_input_commit_20261229.md; next: evidence/ao4/original_wetness_watch_20261229.md",
+      "baseline_evidence": [
+        "evidence/am3/weather_mode_contrast_20261229.md",
+        "evidence/am3/weather_selector_link_20261229.md"
+      ],
+      "evidence": [
+        "evidence/ao4/gtr2_weather_mode_binding_20261229.md",
+        "evidence/ao4/original_rainfall_slider_20261229.md",
+        "../open-gtr2-evidence/ao4_weather_binding_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_weather_binding_diag_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_weather_journey0_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_weather_journey1_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_original_rainfall_slider_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_original_rainfall_slider_retry1_20261229/SHA256SUMS",
+        "../open-gtr2-evidence/ao4_original_rainfall_page_exit_20261229/SHA256SUMS",
+        "evidence/ao4/original_wetness_setter_trace_20261229.md",
+        "knowledge/topics/gtr2-binary-reverse.md",
+        "evidence/ao4/original_wetness_input_commit_20261229.md"
+      ],
+      "result": "Scoped FRACE runtime binding implemented and earlier incremental Windows-target build passed; paired port Practice1 controls confirmed generated/file-backed FRACE0 versus fixed-dry FRACE1. Stock Grand Prix uses APP_SLIDER_WETNESS; port generic slider saves unrelated port-only key. Original FRACE0/1 screenshots show CHANGEABLE/NONE at opposite endpoints. A controlled held drag visibly moved NONE to CHANGEABLE, but immediate, post-run and separate BACK-page PLR copies were byte-identical; full-screen OCR false negatives were resolved by screenshot/crop checks. Three original bundles verified and exact writable input hashes restored. Later Continue/session or separate-file commit unresolved; next bounded PE setter trace. RF1/test overrides and original parity open. Bounded PE trace proved active weather mode 1/0 populates slider 0/11 and displays NONE/CHANGEABLE; reverse drag write remains unknown. Final post-cleanup Windows-target build linked executable SHA256 6b0d060cab9d654548e8dd34066702681eba289e1eb241be0b18a145b5d5d9ab. Next generic input/commit trace; no final-build runtime or RF1/test regression claim. A second bounded PE trace proved the wetness +0xa0 handler writes only widget +0x130; the candidate 0x004df020 caller was rejected on calling-convention mismatch. Actual input caller/later Continue commit unknown. One scoped WineDbg watchpoint run is the next discriminator."
     },
     {
       "id": "task-gtr2-vcr-header-map",
       "label": "Map the owned GTR2 Vcr header and car-entry boundary across samples",
       "status": "completed",
-      "dependencies": ["task-original-vcr-interchange"],
-      "capability_ids": ["cap-replay"],
+      "dependencies": [
+        "task-original-vcr-interchange"
+      ],
+      "capability_ids": [
+        "cap-replay"
+      ],
       "acceptance": "Read-only field/offset table through car entries and frame-count/timeline start corroborated by Imola and Monza HOT LAP, then checked against one additional owned Vcr. Mark first unresolved boundary and decide whether a small GTR2 reader branch is supported.",
       "budget": "60 minutes; at most three owned files, no game launch, copied bytes, code change or broad binary sweep. Stop at unknown field length or incompatible variant and record the smallest discriminator.",
       "evidence_destination": "evidence/an2/gtr2_vcr_header_map_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": ["evidence/an2/original_vcr_interchange_20261229.md", "docs/specs/spec_replay.md"],
-      "evidence": ["evidence/an2/gtr2_vcr_header_map_20261229.md", "knowledge/topics/gtr2-replay.md"],
+      "baseline_evidence": [
+        "evidence/an2/original_vcr_interchange_20261229.md",
+        "docs/specs/spec_replay.md"
+      ],
+      "evidence": [
+        "evidence/an2/gtr2_vcr_header_map_20261229.md",
+        "knowledge/topics/gtr2-replay.md"
+      ],
       "result": "Three owned files corroborate the GTR2 two-string prelude, 15-byte pre-entry region and 3/6/6 car entries of 139 plus two name lengths bytes. The 104-byte tail and post-entry counts/floats remain unsegmented; a reader branch is premature."
     },
     {
       "id": "task-gtr2-vcr-frame-boundary",
       "label": "Locate first GTR2 replay frame and index boundaries across owned samples",
       "status": "completed",
-      "dependencies": ["task-gtr2-vcr-header-map"],
-      "capability_ids": ["cap-replay"],
+      "dependencies": [
+        "task-gtr2-vcr-header-map"
+      ],
+      "capability_ids": [
+        "cap-replay"
+      ],
       "acceptance": "Corroborate first-frame offsets and record/count interpretation on at least two of the three already inspected files, or document the exact first unresolvable length field and smaller discriminator; segment entry tail only with cross-file support.",
       "budget": "60 minutes read-only, three files maximum; no game launch, code edit, copied replay bytes or broad sweep. Stop at ambiguous record size or incompatible variants.",
       "evidence_destination": "evidence/an2/gtr2_vcr_frame_boundary_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": ["evidence/an2/gtr2_vcr_header_map_20261229.md", "docs/specs/spec_replay.md"],
-      "evidence": ["evidence/an2/gtr2_vcr_frame_boundary_20261229.md", "knowledge/topics/gtr2-replay.md"],
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_header_map_20261229.md",
+        "docs/specs/spec_replay.md"
+      ],
+      "evidence": [
+        "evidence/an2/gtr2_vcr_frame_boundary_20261229.md",
+        "knowledge/topics/gtr2-replay.md"
+      ],
       "result": "Three post-entry u32/f32 pairs are recorded but their semantics remain unverified. An RF1-format candidate scan over 119 nearby offsets per file found no start with more than 20 consecutive valid frames. The first GTR2 frame/index boundary remains unknown; no reader change is justified."
     },
     {
       "id": "task-gtr2-vcr-loader-boundary",
       "label": "Trace original GTR2 replay loader to one corroborated post-entry block boundary",
       "status": "completed",
-      "dependencies": ["task-gtr2-vcr-frame-boundary"],
-      "capability_ids": ["cap-replay"],
+      "dependencies": [
+        "task-gtr2-vcr-frame-boundary"
+      ],
+      "capability_ids": [
+        "cap-replay"
+      ],
       "acceptance": "Find a source/address/dataflow chain for an original replay read/seek or block length that predicts the same boundary in Imola and Monza HOT LAP, or record the exact two-pivot trace limit and smallest next observation.",
       "budget": "90 minutes read-only, at most two focused original-executable call-chain pivots; no runtime launch, broad disassembly sweep, proprietary code/asset copy or port edit.",
       "evidence_destination": "evidence/an2/gtr2_vcr_loader_boundary_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
-      "baseline_evidence": ["evidence/an2/gtr2_vcr_header_map_20261229.md", "evidence/an2/gtr2_vcr_frame_boundary_20261229.md"],
-      "evidence": ["evidence/an2/gtr2_vcr_loader_boundary_20261229.md", "knowledge/topics/gtr2-binary-reverse.md", "knowledge/topics/gtr2-replay.md"],
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_header_map_20261229.md",
+        "evidence/an2/gtr2_vcr_frame_boundary_20261229.md"
+      ],
+      "evidence": [
+        "evidence/an2/gtr2_vcr_loader_boundary_20261229.md",
+        "knowledge/topics/gtr2-binary-reverse.md",
+        "knowledge/topics/gtr2-replay.md"
+      ],
       "result": "Two read-only pivots found original loader 0x00529880 read order and a post-entry zero plus three four-byte reads. The subsequent callee 0x00526b40 begins at candidate E+13 in three owned files (592/1104/1103), but its stream-block length and normal-playback relation remain unproved. No reader change."
     },
     {
       "id": "task-gtr2-vcr-block-contract",
       "label": "Bound original GTR2 replay stream-block callee and verify two file offsets",
       "status": "completed",
-      "dependencies": ["task-gtr2-vcr-loader-boundary"],
-      "capability_ids": ["cap-replay"],
+      "dependencies": [
+        "task-gtr2-vcr-loader-boundary"
+      ],
+      "capability_ids": [
+        "cap-replay"
+      ],
       "acceptance": "Source-derived 0x00526b40 block boundary and count interpretation checked in Imola and Monza HOT LAP, or exact callee/caller uncertainty and one smaller discriminator.",
       "budget": "60 minutes read-only, named function and one caller edge only; no runtime launch, broad sweep, code edit or proprietary output copy. Stop at ambiguous stream state/seek semantics.",
       "evidence_destination": "evidence/an2/gtr2_vcr_block_contract_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
-      "baseline_evidence": ["evidence/an2/gtr2_vcr_loader_boundary_20261229.md"],
-      "evidence": ["evidence/an2/gtr2_vcr_block_contract_20261229.md", "knowledge/topics/gtr2-binary-reverse.md", "knowledge/topics/gtr2-replay.md"],
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_loader_boundary_20261229.md"
+      ],
+      "evidence": [
+        "evidence/an2/gtr2_vcr_block_contract_20261229.md",
+        "knowledge/topics/gtr2-binary-reverse.md",
+        "knowledge/topics/gtr2-replay.md"
+      ],
       "result": "The original helper 0x00526b40 requests 248 logical bytes with no variable skip; a checked stream dispatcher supports read semantics. Candidate block end is E+261 in two owned files, but its normal direct playback role and first frame/index offset are unproved."
     },
     {
       "id": "task-gtr2-vcr-post-block",
       "label": "Check source-derived GTR2 replay post-block boundary against two files",
       "status": "completed",
-      "dependencies": ["task-gtr2-vcr-block-contract"],
-      "capability_ids": ["cap-replay"],
+      "dependencies": [
+        "task-gtr2-vcr-block-contract"
+      ],
+      "capability_ids": [
+        "cap-replay"
+      ],
       "acceptance": "At E+261 and a ±16-byte neighborhood, identify a sustained frame/index sequence in Imola and Monza HOT LAP with count/file-end consistency, or record a negative window and the next unresolved original read/seek after 0x00526b40.",
       "budget": "45 minutes read-only, two files, one original-function continuation; no game launch, code edit, broad search or proprietary output copy. Stop without a reader change if records/stream position remain ambiguous.",
       "evidence_destination": "evidence/an2/gtr2_vcr_post_block_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": ["evidence/an2/gtr2_vcr_block_contract_20261229.md"],
-      "evidence": ["evidence/an2/gtr2_vcr_post_block_20261229.md", "knowledge/topics/gtr2-binary-reverse.md", "knowledge/topics/gtr2-replay.md"],
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_block_contract_20261229.md"
+      ],
+      "evidence": [
+        "evidence/an2/gtr2_vcr_post_block_20261229.md",
+        "knowledge/topics/gtr2-binary-reverse.md",
+        "knowledge/topics/gtr2-replay.md"
+      ],
       "result": "RF1 frame scan at E+261 ±16 found no start with more than 20 valid frames in either of two owned files; maxima 3 and 2. Original 0x00529880 closes after fixed block read with no further read/seek. Direct playback loader/index remains unidentified; park reader changes until independent source evidence."
     },
     {

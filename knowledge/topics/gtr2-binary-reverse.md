@@ -750,13 +750,82 @@ slot. The bounded direct-xref list has reads and address-taking but no direct
 constant-address write; indirect copying is possible. Equal descriptor and
 selector strides are insufficient to equate storage. The original's saved
 `FRACE Weather=0` accompanied generated-file/read behavior and file-matching
-temperatures in the later Qualify2 trace, while the port describes PLR mode 0
-as Sunny and mode 4 as file-based random. The numeric runtime mapping and a
-port defect remain **inferred, not proven**. Next discriminator: inspect the
-profile load/assignment chain for the Weather descriptor and active game mode,
-or separately authorize one scoped runtime selector read at the known branch
-sites. Exact PE slices, source leads, three-pivot limit and alternatives:
-`evidence/am3/weather_selector_link_20261229.md`.
+temperatures in the later Qualify2 trace. A subsequent one-byte saved-FRACE
+contrast kept QUICK=1 and CURNT=0 at input, then observed CURNT=1, no target
+weather-file event, and Dry 20/20 °C in Qualify2. Together with the FRACE0
+baseline, this strongly supports a behavioral FRACE 0/1 mapping, while the
+descriptor-to-live-selector copy instruction remains unidentified. The port's
+former QUICK/Sunny choice for GTR2 Grand Prix was therefore corrected in
+`game/settings.c` and `game/race_weather.c`; paired port Practice1 controls
+now demonstrate generated-file/readback versus fixed dry. Original and port
+temperature distributions have not been matched. Do not reopen the bounded
+PE pivot without a new independent assignment-chain lead. Exact PE slices
+and original contrast: `evidence/am3/weather_selector_link_20261229.md`,
+`evidence/am3/weather_mode_contrast_20261229.md`; port result:
+`evidence/ao4/gtr2_weather_mode_binding_20261229.md`.
+
+### GTR2 stock Rainfall slider boundary (2026-12-29)
+
+Follow-up bounded owned-PE trace: vtable `0x0067891c` slot `+0x5c` points to
+`0x004a3420`, which reads active mode index `0x00952894` and mode-strided
+weather field `0x00950b98 + 36*mode` at `0x004a3437–0x004a343f`. It writes
+slider object `+0x130` to 0 for weather mode value 1 at `0x004a344b`, or 11
+for value 0 at `0x004a345b`. Other values use f32 `0x00950dd8` through
+`0x004a3467–0x004a3478`. Vtable `+0xb0` points to `0x004a3480`, whose
+`0x004a3499–0x004a34e6` branches display 0 as NONE (string data
+`0x0066dbec`) and 11 as CHANGEABLE (`0x0067b274`). `llvm-objdump` against
+the owned PE independently confirmed these instructions. This proves the
+active weather mode → slider display direction. Three targeted caller/write
+pivots did not establish the reverse drag → setting/PLR transfer; the first
+unresolved edge is the generic slider input/commit callback consuming object
+`+0x130`. Controlled original screenshots showed the predicted endpoints, but
+PLR copies were byte-identical after drag and BACK. See
+`evidence/ao4/original_rainfall_slider_20261229.md` and
+`evidence/ao4/original_wetness_setter_trace_20261229.md`. Do not infer a
+persisted weather selection from visual movement alone.
+
+A second three-edge input trace followed wetness vtable `+0xbc` to
+`0x00497160` (returns widget `+0x130`) and wetness vtable `+0xa0` to generic
+input method `0x004d32e0`. That method calls `+0xbc` at `0x004d32e6–0x004d32f1`,
+holds the value pointer in EDI, computes the pointer fraction across
+`+0x124/+0x128` at `0x004d331f–0x004d3363`, rounds on the integer path, and
+writes only `[edi]` at `0x004d3370`; independent `llvm-objdump` confirmed the
+call/store. A candidate `+0xa0` caller at `0x004df020` is **not** established
+as this slider's dispatch because its argument/return convention does not
+match `0x004d32e0`'s plain return. The separate generic `+0x9c` visual
+refresh calls this widget's `+0xb0` formatter. Thus the mouse-event caller
+and any later Continue commit are unresolved, and no direct weather-global or
+PLR store appears in the bounded handler. See
+`evidence/ao4/original_wetness_input_commit_20261229.md`; a separately
+budgeted WineDbg breakpoint on relocated `0x004d32e0` and write watches on
+the active weather fields is the next discriminator.
+
+The owned GTR2 1.1000 PE32 image above (SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`)
+corroborates a distinct `APP_SLIDER_WETNESS` object: at VA `0x00497130`
+the constructor loads the f32 11.0 constant at `0x0066df70` (bytes
+`00 00 30 41`) and passes 0 and 11 to base constructor `0x0048da50`;
+base routine `0x004dd100` stores the endpoints at object offsets `+0x124`
+and `+0x128`. Its value-pointer method at `0x00497160` returns object
+`+0x130`, registered at vtable `0x0067891c` slot `+0xbc`. These are not
+the prior `Options_WeatherConditionsSpinBox` pointer to
+`0x00950b98+36*gameMode`. Separately, `0x00514808–0x0051482e` registers
+unprefixed `Rain Amount` at object `+0x1314`, default 0.5 and range 0..1,
+with string VA `0x0069a604`. These PE bytes/addresses corroborate object
+construction and descriptor registration; the original slider-to-`Rain Amount`
+or slider-to-`FRACE Weather` transfer is **unresolved**. Do not equate its
+0–11 object range to a PLR value without a controlled UI readback.
+
+Stock `../isimotor/GTR2Steam/UIData/gtr2ui.mnu` puts `APP_SLIDER_WETNESS`
+labelled RAINFALL on `SUMMARY_GRANDPRIX` at line 14870, also on
+`SUMMARY_ENDURANCE`, `SUMMARY_GHOST` and `TRACKINFO_MPCLIENT`; its sole
+`APP_SPINBOX_RACECOND_WEATHER` is on `SUMMARY_MPCLIENT` at line 47196.
+The port's generic slider path stores `APP_SLIDER_WETNESS` only as a port
+option and its weather runtime never reads that key. The tested FRACE0/1
+port session split therefore verifies saved-value selection, not the stock
+player control. Next discriminator: one original Race Weekend summary
+Rainfall-slider movement with visible thumb and byte-exact PLR before/after,
+then exact input restoration. No new game run was part of this static review.
 
 ### AN2 replay file-block read boundary (2026-12-29)
 

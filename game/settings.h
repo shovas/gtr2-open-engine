@@ -119,8 +119,9 @@ void settings_put_port(const char *key, float value);
 /* The items of CONTROLS (Basic Controls), "Custom|Keyboard|<controller 1>|<controller 2>" on the game's path of
    controls.c; 0 the Vita's "Custom|PS Vita". */
 void settings_basic_labels(const char *labels);
-/* GTR2 mode: the Throttle Control spinner lists 2 levels (Off|Low|High) instead of RF1's 3 (Off|Low|Medium|High). */
+/* GTR2 mode: the Throttle Control levels and the Race Weekend weather source. */
 void settings_set_gtr2_mode(int on);
+int settings_gtr2_mode(void);
 /* The drivers' spinners of the player's car: its n drivers' names (4 at most). */
 void settings_driver_labels(const char (*names)[64], int n);
 /* Championship (spec_reglages E.3). The 26 per-mode options of the career file's season block (GAMEOPT_*, RACECOND_*,

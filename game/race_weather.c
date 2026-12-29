@@ -20,6 +20,7 @@
 #include "lights.h"
 #include "loadbar.h"
 #include "net.h"
+#include "nav.h"
 #include "netreplay.h"
 #include "objects.h"
 #include "occl.h"
@@ -70,11 +71,21 @@
 
 static void water_session(void);
 
-/* The Weather option as the session reads it: the player file's (the season's in a championship) or the test's. The
-   game's 4 ("Changing weather") is the port's Variable weather with ~Variable Weather (the spinner's fifth entry is saved
-   so, a value the real game reads as its own changing weather): WEATHER_MODE_VARIABLE; the test word "weather=6" too. */
+/* The Weather option as the session reads it: the player file's (the season's in a championship) or the test's.
+   GTR2 Race Weekend saves FRACE: 0 Changeable uses the generated file, 1 Dry uses fixed mode 0. The optional
+   port Variable choice is saved as 4; test weather=4/6 keeps its existing meaning. */
 int weather_option(void) {
-    int m = g_test_weather >= 0 ? g_test_weather : (int)settings_value("Weather", 0);
+    int m;
+    if (g_test_weather >= 0) {
+        m = g_test_weather;
+    } else if (settings_gtr2_mode() && nav_game_mode() == GAME_MODE_GRANDPRIX) {
+        /* Missing FRACE is untested in GTR2; the port defaults it to fixed Dry. */
+        m = (int)settings_value("FRACE Weather", 1);
+        if (m == 0) return 4;
+        if (m == 1) return 0;
+    } else {
+        m = (int)settings_value("Weather", 0);
+    }
     if (m == 4 && port_on(PORT_VARIABLE_WEATHER)) m = WEATHER_MODE_VARIABLE;
     return m;
 }
