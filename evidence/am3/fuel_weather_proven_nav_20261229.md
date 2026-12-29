@@ -1,0 +1,14 @@
+# AM3 proven-navigation weather trace: menu OCR guard stopped before input (2026-12-29)
+
+## Result
+
+One no-edit original-GTR2 launch under the shared runtime lock reached the main menu. `original_gtr2_launch.sh` reported `VERDICT=MENU` with `main_menu_markers=1` at 15:06:56. Three seconds later the controller's separate screenshot OCR read both `SINGLE. PLAYER` and `RACE WEEKEND`, but its exact substring check required `SINGLE PLAYER` without punctuation. The controller stopped at that false-negative guard **before sending any mouse or keyboard input**. No Race Weekend summary/session, telemetry, result metadata or session weather read was observed. This is a harness error and cannot be scored as another menu-activation failure or a weather no-read verdict.
+
+The controller launched `strace` before GTR2 on the existing writable test copy and Wine prefix, pinned to the owned `:99` display. It used the prior path-filtered syscall set for the install and Wine Documents `weather.txt` candidates. The trace is 45,280 bytes and covers launch/menu only. It used no full `am_diff.sh` run and made no harness edit to PLR, weather, Config.ini or game content. Pre/post SHA-256 dictionaries for the three files match exactly. The owned launcher/process group was terminated, the telemetry reader never started, and `docs/locks/runtime.lock` is clear. Launcher/trace child argv, prefix/display, menu screenshot/OCR, events and hashes are in the raw bundle.
+
+The existing successful navigator in `scripts/am_diff.sh:1008–1032` was **not exercised** by this run. The smallest correction is to accept the launcher's already verified MENU marker and the controller screenshot's `RACE WEEKEND` marker, or use punctuation-tolerant OCR matching for `SINGLE PLAYER`. A retry must use the same no-edit, ≤3 summary-OCR attempts, one-session, 20-minute and 100-MiB caps already in the mission card; preserve resolved argv and all input outcomes. Do not infer a new original-game defect from this guard failure.
+
+## Evidence and resource bounds
+
+Raw bundle: `../open-gtr2-evidence/am3_weather_proven_nav_20261229/` with `SHA256SUMS`, `events.txt`, `launch.stdout`, `menu.png`, `menu.txt`, `weather.trace`, `argv.json`, `resolved.json`, and equal `pre_hashes.json`/`post_hashes.json`. The retained controller source is included to make the guard error reviewable. Preflight reported a clear runtime lock, owned `:99` X display, present `build/telemread.exe`, strace, ImageMagick and Tesseract; `scripts/check_limits.sh --mode quick` reported 8.6 GiB free on shared `/tmp`, project scratch 32.1 GiB (just over soft 32 GiB), and 11.8 GiB available memory. No heavy second run was made after the false stop.
+The manifest verifies 11 files; its SHA-256 is `ea8fbf70fc295052a21f2ca81a82c3c4571e397dc244bb22ea51bcf2bd019ec9`.

@@ -573,16 +573,17 @@
       "dependencies": ["task-original-nav-condition-diff"],
       "capability_ids": ["cap-weather", "cap-damage"],
       "acceptance": "Under one no-edit original launch, record resolved argv/prefix/display/window, per-attempt summary OCR, a Race session marker, the first ambient/track telemetry, and weather path I/O; or preserve the exact stopped boundary. A menu-only trace cannot adjudicate session weather reads.",
-      "budget": "One launch, at most three navigation attempts, 20 minutes wall and 100 MiB trace, after runtime-lock and free-space preflight. No weather/PLR/Config.ini edits, fuel comparison or full am_diff.sh run.",
+      "budget": "First launch stopped before input on a controller OCR false negative; one corrected launch remains, with at most three navigation attempts, 20 minutes wall and 100 MiB trace, after runtime-lock and free-space preflight. No weather/PLR/Config.ini edits, fuel comparison or full am_diff.sh run.",
       "evidence_destination": "evidence/am3/fuel_weather_proven_nav_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_weather_proven_nav_20261229/",
       "baseline_evidence": ["evidence/an2/original_nav_condition_diff_20261229.md", "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"],
-      "evidence": []
+      "evidence": ["evidence/am3/fuel_weather_proven_nav_20261229.md", "../open-gtr2-evidence/am3_weather_proven_nav_20261229/SHA256SUMS"],
+      "result": "First launch reached launcher-verified MENU but a controller literal SINGLE PLAYER OCR guard rejected SINGLE. PLAYER while RACE WEEKEND was visible. No input or session occurred; this is a harness false negative. One retry using launcher MENU plus RACE WEEKEND marker is authorized; the original weather question remains open."
     },
     {
       "id": "task-gtr2-vcr-header-map",
       "label": "Map the owned GTR2 Vcr header and car-entry boundary across samples",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-interchange"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Read-only field/offset table through car entries and frame-count/timeline start corroborated by Imola and Monza HOT LAP, then checked against one additional owned Vcr. Mark first unresolved boundary and decide whether a small GTR2 reader branch is supported.",
@@ -590,6 +591,20 @@
       "evidence_destination": "evidence/an2/gtr2_vcr_header_map_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-replay.md",
       "baseline_evidence": ["evidence/an2/original_vcr_interchange_20261229.md", "docs/specs/spec_replay.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_header_map_20261229.md", "knowledge/topics/gtr2-replay.md"],
+      "result": "Three owned files corroborate the GTR2 two-string prelude, 15-byte pre-entry region and 3/6/6 car entries of 139 plus two name lengths bytes. The 104-byte tail and post-entry counts/floats remain unsegmented; a reader branch is premature."
+    },
+    {
+      "id": "task-gtr2-vcr-frame-boundary",
+      "label": "Locate first GTR2 replay frame and index boundaries across owned samples",
+      "status": "in_progress",
+      "dependencies": ["task-gtr2-vcr-header-map"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Corroborate first-frame offsets and record/count interpretation on at least two of the three already inspected files, or document the exact first unresolvable length field and smaller discriminator; segment entry tail only with cross-file support.",
+      "budget": "60 minutes read-only, three files maximum; no game launch, code edit, copied replay bytes or broad sweep. Stop at ambiguous record size or incompatible variants.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_frame_boundary_20261229.md",
+      "knowledge_destination": "knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_header_map_20261229.md", "docs/specs/spec_replay.md"],
       "evidence": []
     },
     {

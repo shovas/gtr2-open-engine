@@ -64,6 +64,9 @@ any parser edit. Exact limits and acceptance are in [`MISSION.md`](MISSION.md). 
 focused 400 ms hover, 80 ms hold and bounded OCR retry, while the failed
 trace did not retain exact input timing or display. One **AM3-WEATHER-PROVEN-NAV**
 attempt is now queued with that proven protocol and a no-edit weather trace.
+Its first launch stopped before input because an exact OCR guard rejected
+`SINGLE. PLAYER`; the launcher and screenshot both identified the menu.
+One corrected retry is authorized within the original trace caps.
 The earlier AM3-FUEL-WEATHER-READ-TRACE remains a menu-only negative result;
 the new attempt will determine whether the proven navigator reaches a session.
 Driving School/AO5 original comparisons share that activation prerequisite, and
