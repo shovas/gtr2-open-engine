@@ -496,6 +496,32 @@
       "result": "The owned PE proves separate internal-selector-0 generation/write (Game::Init -> 0x005a5990 -> 0x005a52d0 / 0x005a22a0) and session restart load (Game::Restart -> 0x005a7a30 -> 0x005a21f0) paths. The loader analysis identifies the Weather block and AmbientTemp/TrackTemp series. It does not map the internal selector to FRACE Weather=0 or establish run-specific file reads. Run217 seed-read attribution was downgraded; run435 rewrite is scoped to that run. Exact remaining discriminator is one path-filtered session I/O trace."
     },
     {
+      "id": "task-am2-endpoint-tail-audit",
+      "label": "Resolve the AM2 telemetry tail and endpoint treatment offline",
+      "status": "in_progress",
+      "capability_ids": [
+        "cap-physics",
+        "cap-telemetry"
+      ],
+      "dependencies": [],
+      "acceptance": "Inspect the final second of the six existing T6/T7 captures (port runs 4/5/8 and original runs 29/30/32), reproduce duplicate-timestamp/interval/endpoint filtering, and document whether the final ~145 km/h crossing and sub-40 ms interval alter the registered coast interpretation. Include a per-file tail table with timestamps/gaps, speed, gear, throttle/brake, position and acceleration components. Correlate schema/source semantics. Axis checks must use existing known-turn/straight evidence; if unavailable, explicitly leave axis identity unresolved and name the smallest missing observation. Preserve the T24 pre-registered metric; no physics or analyzer changes.",
+      "baseline_evidence": [
+        "evidence/am_brake/REPORT.md",
+        "evidence/am_brake/t24_result.md",
+        "evidence/am_brake/t24_preregister.md",
+        "memory/shared-map-accel.md",
+        "knowledge/topics/gtr2-shared-telemetry.md",
+        "tools/am_brake_parse.py",
+        "tools/telemread.c",
+        "game/rfmap.c",
+        "game/rf_shared.h"
+      ],
+      "evidence_destination": "evidence/am_brake/am2_endpoint_tail_audit_20261229.md",
+      "knowledge_destination": "knowledge/topics/gtr2-shared-telemetry.md",
+      "budget": "At most 60 minutes of offline read-only analysis; zero game launches, builds or conversions. Stop if any of the six inputs is missing/corrupt or if a conclusion requires fresh runtime data.",
+      "evidence": []
+    },
+    {
       "id": "task-fuel-weather-read-trace",
       "label": "Observe original GTR2 weather-file reads/writes for one unchanged Race Weekend session",
       "status": "blocked",

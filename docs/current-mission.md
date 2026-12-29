@@ -37,9 +37,11 @@ weather-file pair 450/451 and incomplete run 453 remain negative results.
 
 ## Next ordered work
 
-No queued task is currently unblocked. The first item, AM3-FUEL-WEATHER-READ-TRACE,
-is blocked on a materially different and evidenced original Race Weekend
-session-start route. The CCGEP route review is recorded at
+The first item is the offline AM2 endpoint/tail audit of six existing telemetry
+captures, with zero game sessions or builds; its bounded plan and acceptance
+are in [`MISSION.md`](MISSION.md). AM3-FUEL-WEATHER-READ-TRACE remains blocked
+on a materially different and evidenced original Race Weekend session-start
+route. The CCGEP route review is recorded at
 [`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).
 The remaining mission tasks retain their existing evidence
 prerequisites in [`MISSION.md`](MISSION.md); do not reassign or repeat them
