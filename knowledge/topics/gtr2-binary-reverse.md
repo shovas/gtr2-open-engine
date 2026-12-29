@@ -729,3 +729,62 @@ contains `RaceStart=11:30`, `RaceDate=August 30`, `Average rain=0.1`, and no
 `Average Day Temp`. The current weather file is post-run state, not per-run
 input. Exact method, run-evidence table and next one-session read/write
 discriminator: `evidence/am3/fuel_weather_source_reproducibility_20261229.md`.
+
+### AN2 replay file-block read boundary (2026-12-29)
+
+For the same owned GTR2 1.1000 PE32 image (SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`),
+radare2 `aaa; axt` located the playback loading message at `0x0052f186`
+within `0x0052f140`; the message is at VA `0x0069ba54`, file offset
+`0x0029ae54`. Bounded `objdump -d -M intel` inspection found generic file
+open call `0x00623db0` at `0x0052f1c8` and call `0x0052f130` at
+`0x0052f2df`. That path gave no replay-specific frame offset or seek distance.
+
+A second pivot used the local replay analysis index to locate
+`M_ReplayLoader_ReadFileBlocks` at VA `0x00529880`. Direct disassembly
+corroborated two length-prefixed strings (`0x00529901–0x0052993d`), scalar
+reads (`0x00529951–0x0052998b`), a counted object loop calling
+`0x005268e0` (`0x005299c0`), a byte and possible strings
+(`0x005299ee–0x00529a1d`), three four-byte reads
+(`0x00529a4f–0x00529a6f`), then a call to `0x00526b40`
+(`0x00529a80`). The local analysis labels the last callee as a stream-block
+operation; its size/skip contract was not checked. This read order is
+consistent with the three owned file headers and suggests a next-block
+entry at car-entry end `E+13` when the post-entry byte is zero. It does not
+prove the first frame/index boundary or that this helper is normal playback's
+path. The two-pivot budget ended here. Exact method and file cross-check:
+`evidence/an2/gtr2_vcr_loader_boundary_20261229.md`.
+
+### AN2 replay stream-block width and caller edge (2026-12-29)
+
+For the same owned PE, bounded `objdump` inspection of
+`0x00526b40–0x00526c49` found virtual stream calls for widths 64, 8, 64,
+64, then nine four-byte fields and three final four-byte fields: **248
+logical bytes** total. The stream constructor at `0x00623620` sets vtable
+`0x006ae434`, whose `+0x1c` slot points to read dispatcher `0x006237d0`.
+No variable skip appears in `0x00526b40`; compressed-file positioning and
+short-read handling remain outside this slice.
+
+Radare2 `aaa; axt @ 0x529880` identified direct call from `0x0052fcf8` in
+`0x0052fc40`. Disassembly of that caller shows a constructed `__new.tmp`
+path (string VA `0x0069b90c`) passed to `0x00529880`, then conditional call
+`0x0052f750`. This establishes the helper's fixed read width in that path,
+not normal direct `.Vcr` playback. Combining it conditionally with the
+three-file header map yields candidate block end `E+261`, 840 for Imola and
+1352 for Monza HOT LAP, with substantial bytes remaining in each file.
+Neither point is verified as a frame or index start. The next read/seek and
+normal-playback caller are the remaining discriminators. Exact commands,
+limits and cross-check: `evidence/an2/gtr2_vcr_block_contract_20261229.md`.
+
+### AN2 post-block negative result (2026-12-29)
+
+Bounded disassembly of original `0x00529880` after its call to
+`0x00526b40` at `0x00529a80` shows close/destruction through
+`0x00623bf0` at `0x00529a94` and return at `0x00529a99`; there is no
+following read/seek within this helper. A read-only two-file candidate
+scan at car-entry end `E+261 ±16` found at most 3 RF1-shaped frames in
+Imola and 2 in Monza HOT LAP, with none sustained past 20. This does not
+locate the GTR2 frame or index start. The next useful binary trace would
+have to establish the **normal direct playback** loader chain and an
+independent read/seek contract; repeating blind offset scans is ruled out.
+Exact method and limits: `evidence/an2/gtr2_vcr_post_block_20261229.md`.

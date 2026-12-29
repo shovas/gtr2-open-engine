@@ -569,7 +569,7 @@
     {
       "id": "task-weather-proven-nav",
       "label": "Trace one original weather session using the proven Race Weekend navigator",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-nav-condition-diff"],
       "capability_ids": ["cap-weather", "cap-damage"],
       "acceptance": "Under one no-edit original launch, record resolved argv/prefix/display/window, per-attempt summary OCR, a Race session marker, the first ambient/track telemetry, and weather path I/O; or preserve the exact stopped boundary. A menu-only trace cannot adjudicate session weather reads.",
@@ -578,7 +578,20 @@
       "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_weather_proven_nav_20261229/",
       "baseline_evidence": ["evidence/an2/original_nav_condition_diff_20261229.md", "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"],
       "evidence": ["evidence/am3/fuel_weather_proven_nav_20261229.md", "../open-gtr2-evidence/am3_weather_proven_nav_20261229/SHA256SUMS"],
-      "result": "First launch: exact OCR guard falsely rejected SINGLE. PLAYER. Second launch: menu verified, but mousemove --sync 420 665 timed out before any click; subsequent pointer readback on :99 was exactly 420,665, matching a known no-MotionNotify hazard in am_diff.sh. High host load also affected startup. Neither attempt exercised navigation or observed session weather. A final pointer-readback launch is authorized; no fuel/weather conclusion yet."
+      "result": "All three launches reached a verified original menu but stopped before input: literal OCR punctuation, synchronized pointer move to a likely unchanged target, then psm6 OCR segmentation missing a visible RACE WEEKEND row (psm11 reads it offline). No navigation or weather-read verdict. Raw bundles and equal pre/post hashes preserved; guard repair is the next card."
+    },
+    {
+      "id": "task-weather-guard-repair",
+      "label": "Validate original menu controller guards offline and attempt one no-edit weather session",
+      "status": "in_progress",
+      "dependencies": ["task-weather-proven-nav"],
+      "capability_ids": ["cap-weather", "cap-damage"],
+      "acceptance": "Offline revised guard accepts all three retained menu screenshots using launcher's verified MENU marker; pointer readback succeeds. Then one no-edit launch either yields summary, session, first temperature and weather path I/O, or the first actual navigation failure with exact screenshot/command.",
+      "budget": "Offline guard matrix plus one low-load launch only, at most three OCR summary attempts, 20 minutes and 100 MiB trace. Stop on offline guard failure, saturated host, failed pointer readback, three summary failures or missing session marker. No further launch under this card.",
+      "evidence_destination": "evidence/am3/fuel_weather_guard_repair_20261229.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/am3_weather_guard_repair_20261229/",
+      "baseline_evidence": ["evidence/am3/fuel_weather_proven_nav_20261229.md", "scripts/am_diff.sh"],
+      "evidence": []
     },
     {
       "id": "task-gtr2-vcr-header-map",
@@ -611,7 +624,7 @@
     {
       "id": "task-gtr2-vcr-loader-boundary",
       "label": "Trace original GTR2 replay loader to one corroborated post-entry block boundary",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-gtr2-vcr-frame-boundary"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Find a source/address/dataflow chain for an original replay read/seek or block length that predicts the same boundary in Imola and Monza HOT LAP, or record the exact two-pivot trace limit and smallest next observation.",
@@ -619,7 +632,36 @@
       "evidence_destination": "evidence/an2/gtr2_vcr_loader_boundary_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_header_map_20261229.md", "evidence/an2/gtr2_vcr_frame_boundary_20261229.md"],
-      "evidence": []
+      "evidence": ["evidence/an2/gtr2_vcr_loader_boundary_20261229.md", "knowledge/topics/gtr2-binary-reverse.md", "knowledge/topics/gtr2-replay.md"],
+      "result": "Two read-only pivots found original loader 0x00529880 read order and a post-entry zero plus three four-byte reads. The subsequent callee 0x00526b40 begins at candidate E+13 in three owned files (592/1104/1103), but its stream-block length and normal-playback relation remain unproved. No reader change."
+    },
+    {
+      "id": "task-gtr2-vcr-block-contract",
+      "label": "Bound original GTR2 replay stream-block callee and verify two file offsets",
+      "status": "completed",
+      "dependencies": ["task-gtr2-vcr-loader-boundary"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Source-derived 0x00526b40 block boundary and count interpretation checked in Imola and Monza HOT LAP, or exact callee/caller uncertainty and one smaller discriminator.",
+      "budget": "60 minutes read-only, named function and one caller edge only; no runtime launch, broad sweep, code edit or proprietary output copy. Stop at ambiguous stream state/seek semantics.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_block_contract_20261229.md",
+      "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_loader_boundary_20261229.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_block_contract_20261229.md", "knowledge/topics/gtr2-binary-reverse.md", "knowledge/topics/gtr2-replay.md"],
+      "result": "The original helper 0x00526b40 requests 248 logical bytes with no variable skip; a checked stream dispatcher supports read semantics. Candidate block end is E+261 in two owned files, but its normal direct playback role and first frame/index offset are unproved."
+    },
+    {
+      "id": "task-gtr2-vcr-post-block",
+      "label": "Check source-derived GTR2 replay post-block boundary against two files",
+      "status": "completed",
+      "dependencies": ["task-gtr2-vcr-block-contract"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "At E+261 and a ±16-byte neighborhood, identify a sustained frame/index sequence in Imola and Monza HOT LAP with count/file-end consistency, or record a negative window and the next unresolved original read/seek after 0x00526b40.",
+      "budget": "45 minutes read-only, two files, one original-function continuation; no game launch, code edit, broad search or proprietary output copy. Stop without a reader change if records/stream position remain ambiguous.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_post_block_20261229.md",
+      "knowledge_destination": "knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_block_contract_20261229.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_post_block_20261229.md", "knowledge/topics/gtr2-binary-reverse.md", "knowledge/topics/gtr2-replay.md"],
+      "result": "RF1 frame scan at E+261 ±16 found no start with more than 20 valid frames in either of two owned files; maxima 3 and 2. Original 0x00529880 closes after fixed block read with no further read/seek. Direct playback loader/index remains unidentified; park reader changes until independent source evidence."
     },
     {
       "id": "task-fuel-weather-read-trace",

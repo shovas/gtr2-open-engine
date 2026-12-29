@@ -58,17 +58,14 @@ about a persistent-job facility has been removed from current guidance.
 The AM2 offline endpoint/tail audit is complete. **AN2-VCR-ORIGINAL** reached
 a concrete format boundary: original Imola was listed but rejected before
 playback, and two owned headers differ from the inherited RF1 layout. The
-header map and bounded RF1 frame scan are complete, but the first GTR2 frame
-boundary is still unresolved. The next replay step is the read-only
-**AN2-VCR-LOADER-BOUNDARY** card, using a focused original loader observation
-before any parser edit. Exact limits and acceptance are in [`MISSION.md`](MISSION.md). The offline
+header map, RF1 frame scan and two-pivot original loader trace are complete,
+but the first GTR2 frame boundary is still unresolved. The bounded post-block scan is also negative, so replay format changes are parked until an independent GTR2 playback loader or format contract is available. Exact limits and acceptance are in
+[`MISSION.md`](MISSION.md). The offline
 **AN2-ORIGINAL-NAV-DIFF** review is complete: the successful runner used a
 focused 400 ms hover, 80 ms hold and bounded OCR retry, while the failed
 trace did not retain exact input timing or display. One **AM3-WEATHER-PROVEN-NAV**
 attempt is now queued with that proven protocol and a no-edit weather trace.
-Its first launch stopped before input because an exact OCR guard rejected
-`SINGLE. PLAYER`; the launcher and screenshot both identified the menu.
-The corrected launch then stopped before any click when `mousemove --sync` targeted the pointer's current `(420,665)` position. A final pointer-readback attempt is queued within the trace caps; host load is recorded separately.
+Three AM3-WEATHER-PROVEN-NAV launches reached the verified menu but all stopped before input on controller guards (literal OCR, same-position synchronized move, then OCR segmentation). The card is closed without a weather or navigation verdict. **AM3-WEATHER-GUARD-REPAIR** first checks its revised guards offline against all retained screenshots, then permits one bounded no-edit session trace if host resources allow.
 The earlier AM3-FUEL-WEATHER-READ-TRACE remains a menu-only negative result;
 the new attempt will determine whether the proven navigator reaches a session.
 Driving School/AO5 original comparisons share that activation prerequisite, and

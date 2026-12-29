@@ -51,6 +51,36 @@ have no independent identification. The next two f32 values also lack a
 confirmed timeline role. The first unresolved length is therefore the
 post-entry block itself; do not infer a frame start from these numbers.
 
+A two-pivot static original-loader trace
+(`evidence/an2/gtr2_vcr_loader_boundary_20261229.md`) corroborates one
+post-entry byte followed by three four-byte reads in a replay file-block
+helper. With the zero byte in the owned samples, the next helper call begins
+at candidate offset `E+13` (592 for Imola and 1104 for Monza HOT LAP).
+This is a read-order boundary, not a verified frame/index start or block
+length. The next discriminator is the original `0x00526b40` stream-block
+read/skip contract and its normal-playback caller context.
+
+The bounded follow-up (`evidence/an2/gtr2_vcr_block_contract_20261229.md`)
+established that `0x00526b40` requests 248 logical bytes through the stream
+read vtable slot, without a variable skip in that helper. Assuming the
+preceding read-order map applies, its candidate end is `E+261` (840 Imola,
+1352 Monza HOT LAP), well before file end. The inspected caller edge uses a
+constructed `__new.tmp` path, so direct `.Vcr` playback's use of this helper
+is still unproven. The next discriminator is the next original read/seek and
+normal-playback caller chain, then cross-file boundary validation. Do not
+interpret `E+261` as a frame start without that evidence.
+
+The bounded post-block check
+(`evidence/an2/gtr2_vcr_post_block_20261229.md`) reproduced the inherited
+RF1 frame scan at `E+261 ±16` in Imola and Monza HOT LAP. No start yielded
+more than 3 and 2 consecutive valid frames, respectively; the exact
+candidate end yielded 1 and 0. Original `0x00529880` closes its stream
+immediately after the 248-byte helper call, with no following read/seek in
+that function. **Park format implementation and further offset scans** until
+an independent normal-playback loader or format source supplies an index and
+frame contract. The direct `.Vcr` playback role of this helper remains
+unproven.
+
 The bounded Imola port run reached the menu and listed one file, then logged
 `Not a replay file of this version` and `replaytest: file not loaded`. This
 message reflects structural rejection, not an observed version mismatch.
