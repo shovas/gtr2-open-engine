@@ -556,12 +556,26 @@
     {
       "id": "task-original-nav-condition-diff",
       "label": "Compare successful original Race Weekend navigation with the failed weather trace conditions",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Document successful and failed launcher, prefix, display, focus, dwell/hold, OCR and retry/reset evidence in a source-linked table, separating proved differences from missing failed argv/timing. Name one materially distinct runtime discriminator or keep the blocker without a new launch.",
       "budget": "Read-only 45-minute comparison; no game launch or repeated input attempt.",
       "evidence_destination": "evidence/an2/original_nav_condition_diff_20261229.md",
       "baseline_evidence": ["scripts/am_diff.sh", "evidence/am3/fuel_burn_start_time_ui_20261228.md", "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"],
+      "evidence": ["evidence/an2/original_nav_condition_diff_20261229.md"],
+      "result": "Successful runs 452/454 used the source-backed focused 400 ms hover, 80 ms mouse hold, 150 ms Return, second click and OCR-checked reset/retry protocol. The failed trace records only one click/Return/click sequence and lacks exact argv/display/focus/timing. Install/prefix sameness is default-based, not fully proved. One guarded no-edit trace with only the successful navigator is now justified."
+    },
+    {
+      "id": "task-weather-proven-nav",
+      "label": "Trace one original weather session using the proven Race Weekend navigator",
+      "status": "planned",
+      "dependencies": ["task-original-nav-condition-diff"],
+      "capability_ids": ["cap-weather", "cap-damage"],
+      "acceptance": "Under one no-edit original launch, record resolved argv/prefix/display/window, per-attempt summary OCR, a Race session marker, the first ambient/track telemetry, and weather path I/O; or preserve the exact stopped boundary. A menu-only trace cannot adjudicate session weather reads.",
+      "budget": "One launch, at most three navigation attempts, 20 minutes wall and 100 MiB trace, after runtime-lock and free-space preflight. No weather/PLR/Config.ini edits, fuel comparison or full am_diff.sh run.",
+      "evidence_destination": "evidence/am3/fuel_weather_proven_nav_20261229.md",
+      "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_weather_proven_nav_20261229/",
+      "baseline_evidence": ["evidence/an2/original_nav_condition_diff_20261229.md", "evidence/am3/fuel_weather_runtime_read_trace_20261229.md"],
       "evidence": []
     },
     {

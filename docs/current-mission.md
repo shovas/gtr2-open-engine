@@ -58,18 +58,18 @@ about a persistent-job facility has been removed from current guidance.
 The AM2 offline endpoint/tail audit is complete. The next runnable item is
 **AN2-VCR-ORIGINAL**, a bounded import/playback check on two owned original
 GTR2 replays using the existing port studio path. Its exact scope, limits and
-acceptance are in [`MISSION.md`](MISSION.md). Then perform the offline
-**AN2-ORIGINAL-NAV-DIFF** review of the earlier successful navigator against
-the failed trace conditions. AM3-FUEL-WEATHER-READ-TRACE remains blocked
-on a materially different and evidenced original Race Weekend session-start route;
+acceptance are in [`MISSION.md`](MISSION.md). The offline
+**AN2-ORIGINAL-NAV-DIFF** review is complete: the successful runner used a
+focused 400 ms hover, 80 ms hold and bounded OCR retry, while the failed
+trace did not retain exact input timing or display. One **AM3-WEATHER-PROVEN-NAV**
+attempt is now queued with that proven protocol and a no-edit weather trace.
+The earlier AM3-FUEL-WEATHER-READ-TRACE remains a menu-only negative result;
+the new attempt will determine whether the proven navigator reaches a session.
 Driving School/AO5 original comparisons share that activation prerequisite, and
 championship progression lacks a GTR2-compatible `.rfm`. The CCGEP route review is recorded at
 [`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).
-The remaining mission tasks retain their existing evidence
-prerequisites in [`MISSION.md`](MISSION.md); do not reassign or repeat them
-unchanged. Reopen this discriminator only on a distinct plugin-free route or
-independent evidence that an alternate route is stock-equivalent and has a
-valid saved Race Weekend input. No controlled fuel pair is allowed before a
-valid session trace result.
+The remaining mission tasks retain their existing evidence prerequisites in
+[`MISSION.md`](MISSION.md). No controlled fuel pair is allowed before a valid
+session trace result.
 
 No push or tag was performed.
