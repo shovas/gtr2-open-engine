@@ -20,7 +20,7 @@ port telemetry capture / explicit shift scheduling in the existing AM runner.
 
 ## Next ordered work
 
-1. **AM3-FUEL-TEMP-DIFFERENTIAL** (planned): validate a same-original low/high effective-temperature pair using live telemetry, then expand to three runs per temperature only if the first pair passes its controls. Exact stop criteria and budget are in [`MISSION.md`](MISSION.md).
+1. **AM3-FUEL-TEMP-DIFFERENTIAL** (in progress, first-pair gate): validate a same-original low/high effective-temperature pair using live telemetry, then expand to three runs per temperature only if the first pair passes its controls. The 20 °C / 30 °C seed pair is run 450 / 451; exact stop criteria and budget are in [`MISSION.md`](MISSION.md).
 2. Reassess the B8 original-scoring route blocker; do not repeat ruled-out menu
    activation probes. Then B2 if a readable original time/temperature contract is
    found. The other queue items remain gated by their documented prerequisites.

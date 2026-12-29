@@ -403,7 +403,7 @@
     {
       "id": "task-fuel-temp-differential",
       "label": "Validate original fuel burn across a controlled effective-temperature differential",
-      "status": "planned",
+      "status": "in_progress",
       "capability_ids": [
         "cap-damage"
       ],
