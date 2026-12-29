@@ -827,7 +827,7 @@
     {
       "id": "task-ao5-pit-hud-log-capture",
       "label": "Capture port pit HUD on actual player state-log transitions",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "capability_ids": ["cap-hud"],
       "acceptance": "Private port log-triggered service/leaving/none screenshots with exact trigger/capture times and hashes, resolving PITMENU visibility and exit, or first failed trigger. Retain prior state1/2 evidence and no original parity claim.",
@@ -839,8 +839,28 @@
         "evidence/journey/t19_preregister.md",
         "evidence/an2/hud_verify_ao5_20261223.md"
       ],
+      "evidence": [
+        "evidence/ao5/pit_hud_log_capture_20261229.md",
+        "../open-gtr2-evidence/ao5/pit_hud_log_capture_20261229/SHA256SUMS.raw"
+      ],
+      "result": "Offline watcher replay and 158.3ms pre-run capture passed. One 240s Wine run reached kinds 1->2->5 but not Race 7 or pittest; watcher correctly captured zero game frames. NVIDIA Vulkan renderer verified, runtime lock/process clean. Route duration, not HUD behavior, was the stop; a source-specified direct Race path follows."
+    },
+    {
+      "id": "task-ao5-pit-hud-direct-race",
+      "label": "Capture player pit HUD states on a direct test-only Race route",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": ["cap-hud"],
+      "acceptance": "Direct private Race reaches player pittest service, leaving and none with actual log-aligned screenshots for each, or first missing route/phase/trigger; preserve no-original-parity caveat.",
+      "budget": "Pre-register direct track race drive pittest input, stage/source path, profile/build/renderer/scratch and reuse reviewed log watcher. At most one private <=240s port run, <=7 PNGs, <200MiB capture plan, runtime lock. Stop on missed state/cap. No original game, speculative HUD edit, broad suite, package, VERSION or push; no further route variant this turn if it fails.",
+      "evidence_destination": "evidence/ao5/pit_hud_direct_race_20261229.md; external SHA-256 raw bundle",
+      "baseline_evidence": [
+        "evidence/ao5/pit_hud_log_capture_20261229.md",
+        "evidence/journey/t19_preregister.md",
+        "evidence/an2/hud_verify_ao5_20261223.md"
+      ],
       "evidence": [],
-      "result": "Assigned after source preflight invalidated shotat across sessions; external watcher uses actual pittest state logs instead of session-clock guesses."
+      "result": "Source-specified direct test-only Race avoids the prior 240s multi-session journey; awaiting exact input/stage preflight and one bounded run."
     },
     {
       "id": "task-gtr2-vcr-header-map",
