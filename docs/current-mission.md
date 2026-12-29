@@ -45,6 +45,14 @@ AM3 pilot/formula/runtime traces remain complete, with capability 6 `INH`;
 original/port parity and original operand semantics remain unproven. The failed
 weather-file pair 450/451 and incomplete run 453 remain negative results.
 
+Queue reconciliation: AR4's portable `smoke_windows.ps1` validation was already
+recorded in the archived N4 evidence (PowerShell 7.4.6 parsing and bounded fake-
+executable tests); the script is unchanged since that run. AR4 is complete without
+a new pwsh run. Its raw N4 log is absent from the current tree, so the retained
+mission archive is the evidence record. This does not satisfy or reopen native
+Windows U2. M6/AO3 is also met per its 2026-12-24 closeout; the stale sentence
+about a persistent-job facility has been removed from current guidance.
+
 ## Next ordered work
 
 The AM2 offline endpoint/tail audit is complete. No unblocked item is currently

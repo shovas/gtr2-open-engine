@@ -527,6 +527,20 @@
       "result": "Re-ran the registered analyzer on all six captures; all windows and gates reproduce. The sample metric remains +0.24%; endpoint-only and both-crossing interpolation are +0.79% and +1.30% sensitivity, not replacements. Dec. 18 port acceleration data predate the Dec. 22 transform/window changes, so the historical port ay gate is not validated by later axis evidence. No physics/analyzer change or stronger attribution."
     },
     {
+      "id": "task-ar4-powershell-portability",
+      "label": "Reconcile PowerShell portability status against the archived N4 validation",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Confirm whether the portable orchestration acceptance was already met by a recorded PowerShell-on-Linux run; distinguish that result from native Windows execution and retain any evidence-retention limitation. Do not install pwsh or rerun an unchanged script when existing evidence satisfies the check.",
+      "budget": "Read-only review of the mission archive and script history; no package download, pwsh launch, engine build or game session. Stop if the archived result cannot be tied to the current script revision.",
+      "evidence": [
+        "docs/MISSION_ARCHIVE.md",
+        "docs/MISSION.md",
+        "knowledge/topics/wine-first-windows-testing.md"
+      ],
+      "result": "Archived N4 records PowerShell 7.4.6 parse, argument/preflight and fake-rfpc.exe orchestration coverage for smoke_windows.ps1. Git history shows the script unchanged since d171354. The raw evidence/n4_windows_smoke.txt file is absent from the current tree; the detailed archive entry is retained. Portable validation is complete; native Windows U2 remains deferred and is not satisfied by this result."
+    },
+    {
       "id": "task-fuel-weather-read-trace",
       "label": "Observe original GTR2 weather-file reads/writes for one unchanged Race Weekend session",
       "status": "blocked",
