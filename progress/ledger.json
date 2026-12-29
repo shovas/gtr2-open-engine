@@ -583,7 +583,7 @@
     {
       "id": "task-weather-guard-repair",
       "label": "Validate original menu controller guards offline and attempt one no-edit weather session",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-weather-proven-nav"],
       "capability_ids": ["cap-weather", "cap-damage"],
       "acceptance": "Offline revised guard accepts all three retained menu screenshots using launcher's verified MENU marker; pointer readback succeeds. Then one no-edit launch either yields summary, session, first temperature and weather path I/O, or the first actual navigation failure with exact screenshot/command.",
@@ -591,6 +591,20 @@
       "evidence_destination": "evidence/am3/fuel_weather_guard_repair_20261229.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_weather_guard_repair_20261229/",
       "baseline_evidence": ["evidence/am3/fuel_weather_proven_nav_20261229.md", "scripts/am_diff.sh"],
+      "evidence": ["evidence/am3/fuel_weather_guard_repair_20261229.md", "../open-gtr2-evidence/am3_weather_guard_repair_20261229/SHA256SUMS"],
+      "result": "Offline menu guard accepted all three saved cases. One original launch reached Race Weekend summary and Qualifying 2 monitor; 25 live rows read 30.0/38.3 C ambient/track. Game wrote 3,419 B to install weather.txt, then read 3,419 B 5.56 s later. Qualify2 file values 30.00/38.32 C match telemetry after rounding. Config unchanged; PLR changed only Run Qualify2 0 to 1. Drivable scene, temperature causality and internal selector mapping unproved."
+    },
+    {
+      "id": "task-weather-selector-link",
+      "label": "Trace the saved FRACE weather mode to the original internal selector",
+      "status": "in_progress",
+      "dependencies": ["task-weather-guard-repair"],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "Using only the owned PE and source-labelled reference as a lead, corroborate the explicit assignment chain from FRACE Weather and game-mode identity to selector 0x00950b98 with instruction addresses; otherwise record the first unresolved edge after 2-3 targeted pivots and the smallest next discriminator.",
+      "budget": "Read-only 90 minutes; no game launch, original-content edit, code change or broad binary sweep.",
+      "evidence_destination": "evidence/am3/weather_selector_link_20261229.md",
+      "knowledge_destination": "knowledge/topics/gtr2-binary-reverse.md",
+      "baseline_evidence": ["evidence/am3/fuel_weather_source_reproducibility_20261229.md", "evidence/am3/fuel_weather_guard_repair_20261229.md"],
       "evidence": []
     },
     {
@@ -666,7 +680,7 @@
     {
       "id": "task-fuel-weather-read-trace",
       "label": "Observe original GTR2 weather-file reads/writes for one unchanged Race Weekend session",
-      "status": "blocked",
+      "status": "completed",
       "capability_ids": [
         "cap-weather",
         "cap-damage"
@@ -686,9 +700,11 @@
       "budget": "One session only; 20 minutes wall time including startup/navigation. Verify strace path-filter semantics and telemetry reader before launch; use only path-filtered open/read/write/mapping events and store trace outside /tmp scratch. Snapshot PLR before/after and restore it only if the launcher/game changes it; do not edit PLR/weather content or change Race Start Hour. No fuel analysis/comparison. Stop before launch if runtime.lock is held, DXVK/reader is unavailable, or resource preflight fails; stop on failed menu/session navigation, unisolated candidate paths, or trace output reaching 100 MiB.",
       "evidence": [
         "evidence/am3/fuel_weather_runtime_read_trace_20261229.md",
-        "../open-gtr2-evidence/am3_fuel_weather_read_trace_20261229/SHA256SUMS"
+        "../open-gtr2-evidence/am3_fuel_weather_read_trace_20261229/SHA256SUMS",
+        "evidence/am3/fuel_weather_guard_repair_20261229.md",
+        "../open-gtr2-evidence/am3_weather_guard_repair_20261229/SHA256SUMS"
       ],
-      "result": "One guarded original-GTR2 launch reached the OCR-verified main menu. The single existing Race Weekend click/Return/click route did not advance, so no session read, result metadata or live telemetry was observed. The path-filter canary passed, but the 49,931-byte filtered game trace had no candidate weather.txt event before session entry. Pre/post Config.ini, saved PLR and install weather.txt hashes matched. Blocker: a materially different, independently evidenced way to enter Race Weekend with the trace attached. Do not repeat the route or substitute a weather seed/fuel run. Reopen only when that route exists."
+      "result": "The initial menu-only attempt remains a negative result. The later guard-repair run met the deferred observation: original Race Weekend reached Qualifying 2, with game write then read of install weather.txt and 30.0/38.3 C live temperatures matching post-file Qualify2 values after rounding. Exact pre-state copies were found in the prior trace bundle by hash; saved FRACE Weather=0 and Race Start Hour=15 remained, PLR changed only Run Qualify2 0 to 1. This establishes I/O and correlation, not temperature causality or selector mapping; no result metadata or drivable scene was captured. See evidence/am3/fuel_weather_guard_repair_20261229.md."
     },
     {
       "id": "task-championship-season-round",

@@ -26,20 +26,23 @@ repeatability; the valid intervals differ by only 3.4 °C, below the registered
 
 The bounded static provenance audit found an internal selector-0 generation /
 write path at game initialization and a separate selector-0 file load during
-session restart. It did not map that selector to `FRACE Weather=0` or identify
-the run-specific file read. The one-session runtime attempt reached the verified
-main menu, but its single existing Race Weekend activation sequence did not
-advance; the trace has no candidate weather path event before a session. There
-is no live telemetry or result metadata from this attempt. The exact blocker is
-a materially different, independently evidenced route into Race Weekend while
-the path trace is attached. CCGEP's `-cclsr` shortcut was considered, but its
-manual lists an always-enabled changeable-weather patch; it cannot be used as
-stock weather evidence without an independently established equivalence. It
-was not installed or run, and does not change the blocker. Do not repeat the
-route or run another fuel/seed comparison. Static method:
+session restart. The first runtime trace reached only the main menu. A later
+offline guard repair accepted all three retained menu screenshots, and one
+new no-edit original launch reached the Race Weekend summary and Qualifying 2
+monitor. Its 25 live telemetry rows read 30.0/38.3 °C ambient/track. The game
+wrote 3,419 bytes to the writable install's weather.txt and read 3,419 bytes
+from the same path 5.56 s later. The post-run Qualify2 block has 30.00/38.32 °C;
+the retained pre-run block was 18.32/26.70 °C. This is strong file/session
+correlation and rules out simple reuse of the prior block, but does not prove
+the read alone caused the temperatures or map saved `FRACE Weather=0` to the
+internal selector. The PLR changed only `Run Qualify2=0` to `1`; Config.ini was
+unchanged. The final screenshot still showed the monitor, so drivable play and
+fuel behavior were not verified. CCGEP's patched shortcut remains unsuitable
+for stock-baseline evidence. Static method:
 [`evidence/am3/fuel_weather_source_reproducibility_20261229.md`](../evidence/am3/fuel_weather_source_reproducibility_20261229.md);
 runtime result and checksums: [`evidence/am3/fuel_weather_runtime_read_trace_20261229.md`](../evidence/am3/fuel_weather_runtime_read_trace_20261229.md)
-and `../open-gtr2-evidence/am3_fuel_weather_read_trace_20261229/`.
+and `../open-gtr2-evidence/am3_fuel_weather_read_trace_20261229/`; successful
+follow-up: [`evidence/am3/fuel_weather_guard_repair_20261229.md`](../evidence/am3/fuel_weather_guard_repair_20261229.md).
 
 AM3 pilot/formula/runtime traces remain complete, with capability 6 `INH`;
 original/port parity and original operand semantics remain unproven. The failed
@@ -63,16 +66,20 @@ but the first GTR2 frame boundary is still unresolved. The bounded post-block sc
 [`MISSION.md`](MISSION.md). The offline
 **AN2-ORIGINAL-NAV-DIFF** review is complete: the successful runner used a
 focused 400 ms hover, 80 ms hold and bounded OCR retry, while the failed
-trace did not retain exact input timing or display. One **AM3-WEATHER-PROVEN-NAV**
-attempt is now queued with that proven protocol and a no-edit weather trace.
-Three AM3-WEATHER-PROVEN-NAV launches reached the verified menu but all stopped before input on controller guards (literal OCR, same-position synchronized move, then OCR segmentation). The card is closed without a weather or navigation verdict. **AM3-WEATHER-GUARD-REPAIR** first checks its revised guards offline against all retained screenshots, then permits one bounded no-edit session trace if host resources allow.
-The earlier AM3-FUEL-WEATHER-READ-TRACE remains a menu-only negative result;
-the new attempt will determine whether the proven navigator reaches a session.
+trace did not retain exact input timing or display. Three
+**AM3-WEATHER-PROVEN-NAV** launches reached the verified menu but stopped before
+input on controller guards (literal OCR, same-position synchronized move, then
+OCR segmentation). The repaired guard then reached a session and the weather
+write/read boundary, satisfying the deferred AM3-FUEL-WEATHER-READ-TRACE
+observation while preserving its earlier menu-only negative result. Next,
+**AM3-WEATHER-SELECTOR-LINK** traces the saved FRACE weather mode to internal
+selector `0x00950b98` offline with 2–3 targeted PE pivots; there is no reason
+for another live weather run to answer that mapping question.
 Driving School/AO5 original comparisons share that activation prerequisite, and
 championship progression lacks a GTR2-compatible `.rfm`. The CCGEP route review is recorded at
 [`evidence/am3/ccgep_saved_race_route_reassessment_20261229.md`](../evidence/am3/ccgep_saved_race_route_reassessment_20261229.md).
 The remaining mission tasks retain their existing evidence prerequisites in
-[`MISSION.md`](MISSION.md). No controlled fuel pair is allowed before a valid
-session trace result.
+[`MISSION.md`](MISSION.md). A controlled fuel pair needs a separate plan for
+repeatable effective weather and a verified drivable scene.
 
 No push or tag was performed.
