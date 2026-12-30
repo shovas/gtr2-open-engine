@@ -32,6 +32,8 @@ route `.GTT` to the `.Vcr` reader based on the shared prefix. See
 `knowledge/topics/gtr2-replay.md` for the replay evidence and its distinct
 open questions.
 
+The bounded owned-PE selector-1 check now establishes that `0x00527051–0x0052705d` compares `GTTF`/1.0, and caller `0x0052be49` requests two path strings then one byte. Two owned files place that byte at decoded offsets 91 and 77. The selector producer and byte semantics remain unknown (`evidence/an2/gtr2_gtt_loader_edge_20261230.md`; cumulative addresses in `knowledge/topics/gtr2-binary-reverse.md`).
+
 ## Next discriminator
 
 Bound an original `SUMMARY_GHOST` Continue-to-session value and one `GTTF`

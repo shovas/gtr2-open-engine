@@ -293,9 +293,26 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-selector-producer",
+      "label": "Bound original GTTF selector producer",
+      "status": "in_progress",
+      "dependencies": [
+        "task-an-timetrial-gtt-loader-edge"
+      ],
+      "capability_ids": [
+        "cap-session-types"
+      ],
+      "acceptance": "Identify one source-backed producer of selector 1 and Time Trial relationship, or exact unresolved call/write boundary under limited sites; no gameplay claim.",
+      "budget": "Static owned PE read only; <=2 incoming sites plus one local write path, <=5 min, <=1 MiB text; no launch/build/engine edit.",
+      "evidence_destination": "evidence/an2/gtr2_gtt_selector_producer_20261230.md",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_gtt_loader_edge_20261230.md"
+      ]
+    },
+    {
       "id": "task-an-timetrial-gtt-loader-edge",
       "label": "Bound original selector-1 GTTF reader edge",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-an-timetrial-gtt-corpus"
       ],
@@ -308,7 +325,9 @@
       "baseline_evidence": [
         "evidence/an2/gtr2_gtt_corpus_20261230.md",
         "evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md"
-      ]
+      ],
+      "evidence": ["evidence/an2/gtr2_gtt_loader_edge_20261230.md"],
+      "result": "Pinned original selector-1 gate checks GTTF/1.0; direct caller reads two track paths then one byte. Two owned files corroborate offsets 91 and 77. Selector producer, byte meaning, session and playback remain unknown."
     },
     {
       "id": "task-an-timetrial-gtt-corpus",

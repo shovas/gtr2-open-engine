@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Bounded the original `GTTF`/1.0 selector-1 gate and first two path reads plus following byte, corroborated at offsets 91 and 77 in two owned ghost files. The selector producer and playback remain open. See `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_gtt_loader_edge_20261230.md`.
+
 - Audited all 29 shipped GTR2 Time Trial ghosts offline: valid gzip, `GTTF`/1.0 and two track paths, distinct from `.Vcr` `IRSR`/1.05. The original menu exposes `SUMMARY_GHOST`; session/ghost behavior and port support remain open. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_gtt_corpus_20261230.md`.
 
 - Observed one original six-lap Race Weekend generate a new HOT LAP `.Vcr` and change the session `.Vcr`; both copied files passed gzip and the bounded 1.05 shape probe. Recorded exact Wine child-group and directory-atime restoration traps; port playback remains open. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_session_end_output_20261230.md`.
