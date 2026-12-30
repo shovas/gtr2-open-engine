@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Traced the original replay element helper's control-word skip formula and mode-1 zero-delta cursor request, predicting one next-element position in each of two owned files. Whole records remain unverified. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md`.
+
 - Identified the original replay first record's 4+2-byte header and caller element-count loop; mode-1 cursor side effects and element read width remain unverified. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_first_record_contract_20261230.md`.
 
 - Located the original selector-0 replay reader's zero-item post-entry path and first per-record dispatch at E+13; it bypasses the earlier `__new.tmp` fixed-block helper. Record semantics remain unknown. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md`.

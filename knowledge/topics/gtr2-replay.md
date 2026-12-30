@@ -157,6 +157,8 @@ The same original selector-0 reader then consumes one optional-item count byte; 
 
 That first record helper requests a four-byte value and then a two-byte count, after storing a cursor-like helper result. For the owned Imola/Monza HOT LAP first E+13 bytes, these have plausible f32 values 17.018/20.385 and u16 counts 2/16; the caller loops over the count and invokes `0x00527890` for each element. A six-byte header and element loop are source-backed, but the mode-1 cursor helper's side effects and element width remain unresolved, so E+19 is only a conditional next boundary and frame/timing labels remain hypotheses. See `evidence/an2/gtr2_vcr_first_record_contract_20261230.md`.
 
+The next bounded PE check predicts that mode-1 cursor tell uses a zero-delta relative seek, so a successful call does not advance the direct-file backend. The element helper reads a four-byte control word and skips `((word>>8)&0x3ff)` bytes, adding one only for top-class `0x20000000` with zero subtype bits. One owned first-element check predicts Imola E+19→E+76 and Monza HOT LAP E+19→E+39, conditional on complete reads and successful seeks. Whole-record next boundaries and playback are still unknown. See `evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md`.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry

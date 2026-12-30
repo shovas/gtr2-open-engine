@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-one-record-walk",
+      "label": "Validate one original replay record boundary in two owned files from source-backed element skips",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-first-element-discriminator"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Both first records yield in-bounds next positions and plausible successor 4+2 headers, or exact first violating word/position; no full replay/playback claim.",
+      "budget": "Read-only <=20 min, Imola and Monza HOT LAP only, first record and <=18 elements total. No runtime, staging, build, code edit, offset sweep, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_one_record_walk_20261230.md; knowledge/topics/gtr2-replay.md; knowledge/topics/gtr2-binary-reverse.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md"],
+      "evidence": [],
+      "result": "Planned one-record cross-file validation from exact E+13 and PE element skip formula; wider replay parser remains unsupported."
+    },
+    {
       "id": "task-an2-vcr-first-element-discriminator",
       "label": "Resolve original mode-1 replay cursor helper and first element width at E+19",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-first-record-contract"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Prove whether E+19 is first element position and one element's source-backed width/next offset in both owned files, or exact unresolved indirect edge. No full-frame/playback claim.",
       "budget": "Read-only <=45 min, backend cursor helper and first element reader plus <=1 essential indirect pivot, two owned first-element slices. No runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_first_record_contract_20261230.md"],
-      "evidence": [],
-      "result": "Planned after source-backed six-byte record header and element-count loop; cursor helper and first element width are the final narrow discriminator before replay reassessment."
+      "evidence": ["evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md"],
+      "result": "Original mode-1 cursor helper uses zero-delta relative seek; element helper reads four-byte word and relative-skips size field, with one special +1 branch. Owned first elements predict Imola 655 and Monza HOT LAP 1130 as next byte, conditional on successful seek/read. No whole-record/runtime/code claim."
     },
     {
       "id": "task-an2-vcr-first-record-contract",
