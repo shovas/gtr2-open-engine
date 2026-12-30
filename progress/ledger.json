@@ -522,7 +522,7 @@
       "dependencies": ["task-am2-shift-transient"],
       "capability_ids": ["cap-physics", "cap-telemetry"],
       "acceptance": "Six-run hashed same-car/input table for original runs 443/444/445 and successful port runs 447/448/449, verifying effective comparability first, then sample-bounded first 1->0->2 shift, 80->100 interval, within-side spread and a conditional supported/unsupported/unknown mismatch verdict. Only a persistent material difference can justify a separate falsifiable code card.",
-      "budget": "<=60 minutes offline; exactly six retained run pairs; <=2 targeted source pivots only after a persistent measured mismatch. No game launch, build, conversion or code edit. Stop at missing/corrupt input, identity/setup/input mismatch, ambiguous duplicates or insufficient shift samples; preserve exact next discriminator.",
+      "budget": "<=60 minutes offline; exactly six retained run pairs; <=2 narrow read-only effective-input pivots. Shift-mechanism/source code card only after all three paired sample-bounded intervals separate same-direction by >0.10 s beyond within-side spread with effective inputs verified. Segment raw time resets before deduplication. No game launch, build, conversion or code edit; preserve exact next discriminator.",
       "evidence_destination": "evidence/am_diff/am2_shift_matched_20261229.md",
       "baseline_evidence": [
         "evidence/am_diff/am2_shift_transient_20261229.md",
