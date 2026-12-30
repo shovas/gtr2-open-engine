@@ -980,15 +980,28 @@
     {
       "id": "task-ao4-cancel-reentry-rendered",
       "label": "Read Rainfall after rendered Race Weekend summary reentry",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ao4-cancel-reentry-readback"],
       "capability_ids": ["cap-weather"],
       "acceptance": "Offline Main Menu rejection and Summary acceptance, then one port run shows interior unsaved Rainfall preview, ordered exit/reentry, rendered Summary with restored NONE, byte-identical PLR and no session; or first failed guard. No physics/original parity claim.",
       "budget": "One <=120 s port launch, <=100 MiB private evidence, <=4 root screenshots; only one extra delayed reentry capture if first is stale. Lock/display/renderer/check_limits/scratch review and >=256 MiB free. No original launch, build, engine edit, full suite, package, VERSION or push; stop at ambiguity, wrong page/PLR/session, two stale images or cleanup failure; no retry.",
       "evidence_destination": "evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md; new hashed external bundle",
       "baseline_evidence": ["evidence/ao4/rainfall_cancel_reentry_readback_20261230.md"],
+      "evidence": ["evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md", "../open-gtr2-evidence/ao4_rainfall_cancel_rendered_20261230.oWsagp/SHA256SUMS"],
+      "result": "One 20.92 s port run showed saved NONE, unsaved 40% preview, ordered Summary/Options/Main Menu/Summary, then rendered Summary with restored NONE. All five PLR checkpoints byte-identical; no session/weather/load. Three images, 28-file manifest and process/display/lock cleanup verified. Port UI cancellation only; no original or physics parity."
+    },
+    {
+      "id": "task-ao4-rf1-cd-zero-ai-race",
+      "label": "Check current-build RF1 C/D weather selectors at zero-AI Race start",
+      "status": "in_progress",
+      "dependencies": ["task-ao4-cancel-reentry-rendered", "task-rf1-c-current-selector"],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "On one pinned current executable, serial zero-AI RF1 C(weather=4, Variable on) and D(weather=6, Variable off) each log Variable option, session-7 mode 6, Race begins(type 7, 0 AI) and no generated weather file; or first exact failed case/marker. No nine-AI, physics or original parity claim.",
+      "budget": "At most two serial RF1 launches <=120 s each, <=220 MiB new evidence, >=512 MiB scratch free; lock, isolated display/prefix, actual renderer, check_limits and cleanup. Stop on C failure, changed pins, unexpected file or missing Race marker; no retry, original launch, engine edit, broad suite, package, VERSION or push.",
+      "evidence_destination": "evidence/ao4/rf1_cd_zero_ai_race_20261230.md; new hashed external bundle",
+      "baseline_evidence": ["evidence/ao4/rf1_weather_regression_20261229.md", "evidence/ao4/rf1_c_current_selector_20261229.md"],
       "evidence": [],
-      "result": "Page marker is emitted before menus_draw/glview_swap; immediate screenshot after final marker captured Main Menu, leaving restored Rainfall unobserved. A rendered-page guard is the next bounded discriminator."
+      "result": "Current-build C/D early selectors passed separately; Race-specific matched pair remains unverified. Zero AI is a distinct bounded route after older nine-AI C timed out before Race."
     },
     {
       "id": "task-rf1-c-current-selector",
