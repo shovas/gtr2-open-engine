@@ -497,8 +497,8 @@
     },
     {
       "id": "task-am2-shift-transient",
-      "label": "Recheck matched SafetyCar 1-to-2 shift transient from retained high-rate telemetry",
-      "status": "in_progress",
+      "label": "Audit first retained SafetyCar shift subset for comparability",
+      "status": "completed",
       "dependencies": [],
       "capability_ids": ["cap-physics", "cap-telemetry"],
       "acceptance": "Five-run hashed same-car/input table for original runs 452/454 and port runs 447/448/449: deterministic duplicate-time handling, first 1->0->2 entry/exit time/speed, 80->100 interval, local acceleration and sample-resolution uncertainty; verdict on historical plateau claim and source-backed next code card only if mismatch persists.",
@@ -509,8 +509,28 @@
         "knowledge/topics/gtr2-shared-telemetry.md",
         "evidence/am_brake/am2_endpoint_tail_audit_20261229.md"
       ],
+      "evidence": [
+        "evidence/am_diff/am2_shift_transient_20261229.md",
+        "../open-gtr2-evidence/am2_shift_transient_20261229/SHA256SUMS"
+      ],
+      "result": "Five original/port high-rate traces were hashed and measured. Original runs used FRACE Weather 0 and hours 3/15, while port runs used Weather 1 and hour 13; effective setup/fuel/tyres are unrecorded. Sample-bounded shift intervals overlap and 80-to-100 km/h means are 0.784/0.789 s. Comparability stop met; no causal drivetrain verdict or physics edit. The old 0.25 s plateau was mixed-car history, already superseded."
+    },
+    {
+      "id": "task-am2-shift-matched-subset",
+      "label": "Compare retained same-condition SafetyCar shift subset offline",
+      "status": "in_progress",
+      "dependencies": ["task-am2-shift-transient"],
+      "capability_ids": ["cap-physics", "cap-telemetry"],
+      "acceptance": "Six-run hashed same-car/input table for original runs 443/444/445 and successful port runs 447/448/449, verifying effective comparability first, then sample-bounded first 1->0->2 shift, 80->100 interval, within-side spread and a conditional supported/unsupported/unknown mismatch verdict. Only a persistent material difference can justify a separate falsifiable code card.",
+      "budget": "<=60 minutes offline; exactly six retained run pairs; <=2 targeted source pivots only after a persistent measured mismatch. No game launch, build, conversion or code edit. Stop at missing/corrupt input, identity/setup/input mismatch, ambiguous duplicates or insufficient shift samples; preserve exact next discriminator.",
+      "evidence_destination": "evidence/am_diff/am2_shift_matched_20261229.md",
+      "baseline_evidence": [
+        "evidence/am_diff/am2_shift_transient_20261229.md",
+        "evidence/am_diff/REPORT.md",
+        "knowledge/topics/gtr2-shared-telemetry.md"
+      ],
       "evidence": [],
-      "result": "Newer retained same-car original/port captures offer ~0.05 s samples absent from the historical 0.5 s visual comparison; setup/input comparability and shift duration are not yet adjudicated."
+      "result": "Candidate result metadata appear to align nominal car, track, hour, FRACE/CURNT Weather and assists; actual identity, effective temperatures/setup and shift metrics remain unaudited. Earlier proposed port 443/445/446 set is excluded because two runs fail to reach 100 km/h."
     },
     {
       "id": "task-am2-endpoint-tail-audit",
