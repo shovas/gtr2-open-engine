@@ -141,6 +141,8 @@ present FULL SCREEN label. This confirms the UI transition for the writable
 Imola fixture, not advancement, owned-file interchange or the reader/cursor
 contract. See `evidence/an2/gtr2_vcr_play_transition_20261230.md`.
 
+One later guarded WineDbg run staged the exact owned Imola file in the writable test copy, selected its yellow Replay Studio row and clicked enabled PLAY after independent screenshot review. Live breakpoints linked the selected path to the same source open, `__vcr.tmp` destination, reader entry and gate stream. The gate stream had backend mode 1 and stored desired position 45; its effective cursor and gate result were not captured. A postrun temp snapshot matches the decoded owned file in length and all but byte 38, with in-run mtime but no pre-run temp hash. This is path and backend evidence, not verified replay import or a frame contract. See `evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md` and the cumulative binary RE topic.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry

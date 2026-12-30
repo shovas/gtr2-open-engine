@@ -1049,3 +1049,10 @@ boolean rather than a position. The one immediate backend pivot
 `0x005ca880`. Backend mutation remains unexamined. No logical cursor units
 or effective pre/post `+0x2c` position follow from this slot; see
 `evidence/an2/gtr2_vcr_tell_slot_20261230.md`.
+
+
+### AN2 owned replay path and mode-1 stream observation (2026-12-30)
+
+One guarded original WineDbg run selected the owned Imola replay. The owned PE SHA-256 was `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`. Preferred `.text` `0x00401000` loaded at runtime `0x00311000` (delta `-0x000f0000`). In order, breakpoints found: selected-path setter `0x004a53ad` (runtime `0x003b53ad`) received `ReplayData\Imola.Vcr`; source open `0x0052f1c8` (runtime `0x0043f1c8`) received the same path with manager mode 2; copy destination `0x0052f2df` (runtime `0x0043f2df`) received `ReplayData\__vcr.tmp`; reader entry `0x0052f0d7` (runtime `0x0043f0d7`) and gate `0x00527010` (runtime `0x00437010`) both received stream `0x02730714`. At the gate, vtable was relocated `0x005be434`, backend pointer `0x032644d8`, stream mode `[stream+0x14]=1`, and stored desired position `[stream+0x54]=45`. Mode 1 is the stream backend discriminator, separate from the reader's magic/version selector. The stored position is not an observed effective cursor. Gate result, first frame and playback remain unknown.
+
+The postrun writable-copy `__vcr.tmp` was 147,372 bytes, matching the gzip-decoded owned replay length; it differed only at offset 38 (`0x04` in decoded owned, `0x00` in postrun temp). Its mtime was within this run, but no pre-run temp hash exists; precise provenance and the meaning of byte 38 remain unproved. Raw manifests, methods and limits: `evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md`. Next inspect only mode-1 arms of stream `+0x2c`/`+0x1c` and bounded backend calls.
