@@ -774,7 +774,7 @@
     {
       "id": "task-rf1-c-current-selector",
       "label": "Check RF1 Variable-on weather override selector on current executable",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "capability_ids": ["cap-weather"],
       "acceptance": "One pinned current-executable RF1 C run logs Variable Weather=1 and first session-1 effective Weather mode 6 with no generated mode-4 weather file, or preserves the exact first failed branch and cleanup evidence. Early selector only, no Race or physics parity claim.",
@@ -784,8 +784,11 @@
         "evidence/ao4/rf1_weather_regression_20261229.md",
         "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"
       ],
-      "evidence": [],
-      "result": "Older C reaches session-1/5 mode 6; the current staged executable changed for later test-only pit control. New current-revision early-selector check planned, not yet run."
+      "evidence": [
+        "evidence/ao4/rf1_c_current_selector_20261229.md",
+        "../open-gtr2-evidence/ao4_rf1_weather_c_current_prepared_20261229/SHA256SUMS"
+      ],
+      "result": "One pinned current-executable RF1 C run stopped at session-1 after 18.2 s with Variable Weather=1, seed-7 effective mode 6 and no generated weather file. Top-level 13-file and nested 460-file manifests, lock/window and scratch-source cleanup independently verified. Early selector preservation only; no Race or rain-physics claim."
     },
     {
       "id": "task-gtr2-rain-amount-runtime-trace",

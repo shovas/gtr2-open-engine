@@ -1,5 +1,7 @@
 ## 2026-12-29
 
+- Rechecked RF1 Variable-on `weather=4` override on the current staged executable: session 1 selected effective mode 6 without a generated file. The narrow selector check does not establish Race completion or original rain-physics parity. See `../evidence/ao4/rf1_c_current_selector_20261229.md`.
+
 - Closed two high-rate SafetyCar shift audits: the first five-run subset failed weather/hour comparability; the corrected six-run nominal-profile subset has overlapping sample-bounded neutral and 80–100 intervals, different realized temperatures and unknown effective setup. Documented elapsed-time reset segmentation, raw bundle and no shift-timer inference in `topics/gtr2-shared-telemetry.md` and `../evidence/am_diff/am2_shift_matched_20261229.md`.
 
 - Verified the opt-in port pit-exit control reaches actual XPITOUT with prior in-pits/state4 and then NONE, while fuel/tyre service remains present. Distinguish this trigger from the alternate branch-loss reset. The first none capture timed out and is truncated; a distinct FFmpeg follow-up recorded a complete none frame and independently verified PITMENU dismissal after actual XPITOUT. Original parity remains open. See `../evidence/ao5/pit_hud_exit_control.md`.

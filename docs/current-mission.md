@@ -5,6 +5,12 @@ capability inventory and ordered work queue are in [`MISSION.md`](MISSION.md).
 
 ## Latest verified work
 
+One current-executable RF1 Variable-on override check reached the first session-1
+effective weather mode 6 with seed 7 and no generated weather file. It stopped at
+the early selector marker; Race completion and rain-physics parity were not tested.
+The pinned inputs and verified raw manifests are in
+[`evidence/ao4/rf1_c_current_selector_20261229.md`](../evidence/ao4/rf1_c_current_selector_20261229.md).
+
 The AM2 SafetyCar shift check closed two retained subsets. The first five-run set
 used different original/port weather and hours. The corrected six-run set matched
 recorded car, track and 110 profile keys, but neutral-duration and 80–100 km/h
