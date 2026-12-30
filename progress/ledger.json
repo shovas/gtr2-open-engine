@@ -293,6 +293,25 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-live-gate-readback",
+      "label": "Capture original owned Imola replay seek and first two read returns at the selected reader gate",
+      "status": "in_progress",
+      "dependencies": [
+        "task-original-vcr-debugger-menu-readiness",
+        "task-original-vcr-mode1-stream-contract"
+      ],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "In one selected owned-Imola WineDbg trace, capture same selected source and reader/gate stream, seek verdict and backend position, both four-byte read counts/bytes and reader selector; or preserve the exact first failed edge. Do not infer frame or playback fidelity.",
+      "budget": "One original launch <=240 s, PLAY <=105 s, trace <=225 s, >=15 s cleanup reserve, <=20 MiB trace, <=100 MiB bundle, <=5 screenshots, no retry. Require lock, isolated display/prefix, check_limits, scratch review, >=1 GiB free and exact source/fixture pins. No original-install write, reader patch, build, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md and a new hashed private bundle",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md",
+        "evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md"
+      ],
+      "evidence": [],
+      "result": "Planned after Driving School early Escape failed to establish input delivery; live replay seek/read return is the bounded next discriminator."
+    },
+    {
       "id": "task-ds-player-return-reentry",
       "label": "Verify player-controlled Driving School terminal return and normal Race Weekend reentry in one port process",
       "status": "completed",
