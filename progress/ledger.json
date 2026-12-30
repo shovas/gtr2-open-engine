@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-midpoint-seek",
+      "label": "Check a later original owned replay scene after one guarded midpoint seek",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-transport-timeline"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "One paused midpoint click yields elapsed 75..210 s of 284.168, then one transport click yields later clock increase and measured scene ROI change, or exact first seek/no-motion/guard boundary; no payload or port claim.",
+      "budget": "One original Wine launch <=180 s, two <=35 s independent checkpoints, <=5 controller screenshots, <=100 MiB bundle, one midpoint click and at most one transport click; no retry/drag search/debugger/port edit/build/original-install write/full suite/package/VERSION/push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_midpoint_seek_20261230.md; new hashed sibling bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_transport_timeline_20261230.md"],
+      "evidence": [],
+      "result": "Original owned replay clock advanced over first 5.645 s while fixed track/cockpit ROIs appeared static. One later-position seek can distinguish a parked opening from persistent scene stasis without guessing class-6 fields."
+    },
+    {
       "id": "task-an2-vcr-transport-timeline",
       "label": "Check original owned replay elapsed time after verified transport Play",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-owned-play-advance"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Fresh owned Imola time zero and visually confirmed duration/transport triangle; one transport click and two delayed elapsed readings strictly increasing within duration, or first exact failed guard/unreadable or unchanged pair; original visible time only.",
       "budget": "One original Wine launch <=180 s, two <=35 s independent checkpoints, <=5 controller screenshots, <=100 MiB raw bundle, <=10 s post-transport sampling, no retry/debugger/port edit/build/original-install write/full suite/package/VERSION/push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_transport_timeline_20261230.md; new hashed permanent sibling bundle",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_owned_play_advance_20261230.md"],
-      "evidence": [],
-      "result": "Card48 reached owned replay cockpit but whole-pair OCR lost the duration decimal and stopped before transport. New card uses elapsed-only OCR plus fresh image-bound duration review, then captures both post-click images without an intermediate OCR stop."
+      "evidence": ["evidence/an2/gtr2_vcr_transport_timeline_20261230.md"],
+      "result": "One exact owned Imola original run passed two fresh approvals, clicked transport once and showed TIME 0.000 -> 2.430 -> 5.645 / 284.168 within 6.4 s. Track/cockpit ROIs were effectively static; no pose/port claim. Independent cleanup passed after correction of late launcher-output mtime drift; manifests verified."
     },
     {
       "id": "task-an2-vcr-owned-play-advance",

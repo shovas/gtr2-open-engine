@@ -217,3 +217,13 @@ time advancement and vehicle motion remain unknown. The earlier `866.488`
 duration belonged to a different writable fixture. See
 `evidence/an2/gtr2_vcr_owned_play_advance_20261230.md`; card 49 in the
 mission specifies the next bounded transport discriminator.
+
+That transport discriminator passed: an original owned Imola Replay Studio
+view, independently confirmed at `0.000 / 284.168`, advanced its displayed
+elapsed time to `2.430` and `5.645` after one transport Play click. Two
+fixed track and cockpit regions had no pixel with an RGB-channel delta over
+20 during this opening span and appeared essentially static. Later replay
+scene motion remains unknown; displayed time alone does not identify a
+class-6 field or establish port playback. See
+`evidence/an2/gtr2_vcr_transport_timeline_20261230.md` and mission card 50
+for the bounded later-position discriminator.
