@@ -293,17 +293,46 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-session-end-output",
+      "label": "Observe one original GTR2 session-end replay output",
+      "status": "in_progress",
+      "dependencies": [
+        "task-an2-vcr-controlled-capture-preflight"
+      ],
+      "capability_ids": [
+        "cap-replay"
+      ],
+      "acceptance": "One original Race Weekend run with explicit race-start/end markers yields a new/changed .Vcr path/hash and bounded gzip/structural validation with exact test-copy restoration, or the first failed marker/output/cleanup boundary with restoration. No motion/class-6 claim.",
+      "budget": "One original launch <=180 s, <=5 screenshots, <=100 MiB private evidence, no retry; fresh lock/renderer/check_limits and >=1 GiB free; no build, port edit, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_session_end_output_20261230.md; private SHA-256 bundle",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md",
+        "evidence/an2/raceresults_finished_20261221.md"
+      ],
+      "evidence": [],
+      "result": "Original Race Weekend session end to replay recorder finalization/output path is unobserved. Review the proven short-race route and reversible writable-copy output transaction before one launch."
+    },
+    {
       "id": "task-an2-vcr-controlled-capture-preflight",
       "label": "Preflight a controlled original replay recording route and reversible output contract",
-      "status": "in_progress",
-      "dependencies": ["task-an2-vcr-midpoint-seek"],
-      "capability_ids": ["cap-replay"],
+      "status": "completed",
+      "dependencies": [
+        "task-an2-vcr-midpoint-seek"
+      ],
+      "capability_ids": [
+        "cap-replay"
+      ],
       "acceptance": "Source-linked original recording setting, bounded session-end trigger/generated-file path and reversible writable-copy protocol, or the first exact missing output edge; no game launch or class-6 motion claim.",
       "budget": "Read-only <=35 min, <=2 targeted original-file/write pivots, no game launch/staging/code edit/build/broad disassembly/full suite/package/VERSION/push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md",
-      "baseline_evidence": ["evidence/an2/gtr2_vcr_midpoint_seek_20261230.md", "docs/MISSION.md#workstream-al"],
-      "evidence": [],
-      "result": "The owned replay seeks to a different scene but its first short playback spans appear static. A controlled moving capture is a plausible next semantic reference, but original save trigger/output and matched input route are unverified; inspect those offline before any capture launch."
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_midpoint_seek_20261230.md",
+        "docs/MISSION.md#workstream-al"
+      ],
+      "evidence": [
+        "evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md"
+      ],
+      "result": "Read-only preflight found Record Replays=1 and an established short original race-completion route, but no observed original session-end recorder write or .Vcr path. One reversible session-end output observation is justified; paired controlled capture and class-6 semantics are not."
     },
     {
       "id": "task-an2-vcr-midpoint-seek",
@@ -1353,15 +1382,15 @@
     {
       "id": "task-ao4-none-display-guard-correction",
       "label": "Correct display cleanup guard before one stock Rainfall NONE attempt",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ao4-stock-rainfall-none-commit"],
       "capability_ids": ["cap-weather"],
       "acceptance": "Offline owned Xvfb proves stable baseline and child-window detection, then one pinned port run shows saved 50%, two settled NONE previews with unchanged PLR, FRACE1/QUICK unchanged after Continue, fixed-dry mode-0 session, no weather file and exact window/process cleanup; or first failed guard.",
       "budget": "One offline Xvfb-only display probe plus one <=120 s game launch, <=100 MiB private evidence, <=4 screenshots; lock/display/renderer/check_limits/scratch review and >=256 MiB free. No original launch, build, engine edit, broad suite, package, VERSION or push. Stop at unstable tree, mismatched pins/resources, ambiguous slider/PLR/session or cleanup; no retry.",
       "evidence_destination": "evidence/ao4/stock_rainfall_none_guard_correction_20261230.md; new hashed external bundle",
       "baseline_evidence": ["evidence/ao4/stock_rainfall_none_commit_20261230.md", "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"],
-      "evidence": [],
-      "result": "Target-0 route never launched because local xwininfo prints a different child-count grammar; use a tested full-tree baseline comparison, not another untested literal parser."
+      "evidence": ["evidence/ao4/stock_rainfall_none_guard_correction_20261230.md"],
+      "result": "One corrected port run showed saved 50% then two settled NONE previews with unchanged PLR until Continue; FRACE Weather 2->1, Rain Amount 0.50000->0.30000, QUICK unchanged, reached NVIDIA Race Weather mode 0 with four AI and no generated weather file. Byte-exact X tree cleanup guard failed on one unnamed 10x10 child of unknown owner, though exact launched processes/owned Xvfb/lock cleared. Scoped functional evidence accepted; card exhausted, no retry."
     },
     {
       "id": "task-rf1-c-current-selector",
