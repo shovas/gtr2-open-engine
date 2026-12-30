@@ -889,15 +889,28 @@
     {
       "id": "task-original-vcr-cursor-preflight",
       "label": "Bound an owned replay stream path and logical cursor observation",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-play-transition"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Source-linked, independently reviewable one-launch debugger protocol identifies selected owned replay path and logical cursor before/after the 0x00527000 gate, or records exact unresolved readback edge; no launch in preflight.",
       "budget": "<=45 minutes read-only local review and <=3 targeted pivots; no original/port launch, owned-file staging, build, broad disassembly, full suite, package, VERSION or push. Stop if logical cursor cannot be read without guessing.",
       "evidence_destination": "evidence/an2/gtr2_vcr_cursor_preflight_20261230.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_play_transition_20261230.md", "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_cursor_preflight_20261230.md"],
+      "result": "Read-only WineDbg/PE review identified path/stream/mode observation points and exact owned-file staging constraints. The +0x2c call reconciles desired position but is not an independent logical tell; no launch/staging occurred. Cursor protocol remains unresolved."
+    },
+    {
+      "id": "task-original-vcr-tell-slot",
+      "label": "Check one replay stream vtable slot for nonmutating logical-position readback",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-cursor-preflight"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Pinned-PE-backed +0x28 slot contract establishes nonmutating effective logical/decompressed position and failure semantics sufficient for a one-run cursor trace, or records exact unresolved/rejected edge.",
+      "budget": "<=25 minutes, one vtable slot and <=1 immediate backend pivot; read-only PE/source, no game/debugger launch, staging, code edit, broad sweep, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_tell_slot_20261230.md; knowledge/topics/gtr2-binary-reverse.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_cursor_preflight_20261230.md"],
       "evidence": [],
-      "result": "Original menu selection and PLAY route are observed. A parser trace still needs exact owned-file staging and backend logical-cursor readback; the static time-zero UI fixture is insufficient."
+      "result": "Candidate vtable +0x28 maps to 0x00623990; its mutation, unit and backend semantics must be established before any logical-cursor runtime claim."
     },
     {
       "id": "task-rf1-c-current-selector",
