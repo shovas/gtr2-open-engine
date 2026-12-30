@@ -1152,3 +1152,20 @@ negative results and limits: `evidence/an2/gtr2_vcr_class6_consumer_edge_2026123
 ### AN2 original replay element read assembly (2026-12-30)
 
 On the same pinned PE, `objdump -d -M intel --start-address=0x00527800 --stop-address=0x00527890 ../isimotor/GTR2Steam/GTR2.exe` shows a checked four-byte control read to output `+0` at `0x0052780a–0x0052781f`. The paired class/subtype tests at `0x00527822–0x00527839` request one extra byte only for class 1/subtype 0 at `0x0052783b–0x00527849`; this one-byte read's return count is **unchecked**. `0x0052784b–0x00527862` adds that byte times a double at rdata `0x0069b828` (`0.00016700000560376793`) to the caller's base float; all other classes use the base at `0x00527864`. `0x00527869` stores the time-like value at output `+4`. `0x0052786c–0x0052788d` requests exactly `(word>>8)&0x3ff` bytes into output `+8` and checks the returned count. Original class-6/sub6-or-7 size-16 samples therefore request 16 bytes with no extra byte, but this helper **does not decode those bytes**. First source-backed examples are Imola word `0xc9181001` at decoded 676 (data 680..696) and Monza HOT LAP `0xce1c1001` at 1110 (data 1114..1130). All counts/end checks passed; no data values or pose semantics were sampled. Exact limits and source cross-check: `evidence/an2/gtr2_vcr_element_read_assembly_20261230.md`. The next semantic edge is a downstream consumer of output `+8`; stop broad replay probing until a new bounded consumer discriminator is justified.
+
+### Original replay capture/output route (2026-12-30; unverified address leads)
+
+The controlled-capture preflight inspected address-indexed local GTR2 1.1 RE
+material near `0x000f3820`, `0x000f35a0`, `0x0002c610`, `0x0012f410` and
+`0x00033570`. These leads show calls reaching a replay-manager operation,
+including a session-finish path and a Driving-School-conditional race-end
+path, but do not expose an unambiguous normal-Race `.Vcr` write path or output
+directory. **They are not corroborated against the owned PE and are not
+original runtime observations.** Do not interpret address naming as proof of
+serialization or assume that pause-menu Save/Quit triggers replay output. The
+first unresolved edge is normal original Race Weekend completion → recorder
+finalization → concrete generated-file path. The next bounded discriminator
+is one session-end output observation under a reversible writable-copy
+transaction, not more speculative RE. No decompiled function text or
+generated symbol names are reproduced. See
+[`evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md`](../../evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md).

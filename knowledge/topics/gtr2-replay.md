@@ -236,3 +236,18 @@ region changed in only 127 pixels above that threshold over about 2.3 s.
 The latter elapsed value was read visually because six OCR variants failed.
 This proves later-position scene update, not animated vehicle pose or field
 semantics. See `evidence/an2/gtr2_vcr_midpoint_seek_20261230.md`.
+
+### Controlled original capture output boundary
+
+The current writable test-copy profile stores `Record Replays=1` and the
+Replay Studio menu has a recording toggle, file list and Play action. AL1
+proves a working original race and pause-menu controls, but neither it nor the
+retained results route shows a `.Vcr` written from a controlled session.
+The pause-menu `Save` label is not identified as replay output. Port recorder
+code/docs describe session-end saves but do not establish the original
+GTR2's trigger or effective output directory. Local original-RE address leads
+are explicitly unverified against the owned PE. A single bounded original
+Race Weekend session-end output observation is defensible; a stationary vs
+moving pair and class-6 meaning still require separate controls and pose/time
+correlation. See
+`evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md`.
