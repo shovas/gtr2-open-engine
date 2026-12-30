@@ -1186,3 +1186,17 @@ or port change. The one-byte field meaning, selector producer, and whether
 `SUMMARY_GHOST` reaches this path remain unknown. Do not route `.GTT` through
 the RF1 `.Vcr` reader based on common path strings. Exact method and file
 hashes: [`evidence/an2/gtr2_gtt_loader_edge_20261230.md`](../../evidence/an2/gtr2_gtt_loader_edge_20261230.md).
+
+### GTR2 selector-1 producer boundary (2026-12-30)
+
+On the same pinned owned PE, a fixed-target direct-call search found one
+incoming site to reader `0x0052be30`, at `0x0052f0d7`. The reader's gate
+checks the caller object field `+0x2c2474`; the call site passes its `+0x6f4`
+stream member and does not show that field being assigned. Setter
+`0x00526ff0` copies a 32-bit argument to object `+0x2c2474`. Two inspected
+calls in the routine at `0x0052e980` pass value 1 to objects loaded from its
+`+0x18` and `+0x1c` members. This proves a selector-1 write path but not
+object identity with the reader owner or connection to `SUMMARY_GHOST` /
+Time Trial. A third direct setter call at `0x005276f5` was outside the
+two-site cap and remains uninspected. No session or GTT-body meaning follows.
+See [`evidence/an2/gtr2_gtt_selector_producer_20261230.md`](../../evidence/an2/gtr2_gtt_selector_producer_20261230.md).
