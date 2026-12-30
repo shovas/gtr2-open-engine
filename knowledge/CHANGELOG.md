@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Observed the selected owned Imola replay's original gate stream seek return, backend logical positions 45→49→53, two complete four-byte reads matching decoded `IRSR`/1.05, and reader selector 0. Gate return, frame parsing and port interchange remain open. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_live_gate_readback_20261230.md`.
+
 - Traced the original replay button's probed `.Vcr` path assignment into the same manager field opened by mode-2 playback. The helper's last-list-element to selected-row meaning remains unresolved. Identified the reader's magic/version gate and preceding stream cursor reconciliation; its effective position and the first frame/index remain unproved. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md`.
 
 - Mapped a distinct original mode-2 replay load path from Game::Init through an opened replay-manager path, 1024-byte copy loop, and conditional session reader that can read two length-prefixed paths. The menu-selected path assignment and reader's early gate/position remain unresolved, so no first-frame or GTR2 reader claim follows. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md`.

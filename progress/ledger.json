@@ -293,9 +293,22 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-selector0-port-crosswalk",
+      "label": "Crosswalk original selector-0 replay gate and port reader to the first unknown header field",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-live-gate-readback", "task-gtr2-vcr-header-map"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Record addressed selector-0 condition/return contract, source-linked port mismatch, first unknown GTR2 header word and smallest safe next discriminator; or exact unresolved edge. No gate-live-return, first-frame or playback claim.",
+      "budget": "Read-only <=45 min, one original PE selector branch plus immediate caller, two existing owned headers and port reader/spec. No runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_live_gate_readback_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
+      "evidence": [],
+      "result": "Planned after live seek/read contract succeeded; later gate verdict and original header layout are still unresolved."
+    },
+    {
       "id": "task-an2-vcr-live-gate-readback",
       "label": "Capture original owned Imola replay seek and first two read returns at the selected reader gate",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-original-vcr-debugger-menu-readiness",
         "task-original-vcr-mode1-stream-contract"
@@ -308,8 +321,8 @@
         "evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md",
         "evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md"
       ],
-      "evidence": [],
-      "result": "Planned after Driving School early Escape failed to establish input delivery; live replay seek/read return is the bounded next discriminator."
+      "evidence": ["evidence/an2/gtr2_vcr_live_gate_readback_20261230.md", "../open-gtr2-evidence/an2_vcr_live_gate_readback_20261230.GQ0ljz/RUN_SHA256SUMS"],
+      "result": "One approved 88.46 s owned Imola WineDbg run hit 8/8 points: same selected/source/reader stream, seek boolean 1 at logical 45, two full reads matching decoded IRSR/1.05 and positions 49/53, selector 0. Gate return, first frame and port playback remain unknown. 76-file manifest, exact fixture/metadata/process/window/lock cleanup and separate independent postcheck verified."
     },
     {
       "id": "task-ds-player-return-reentry",
