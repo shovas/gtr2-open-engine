@@ -293,6 +293,27 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-player-return-reentry",
+      "label": "Verify player-controlled Driving School terminal return and normal Race Weekend reentry in one port process",
+      "status": "in_progress",
+      "dependencies": [
+        "task-ds-race-reentry"
+      ],
+      "capability_ids": [
+        "cap-driving-school",
+        "cap-session-types"
+      ],
+      "acceptance": "Use test-only O13 ATTEMPT follower only to reach a terminal lesson. Then require actual port UI input for Escape/Exit To Monitor, monitor LEAVE TRACK, main-menu Grand Prix and Continue; preserve terminal score and reach a driven normal Race in the same process with no stale DS HUD/cues/logs or score corruption. If a production transition fails, record the exact first failed page/input and fix only an observed engine defect before at most one repeat. No original scoring-parity claim.",
+      "budget": "One port run <=240 s and <=100 MiB evidence; one extra run and one incremental build only after an observed engine defect. Runtime lock, isolated display/prefix, check_limits and >=512 MiB free. No original launch, broad suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/ds_player_return_reentry_20261230.md and a new hashed external bundle",
+      "baseline_evidence": [
+        "evidence/an2/ds_lifecycle_race_reentry_20261228.md",
+        "knowledge/topics/gtr2-driving-school.md"
+      ],
+      "evidence": [],
+      "result": "Planned; no implementation or runtime result yet."
+    },
+    {
       "id": "task-ds-race-reentry",
       "label": "Add test-only Driving School exit/re-entry phase and verify one-process Race Weekend cleanup",
       "status": "completed",
