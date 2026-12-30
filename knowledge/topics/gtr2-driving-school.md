@@ -13,6 +13,8 @@ not claim Driving School support as a finished player mode.
 
 **Tested in the rebuilt port:** A fresh O13 attempt without the `nopad` test word reached a terminal FAIL (71.57 s versus 38.70 s). After X11 focus on the unique game window, one real Escape changed the car view to a visible `MONITOR_SCHOOL`: the selected O13 row, “Not completed”, lesson text, LEAVE TRACK, DRIVE, ATTEMPT, TRAIN and OBSERVE rendered. This validates player-controlled car→school monitor return for a failed lesson; it does not validate a saved PASS/GOLD, original scoring parity or full journey. A single immediate mouse click highlighted LEAVE TRACK but did not open `CONFIRM_EXIT`, so the first release edge remains unverified. The installed button uses `Release→Do_Page CONFIRM_EXIT` and the port samples one mouse event per frame (`game/main_menu.c:356–363,553–582`; `game/menumouse.c:18–38`); a frame-visible down/80 ms/up pulse is the next discriminator, not a demonstrated fix. Evidence: `evidence/an2/ds_input_enabled_return_20261230.md` and its 28-file private bundle.
 
+A later fresh attempt at an earlier active-lesson time did **not** reproduce card33's Escape: after focus and one short X11 key tap, two screenshots remained in the moving car. The test seed had no `nopad`; source does not show the test follower masking UI keys. No LEAVE TRACK pulse was sent. Do not infer that the monitor route regressed or that the follower caused the missed input; require a distinct input-delivery observation before another live trial. Evidence: `evidence/an2/ds_leave_release_protocol_20261230.md`.
+
 ## Source map
 
 - Original read-only corpus: `../isimotor/GTR2Steam/GameData/DrivingSchool/` (`.dst` category

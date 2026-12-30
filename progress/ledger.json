@@ -370,7 +370,7 @@
     {
       "id": "task-ds-leave-release-protocol",
       "label": "Verify player-controlled Driving School LEAVE TRACK with a frame-visible release pulse",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-ds-input-enabled-return"
       ],
@@ -387,8 +387,11 @@
         "game/menumouse.c:18",
         "scripts/am_diff.sh:1013"
       ],
-      "evidence": [],
-      "result": "Planned; prior instantaneous click did not show a release action, while source requires separate sampled press/release frames."
+      "evidence": [
+        "evidence/an2/ds_leave_release_protocol_20261230.md",
+        "../open-gtr2-evidence/an2_ds_leave_release_20261230.rkzdFw/SHA256SUMS"
+      ],
+      "result": "One input-enabled run reached active O13 car but one focused short X11 Escape before terminal left the moving car visible; no monitor or held LEAVE TRACK pulse was reached. Source does not show follower UI-key suppression and nopad was absent; delivery cause unknown. Stopped at first edge, cleanup and 28-file manifest passed. Do not repeat early Escape or instant click unchanged; player leave cleanup and GP reentry remain unverified."
     },
     {
       "id": "task-ds-race-reentry",
