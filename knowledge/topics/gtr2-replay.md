@@ -153,6 +153,8 @@ The original selector-0 f32-1.05 reader's bounded static B-region slice consumes
 
 The direct original car-entry reader asks for a packed byte, two one-byte length/string pairs, two fixed 64-byte blocks and two four-byte words: `139+L1+L2` requested bytes. Its first fixed block begins with the observed 32-byte `.CAR` basename; the 104-byte remainder after it is bounded as 32+64+8, but its meanings are not established. Imola first-to-second entry stride 157 equals `139+2+16`; Monza HOT LAP stride 160 equals `139+9+12`. The original routine does not check read counts locally. This is a static entry-envelope match, not a verified frame or safe port loader. See `evidence/an2/gtr2_vcr_entry_envelope_20261230.md`.
 
+The same original selector-0 reader then consumes one optional-item count byte; E+0 is zero in all three owned files. It reads three four-byte fields at E+1, E+5 and E+9. The first is used as a positive signed per-record loop count, but the record type is not established. Selector 0 skips the `0x00526b40` fixed-block helper previously reached through `__new.tmp`, so that helper cannot locate frames in selected owned-file playback. The first per-record helper is `0x00526730` at conditional E+13. Do not interpret E+13 as a frame start until its read contract is known. See `evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md`.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry

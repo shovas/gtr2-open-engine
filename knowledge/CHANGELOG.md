@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Located the original selector-0 replay reader's zero-item post-entry path and first per-record dispatch at E+13; it bypasses the earlier `__new.tmp` fixed-block helper. Record semantics remain unknown. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md`.
+
 - Matched the original replay entry parser's `139+L1+L2` counted-read envelope to two owned adjacent entries and bounded its 104-byte tail as 32+64+8; meanings and post-entry frames remain unknown. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_entry_envelope_20261230.md`.
 
 - Matched the original replay reader's 1.05 pre-entry read widths (1+1+4+1+4+4) to three owned 15-byte B regions and the first car-entry boundary. Scalar names and entry tail remain open. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md`.

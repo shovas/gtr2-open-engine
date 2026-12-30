@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-first-record-contract",
+      "label": "Map one original selector-0 replay record helper at owned E+13",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-postentry-reader-edge"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Addressed first-record width/shape with independently checkable next boundary in Imola and Monza HOT LAP, or exact unresolved indirect edge/mismatch; no frame label without timing semantics.",
+      "budget": "Read-only <=45 min, one record helper and <=1 immediate width/skip pivot, two owned files, first record only. No runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_first_record_contract_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
+      "evidence": [],
+      "result": "Planned after selector-0 reader placed first per-record helper at E+13; frame/index semantics still unknown."
+    },
+    {
       "id": "task-an2-vcr-postentry-reader-edge",
       "label": "Trace original 1.05 replay reader from car-entry loop to first post-entry or frame-index edge",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-entry-envelope", "task-gtr2-vcr-header-map"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Addressed post-entry read/skip order and first frame/index dispatch, or precise first indirect/unknown edge, aligned to three existing E+0..E+17 maps without asserting count meanings.",
       "budget": "Read-only <=45 min, one contiguous reader caller slice and <=1 direct helper pivot, existing three headers. Stop at first frame/index helper; no runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_entry_envelope_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
-      "evidence": [],
-      "result": "Planned after original entry width matched owned files; post-entry read order is needed before any GTR2 reader branch."
+      "evidence": ["evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md"],
+      "result": "Original selector-0 reader consumes zero optional-item byte then three four-byte fields E+1/E+5/E+9; positive first field controls per-record helper 0x526730 at E+13. Selector0 skips prior __new.tmp 0x526b40 block. Record kind/width and live gate return remain unknown. No runtime/code change."
     },
     {
       "id": "task-an2-vcr-entry-envelope",
