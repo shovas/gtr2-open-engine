@@ -181,6 +181,14 @@ to an uninspected helper, then invokes the known element reader; it does not
 decode class 6. See `evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md`
 and the cumulative binary RE topic for exact addresses.
 
+A bounded follow-up verified that helper appends a node to a linked container
+at `edi+0x75c`. A later candidate reads the same container, re-reads a record
+and its elements, and distinguishes class 1 from other classes. Its non-class-1
+path copies an `8+base-size` in-memory object through a generic helper; this
+does not decode the dominant class-6 subtype-6/7 payload or prove its runtime
+reachability. The exact next read/assembly edge is original `0x00527800`.
+See `evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md`.
+
 ## Open questions and next use
 
 The observed 1.05 selector-0 record/element shape now warrants a bounded

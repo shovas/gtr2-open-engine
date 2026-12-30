@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-element-read-assembly",
+      "label": "Resolve one original replay per-element read/assembly helper and two class-6 boundaries",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-class6-consumer-edge"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Addressed 0x527800 element read/assembly shape and two first-class-6 boundaries, or exact first unresolved virtual/indirect edge or mismatch; no pose/payload semantics inferred.",
+      "budget": "Read-only <=30 min, one helper plus <=1 immediate pivot, two first-class-6 boundaries, <=120 s corpus CPU/wall. No broad xref, payload dump, runtime, code edit, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_element_read_assembly_20261230.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md"],
+      "evidence": [],
+      "result": "Planned at immediate 0x527800 edge; stop replay tracing if it remains opaque and pivot to another engine workstream."
+    },
+    {
       "id": "task-an2-vcr-class6-consumer-edge",
       "label": "Trace one original replay class-6 playback consumer from the bounded record storage edge",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-element-class-crosswalk"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Addressed playback consumer with class-6 dispatch/read contract, or exact first storage/indirect-call edge and bounded candidate list; no payload meaning without direct evidence.",
       "budget": "Read-only <=45 min, one storage helper plus <=2 consumer functions and <=6 scoped candidate references; one owned element boundary only. No broad xref, data dump, game runtime, code edit, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md"],
-      "evidence": [],
-      "result": "Planned after class-6/subtype-6-or-7 size-16 elements dominated both owned files but the inherited port decoder ignored class 6."
+      "evidence": ["evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md"],
+      "result": "Reader +0x75c is a linked-container append. A bounded later candidate re-reads records/elements, branches class1 versus others and generically copies non-class1 objects; no class6 subtype decoder found. Direct unresolved edge 0x527800; incoming mode2 reachability remains unproved."
     },
     {
       "id": "task-an2-vcr-element-class-crosswalk",

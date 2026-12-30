@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Verified the original replay reader's `+0x75c` linked-container append and a candidate consumer that branches class 1 versus other classes and generically copies the latter. The class-6 payload reader/consumer remains unresolved at `0x00527800`; no pose meaning is claimed. See `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md`.
+
 - Counted source-backed replay control groups across two owned files: class 6/subtypes 6 and 7 dominate at 88–95% with base skip 16, while the inherited port decoder ignores them. The original reader caller's record-storage call remains an uninspected inference, so payload semantics are open. See `topics/gtr2-replay.md`, `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md`.
 
 - Added a bounded, uncalled engine replay shape probe for decoded GTR2 1.05 files; two owned files match counts/EOF and malformed/truncated synthetic inputs reject. Existing RF1 replay code is unchanged, while playable import remains open. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_structural_probe_20261230.md`.

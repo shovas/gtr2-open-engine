@@ -1122,3 +1122,29 @@ it loops on `[record+8]` and calls element read/skip helper `0x00527890` at
 E+1 field at `[edi+0x2c2420]`. This caller has no class-6 branch or payload
 read. Next bounded edge: characterize `0x004dee30` storage, then one playback
 consumer, before implementing class-6 decoding.
+
+### AN2 replay record container and class-6 candidate consumer (2026-12-30)
+
+The bounded follow-up on the same pinned PE inspected `0x004dee30–0x004defa0`
+and two consumer slices (`0x00528d00–0x00528f50`, `0x00521b90–0x00521db0`).
+At `0x004dee3e–0x004dee54`, the producer allocates a 16-byte node and passes
+the record pointer to uninspected `0x004bfad0`; `0x004dee5d–0x004dee8b`
+updates head/tail, linked-node fields and count `+0xc`. Thus `edi+0x75c` is a
+linked container, but the exact node record-pointer field awaits its constructor.
+Scoped reference candidates were `0x00528d3a`, `0x00528de5`, `0x0052a760`,
+`0x0052ba55`, `0x0052c245`, `0x0052c4a2`; only the first two and known producer
+were followed.
+
+The candidate at `0x00528de5–0x00528df0` obtains an element from the same
+`+0x75c` container through `0x004bfa20`. It loads candidate pointer `[esi+4]`
+at `0x00528e16`, calls stream method `[eax+0x34]` indirectly at `0x00528e2b`,
+calls record reader `0x00526730` at `0x00528e37`, and per-element helper
+`0x00527800` at `0x00528e60`. `0x00528e81–0x00528e8b` tests class 1; the
+non-class-1 route can call generic copy helper `0x00521b90` at `0x00528f0e`.
+That helper computes `8+((word>>8)&0x3ff)` at `0x00521b96–0x00521ba0`,
+copies through `0x0063c190` at `0x00521bac`, and copies object field `+0x34c`
+at `0x00521bb4–0x00521bba`. The generic +8 is an object-copy width, not an
+on-disk payload length. No class-6 subtype dispatch or 16-byte field meaning
+was reached; incoming mode-2 playback reachability is not proved. The direct
+unresolved edge is `0x00527800`'s read/assembly contract. Exact commands,
+negative results and limits: `evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md`.
