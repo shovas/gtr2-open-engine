@@ -863,15 +863,28 @@
     {
       "id": "task-original-vcr-named-row-play",
       "label": "Select a named original Replay Studio row and capture one Play transition",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-menu-route"],
       "capability_ids": ["cap-replay"],
       "acceptance": "One pinned original Wine launch verifies Replay page with calibrated marker, visibly selects named Imola row and records page-specific result after one PLAY, or preserves first failed guard with screenshots/input hashes; no parser inference.",
       "budget": "One original launch <=180 s, <=100 MiB external evidence, <=5 root screenshots; no retry/debugger/original-install write/port edit/build/full suite/package/VERSION/push. Preflight lock, renderer, check_limits, >=1 GiB free and pin/snapshot/restore; stop on ambiguous row/highlight/page or cleanup failure.",
       "evidence_destination": "evidence/an2/gtr2_vcr_named_row_play_20261230.md; external hashed private bundle",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_original_menu_route_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_named_row_play_20261230.md", "../open-gtr2-evidence/an2_vcr_original_menu_row_play_20261230/RUN_SHA256SUMS"],
+      "result": "Calibrated original Replay Studio run selected Imola: independent image shows yellow row and white enabled PLAY. Metric parser rejected ImageMagick decimal AE output before reviewer checkpoint or PLAY. Three images, exact input restoration and cleanup verified; no playback/parser verdict."
+    },
+    {
+      "id": "task-original-vcr-play-transition",
+      "label": "Capture one independently guarded original Replay Studio Play transition",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-named-row-play"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "One original launch confirms fresh yellow Imola selection and enabled PLAY with screenshot-bound independent review, then captures a page-specific outcome after one PLAY click, or preserves first failed guard and cleanup; no parser inference.",
+      "budget": "One launch <=180 s, <=100 MiB external evidence, <=5 screenshots and <=60 s reviewer checkpoint; no automatic retry, debugger, original-install write, port edit/build/full suite/package/VERSION/push. Preflight lock, renderer, check_limits, >=1 GiB free, exact pins/snapshots; stop on ambiguous state, timeout, mutation or cleanup failure.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_play_transition_20261230.md; external hashed private bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_named_row_play_20261230.md"],
       "evidence": [],
-      "result": "The saved original Replay page calibrates page-specific crops and the visible Imola row. Selection and PLAY remain untested; the prior crop-guard stop cannot be called a parser or playback result."
+      "result": "Saved original selected/unselected images provide a positive/negative calibration pair; Imola selection is proven, but PLAY was not clicked because the decimal AE metric stopped the previous controller."
     },
     {
       "id": "task-rf1-c-current-selector",

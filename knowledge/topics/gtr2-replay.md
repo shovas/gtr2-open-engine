@@ -125,6 +125,14 @@ The writable Imola file served only as a UI fixture and differs in hash from
 the owned original; no file-format, selection or playback behavior follows.
 See `evidence/an2/gtr2_vcr_original_menu_route_20261230.md`.
 
+A separately calibrated original menu run then clicked the visible Imola row
+at screen `(420,568)`. The saved after image shows Imola yellow while adjacent
+rows remain white, and PLAY changes from gray to white/enabled. A controller
+parser expected integer ImageMagick AE output but received a decimal, and
+stopped before reviewer approval or PLAY. This verifies named-row selection
+and PLAY enablement only; no playback or replay-reader conclusion follows.
+See `evidence/an2/gtr2_vcr_named_row_play_20261230.md`.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry
