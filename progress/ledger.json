@@ -818,7 +818,7 @@
     {
       "id": "task-original-vcr-runtime-route-preflight",
       "label": "Plan one bounded original replay selected-row and stream-cursor observation",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-selected-stream-gate"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Source-linked exact original Replay Studio selection/playback route and one-launch read-only cursor/stream observation protocol with hashes and stop guards, or exact missing route or observation prerequisite. Preflight alone does not authorize launch.",
@@ -828,8 +828,8 @@
         "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md",
         "evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md"
       ],
-      "evidence": [],
-      "result": "Selected-row semantics and effective logical cursor are still unknown; this offline preflight decides whether a bounded original observation can resolve both."
+      "evidence": ["evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md"],
+      "result": "No retained original Replay Studio selected-row/Play witness or specified backend logical-cursor readback exists; writable-copy replays differ from owned examples; check_limits quick fails with /tmp 90% used and scratch over its soft limit. This closes the exact-missing-prerequisite branch. Next safely reclaim owned scratch, then separately validate menu-only selection before a parser trace."
     },
     {
       "id": "task-rf1-c-current-selector",
