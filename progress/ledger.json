@@ -834,15 +834,31 @@
     {
       "id": "task-replay-capacity-reclaim",
       "label": "Archive two idle AA2 Wine prefixes to restore scratch headroom for replay route work",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-runtime-route-preflight"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Copy and verify all 3,634 regular files in two exact owned AA2 prefixes by path/SHA-256 before removing only those scratch originals; archived registry remains accessible, check_limits quick passes and scratch is below 32 GiB, or retain originals and report first failed guard.",
       "budget": "<=10 minutes, <=1.5 GiB home write; no game/build/conversion/full suite/push. Stop on active process, ownership/path or home-space mismatch, copy/hash mismatch, concurrent writer or unexpected mount usage.",
       "evidence_destination": "evidence/an2/replay_capacity_reclaim_20261230.md; ../open-gtr2-evidence/aa2_prefix_archive_20261230/SHA256SUMS",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md"],
+      "evidence": ["evidence/an2/replay_capacity_reclaim_20261230.md", "../open-gtr2-evidence/aa2_prefix_archive_20261230/destination.SHA256SUMS"],
+      "result": "Both exact AA2 prefixes were copied and verified: 3,634 file paths/hashes and full trees matched, 16 symlinks and registry files retained. Only the two scratch originals were removed; check_limits quick now passes at 88% /tmp use, 7.5 GiB free and 31.7 GiB project state. No game or parser claim."
+    },
+    {
+      "id": "task-original-vcr-menu-route",
+      "label": "Validate original GTR2 Replay Studio list, selected row and Play route",
+      "status": "in_progress",
+      "dependencies": ["task-replay-capacity-reclaim"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "One pinned original Wine launch reaches a visibly identified Replay Studio list from main REPLAY, selects one named row visibly and records a page-specific result after PLAY, or preserves first failed guard with screenshots/input hashes; no parser or playback inference.",
+      "budget": "One original launch <=180 s, <=100 MiB external evidence, <=5 accepted screenshots; no automatic retry, debugger, original-install write, port edit/build, full suite, package, VERSION or push. Preflight renderer, runtime lock, check_limits, >=1 GiB free, exact writable-input snapshot/restore. Stop on wrong page/row, ambiguous crop, unintended mutation or cleanup failure.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_original_menu_route_20261230.md; external hashed private bundle",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md",
+        "evidence/an2/replay_capacity_reclaim_20261230.md"
+      ],
       "evidence": [],
-      "result": "Read-only capacity audit found two idle, regenerable AA2 Wine prefixes totaling about 1.22 GiB; archiving them outside scratch should restore check_limits headroom without moving acceptance-critical am_diff evidence."
+      "result": "Installed menu identifies Replay Studio controls, but original player navigation, highlighted-row meaning and Play transition have no retained runtime witness. This menu-only route validation precedes any parser trace."
     },
     {
       "id": "task-rf1-c-current-selector",
