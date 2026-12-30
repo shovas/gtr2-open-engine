@@ -1,0 +1,42 @@
+# GTR2 Time Trial and shipped ghost files
+
+Status: original menu and offline corpus observed; port player journey missing (2026-12-30).
+Use this topic before changing Time Trial menu activation, session kind, ghost import,
+results, or career state. Full per-file hashes and method are in
+`evidence/an2/gtr2_gtt_corpus_20261230.md`.
+
+## Sources and observations
+
+- Original installed UI `../isimotor/GTR2Steam/UIData/gtr2ui.mnu:6142-6150`
+  routes `APP_BUTTON_GAMEMODESELECT_TIMETRIAL` to `SUMMARY_GHOST`.
+  The page at `:12953-13130` offers skip outlap, visible raceline,
+  persistent ghost, and Continue to `MONITORPAGE`. This describes UI intent,
+  not the actual session or ghost behavior.
+- The owned original install contains 29 `TimeTrial/**/*.GTT` files. All 29
+  are complete gzip streams. Decoded header offset 45 is `GTTF`, with f32
+  version 1.0 at 49. A u32 at 53 gives a `.TRK` basename starting at 57;
+  the next u32 and `.AIW` basename follow. Both lengths match per file,
+  across values 8..18. Largest decoded file in this corpus is 176,557 bytes.
+  See the evidence table for SHA-256, sizes and per-file lengths.
+- `game/apps_input.c`, `game/apps.c`, `game/nav.h` have no distinct Time
+  Trial selector/session route. Mission capability 10 remains partial for
+  Time Trial. Inherited rFactor session behavior does not establish GTR2
+  Time Trial semantics.
+
+## Relationship to replay
+
+The 45-byte prelude and first two length-prefixed track paths resemble the
+original `.Vcr` envelope. `.Vcr` instead has `IRSR` and version 1.05 at
+those offsets. The `GTTF` body and playback semantics are unknown. Do not
+route `.GTT` to the `.Vcr` reader based on the shared prefix. See
+`knowledge/topics/gtr2-replay.md` for the replay evidence and its distinct
+open questions.
+
+## Next discriminator
+
+Bound an original `SUMMARY_GHOST` Continue-to-session value and one `GTTF`
+loader read boundary from owned binary behavior/source, then crosswalk the
+port's session/result consumers. A navigable page alone is not a playable
+Time Trial journey. Treat any original-binary disassembly as read-only and
+record addresses, offsets, methods and conclusions cumulatively in
+`knowledge/topics/gtr2-binary-reverse.md`.

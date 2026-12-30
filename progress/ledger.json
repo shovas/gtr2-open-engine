@@ -293,9 +293,27 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-gtt-loader-edge",
+      "label": "Bound original selector-1 GTTF reader edge",
+      "status": "in_progress",
+      "dependencies": [
+        "task-an-timetrial-gtt-corpus"
+      ],
+      "capability_ids": [
+        "cap-session-types"
+      ],
+      "acceptance": "Source-backed selector-1 gate to first post-gate read/skip with two-file corroboration, or exact unknown edge; no playback/session claim.",
+      "budget": "Read-only owned PE and two GTT files; <=2 function edges, <=5 min, <=1 MiB tracked text; static only, no launch/build/engine edit.",
+      "evidence_destination": "evidence/an2/gtr2_gtt_loader_edge_20261230.md",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_gtt_corpus_20261230.md",
+        "evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md"
+      ]
+    },
+    {
       "id": "task-an-timetrial-gtt-corpus",
       "label": "Characterize shipped Time Trial ghost envelopes offline",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "capability_ids": [
         "cap-session-types"
@@ -306,7 +324,9 @@
       "baseline_evidence": [
         "docs/MISSION.md#capability-inventory-the-honest-landscape--refreshed-2026-12-28-driving-school-updated-2026-12-25",
         "knowledge/topics/gtr2-replay.md"
-      ]
+      ],
+      "evidence": ["evidence/an2/gtr2_gtt_corpus_20261230.md"],
+      "result": "All 29 shipped GTT gzip streams passed bounded decode; each has GTTF/1.0 and two track paths. Independent review rechecked hashes, sizes, headers and menu lines. No runtime or port change."
     },
     {
       "id": "task-an2-vcr-session-end-output",
