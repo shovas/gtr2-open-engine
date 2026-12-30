@@ -944,7 +944,7 @@
       "status": "in_progress",
       "dependencies": ["task-original-vcr-proxy-launch-correction"],
       "capability_ids": ["cap-replay"],
-      "acceptance": "A fresh one-launch controller reserves screenshots for a later source-backed menu window, then captures owned selected/source/destination path and reader stream mode, or preserves first later failed guard and exact restoration; no cursor/frame claim.",
+      "acceptance": "A fresh one-launch controller calibrates menu OCR on three retained positive and two splash negative images, reserves two screenshots for ~45/75 s, and captures owned selected/source/destination path and reader mode if the time reserve holds; otherwise preserves first guard and restoration. No cursor/frame claim.",
       "budget": "One WineDbg launch <=240 s, <=20 MiB trace, <=100 MiB bundle, <=5 screenshots; no automatic retry, original-install write, code edit, broad sweep, full suite, package, VERSION or push. Lock/renderer/check_limits/>=1 GiB free and exact staged-fixture restore required.",
       "evidence_destination": "evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md; new private hashed bundle",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_proxy_launch_correction_20261230.md", "evidence/an2/gtr2_vcr_play_transition_20261230.md"],
