@@ -227,3 +227,12 @@ scene motion remains unknown; displayed time alone does not identify a
 class-6 field or establish port playback. See
 `evidence/an2/gtr2_vcr_transport_timeline_20261230.md` and mission card 50
 for the bounded later-position discriminator.
+
+One original owned-Imola midpoint seek then moved the displayed time from
+`0.000` to `149.245 / 284.168` and changed over 52,000 of 110,000 pixels
+in a fixed exterior region by more than 20 RGB levels. After one transport
+click, the next full image visibly read `151.504 / 284.168`, but the same
+region changed in only 127 pixels above that threshold over about 2.3 s.
+The latter elapsed value was read visually because six OCR variants failed.
+This proves later-position scene update, not animated vehicle pose or field
+semantics. See `evidence/an2/gtr2_vcr_midpoint_seek_20261230.md`.
