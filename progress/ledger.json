@@ -731,8 +731,8 @@
         "cap-session-types"
       ],
       "acceptance": "GTR2 Grand Prix/Race Weekend chooses saved FRACE over QUICK: 0 generated/file-backed and 1 fixed dry (port Practice1 controls done). Bind the actual stock APP_SLIDER_WETNESS UI using original-watch semantics: integer 0->FRACE1/NONE, 1..10->FRACE2/Rain Amount=value/10, 11->FRACE0/CHANGEABLE while retaining Rain Amount. Verify saved-value thumb/readback, a player move through 0/middle/11, navigation persistence, and reached-session effect. Preserve RF1/champ/multi and test-only weather=4/6 paths with focused regressions; disclose any unverified original generator/physics or save-timing parity.",
-      "budget": "Core GTR2 UI binding and current-build RF1 C/D early selector checks are complete. A deterministic existing mpboxtest page log now permits one bounded cancellation reentry check: one private port UI launch <=120 s, <=100 MiB new evidence, at least 256 MiB scratch free, four accepted screenshots, no build/source edit/original game/full suite/package/VERSION/push. Stop on first input, resource, transition, crop, PLR or session ambiguity; no same-card retry. Original Rain Amount physical consumer remains unresolved.",
-      "evidence_destination": "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md; next: evidence/ao4/rainfall_cancel_reentry_20261230.md and external SHA-256 bundle",
+      "budget": "Core GTR2 UI binding and current-build RF1 C/D early selector checks are complete. The single structured cancellation attempt stopped before page exit on a 40% drag versus required 50%; no same-card retry. Reopen live cancellation only with an independently validated Rainfall target/readback method. Original Rain Amount physical consumer and full RF1 Race matrix remain unresolved. No broad suite, package, VERSION or push without authorization.",
+      "evidence_destination": "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md; evidence/ao4/rainfall_cancel_reentry_20261230.md and external SHA-256 bundle",
       "baseline_evidence": [
         "evidence/am3/weather_mode_contrast_20261229.md",
         "evidence/am3/weather_selector_link_20261229.md"
@@ -767,9 +767,27 @@
         "../open-gtr2-evidence/ao4_port_rainfall_held11_retry_20261229/SHA256SUMS",
         "../open-gtr2-evidence/ao4_port_rainfall_cancel_20261229/SHA256SUMS",
         "../open-gtr2-evidence/ao4_port_rainfall_cancel_retry_20261229/SHA256SUMS",
-        "../open-gtr2-evidence/ao4_rf1_weather_d_current_fixed_prepared_20261229/SHA256SUMS"
+        "../open-gtr2-evidence/ao4_rf1_weather_d_current_fixed_prepared_20261229/SHA256SUMS",
+        "evidence/ao4/rainfall_cancel_reentry_20261230.md",
+        "../open-gtr2-evidence/ao4_port_rainfall_cancel_structured_20261230/SHA256SUMS"
       ],
-      "result": "Stock GTR2 Grand Prix Rainfall maps 0..11 to FRACE/Rain Amount, previews without PLR write and saves on validated Continue. Held UI runs established 50%→FRACE2/Rain0.5/mode2 Race and CHANGEABLE→FRACE0/Rain1.0/mode5 Race. Initial NONE thumb shown; earlier paired Practice1 runs established FRACE0 file-backed and FRACE1 fixed dry. Generic OPTIONS and Back to MAIN MENU with 50% preview retained unchanged PLR, but reentry/cancel readback was stopped twice by OCR, so live cancellation remains unverified. RF1 A/B/C historical and current-build standalone D show expected early selector branches; D Variable off/weather=6 reached session1 mode6 with no generated file, though the controller exited 1 during post-marker private cleanup. C/D differ by executable revision; full Race matrix and original wet-physics fidelity remain unverified. Task remains in_progress for these explicit gaps."
+      "result": "Stock GTR2 Grand Prix Rainfall maps 0..11 to FRACE/Rain Amount, previews without PLR write and saves on validated Continue. Held UI runs established 50%→FRACE2/Rain0.5/mode2 Race and CHANGEABLE→FRACE0/Rain1.0/mode5 Race. Initial NONE thumb shown; earlier paired Practice1 runs established FRACE0 file-backed and FRACE1 fixed dry. Two OCR-guard stops and a later structured-log run that stopped on a 40% instead of required 50% preview leave live cancellation on reentry unverified; the later run never left Summary. RF1 current-build C/D early selector checks passed, not a full Race matrix. Original wet-physics fidelity remains unverified. Task remains in_progress for these explicit gaps."
+    },
+    {
+      "id": "task-original-vcr-normal-playback-chain",
+      "label": "Trace the original GTR2 normal replay playback stream and first record boundary",
+      "status": "in_progress",
+      "dependencies": ["task-gtr2-vcr-post-block"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "PE-backed selected-file normal-playback stream chain and a reproducible first record/index boundary in at least two owned Vcr files, or an explicit unresolved call/seek/variable-length edge with the smallest next discriminator; no port reader or playback claim.",
+      "budget": "Read-only owned PE/files/source, <=75 minutes, <=2 focused call-chain pivots plus <=1 reader continuation, two owned files and a third only for ambiguity. No game launch, reader edit, broad xref/offset sweep, heavy scratch write, full suite, package, VERSION or push. Stop on unproven selected-stream identity, conflicting boundaries, variable length or pivot exhaustion.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_post_block_20261229.md",
+        "evidence/an2/gtr2_vcr_header_map_20261229.md"
+      ],
+      "evidence": [],
+      "result": "An independent read-only review identified a candidate normal-playback path at owned PE 0x0052f140 through 0x0052be30, distinct from the parked __new.tmp helper. Exact selected-stream identity and first frame/index boundary are not yet proved."
     },
     {
       "id": "task-rf1-c-current-selector",
