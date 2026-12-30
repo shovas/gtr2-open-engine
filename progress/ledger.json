@@ -293,6 +293,22 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-gtt-corpus",
+      "label": "Characterize shipped Time Trial ghost envelopes offline",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": [
+        "cap-session-types"
+      ],
+      "acceptance": "All 29 discovered .GTT files have SHA-256, gzip/decode and bounded prefix/shape verdict; compare source-linked .Vcr assumptions and identify one next Time Trial edge.",
+      "budget": "Read-only original files; <=29 files, <=64 MiB decoded each, <=5 min, <=1 MiB tracked evidence; no runtime/build/engine edit/asset copy.",
+      "evidence_destination": "evidence/an2/gtr2_gtt_corpus_20261230.md",
+      "baseline_evidence": [
+        "docs/MISSION.md#capability-inventory-the-honest-landscape--refreshed-2026-12-28-driving-school-updated-2026-12-25",
+        "knowledge/topics/gtr2-replay.md"
+      ]
+    },
+    {
       "id": "task-an2-vcr-session-end-output",
       "label": "Observe one original GTR2 session-end replay output",
       "status": "completed",
