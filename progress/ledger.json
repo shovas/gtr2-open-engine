@@ -1004,6 +1004,19 @@
       "result": "One pinned current-build RF1 zero-AI C/D pair reached session-7 mode 6 and Race begins(type 7,0 AI) with expected Variable options and no weather file; C 28.61 s, D 20.45 s. Manifest 27/27 and exact cleanup verified. No nine-AI timing, B live file-block readback, rain physics or original parity claim."
     },
     {
+      "id": "task-ao4-stock-rainfall-none-commit",
+      "label": "Verify stock GTR2 Rainfall NONE save and fixed-dry session",
+      "status": "in_progress",
+      "dependencies": ["task-ao4-cancel-reentry-rendered", "task-ao4-rf1-cd-zero-ai-race"],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "One pinned held GTR2 Grand Prix port run from saved 50% shows settled NONE with PLR unchanged before Continue, then FRACE1/QUICK unchanged after Continue and a fixed-dry mode-0 session with no generated weather file; or exact first failed guard. Rain Amount is reported as observed, not assumed.",
+      "budget": "One <=120 s port launch, <=100 MiB private evidence, <=4 screenshots. Lock, isolated display, actual renderer, check_limits/scratch review and >=256 MiB free. No original launch, build, engine edit, full suite, package, VERSION or push; stop at mismatched pins/seed, ambiguous label, premature PLR write, wrong save/session or cleanup; no retry.",
+      "evidence_destination": "evidence/ao4/stock_rainfall_none_commit_20261230.md; new hashed external bundle",
+      "baseline_evidence": ["evidence/ao4/gtr2_stock_rainfall_binding_20261229.md", "evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md"],
+      "evidence": [],
+      "result": "Previous target-0 session overtook held slider/save snapshots; middle and endpoint-11 are controlled, leaving direct NONE UI-to-save/session evidence open."
+    },
+    {
       "id": "task-rf1-c-current-selector",
       "label": "Check RF1 Variable-on weather override selector on current executable",
       "status": "completed",
