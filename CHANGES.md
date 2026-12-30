@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-30 15:31:00 -0500
+
+- **Driving School attempts now return to the school monitor with player Escape.** A rebuilt port showed a terminal O13 result followed by the lesson list and school controls. LEAVE TRACK and later Race Weekend reentry are still under verification.
+
 ## 2026-12-29 17:33:00 -0500
 
 - **The stock GTR2 Race Weekend Rainfall slider now controls the saved weather choice.** Its NONE, percentage and CHANGEABLE positions preview the original 0..11 mapping, then save the FRACE weather selector and Rain Amount on valid Continue. Held-menu Wine checks verified 50% and CHANGEABLE selection, delayed profile writes, and reached Race sessions using modes 2 and 5. Tab/Back cancellation and original rain-intensity/physics parity still need runtime comparison (`evidence/ao4/gtr2_stock_rainfall_binding_20261229.md`).

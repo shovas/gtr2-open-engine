@@ -345,7 +345,7 @@
     {
       "id": "task-ds-input-enabled-return",
       "label": "Verify player-controlled Driving School terminal return with unsuppressed X11 input",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-ds-monitor-route-cleanup"
       ],
@@ -361,8 +361,34 @@
         "game/main.c:775",
         "game/main.c:814"
       ],
+      "evidence": [
+        "evidence/an2/ds_input_enabled_return_20261230.md",
+        "../open-gtr2-evidence/an2_ds_input_enabled_20261230.kjyhI6/SHA256SUMS"
+      ],
+      "result": "With nopad removed, focused real X11 Escape returned a terminal O13 FAIL car to visibly rendered MONITOR_SCHOOL with selected O13 and Not completed. A single immediate LEAVE TRACK click highlighted the button but did not open CONFIRM_EXIT; settled screenshot was identical, so stopped with Main Menu/leave cleanup/reentry unverified. Cleanup passed and 28-file manifest verifies."
+    },
+    {
+      "id": "task-ds-leave-release-protocol",
+      "label": "Verify player-controlled Driving School LEAVE TRACK with a frame-visible release pulse",
+      "status": "in_progress",
+      "dependencies": [
+        "task-ds-input-enabled-return"
+      ],
+      "capability_ids": [
+        "cap-driving-school",
+        "cap-session-types"
+      ],
+      "acceptance": "From an active lesson, real focused Escape reaches visible MONITOR_SCHOOL; one held 80 ms down/up pulse at LEAVE TRACK reaches visible CONFIRM_EXIT, then real held Yes reaches Main Menu. Preserve page screenshots/event times, score-file state, absence of later DS cues, renderer and cleanup. A terminal grade is not required because card33 already verified terminal -> school monitor. Record first failed edge; no GP/Race claim from menu.",
+      "budget": "One fresh port launch <=180 s and <=100 MiB bundle, same committed exe and input-enabled seed, runtime lock, isolated display/prefix, check_limits and >=512 MiB free. No code edit/build, original launch, retry, broad suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/ds_leave_release_protocol_20261230.md and fresh sealed private bundle",
+      "baseline_evidence": [
+        "evidence/an2/ds_input_enabled_return_20261230.md",
+        "game/main_menu.c:356",
+        "game/menumouse.c:18",
+        "scripts/am_diff.sh:1013"
+      ],
       "evidence": [],
-      "result": "Planned; prior Escape inputs were suppressed by log nopad, so the production return path remains untested."
+      "result": "Planned; prior instantaneous click did not show a release action, while source requires separate sampled press/release frames."
     },
     {
       "id": "task-ds-race-reentry",

@@ -1,0 +1,17 @@
+# AN2 Driving School input-enabled return, bounded port run (2026-12-30)
+
+## Scope and pins
+
+One fresh card-33 test-copy run used the committed card-32 engine fixes at `e355567` and port executable SHA-256 `5f2a80bc74fdfeb9b43495de1c703e86a717a7e9e768fee7e66f596dca3447dd`. The private runner was cloned from the consumed card-32 runner with only a fresh scratch name and `log nopad` changed to `log` in `autotest.txt`; an offline assertion compared the exact generated seed. The known menu, O13 lesson files, PLR and options seed were hash-pinned. The one-run limit was 240 seconds, with a runtime lock, owned Xvfb `:77`, `scripts/check_limits.sh`, at least 512 MiB scratch free, and a renderer/window/O13 readiness gate. Raw private bundle: `../open-gtr2-evidence/an2_ds_input_enabled_20261230.kjyhI6/` (28/28 SHA-256 manifest entries verified, 5,384,069 bytes).
+
+## Observations
+
+- Actual Vulkan rendering on the NVIDIA GeForce GTX 1060, an O13 lesson load, and a game-window tree change satisfied `ready.ok`. `log.txt:189` records `MONITORPAGE` mapped to `MONITOR_SCHOOL` at entry.
+- The test-only follower reached an O13 ATTEMPT terminal **FAIL** at `71.57 s` versus `38.70 s`, tolerance `2.00 s` (`log.txt:973`, `screens/terminal_fail.png`). The school monitor later displayed the selected O13 lesson as **Not completed**, consistent with this FAIL. A passing grade or grade persistence was not tested.
+- The unique viewable 1280×1024 `rfpc.exe` X window was `0x1200007` (`window_tree_before_escape.txt`). `events.txt` shows `windowfocus 0x1200007` followed by one real X11 `Escape`. The focused-window readback was captured in `focus_id.txt`; `screens/after_escape.png` visibly shows the Driving School `TECHNIQUE` challenges, O13 selected, `LEAVE TRACK`, `DRIVE`, `ATTEMPT`, `TRAIN`, and `OBSERVE`. **Player-controlled return from the terminal car to the school monitor is verified.**
+- A single X11 `mousemove 132 976` and `click 1` targeted visible `LEAVE TRACK`. The button highlighted red, but `screens/leave_track.png` and `screens/leave_track_settled.png` are byte-identical school-monitor images (same SHA-256 in `screens.txt`), with no confirmation box or Main Menu. The run stopped at this first ambiguous transition. No held press or retry was sent. Thus `LEAVE TRACK`, confirmation Yes, `leave_session`/`ds_stop` cleanup and normal weekend reentry remain unverified. Synthetic click duration or the menu hit path is a hypothesis, not an established cause.
+- The process group was terminated intentionally and the runner returned 143; `cleanup.txt` and `post_ps.txt` captured shutdown. Xvfb `:77`, the launched process, and the runtime lock were absent afterward. The after-run PLR differs from the seed in allowed-vehicle fields; no score-preservation conclusion follows from that difference.
+
+## Next bounded condition
+
+Keep the input-enabled seed and committed engine build. In a fresh one-run bundle, calibrate the `LEAVE TRACK` interaction offline against the menu hit region and known X11 event behavior, then require a visible `CONFIRM_EXIT` page before sending Yes. Preserve a page screenshot and event timestamps for each step. Stop at the first ambiguous page or guard failure; do not reuse this consumed bundle. A successful follow-up must show school monitor → confirmation → Main Menu and a readback that the live lesson is cleared while persisted grade state is preserved; normal weekend reentry remains a separate conditional acceptance if time permits.
