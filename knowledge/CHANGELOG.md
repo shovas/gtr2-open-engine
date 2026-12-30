@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Walked both owned replay files to their declared record/element totals and exact decoded EOF; the inherited playback scanner has a different timing-byte rule, so playable import remains open. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_declared_count_walk_20261230.md`.
+
 - Walked exactly one source-backed replay record in each of two owned files and reached plausible successor headers at the predicted offsets; an independent reviewer reproduced the arithmetic. Declared totals and playback remain unverified. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_one_record_walk_20261230.md`.
 
 - Traced the original replay element helper's control-word skip formula and mode-1 zero-delta cursor request, predicting one next-element position in each of two owned files. Whole records remain unverified. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md`.
@@ -333,6 +335,8 @@
   Config and runtime lock were restored. See `evidence/an2/ao5_windscreen_material_20261227.md`.
 
 # Knowledge Changelog
+
+- Bounded source-backed replay walks matched both owned 1.05 files' declared record and element totals and exact decoded EOF. Consumer review found that the inherited playback scanner handles element timing bytes differently; playable import remains unsupported. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_declared_count_walk_20261230.md`.
 
 ## 2026-12-27 07:09:28 -0500
 

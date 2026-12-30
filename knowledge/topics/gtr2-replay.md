@@ -1,6 +1,6 @@
 # GTR2 replay interchange and header format
 
-Status: **observed structural boundaries, incomplete format** (2026-12-29).
+Status: **two owned 1.05 files structurally walked to exact EOF; playable format incomplete** (2026-12-30).
 Use this topic when changing `.Vcr` listing, load, playback, or Replay Studio
 navigation for GTR2. The detailed three-file field table and exact offsets
 are in `evidence/an2/gtr2_vcr_header_map_20261229.md`; the bounded port run
@@ -14,8 +14,8 @@ failure is in `evidence/an2/original_vcr_interchange_20261229.md`.
   (`2e433a677ea6c4c8e151a45c988f41e18a2fa529034efcc9b5faeb71eb88e5a1`),
   and `Monza.Vcr`
   (`88f641c8314313d12d7a7c1f109f24b65c669c085fce7df3f58e3254525a910c`).
-  Files were inspected through the initial post-entry fields only; no full
-  frame decode or original playback occurred.
+  Two files were structurally walked through all declared records and elements;
+  no element payload decode or original playback occurred.
 - `game/replay_file.c`: `read_header()`, `skip_studio()`, `replay_file_info()`;
   `game/replay_playback.c`: `replay_file_open()`; `game/main.c`: `studiotest`.
 - `docs/specs/spec_replay.md` §4: inherited rFactor 1 reference, **not a GTR2
@@ -161,13 +161,13 @@ The next bounded PE check predicts that mode-1 cursor tell uses a zero-delta rel
 
 A one-record offline walk with the same source rule and exactly the declared 2/16 first-element counts reached plausible next 4+2 headers in both owned files: Imola byte 660 (f32 30.407/u16 3) and Monza HOT LAP byte 1430 (f32 20.408/u16 18). Independent review reproduced the arithmetic. This is a repeatable first-record boundary, not a full count/end check or runtime frame/playback evidence. See `evidence/an2/gtr2_vcr_one_record_walk_20261230.md`.
 
+A bounded full declared-count walk then matched **both** owned files exactly: Imola E+1 declared 1,985 records and E+5 declared 5,815 elements; walking those counts with the original element skip formula ended at decoded length 147,372. Monza HOT LAP declared 7,260/142,974 and ended at decoded length 3,116,603. Every read/skip was in bounds with finite headers; the two files completed in 0.143 s. This strongly supports E+1/E+5 as record/element totals and the structural framing for these selector-0 1.05 files, but says nothing about payload semantics, port rendering or original playback. See `evidence/an2/gtr2_vcr_declared_count_walk_20261230.md`.
+
 ## Open questions and next use
 
-Identify the remaining pre-entry fields, 104-byte entry tail, post-entry
-count-like fields and first frame record with an independent loader
-read/seek observation or a GTR2-specific format source. Validate any proposed
-length/record contract across at least two files and against file-end
-alignment. Do not add a GTR2 reader branch by guessing field lengths. After
-a verified record map, test listing and load separately from GTR2 Replay
-Studio navigation and rendered playback. Keep RF1 behavior unchanged and
-original assets out of the repository.
+The observed 1.05 selector-0 record/element shape now warrants a bounded
+structural probe. Keep it distinct from playable import: the port's scanner
+assumes a timing byte in every element, while the original helper includes
+one only for class `0x20000000` with zero subtype. Track, vehicle, player,
+upgrade and payload meanings remain insufficient for `ReplayFileInfo` and
+PLAY. Preserve RF1 behavior and keep original assets out of the repository.

@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-structural-probe",
+      "label": "Implement a bounded GTR2 replay decoded-file structural probe without enabling playback",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-declared-count-walk"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Two pinned owned 1.05 files match declared record/element counts and exact decoded EOF; malformed synthetic inputs reject; targeted build and RF1 replay regression pass. No PLAY exposure.",
+      "budget": "<=90 min implementation/review, <=5 min targeted build/regression, <=64 MiB decoded input, <=10000 records and <=200000 elements. No original runtime, broad suite, full mode, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_structural_probe_20261230.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_declared_count_walk_20261230.md"],
+      "evidence": [],
+      "result": "Planned as a reusable, side-effect-free engine primitive after full two-file shape validation and consumer audit; playable import requires additional metadata and payload evidence."
+    },
+    {
       "id": "task-an2-vcr-declared-count-walk",
       "label": "Validate two owned replay record grammars against declared totals and decoded file ends",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-one-record-walk"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Both files' declared record/element totals and exact end positions agree with a source-backed walk, or first guarded failing record/element/offset; structural evidence only.",
       "budget": "Read-only <=120 s, two owned files, <=10000 records and <=200000 elements per file, header count <=256, no payload dump. No game runtime, staging, build, code edit, blind offset scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_declared_count_walk_20261230.md; knowledge/topics/gtr2-replay.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_one_record_walk_20261230.md"],
-      "evidence": [],
-      "result": "Planned after independent first-record boundaries matched in Imola and Monza HOT LAP; verify count/end relation before reader implementation."
+      "evidence": ["evidence/an2/gtr2_vcr_declared_count_walk_20261230.md"],
+      "result": "Both pinned owned 1.05 files matched declared records/elements and exact decoded EOF: Imola 1985/5815/147372, Monza HOT LAP 7260/142974/3116603. Independent aggregate review reproduced the result; structural evidence only."
     },
     {
       "id": "task-an2-vcr-one-record-walk",
