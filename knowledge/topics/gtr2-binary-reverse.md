@@ -985,3 +985,29 @@ locate the GTR2 frame or index start. The next useful binary trace would
 have to establish the **normal direct playback** loader chain and an
 independent read/seek contract; repeating blind offset scans is ruled out.
 Exact method and limits: `evidence/an2/gtr2_vcr_post_block_20261229.md`.
+
+### AN2 normal playback Vcr branch boundary (2026-12-30)
+
+In owned GTR2 1.1000 PE32 (SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`),
+a targeted `r2` caller lookup and bounded PE disassembly found the
+`Game::Init` call to `0x0052f140` at `0x0043341e`. Its mode-2 branch logs
+“Loading VCR File for playback,” opens a pointer from `[manager+8]+0x2c24b4`
+at `0x0052f1c8`, obtains a second path via `0x00529210`, and opens a second
+stream at `0x0052f269`. The `0x0052f27d–0x0052f2c1` loop copies returned
+chunks of at most `0x400` bytes into that stream; `0x0052f2df` passes its
+path to `0x0052f130`/`0x0052eef0`. The first path's UI-selected origin and
+stream-layer decompression semantics are unproved.
+
+The zero-argument branch from `0x0052eef0` can reach reader `0x0052be30`
+at `0x0052f0d7` after a virtual stream call; the other branch makes an
+unresolved virtual `+8` call at `0x0052efdd–0x0052efe0`. The reader calls
+`0x00527000` and can return before any visible string read. If it passes,
+virtual slot `+0x1c` reads two four-byte lengths and strings at
+`0x0052be77–0x0052be98` and `0x0052bf2e–0x0052bf4f`. Assuming the gate
+leaves the cursor at decompressed offset 53, these align with `.TRK`/`.AIW`
+strings in both owned Imola and Monza HOT LAP files. That is a conditional
+file cross-check, not a first-frame or selected-stream proof. Stop at the
+path-assignment and early gate/position edges; do not reuse the negative
+`__new.tmp`/RF1-shape offset scans as a reader map. Exact bounded methods,
+raw disassembly destination and limits: `evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md`.

@@ -81,6 +81,19 @@ an independent normal-playback loader or format source supplies an index and
 frame contract. The direct `.Vcr` playback role of this helper remains
 unproven.
 
+A distinct mode-2 path from original `Game::Init` reaches replay load
+routine `0x0052f140`. It opens a replay-manager path, copies chunks of up
+to 1024 bytes to a second stream, then calls a session loader on that
+destination path. A zero-argument branch can reach reader `0x0052be30`,
+which conditionally reads two length-prefixed strings matching the two
+owned files **if** its earlier gate leaves the stream at offset 53. Neither
+the menu-selected filename assignment nor that gate's seek/return contract
+is verified, so a first frame/index boundary remains unknown. The other
+session-loader branch calls an unidentified virtual slot. Follow these
+specific identity/gate edges before another reader scan or code change.
+Exact VAs and limits: `evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md`
+and [gtr2-binary-reverse.md](gtr2-binary-reverse.md) §“AN2 normal playback Vcr branch boundary”.
+
 The bounded Imola port run reached the menu and listed one file, then logged
 `Not a replay file of this version` and `replaytest: file not loaded`. This
 message reflects structural rejection, not an observed version mismatch.

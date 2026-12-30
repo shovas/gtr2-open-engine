@@ -776,7 +776,7 @@
     {
       "id": "task-original-vcr-normal-playback-chain",
       "label": "Trace the original GTR2 normal replay playback stream and first record boundary",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-gtr2-vcr-post-block"],
       "capability_ids": ["cap-replay"],
       "acceptance": "PE-backed selected-file normal-playback stream chain and a reproducible first record/index boundary in at least two owned Vcr files, or an explicit unresolved call/seek/variable-length edge with the smallest next discriminator; no port reader or playback claim.",
@@ -786,8 +786,29 @@
         "evidence/an2/gtr2_vcr_post_block_20261229.md",
         "evidence/an2/gtr2_vcr_header_map_20261229.md"
       ],
+      "evidence": [
+        "evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md",
+        "knowledge/topics/gtr2-binary-reverse.md",
+        "knowledge/topics/gtr2-replay.md",
+        "../open-gtr2-evidence/an2_vcr_normal_playback_chain_20261230/SHA256SUMS"
+      ],
+      "result": "Owned PE shows a mode-2 playback branch opening a replay-manager path, copying to a second stream and conditionally reaching a two-string reader. Selected UI filename assignment and early gate/stream position remain unresolved; two owned files align their TRK/AIW lengths only if cursor begins at 53. This meets the card's unresolved-edge branch, not first-frame or reader support."
+    },
+    {
+      "id": "task-original-vcr-selected-stream-gate",
+      "label": "Trace selected replay path assignment and reader stream-position gate",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-normal-playback-chain"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "PE-addressed selected-file assignment to playback manager path and early reader gate/seek contract predicting first two length reads in two owned replays, or first indirect/ambiguous edge plus a specific resolving observation; no frame/index or reader-support claim.",
+      "budget": "<=45 minutes, two targeted owned-PE disassembly/caller pivots and two owned replay files; no game launch, port edit, broad xref or blind scan, large scratch write, full suite, package, VERSION or push. Stop on missing assignment, inconsistent stream identity, unbounded call graph or pivot exhaustion.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md",
+        "evidence/an2/gtr2_vcr_header_map_20261229.md"
+      ],
       "evidence": [],
-      "result": "An independent read-only review identified a candidate normal-playback path at owned PE 0x0052f140 through 0x0052be30, distinct from the parked __new.tmp helper. Exact selected-stream identity and first frame/index boundary are not yet proved."
+      "result": "Normal playback copy and conditional two-string reader are mapped, but selected replay path provenance and early gate/stream position are not yet proven."
     },
     {
       "id": "task-rf1-c-current-selector",

@@ -1,3 +1,7 @@
+## 2026-12-30
+
+- Mapped a distinct original mode-2 replay load path from Game::Init through an opened replay-manager path, 1024-byte copy loop, and conditional session reader that can read two length-prefixed paths. The menu-selected path assignment and reader's early gate/position remain unresolved, so no first-frame or GTR2 reader claim follows. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md`.
+
 ## 2026-12-29
 
 - Rechecked RF1 Variable-on `weather=4` override on the current staged executable: session 1 selected effective mode 6 without a generated file. The narrow selector check does not establish Race completion or original rain-physics parity. See `../evidence/ao4/rf1_c_current_selector_20261229.md`.
