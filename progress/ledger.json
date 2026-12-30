@@ -876,15 +876,28 @@
     {
       "id": "task-original-vcr-play-transition",
       "label": "Capture one independently guarded original Replay Studio Play transition",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-named-row-play"],
       "capability_ids": ["cap-replay"],
       "acceptance": "One original launch confirms fresh yellow Imola selection and enabled PLAY with screenshot-bound independent review, then captures a page-specific outcome after one PLAY click, or preserves first failed guard and cleanup; no parser inference.",
       "budget": "One launch <=180 s, <=100 MiB external evidence, <=5 screenshots and <=60 s reviewer checkpoint; no automatic retry, debugger, original-install write, port edit/build/full suite/package/VERSION/push. Preflight lock, renderer, check_limits, >=1 GiB free, exact pins/snapshots; stop on ambiguous state, timeout, mutation or cleanup failure.",
       "evidence_destination": "evidence/an2/gtr2_vcr_play_transition_20261230.md; external hashed private bundle",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_named_row_play_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_play_transition_20261230.md", "../open-gtr2-evidence/an2_vcr_play_transition_20261230/RUN_SHA256SUMS"],
+      "result": "After independent screenshot-bound approval, one original PLAY click reached a cockpit/track replay view with transport controls and TIME 0.000 / 866.488. Controller rc 1 was a FULL SCREEN OCR false negative; both images stayed at time zero. Exact restoration/cleanup verified; no owned-file parser or frame claim."
+    },
+    {
+      "id": "task-original-vcr-cursor-preflight",
+      "label": "Bound an owned replay stream path and logical cursor observation",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-play-transition"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Source-linked, independently reviewable one-launch debugger protocol identifies selected owned replay path and logical cursor before/after the 0x00527000 gate, or records exact unresolved readback edge; no launch in preflight.",
+      "budget": "<=45 minutes read-only local review and <=3 targeted pivots; no original/port launch, owned-file staging, build, broad disassembly, full suite, package, VERSION or push. Stop if logical cursor cannot be read without guessing.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_cursor_preflight_20261230.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_play_transition_20261230.md", "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md"],
       "evidence": [],
-      "result": "Saved original selected/unselected images provide a positive/negative calibration pair; Imola selection is proven, but PLAY was not clicked because the decimal AE metric stopped the previous controller."
+      "result": "Original menu selection and PLAY route are observed. A parser trace still needs exact owned-file staging and backend logical-cursor readback; the static time-zero UI fixture is insufficient."
     },
     {
       "id": "task-rf1-c-current-selector",

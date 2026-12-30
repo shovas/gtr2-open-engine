@@ -133,6 +133,14 @@ stopped before reviewer approval or PLAY. This verifies named-row selection
 and PLAY enablement only; no playback or replay-reader conclusion follows.
 See `evidence/an2/gtr2_vcr_named_row_play_20261230.md`.
 
+A third guarded original menu run used a fresh screenshot-bound review and
+clicked the enabled PLAY control. Two saved images show a cockpit/track replay
+view with transport controls and `TIME: 0.000 / 866.488`; both remained at
+time zero. The controller returned failure because OCR missed the visibly
+present FULL SCREEN label. This confirms the UI transition for the writable
+Imola fixture, not advancement, owned-file interchange or the reader/cursor
+contract. See `evidence/an2/gtr2_vcr_play_transition_20261230.md`.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry
