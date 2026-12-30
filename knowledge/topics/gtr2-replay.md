@@ -201,9 +201,19 @@ meaning or a playable decoder. See
 
 ## Open questions and next use
 
-The observed 1.05 selector-0 record/element shape now warrants a bounded
-structural probe. Keep it distinct from playable import: the port's scanner
+The observed 1.05 selector-0 record/element shape has a bounded structural
+probe. Keep it distinct from playable import: the port's scanner
 assumes a timing byte in every element, while the original helper includes
 one only for class `0x20000000` with zero subtype. Track, vehicle, player,
 upgrade and payload meanings remain insufficient for `ReplayFileInfo` and
 PLAY. Preserve RF1 behavior and keep original assets out of the repository.
+
+A single original Wine run with the exact owned Imola replay staged in the
+writable test copy reached the Replay Studio cockpit view after a verified
+named-row selection and list PLAY click. The fresh image visibly read
+`TIME: 0.000 / 284.168` and showed a transport Play triangle. The crop OCR
+misread the duration and stopped before transport was clicked, so original
+time advancement and vehicle motion remain unknown. The earlier `866.488`
+duration belonged to a different writable fixture. See
+`evidence/an2/gtr2_vcr_owned_play_advance_20261230.md`; card 49 in the
+mission specifies the next bounded transport discriminator.
