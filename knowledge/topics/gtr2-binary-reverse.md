@@ -1011,3 +1011,31 @@ file cross-check, not a first-frame or selected-stream proof. Stop at the
 path-assignment and early gate/position edges; do not reuse the negative
 `__new.tmp`/RF1-shape offset scans as a reader map. Exact bounded methods,
 raw disassembly destination and limits: `evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md`.
+
+### AN2 selected replay path and gate (2026-12-30)
+
+The original replay-button success path at `0x004a5300–0x004a53e3`
+obtains a nonempty last-list-element string through `0x004d4b00`, formats/probes a `.Vcr` path,
+then passes that same path buffer to `0x005273d0` at `0x004a53ad` and sets
+manager `0x00b697cc` mode to `2`. The setter loads `[manager+8]`, adds
+`0x2c24b4`, and tail-jumps to `0x006259d0`, which copies the path into an
+allocated string field. The mode-2 load routine reads this same field at
+`0x0052f198–0x0052f1a1`. This is an exact PE-backed button-success-path
+assignment. The local `0x004d4b00` decompilation calls a last-list-element
+helper; whether this is the player-selected row is unresolved. Live
+selection of either owned file was not observed.
+
+Reader gate `0x00527000` first calls stream virtual slot `+0x2c`, then
+reads four-byte magic and version fields through slot `+0x1c`. For its
+non-mode-1 branch it accepts `IRSR` and one of f32 `1.02`, `1.03`, `1.04`,
+`1.05`; failure returns zero and causes `0x0052be30` to return before its
+first string. The identified stream vtable `0x006ae434` maps `+0x2c` to
+`0x00623a40`, which reconciles a stored desired cursor `[stream+0x54]`
+with its backend or an in-memory cursor. The desired cursor value, its
+effective position after the call, and the opening stream's logical layout
+were not observed. Thus the owned-file `IRSR` at decompressed offset `45`,
+f32 `1.05` at `49`, and two strings from `53` remain a conditional
+alignment, not a proved seek or first-frame boundary. A narrowly observed
+logical cursor before/after the `+0x2c` call on the zero-argument playback
+branch is the next discriminator. Two-pivot evidence and limits:
+`evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md`.

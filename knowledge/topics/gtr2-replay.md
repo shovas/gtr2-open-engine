@@ -94,6 +94,21 @@ specific identity/gate edges before another reader scan or code change.
 Exact VAs and limits: `evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md`
 and [gtr2-binary-reverse.md](gtr2-binary-reverse.md) §“AN2 normal playback Vcr branch boundary”.
 
+A two-pivot continuation established the replay-button success path's
+assignment: its probed `.Vcr` path is copied through `0x005273d0` into the
+same `[manager+8]+0x2c24b4` field opened by mode-2 playback. The reader's
+`0x00527000` gate checks magic/version (`IRSR` plus one of 1.02–1.05 on
+the non-mode-1 branch) before any length-prefixed string. Its preceding
+stream `+0x2c` call reconciles a stored cursor whose value is not known.
+The button's `0x004d4b00` helper obtains the last list element; whether
+that means the player-selected row is not yet established. Consequently,
+the owned-file offset-45/49/53 match remains conditional; there is still
+no identified frame/index boundary or basis for a GTR2
+reader implementation. The smallest next observation is the logical
+cursor before/after the `+0x2c` call, the destination stream identity and
+the selected UI row on the zero-argument playback branch. See
+`evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md`.
+
 The bounded Imola port run reached the menu and listed one file, then logged
 `Not a replay file of this version` and `replaytest: file not loaded`. This
 message reflects structural rejection, not an observed version mismatch.
