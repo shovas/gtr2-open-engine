@@ -34,11 +34,11 @@ open questions.
 
 The bounded owned-PE selector-1 check now establishes that `0x00527051–0x0052705d` compares `GTTF`/1.0, and caller `0x0052be49` requests two path strings then one byte. Two owned files place that byte at decoded offsets 91 and 77. The selector producer and byte semantics remain unknown (`evidence/an2/gtr2_gtt_loader_edge_20261230.md`; cumulative addresses in `knowledge/topics/gtr2-binary-reverse.md`).
 
+A further bounded static trace found a setter at original PE `0x00526ff0` and two writes of selector 1 from `0x0052e980` through member pointers `+0x18/+0x1c`. One direct incoming reader call at `0x0052f0d7` uses its owner's `+0x6f4` stream. Object aliasing and the visible UI route remain unproved; a third setter caller was not followed (`evidence/an2/gtr2_gtt_selector_producer_20261230.md`).
+
 ## Next discriminator
 
-Bound an original `SUMMARY_GHOST` Continue-to-session value and one `GTTF`
-loader read boundary from owned binary behavior/source, then crosswalk the
-port's session/result consumers. A navigable page alone is not a playable
+First establish the original `SUMMARY_GHOST` to selector-1 reader object identity, then the following `GTTF` body/ghost lifecycle contract; crosswalk the port's session/result consumers only after those links are evidenced. A navigable page alone is not a playable
 Time Trial journey. Treat any original-binary disassembly as read-only and
 record addresses, offsets, methods and conclusions cumulatively in
 `knowledge/topics/gtr2-binary-reverse.md`.

@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Located two original selector-1 writes and one direct reader call, but the initialized objects were not proven identical to the reader owner or linked to SUMMARY_GHOST. This is the precise Time Trial route boundary. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_gtt_selector_producer_20261230.md`.
+
 - Bounded the original `GTTF`/1.0 selector-1 gate and first two path reads plus following byte, corroborated at offsets 91 and 77 in two owned ghost files. The selector producer and playback remain open. See `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_gtt_loader_edge_20261230.md`.
 
 - Audited all 29 shipped GTR2 Time Trial ghosts offline: valid gzip, `GTTF`/1.0 and two track paths, distinct from `.Vcr` `IRSR`/1.05. The original menu exposes `SUMMARY_GHOST`; session/ghost behavior and port support remain open. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_gtt_corpus_20261230.md`.

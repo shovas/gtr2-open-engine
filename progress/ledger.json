@@ -295,7 +295,7 @@
     {
       "id": "task-an-timetrial-selector-producer",
       "label": "Bound original GTTF selector producer",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-an-timetrial-gtt-loader-edge"
       ],
@@ -307,7 +307,9 @@
       "evidence_destination": "evidence/an2/gtr2_gtt_selector_producer_20261230.md",
       "baseline_evidence": [
         "evidence/an2/gtr2_gtt_loader_edge_20261230.md"
-      ]
+      ],
+      "evidence": ["evidence/an2/gtr2_gtt_selector_producer_20261230.md"],
+      "result": "Two bounded setter calls write selector 1 through member pointers +0x18/+0x1c; one direct reader call uses owner +0x6f4. Alias to reader owner and SUMMARY_GHOST route remain unproved; third setter site uninspected under budget."
     },
     {
       "id": "task-an-timetrial-gtt-loader-edge",
@@ -1830,8 +1832,12 @@
       "status": "blocked",
       "evidence": [
         "docs/MISSION.md#rolling-worker-queue-menu-blocker-assistance",
-        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md"
-      ]
+        "evidence/an2/blocker_report_20261228_no_runnable_worker_task.md",
+        "evidence/an2/gtr2_gtt_corpus_20261230.md",
+        "evidence/an2/gtr2_gtt_loader_edge_20261230.md",
+        "evidence/an2/gtr2_gtt_selector_producer_20261230.md"
+      ],
+      "blocker": "No evidenced original SUMMARY_GHOST to selector-1 reader object identity or GTTF body/ghost lifecycle contract. Reconsider on a targeted alias/caller trace or independently observed original Time Trial route."
     },
     {
       "id": "task-unresolved-ao5",
