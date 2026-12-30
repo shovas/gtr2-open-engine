@@ -496,6 +496,23 @@
       "result": "The owned PE proves separate internal-selector-0 generation/write (Game::Init -> 0x005a5990 -> 0x005a52d0 / 0x005a22a0) and session restart load (Game::Restart -> 0x005a7a30 -> 0x005a21f0) paths. The loader analysis identifies the Weather block and AmbientTemp/TrackTemp series. It does not map the internal selector to FRACE Weather=0 or establish run-specific file reads. Run217 seed-read attribution was downgraded; run435 rewrite is scoped to that run. Exact remaining discriminator is one path-filtered session I/O trace."
     },
     {
+      "id": "task-am2-shift-transient",
+      "label": "Recheck matched SafetyCar 1-to-2 shift transient from retained high-rate telemetry",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": ["cap-physics", "cap-telemetry"],
+      "acceptance": "Five-run hashed same-car/input table for original runs 452/454 and port runs 447/448/449: deterministic duplicate-time handling, first 1->0->2 entry/exit time/speed, 80->100 interval, local acceleration and sample-resolution uncertainty; verdict on historical plateau claim and source-backed next code card only if mismatch persists.",
+      "budget": "<=60 minutes offline; five retained runs, <=2 targeted source pivots after a measured mismatch. No game launch, build or code edit. Stop at mismatched car/setup/input identity, ambiguous duplicates or inadequate samples; preserve exact missing discriminator.",
+      "evidence_destination": "evidence/am_diff/am2_shift_transient_20261229.md",
+      "baseline_evidence": [
+        "evidence/am_diff/REPORT.md",
+        "knowledge/topics/gtr2-shared-telemetry.md",
+        "evidence/am_brake/am2_endpoint_tail_audit_20261229.md"
+      ],
+      "evidence": [],
+      "result": "Newer retained same-car original/port captures offer ~0.05 s samples absent from the historical 0.5 s visual comparison; setup/input comparability and shift duration are not yet adjudicated."
+    },
+    {
       "id": "task-am2-endpoint-tail-audit",
       "label": "Resolve the AM2 telemetry tail and endpoint treatment offline",
       "status": "completed",
