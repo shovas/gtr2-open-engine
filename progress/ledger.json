@@ -887,8 +887,8 @@
       "status": "in_progress",
       "dependencies": ["task-ao5-pit-hud-exit-route"],
       "capability_ids": ["cap-hud"],
-      "acceptance": "Source-backed post-service motion reaches XPITOUT with service->leaving->none log, retained fuel/tyre service and state-matched image showing PITMENU absent at none; or exact unsafe/unresolved control edge before code/run. No original visual parity claim.",
-      "budget": "Compare bounded brake release/low throttle against AI handover first; opt-in test-only game/main_autotest* and required logging only, <=1 focused build and one <=240s private Wine run after fresh lock/renderer/scratch guards. This turn's direct-Race run budget is exhausted. No production HUD edit, broad suite, original run, package, VERSION or push.",
+      "acceptance": "Opt-in post-service AI motion produces a logged TRIGGER_PITOUT with prior in_pits=1, then service->leaving->none, retained fuel/tyre service and state-matched image showing PITMENU absent at none; a branch-loss forced NONE alone fails. Or record the exact unsafe/unresolved control edge before code/run. No original visual parity claim.",
+      "budget": "Source-backed AI handover preferred over uncharted manual steering; opt-in test-only game/main_autotest* and minimal pit trigger logging only, <=1 focused build and one <=240s private Wine run after fresh lock/renderer/scratch guards and soft-limit review. No production HUD edit, broad suite, original run, package, VERSION or push.",
       "evidence_destination": "evidence/ao5/pit_hud_exit_control.md",
       "baseline_evidence": [
         "evidence/ao5/pit_hud_exit_route.md",
@@ -896,7 +896,7 @@
         "evidence/journey/t19_preregister.md"
       ],
       "evidence": [],
-      "result": "Next eligible HUD slice after completed port state3/4 coverage; normal XPITOUT exit still unverified in the direct stationary test."
+      "result": "Next eligible HUD slice after completed port state3/4 coverage. Source supports outbound AI reset after state4, but post-service motion and actual XPITOUT trigger remain unverified; waypoint branch loss can also clear state to NONE."
     },
     {
       "id": "task-gtr2-vcr-header-map",
