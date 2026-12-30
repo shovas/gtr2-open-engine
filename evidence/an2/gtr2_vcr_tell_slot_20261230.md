@@ -1,0 +1,7 @@
+# Replay stream vtable +0x28 is not a cursor tell (2026-12-30)
+
+Read-only check of the pinned owned `GTR2.exe` (SHA-256 `0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`). No game or debugger launched, and no file was staged. The candidate vtable at `0x006ae434` has `+0x28` entry `0x00623990`.
+
+The method at `0x00623990–0x006239f0` takes caller pointer `[ebp+8]` and branches on stream mode `[ecx+0x14]`. Mode 0 passes the pointer and backend `[ecx+4]` to `0x006422e9`; other non-5 modes pass them to `0x005ca9a0`; mode 5 measures the pointer's null-terminated string and calls `0x006233e0`. The permitted immediate backend pivot at `0x005ca9a0–0x005ca9b8` also measures a null-terminated string before `0x005ca880`. Modes 0/other compare backend return to `-1` and return only `setne al`; mode 5 returns `al=1`. The slot therefore provides a success flag for a string operation, with no byte-position units or logical cursor result. Backend mutation details were outside this bounded check.
+
+This rejects `+0x28` as the missing nonmutating tell. The adjacent `+0x2c → 0x00623a40` still reconciles desired position `[stream+0x54]`, and `+0x1c → 0x006237d0` delegates reads by mode. Do not use the desired field or this boolean slot to claim the owned replay begins at decompressed offset 45 or reaches its first string at 53. A path/mode-only runtime observation could identify which backend branch to study next, but it must be planned as a separate partial trace with no cursor claim.

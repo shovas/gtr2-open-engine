@@ -902,15 +902,28 @@
     {
       "id": "task-original-vcr-tell-slot",
       "label": "Check one replay stream vtable slot for nonmutating logical-position readback",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-cursor-preflight"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Pinned-PE-backed +0x28 slot contract establishes nonmutating effective logical/decompressed position and failure semantics sufficient for a one-run cursor trace, or records exact unresolved/rejected edge.",
       "budget": "<=25 minutes, one vtable slot and <=1 immediate backend pivot; read-only PE/source, no game/debugger launch, staging, code edit, broad sweep, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_tell_slot_20261230.md; knowledge/topics/gtr2-binary-reverse.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_cursor_preflight_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_tell_slot_20261230.md", "knowledge/topics/gtr2-binary-reverse.md"],
+      "result": "Pinned PE shows +0x28 takes a string and returns a success boolean, not a byte position. One immediate backend pivot confirms string handling; no launch/staging. Reject this slot as tell."
+    },
+    {
+      "id": "task-original-vcr-owned-path-mode",
+      "label": "Trace one owned Imola replay source/destination path and stream mode",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-tell-slot"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "One hash-pinned owned Imola selection links UI row to opened source, copied destination and reader stream mode, or preserves exact first failed edge; no logical-cursor or frame claim.",
+      "budget": "One original WineDbg launch <=240 s, <=20 MiB trace, <=100 MiB total evidence, <=5 screenshots; no retry, code edit, original-install write, broad debugger sweep, full suite, package, VERSION or push. Lock/renderer/check_limits/>=1 GiB free and exact staged-fixture restore required.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_owned_path_mode_20261230.md; external hashed private bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_cursor_preflight_20261230.md", "evidence/an2/gtr2_vcr_tell_slot_20261230.md"],
       "evidence": [],
-      "result": "Candidate vtable +0x28 maps to 0x00623990; its mutation, unit and backend semantics must be established before any logical-cursor runtime claim."
+      "result": "Replay UI route is verified and +0x28 tell hypothesis rejected. One partial owned-file path/mode trace can narrow a future effective-cursor readback to its actual backend."
     },
     {
       "id": "task-rf1-c-current-selector",

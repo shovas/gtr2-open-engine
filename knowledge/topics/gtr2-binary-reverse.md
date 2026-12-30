@@ -1039,3 +1039,13 @@ alignment, not a proved seek or first-frame boundary. A narrowly observed
 logical cursor before/after the `+0x2c` call on the zero-argument playback
 branch is the next discriminator. Two-pivot evidence and limits:
 `evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md`.
+
+The follow-up bounded PE check rejected vtable `0x006ae434` slot `+0x28`
+(`0x00623990`) as a cursor tell. At `0x00623990–0x006239f0`, it takes a
+caller-supplied pointer, branches on `[stream+0x14]`, delegates to
+`0x006422e9`/`0x005ca9a0` or a mode-5 string path, and returns a success
+boolean rather than a position. The one immediate backend pivot
+`0x005ca9a0–0x005ca9b8` measures a null-terminated string before calling
+`0x005ca880`. Backend mutation remains unexamined. No logical cursor units
+or effective pre/post `+0x2c` position follow from this slot; see
+`evidence/an2/gtr2_vcr_tell_slot_20261230.md`.
