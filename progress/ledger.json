@@ -993,15 +993,15 @@
     {
       "id": "task-ao4-rf1-cd-zero-ai-race",
       "label": "Check current-build RF1 C/D weather selectors at zero-AI Race start",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ao4-cancel-reentry-rendered", "task-rf1-c-current-selector"],
       "capability_ids": ["cap-weather"],
       "acceptance": "On one pinned current executable, serial zero-AI RF1 C(weather=4, Variable on) and D(weather=6, Variable off) each log Variable option, session-7 mode 6, Race begins(type 7, 0 AI) and no generated weather file; or first exact failed case/marker. No nine-AI, physics or original parity claim.",
       "budget": "At most two serial RF1 launches <=120 s each, <=220 MiB new evidence, >=512 MiB scratch free; lock, isolated display/prefix, actual renderer, check_limits and cleanup. Stop on C failure, changed pins, unexpected file or missing Race marker; no retry, original launch, engine edit, broad suite, package, VERSION or push.",
       "evidence_destination": "evidence/ao4/rf1_cd_zero_ai_race_20261230.md; new hashed external bundle",
       "baseline_evidence": ["evidence/ao4/rf1_weather_regression_20261229.md", "evidence/ao4/rf1_c_current_selector_20261229.md"],
-      "evidence": [],
-      "result": "Current-build C/D early selectors passed separately; Race-specific matched pair remains unverified. Zero AI is a distinct bounded route after older nine-AI C timed out before Race."
+      "evidence": ["evidence/ao4/rf1_cd_zero_ai_race_20261230.md", "../open-gtr2-evidence/ao4_rf1_cd_zero_ai_race_20261230.zHmAs3/RUN_SHA256SUMS"],
+      "result": "One pinned current-build RF1 zero-AI C/D pair reached session-7 mode 6 and Race begins(type 7,0 AI) with expected Variable options and no weather file; C 28.61 s, D 20.45 s. Manifest 27/27 and exact cleanup verified. No nine-AI timing, B live file-block readback, rain physics or original parity claim."
     },
     {
       "id": "task-rf1-c-current-selector",
