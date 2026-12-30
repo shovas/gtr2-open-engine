@@ -109,6 +109,7 @@ static void autotest_read_session_words(const char *text) {
    seasontest, the AI's wear, pits, hits and parts. */
 static void autotest_read_pit_crew_ai_words(const char *text) {
     g_auto.pittest = strstr(text, "pittest") != 0;
+    g_auto.pitexit = g_auto.pittest && strstr(text, "pitexit") != 0;
     g_auto.tyrelist = strstr(text, "tyrelist") != 0;
     g_auto.pitcall = strstr(text, "pitstopgo") ? 2 : strstr(text, "pitcall") != 0;
     /* "crewmirror": the port's animated crew mirrored whatever the garage's side (crew.h, a test of the mirrored

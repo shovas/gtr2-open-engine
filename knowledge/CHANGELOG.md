@@ -1,5 +1,7 @@
 ## 2026-12-29
 
+- Verified the opt-in port pit-exit control reaches actual XPITOUT with prior in-pits/state4 and then NONE, while fuel/tyre service remains present. Distinguish this trigger from the alternate branch-loss reset. The none capture timed out and is truncated, so visual dismissal remains unverified. See `../evidence/ao5/pit_hud_exit_control.md`.
+
 - Verified port-only native PITMENU visibility in a direct player Race pit test at service and leaving using log-triggered screenshots; the direct test remained leaving through its cap, so overlay exit and original parity are open. Source review found that the test holds brake while the normal state clears at XPITOUT; no post-service motion route was proven. See `../evidence/ao5/pit_hud_direct_race_20261229.md` and `../evidence/ao5/pit_hud_exit_route.md`.
 
 - Audited the shipped shared map and retained original Wet/Dry runs for a numeric rain readback. No validated scalar exists in the bounded set; all four `surf_*` fields were zero across every row of runs 419–422. Preserved the physical-consumer gap instead of treating an internal curve as gameplay parity. See `../evidence/ao4/rain_numeric_readback_audit_20261229.md`.

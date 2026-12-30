@@ -223,3 +223,13 @@ not prove the brake was the only cause of the missed exit. A new opt-in
 test-only post-service motion route is queued for the next focused build/run
 budget; it must reach XPITOUT and show the overlay gone without forcing the
 pit state. See [`evidence/ao5/pit_hud_exit_route.md`](../evidence/ao5/pit_hud_exit_route.md).
+
+The opt-in `pitexit` AI handover was built and exercised once on the direct
+Imola/Porsche Race. It retained fuel/tyre service and logged actual XPITOUT
+with prior `in_pits=1` and LEAVING, then `none`; the waypoint branch-loss
+fallback was not logged. The service/leaving images still show PITMENU. The
+none `import` capture timed out after 3 s and left a truncated PNG without an
+event record, so visual dismissal remains unverified. The next bounded phase
+keeps the same executable/input/profile, checks a faster FFmpeg one-frame
+capture offline, then permits one distinct guarded run solely to obtain the
+state-matched none image. See [`evidence/ao5/pit_hud_exit_control.md`](../evidence/ao5/pit_hud_exit_control.md).

@@ -441,6 +441,9 @@ static void autotest_tyrelist(void) {
 static void autotest_pit(void) {
     uint64_t now = thread_now_us();
     char line[400];
+    static int exit_step;
+    static int exit_press_frames;
+    static uint64_t exit_request_t0;
     if (!g_auto.on || !g_auto.pittest || g_auto.stage != 2 || !race_active() || !race_green()) return;
     static const float wear[4] = {0.9f, 0.75f, 0.6f, 0.45f};
     if (!g_auto.pit_t0) g_auto.pit_t0 = now;
@@ -469,7 +472,63 @@ static void autotest_pit(void) {
             if (--hold == 0) log_line("pittest: the toggle released (12 frames held)");
         }
     }
-    if (g_auto.pittest >= 1 && g_auto.pittest < 122) controls_test_hold(CTL_BRAKE, 1.0f);
+    if (g_auto.pittest == 1) { exit_step = 0; exit_press_frames = 0; exit_request_t0 = 0; }
+    if (g_auto.pitexit && g_auto.pittest >= 2 && g_auto.pittest < 122) {
+        RacePitProbe pit;
+        int have_pit = race_test_pit_probe(&pit);
+        /* The prior pittest handover may have left its test toggle held. Release it
+           before a bounded request for the outbound AI. */
+        if (exit_step == 0) controls_test_hold(CTL_TOGGLE_AI, 0.0f);
+        if (exit_step == 0 && have_pit && pit.state == 4 && pit.in_pits && !ai_player_driven()) {
+            exit_step = 1;
+            snprintf(line, sizeof(line), "pitexit: armed at leaving, in_pits=1 speed=%.2f m/s", pit.speed);
+            log_line(line);
+        }
+        /* Keep the car parked until the AI actually owns it. */
+        controls_test_hold(CTL_BRAKE, exit_step == 5 ? 0.0f : 1.0f);
+        if (exit_step == 1) {
+            /* One input frame at zero makes a new press edge. */
+            exit_step = 2;
+        } else if (exit_step == 2) {
+            if (ai_player_driven()) {
+                controls_test_hold(CTL_TOGGLE_AI, 0.0f);
+                controls_test_hold(CTL_BRAKE, 0.0f);
+                exit_step = 5;
+                log_line("pitexit: AI owns the player car for the pit-lane exit");
+            } else if (!have_pit || pit.state != 4 || !pit.in_pits ||
+                       (exit_request_t0 && now - exit_request_t0 > 5000000ull)) {
+                controls_test_hold(CTL_TOGGLE_AI, 0.0f);
+                exit_step = 4;
+                log_line("pitexit: AI handover failed before the pit-lane exit");
+            } else if (exit_press_frames < 8) {
+                if (!exit_press_frames) {
+                    exit_request_t0 = now;
+                    log_line("pitexit: requested AI control (at most 8 held frames)");
+                }
+                controls_test_hold(CTL_TOGGLE_AI, 1.0f);
+                exit_press_frames++;
+            } else {
+                controls_test_hold(CTL_TOGGLE_AI, 0.0f);
+                exit_step = 3;
+            }
+        } else if (exit_step == 3) {
+            controls_test_hold(CTL_TOGGLE_AI, 0.0f);
+            if (ai_player_driven()) {
+                controls_test_hold(CTL_BRAKE, 0.0f);
+                exit_step = 5;
+                log_line("pitexit: AI owns the player car for the pit-lane exit");
+            } else if (!have_pit || pit.state != 4 || !pit.in_pits || now - exit_request_t0 > 5000000ull) {
+                exit_step = 4;
+                log_line("pitexit: AI handover failed before the pit-lane exit");
+                controls_test_hold(CTL_BRAKE, 1.0f);
+            }
+        }
+        if (exit_step == 5 && !ai_player_driven() && have_pit && pit.in_pits) {
+            exit_step = 4;
+            controls_test_hold(CTL_BRAKE, 1.0f);
+            log_line("pitexit: AI ownership lost before the pit-lane exit");
+        }
+    } else if (g_auto.pittest >= 1 && g_auto.pittest < 122) controls_test_hold(CTL_BRAKE, 1.0f);
     if (g_auto.pittest == 1 && !g_pittest_page && now - g_auto.pit_t0 > 12000000ull) {
         /* The worn tyres first, on the vehicle status page of the MFD for 8 s. */
         int k;

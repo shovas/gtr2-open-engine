@@ -124,6 +124,7 @@ typedef struct UsedCarsTest {
 typedef struct AutotestState {
     int on, stage, race, drive, log, fine, frame, laps, grid, camtest, cam_step, cam_hold, to_monitor, pittest, seasontest, to_replay, cchsave, gaintest;
     int pitcall; /* "pitcall" (with "pittest"): the stop asked 8 s before the car is put on its box; 2 "pitstopgo" */
+    int pitexit; /* "pitexit" with pittest: test-only AI handover after service, to observe the real pit-lane exit */
     int forcepit; /* "forcepit": the journey arms pittest/aipit/aihit at the race (T5/M4's forced stops);
                      without it (T8/M5) the race's stops must be NATURAL — the wet-tyre decision */
     int tyrelist; /* "tyrelist" (port tool): 3 s after the green, the player's compounds as the garage and the pit menu write them */

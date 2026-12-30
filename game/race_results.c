@@ -474,6 +474,7 @@ void timing(void) {
         /* The exit's checks (closed exit, speeding) are for a car that is in the pits: not for the car leaving its slot
            of [ALTGRID] in the lane. */
         int was = g_in_pits;
+        int prior_state = g_pit_state, prior_ai = pl_ai();
         g_in_pits = 0;
         g_left_garage = 1;
         /* The limiter's switch stays as it is: nothing in the game turns it off at the exit (the game's switch is
@@ -484,6 +485,12 @@ void timing(void) {
             /* The AI driving the car out of the pits (type 1): the red light's check, then the pit object. */
             exit_under_red();
             pit_object_out();
+        }
+        if (was && prior_state == PIT_LEAVING) {
+            char line[144];
+            snprintf(line, sizeof(line), "pitexit: XPITOUT crossed, prior_in_pits=%d prior_state=%d ai=%d post_state=%d",
+                     was, prior_state, prior_ai, g_pit_state);
+            ai_note(line);
         }
     }
     if (bits & (TRIGGER_PITIN | TRIGGER_PITOUT)) phys_set_pit_lane(g_in_pits);
