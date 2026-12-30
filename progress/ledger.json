@@ -954,15 +954,28 @@
     {
       "id": "task-original-vcr-mode1-stream-contract",
       "label": "Resolve selected replay mode-1 stream seek/read contract",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-debugger-menu-readiness"],
       "capability_ids": ["cap-replay"],
       "acceptance": "PE-addressed mode-1 seek/read position contract predicts first IRSR/version reads in owned Imola and Monza, or exact first unresolved indirect edge and smallest discriminator; no gate verdict/frame/playback claim.",
       "budget": "Read-only <=45 min, <=2 backend pivots and two owned headers. No game/debugger launch, fixture staging, engine edit, broad xref/offset sweep, full suite, package, VERSION or push. Stop on ambiguity, conflict or pivot exhaustion.",
       "evidence_destination": "evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md", "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md"],
+      "result": "Static two-backend-pivot trace shows mode-1 +0x2c requests absolute backend seek to desired 45 and checks returned position; +0x1c reads from the same backend. Owned Imola and Monza decoded headers align IRSR/version at 45/49 conditionally. Live seek/read returns, bytes, gate verdict and playback remain unknown; pivot limit reached."
+    },
+    {
+      "id": "task-ao4-cancel-reentry-readback",
+      "label": "Verify unsaved Rainfall preview cancellation with calibrated interior value",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-mode1-stream-contract"],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "Offline Rainfall-only discriminator separates saved NONE and 40% preview, then one held-page port run records ordered Summary -> Options -> Main Menu -> Summary with restored NONE and byte-identical PLR; or exact first failed guard. No physics/original parity claim.",
+      "budget": "One offline guard matrix plus one <=120 s port launch, <=100 MiB private evidence, <=4 accepted screenshots. Lock/display/renderer/check_limits/scratch review and >=256 MiB free; no original launch, build, engine edit, full suite, package, VERSION or push. Stop at ambiguous crop, wrong page, changed PLR, unintended session or cleanup failure; no retry.",
+      "evidence_destination": "evidence/ao4/rainfall_cancel_reentry_readback_20261230.md; new hashed external bundle",
+      "baseline_evidence": ["evidence/ao4/rainfall_cancel_reentry_20261230.md", "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"],
       "evidence": [],
-      "result": "Live trace establishes mode 1, stream/backend identity and stored desired 45; effective position and gate result remain unknown."
+      "result": "Preceding controller stopped on a visible 40% Rainfall preview because it demanded 50%; no cancellation/reentry was exercised. Offline classifier and structured page transitions are the next discriminator."
     },
     {
       "id": "task-rf1-c-current-selector",

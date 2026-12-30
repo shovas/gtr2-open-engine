@@ -143,6 +143,8 @@ contract. See `evidence/an2/gtr2_vcr_play_transition_20261230.md`.
 
 One later guarded WineDbg run staged the exact owned Imola file in the writable test copy, selected its yellow Replay Studio row and clicked enabled PLAY after independent screenshot review. Live breakpoints linked the selected path to the same source open, `__vcr.tmp` destination, reader entry and gate stream. The gate stream had backend mode 1 and stored desired position 45; its effective cursor and gate result were not captured. A postrun temp snapshot matches the decoded owned file in length and all but byte 38, with in-run mtime but no pre-run temp hash. This is path and backend evidence, not verified replay import or a frame contract. See `evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md` and the cumulative binary RE topic.
 
+A bounded static follow-up shows the observed mode-1 stream's `+0x2c` method requests an absolute backend seek to stored desired 45 and checks the returned position; `+0x1c` reads from that same backend. Both decoded owned Imola and Monza headers place `IRSR` and 1.05 at predicted offsets 45/49. Live seek/read returns and bytes remain missing, so gate pass and first frame are still unknown. See `evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md`.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry
