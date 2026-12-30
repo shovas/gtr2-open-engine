@@ -155,6 +155,8 @@ The direct original car-entry reader asks for a packed byte, two one-byte length
 
 The same original selector-0 reader then consumes one optional-item count byte; E+0 is zero in all three owned files. It reads three four-byte fields at E+1, E+5 and E+9. The first is used as a positive signed per-record loop count, but the record type is not established. Selector 0 skips the `0x00526b40` fixed-block helper previously reached through `__new.tmp`, so that helper cannot locate frames in selected owned-file playback. The first per-record helper is `0x00526730` at conditional E+13. Do not interpret E+13 as a frame start until its read contract is known. See `evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md`.
 
+That first record helper requests a four-byte value and then a two-byte count, after storing a cursor-like helper result. For the owned Imola/Monza HOT LAP first E+13 bytes, these have plausible f32 values 17.018/20.385 and u16 counts 2/16; the caller loops over the count and invokes `0x00527890` for each element. A six-byte header and element loop are source-backed, but the mode-1 cursor helper's side effects and element width remain unresolved, so E+19 is only a conditional next boundary and frame/timing labels remain hypotheses. See `evidence/an2/gtr2_vcr_first_record_contract_20261230.md`.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry
