@@ -731,7 +731,7 @@
         "cap-session-types"
       ],
       "acceptance": "GTR2 Grand Prix/Race Weekend chooses saved FRACE over QUICK: 0 generated/file-backed and 1 fixed dry (port Practice1 controls done). Bind the actual stock APP_SLIDER_WETNESS UI using original-watch semantics: integer 0->FRACE1/NONE, 1..10->FRACE2/Rain Amount=value/10, 11->FRACE0/CHANGEABLE while retaining Rain Amount. Verify saved-value thumb/readback, a player move through 0/middle/11, navigation persistence, and reached-session effect. Preserve RF1/champ/multi and test-only weather=4/6 paths with focused regressions; disclose any unverified original generator/physics or save-timing parity.",
-      "budget": "Core GTR2 UI binding and current-build RF1 C/D early selector checks are complete. The single structured cancellation attempt stopped before page exit on a 40% drag versus required 50%; no same-card retry. Reopen live cancellation only with an independently validated Rainfall target/readback method. Original Rain Amount physical consumer and full RF1 Race matrix remain unresolved. No broad suite, package, VERSION or push without authorization.",
+      "budget": "Core GTR2 UI binding and scoped 0/middle/11 target checks are complete. Do not repeat the exhausted target-0 controller or other same-route UI probes. RF1 current-build C/D zero-AI Race passed; A/B used another executable. Original Rain Amount physical consumer and broader champ/multi/test override coverage remain unresolved. Choose the next separately budgeted regression or higher-value engine task; no broad suite, package, VERSION or push without authorization.",
       "evidence_destination": "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md; evidence/ao4/rainfall_cancel_reentry_20261230.md and external SHA-256 bundle",
       "baseline_evidence": [
         "evidence/am3/weather_mode_contrast_20261229.md",
@@ -769,9 +769,15 @@
         "../open-gtr2-evidence/ao4_port_rainfall_cancel_retry_20261229/SHA256SUMS",
         "../open-gtr2-evidence/ao4_rf1_weather_d_current_fixed_prepared_20261229/SHA256SUMS",
         "evidence/ao4/rainfall_cancel_reentry_20261230.md",
-        "../open-gtr2-evidence/ao4_port_rainfall_cancel_structured_20261230/SHA256SUMS"
+        "../open-gtr2-evidence/ao4_port_rainfall_cancel_structured_20261230/SHA256SUMS",
+        "evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md",
+        "../open-gtr2-evidence/ao4_rainfall_cancel_rendered_20261230.oWsagp/SHA256SUMS",
+        "evidence/ao4/rf1_cd_zero_ai_race_20261230.md",
+        "../open-gtr2-evidence/ao4_rf1_cd_zero_ai_race_20261230.zHmAs3/RUN_SHA256SUMS",
+        "evidence/ao4/stock_rainfall_none_guard_correction_20261230.md",
+        "../open-gtr2-evidence/ao4_port_rainfall_none_guard_20261230.Sreb68/SHA256SUMS"
       ],
-      "result": "Stock GTR2 Grand Prix Rainfall maps 0..11 to FRACE/Rain Amount, previews without PLR write and saves on validated Continue. Held UI runs established 50%→FRACE2/Rain0.5/mode2 Race and CHANGEABLE→FRACE0/Rain1.0/mode5 Race. Initial NONE thumb shown; earlier paired Practice1 runs established FRACE0 file-backed and FRACE1 fixed dry. Two OCR-guard stops and a later structured-log run that stopped on a 40% instead of required 50% preview leave live cancellation on reentry unverified; the later run never left Summary. RF1 current-build C/D early selector checks passed, not a full Race matrix. Original wet-physics fidelity remains unverified. Task remains in_progress for these explicit gaps."
+      "result": "Stock Grand Prix 0/50%/CHANGEABLE preview/save and reached-session mode selection are now observed. Target 0 had two settled NONE screenshots, unchanged PLR until Continue, then only FRACE 2->1 and Rain Amount 0.50000->0.30000 changed with QUICK fixed at 1; Race began with 4 AI, mode 0 and no weather file. The target-0 controller failed its exact postcleanup X-tree check on one unnamed 10x10 child of unknown ownership, although no launched/work-cwd processes remained and the wrapper stopped Xvfb/cleared the lock. Generic-tab Rainfall cancellation/reentry and current-build RF1 C/D zero-AI Race selectors also passed. Same-build RF1 A/B Race, championship/multiplayer/test override breadth and original weather generation/physics parity remain unverified; task remains in_progress without repeating the target-0 UI route."
     },
     {
       "id": "task-original-vcr-normal-playback-chain",
