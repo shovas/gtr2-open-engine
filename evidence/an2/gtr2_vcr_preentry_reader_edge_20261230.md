@@ -5,8 +5,8 @@ Read-only, version-1.05-specific inspection of the owned GTR2 PE32 image at `../
 Exact bounded commands:
 
 ```sh
-objdump -d -M intel --start-address=0x0052bf6a --stop-address=0x0052c0d0 ../isimotor/GTR2Steam/GTR2.exe
-objdump -d -M intel --start-address=0x0052ba00 --stop-address=0x0052bad0 ../isimotor/GTR2Steam/GTR2.exe
+objdump -d -M intel --start-address=0x0052bf6a --stop-address=0x0052c160 ../isimotor/GTR2Steam/GTR2.exe
+objdump -d -M intel --start-address=0x0052ba00 --stop-address=0x0052bb80 ../isimotor/GTR2Steam/GTR2.exe
 ```
 
 The known `B` offset is the first byte after the two length-prefixed `.TRK`/`.AIW` strings in `evidence/an2/gtr2_vcr_header_map_20261229.md`.
@@ -20,7 +20,7 @@ The known `B` offset is the first byte after the two length-prefixed `.TRK`/`.AI
 | `0x0052c07e`, passed to `0x0051c950` with `ECX=0x00950b84` | 4 | +7 | 1 / 1 / 1 | Field meaning and helper effect unresolved; helper was outside this card's one-pivot budget. |
 | `0x0052c0ac`, `[ESP+0x20]` | 4 | +11 | 3 / 6 / 6 | Signed positive count (`jle 0x0052c0f2` skips loop); corroborated as car-entry count by three observed entry lists. |
 
-The first entry parser dispatch is `0x0052c0c2 call 0x005268e0` after a new entry object from `0x005310e0`. Thus the 1.05 path reads exactly **1+1+4+1+4+4 = 15 bytes** from B before the first entry, placing it at decoded Imola offset 94 and both Monza offsets 96. The width/position alignment is independently checked by decompressing only the three owned headers at their previously recorded B positions; their source SHA-256 values match `knowledge/topics/gtr2-replay.md`. `0x0052ba00` traverses/clears reader object lists and does not itself call the stream read/seek vtable; nested side effects were not assessed. This contract is **not generalized** to other versions: the visible 1.04 branch reads 72 bytes and uses stream slot `+0x38` for an additional skip.
+The first entry parser dispatch is `0x0052c0c2 call 0x005268e0` after a new entry object from `0x005310e0`. The displayed caller tail through `0x0052c160` was not used to make any post-entry claim. Thus the 1.05 path reads exactly **1+1+4+1+4+4 = 15 bytes** from B before the first entry, placing it at decoded Imola offset 94 and both Monza offsets 96. The width/position alignment is independently checked by decompressing only the three owned headers at their previously recorded B positions; their source SHA-256 values match `knowledge/topics/gtr2-replay.md`. `0x0052ba00` traverses/clears reader object lists and does not itself call the stream read/seek vtable; nested side effects were not assessed. This contract is **not generalized** to other versions: the visible 1.04 branch reads 72 bytes and uses stream slot `+0x38` for an additional skip.
 
 The port still cannot parse these files: `game/replay_file.c:675–710` reads the B word as a third RF1 string length, and its RF1 entry stride is shorter than the mapped GTR2 envelope. This result justifies separating a GTR2 prelude parser in principle, but does not justify a functional original-file loader: the B+7 helper meaning, 104-byte car-entry tail, post-entry counts, frame/index boundary and original playback behavior remain unknown. No code change was made.
 
