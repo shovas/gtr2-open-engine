@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Matched the original replay reader's 1.05 pre-entry read widths (1+1+4+1+4+4) to three owned 15-byte B regions and the first car-entry boundary. Scalar names and entry tail remain open. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md`.
+
 - Crosswalked the original replay selector-0 gate with the port reader: original statically accepts `IRSR`/1.05, while the port rejects the owned GTR2 B word as a third RF1 string length. No gate return or playback observed. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md`.
 
 - Observed the selected owned Imola replay's original gate stream seek return, backend logical positions 45→49→53, two complete four-byte reads matching decoded `IRSR`/1.05, and reader selector 0. Gate return, frame parsing and port interchange remain open. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_live_gate_readback_20261230.md`.

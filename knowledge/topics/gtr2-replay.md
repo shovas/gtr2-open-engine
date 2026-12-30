@@ -149,6 +149,8 @@ The later single-launch WineDbg trace selected the owned Imola replay, linked th
 
 The read-only selector-0 crosswalk shows the original gate accepts exact `IRSR` with one of four f32 versions 1.02–1.05; the live owned 1.05 inputs therefore predict, but do not measure, a nonzero gate return and first-string continuation. The original selector-0 reader has two initial length/string reads at PE `0x0052be77–0x0052be98` and `0x0052bf2e–0x0052bf4f`. The port's first two `rd_str()` calls parse the owned `.TRK` and `.AIW` bytes but assign RF1 labels; its third `rd_str()` sees the B word (`0xa0000101` Imola, `0xc0000601` Monza HOT LAP) and rejects it as an overlong string. This is the first exact port incompatibility, while the rest of GTR2's 15-byte pre-entry region, 104-byte entry tail and frames remain unknown. Do not broaden version acceptance or patch only the string count. See `evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md`.
 
+The original selector-0 f32-1.05 reader's bounded static B-region slice consumes 1+1+4+1+4+4 bytes before its first car-entry call. These widths align all three owned B-to-entry distances (15 bytes; Imola 79→94, both Monza 81→96). The first four fields are stored as two unsigned scalars, one f32, one version-gated scalar; B+7 is passed to an unexamined state helper; B+11 is a signed positive entry count 3/6/6. This supports read order and count, not field names, entry-tail semantics or frame parsing. Versions other than 1.05 can take a different path. See `evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md` and the binary RE topic.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry
