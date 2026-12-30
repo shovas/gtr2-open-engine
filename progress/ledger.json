@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-element-class-crosswalk",
+      "label": "Crosswalk source-backed GTR2 replay element class frequencies with the port decoder",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-structural-probe"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Two pinned owned files have complete class/subtype/size aggregates matching 5815 and 142974 elements and exact ends; addressed port compatibility matrix identifies one specific next target or source gap, with no payload or PLAY claim.",
+      "budget": "Read-only <=30 min, two files and <=200000 elements each, <=120 s CPU/wall, <=1 new PE function if essential. No payload dump, broad scan, runtime, code edit, broad build, full mode, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_structural_probe_20261230.md"],
+      "evidence": [],
+      "result": "Planned after structural probe passed; identify the most defensible payload-compatibility target before playable import."
+    },
+    {
       "id": "task-an2-vcr-structural-probe",
       "label": "Implement a bounded GTR2 replay decoded-file structural probe without enabling playback",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-declared-count-walk"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Two pinned owned 1.05 files match declared record/element counts and exact decoded EOF; malformed synthetic inputs reject; targeted build and RF1 replay regression pass. No PLAY exposure.",
       "budget": "<=90 min implementation/review, <=5 min targeted build/regression, <=64 MiB decoded input, <=10000 records and <=200000 elements. No original runtime, broad suite, full mode, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_structural_probe_20261230.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_declared_count_walk_20261230.md"],
-      "evidence": [],
-      "result": "Planned as a reusable, side-effect-free engine primitive after full two-file shape validation and consumer audit; playable import requires additional metadata and payload evidence."
+      "evidence": ["evidence/an2/gtr2_vcr_structural_probe_20261230.md"],
+      "result": "Bounded C probe linked but uncalled by UI/playback. Two owned files matched exact counts/EOF; 16 malformed and 257 truncations rejected; native/Windows-target compile and incremental Windows-target link passed. RF1 replay source unchanged; live RF1 replay not rerun."
     },
     {
       "id": "task-an2-vcr-declared-count-walk",

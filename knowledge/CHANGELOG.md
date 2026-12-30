@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Added a bounded, uncalled engine replay shape probe for decoded GTR2 1.05 files; two owned files match counts/EOF and malformed/truncated synthetic inputs reject. Existing RF1 replay code is unchanged, while playable import remains open. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_structural_probe_20261230.md`.
+
 - Walked both owned replay files to their declared record/element totals and exact decoded EOF; the inherited playback scanner has a different timing-byte rule, so playable import remains open. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_declared_count_walk_20261230.md`.
 
 - Walked exactly one source-backed replay record in each of two owned files and reached plausible successor headers at the predicted offsets; an independent reviewer reproduced the arithmetic. Declared totals and playback remain unverified. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_one_record_walk_20261230.md`.

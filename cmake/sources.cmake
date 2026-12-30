@@ -188,6 +188,7 @@ set(RFV_SOURCES_COMMON
   ${RFV_SRC_DIR}/vfx.c
   ${RFV_SRC_DIR}/replay.c
   ${RFV_SRC_DIR}/replay_file.c
+  ${RFV_SRC_DIR}/replay_gtr2_probe.c
   ${RFV_SRC_DIR}/replay_playback.c
   ${RFV_SRC_DIR}/nethash.c
   ${RFV_SRC_DIR}/netauth.c

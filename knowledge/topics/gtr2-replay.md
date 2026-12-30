@@ -163,6 +163,14 @@ A one-record offline walk with the same source rule and exactly the declared 2/1
 
 A bounded full declared-count walk then matched **both** owned files exactly: Imola E+1 declared 1,985 records and E+5 declared 5,815 elements; walking those counts with the original element skip formula ended at decoded length 147,372. Monza HOT LAP declared 7,260/142,974 and ended at decoded length 3,116,603. Every read/skip was in bounds with finite headers; the two files completed in 0.143 s. This strongly supports E+1/E+5 as record/element totals and the structural framing for these selector-0 1.05 files, but says nothing about payload semantics, port rendering or original playback. See `evidence/an2/gtr2_vcr_declared_count_walk_20261230.md`.
 
+The engine now links a side-effect-free `replay_gtr2_probe()` for this decoded
+1.05 shape; it is not called by `replay_file_info()` or playback. Two pinned
+owned files matched entries, records, elements and exact EOF; synthetic
+malformed/truncated cases rejected. The port's existing RF1 reader/writer and
+playback sources are unchanged. This is a reusable structural import primitive,
+not playable interchange. See `evidence/an2/gtr2_vcr_structural_probe_20261230.md`
+and `game/replay_gtr2_probe.{c,h}`.
+
 ## Open questions and next use
 
 The observed 1.05 selector-0 record/element shape now warrants a bounded
