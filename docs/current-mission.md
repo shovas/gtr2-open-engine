@@ -5,6 +5,15 @@ capability inventory and ordered work queue are in [`MISSION.md`](MISSION.md).
 
 ## Latest verified work
 
+The AM2 SafetyCar shift check closed two retained subsets. The first five-run set
+used different original/port weather and hours. The corrected six-run set matched
+recorded car, track and 110 profile keys, but neutral-duration and 80–100 km/h
+sample bounds overlap; original and port realized temperatures differ, and effective
+setup/fuel/tyres/upgrades were not retained. The observed higher port shift-onset
+RPM/speed has no isolated cause. No drivetrain code change is supported. See
+[`evidence/am_diff/am2_shift_matched_20261229.md`](../evidence/am_diff/am2_shift_matched_20261229.md)
+and its verified external raw manifest.
+
 The offline AM2 endpoint/tail audit re-ran the analyzer over all six accepted T24
 neutral-coast captures. The registered sample means reproduce (3.311 s port, 3.303 s
 original; +0.24%). Interpolating only the 145 km/h endpoint gives a +0.79% sensitivity;

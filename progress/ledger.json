@@ -517,8 +517,8 @@
     },
     {
       "id": "task-am2-shift-matched-subset",
-      "label": "Compare retained same-condition SafetyCar shift subset offline",
-      "status": "in_progress",
+      "label": "Compare retained nominal-profile SafetyCar shift subset offline",
+      "status": "completed",
       "dependencies": ["task-am2-shift-transient"],
       "capability_ids": ["cap-physics", "cap-telemetry"],
       "acceptance": "Six-run hashed same-car/input table for original runs 443/444/445 and successful port runs 447/448/449, verifying effective comparability first, then sample-bounded first 1->0->2 shift, 80->100 interval, within-side spread and a conditional supported/unsupported/unknown mismatch verdict. Only a persistent material difference can justify a separate falsifiable code card.",
@@ -529,8 +529,11 @@
         "evidence/am_diff/REPORT.md",
         "knowledge/topics/gtr2-shared-telemetry.md"
       ],
-      "evidence": [],
-      "result": "Candidate result metadata appear to align nominal car, track, hour, FRACE/CURNT Weather and assists; actual identity, effective temperatures/setup and shift metrics remain unaudited. Earlier proposed port 443/445/446 set is excluded because two runs fail to reach 100 km/h."
+      "evidence": [
+        "evidence/am_diff/am2_shift_matched_20261229.md",
+        "../open-gtr2-evidence/am2_shift_matched_20261229/SHA256SUMS"
+      ],
+      "result": "Six retained original/port traces share 110 nominal profile keys and contain sample-resolved 1->0->2 shifts; original time resets were segmented. Neutral and 80-to-100 interval bounds overlap, while realized temperatures differ and effective setup/fuel/tyres/upgrades are unrecorded. Shift-duration defect remains unknown; no physics change or code card supported. Original/port shift-onset RPM and speed difference is descriptive, cause unresolved."
     },
     {
       "id": "task-am2-endpoint-tail-audit",

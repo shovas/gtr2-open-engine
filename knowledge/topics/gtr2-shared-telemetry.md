@@ -126,6 +126,12 @@ mapping; the smallest discriminator is a same-revision known straight and signed
 with world velocity, body rotation, and exported map values. T24's historical result is
 unchanged and no physics/analyzer change was made.
 
+## AM2 SafetyCar shift telemetry limits (2026-12-29)
+
+The first high-rate subset (`evidence/am_diff/am2_shift_transient_20261229.md`, original 452/454 versus port 447–449) was not input matched: original FRACE Weather 0 at hours 3/15 versus port Weather 1 at hour 13. The historical ~0.25 s shift plateau in `evidence/am_diff/REPORT.md` was mixed-car visual history explicitly superseded by its same-SafetyCar results. Neither supports a shift-timer correction.
+
+The later six-run offline audit (`evidence/am_diff/am2_shift_matched_20261229.md`, original 443–445 versus port 447–449) matched 32 recorded assist and 78 race-condition keys, but original startup elapsed-time resets had to be segmented **before** duplicate-time removal; globally sorting elapsed time would merge acquisition epochs. All measured shifts/crossings lie in the continuous post-reset epoch. Original and port neutral-duration sample bounds overlap, as do 80→100 km/h brackets. Original shift-zone ambient/track were 20.0/27.1 °C versus port 22.4/22.8 °C; per-run effective setup, fuel, tyres and upgrades remain unknown. Port shift onset is descriptively about 150 RPM and 3 km/h higher, but the data cannot isolate threshold, gearing, setup or weather. Verdict: shift-duration defect unknown, no physics change supported. The 12 raw files, analyzer and metrics are permanently hashed in `../open-gtr2-evidence/am2_shift_matched_20261229/` (manifest SHA-256 `ab6194e2c4d320c6b7f53946a1261291e8ec99269525f4f5b8da30f8ea31f4ea`). A controlled follow-up needs verified effective inputs and realized weather with finer synchronized shift telemetry.
+
 ## Open questions
 
 - **Wetness observability for AO4/B2 (2026-12-27):** Original GTR2 run 265 had the wet inputs
