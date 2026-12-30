@@ -847,7 +847,7 @@
     {
       "id": "task-original-vcr-menu-route",
       "label": "Validate original GTR2 Replay Studio list, selected row and Play route",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-replay-capacity-reclaim"],
       "capability_ids": ["cap-replay"],
       "acceptance": "One pinned original Wine launch reaches a visibly identified Replay Studio list from main REPLAY, selects one named row visibly and records a page-specific result after PLAY, or preserves first failed guard with screenshots/input hashes; no parser or playback inference.",
@@ -857,8 +857,21 @@
         "evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md",
         "evidence/an2/replay_capacity_reclaim_20261230.md"
       ],
+      "evidence": ["evidence/an2/gtr2_vcr_original_menu_route_20261230.md", "../open-gtr2-evidence/an2_vcr_original_menu_route_20261230/RUN_SHA256SUMS"],
+      "result": "One original Wine launch reached the verified Replay Studio page with nine named rows. Estimated title/fidelity OCR crops missed visible markers and stopped before selection/PLAY. Two screenshots, 12 restored hashes and exact cleanup verified; no parser verdict."
+    },
+    {
+      "id": "task-original-vcr-named-row-play",
+      "label": "Select a named original Replay Studio row and capture one Play transition",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-menu-route"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "One pinned original Wine launch verifies Replay page with calibrated marker, visibly selects named Imola row and records page-specific result after one PLAY, or preserves first failed guard with screenshots/input hashes; no parser inference.",
+      "budget": "One original launch <=180 s, <=100 MiB external evidence, <=5 root screenshots; no retry/debugger/original-install write/port edit/build/full suite/package/VERSION/push. Preflight lock, renderer, check_limits, >=1 GiB free and pin/snapshot/restore; stop on ambiguous row/highlight/page or cleanup failure.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_named_row_play_20261230.md; external hashed private bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_original_menu_route_20261230.md"],
       "evidence": [],
-      "result": "Installed menu identifies Replay Studio controls, but original player navigation, highlighted-row meaning and Play transition have no retained runtime witness. This menu-only route validation precedes any parser trace."
+      "result": "The saved original Replay page calibrates page-specific crops and the visible Imola row. Selection and PLAY remain untested; the prior crop-guard stop cannot be called a parser or playback result."
     },
     {
       "id": "task-rf1-c-current-selector",

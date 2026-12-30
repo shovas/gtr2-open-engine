@@ -115,6 +115,16 @@ message reflects structural rejection, not an observed version mismatch.
 The existing `studiotest` also requested absent `REPLAY MINIMIZED` under the
 GTR2 menu. No replay time advance, posed car or visual fidelity is proven.
 
+An original Wine launch on 2026-12-30 verified main REPLAY click at 1280×1024
+screen `(943,880)` reaches the original Replay Studio page. The saved image
+visibly contains `REPLAYS`, nine named rows including Imola, Replay Fidelity,
+and PLAY/RENAME/DELETE controls. Estimated OCR crops missed those visible
+markers, so the controller stopped before row selection or PLAY. A calibrated
+postrun crop reads `REPLAYS` on the saved page and rejects the main-menu image.
+The writable Imola file served only as a UI fixture and differs in hash from
+the owned original; no file-format, selection or playback behavior follows.
+See `evidence/an2/gtr2_vcr_original_menu_route_20261230.md`.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry
