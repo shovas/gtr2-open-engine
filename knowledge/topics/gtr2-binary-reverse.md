@@ -1169,3 +1169,20 @@ is one session-end output observation under a reversible writable-copy
 transaction, not more speculative RE. No decompiled function text or
 generated symbol names are reproduced. See
 [`evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md`](../../evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md).
+
+### GTR2 Time Trial GTTF first reader boundary (2026-12-30)
+
+Pinned owned-PE static review (`GTR2.exe` SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`)
+followed the selector-1 arm at `0x00527000–0x0052712d` and its direct caller
+at `0x0052be30` only through the first post-path byte. Selector value 1 gates
+four-byte tag/version requests against `GTTF` and f32 1.0; a nonzero exact
+gate result in the caller reaches two length-prefixed strings (u32 length,
+then that many bytes for each), followed by a one-byte request at
+`0x0052bf6a`. Two owned `.GTT` files align with those reads: Anderstorp
+lengths 15/15 at offsets 53/72 and first following byte 0 at 91; Spa lengths
+8/8 at 53/65 and following byte 0 at 77. No runtime, payload interpretation,
+or port change. The one-byte field meaning, selector producer, and whether
+`SUMMARY_GHOST` reaches this path remain unknown. Do not route `.GTT` through
+the RF1 `.Vcr` reader based on common path strings. Exact method and file
+hashes: [`evidence/an2/gtr2_gtt_loader_edge_20261230.md`](../../evidence/an2/gtr2_gtt_loader_edge_20261230.md).
