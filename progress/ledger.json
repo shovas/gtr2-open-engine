@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-preentry-reader-edge",
+      "label": "Map original selector-0 replay pre-entry read widths and destinations up to first car entry",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-selector0-port-crosswalk", "task-gtr2-vcr-header-map"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Address-backed 15-byte B-to-entry read widths/destinations and first entry offsets 94/96/96 across three owned headers, or the precise first unresolved indirect edge. No frame or playback claim.",
+      "budget": "Read-only <=45 min, one contiguous original reader slice and <=1 immediate helper, three existing header maps. Stop at first entry dispatch; no launch, staging, build, implementation, frame scan, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
+      "evidence": [],
+      "result": "Planned after identifying the port's third RF1 string rejection at the GTR2 B field; direct original read order is the next bounded prerequisite for a safe reader branch."
+    },
+    {
       "id": "task-an2-vcr-selector0-port-crosswalk",
       "label": "Crosswalk original selector-0 replay gate and port reader to the first unknown header field",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-live-gate-readback", "task-gtr2-vcr-header-map"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Record addressed selector-0 condition/return contract, source-linked port mismatch, first unknown GTR2 header word and smallest safe next discriminator; or exact unresolved edge. No gate-live-return, first-frame or playback claim.",
       "budget": "Read-only <=45 min, one original PE selector branch plus immediate caller, two existing owned headers and port reader/spec. No runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_live_gate_readback_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
-      "evidence": [],
-      "result": "Planned after live seek/read contract succeeded; later gate verdict and original header layout are still unresolved."
+      "evidence": ["evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md"],
+      "result": "Pinned-PE selector-0 gate compares IRSR and exact versions 1.02–1.05; matching live inputs predict but do not prove gate acceptance. Port shares IRSR/1.05 prefix, then rejects the owned B word as its third RF1 string length; GTR2 pre-entry/entry fields remain unmapped. No run or code change."
     },
     {
       "id": "task-an2-vcr-live-gate-readback",
