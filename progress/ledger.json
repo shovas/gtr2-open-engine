@@ -303,7 +303,7 @@
         "cap-replay"
       ],
       "acceptance": "One original Race Weekend run with explicit race-start/end markers yields a new/changed .Vcr path/hash and bounded gzip/structural validation with exact test-copy restoration, or the first failed marker/output/cleanup boundary with restoration. No motion/class-6 claim.",
-      "budget": "One original launch <=180 s, <=5 screenshots, <=100 MiB private evidence, no retry; fresh lock/renderer/check_limits and >=1 GiB free; no build, port edit, full suite, package, VERSION or push.",
+      "budget": "One original launch <=720 s, <=5 screenshots, <=100 MiB private evidence, no retry; fresh lock/renderer/check_limits and >=1 GiB free; no build, port edit, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_session_end_output_20261230.md; private SHA-256 bundle",
       "baseline_evidence": [
         "evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md",
