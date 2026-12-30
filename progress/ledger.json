@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-owned-play-advance",
+      "label": "Check whether exact owned Imola replay time visibly advances in original Replay Studio",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-element-read-assembly"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Exact owned Imola selected and PLAY reached with two increasing elapsed-time samples within duration, or first exact failed crop/route/timeout boundary; time advancement only.",
+      "budget": "One original Wine launch <=180 s, <=5 screenshots, <=100 MiB raw bundle, <=10 s post-PLAY delay, no retry; offline crop calibration and independent pre-PLAY review. No original install edit, port build/code, broad suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_owned_play_advance_20261230.md; new hashed external bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_play_transition_20261230.md", "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"],
+      "evidence": [],
+      "result": "Planned as distinct original behavioral discriminator after class-6 framing remained semantically opaque; prior PLAY OCR failure was post-transition false negative."
+    },
+    {
       "id": "task-an2-vcr-element-read-assembly",
       "label": "Resolve one original replay per-element read/assembly helper and two class-6 boundaries",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-class6-consumer-edge"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Addressed 0x527800 element read/assembly shape and two first-class-6 boundaries, or exact first unresolved virtual/indirect edge or mismatch; no pose/payload semantics inferred.",
       "budget": "Read-only <=30 min, one helper plus <=1 immediate pivot, two first-class-6 boundaries, <=120 s corpus CPU/wall. No broad xref, payload dump, runtime, code edit, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_element_read_assembly_20261230.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md"],
-      "evidence": [],
-      "result": "Planned at immediate 0x527800 edge; stop replay tracing if it remains opaque and pivot to another engine workstream."
+      "evidence": ["evidence/an2/gtr2_vcr_element_read_assembly_20261230.md"],
+      "result": "Original 0x527800 checks 4-byte control and size-coded payload reads; only class1/sub0 gets an unchecked extra time byte. First class6/sub6-or-7 samples request 16 bytes at Imola 680..696 and Monza HOT LAP 1114..1130, with no semantic decoder. Pivot to original behavioral playback observation."
     },
     {
       "id": "task-an2-vcr-class6-consumer-edge",

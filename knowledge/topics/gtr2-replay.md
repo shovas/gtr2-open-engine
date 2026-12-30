@@ -189,6 +189,16 @@ does not decode the dominant class-6 subtype-6/7 payload or prove its runtime
 reachability. The exact next read/assembly edge is original `0x00527800`.
 See `evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md`.
 
+The immediate original element helper `0x00527800` requests and validates
+four control bytes, then a size-coded payload into output `+8`. Only class
+1/subtype 0 requests an extra byte and adjusts the base time-like value by
+that unsigned byte times about 0.000167; the extra read itself is unchecked.
+Class-6/subtypes 6 and 7 size-16 elements use the base value and request
+exactly 16 bytes, as the first bounded positions in Imola and Monza HOT LAP
+confirm. This resolves framing and an in-memory destination, not the content
+meaning or a playable decoder. See
+`evidence/an2/gtr2_vcr_element_read_assembly_20261230.md`.
+
 ## Open questions and next use
 
 The observed 1.05 selector-0 record/element shape now warrants a bounded
