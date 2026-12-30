@@ -295,7 +295,7 @@
     {
       "id": "task-an2-vcr-session-end-output",
       "label": "Observe one original GTR2 session-end replay output",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-an2-vcr-controlled-capture-preflight"
       ],
@@ -309,8 +309,8 @@
         "evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md",
         "evidence/an2/raceresults_finished_20261221.md"
       ],
-      "evidence": [],
-      "result": "Original Race Weekend session end to replay recorder finalization/output path is unobserved. Review the proven short-race route and reversible writable-copy output transaction before one launch."
+      "evidence": ["evidence/an2/gtr2_vcr_session_end_output_20261230.md"],
+      "result": "One original 4Imol Race Weekend reached guarded Race start and six-lap finish; independent image review approved post-race CONTINUE. New Imola HOT LAP.Vcr and changed Imola.Vcr were copied, gzip-valid and accepted by bounded structural probe. A Wine child-PGID cleanup guard and directory-atime verification each stopped safely; exact-PID recovery plus metadata finalizer restored all 4,229 test-copy paths, launcher outputs and ReplayData 0555. No port playback or class-6 motion claim."
     },
     {
       "id": "task-an2-vcr-controlled-capture-preflight",

@@ -1,6 +1,6 @@
 # GTR2 replay interchange and header format
 
-Status: **two owned 1.05 files structurally walked to exact EOF; playable format incomplete** (2026-12-30).
+Status: **two reference and two session-end 1.05 files structurally checked to exact EOF; playable format incomplete** (2026-12-30).
 Use this topic when changing `.Vcr` listing, load, playback, or Replay Studio
 navigation for GTR2. The detailed three-file field table and exact offsets
 are in `evidence/an2/gtr2_vcr_header_map_20261229.md`; the bounded port run
@@ -16,6 +16,7 @@ failure is in `evidence/an2/original_vcr_interchange_20261229.md`.
   (`88f641c8314313d12d7a7c1f109f24b65c669c085fce7df3f58e3254525a910c`).
   Two files were structurally walked through all declared records and elements;
   no element payload decode or original playback occurred.
+- `evidence/an2/gtr2_vcr_session_end_output_20261230.md`: one completed original 4Imol race, two copied generated `.Vcr` outputs, gzip/shape checks and exact reversible test-copy recovery; raw files are in a private external SHA-256 bundle.
 - `game/replay_file.c`: `read_header()`, `skip_studio()`, `replay_file_info()`;
   `game/replay_playback.c`: `replay_file_open()`; `game/main.c`: `studiotest`.
 - `docs/specs/spec_replay.md` §4: inherited rFactor 1 reference, **not a GTR2
@@ -239,15 +240,23 @@ semantics. See `evidence/an2/gtr2_vcr_midpoint_seek_20261230.md`.
 
 ### Controlled original capture output boundary
 
-The current writable test-copy profile stores `Record Replays=1` and the
-Replay Studio menu has a recording toggle, file list and Play action. AL1
-proves a working original race and pause-menu controls, but neither it nor the
-retained results route shows a `.Vcr` written from a controlled session.
-The pause-menu `Save` label is not identified as replay output. Port recorder
-code/docs describe session-end saves but do not establish the original
-GTR2's trigger or effective output directory. Local original-RE address leads
-are explicitly unverified against the owned PE. A single bounded original
-Race Weekend session-end output observation is defensible; a stationary vs
-moving pair and class-6 meaning still require separate controls and pose/time
-correlation. See
-`evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md`.
+A single original 4Imol Race Weekend completed six laps under Autopilot/time
+acceleration, then returned from its post-race monitor to the single-player
+menu. The writable test copy produced a new `ReplayData/Imola HOT LAP.Vcr`
+(7,346 bytes) and changed `ReplayData/Imola.Vcr` (48,308 bytes). Both copied
+outputs passed gzip integrity and the bounded 1.05 structural probe; the hot
+lap has 2 entries/310 records/1,221 elements, and the session replay has
+2/2,318/9,128. This is **observed original output**, with exact fixture
+restoration verified across 4,229 paths. It does not establish the replay
+payload's vehicle-pose fields, controlled stationary/moving behavior or port
+playback. The earlier read-only preflight and full run/recovery records are
+`evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md` and
+`evidence/an2/gtr2_vcr_session_end_output_20261230.md`; raw files remain in
+the private external bundle, not the repository.
+
+Wine put the original game in its launcher's `timeout` child process group,
+not the bash PGID printed by the launcher. The guarded cleanup stopped and a
+separate exact-identity recovery was needed. Recursive postrestore inventory
+also advanced directory atime, so the final verifier restored directory
+timestamps after its last traversal and checked file hashes via O_NOATIME
+and direct stat. Reuse those two cleanup lessons for future original runs.

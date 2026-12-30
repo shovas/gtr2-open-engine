@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Observed one original six-lap Race Weekend generate a new HOT LAP `.Vcr` and change the session `.Vcr`; both copied files passed gzip and the bounded 1.05 shape probe. Recorded exact Wine child-group and directory-atime restoration traps; port playback remains open. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_session_end_output_20261230.md`.
+
 - Confirmed original replay element helper `0x00527800` reads a checked class-6 16-byte payload into output `+8` with base time-like value; the only extra timing byte is class 1/subtype 0, and its read count is unchecked. Payload fields remain unknown. See `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_vcr_element_read_assembly_20261230.md`.
 
 - Verified the original replay reader's `+0x75c` linked-container append and a candidate consumer that branches class 1 versus other classes and generically copies the latter. The class-6 payload reader/consumer remains unresolved at `0x00527800`; no pose meaning is claimed. See `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md`.
