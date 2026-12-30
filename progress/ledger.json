@@ -295,7 +295,7 @@
     {
       "id": "task-ds-player-return-reentry",
       "label": "Verify player-controlled Driving School terminal return and normal Race Weekend reentry in one port process",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-ds-race-reentry"
       ],
@@ -310,8 +310,34 @@
         "evidence/an2/ds_lifecycle_race_reentry_20261228.md",
         "knowledge/topics/gtr2-driving-school.md"
       ],
+      "evidence": [
+        "evidence/an2/ds_player_return_reentry_20261230.md",
+        "../open-gtr2-evidence/an2_ds_player_return_20261230.W02No0/SHA256SUMS"
+      ],
+      "result": "One permitted command stopped in 4.82 s before game window/renderer/lesson/input because the private runner did not export DISPLAY=:77 to Wine. Wine logged nodrv_CreateWindow and port renderer startup failed; rc0 was misleading. Xvfb, process and runtime lock cleaned; private 17-file manifest verifies. This is a controller failure, not a DS gameplay verdict. No second launch under this card."
+    },
+    {
+      "id": "task-ds-monitor-route-cleanup",
+      "label": "Route active Driving School sessions to their monitor and clear live lesson on player leave",
+      "status": "in_progress",
+      "dependencies": [
+        "task-ds-race-reentry",
+        "task-ds-player-return-reentry"
+      ],
+      "capability_ids": [
+        "cap-driving-school",
+        "cap-session-types"
+      ],
+      "acceptance": "Source delta in nav.c/main_session.c builds; active lesson MONITORPAGE resolves to installed MONITOR_SCHOOL, normal leave clears live DS state while preserving grade. One fresh DISPLAY-verified port run uses O13 follower only to terminal, then real X11 Escape/Exit, school monitor, LEAVE TRACK/Yes, Main Menu, Grand Prix Continue and normal driven weekend in one process, with screenshots, page logs, score readback and cleanup. Record first exact failure/partial if not reached; no original parity claim.",
+      "budget": "Two source files, one incremental Windows-target build, one port launch <=240 s and <=100 MiB new raw evidence. Runtime lock, isolated display/prefix, check_limits and >=512 MiB free; no retry, original launch, broad suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/ds_monitor_route_cleanup_20261230.md and a new hashed private bundle",
+      "baseline_evidence": [
+        "evidence/an2/ds_lifecycle_race_reentry_20261228.md",
+        "evidence/an2/ds_player_return_reentry_20261230.md",
+        "knowledge/topics/gtr2-driving-school.md"
+      ],
       "evidence": [],
-      "result": "Planned; no implementation or runtime result yet."
+      "result": "Source-confirmed route/cleanup gap; implementation and runtime verification pending."
     },
     {
       "id": "task-ds-race-reentry",
