@@ -233,3 +233,11 @@ event record, so visual dismissal remains unverified. The next bounded phase
 keeps the same executable/input/profile, checks a faster FFmpeg one-frame
 capture offline, then permits one distinct guarded run solely to obtain the
 state-matched none image. See [`evidence/ao5/pit_hud_exit_control.md`](../evidence/ao5/pit_hud_exit_control.md).
+
+The FFmpeg capture phase is complete. The single follow-up run again logged
+actual XPITOUT before `none`; its watcher recorded intact service, leaving and
+none images tied to their source lines. Independent image review shows the full
+PITMENU sheet in leaving and absent at none, while the ordinary HUD remains.
+This closes the port-only exit coverage; original GTR2 visual parity and a
+player-driven exit are still unknown. The first truncated image remains in
+the prior raw bundle as the negative capture result.

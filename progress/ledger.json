@@ -884,11 +884,11 @@
     {
       "id": "task-ao5-pit-hud-exit-control",
       "label": "Add an opt-in test-only post-service pit exit route and verify HUD dismissal",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ao5-pit-hud-exit-route"],
       "capability_ids": ["cap-hud"],
       "acceptance": "Opt-in post-service AI motion produces a logged TRIGGER_PITOUT with prior in_pits=1, then service->leaving->none, retained fuel/tyre service and state-matched image showing PITMENU absent at none; a branch-loss forced NONE alone fails. Or record the exact unsafe/unresolved control edge before code/run. No original visual parity claim.",
-      "budget": "First phase consumed one focused build and one <=240s Wine run: actual XPITOUT reached, but none PNG truncated at 3s import timeout. For the distinct visual phase, offline FFmpeg X11 one-frame and parser preflight, then one further <=240s private Wine run with same exe/input/profile under fresh guards. Stop after that follow-up even on capture failure. No new build, production HUD edit, broad suite, original run, package, VERSION or push.",
+      "budget": "Consumed one focused build and two distinct <=240s private Wine runs. First proved XPITOUT but none import timed out; second used an offline-tested FFmpeg one-frame watcher with identical exe/input/profile and captured complete state images. Fresh guards and scratch soft-limit review passed each time. No production HUD edit, broad suite, original run, package, VERSION or push.",
       "evidence_destination": "evidence/ao5/pit_hud_exit_control.md",
       "baseline_evidence": [
         "evidence/ao5/pit_hud_exit_route.md",
@@ -897,9 +897,10 @@
       ],
       "evidence": [
         "evidence/ao5/pit_hud_exit_control.md",
-        "../open-gtr2-evidence/ao5/pit_hud_exit_control_20261229/SHA256SUMS.raw"
+        "../open-gtr2-evidence/ao5/pit_hud_exit_control_20261229/SHA256SUMS.raw",
+        "../open-gtr2-evidence/ao5/pit_hud_exit_visual_20261229/SHA256SUMS.raw"
       ],
-      "result": "Opt-in pitexit build passed. One 240s port run recorded service, leaving, actual XPITOUT (prior in_pits=1/state4; post state0), then none; AI owned exit, fuel 5->65 L and tyre service retained. Service/leaving images intact with PITMENU. None import timed out at 3s and PNG is truncated with no watcher event, so visual HUD dismissal remains unverified. Distinct FFmpeg capture phase planned; no repeat of stationary route."
+      "result": "Opt-in pitexit build passed. First 240s port run recorded service, leaving, actual XPITOUT (prior in_pits=1/state4; post state0), then none, with fuel/tyre service retained; first none import timed out and its PNG is truncated. Distinct offline-tested FFmpeg watcher follow-up used identical exe/input/profile and one guarded 240s launch: three complete state-bound images, actual XPITOUT then none, watcher rc0. Independent view shows full PITMENU in leaving and absent at none while normal HUD remains. Port-only visual exit verified; original parity and player-driven input unverified."
     },
     {
       "id": "task-gtr2-vcr-header-map",
