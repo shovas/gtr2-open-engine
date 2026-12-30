@@ -832,6 +832,19 @@
       "result": "No retained original Replay Studio selected-row/Play witness or specified backend logical-cursor readback exists; writable-copy replays differ from owned examples; check_limits quick fails with /tmp 90% used and scratch over its soft limit. This closes the exact-missing-prerequisite branch. Next safely reclaim owned scratch, then separately validate menu-only selection before a parser trace."
     },
     {
+      "id": "task-replay-capacity-reclaim",
+      "label": "Archive two idle AA2 Wine prefixes to restore scratch headroom for replay route work",
+      "status": "in_progress",
+      "dependencies": ["task-original-vcr-runtime-route-preflight"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Copy and verify all 3,634 regular files in two exact owned AA2 prefixes by path/SHA-256 before removing only those scratch originals; archived registry remains accessible, check_limits quick passes and scratch is below 32 GiB, or retain originals and report first failed guard.",
+      "budget": "<=10 minutes, <=1.5 GiB home write; no game/build/conversion/full suite/push. Stop on active process, ownership/path or home-space mismatch, copy/hash mismatch, concurrent writer or unexpected mount usage.",
+      "evidence_destination": "evidence/an2/replay_capacity_reclaim_20261230.md; ../open-gtr2-evidence/aa2_prefix_archive_20261230/SHA256SUMS",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md"],
+      "evidence": [],
+      "result": "Read-only capacity audit found two idle, regenerable AA2 Wine prefixes totaling about 1.22 GiB; archiving them outside scratch should restore check_limits headroom without moving acceptance-critical am_diff evidence."
+    },
+    {
       "id": "task-rf1-c-current-selector",
       "label": "Check RF1 Variable-on weather override selector on current executable",
       "status": "completed",
