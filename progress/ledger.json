@@ -298,12 +298,12 @@
       "status": "in_progress",
       "dependencies": ["task-an2-vcr-element-read-assembly"],
       "capability_ids": ["cap-replay"],
-      "acceptance": "Exact owned Imola selected and PLAY reached with two increasing elapsed-time samples within duration, or first exact failed crop/route/timeout boundary; time advancement only.",
-      "budget": "One original Wine launch <=180 s, <=5 screenshots, <=100 MiB raw bundle, <=10 s post-PLAY delay, no retry; offline crop calibration and independent pre-PLAY review. No original install edit, port build/code, broad suite, package, VERSION or push.",
+      "acceptance": "Exact owned Imola selected, replay view time zero read, transport Play clicked once and two increasing elapsed-time samples within duration, or first exact failed crop/route/transport/timeout boundary; time advancement only.",
+      "budget": "One original Wine launch <=180 s, <=5 screenshots, <=100 MiB raw bundle, <=10 s post-transport delay, no retry; offline crop calibration and independent pre-PLAY review. No original install edit, port build/code, broad suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_owned_play_advance_20261230.md; new hashed external bundle",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_play_transition_20261230.md", "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"],
       "evidence": [],
-      "result": "Planned as distinct original behavioral discriminator after class-6 framing remained semantically opaque; prior PLAY OCR failure was post-transition false negative."
+      "result": "Planned as distinct original behavioral discriminator after class-6 framing remained semantically opaque; offline retained images showed time zero unchanged across 10 s until transport Play, so a single guarded transport click was added before launch."
     },
     {
       "id": "task-an2-vcr-element-read-assembly",
