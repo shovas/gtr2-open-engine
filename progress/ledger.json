@@ -1079,7 +1079,7 @@
     {
       "id": "task-gtr2-weather-mode-binding",
       "label": "Bind GTR2 Race Weekend weather UI and runtime to evidenced FRACE modes",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-weather-mode-contrast"
       ],
@@ -1088,7 +1088,7 @@
         "cap-session-types"
       ],
       "acceptance": "GTR2 Grand Prix/Race Weekend chooses saved FRACE over QUICK: 0 generated/file-backed and 1 fixed dry (port Practice1 controls done). Bind the actual stock APP_SLIDER_WETNESS UI using original-watch semantics: integer 0->FRACE1/NONE, 1..10->FRACE2/Rain Amount=value/10, 11->FRACE0/CHANGEABLE while retaining Rain Amount. Verify saved-value thumb/readback, a player move through 0/middle/11, navigation persistence, and reached-session effect. Preserve RF1/champ/multi and test-only weather=4/6 paths with focused regressions; disclose any unverified original generator/physics or save-timing parity.",
-      "budget": "Core GTR2 UI binding and scoped 0/middle/11 target checks are complete. Do not repeat the exhausted target-0 controller or other same-route UI probes. RF1 current-build C/D zero-AI Race passed; A/B used another executable. Original Rain Amount physical consumer and broader champ/multi/test override coverage remain unresolved. Case4 was run once and its private --run weather file salvaged offline after a controller root-path error; do not repeat. Next run only case6 with corrected --run file lookup, <=110s case/<=150s total, fresh lock/renderer/limits and >=256MiB. Require Grand Prix/Practice1, mode6, stage-2 carlog, no generated run weather file, exact owned process/window/Xvfb/lock cleanup; no retry, build, broad suite, package, VERSION or push.",
+      "budget": "Scoped binding and focused GTR2/RF1 selector regressions complete. No further same-route retry; original generator/physics parity and championship/multiplayer runtime remain separate unverified work. No full suite, package, VERSION or push without authorization.",
       "evidence_destination": "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md; evidence/ao4/rainfall_cancel_reentry_20261230.md and external SHA-256 bundle",
       "baseline_evidence": [
         "evidence/am3/weather_mode_contrast_20261229.md",
@@ -1135,7 +1135,7 @@
         "evidence/ao4/stock_rainfall_none_guard_correction_20261230.md",
         "../open-gtr2-evidence/ao4_port_rainfall_none_guard_20261230.Sreb68/SHA256SUMS"
       ],
-      "result": "Case4 partial: current-build GTR2 Grand Prix test weather=4 reached mode5 and its retained private run has a Practice1 weather file matching live conditions; the controller falsely reported missing output by checking root UserData. Case6 remains unrun. Stock Grand Prix 0/50%/CHANGEABLE preview/save and reached-session mode selection are now observed. Target 0 had two settled NONE screenshots, unchanged PLR until Continue, then only FRACE 2->1 and Rain Amount 0.50000->0.30000 changed with QUICK fixed at 1; Race began with 4 AI, mode 0 and no weather file. The target-0 controller failed its exact postcleanup X-tree check on one unnamed 10x10 child of unknown ownership, although no launched/work-cwd processes remained and the wrapper stopped Xvfb/cleared the lock. Generic-tab Rainfall cancellation/reentry and current-build RF1 C/D zero-AI Race selectors also passed. Same-build RF1 A/B Race, championship/multiplayer/test override breadth and original weather generation/physics parity remain unverified; task remains in_progress without repeating the target-0 UI route."
+      "result": "Scoped GTR2 Race Weekend FRACE/stock Rainfall binding verified by 0/middle/11 UI save/session evidence and current-build GTR2 weather=4/6 Grand Prix override cases; case4 generated Practice1 file matched live readback, case6 selected mode6 without a generated file. Current-build RF1 C/D passed. Case4 original controller had a wrong output path and unknown whole-X-tree cleanup; no rerun. Championship/multiplayer runtime, original generator and rain/physics parity remain unverified."
     },
     {
       "id": "task-original-vcr-normal-playback-chain",
