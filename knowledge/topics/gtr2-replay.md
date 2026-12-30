@@ -171,6 +171,16 @@ playback sources are unchanged. This is a reusable structural import primitive,
 not playable interchange. See `evidence/an2/gtr2_vcr_structural_probe_20261230.md`
 and `game/replay_gtr2_probe.{c,h}`.
 
+A subsequent source-backed class count found class 6 in 88.37% of Imola and
+94.85% of Monza HOT LAP elements, mainly subtypes 6/7 with base skip 16;
+neither file contains class-0 pose elements. The inherited port playback
+decoder ignores class 6, and its unconditional fifth element byte misaligns
+the dominant records. Class frequency does **not** identify a pose format.
+The original selected-reader caller passes a record pointer and `edi+0x75c`
+to an uninspected helper, then invokes the known element reader; it does not
+decode class 6. See `evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md`
+and the cumulative binary RE topic for exact addresses.
+
 ## Open questions and next use
 
 The observed 1.05 selector-0 record/element shape now warrants a bounded

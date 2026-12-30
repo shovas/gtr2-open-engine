@@ -1099,3 +1099,26 @@ Mode-1 backend `0x005cb380–0x005cb389` calls prior `0x005cb230` seek with rela
 Applying only that source-backed skip rule to the first declared 2/16 elements reached exact next candidate headers: Imola E+13 header f32 17.018/u16 2 → byte 660 (E+81) with f32 30.407/u16 3; Monza HOT LAP f32 20.385/u16 16 → byte 1430 (E+339) with f32 20.408/u16 18. An independent read-only review reproduced every position, including Imola's special 53-byte skip and Monza's sixteen 16-byte skips. The check stopped at successor headers; no full-file count/end, payload meaning or runtime playback conclusion follows. Method, table and assumptions: `evidence/an2/gtr2_vcr_one_record_walk_20261230.md`.
 
 A separate declared-count walk applied the same source-backed reader shape to all 1,985/7,260 records of owned Imola/Monza HOT LAP and counted exactly 5,815/142,974 elements, matching E+1/E+5 fields and ending exactly at each decoded file length (147,372/3,116,603). In-bounds and finite-header guards passed under 0.143 s. This makes the record/element count and framing roles strongly supported for these two selector-0 1.05 files, while original gate return, payload interpretation and port playback remain untested. Bounded method: `evidence/an2/gtr2_vcr_declared_count_walk_20261230.md`.
+
+### AN2 class-6 replay element priority and reader storage edge (2026-12-30)
+
+Two pinned owned full-file walks counted control class 6 at 5,139/5,815
+(Imola) and 135,608/142,974 (Monza HOT LAP), chiefly subtypes 6 and 7 with
+base skip 16. Class 0 occurred zero times. This is a word-field frequency,
+not a payload or vehicle-pose interpretation. Independent recomputation
+confirmed counts and exact EOF. The port ignores class 6 and its inherited
+scanner's unconditional fifth byte conflicts with the original conditional
+skip; see `evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md`.
+
+The same owned PE (`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`)
+was inspected with `objdump -d -M intel --start-address=0x0052c230 --stop-address=0x0052c340 ../isimotor/GTR2Steam/GTR2.exe`.
+At `0x0052c230` it prepares `edi+0x20` for `0x00531110` and saves the returned
+pointer at `0x0052c238`; `0x0052c23d` calls record reader `0x00526730` with
+that pointer. At `0x0052c244–0x0052c24b` it passes the pointer and
+`edi+0x75c` as `this` to `0x004dee30`. **Insertion into a record list is an
+inference**, because this callee was not inspected. At `0x0052c250–0x0052c271`
+it loops on `[record+8]` and calls element read/skip helper `0x00527890` at
+`0x0052c265`; `0x0052c273–0x0052c282` advances the loop against the prior
+E+1 field at `[edi+0x2c2420]`. This caller has no class-6 branch or payload
+read. Next bounded edge: characterize `0x004dee30` storage, then one playback
+consumer, before implementing class-6 decoding.
