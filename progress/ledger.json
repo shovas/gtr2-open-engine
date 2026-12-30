@@ -967,15 +967,28 @@
     {
       "id": "task-ao4-cancel-reentry-readback",
       "label": "Verify unsaved Rainfall preview cancellation with calibrated interior value",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-original-vcr-mode1-stream-contract"],
       "capability_ids": ["cap-weather"],
       "acceptance": "Offline Rainfall-only discriminator separates saved NONE and 40% preview, then one held-page port run records ordered Summary -> Options -> Main Menu -> Summary with restored NONE and byte-identical PLR; or exact first failed guard. No physics/original parity claim.",
       "budget": "One offline guard matrix plus one <=120 s port launch, <=100 MiB private evidence, <=4 accepted screenshots. Lock/display/renderer/check_limits/scratch review and >=256 MiB free; no original launch, build, engine edit, full suite, package, VERSION or push. Stop at ambiguous crop, wrong page, changed PLR, unintended session or cleanup failure; no retry.",
       "evidence_destination": "evidence/ao4/rainfall_cancel_reentry_readback_20261230.md; new hashed external bundle",
       "baseline_evidence": ["evidence/ao4/rainfall_cancel_reentry_20261230.md", "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"],
+      "evidence": ["evidence/ao4/rainfall_cancel_reentry_readback_20261230.md", "../open-gtr2-evidence/ao4_rainfall_cancel_readback_20261230.d7OaZI/SHA256SUMS"],
+      "result": "Offline Rainfall guard passed; one 21.27 s port run saw 50% unsaved preview and ordered Summary/Options/Main Menu/Summary logs with unchanged PLR and no session. Immediate reentry screenshot still showed Main Menu, so restored NONE was not observed; one-run card exhausted."
+    },
+    {
+      "id": "task-ao4-cancel-reentry-rendered",
+      "label": "Read Rainfall after rendered Race Weekend summary reentry",
+      "status": "in_progress",
+      "dependencies": ["task-ao4-cancel-reentry-readback"],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "Offline Main Menu rejection and Summary acceptance, then one port run shows interior unsaved Rainfall preview, ordered exit/reentry, rendered Summary with restored NONE, byte-identical PLR and no session; or first failed guard. No physics/original parity claim.",
+      "budget": "One <=120 s port launch, <=100 MiB private evidence, <=4 root screenshots; only one extra delayed reentry capture if first is stale. Lock/display/renderer/check_limits/scratch review and >=256 MiB free. No original launch, build, engine edit, full suite, package, VERSION or push; stop at ambiguity, wrong page/PLR/session, two stale images or cleanup failure; no retry.",
+      "evidence_destination": "evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md; new hashed external bundle",
+      "baseline_evidence": ["evidence/ao4/rainfall_cancel_reentry_readback_20261230.md"],
       "evidence": [],
-      "result": "Preceding controller stopped on a visible 40% Rainfall preview because it demanded 50%; no cancellation/reentry was exercised. Offline classifier and structured page transitions are the next discriminator."
+      "result": "Page marker is emitted before menus_draw/glview_swap; immediate screenshot after final marker captured Main Menu, leaving restored Rainfall unobserved. A rendered-page guard is the next bounded discriminator."
     },
     {
       "id": "task-rf1-c-current-selector",
