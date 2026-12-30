@@ -159,6 +159,8 @@ That first record helper requests a four-byte value and then a two-byte count, a
 
 The next bounded PE check predicts that mode-1 cursor tell uses a zero-delta relative seek, so a successful call does not advance the direct-file backend. The element helper reads a four-byte control word and skips `((word>>8)&0x3ff)` bytes, adding one only for top-class `0x20000000` with zero subtype bits. One owned first-element check predicts Imola E+19→E+76 and Monza HOT LAP E+19→E+39, conditional on complete reads and successful seeks. Whole-record next boundaries and playback are still unknown. See `evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md`.
 
+A one-record offline walk with the same source rule and exactly the declared 2/16 first-element counts reached plausible next 4+2 headers in both owned files: Imola byte 660 (f32 30.407/u16 3) and Monza HOT LAP byte 1430 (f32 20.408/u16 18). Independent review reproduced the arithmetic. This is a repeatable first-record boundary, not a full count/end check or runtime frame/playback evidence. See `evidence/an2/gtr2_vcr_one_record_walk_20261230.md`.
+
 ## Open questions and next use
 
 Identify the remaining pre-entry fields, 104-byte entry tail, post-entry

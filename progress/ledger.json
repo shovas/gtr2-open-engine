@@ -293,17 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an2-vcr-declared-count-walk",
+      "label": "Validate two owned replay record grammars against declared totals and decoded file ends",
+      "status": "in_progress",
+      "dependencies": ["task-an2-vcr-one-record-walk"],
+      "capability_ids": ["cap-replay"],
+      "acceptance": "Both files' declared record/element totals and exact end positions agree with a source-backed walk, or first guarded failing record/element/offset; structural evidence only.",
+      "budget": "Read-only <=120 s, two owned files, <=10000 records and <=200000 elements per file, header count <=256, no payload dump. No game runtime, staging, build, code edit, blind offset scan, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/an2/gtr2_vcr_declared_count_walk_20261230.md; knowledge/topics/gtr2-replay.md",
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_one_record_walk_20261230.md"],
+      "evidence": [],
+      "result": "Planned after independent first-record boundaries matched in Imola and Monza HOT LAP; verify count/end relation before reader implementation."
+    },
+    {
       "id": "task-an2-vcr-one-record-walk",
       "label": "Validate one original replay record boundary in two owned files from source-backed element skips",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an2-vcr-first-element-discriminator"],
       "capability_ids": ["cap-replay"],
       "acceptance": "Both first records yield in-bounds next positions and plausible successor 4+2 headers, or exact first violating word/position; no full replay/playback claim.",
       "budget": "Read-only <=20 min, Imola and Monza HOT LAP only, first record and <=18 elements total. No runtime, staging, build, code edit, offset sweep, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_one_record_walk_20261230.md; knowledge/topics/gtr2-replay.md; knowledge/topics/gtr2-binary-reverse.md",
       "baseline_evidence": ["evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md"],
-      "evidence": [],
-      "result": "Planned one-record cross-file validation from exact E+13 and PE element skip formula; wider replay parser remains unsupported."
+      "evidence": ["evidence/an2/gtr2_vcr_one_record_walk_20261230.md"],
+      "result": "Two owned first records walked with source-backed element formula and exact declared 2/16 counts; Imola next header byte660 f32 30.407/u16 3 and Monza HOT LAP byte1430 f32 20.408/u16 18. Independent arithmetic review passed. Whole-file totals, playback and port support remain unverified."
     },
     {
       "id": "task-an2-vcr-first-element-discriminator",

@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Walked exactly one source-backed replay record in each of two owned files and reached plausible successor headers at the predicted offsets; an independent reviewer reproduced the arithmetic. Declared totals and playback remain unverified. See `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_one_record_walk_20261230.md`.
+
 - Traced the original replay element helper's control-word skip formula and mode-1 zero-delta cursor request, predicting one next-element position in each of two owned files. Whole records remain unverified. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md`.
 
 - Identified the original replay first record's 4+2-byte header and caller element-count loop; mode-1 cursor side effects and element read width remain unverified. See `topics/gtr2-binary-reverse.md`, `topics/gtr2-replay.md` and `../evidence/an2/gtr2_vcr_first_record_contract_20261230.md`.
