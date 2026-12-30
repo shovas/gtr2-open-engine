@@ -772,6 +772,22 @@
       "result": "Stock GTR2 Grand Prix Rainfall maps 0..11 to FRACE/Rain Amount, previews without PLR write and saves on validated Continue. Held UI runs established 50%→FRACE2/Rain0.5/mode2 Race and CHANGEABLE→FRACE0/Rain1.0/mode5 Race. Initial NONE thumb shown; earlier paired Practice1 runs established FRACE0 file-backed and FRACE1 fixed dry. Generic OPTIONS and Back to MAIN MENU with 50% preview retained unchanged PLR, but reentry/cancel readback was stopped twice by OCR, so live cancellation remains unverified. RF1 A/B/C historical and current-build standalone D show expected early selector branches; D Variable off/weather=6 reached session1 mode6 with no generated file, though the controller exited 1 during post-marker private cleanup. C/D differ by executable revision; full Race matrix and original wet-physics fidelity remain unverified. Task remains in_progress for these explicit gaps."
     },
     {
+      "id": "task-rf1-c-current-selector",
+      "label": "Check RF1 Variable-on weather override selector on current executable",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": ["cap-weather"],
+      "acceptance": "One pinned current-executable RF1 C run logs Variable Weather=1 and first session-1 effective Weather mode 6 with no generated mode-4 weather file, or preserves the exact first failed branch and cleanup evidence. Early selector only, no Race or physics parity claim.",
+      "budget": "One private RF1 launch <=60 s, <100 MiB external evidence, check_limits and 256 MiB scratch free guard. Stop at exe/input mismatch, lock/display/resource failure, missing marker, unexpected generated file or cleanup failure. No build, code edit, original game, full suite, package, VERSION or push.",
+      "evidence_destination": "evidence/ao4/rf1_c_current_selector_20261229.md",
+      "baseline_evidence": [
+        "evidence/ao4/rf1_weather_regression_20261229.md",
+        "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"
+      ],
+      "evidence": [],
+      "result": "Older C reaches session-1/5 mode 6; the current staged executable changed for later test-only pit control. New current-revision early-selector check planned, not yet run."
+    },
+    {
       "id": "task-gtr2-rain-amount-runtime-trace",
       "label": "Trace original GTR2 Rain Amount into session weather output",
       "status": "completed",
