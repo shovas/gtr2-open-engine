@@ -12,6 +12,7 @@
 #include "common.h"
 #include "dedicated.h"
 #include "display.h"
+#include "drivingschool.h"
 #include "gamerand.h"
 #include "glview.h"
 #include "kiosk.h"
@@ -189,6 +190,8 @@ void leave_session(void) {
     /* A championship's session left: the race carried to the season, the files saved, once. */
     apps_champ_leave();
     race_unload();
+    /* Keep the saved grade, but release the lesson and its follower on LEAVE TRACK. */
+    if (ds_current()) ds_stop();
     glview_mem_log("after leaving the session");
     g_leave_mem_frames = 180;
     if (nav_game_mode() == GAME_MODE_REPLAY) nav_set_game_mode(GAME_MODE_PRACTICE);

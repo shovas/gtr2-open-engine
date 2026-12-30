@@ -319,7 +319,7 @@
     {
       "id": "task-ds-monitor-route-cleanup",
       "label": "Route active Driving School sessions to their monitor and clear live lesson on player leave",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-ds-race-reentry",
         "task-ds-player-return-reentry"
@@ -336,8 +336,33 @@
         "evidence/an2/ds_player_return_reentry_20261230.md",
         "knowledge/topics/gtr2-driving-school.md"
       ],
+      "evidence": [
+        "evidence/an2/ds_monitor_route_cleanup_20261230.md",
+        "../open-gtr2-evidence/an2_ds_monitor_route_20261230.klKdeN/SHA256SUMS"
+      ],
+      "result": "Two-file source correction built; one NVIDIA Vulkan port run logged MONITORPAGE -> MONITOR_SCHOOL at session entry and showed O13 terminal FAIL (71.55 vs 38.70 s), but seed log nopad intentionally suppressed both real X11 Escape inputs while driving. No actual player return, leave cleanup, saved grade or normal reentry verified. Process/display/lock cleaned, 26-file bundle verifies; no retry under this card."
+    },
+    {
+      "id": "task-ds-input-enabled-return",
+      "label": "Verify player-controlled Driving School terminal return with unsuppressed X11 input",
+      "status": "in_progress",
+      "dependencies": [
+        "task-ds-monitor-route-cleanup"
+      ],
+      "capability_ids": [
+        "cap-driving-school",
+        "cap-session-types"
+      ],
+      "acceptance": "With same rebuilt exe/menu/lesson/profile pins and no nopad word, allow follower only to O13 terminal then focus unique game window and send actual Escape; require visible MONITOR_SCHOOL or confirmation/Exit To Monitor, then real UI LEAVE TRACK/Yes to Main Menu. Preserve exact event/page/screenshots, grade-file diff, live lesson cleanup and no score regression. Optional GP only after required return; no Race claim from Practice.",
+      "budget": "One fresh port launch <=240 s and <=100 MiB evidence; no code edit/build, original launch, retry, broad suite, package, VERSION or push. Runtime lock, isolated display/prefix, check_limits, scratch review and >=512 MiB free.",
+      "evidence_destination": "evidence/an2/ds_input_enabled_return_20261230.md and a new sealed private bundle",
+      "baseline_evidence": [
+        "evidence/an2/ds_monitor_route_cleanup_20261230.md",
+        "game/main.c:775",
+        "game/main.c:814"
+      ],
       "evidence": [],
-      "result": "Source-confirmed route/cleanup gap; implementation and runtime verification pending."
+      "result": "Planned; prior Escape inputs were suppressed by log nopad, so the production return path remains untested."
     },
     {
       "id": "task-ds-race-reentry",

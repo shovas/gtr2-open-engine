@@ -5,6 +5,7 @@
 #include "nav.h"
 
 #include "apps.h"
+#include "drivingschool.h"
 #include "garage.h"
 #include "lang.h"
 #include "net.h"
@@ -190,6 +191,7 @@ Page *nav_page(void) {
 static const char *monitor_page_for(const char *name) {
     if (!name || !str_eq(name, "MONITORPAGE")) return 0;
     if (nav_game_mode() == GAME_MODE_MULTIPLAYER) return net_role() == NET_ROLE_HOST ? "MONITOR_MPHOST" : "MONITOR_MPCLIENT";
+    if (ds_current()) return "MONITOR_SCHOOL";
     return "MONITOR_SINGLE";
 }
 
