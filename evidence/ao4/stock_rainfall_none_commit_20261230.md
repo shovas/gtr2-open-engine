@@ -12,7 +12,7 @@ bash ../open-gtr2-evidence/ao4_port_rainfall_none_20261230.RUqQKr/run_locked.sh 
 
 It acquired the named `AO4-port-rainfall-none` runtime lock, started its own isolated 1280×1024 Xvfb `:77`, verified the pinned controller/source/executable/menu/options/seed inputs, and passed `scripts/check_limits.sh`. The controller then called `game_cleanup_state()` to require an empty display before launch. That helper expected `xwininfo -root -tree` to contain `There are <N> children`; the local `xwininfo` uses a `<N> child...` format, so the parser raised `RuntimeError: cannot parse isolated display window count`. The command exited 1 after 16.09 seconds. The controller did not create a `runs/` directory or invoke Wine.
 
-The wrapper stopped its Xvfb child and released the lock. A post-command process check found no `rfpc.exe` or `Xvfb :77` process, and the lock was absent. The bundle contains the raw traceback, limits output, X display description, controller, input, offline classifier matrix and manifest. `check_limits` reported 7.0 GiB shared scratch free and 32.0 GiB state usage; it returned OK with tight headroom.
+The wrapper stopped its Xvfb child and released the lock. A post-command process check found no `rfpc.exe` or `Xvfb :77` process, and the lock was absent. The terminal showed the `RuntimeError` described above; the sealed bundle contains the limits output, X display description, controller, input, offline classifier matrix and manifest, but no separate copy of stderr. `check_limits` reported 7.0 GiB shared scratch free and 32.0 GiB state usage; it returned OK with tight headroom.
 
 ## Offline preparation and reconsideration
 
