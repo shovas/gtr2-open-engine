@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-results-rotation-failure",
+      "label": "Characterize results rotation before failed publication",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production session/weekend fault fixture demonstrates retention behavior or records exact boundary; propose collision-safe publication and equivalent retention.",
+      "budget": "30 min host-only; no real results deletion or game/original/network launch.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/results_rotation_failure_20261231.md"]
+    },
+    {
       "id": "task-hud-time-carry",
       "label": "Carry rounded HUD seconds into the next minute",
       "status": "completed",
