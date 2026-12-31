@@ -2104,14 +2104,16 @@
     {
       "id": "task-player-pitboard-visual",
       "label": "Verify player Request Pit PITBOARD appearance and clearance with cockpit HUD enabled",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-pit-request-input", "task-long-filter-roundtrip"],
       "capability_ids": ["cap-pit-stops", "cap-hud"],
       "acceptance": "In one private zero-AI direct Race with only Allow HUD in cockpit changed 0 to 1, active S binding and two physical pulses yield no baseline request message, ordered requested/unrequested logged states 1/0 and three full images visibly show PITBOARD absent/present/absent; otherwise preserve the first exact failed edge and cleanup.",
       "budget": "<=30 minutes offline review; one <=150 second port launch/no retry; <=3 images and 50 MiB private evidence; >=1 GiB scratch reserve. No source change/build/original launch/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/player_pitboard_visual_20261231.md and hashed private bundle",
       "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/long_filter_roundtrip_20261231.md", "knowledge/topics/gtr2-pit-hud-lifecycle.md"],
-      "provenance": "Card76 physical input/state passed but copied PLR had Allow HUD in cockpit=0, so its three frames could not adjudicate PITBOARD. A single private HUD-permission change can distinguish visibility with the same input route."
+      "provenance": "Card76 physical input/state passed but copied PLR had Allow HUD in cockpit=0. Card78 changed only that private permission and independently verified visible PITBOARD panel appearance/clearance with physical request/cancel. The predeclared ROI OCR was geometrically invalid; full frames and source-corrected coordinates govern the visual verdict.",
+      "evidence": ["evidence/an2/player_pitboard_visual_20261231.md"],
+      "result": "One zero-AI direct Race with two focused S pulses logged requested/state 1 then unrequested/state 0. Full frames visibly show native PITBOARD absent/present/absent at screen x about 950-1270; wrong-geometry ROI OCR was discarded. The board's tiny PIT text is not confidently legible. Full 560-byte CCH/PLR filter survived; cleanup and RUN manifest verified. No manually driven service or original parity claim."
     },
     {
       "id": "task-championship-season-round",

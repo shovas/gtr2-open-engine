@@ -23,10 +23,14 @@ The copied PLR changed during the run: `HUD="1"`→`HUD="5"`, new `HUD MFD="3"`,
 
 Earlier port-only evidence establishes full PITMENU visibility in service/leaving, plus actual XPITOUT then NONE with a separate opt-in AI handover. Those tests do not prove original parity or a normal player-driven pit journey; see the AO5 evidence below.
 
+## HUD-enabled physical-input follow-up
+
+Card78 changed only `Allow HUD in cockpit` from 0 to 1 in a private copied PLR. One zero-AI direct Race repeated the physical S request/cancel route; the log gave adjacent pit-object state 1/requested and state 0/unrequested. Three full frames visibly show the native PITBOARD panel absent/present/absent. The controller's source-coordinate x=760..1016 ROI was incorrectly treated as screen coordinates; `game/hud.c:1963–1964` scales x by 1280/1024, so the actual screen panel is x=950..1270. Wrong-ROI OCR negatives do not contradict full-frame review. The tiny board-area label is not a reliable text-fidelity result. Complete 560-byte vehicle filters survived this run. See [`Card78`](../../evidence/an2/player_pitboard_visual_20261231.md). Manually driven service and original visual parity remain open.
+
 ## Evidence and limits
 
 - [Card76 player Request Pit input](../../evidence/an2/player_pit_request_input_20261231.md): active binding, two physical pulses, messages/state logs, visual caveat and copied-profile mutation.
 - [Direct-Race service/leaving capture](../../evidence/ao5/pit_hud_direct_race_20261229.md): port-only PITMENU in logged service and leaving.
 - [Pit exit-control result](../../evidence/ao5/pit_hud_exit_control.md): opt-in post-service AI handover, actual XPITOUT and later NONE; original parity remains unverified.
 
-Unresolved: visible state-1 PITBOARD with cockpit HUD enabled; visual state-0 baseline after cancellation; reason and scope of the Allowed Vehicles PLR shrink; manually driven service; original-GTR2 UI parity. Do not infer any of these from the request/unrequest messages alone.
+Unresolved: manually driven service; original-GTR2 UI parity; other-profile breadth beyond the repaired 560-byte Allowed Vehicles case. Do not infer any of these from the request/unrequest messages alone.
