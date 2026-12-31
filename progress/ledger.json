@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-known-rfm-write-failure",
+      "label": "Avoid series switch after failed known-list update",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production-body fake covers existing-list write failure, retry, no change, first-install and path boundaries; profile regression and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/known_rfm_write_failure_20261231.md"
+      ]
+    },
+    {
       "id": "task-controller-path-integration-seams",
       "label": "Test controller path and PC slot integration boundary",
       "status": "completed",

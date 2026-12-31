@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:07:05 -0500
+
+- **A failed known-series list update no longer triggers automatic series selection.** Host failure and retry tests passed; live startup and later profile-save behavior remain unverified (`evidence/an2/known_rfm_write_failure_20261231.md`).
+
 ## 2026-12-31 15:59:11 -0500
 
 - **Path resolution rejects overlong intermediate paths instead of silently truncating them.** Fitting terminal paths remain supported; failed resolution now leaves output unchanged. Host tests passed; caller fallback and runtime behavior remain unverified (`evidence/an2/resolve_from_truncation_20261231.md`).

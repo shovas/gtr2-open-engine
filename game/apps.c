@@ -808,8 +808,9 @@ static int known_rfms(void) {
     char path[PATH_CAP];
     uint8_t *data = 0;
     size_t size = 0;
-    int i, first_new = -1, existed;
-    snprintf(path, sizeof(path), "%s/UserData/KnownRFMs.ini", plat_own_root(g_game_root));
+    int i, first_new = -1, existed, path_len;
+    path_len = snprintf(path, sizeof(path), "%s/UserData/KnownRFMs.ini", plat_own_root(g_game_root));
+    if (path_len < 0 || (size_t)path_len >= sizeof(path)) return -1;
     existed = read_file(path, &data, &size);
     for (i = 0; i < g_rfms.count; i++) {
         const char *p = existed ? (const char *)data : "";
@@ -828,8 +829,10 @@ static int known_rfms(void) {
         char *text = xmalloc(sizeof(k_head) + 4 + (size_t)g_rfms.count * 72);
         size_t n = (size_t)sprintf(text, "%s\r\n", k_head);
         for (i = 0; i < g_rfms.count; i++) n += (size_t)sprintf(text + n, "%s\r\n", g_rfms.items[i].file);
-        write_file(path, text, n);
+        int ok = write_file(path, text, n);
         free(text);
+        /* An unrecorded series would be rediscovered and selected again on every start. */
+        if (!ok) return -1;
     }
     return existed ? first_new : -1;
 }
