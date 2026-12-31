@@ -36,17 +36,21 @@ The list caller constructs a candidate-path buffer at `0x00497603–0x00497616`
 from an enumerated entry member at `ESI+0x2c` and a format pointer, then
 passes that buffer to `0x00529740` at `0x00497620–0x00497626`. It tests the
 returned `AL` at `0x0049762b`; false branches to `0x0049767b` and skips the
-remaining per-entry work. Thus this call is an observed boolean inclusion
-boundary for an enumerated candidate, rather than an inference from the UI
-declaration. A true result reaches a helper at `0x004974d0` that derives a
-display-like stem from an entry field and then a later owner call at
-`0x00497676`; the downstream owner behavior was not followed.
+remaining per-entry work. This is the first observed boolean candidate gate,
+not a complete inclusion contract. A true result reaches a helper at
+`0x004974d0` that derives a display-like stem from an entry field. The caller
+measures that stem at `0x00497654–0x00497660`; an empty stem also branches to
+`0x0049767b`, while only a nonempty stem reaches the later owner call at
+`0x00497676`. The downstream owner behavior was not followed.
 
 ## Direct inclusion predicate
 
 At `0x00529740`, the direct candidate argument is copied into a local string
 object. A direct helper call at `0x00529793` uses object member `+0x18`; its
 result is tested as a floating value, and a failing condition returns false.
+Before that call, helper `0x00623db0` is invoked at `0x0052977e`; the returned
+`AL` is tested at `0x00529783–0x00529785`, and zero branches directly to the
+false return path at `0x00529848`. The role of that helper/result is unknown.
 The predicate then obtains string data through two calls at
 `0x005297b2` and `0x005297c5`. At `0x005297f5–0x00529820` it finds the final
 backslash in the global string pointer at `0x0094fc0c` and compares the
@@ -64,17 +68,18 @@ name.
 ## Result and exact unresolved boundary
 
 Static evidence establishes a pattern-based enumeration call with a dynamic
-root argument, a candidate-path construction, and a boolean per-candidate
-filter. The available direct windows do not prove that the assigned
-`TimeTrial\` member is the root supplied through `0x00b697e4`, whether the
-enumerator descends into subdirectories, or what the `1` argument means.
+root argument, a candidate-path construction, a boolean per-candidate gate,
+and a separate nonempty-stem gate before the owner call. The available direct
+windows do not prove that the assigned `TimeTrial\` member is the root
+supplied through `0x00b697e4`, whether the enumerator descends into
+subdirectories, or what the `1` argument means.
 The predicate's global/configuration inputs have not been connected to the
 card59 selector instance or to the tested Imola/F550 state.
 
 Therefore this evidence does **not** explain why the fresh `FILES` list was
-empty. The list may have received no candidates from the dynamic root, or
-candidate paths may have failed the observed predicate (or another upstream
-enumeration condition). Runtime values and the exact selector/list object
+empty. The list may have received no candidates from the dynamic root,
+candidates may have failed either observed gate, or a later uninspected owner
+step may reject them. Runtime values and the exact selector/list object
 identity are missing. Stop here: the next useful discriminator must supply
 that state/identity or a separately approved controlled list observation;
 do not continue broad xrefs or claim a track/car/profile filter.

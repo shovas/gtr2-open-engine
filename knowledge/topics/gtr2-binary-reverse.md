@@ -1223,9 +1223,14 @@ literal file offsets to direct xrefs: `TimeTrial\` at raw `0x26c1b0` / VA
 `0x4975b9` to `0x625f30` with a dynamic root pointer, literal argument 1 and
 zero. The list caller obtains candidates and invokes boolean helper
 `0x529740` at `0x497620`, skipping an entry when its returned `AL` is false.
-Within that direct helper, a prior field/value check must pass and a local
-string is compared against the suffix after the final backslash in global
-string pointer `0x94fc0c`; matching returns true. These facts do not show
+Within that direct helper, the return of `0x623db0` is an early gate at
+`0x529783–0x529785`; zero branches to the false return. A later
+`+0x18`-based field/value check must also pass, then a local string is
+compared against the suffix after the final backslash in global string
+pointer `0x94fc0c`; matching returns true. Even a true predicate result is
+followed by a distinct caller gate: `0x497654–0x497660` measures the derived
+display-like stem and an empty result skips the owner call at `0x497676`.
+These facts do not show
 whether the `TimeTrial\` member is the scan root, whether enumeration is
 recursive, or whether the helper's state represents track, car, profile or
 session. The runtime values and identity with the visible selector remain
