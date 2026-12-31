@@ -2413,6 +2413,19 @@
       "evidence": ["evidence/an2/ds_profile_progress_20261231.md"]
     },
     {
+      "id": "task-results-dotted-path",
+      "label": "Preserve dotted track paths in GTR2 results export",
+      "status": "completed",
+      "dependencies": [],
+      "capability_ids": ["cap-results", "cap-mods"],
+      "acceptance": "Pre-fix failure/post-fix pass for actual exporter Scene and AIDB with dotted directory and basename, slash styles, no extension and buffer bounds; stock path remains unchanged and Windows-target incremental build passes.",
+      "budget": "<=45min focused patch/tests, no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/results_dotted_path_20261231.md",
+      "provenance": "ini_game_path stops at first dot anywhere; stock Imola result evidence lacks dotted path coverage.",
+      "result": "Final basename extension replacement preserves dotted paths; actual Scene/AIDB exporter host tests fail pre-fix and pass post-fix, including zero/short capacities. Windows-target incremental build passed; no real-mod runtime or original parity claim.",
+      "evidence": ["evidence/an2/results_dotted_path_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",

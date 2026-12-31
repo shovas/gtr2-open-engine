@@ -746,22 +746,26 @@ static void ini_racetime(char *out, size_t cap, float sec) {
 /* The original's game path form: from the first "GameData" on, upper case, backslashes, the
    wanted extension (<root>/GameData/Locations/Monza/4Monza.gdb -> GAMEDATA\LOCATIONS\MONZA\4MONZA.TRK). */
 static void ini_game_path(const char *gdb, char *out, size_t cap, const char *ext) {
-    const char *p = gdb;
+    const char *p = gdb, *q, *base, *dot, *end;
     size_t n = 0;
+    if (!cap) return;
     while (*p) {
         if (strncasecmp(p, "GameData", 8) == 0) break;
         p++;
     }
     if (!*p) p = gdb;
-    while (*p && n + 1 < cap) {
+    base = p;
+    for (q = p; *q; q++) if (*q == '/' || *q == '\\') base = q + 1;
+    dot = strrchr(base, '.');
+    end = dot ? dot : q;
+    while (p < end && n + 1 < cap) {
         char c = *p++;
-        if (c == '.') break;   /* the extension is replaced */
         if (c == '/' || c == '\\') c = '\\';
         if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
         out[n++] = c;
     }
+    while (*ext && n + 1 < cap) out[n++] = *ext++;
     out[n] = 0;
-    strncat(out, ext, cap - n - 1);
 }
 
 static void gtr2_ini(Buf *b, const ResultsDriver *d, int n) {

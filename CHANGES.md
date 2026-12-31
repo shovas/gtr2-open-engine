@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 12:46:26 -0500
+
+- **Results exports preserve dotted track paths.** GTR2 Scene and AIDB paths now retain dots in directories and basenames when replacing the GDB extension. Focused host tests cover the exporter and output bounds; real-mod runtime behavior remains unverified (`evidence/an2/results_dotted_path_20261231.md`).
+
 ## 2026-12-31 12:35:18 -0500
 
 - **Zero-capacity profile reads are safe.** Looking up an existing key with no output capacity now reports whether it exists without writing to the output. Isolated host tests reproduced the old crash and verified the guard; no player-facing occurrence was observed (`evidence/an2/profile_zero_capacity_20261231.md`).
