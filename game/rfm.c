@@ -138,6 +138,7 @@ static void config_override(Rfm *rfm, const char *key, const char *value) {
         }
         if (rfm->config_count >= RFM_CONFIG_KEYS) return;
         str_copy(rfm->config_key[rfm->config_count], sizeof(rfm->config_key[0]), k_config_keys[i]);
+        rfm->config_val_truncated[rfm->config_count] = strlen(value) >= sizeof(rfm->config_val[0]);
         str_copy(rfm->config_val[rfm->config_count], sizeof(rfm->config_val[0]), value);
         if (!key_is(key, "OSCFile") && !key_is(key, "LanguagesFile")) {
             char *v = rfm->config_val[rfm->config_count];
@@ -455,6 +456,15 @@ void rfm_set_current(const Rfm *rfm) {
 
 const Rfm *rfm_current(void) {
     return g_current;
+}
+
+int rfm_config_override_truncated(const Rfm *rfm, const char *key) {
+    int i;
+    if (!rfm || !key) return 0;
+    for (i = 0; i < rfm->config_count; i++) {
+        if (key_is(rfm->config_key[i], key)) return rfm->config_val_truncated[i] != 0;
+    }
+    return 0;
 }
 
 int rfm_config_value(const char *root, const char *key, const char *fallback, char *out, size_t cap) {

@@ -1,0 +1,7 @@
+# rFm override truncation diagnostic — 2026-12-31
+
+`Rfm` now retains a per-override flag when the parser-surviving value exceeds the 95-byte stored payload, exposed by `rfm_config_override_truncated`. Zero means either absent or no observed truncation; it is not proof of complete raw input or path safety. Existing first-key precedence, stored values and configuration actions are unchanged. A 95-byte folder value that leaves no room for the legacy separator append is not counted as value truncation. The structure grows, so only rebuilt in-tree compatibility is checked; unknown external ABI compatibility is unverified.
+
+`python3 tests/test_rfm_override_truncation.py` passes with actual parser/API and fake I/O for 94/95/96/200-byte values, duplicate orders, multiple records, qsort, struct copy, AOS predicate/reparse and legacy Config.ini fallback output. AOS directory enumeration itself is not exercised. Starting-vehicle, rFm scanner and filter fixtures pass. Parser comment handling, Config.ini truncation, output-buffer truncation, absent versus unreadable input and downstream path identity remain separate; no existing caller uses the new diagnostic to make a decision.
+
+The Windows-target release build `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; `dist/rfpc/rfpc.exe` SHA-256 `7b9fab23f81f9d168d6faf7bb84227269c3046a6696710d674980d6267061dec`. No game, Wine or network run occurred.

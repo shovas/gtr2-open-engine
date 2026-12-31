@@ -102,6 +102,8 @@ typedef struct Rfm {
     unsigned char season_of[RFM_SEASON_KEYS];
     int season_key_count;
     char root_ses_start[8][12]; /* the root's <Session>Start as written */
+    /* True only when the parser-surviving ConfigOverrides value exceeded its stored 95-byte payload. */
+    unsigned char config_val_truncated[RFM_CONFIG_KEYS];
 } Rfm;
 
 /* The series found: a list as long as GamesDir has rFm files (the game's own list has no bound), grown with LIST_ROOM;
@@ -129,6 +131,9 @@ int rfm_session_start(const Rfm *rfm, const char *season, int kind, char *out, s
 /* The rFm in use: its ConfigOverrides replace Config.ini's values while it is active (0 = Config.ini alone). */
 void rfm_set_current(const Rfm *rfm);
 const Rfm *rfm_current(void);
+/* Opt-in diagnostic for an rFm override: 1 when its parser-surviving value was truncated, else 0 (also absent).
+   A 95-byte folder whose trailing separator could not be appended is not counted as value truncation. */
+int rfm_config_override_truncated(const Rfm *rfm, const char *key);
 /* A Config.ini value as the game sees it now (root = game folder): the current rFm's ConfigOverrides, else
    Config.ini, else fallback. Returns 1 when a file gave it. */
 int rfm_config_value(const char *root, const char *key, const char *fallback, char *out, size_t cap);
