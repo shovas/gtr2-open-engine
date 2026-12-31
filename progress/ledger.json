@@ -293,15 +293,28 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-list-root-source",
+      "label": "Trace original Time Trial enumeration root producer",
+      "status": "in_progress",
+      "dependencies": ["task-an-timetrial-filelist-predicate"],
+      "capability_ids": ["cap-session-types"],
+      "acceptance": "Prove source of dynamic root global 0x00b697e4 and any direct TimeTrial member alias, or exact first unresolved value edge after at most three direct writers; state whether this explains observed empty FILES.",
+      "budget": "<=8 minutes, <=3 direct writer sites and one immediate initializer each, <=1 MiB tracked text; static O_NOATIME test-copy PE only, no original content read/game/debugger/broad sweep/engine edit.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_list_root_source_20261230.md",
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"]
+    },
+    {
       "id": "task-an-timetrial-filelist-predicate",
       "label": "Trace original Time Trial file-list path and inclusion predicate",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an-timetrial-select-page"],
       "capability_ids": ["cap-session-types"],
       "acceptance": "Source-backed scan root/recursion and directly evidenced track/car/profile/session filter, or exact first unresolved direct call/branch boundary; state separately whether it explains the observed empty FILES list.",
       "budget": "<=10 minutes static read-only test-copy PE; <=3 literal xref groups and one direct predicate each; <=1 MiB tracked text; no original-install content read/game launch/debugger/engine edit/full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md",
-      "baseline_evidence": ["evidence/an2/gtr2_timetrial_select_page_20261230.md", "knowledge/topics/gtr2-time-trial.md"]
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_select_page_20261230.md", "knowledge/topics/gtr2-time-trial.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md"],
+      "result": "Pinned PE direct xrefs found dynamic-root *.GTT enumeration, a candidate boolean with multiple false exits, and a separate nonempty display-stem gate. Root producer/recursion/runtime values and empty-list cause remain unknown; independently reviewed."
     },
     {
       "id": "task-an-timetrial-select-page",
