@@ -693,15 +693,13 @@ int garage_button(const char *kind) {
     } else if (str_eq(kind, "APP_BUTTON_GARAGE_DELETESETUP")) {
         /* Accept of DELETE GARAGE SETUP: the picked .svm is removed and the list read again, nothing picked. */
         char path[PATH_CAP], file[PATH_CAP];
-        if (picked_path(path, sizeof(path))) {
-            /* Its .gal entries go with it. */
-            gal_file(g_folders[g_folder_pick], g_garage_files[g_file_pick], file, sizeof(file));
-            remove(path);
-            gal_load();
-            gal_forget(file);
-            g_file_pick = -1;
-            files_scan();
-        }
+        if (!picked_path(path, sizeof(path)) || remove(path) != 0) return -1;
+        /* Its .gal entries go with it only after the file was removed. */
+        gal_file(g_folders[g_folder_pick], g_garage_files[g_file_pick], file, sizeof(file));
+        gal_load();
+        gal_forget(file);
+        g_file_pick = -1;
+        files_scan();
     }
     return 0;
 }

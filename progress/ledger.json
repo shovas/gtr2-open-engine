@@ -293,6 +293,32 @@
   ],
   "active_tasks": [
     {
+      "id": "task-garage-delete-failure",
+      "label": "Preserve garage association on failed deletion",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production handler failure, invalid selection and success tests and Windows build pass.",
+      "budget": "45 minutes focused tests and shared build; no runtime, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/garage_delete_failure_20261231.md"
+      ]
+    },
+    {
+      "id": "task-profile-path-truncation",
+      "label": "Reject truncated profile paths",
+      "status": "completed",
+      "dependencies": [
+        "task-profile-scan-issues"
+      ],
+      "acceptance": "Production-body boundary, decoy, no mutation and normal tests, profile regressions and Windows build pass.",
+      "budget": "60 minutes focused tests and shared build; no runtime, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/profile_path_truncation_20261231.md"
+      ]
+    },
+    {
       "id": "task-profile-scan-issues",
       "label": "Expose observed profile scan limits and errors",
       "status": "completed",

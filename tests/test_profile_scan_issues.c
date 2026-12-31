@@ -97,7 +97,7 @@ int main(int argc, char **argv) {
     memset(root, 'r', 300); root[300] = 0;
     reset(LONG_PATH, 0); CHECK(profile_scan(root) == 1 && profile_scan_issues() == PROFILE_SCAN_PATH_LIMIT && !strcmp(profile_name(0), "ok"));
     memset(root, 'r', sizeof(root)-1); root[sizeof(root)-1] = 0;
-    reset(NORMAL, 0); CHECK(profile_scan(root) == 0 && profile_scan_issues() == PROFILE_SCAN_PATH_LIMIT);
+    reset(NORMAL, 0); CHECK(profile_scan(root) == 0 && profile_scan_issues() == PROFILE_SCAN_PATH_LIMIT && open_calls == 0);
     reset(NORMAL, 0); CHECK(profile_scan("R") == 0 && profile_scan_issues() == 0);
     puts("PASS: profile scan observed issues and reset"); return 0;
 #else

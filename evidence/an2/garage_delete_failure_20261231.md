@@ -1,0 +1,5 @@
+# Garage setup deletion failure — 2026-12-31
+
+The delete confirmation handler previously ignored `remove`'s result, forgot the setup's autoload association, cleared the selection, refreshed the list and permitted page progression even when removal failed. The handler now returns the existing page-suppression result before those changes when the selected path is invalid or removal fails. Successful removal still forgets the association and refreshes the list. No new error message is displayed.
+
+`python3 tests/test_garage_delete_failure.py` passes with production `picked_path` and `garage_button` bodies and fake filesystem/UI seams; it covers failed removal, missing selection, successful removal, save confirmation and unrelated buttons. The worker reports that the failed-removal assertion fails against the pre-change handler. The shared Windows-target release build (`./scripts/build_pc_linux.sh --mode release --jobs 4`) succeeded with both this change and the profile path change present; `dist/rfpc/rfpc.exe` SHA-256 was `7ace2d63f6b9b504e8c732fed8225dc8fba348c724815f1b82f2948702c0c04d`. No real filesystem failure, in-game UI or original-game comparison was run.

@@ -283,8 +283,7 @@ int profile_scan(const char *root) {
     g_count = 0;
     g_scan_issues = 0;
     n = snprintf(dir, sizeof(dir), "%s/UserData", plat_own_root(root));
-    if (n < 0) { g_scan_issues |= PROFILE_SCAN_PATH_LIMIT; return 0; }
-    if ((size_t)n >= sizeof(dir)) g_scan_issues |= PROFILE_SCAN_PATH_LIMIT;
+    if (n < 0 || (size_t)n >= sizeof(dir)) { g_scan_issues |= PROFILE_SCAN_PATH_LIMIT; return 0; }
     scan_dir(dir, 0, 0);
     qsort(g_list, (size_t)g_count, sizeof(g_list[0]), cmp_profile);
     return g_count;
@@ -347,17 +346,20 @@ int profile_is_server(const char *stem, const char *folder) {
 }
 
 int profile_open(const char *root, const char *name) {
-    char path[PATH_CAP];
+    char path[PATH_CAP], dir[PATH_CAP], file[96];
     uint8_t *data = 0;
     size_t size = 0;
-    int i = profile_find(name);
+    int i, n;
+    if (!name || !name[0] || strlen(name) >= sizeof(g_plr.name)) { text_free(&g_plr); return 0; }
+    n = snprintf(dir, sizeof(dir), "%s/UserData/%s", plat_own_root(root), name);
+    if (n < 0 || (size_t)n >= sizeof(dir)) { text_free(&g_plr); return 0; }
+    i = profile_find(name);
     text_free(&g_plr);
+    /* name may point at the current profile's now-cleared name. */
     if (!name || !name[0] || strlen(name) >= sizeof(g_plr.name)) return 0;
     if (i >= 0) {
         str_copy(path, sizeof(path), g_list[i].path);
     } else {
-        char dir[PATH_CAP], file[96];
-        snprintf(dir, sizeof(dir), "%s/UserData/%s", plat_own_root(root), name);
         snprintf(file, sizeof(file), "%s.plr", name);
         if (!find_ci(dir, file, path, sizeof(path))) return 0;
     }
@@ -416,8 +418,12 @@ int profile_save(void) {
 int profile_create(const char *root, const char *name, const char *birth, const char *location, const char *game) {
     PlrText t;
     char dir[PATH_CAP], path[PATH_CAP], id[16];
-    int i, ok;
+    int i, ok, n;
     if (!name || !name[0] || strlen(name) >= sizeof(g_plr.name)) return PROFILE_FAILED;
+    n = snprintf(dir, sizeof(dir), "%s/UserData/%s", plat_own_root(root), name);
+    if (n < 0 || (size_t)n >= sizeof(dir)) return PROFILE_FAILED;
+    n = snprintf(path, sizeof(path), "%s/%s.PLR", dir, name);
+    if (n < 0 || (size_t)n >= sizeof(path)) return PROFILE_FAILED;
     profile_scan(root);
     if (profile_find(name) >= 0) return PROFILE_EXISTS;
     memset(&t, 0, sizeof(t));
@@ -451,9 +457,7 @@ int profile_create(const char *root, const char *name, const char *birth, const 
     /* A new identity for multiplayer (port's draw: the game's generator is not established). */
     snprintf(id, sizeof(id), "%d", (int)((uint32_t)thread_now_us() % 65536u) - 32768);
     text_set(&t, "DRIVER", "Unique ID", id);
-    snprintf(dir, sizeof(dir), "%s/UserData/%s", plat_own_root(root), name);
     make_dirs(dir);
-    snprintf(path, sizeof(path), "%s/%s.PLR", dir, name);
     ok = text_write(&t, path);
     text_free(&t);
     profile_scan(root);
@@ -485,14 +489,15 @@ static void remove_tree(const char *dir, int depth) {
 int profile_delete(const char *root, const char *name) {
     char dir[PATH_CAP], base[96], users[PATH_CAP];
     const char *slash;
-    int i;
+    int i, n;
+    n = snprintf(users, sizeof(users), "%s/UserData/", plat_own_root(root));
+    if (n < 0 || (size_t)n >= sizeof(users)) return 0;
     profile_scan(root);
     i = profile_find(name);
     if (i < 0) return 0;
     parent_of(g_list[i].path, dir, sizeof(dir));
     slash = strrchr(dir, '/');
     str_copy(base, sizeof(base), slash ? slash + 1 : dir);
-    snprintf(users, sizeof(users), "%s/UserData/", plat_own_root(root));
     if (strcasecmp(g_plr.name, g_list[i].name) == 0) text_free(&g_plr);
     if (strcasecmp(base, g_list[i].name) == 0 && strncasecmp(dir, users, strlen(users)) == 0 && strlen(dir) > strlen(users)) {
         remove_tree(dir, 0);

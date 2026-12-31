@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:22:21 -0500
+
+- **Failed garage setup deletion preserves its association and selection.** The confirmation stays open if removal fails; no new error message is shown. Host tests passed; game behavior remains unverified (`evidence/an2/garage_delete_failure_20261231.md`).
+- **Oversized profile paths are rejected before affected lookups or mutations.** Host boundary tests passed; other profile identity and filesystem safety limits remain (`evidence/an2/profile_path_truncation_20261231.md`).
+
 ## 2026-12-31 15:14:29 -0500
 
 - **Garage setup drag-copy preserves the destination on reported failure.** A failed source read or save no longer explicitly deletes the previous setup or reports a successful refresh. Host tests passed; PC runtime replacement remains unverified (`evidence/an2/garage_drop_save_failure_20261231.md`).
