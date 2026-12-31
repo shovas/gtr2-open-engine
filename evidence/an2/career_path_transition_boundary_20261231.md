@@ -1,0 +1,5 @@
+# Career path transition boundary — source review, 2026-12-31
+
+`career_open` formats its profile directory and career path without checking truncation, then reads that path. A truncated path could select a different career; no live occurrence was established. Its caller `open_mod` changes mod/series/catalog state before the call, then continues through career multipliers, season settings and vehicle logic even on an unhandled zero result. `career_open` closes and clears the previous career first. A simple failure return after that point can leave new mod state without a coherent career; preflighting before close can instead leave the previous career attached to the new mod. Existing save failures and unreadable-versus-absent classification remain separate.
+
+No production change or runtime test was made. Reconsider only with an independently reviewed transition/ownership contract and faithful caller fixture establishing the safe failure state and all affected side effects; this intersects the existing stopped profile-switch barrier. Do not claim a long-path overwrite: the shared writer separately rejects targets over 302 bytes.

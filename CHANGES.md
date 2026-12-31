@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:52:11 -0500
+
+- **AI telemetry stops when all numbered slots are reported occupied.** The final slot is no longer intentionally truncated on exhaustion; stale or failed filesystem stamps remain a separate risk (`evidence/an2/ai_telemetry_slot_exhaustion_20261231.md`).
+
 ## 2026-12-31 16:49:10 -0500
 
 - **Opponent class caps retain complete class names.** Host tests cover shared-prefix names and GDB reload during drawing; live behavior and external `OppCap` ABI compatibility remain unverified (`evidence/an2/opponent_class_cap_identity_20261231.md`).

@@ -617,6 +617,11 @@ static void telem_open(void) {
         snprintf(path, sizeof(path), "%s/rfvita_telem_%03d.csv", dir, n);
         if (!fs_stamp(path, &st)) break;
     }
+    if (n == 1000) {
+        g_telem.t = 0;
+        g_telem.on = 0;
+        return;
+    }
     g_telem.fd = plat_open(path, PLAT_O_WRITE | PLAT_O_CREATE | PLAT_O_TRUNC);
     g_telem.t = 0;
     if (g_telem.fd < 0) {
