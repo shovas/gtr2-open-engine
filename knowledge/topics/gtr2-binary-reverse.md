@@ -1212,3 +1212,23 @@ members and the reader caller's `ESI`. The optional setter wrapper at
 same selector field through `0x00526ff0`; this contrast gives no object or
 mode name. No link to the original Time Trial UI / `SUMMARY_GHOST` was
 established. See [`evidence/an2/gtr2_gtt_reader_alias_20261230.md`](../../evidence/an2/gtr2_gtt_reader_alias_20261230.md).
+
+### GTR2 Time Trial file-list predicate boundary (2026-12-30)
+
+On the same pinned PE, PE32 `.rdata` raw/RVA mapping ties three requested
+literal file offsets to direct xrefs: `TimeTrial\` at raw `0x26c1b0` / VA
+`0x66cdb0` is assigned by `0x41afbf` to an object member at `ESI+0x58`;
+`TIMETRIALDIR=%s` at raw `0x26c510` / VA `0x66d110` formats that member at
+`0x41c17a`; and `*.GTT` at raw `0x277f5c` / VA `0x678b5c` is passed at
+`0x4975b9` to `0x625f30` with a dynamic root pointer, literal argument 1 and
+zero. The list caller obtains candidates and invokes boolean helper
+`0x529740` at `0x497620`, skipping an entry when its returned `AL` is false.
+Within that direct helper, a prior field/value check must pass and a local
+string is compared against the suffix after the final backslash in global
+string pointer `0x94fc0c`; matching returns true. These facts do not show
+whether the `TimeTrial\` member is the scan root, whether enumeration is
+recursive, or whether the helper's state represents track, car, profile or
+session. The runtime values and identity with the visible selector remain
+unknown, so this does not explain the observed empty `FILES` list. The direct
+predicate boundary and command/scope record are in
+[`evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md`](../../evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md).

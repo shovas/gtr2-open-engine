@@ -54,11 +54,23 @@ A further bounded static trace found a setter at original PE `0x00526ff0` and tw
 
 The bounded alias follow-up confirmed only selector-1 child pointers through parent `+0x18/+0x1c` and a reader owner in `ESI`; the third setter site writes selector 2. No object identity or UI link was established (`evidence/an2/gtr2_gtt_reader_alias_20261230.md`).
 
+A bounded owned-PE file-list trace found the default `TimeTrial\` string
+assigned to member `+0x58`, a `TIMETRIALDIR=%s` formatting reference to that
+member, and a separate `*.GTT` enumerator caller supplied with a dynamic root
+pointer. Its per-candidate boolean helper has a preceding value check and a
+string-suffix comparison against global state. The windows do not connect
+the default member to the enumerator root or identify the helper's state as
+track/car/profile/session. Thus they do not explain the fresh empty FILES
+list and do not justify an eligibility rule. See
+[`../../evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md`](../../evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md).
+
 ## Next discriminator
 
 The local page is now located. Determine the FILES population/filtering
 prerequisite for a compatible ghost before any guarded LOAD action or
-selector-1 trace; the empty observed list supplies no safe selection.
+selector-1 trace. A bounded static predicate now exists, but it does not
+explain the empty list because its runtime inputs and selector object
+identity remain unknown; the empty observed list supplies no safe selection.
 Then establish the object identity and following `GTTF` body/ghost
 lifecycle contract; crosswalk the port's session/result consumers only
 after those links are evidenced. A navigable page alone is not a playable
