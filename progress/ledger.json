@@ -2118,14 +2118,28 @@
     {
       "id": "task-player-pit-entry-map",
       "label": "Map a safe physical player pit-lane entry route before manual service",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-pit-request-input", "task-player-pitboard-visual"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "From source, writable Imola AIW and retained evidence, produce a cited start-to-pit-entry-to-stall topology with coordinate frame, branch/trigger identifiers, distances/tolerances and closed-loop physical-input feedback/stop conditions for a later single run; or record the first exact missing coordinate/control observation without guessing a route.",
       "budget": "<=45 minutes read-only source/content/evidence analysis. No game launch, code edit/build, broad corpus scan, original-install write, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_pit_entry_map_20261231.md",
       "baseline_evidence": ["evidence/journey/t5_run1.md", "evidence/ao5/pit_hud_exit_control.md", "evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/player_pitboard_visual_20261231.md"],
-      "provenance": "Physical request/HUD is verified, but service/exit is AI-owned or test-positioned. race_pits.c requires actual lane entry, a stall position/heading window and near-zero speed. No retained manual steering trace proves the route."
+      "provenance": "Physical request/HUD is verified, but service/exit is AI-owned or test-positioned. Card79 mapped Imola AIW topology and stall window; independent review found the text .trk is the scene and the named trigger GMTs exist in its archive, correcting the initial missing-geometry claim. No retained manual steering trace proves the route.",
+      "evidence": ["evidence/an2/player_pit_entry_map_20261231.md"],
+      "result": "Read-only Imola AIW map follows grid-near wp1 to main wp870 (~4.52 km), branch wp947 to wp1067 (~613 m), with team-0 example PitPos. No player pose/input trajectory was observed. XPITIN/XPITOUT trigger geometry was initially called missing due to no standalone SCN; independent review found named CollTarget meshes in 4Imol.gtr, so Card80 will decode their actual planes."
+    },
+    {
+      "id": "task-imola-pit-trigger-geometry",
+      "label": "Decode Imola XPITIN and XPITOUT trigger geometry from the writable track copy",
+      "status": "in_progress",
+      "dependencies": ["task-player-pit-entry-map"],
+      "capability_ids": ["cap-pit-stops", "cap-content"],
+      "acceptance": "Pin the writable .trk/.gtr; extract only XPITIN.GMT and XPITOUT.GMT through source-backed MAS/GMT parsing; compute reproducible world-space transformed triangle bounds, representative centroid/normal and adjacent AIW segment/crossing-side correlation for both, or record the first exact parser/pose ambiguity without guessing geometry.",
+      "budget": "<=60 minutes read-only source/writable-copy analysis, two named archive members, <=10 MiB private working output; no game launch, original-install read/write, engine edit/build, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/imola_pit_trigger_geometry_20261231.md",
+      "baseline_evidence": ["evidence/an2/player_pit_entry_map_20261231.md", "knowledge/topics/gtr2-pit-hud-lifecycle.md"],
+      "provenance": "The text 4Imol.trk declares xpitin/xpitout CollTarget instances; 4Imol.gtr contains both named GMT members. AIW topology cannot substitute for the collision planes, but their bytes are locally available."
     },
     {
       "id": "task-championship-season-round",
