@@ -299,7 +299,7 @@
       "dependencies": ["task-ds-confirm-yes-journey"],
       "capability_ids": ["cap-driving-school", "cap-session-types", "cap-menus"],
       "acceptance": "Parsed GTR2 CONFIRM_EXIT no-Actions Yes test demonstrates missing non-champ Main Menu navigation and passes after narrow fix, with inactive race/lesson, branch 0, no popup; championship and explicit-action BACKTOMAIN regressions pass; incremental build pin coherent and one guarded physical-input O13 run visibly reaches Main Menu after Yes or records first failed edge.",
-      "budget": "One scoped source patch, <=2 focused test iterations, one <=5min incremental build, one port launch/no retry <=240s plus cleanup, <=100 MiB output, >=1 GiB scratch reserve; no original run/full suite/package/VERSION/tag/push.",
+      "budget": "One scoped source patch, <=2 focused test iterations, one <=5min incremental build, one scripted port launch/no retry <=150s and, only if it passes, one physical port launch/no retry <=240s, each plus cleanup, <=100 MiB combined output, >=1 GiB scratch reserve; no original run/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_backtomain_route_20261231.md and new private run bundle",
       "baseline_evidence": ["evidence/an2/ds_confirm_yes_journey_20261231.md", "evidence/an2/ds_held_escape_discriminator_20261231.md"],
       "provenance": "Installed CONFIRM_EXIT APP_BUTTON_BACKTOMAIN has zero Actions; port leaves session but no implicit nav route for active non-champ or retained modal after unload. Preserve championship and explicit-action semantics."
