@@ -293,6 +293,34 @@
   ],
   "active_tasks": [
     {
+      "id": "task-track-sort-key-truncation",
+      "label": "Compare complete concatenated track sort keys",
+      "status": "completed",
+      "dependencies": [
+        "task-content-category-identity"
+      ],
+      "acceptance": "Production comparator tests cover long boundaries, case, cross-boundary equality and hierarchy; content regression and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/track_sort_key_truncation_20261231.md"
+      ]
+    },
+    {
+      "id": "task-auto-opponent-class-truncation",
+      "label": "Select opponents from complete class tokens",
+      "status": "completed",
+      "dependencies": [
+        "task-rfm-filter-token-identity"
+      ],
+      "acceptance": "Production selection/matcher fixture covers crossing and late tokens, normal scoring, upgrade and no-change controls; filter regression and Windows build pass.",
+      "budget": "60 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/auto_opponent_class_truncation_20261231.md"
+      ]
+    },
+    {
       "id": "task-content-category-identity",
       "label": "Preserve full category identity in content trees",
       "status": "completed",

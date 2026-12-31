@@ -766,14 +766,25 @@ static const char *track_event(const CatalogItem *track) {
 }
 
 /* The game orders tracks by VenueName and EventName run together, compared case-sensitively. */
+static int cmp_joined(const char *av, const char *ae, const char *bv, const char *be) {
+    const unsigned char *a = (const unsigned char *)av, *b = (const unsigned char *)bv;
+    int a_event = 0, b_event = 0;
+    for (;;) {
+        unsigned x = *a, y = *b;
+        if (!x && !a_event) { a = (const unsigned char *)ae; a_event = 1; x = *a; }
+        if (!y && !b_event) { b = (const unsigned char *)be; b_event = 1; y = *b; }
+        if (x != y) return x < y ? -1 : 1;
+        if (!x) return 0;
+        a++;
+        b++;
+    }
+}
+
 static int cmp_catalog_track(const void *a, const void *b) {
     const CatalogItem *left = &g_catalog.tracks[*(const int *)a];
     const CatalogItem *right = &g_catalog.tracks[*(const int *)b];
-    char lkey[320];
-    char rkey[320];
-    snprintf(lkey, sizeof(lkey), "%s%s", content_field(left, "VenueName"), track_event(left));
-    snprintf(rkey, sizeof(rkey), "%s%s", content_field(right, "VenueName"), track_event(right));
-    return strcmp(lkey, rkey);
+    return cmp_joined(content_field(left, "VenueName"), track_event(left),
+                      content_field(right, "VenueName"), track_event(right));
 }
 
 static void skins_free(void);

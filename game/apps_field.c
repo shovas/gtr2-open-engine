@@ -184,24 +184,34 @@ static int filter_count(const char *filter) {
    SinglePlayerFilter, which the player file mirrors (filter_to_plr). */
 void auto_opponents(void) {
     const CatalogItem *car = g_cat ? content_selected_vehicle(g_cat) : 0;
-    char pick[256] = "", classes[256], *tok, line[400];
+    char pick[sizeof(g_sp_filter)] = "", candidate[sizeof(g_sp_filter)], line[400];
+    const char *score, *p;
     int best = 0x7FFFFFFF;
     if (!car || !g_player_name[0] || !g_career.path[0] || settings_value("Auto-change Opponent List",
         1.0f) == 0.0f) return;
     refresh_upgrades();
-    str_copy(pick, sizeof(pick), upgrades_score_class(&g_upgrades, career_owned(&g_career, car->path)));
+    score = upgrades_score_class(&g_upgrades, career_owned(&g_career, car->path));
+    if (score && strlen(score) < sizeof(pick)) str_copy(pick, sizeof(pick), score);
     if (!pick[0] || filter_count(pick) <= 0) {
         pick[0] = 0;
-        str_copy(classes, sizeof(classes), car->classes);
-        for (tok = strtok(classes, " ,\t\n"); tok; tok = strtok(0, " ,\t\n")) {
-            int i, n = 0;
-            for (i = 0; g_cat && i < g_cat->vehicle_count; i++) {
-                if (rfm_admits(&g_cat->vehicles[i]) && rfm_filter_match(tok, g_cat->vehicles[i].classes)) n++;
+        p = car->classes ? car->classes : "";
+        while (*p) {
+            size_t n;
+            int count;
+            p += strspn(p, " ,\t\n");
+            n = strcspn(p, " ,\t\n");
+            if (!n) break;
+            /* An unrepresentable whole class must not become a different, truncated class. */
+            if (n < sizeof(candidate)) {
+                memcpy(candidate, p, n);
+                candidate[n] = 0;
+                count = filter_count(candidate);
+                if (count > 0 && abs(count - 4) < abs(best - 4)) {
+                    best = count;
+                    str_copy(pick, sizeof(pick), candidate);
+                }
             }
-            if (n > 0 && abs(n - 4) < abs(best - 4)) {
-                best = n;
-                str_copy(pick, sizeof(pick), tok);
-            }
+            p += n;
         }
         if (!pick[0] || filter_count(pick) <= 0) return;
     }

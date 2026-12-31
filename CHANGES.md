@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:36:17 -0500
+
+- **Automatic opponent selection considers complete class words.** Long class-list boundary fragments are skipped; host tests passed, with live persistence unverified (`evidence/an2/auto_opponent_class_truncation_20261231.md`).
+- **Track sorting compares full venue-and-event keys.** Host ordering tests passed; live catalog and original parity remain unverified (`evidence/an2/track_sort_key_truncation_20261231.md`).
+
 ## 2026-12-31 16:31:49 -0500
 
 - **rFm filters distinguish full class tokens.** Host tests cover long shared-prefix terms and existing operator behavior; live content and original parity remain unverified (`evidence/an2/rfm_filter_token_identity_20261231.md`).
