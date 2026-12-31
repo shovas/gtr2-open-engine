@@ -293,6 +293,32 @@
   ],
   "active_tasks": [
     {
+      "id": "task-controller-migration-failure",
+      "label": "Preserve controller when legacy backup fails",
+      "status": "planned",
+      "dependencies": [],
+      "acceptance": "Production host fixture shows failed or oversized backup causes no removal or default overwrite, successful retry and normal cases pass; controller regressions and Windows build pass.",
+      "budget": "45 minutes targeted work and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/controller_migration_failure_20261231.md"
+      ]
+    },
+    {
+      "id": "task-controller-path-truncation",
+      "label": "Reject truncated controller and slot paths before I/O",
+      "status": "planned",
+      "dependencies": [
+        "task-controller-migration-failure"
+      ],
+      "acceptance": "Production-body boundary and decoy tests cover root, controller and slots without wrong-path I/O; normal controller regressions and Windows build pass.",
+      "budget": "60 minutes targeted work and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/controller_path_truncation_20261231.md"
+      ]
+    },
+    {
       "id": "task-settings-path-truncation",
       "label": "Reject truncated profile settings paths",
       "status": "completed",
