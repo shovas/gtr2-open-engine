@@ -122,6 +122,7 @@ static int text_get(const PlrText *t, const char *key, char *out, size_t cap) {
     int quoted;
     if (cap) out[0] = 0;
     if (i < 0) return 0;
+    if (!cap) return 1;
     value_span(t->lines[i], &a, &b, &quoted);
     n = b - a;
     if (n >= cap) n = cap - 1;

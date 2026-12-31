@@ -2387,6 +2387,19 @@
       "evidence": ["evidence/an2/opponent_filter_capacity_20261231.md"]
     },
     {
+      "id": "task-profile-zero-capacity",
+      "label": "Guard zero-capacity profile reads against underflow",
+      "status": "completed",
+      "dependencies": [],
+      "capability_ids": ["cap-install-profile"],
+      "acceptance": "Pre-fix failure and post-fix pass through production profile API for existing/missing zero-capacity output, capacity 1, truncation and full reads; Card96/97 regression and Windows-target incremental build pass.",
+      "budget": "<=30min targeted patch/tests; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/profile_zero_capacity_20261231.md",
+      "provenance": "Existing-key text_get cap=0 underflows cap-1 and attempts an invalid copy; known callers mostly use nonzero buffers, no observed player-facing failure.",
+      "result": "Zero-capacity existing key returns found without touching output. Pre-fix isolated NULL/canary reads SIGSEGV; post-fix and nonzero/missing cases pass, as does Card96/97 profile regression. Windows-target incremental build passed; ASan runtime unavailable, no game run.",
+      "evidence": ["evidence/an2/profile_zero_capacity_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",

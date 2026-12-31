@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 12:35:18 -0500
+
+- **Zero-capacity profile reads are safe.** Looking up an existing key with no output capacity now reports whether it exists without writing to the output. Isolated host tests reproduced the old crash and verified the guard; no player-facing occurrence was observed (`evidence/an2/profile_zero_capacity_20261231.md`).
+
 ## 2026-12-31 12:31:13 -0500
 
 - **Unchecked opponent classes no longer prematurely end filter reconstruction.** A near-capacity synthetic profile now retains a later selected class when the intervening unchecked class would not fit. Host tests cover saving and reopening all four profile keys; the in-game UI remains unverified (`evidence/an2/opponent_filter_capacity_20261231.md`).
