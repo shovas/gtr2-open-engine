@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:59:11 -0500
+
+- **Path resolution rejects overlong intermediate paths instead of silently truncating them.** Fitting terminal paths remain supported; failed resolution now leaves output unchanged. Host tests passed; caller fallback and runtime behavior remain unverified (`evidence/an2/resolve_from_truncation_20261231.md`).
+
 ## 2026-12-31 15:54:04 -0500
 
 - **Legacy series data survives a reported profile-save failure.** Migration retains ambiguous legacy files and retries a recognized value on a later load. Host tests passed; live persistence remains unverified (`evidence/an2/profile_series_migration_failure_20261231.md`).

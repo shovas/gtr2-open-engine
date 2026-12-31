@@ -412,44 +412,51 @@ void parent_of(const char *path, char *out, size_t cap) {
 
 /* Resolve a relative game path ("Physics\HDV\x.hdv", "ZR\ZR.mas") from start upward, segment by segment. */
 int resolve_from(const char *base, const char *rel, char *out, size_t cap) {
-    char cur[320];
-    char seg[96];
-    const char *p = rel;
+    char cur[320], seg[96], local[PATH_CAP];
+    char *next = local;
+    const char *p = rel, *remaining;
+    size_t next_cap;
+    int changed = 0, ok = 0;
+    if (!base || !rel || strlen(base) >= sizeof(cur)) return 0;
     str_copy(cur, sizeof(cur), base);
+    /* Empty and separators-only paths historically succeed without changing out. */
+    while (*p == '\\' || *p == '/') p++;
+    if (!*p) return 1;
+    if (!out || !cap) return 0;
+    next_cap = cap < sizeof(local) ? cap : sizeof(local);
     while (*p) {
-        size_t n = 0;
-        while (*p == '\\' || *p == '/') {
-            p++;
-        }
-        while (p[n] && p[n] != '\\' && p[n] != '/' && n + 1 < sizeof(seg)) {
-            seg[n] = p[n];
-            n++;
-        }
+        size_t n = 0, len;
+        while (*p == '\\' || *p == '/') p++;
+        while (p[n] && p[n] != '\\' && p[n] != '/' && n + 1 < sizeof(seg)) n++;
+        if (p[n] && p[n] != '\\' && p[n] != '/') goto done;
+        if (!n) break;
+        memcpy(seg, p, n);
         seg[n] = 0;
         p += n;
-        if (!seg[0]) {
-            break;
-        }
-        /* "." stays, ".." goes up, as on Windows: RallyWorld's "SearchPath=<TEAMDIR>..\" (a car's folder above its
-           team's). A folder listing has no such entries. */
-        if (strcmp(seg, ".") == 0) {
-            str_copy(out, cap, cur);
-            continue;
-        }
-        if (strcmp(seg, "..") == 0) {
-            parent_of(cur, cur, sizeof(cur));
-            if (!cur[0]) {
-                return 0;
+        if (strcmp(seg, ".") == 0 || strcmp(seg, "..") == 0) {
+            if (seg[1] == '.') {
+                parent_of(cur, cur, sizeof(cur));
+                if (!cur[0]) goto done;
             }
-            str_copy(out, cap, cur);
-            continue;
+            len = strlen(cur);
+            if (len >= next_cap) goto done;
+            memcpy(next, cur, len + 1);
+        } else {
+            if (!find_ci(cur, seg, next, next_cap)) goto done;
+            len = strlen(next);
         }
-        if (!find_ci(cur, seg, out, cap)) {
-            return 0;
+        changed = 1;
+        remaining = p;
+        while (*remaining == '\\' || *remaining == '/') remaining++;
+        if (*remaining) {
+            if (len >= sizeof(cur)) goto done;
+            memcpy(cur, next, len + 1);
         }
-        str_copy(cur, sizeof(cur), out);
     }
-    return 1;
+    if (changed) memmove(out, next, strlen(next) + 1);
+    ok = 1;
+done:
+    return ok;
 }
 
 int walk_find(const char *start, const char *name, char *out, size_t cap) {
