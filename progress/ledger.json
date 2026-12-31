@@ -293,15 +293,28 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-relative-argv-identity",
+      "label": "Repair original Wine relative-argv game identity guard offline",
+      "status": "in_progress",
+      "dependencies": ["task-an-timetrial-list-runtime-readback"],
+      "capability_ids": ["cap-session-types"],
+      "acceptance": "Concrete fail-closed identity rule accepts observed relative GTR2.exe argv only with independent pinned test-copy cwd/mapped-path evidence and rejects mismatches, or exact missing readback primitive; no launch.",
+      "budget": "<=25 minutes offline, <=1 MiB tracked report; no original/test-copy mutation, game/debugger run, build, broad RE or engine edit.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md",
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md", "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"]
+    },
+    {
       "id": "task-an-timetrial-list-runtime-readback",
       "label": "Observe one original Time Trial list root and enumeration",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an-timetrial-list-runtime-preflight"],
       "capability_ids": ["cap-session-types"],
       "acceptance": "One fresh relocation-pinned trace distinguishes absent list call, first iterator empty, candidate gate rejection or later opaque owner handling; exact first failed marker and full restoration; no unproved eligibility claim.",
       "budget": "One launch/no retry; UI/trace <=270 s, total target <=720 s with rollback continuing; <=5 screenshots, <=20 MiB debugger transcript, <=128 candidate events, <=100 MiB run output excluding <=7 GiB private rollback, >=10 GiB adjacent reserve and >=1 GiB scratch free; no engine edit/build/full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md; private SHA-256 bundle",
-      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"]
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md"],
+      "result": "One launch armed eight relocated breakpoints but stopped before TIME TRIALS click on false absolute-path-in-argv guard; no list hits or route evidence. Exact 4,229-path rollback, wrapper lock and run manifest passed. No retry."
     },
     {
       "id": "task-an-timetrial-list-runtime-preflight",
