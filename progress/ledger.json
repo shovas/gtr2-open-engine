@@ -2439,6 +2439,19 @@
       "evidence": ["evidence/an2/profile_delete_failure_20261231.md"]
     },
     {
+      "id": "task-write-file-failure",
+      "label": "Preserve existing saved files when replacement fails",
+      "status": "completed",
+      "dependencies": [],
+      "capability_ids": ["cap-install-profile", "cap-config"],
+      "acceptance": "Actual write_file fault-injection test fails baseline and passes successful replace/new, short write, close failure, rename failure and long path cases with old bytes retained; focused profile tests and Windows-target incremental build pass.",
+      "budget": "<=60min targeted implementation/tests; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/write_file_failure_20261231.md",
+      "provenance": "Shared writer unlinks old destination before replacement and falls back to direct write after rename failure; profile/career/control saves call this path.",
+      "result": "Writer rejects oversized/truncated paths, checks close, and does not pre-delete or direct-write after replacement failure. Fault-injection baseline fails and fixed passes; production profile/writer POSIX integration preserves old bytes and retries. Windows-target build passed; fixed-temp concurrency, PC replacement failure and crash durability unverified.",
+      "evidence": ["evidence/an2/write_file_failure_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",

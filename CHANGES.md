@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 13:04:45 -0500
+
+- **Failed save replacement no longer triggers a destructive fallback.** Shared file saves now report failed temporary writes, closes or replacement without first deleting the destination or directly overwriting it. Fault-injection and a host profile save/retry test passed; platform replacement failure behavior and concurrent saves remain unverified (`evidence/an2/write_file_failure_20261231.md`).
+
 ## 2026-12-31 12:46:26 -0500
 
 - **Results exports preserve dotted track paths.** GTR2 Scene and AIDB paths now retain dots in directories and basenames when replacing the GDB extension. Focused host tests cover the exporter and output bounds; real-mod runtime behavior remains unverified (`evidence/an2/results_dotted_path_20261231.md`).

@@ -10,6 +10,7 @@
 
 #include "plat.h"
 
+#include <limits.h>
 #include <strings.h>
 
 /* ---- folder listings held during a scan (fs_cache_begin / fs_cache_end) ---- */
@@ -550,33 +551,44 @@ int dir_list(const char *dir, char **names) {
     return count;
 }
 
-static int write_whole(const char *path, const void *data, size_t size) {
+static int write_whole(const char *path, const void *data, size_t size, int *opened) {
     int fd = plat_open(path, PLAT_O_WRITE | PLAT_O_CREATE | PLAT_O_TRUNC);
     int ok;
+    *opened = 0;
     if (fd < 0) {
         return 0;
     }
+    *opened = 1;
     ok = plat_write(fd, data, size) == (int)size;
-    plat_close(fd);
+    if (plat_close(fd) < 0) {
+        ok = 0;
+    }
     return ok;
 }
 
-/* Port choice: the file is written whole beside its target, then put in its place. A shorter text never leaves the
-   end of the old one behind (rewritten careers in the Vita3K copy kept such tails), and a write cut short leaves the
-   old file whole. */
+/* Port choice: write beside the target, then ask the platform to replace it. A failed temporary write does not touch
+   the target; replacement failure is reported without a direct-write fallback. The fixed temp name is not exclusive. */
 int write_file(const char *path, const void *data, size_t size) {
     char tmp[340];
-    snprintf(tmp, sizeof(tmp), "%s.tmp", path);
-    if (!write_whole(tmp, data, size)) {
-        plat_remove(tmp);
+    int n, opened = 0;
+    if (size > (size_t)INT_MAX) {
         return 0;
     }
-    plat_remove(path);
+    n = snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+    if (n < 0 || (size_t)n >= sizeof(tmp)) {
+        return 0;
+    }
+    if (!write_whole(tmp, data, size, &opened)) {
+        if (opened) {
+            plat_remove(tmp);
+        }
+        return 0;
+    }
     if (plat_rename(tmp, path) >= 0) {
         return 1;
     }
     plat_remove(tmp);
-    return write_whole(path, data, size);
+    return 0;
 }
 
 void make_dirs(const char *path) {
