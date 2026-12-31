@@ -72,3 +72,34 @@ The next decision is the intended storage and migration contract for the
 experimental port feature, supported by local format/lifecycle evidence.
 Until then the existing shared implementation remains unchanged; Card99
 is not complete.
+
+## Two-profile host baseline and remaining lifecycle gate
+
+An isolated host fixture in
+`../open-gtr2-evidence/an2-ds-profile-lifecycle.VebebcJg/` now exercises
+the actual port progress recorder/cache and `profile_open` with two
+disposable PLRs and the existing POSIX file shim. It records Alice's PASS,
+opens Bob in the same process, then opens Bob in a fresh process against
+the same temporary run directory. Bob reads grade 1 in both cases (expected
+0); both isolation assertions fail. The fixture writes only its disposable
+temporary run directory. It calls the internal recorder directly and does
+not exercise a visible lesson, player input, or Wine.
+
+`python3 ../open-gtr2-evidence/an2-ds-profile-lifecycle.VebebcJg/run_baseline.py`
+from the repository root reproduces the result. Its private `SHA256SUMS`
+SHA-256 is
+`cee6abe8a9e1d13270c2d6bf205b72e6e7b4b5af2b95a7d9a5663512e05191a3`
+(7/7 verified), pinning fixture, output and source inputs.
+
+Implementation remains stopped at the ownership boundary. In particular,
+the existing `profile_delete` ignores removal errors in its shared-directory
+branch; removing a sidecar after an unverified PLR deletion risks deleting
+progress while the profile still exists. Conversely, deleting the PLR first
+and failing to remove its sidecar can make a recreated profile inherit old
+progress. The existing recorder also mutates its in-memory cache before
+`ds_prog_save`, whose failure is not returned to the recorder. A complete
+change must define and test recovery for both operations; a profile path
+alone is not a lifecycle generation, and a long app-name prefix is not a
+unique identity. An encoded PLR design remains unselected pending format and
+clone evidence. No ownership of the legacy shared file may be inferred from
+this synthetic fixture.

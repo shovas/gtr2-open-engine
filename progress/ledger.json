@@ -2409,7 +2409,7 @@
       "budget": "<=90min focused source/implementation/host tests; no game/original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/ds_profile_progress_20261231.md",
       "provenance": "Progress file and cache are shared under plat_port_dir across profile switches. Legacy shared file has unknown owner and must remain untouched.",
-      "next_step": "Source audit found stale identity on empty load, long-name truncation, in-flight switching and sidecar orphaning; compare safe storage/migration designs with lifecycle and failure fixtures before implementation. No runtime or original parity evidence.",
+      "next_step": "Production host fixture reproduces Bob reading Alice PASS in same and fresh processes. Source audit found stale identity, long-name truncation, in-flight switching and sidecar orphaning; develop lifecycle and fault-injection design before implementation. No game runtime or original parity evidence.",
       "evidence": ["evidence/an2/ds_profile_progress_20261231.md"]
     },
     {
@@ -2424,6 +2424,19 @@
       "provenance": "ini_game_path stops at first dot anywhere; stock Imola result evidence lacks dotted path coverage.",
       "result": "Final basename extension replacement preserves dotted paths; actual Scene/AIDB exporter host tests fail pre-fix and pass post-fix, including zero/short capacities. Windows-target incremental build passed; no real-mod runtime or original parity claim.",
       "evidence": ["evidence/an2/results_dotted_path_20261231.md"]
+    },
+    {
+      "id": "task-profile-delete-failure",
+      "label": "Report and handle profile removal failures",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": ["cap-install-profile", "cap-menus"],
+      "acceptance": "Pre-fix failure and post-fix fault-injection tests for single-file and recursive removals, partial failures and UI state; Windows-target incremental build; no atomicity or runtime UI claim.",
+      "budget": "<=60min targeted code/tests; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/profile_delete_failure_20261231.md",
+      "provenance": "profile_delete ignores filesystem errors and UI treats its return as success, undermining profile lifecycle and DS progress ownership.",
+      "next_step": "Current directory interface lacks reparse-point visibility and reliable enumeration errors. Design/test a physical no-follow deletion interface and explicit partial-failure UI handling before implementation; no game or profile mutation occurred.",
+      "evidence": ["evidence/an2/profile_delete_failure_20261231.md"]
     },
     {
       "id": "task-championship-season-round",
