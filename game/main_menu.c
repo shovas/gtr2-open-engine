@@ -292,14 +292,21 @@ static int class_click(Nav *nav, const Gizmo *g) {
         nav_open(PAGE_MONITOR);
         return -1;
     }
-    if (str_eq(g->kind, "APP_BUTTON_BACKTOMAIN") && race_active()) {
-        int champ = nav_game_mode() == GAME_MODE_CHAMPIONSHIP;
-        leave_session();
-        if (champ) {
-            /* LEAVE TRACK in a championship: CAREER_PAGE_ONE and "Reset Main Nav Menu"; the button answers -1, the
-               OSC's Do_Page MAIN MENU does not happen. */
+    if (str_eq(g->kind, "APP_BUTTON_BACKTOMAIN")) {
+        if (race_active()) {
+            int champ = nav_game_mode() == GAME_MODE_CHAMPIONSHIP;
+            leave_session();
+            if (champ) {
+                /* An active championship keeps its career return route. */
+                run_code(nav, "Reset Main Nav Menu");
+                nav_open("CAREER_PAGE_ONE");
+                return -1;
+            }
+        }
+        if (nav_is("CONFIRM_EXIT") && g->action_count == 0) {
+            /* GTR2's confirmation Yes has no OSC Actions. This also handles a modal retained after an earlier unload. */
             run_code(nav, "Reset Main Nav Menu");
-            nav_open("CAREER_PAGE_ONE");
+            nav_open(PAGE_MAIN);
             return -1;
         }
     }

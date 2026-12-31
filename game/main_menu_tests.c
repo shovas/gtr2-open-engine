@@ -9,6 +9,7 @@
 #include "apps.h"
 #include "common.h"
 #include "controls.h"
+#include "drivingschool.h"
 #include "garage.h"
 #include "glview.h"
 #include "main_internal.h"
@@ -173,6 +174,8 @@ static void ct_champ_pick(void) {
     if (!apps_test_season(g_champ_season)) log_line("champtest: season not found or not pickable");
 }
 
+static void ct_champ_left_page(void);
+
 #define CT_RACE                                                                                                                  \
     {NT_PRESS, "APP_BUTTON_CH_RESUMESEASON", 0, 0, 0, 0}, {NT_PRESS, "APP_BUTTON_CIRCUITSELECT", 0, 0, 0, 0},                   \
         {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0}, {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},                     \
@@ -188,6 +191,7 @@ static const NavStep k_champtest[] = {
     {NT_PRESS, "APP_BUTTON_CIRCUITSELECT", 0, 0, 0, 0},
     {NT_PRESS, "APP_BUTTON_NEXTSESSION", 0, 0, 0, 0},
     {NT_PRESS, "APP_BUTTON_BACKTOMAIN", 0, 0, 0, 0},
+    {NT_FN, "championship Back To Main page", 0, 0, 0, ct_champ_left_page},
     CT_RACE,
     CT_RACE,
     CT_RACE,
@@ -203,6 +207,13 @@ static void ct_champ_route_page(void) {
              nav_page() ? nav_page()->name : "<none>");
     if (nav_is("RESUMEORNEW_CHAMP")) strncat(line, " PASS", sizeof(line) - strlen(line) - 1);
     else strncat(line, " FAIL", sizeof(line) - strlen(line) - 1);
+    log_line(line);
+}
+
+static void ct_champ_left_page(void) {
+    char line[160];
+    int ok = nav_is("CAREER_PAGE_ONE") && !race_active();
+    snprintf(line, sizeof(line), "champtest: BACKTOMAIN left for CAREER_PAGE_ONE: %s", ok ? "PASS" : "FAIL");
     log_line(line);
 }
 
@@ -1259,12 +1270,14 @@ unsigned navtest_frame(Nav *nav, int *cursor_x, int *cursor_y, int *tap) {
    options 10.7: Add AI, Boot, the lap list, Finish Session, Next Session to the qualifying, its simulation and the
    race grid, Escape before the green (the race again), after it (retired), Finish Session in the race, LEAVE TRACK and
    the results files). */
-enum { SES_T_LOG, SES_T_PRESS, SES_T_ROW, SES_T_KEY, SES_T_GREEN };
-static const struct {
+enum { SES_T_LOG, SES_T_PRESS, SES_T_ROW, SES_T_KEY, SES_T_GREEN, SES_T_GTR2_CONFIRM, SES_T_GTR2_MAIN,
+       SES_T_GTR2_RETAINED, SES_T_GTR2_EXPLICIT, SES_T_GTR2_EXPLICIT_CHECK };
+typedef struct SesStep {
     int type;
     const char *arg;
     unsigned key;
-} k_sestest[] = {
+} SesStep;
+static const SesStep k_sestest[] = {
     {SES_T_LOG, "practice 1", 0},
     {SES_T_ROW, "row 2", 1},
     {SES_T_PRESS, "APP_BUTTON_MULTIPLAYER_KICK", 0},
@@ -1298,6 +1311,22 @@ static const struct {
     {SES_T_LOG, "race simulated", 0},
     {SES_T_PRESS, "APP_BUTTON_BACKTOMAIN", 0},
     {SES_T_LOG, "track left", 0},
+};
+
+/* Run with sessiontest drivingschool=O13 testday testpriv opponents=0 on a writable GTR2 test copy. GTR2's parsed
+   menu omits RF1's Finish Session button, so start at the loaded school monitor, exercise its actual CONFIRM_EXIT
+   Yes, then a different BACKTOMAIN with an explicit Release action. Other GTR2 and RF1 sessiontest runs keep
+   k_sestest above. */
+static const SesStep k_gtr2_sestest[] = {
+    {SES_T_LOG, "loaded GTR2 school monitor", 0},
+    {SES_T_GTR2_CONFIRM, "parsed CONFIRM_EXIT Yes", 0},
+    {SES_T_PRESS, "APP_BUTTON_BACKTOMAIN", 0},
+    {SES_T_GTR2_MAIN, "confirmation returned to main", 0},
+    {SES_T_GTR2_RETAINED, "retained confirmation after unload", 0},
+    {SES_T_PRESS, "APP_BUTTON_BACKTOMAIN", 0},
+    {SES_T_GTR2_MAIN, "retained confirmation returned to main", 0},
+    {SES_T_GTR2_EXPLICIT, "explicit BACKTOMAIN action", 0},
+    {SES_T_GTR2_EXPLICIT_CHECK, "explicit action destination", 0},
 };
 
 static const char *sestest_state(const char *kind) {
@@ -1367,16 +1396,71 @@ static void sestest_log(int step, const char *what) {
 /* Once per frame: the step due now (a press moves the cursor and taps; a key is given to the frame). */
 unsigned sessiontest_frame(int *cursor_x, int *cursor_y, int *tap) {
     static int frame, step, green_wait;
-    int n = (int)(sizeof(k_sestest) / sizeof(k_sestest[0]));
+    int school_route = settings_gtr2_mode() && g_auto.drivingschool[0] && g_auto.testday;
+    const SesStep *steps = school_route ? k_gtr2_sestest : k_sestest;
+    int n = school_route ? (int)(sizeof(k_gtr2_sestest) / sizeof(k_gtr2_sestest[0])) :
+                           (int)(sizeof(k_sestest) / sizeof(k_sestest[0]));
     unsigned keys = 0;
     if (!g_sessiontest || step >= n || g_auto.stage < 2) return 0;
     if (++frame % 150) return 0;
-    switch (k_sestest[step].type) {
+    switch (steps[step].type) {
     case SES_T_LOG:
-        sestest_log(step, k_sestest[step].arg);
+        sestest_log(step, steps[step].arg);
+        break;
+    case SES_T_GTR2_CONFIRM:
+        if (settings_gtr2_mode()) {
+            const Gizmo *yes;
+            int ok = g_auto.drivingschool[0] && ds_current() && race_active() && !race_driving() &&
+                     nav_game_mode() != GAME_MODE_CHAMPIONSHIP && nav_open("CONFIRM_EXIT");
+            yes = ok ? shown_gizmo("APP_BUTTON_BACKTOMAIN") : 0;
+            ok = ok && yes && yes->action_count == 0 && nav_page() && nav_page()->modal;
+            log_line(ok ? "sessiontest GTR2 parsed CONFIRM_EXIT zero-action Yes: PASS" :
+                          "sessiontest GTR2 parsed CONFIRM_EXIT zero-action Yes: FAIL");
+        }
+        break;
+    case SES_T_GTR2_MAIN:
+        if (settings_gtr2_mode()) {
+            const Page *page = nav_page();
+            int ok = nav_is(PAGE_MAIN) && page && !page->modal && !nav_under(0) && !race_active() && !ds_current() && th_branch() == 0;
+            log_line(ok ? "sessiontest GTR2 confirmation main/branch0/no modal/no session/no lesson: PASS" :
+                          "sessiontest GTR2 confirmation main/branch0/no modal/no session/no lesson: FAIL");
+        }
+        break;
+    case SES_T_GTR2_RETAINED:
+        if (settings_gtr2_mode()) {
+            int ok = !race_active() && nav_open("CONFIRM_EXIT");
+            const Gizmo *yes = ok ? shown_gizmo("APP_BUTTON_BACKTOMAIN") : 0;
+            ok = ok && yes && yes->action_count == 0 && nav_page() && nav_page()->modal;
+            log_line(ok ? "sessiontest GTR2 retained zero-action confirmation: PASS" :
+                          "sessiontest GTR2 retained zero-action confirmation: FAIL");
+        }
+        break;
+    case SES_T_GTR2_EXPLICIT:
+        if (settings_gtr2_mode()) {
+            const Gizmo *back;
+            const GizmoAction *action;
+            int ok = nav_open("CLIENT TEAM SELECT");
+            back = ok ? shown_gizmo("APP_BUTTON_BACKTOMAIN") : 0;
+            action = back ? gizmo_action(back, GIZMO_DO_PAGE) : 0;
+            ok = ok && back && action && action->trigger == GIZMO_ON_RELEASE && str_eq(action->value, "SUMMARY_MPLIST");
+            if (ok) {
+                int w, h;
+                gizmo_box(back, &w, &h);
+                *cursor_x = back->x + w / 2;
+                *cursor_y = back->y + h / 2;
+                *tap = 1;
+            }
+            log_line(ok ? "sessiontest GTR2 explicit BACKTOMAIN Release SUMMARY_MPLIST action dispatched: PASS" :
+                          "sessiontest GTR2 explicit BACKTOMAIN Release SUMMARY_MPLIST action dispatched: FAIL");
+        }
+        break;
+    case SES_T_GTR2_EXPLICIT_CHECK:
+        if (settings_gtr2_mode())
+            log_line(nav_is("SUMMARY_MPLIST") ? "sessiontest GTR2 explicit action destination: PASS" :
+                                                 "sessiontest GTR2 explicit action destination: FAIL");
         break;
     case SES_T_PRESS: {
-        const Gizmo *g = shown_gizmo(k_sestest[step].arg);
+        const Gizmo *g = shown_gizmo(steps[step].arg);
         if (g && !race_driving()) {
             int w, h;
             gizmo_box(g, &w, &h);
@@ -1385,16 +1469,16 @@ unsigned sessiontest_frame(int *cursor_x, int *cursor_y, int *tap) {
             *tap = 1;
         } else {
             char line[160];
-            snprintf(line, sizeof(line), "sessiontest %d: %s hidden or absent", step, k_sestest[step].arg);
+            snprintf(line, sizeof(line), "sessiontest %d: %s hidden or absent", step, steps[step].arg);
             log_line(line);
         }
         break;
     }
     case SES_T_ROW:
-        if (!race_driving()) apps_grid_press((int)k_sestest[step].key);
+        if (!race_driving()) apps_grid_press((int)steps[step].key);
         break;
     case SES_T_KEY:
-        keys = k_sestest[step].key;
+        keys = steps[step].key;
         break;
     case SES_T_GREEN:
         /* Held until the green, then 10 s more; given up when the car is not driven any more. */
