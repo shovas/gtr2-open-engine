@@ -2530,6 +2530,19 @@
       "evidence": ["evidence/an2/synthetic_drive_containment_20261231.md"]
     },
     {
+      "id": "task-isolated-wine-version",
+      "label": "Test Wine version in minimal synthetic namespace",
+      "status": "completed",
+      "dependencies": ["task-synthetic-drive-containment"],
+      "capability_ids": ["cap-install-profile"],
+      "acceptance": "Independently reviewed no-Wine negative controls followed by one bounded wine --version in same isolated layout, or exact first stop and clean owned teardown; no PE/game or GPU/X claim.",
+      "budget": "One negative-control and one Wine-version namespace invocation <=20s each, <=10MiB scratch; no prefix creation/copy, original read/game launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/isolated_wine_version_20261231.md",
+      "provenance": "Card108 verifies synthetic binds, not Wine executable runtime; immediate ELF dependencies are known but helper behavior is unverified.",
+      "result": "Stopped before launch: initial controller failed independent review; revised prepare-only model still lacks aggregate 10MiB bound, dependency pins, review integration and helper teardown. No namespace/Wine launch or runtime verdict.",
+      "evidence": ["evidence/an2/isolated_wine_version_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
