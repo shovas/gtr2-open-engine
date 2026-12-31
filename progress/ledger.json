@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-pc-writable-open-status",
+      "label": "Distinguish missing physical writable targets from open errors",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Production PC seam verifies missing versus errors and write mapping; existing tests and Windows-target build pass. No VFS or race guarantee.",
+      "budget": "45 min targeted implementation and one build; no game/original launch, full suite, package, VERSION, tag or push.",
+      "interim_evidence": "Stopped: normal open can follow dangling reparse points and mapped paths may truncate; no implementation retained. See evidence.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/pc_writable_open_status_20261231.md"]
+    },
+    {
       "id": "task-pc-relative-open-link",
       "label": "Check Windows-target relative open inspection linkage",
       "status": "completed",
