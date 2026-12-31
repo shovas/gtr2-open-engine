@@ -18,6 +18,18 @@
 /* Every *.PLR under UserData, at any depth, the dedicated servers' own left out (profile_is_server); ordered by name
    without case (the game's finder on NTFS). Returns the count. */
 int profile_scan(const char *root);
+/* Observed issues from the most recent scan only. Zero means no issue was
+   detected; it does not establish VFS completeness or identity uniqueness.
+   Hidden names and stems of 64 bytes or more are outside the scan policy. */
+enum {
+    PROFILE_SCAN_OPEN_ERROR = 1u << 0,
+    PROFILE_SCAN_READ_ERROR = 1u << 1,
+    PROFILE_SCAN_CLOSE_ERROR = 1u << 2,
+    PROFILE_SCAN_DEPTH_LIMIT = 1u << 3,
+    PROFILE_SCAN_PATH_LIMIT = 1u << 4,
+    PROFILE_SCAN_COUNT_LIMIT = 1u << 5
+};
+unsigned profile_scan_issues(void);
 /* A dedicated server's own profile, which no profile list shows: DedicatedServer\DedicatedServer.plr, the game's
    dedicated program's, and the launcher's other servers' DedicatedServer<N>\DedicatedServer<N>.plr (the file's name
    without its extension the same as its folder's). */

@@ -222,26 +222,32 @@ static struct {
     char path[PATH_CAP];
 } g_list[PROFILES];
 static int g_count;
+static unsigned g_scan_issues;
 static char g_header[96];
 static int g_header_read;
 
 static void scan_dir(const char *dir, const char *folder, int depth) {
-    int fd;
+    int fd, r;
     PlatDirEntry ent;
-    if (depth > 6) return;
+    if (depth > 6) { g_scan_issues |= PROFILE_SCAN_DEPTH_LIMIT; return; }
     fd = plat_dir_open(dir);
-    if (fd < 0) return;
+    if (fd < 0) { g_scan_issues |= PROFILE_SCAN_OPEN_ERROR; return; }
     memset(&ent, 0, sizeof(ent));
-    while (plat_dir_read(fd, &ent) > 0) {
+    while ((r = plat_dir_read(fd, &ent)) > 0) {
         char path[PATH_CAP];
-        if (ent.name[0] == '.' || strlen(dir) + strlen(ent.name) + 2 > sizeof(path)) {
+        if (ent.name[0] == '.') {
+            memset(&ent, 0, sizeof(ent));
+            continue;
+        }
+        if (strlen(dir) + strlen(ent.name) + 2 > sizeof(path)) {
+            g_scan_issues |= PROFILE_SCAN_PATH_LIMIT;
             memset(&ent, 0, sizeof(ent));
             continue;
         }
         snprintf(path, sizeof(path), "%s/%s", dir, ent.name);
         if (ent.st.is_dir) {
             scan_dir(path, ent.name, depth + 1);
-        } else if (str_has_ext(ent.name, ".plr") && g_count < PROFILES) {
+        } else if (str_has_ext(ent.name, ".plr")) {
             char stem[64];
             size_t stem_len = strlen(ent.name) - 4;
             if (stem_len >= sizeof(stem)) {
@@ -252,14 +258,19 @@ static void scan_dir(const char *dir, const char *folder, int depth) {
             stem[stem_len] = 0;
             /* The dedicated servers' own files are not players. */
             if (!profile_is_server(stem, folder)) {
-                str_copy(g_list[g_count].name, sizeof(g_list[0].name), stem);
-                str_copy(g_list[g_count].path, sizeof(g_list[0].path), path);
-                g_count++;
+                if (g_count < PROFILES) {
+                    str_copy(g_list[g_count].name, sizeof(g_list[0].name), stem);
+                    str_copy(g_list[g_count].path, sizeof(g_list[0].path), path);
+                    g_count++;
+                } else {
+                    g_scan_issues |= PROFILE_SCAN_COUNT_LIMIT;
+                }
             }
         }
         memset(&ent, 0, sizeof(ent));
     }
-    plat_dir_close(fd);
+    if (r < 0) g_scan_issues |= PROFILE_SCAN_READ_ERROR;
+    if (plat_dir_close(fd) < 0) g_scan_issues |= PROFILE_SCAN_CLOSE_ERROR;
 }
 
 static int cmp_profile(const void *a, const void *b) {
@@ -268,11 +279,19 @@ static int cmp_profile(const void *a, const void *b) {
 
 int profile_scan(const char *root) {
     char dir[PATH_CAP];
+    int n;
     g_count = 0;
-    snprintf(dir, sizeof(dir), "%s/UserData", plat_own_root(root));
+    g_scan_issues = 0;
+    n = snprintf(dir, sizeof(dir), "%s/UserData", plat_own_root(root));
+    if (n < 0) { g_scan_issues |= PROFILE_SCAN_PATH_LIMIT; return 0; }
+    if ((size_t)n >= sizeof(dir)) g_scan_issues |= PROFILE_SCAN_PATH_LIMIT;
     scan_dir(dir, 0, 0);
     qsort(g_list, (size_t)g_count, sizeof(g_list[0]), cmp_profile);
     return g_count;
+}
+
+unsigned profile_scan_issues(void) {
+    return g_scan_issues;
 }
 
 int profile_count(void) {

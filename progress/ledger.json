@@ -295,7 +295,7 @@
     {
       "id": "task-profile-scan-issues",
       "label": "Expose observed profile scan limits and errors",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-vfs-physical-listing-error"],
       "acceptance": "Production scanner fake reports observed limits/errors without changing list/actions; profile regressions and Windows build pass.",
       "budget": "60 min targeted tests and one build; no Wine/game/original/network launch, full suite, package, VERSION, tag or push.",
