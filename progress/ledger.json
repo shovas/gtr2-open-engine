@@ -293,6 +293,24 @@
   ],
   "active_tasks": [
     {
+      "id": "task-profile-dropdown-identity",
+      "label": "Use full active profile identity for dropdown navigation",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Production transition fixture shows long B +/- selects C/A and sole long profile does not reload; baseline failure, existing profile checks and Windows build.",
+      "budget": "45 min targeted code/tests and one build; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/profile_dropdown_identity_20261231.md"]
+    },
+    {
+      "id": "task-pc-child-inspection-model",
+      "label": "Test non-destructive child inspection control flow",
+      "status": "completed",
+      "dependencies": ["task-pc-relative-open-link"],
+      "acceptance": "Private shared control flow passes host fault/handle tests and Windows cross-links, or records exact boundary; no runtime claim.",
+      "budget": "30 min private prototype, no Wine/game/original run or delete.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/pc_child_inspection_model_20261231.md"]
+    },
+    {
       "id": "task-pc-writable-open-status",
       "label": "Distinguish missing physical writable targets from open errors",
       "status": "in_progress",
