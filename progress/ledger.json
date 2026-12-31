@@ -293,6 +293,20 @@
   ],
   "active_tasks": [
     {
+      "id": "task-controller-path-lifecycle",
+      "label": "Establish controller path and slot state lifecycle",
+      "status": "planned",
+      "dependencies": [
+        "task-controller-migration-failure"
+      ],
+      "acceptance": "Source-linked lifecycle contract and faithful host transition fixture cover valid/invalid recovery, Vita, presets, test mode and slot reset, or record the first unsupported boundary.",
+      "budget": "45 minutes host-only; no runtime, build, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/controller_path_lifecycle_20261231.md"
+      ]
+    },
+    {
       "id": "task-controller-migration-failure",
       "label": "Preserve controller when legacy backup fails",
       "status": "completed",
@@ -307,9 +321,9 @@
     {
       "id": "task-controller-path-truncation",
       "label": "Reject truncated controller and slot paths before I/O",
-      "status": "planned",
+      "status": "blocked",
       "dependencies": [
-        "task-controller-migration-failure"
+        "task-controller-path-lifecycle"
       ],
       "acceptance": "Production-body boundary and decoy tests cover root, controller and slots without wrong-path I/O; normal controller regressions and Windows build pass.",
       "budget": "60 minutes targeted work and one build; no game, Wine, original, network, full suite, package, tag or push.",
