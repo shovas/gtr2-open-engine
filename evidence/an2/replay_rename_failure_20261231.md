@@ -1,0 +1,16 @@
+# Card99l: replay rename baseline and confirmation boundaries
+
+A host fixture compiles the actual `game/apps_replay.c` rename transition with in-memory replay entries and fake `plat_stat`, `plat_remove`, `plat_rename`, text, selection and navigation. No real replay file or game was accessed. After an A→B overwrite prompt, an injected rename failure caused one remove of B, left A present, returned success (`1`) and refreshed the list. In separate fresh fixtures, changing the typed target from B to C after the prompt caused C's original entry to be removed without a second prompt; changing the selected source from A to C caused the original B entry to be removed and C renamed to B without a second prompt. The fake preserves separate original-entry identities, so names reused after rename are not mistaken for retained original files. This is a host control-flow observation, not proof of a particular platform rename's failure behavior.
+
+The PC `plat_rename` uses `map_w(..., MAP_WRITE)` for both paths and `MoveFileExW` with `MOVEFILE_REPLACE_EXISTING|MOVEFILE_COPY_ALLOWED`. `plat_stat` uses read/VFS mapping and collapses absence with other errors, so a failed stat cannot safely authorize replacement. `g_rp_overwrite` is a boolean, reset on rename-select but not bound to the confirmed source and target. `snprintf` results in the transition are unchecked. Removing the explicit target delete and checking the replace return would fix the demonstrated pre-delete and false-success control flow, but does not establish preservation if the underlying replace partially changes files, nor prevent an unprompted collision after a stat error or race.
+
+A future design should first establish a physical no-replace rename with an explicit collision result; only a collision should lead to overwrite confirmation. Bind the confirmation to exact checked source and target, invalidate it on selection/text changes and cancellation/failure, and handle replacement errors without refreshing the selection or claiming success. Validate path construction before operations and separately review the studio Save As route, which shares the popup/button. Test fake short paths, target races and both mapping contexts, then validate platform semantics independently. Same-file aliases, cross-volume behavior, races and Win32/Wine replacement semantics remain unresolved; replay rotation is a separate issue. No production code changed.
+
+Reproduce: `cc -std=c99 -O0 -ffunction-sections -fdata-sections -Igame <bundle>/fixture.c -Wl,--gc-sections -o <bundle>/fixture`, then run the host executable. `../open-gtr2-evidence/replay-rename-fixture._1akwvv9/` contains the fixture, output, source copies and SHA-256 manifest.
+
+Microsoft's [`MoveFileExW` documentation](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw)
+describes replacement as an explicit flag and notes that `MOVEFILE_COPY_ALLOWED`
+can implement a cross-volume move as copy/delete and report success while the
+source remains if deletion fails. A same-volume no-replace candidate should
+omit both flags, but collision/error classification, mapping, race and Wine
+semantics still need direct validation; this documentation is not that test.

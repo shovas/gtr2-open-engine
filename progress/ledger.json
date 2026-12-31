@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-replay-rename-failure",
+      "label": "Characterize replay overwrite failure and stale confirmation",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production rename fixture reproduces failure/stale confirmation or records exact boundary; safe no-replace design identifies remaining prerequisites.",
+      "budget": "30 min host-only, no real replay deletion or game/original/network launch.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/replay_rename_failure_20261231.md"]
+    },
+    {
       "id": "task-options-migration-failure",
       "label": "Retain legacy options if profile save fails",
       "status": "completed",
