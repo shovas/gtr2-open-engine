@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-fixed-setup-class-identity",
+      "label": "Discriminate normalized fixed-setup class identity",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production-body host fixture compares player GAL key and fixed lookup for comma/space, wildcard and session controls; source trace identifies AI and host upgrade-state availability and smallest safe next change or precise missing state.",
+      "budget": "At most 45 minutes of source analysis and focused host fixture; no production patch, build, game, Wine, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/fixed_setup_class_identity_20261231.md"]
+    },
+    {
       "id": "task-camera-numeric-key-case",
       "label": "Parse camera numeric keys without case mismatch",
       "status": "completed",
