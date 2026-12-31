@@ -2342,7 +2342,8 @@
       "budget": "<=60min offline prep, one <=150s port launch/no retry after independent PREPARE review, reader <=70s, <=100MiB growth, >=1GiB scratch free; no original run, engine edit, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/joysim_analog_handoff_20261231.md",
       "baseline_evidence": ["evidence/an2/low_energy_handoff_model_20261231.md", "evidence/an2/analog_control_feasibility_20261231.md", "evidence/an2/near_stall_steer_calibration_20261231.md"],
-      "provenance": "Card93 found no accessible physical controller but source-backed built-in joysim axis commands; overlap may remove Card91's keyboard steering handoff delay for a port-only test, pending waveform/guard review."
+      "provenance": "Card93 found no accessible physical controller but source-backed built-in joysim axis commands; overlap may remove Card91's keyboard steering handoff delay for a port-only test, pending waveform/guard review.",
+      "next_step": "Offline implement and independently review a short self-neutralizing command list and controller with observed execution bounds, neutral readback, wall-clock process termination on stalled frames/stale telemetry, and deterministic tests. window.txt cannot preempt an active in-memory list; no launch before these guards pass."
     },
     {
       "id": "task-championship-season-round",

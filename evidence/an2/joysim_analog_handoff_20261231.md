@@ -1,0 +1,7 @@
+# Card94: offline guard preflight
+
+**Partial; no game launch.** Independent review of `platforms/pc/src/platform/plat_pc_input.c:668–699` found the command list is copied into memory and cannot be preempted by another `window.txt`; a stalled frame can leave an axis active indefinitely. `plat_pc_dinput.c:940–950` retains axis state and `game/rfmap.c:238–240` does not expose raw slot freshness. Dispatch logs precede axis processing and are not execution proof.
+
+`tools/joysim_guard.py` provides a bounded six-command brake/steer/throttle then neutral sequence and a caller-driven watchdog; `tests/test_joysim_guard.py` covers order, dispatch versus neutral readback, stale telemetry, stalled engine time, deadline, invalid input, speed and focus/slot loss. `python3 -m unittest discover -s tests -p test_joysim_guard.py -v` passed 5 tests. The termination callback is a fake in these tests: no actual process, log stream, joystick, profile, game or runtime cleanup was exercised. Neutral value 32767 and example axis values are placeholders until profile calibration and readback.
+
+**Next:** build the private runner that binds the watchdog to the exact owned process and fresh timestamped log/telemetry, proves device identity and neutral readback, pins calibrated axis polarity/profile, and handles timeout and teardown. Independently review its PREPARE bundle before the single authorized launch. Do not infer safety from these unit tests or treat logged dispatch as axis execution.
