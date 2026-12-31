@@ -2409,7 +2409,7 @@
       "budget": "<=90min focused source/implementation/host tests; no game/original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/ds_profile_progress_20261231.md",
       "provenance": "Progress file and cache are shared under plat_port_dir across profile switches. Legacy shared file has unknown owner and must remain untouched.",
-      "next_step": "Production host fixture reproduces Bob reading Alice PASS in same and fresh processes. Private host experiment round-tripped 68,612-byte synthetic PLR value and exposed clone inheritance; private clone-clear variant passed. An in-memory token/marker model covers switch, copy and fault cases but not OS/restart. Codec/original compatibility, alias/move semantics and failure recovery remain open before production implementation; no game runtime or original parity evidence.",
+      "next_step": "Production host fixture reproduces Bob reading Alice PASS in same and fresh processes. Private host experiment round-tripped 68,612-byte synthetic PLR value and exposed clone inheritance; private clone-clear variant passed. An in-memory token/marker model covers switch, copy and fault cases but not OS/restart. Investigate a port-owned full-path identity registry with new-identity enrollment, retained legacy/orphans and fail-closed lifecycle/failure handling; A 26-interruption synthetic model and 136 fresh-process real-file checks via a POSIX fault seam passed; actual profile integration, durable recovery/bootstrap and PC failure semantics remain open before implementation. Alias/move and multi-process limits remain explicit; no game runtime or original parity evidence.",
       "evidence": ["evidence/an2/ds_profile_progress_20261231.md"]
     },
     {
