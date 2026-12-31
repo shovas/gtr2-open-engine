@@ -293,15 +293,28 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-list-final-discriminator",
+      "label": "Final original Time Trial list discriminator with observed raw argv grammar",
+      "status": "in_progress",
+      "dependencies": ["task-an-timetrial-list-identity-retry"],
+      "capability_ids": ["cap-session-types"],
+      "acceptance": "One source-pinned list classification and full restoration; any pre-route failure ends this original-list branch for now with no further controller retry.",
+      "budget": "One launch/no retry; UI <=270 s, total target <=720 s with restore continuing; <=5 screenshots, <=20 MiB debugger transcript, <=128 events, <=100 MiB run output excluding <=7 GiB private backup, >=10 GiB adjacent reserve and >=1 GiB scratch free; no engine edit/build/full suite.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md; private SHA-256 bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md", "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"]
+    },
+    {
       "id": "task-an-timetrial-list-identity-retry",
       "label": "Observe original Time Trial list with corrected process identity",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an-timetrial-relative-argv-identity"],
       "capability_ids": ["cap-session-types"],
       "acceptance": "One source-pinned trace classifies list call absent, first iterator empty, observed candidate rejection or later opaque handling; alternatively exact first failed guard with full restore and no false zero-candidate inference.",
       "budget": "One launch/no retry; UI <=270 s, total target <=720 s with restore continuing; <=5 screenshots, <=20 MiB debugger transcript, <=128 candidate events, <=100 MiB run output excluding <=7 GiB private backup, >=10 GiB adjacent reserve and >=1 GiB scratch free; no engine edit/build/full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md; private SHA-256 bundle",
-      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md", "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"]
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md", "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md"],
+      "result": "One launch armed eight relocated breakpoints but the raw argv had 102 NUL padding bytes outside the predeclared grammar. No click/list hit or live cwd/map/bracket proof; exact 4,229-path rollback and private manifest passed."
     },
     {
       "id": "task-an-timetrial-relative-argv-identity",
