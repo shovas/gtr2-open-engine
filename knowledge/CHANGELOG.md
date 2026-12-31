@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Followed the Time Trial enumerator root global through target-only direct references: nine reads, no direct writer, and no alias proof to the default `TimeTrial\` member. Its runtime producer remains unknown and the blank FILES cause is unresolved. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_timetrial_list_root_source_20261230.md`.
+
 - Bounded the original Time Trial FILES-list path: three literal xrefs identify a default directory member/config formatter and a dynamic-root `*.GTT` enumeration call; one direct boolean path-suffix predicate is now indexed. Its runtime state and relation to the selector remain unknown, so it does not explain the observed empty list. See `topics/gtr2-time-trial.md`, `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md`.
 
 - Observed the original Time Trial local selector route under Wine: the monitor TIMETRIAL tab opens a page with an empty FILES list and disabled LOAD in the pinned Imola/F550 case. The UI definition identifies the page, while the runtime image establishes only page visibility; ghost-list filtering and loading remain unknown. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_timetrial_select_page_20261230.md`.

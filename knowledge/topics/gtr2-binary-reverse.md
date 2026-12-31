@@ -1237,3 +1237,18 @@ session. The runtime values and identity with the visible selector remain
 unknown, so this does not explain the observed empty `FILES` list. The direct
 predicate boundary and command/scope record are in
 [`evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md`](../../evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md).
+
+### GTR2 Time Trial list-root source boundary (2026-12-30)
+
+A target-only direct-xref query for root global `0x00b697e4` found nine
+references, all dword loads at `0x0049733c`, `0x004975a7`, `0x004975f1`,
+`0x004a3638`, `0x004a37f3`, `0x004a386f`, `0x004a3a62`, `0x004b29f0`, and
+`0x004b6641`; no direct store was found. Its RVA `0x007697e4` is inside the
+PE `.data` virtual range but beyond raw-backed bytes, so the runtime
+writer/initializer is the first unresolved value edge. No direct alias
+connects it to the `TimeTrial\` member at `ESI+0x58`. In the list caller, a
+null global is replaced with pointer `0x66bc50` and passed to the enumerator
+with literal argument 1, pattern `*.GTT`, and trailing zero; the fallback
+string's contents and argument roles remain unknown. This does not identify
+the runtime scan root or explain the empty FILES list. See
+[`evidence/an2/gtr2_timetrial_list_root_source_20261230.md`](../../evidence/an2/gtr2_timetrial_list_root_source_20261230.md).

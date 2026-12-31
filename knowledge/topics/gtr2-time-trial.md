@@ -64,6 +64,13 @@ track/car/profile/session. Thus they do not explain the fresh empty FILES
 list and do not justify an eligibility rule. See
 [`../../evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md`](../../evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md).
 
+A direct-xref-only follow-up of root global `0x00b697e4` found nine reads but
+no direct writer. The global lies in the unbacked virtual tail of PE `.data`;
+its runtime producer and any alias with default `TimeTrial\` at member `+0x58`
+remain unknown. This does not establish the scan root or explain the empty
+list. See
+[`../../evidence/an2/gtr2_timetrial_list_root_source_20261230.md`](../../evidence/an2/gtr2_timetrial_list_root_source_20261230.md).
+
 ## Next discriminator
 
 The local page is now located. Determine the FILES population/filtering
