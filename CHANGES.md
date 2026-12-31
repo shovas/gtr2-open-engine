@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 17:31:00 -0500
+
+- **Fixed setup lookup ignores vehicle fields that merely begin with `Classes`.** Focused host tests passed; original-game parsing and hosted runtime behavior remain unverified (`evidence/an2/fixed_setup_class_key_20261231.md`).
+
 ## 2026-12-31 17:18:37 -0500
 
 - **Generated weather stays in memory when its configured publication path is observed truncated.** Seed retry no longer uses clipped or stale track inputs; host tests passed, while live multiplayer and filesystem identity remain unverified (`evidence/an2/weather_publication_path_bounds_20261231.md`).

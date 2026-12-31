@@ -566,7 +566,13 @@ void ai_veh_classes(const char *veh, char *out, size_t cap) {
         const char *s = p, *e;
         while (*p && *p != '\n') p++;
         while (*s == ' ' || *s == '\t') s++;
-        if (strncasecmp(s, "Classes", 7) == 0 && (s = strchr(s, '=')) && s < p) {
+        if (p - s >= 7 && strncasecmp(s, "Classes", 7) == 0) {
+            s += 7;
+            while (s < p && (*s == ' ' || *s == '\t')) s++;
+            if (s >= p || *s != '=') {
+                if (*p) p++;
+                continue;
+            }
             s++;
             while (*s == ' ' || *s == '\t' || *s == '"') s++;
             for (e = s; e < p && *e != '"' && *e != '\r' && *e != '\n'; e++) {

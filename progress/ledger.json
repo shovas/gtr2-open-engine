@@ -293,12 +293,22 @@
   ],
   "active_tasks": [
     {
+      "id": "task-fixed-setup-class-key",
+      "label": "Match exact vehicle class key for fixed setups",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production-body fixture covers exact class keys, prefix/suffix decoys, first match, absent values and fixed-setup consumer argument; focused regressions and Windows-target build pass.",
+      "budget": "At most 45 minutes; focused host tests and one build; no Wine, game, original, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/fixed_setup_class_key_20261231.md"]
+    },
+    {
       "id": "task-sized-tmpfs-feasibility",
       "label": "Test bounded no-game aggregate scratch mechanism",
-      "status": "in_progress",
+      "status": "blocked",
       "dependencies": [],
       "acceptance": "Reviewed one-shot isolated \u226416 MiB synthetic tmpfs test demonstrates shared cap/cleanup or records first exact denial; no Wine or game.",
       "budget": "\u226430 seconds, \u226416 MiB mounted storage, \u22642 MiB outside; no Wine, game, original, network, full suite, package, tag or push.",
+      "blocker": "One-shot allowance exhausted without a retained raw output artifact for independent verification; reconsider only with a materially revised evidence-capture plan.",
       "interim_evidence": "Coordinator observed one synthetic 16 MiB ENOSPC and clean teardown; raw output was not retained for independent verification. One-shot budget exhausted; see evidence.",
       "evidence": [
         "docs/MISSION.md",
