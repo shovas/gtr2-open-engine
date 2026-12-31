@@ -2307,14 +2307,42 @@
     {
       "id": "task-low-energy-handoff-model",
       "label": "Model physical throttle/brake delay and decide safe manual steering handoff",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-near-stall-steer-calibration", "task-wp968-player-xpitin-boundary"],
       "capability_ids": ["cap-controls", "cap-pit-stops"],
       "acceptance": "Reproducible key/telemetry timing table across comparable retained bursts, source-linked delay explanation, held-out envelope error and go/no-go for one distinct safe future calibration or exact alternative.",
       "budget": "<=60min read-only trace/source analysis; no game launch, engine edit, original run, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/low_energy_handoff_model_20261231.md",
       "baseline_evidence": ["evidence/an2/near_stall_steer_calibration_20261231.md", "evidence/an2/near_xpitin_sustained_input_20261231.md", "evidence/an2/wp968_player_xpitin_boundary_20261231.md"],
-      "provenance": "Card91 showed measured right steer but delayed post-A acceleration caused sampled overspeed under Z; a predictive keyboard handoff requires trace/source modeling before any runtime retry."
+      "provenance": "Card91 showed measured right steer but delayed post-A acceleration caused sampled overspeed under Z; a predictive keyboard handoff requires trace/source modeling before any runtime retry.",
+      "result": "Read-only sealed Card86/88/89/91 traces: a Card88-fit sampled-peak envelope (last observed pre-A-up speed +0.90m/s) covered Card89 7/7 but missed Card91 A-to-period-to-Z by +1.42m/s and Card86 by +2.97m/s. Keyboard pedal ramp reads main-frame pressed state; fixed-rate device sampler gives no keyboard-edge bound. NO GO for same keyboard handoff; no continuous-speed safety claim.",
+      "evidence": ["evidence/an2/low_energy_handoff_model_20261231.md"]
+    },
+    {
+      "id": "task-analog-control-feasibility",
+      "label": "Assess existing physical analog controller path for a bounded manual-stall calibration",
+      "status": "completed",
+      "dependencies": ["task-low-energy-handoff-model"],
+      "capability_ids": ["cap-controls", "cap-pit-stops"],
+      "acceptance": "Source-linked port analog binding/steer/brake path and local permission/Wine capability table, with a reproducible guarded one-run protocol if viable or exact missing local prerequisite and pivot if not; no game launch.",
+      "budget": "<=45min read-only local/source investigation; no GTR2 launch, install write, driver install, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/analog_control_feasibility_20261231.md",
+      "baseline_evidence": ["evidence/an2/low_energy_handoff_model_20261231.md", "evidence/an2/near_stall_steer_calibration_20261231.md"],
+      "provenance": "Card92's low-speed keyboard envelope fails the steering holdout; axis-bound pedals bypass the digital ramp, but a locally usable physical controller route remains unproved.",
+      "result": "Source confirms JOY1 analog axis bindings and overlapping steer/brake path. Local host has no joystick node, inaccessible root-only uinput device node, and Card91 Wine log enumerated JOY1..3 empty: no proven physical controller route. Existing test-only joysim.txt/window.txt axis facility can probe port analog control without hardware; lost reads retain stale state and require a guard. No game run or edit.",
+      "evidence": ["evidence/an2/analog_control_feasibility_20261231.md"]
+    },
+    {
+      "id": "task-joysim-analog-handoff",
+      "label": "Measure one guarded test-only overlapping analog steer/brake response near selected stall",
+      "status": "in_progress",
+      "dependencies": ["task-low-energy-handoff-model", "task-analog-control-feasibility", "task-near-stall-steer-calibration"],
+      "capability_ids": ["cap-controls", "cap-pit-stops"],
+      "acceptance": "One attributable test-only JOY1 analog steer/brake overlap near wp1012 with stable stop and sampled peak <=1.2m/s, or exact first preflight/run guard and clean teardown; no physical input, continuous-speed or original parity claim.",
+      "budget": "<=60min offline prep, one <=150s port launch/no retry after independent PREPARE review, reader <=70s, <=100MiB growth, >=1GiB scratch free; no original run, engine edit, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/joysim_analog_handoff_20261231.md",
+      "baseline_evidence": ["evidence/an2/low_energy_handoff_model_20261231.md", "evidence/an2/analog_control_feasibility_20261231.md", "evidence/an2/near_stall_steer_calibration_20261231.md"],
+      "provenance": "Card93 found no accessible physical controller but source-backed built-in joysim axis commands; overlap may remove Card91's keyboard steering handoff delay for a port-only test, pending waveform/guard review."
     },
     {
       "id": "task-championship-season-round",

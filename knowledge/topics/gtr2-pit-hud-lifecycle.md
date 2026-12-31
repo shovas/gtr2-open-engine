@@ -154,3 +154,36 @@ with no rebound; `inPits` stayed 0. This establishes a small directional
 response, **not** a safe low-speed steering/control envelope. The one
 launch was exhausted; do not repeat its waveform. See
 [Card91](../../evidence/an2/near_stall_steer_calibration_20261231.md).
+
+### Card92 keyboard handoff limit (2026-12-31)
+
+Read-only alignment of sealed Cards86/88/89/91 key edges and observer-stamped
+telemetry found 28 straight low-speed A→Z pairs with about 55–59 ms from A-up
+return to Z-down return. A Card88-fit sampled-peak envelope of last observed
+pre-A-up speed +0.90 m/s covered Card89's seven held-out pairs, but missed
+Card91's A→period→Z peak by 1.42 m/s. Card91 had a 165 ms handoff and a
+higher pre-release RPM; the data do not isolate which difference dominates.
+`game/main_drive.c:308–350` captures main-frame pressed state;
+`game/stepin.c:322–326,398–425` ramps keyboard pedals during physics passes,
+while `game/controls.c:987–991` says the fixed-rate input thread does not read
+keyboard hardware. Axis-bound pedals bypass the digital ramp. The 20 Hz
+asynchronous readback cannot certify a continuous peak or safe manual stall
+approach. The same keyboard waveform is ruled out; analog physical-input
+feasibility is the next local discriminator. See
+[Card92](../../evidence/an2/low_energy_handoff_model_20261231.md).
+
+### Card93 analog feasibility and test controller (2026-12-31)
+
+`game/controls.c:456–495,940–984` maps JOY1 axis half bindings into
+calibrated values; `game/stepin.c:398–412` takes axis-bound brake directly
+and axis-bound steering directly only when both steering halves are on
+axes. Separate steer and brake axes can overlap. The local host had no
+joystick node or accessible `uinput` device node, and Card91's Wine log
+enumerated no DirectInput game controller. This is a local physical-input
+gap, not a native-Windows requirement. The port's test-only `joysim.txt`
+and `window.txt` commands (`plat_pc_dinput.c:808–1000`) can feed analog
+axes for a port control experiment, but do not prove physical input or
+original parity. Failed device reads preserve last axis state with `lost`
+set (`plat_pc_dinput.c:1336–1354`), so a future controller must explicitly
+guard loss/freshness. See
+[Card93](../../evidence/an2/analog_control_feasibility_20261231.md).
