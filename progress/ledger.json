@@ -2237,7 +2237,7 @@
         "cap-pit-stops",
         "cap-controls"
       ],
-      "acceptance": "Default 61-column reader schema unchanged; opt-in unique-player inPits 0/1 and ambiguous-player cases verified. One zero-AI putwp=965 run gives baseline inPits=0 then timestamped player-controlled 0->1 near XPITIN or exact first failed guard, with physical S/Shift/A/Z edges, <=10km/h continuous guard, <=100MiB growth, clean teardown and verified manifests.",
+      "acceptance": "Default 61-column reader schema unchanged; opt-in unique-player inPits 0/1 and ambiguous-player cases verified. One zero-AI putwp=963 run gives baseline inPits=0 then timestamped player-controlled 0->1 near XPITIN or exact first failed guard, with physical S/Shift/A/Z edges, <=10km/h continuous guard, <=100MiB growth, clean teardown and verified manifests.",
       "budget": "<=45min offline reader/controller and schema checks; one port launch/no retry <=150s plus cleanup, >=1GiB scratch free; no original run, engine change, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/near_xpitin_player_entry_20261231.md",
       "baseline_evidence": [
@@ -2245,7 +2245,7 @@
         "evidence/an2/player_rolling_steer_import_closure_20261231.md",
         "evidence/an2/player_pit_request_input_20261231.md"
       ],
-      "provenance": "Card80 maps the pit-branch lower XPITIN crossing; Card86 proves physical controls but not continuous speed limiting or lane entry. putwp=965 does not itself mutate inPits, so a guarded player-input transition is locally discriminating."
+      "provenance": "Card80 maps the pit-branch lower XPITIN crossing; Card86 proves physical controls but not continuous speed limiting or lane entry. putwp=963 does not itself mutate inPits, so a guarded player-input transition is locally discriminating."
     },
     {
       "id": "task-championship-season-round",
