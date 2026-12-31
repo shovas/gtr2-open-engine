@@ -2226,7 +2226,7 @@
     {
       "id": "task-near-xpitin-player-entry",
       "label": "Measure test-placed player-controlled Imola XPITIN entry with opt-in pit-state telemetry",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-player-pit-request-input",
         "task-player-pit-entry-map",
@@ -2245,7 +2245,20 @@
         "evidence/an2/player_rolling_steer_import_closure_20261231.md",
         "evidence/an2/player_pit_request_input_20261231.md"
       ],
-      "provenance": "Card80 maps the pit-branch lower XPITIN crossing; Card86 proves physical controls but not continuous speed limiting or lane entry. putwp=965 does not itself mutate inPits, so a guarded player-input transition is locally discriminating."
+      "provenance": "Card80 maps the pit-branch lower XPITIN crossing; Card86 proves physical controls but not continuous speed limiting or lane entry. putwp=965 does not itself mutate inPits, so a guarded player-input transition is locally discriminating.",
+      "result": "Synthetic reader fixture verifies unchanged 61-column default, opt-in 62nd inPits, unique player, 0->1 and ambiguity rejection. One zero-AI putwp=965 run read back player inPits=0, physical S and gear 0->1, but 80 short A pulses caused <=0.01m/s and no meaningful motion; all 402 rows inPits=0. First stop was pulse cap, not a driven trigger failure. Postrun CSV parse, cleanup, size and RUN/FINAL manifests passed."
+    },
+    {
+      "id": "task-near-xpitin-sustained-input",
+      "label": "Test feedback-braked sustained physical input for near-XPITIN player entry",
+      "status": "in_progress",
+      "dependencies": ["task-near-xpitin-player-entry", "task-player-rolling-steer-import-closure", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "One zero-AI putwp=965 run yields a timestamped unique-player inPits 0->1 near corrected XPITIN, or exact first guarded failure, with sampled speed/focus/route, physical key edges, clean cleanup and verified manifests.",
+      "budget": "Offline controller/release guard checks; one port launch/no retry <=150s, reader <=85s, <=100MiB growth, >=1GiB scratch reserve; no engine edit, original run, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/near_xpitin_sustained_input_20261231.md",
+      "baseline_evidence": ["evidence/an2/near_xpitin_player_entry_20261231.md", "evidence/an2/player_rolling_steer_import_closure_20261231.md"],
+      "provenance": "Card87's intermittent A protocol did not move at putwp=965; Card86 held A produced motion but brake was delayed. A held-A/immediate-Z feedback cycle is a distinct bounded discriminator."
     },
     {
       "id": "task-championship-season-round",

@@ -77,7 +77,9 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
   established 61-column output is retained. `game/rfmap.c:278–285` writes the port's
   `hud.in_pits` into this slot, and `game/race_results.c:456–496` sets that state on
   physical trigger events. `tests/test_telemread_pit_state.c` verifies only synthetic
-  0→1/readback, schema and rejection behavior; live player entry is still untested.
+  0→1/readback, schema and rejection behavior. A live zero-AI Imola run read back
+  the unique player at `inPits=0` across 402 opt-in rows, but short A pulses did
+  not move the car; a driven 0→1 entry remains untested.
   See [`Card87 reader evidence`](../../evidence/an2/near_xpitin_player_entry_20261231.md).
 - **Reader validation criteria** (defined before the first validated run):
   known track anchor; stationary baseline (idle rpm, 0 speed); monotonic 0–100 with in-range
