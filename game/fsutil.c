@@ -366,7 +366,7 @@ int find_ci(const char *dir, const char *name, char *out, size_t out_size) {
         i = fs_entry(d, name, 0);
         if (i >= 0) {
             entry = d->names + d->offs[i];
-            if (strlen(dir) + strlen(entry) + 2 < out_size) {
+            if (strlen(dir) + strlen(entry) + 2 <= out_size) {
                 snprintf(out, out_size, "%s/%s", dir, entry);
                 return 1;
             }
@@ -383,7 +383,7 @@ int find_ci(const char *dir, const char *name, char *out, size_t out_size) {
     }
     while (plat_dir_read(fd, &ent) > 0) {
         if (name_fs_cmp(ent.name, name) == 0) {
-            if (strlen(dir) + strlen(ent.name) + 2 < out_size) {
+            if (strlen(dir) + strlen(ent.name) + 2 <= out_size) {
                 snprintf(out, out_size, "%s/%s", dir, ent.name);
                 plat_dir_close(fd);
                 return 1;

@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:48:58 -0500
+
+- **Case-insensitive file lookup accepts an exactly sized output buffer.** Cached and uncached host fixtures pass; live platform behavior remains unverified (`evidence/an2/find_ci_exact_fit_20261231.md`).
+
 ## 2026-12-31 15:46:52 -0500
 
 - **Seeded weather retains its freshly generated data when publication fails.** A stale readable file no longer replaces it after a reported write failure. Host tests passed; live session behavior remains unverified (`evidence/an2/weather_generation_write_failure_20261231.md`).

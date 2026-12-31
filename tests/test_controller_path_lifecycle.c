@@ -58,6 +58,6 @@ int main(void){char big[701],old[PATH_CAP];
  vita=1;controls_set_player("rootV","Bob");assert(!g_game&&strstr(g_path,"rootV/UserData/Controller/PS Vita.ini"));
  vita=0;controls_set_player("rootC","Carol");assert(g_game&&strstr(g_path,"rootV/UserData/Carol/Controller.ini"));
  str_copy(old,sizeof(old),g_path);controls_test_game(1);assert(g_game_test);controls_test_game(0);assert(!g_game_test&&!strcmp(old,g_path));
- {char result[8]; for(cached=0;cached<=1;cached++) {result[0]=0;assert(!actual_find_ci("ab","foo",result,7));assert(actual_find_ci("ab","foo",result,8));assert(!strcmp(result,"ab/Foo"));}}
+ {char result[8]; for(cached=0;cached<=1;cached++) {result[0]=0;assert(!actual_find_ci("ab","foo",result,6));assert(actual_find_ci("ab","foo",result,7));assert(actual_find_ci("ab","foo",result,8));assert(!strcmp(result,"ab/Foo"));}}
  {char ctrl[513], slot[512];memset(ctrl,'a',504);strcpy(ctrl+504,".ini");slots_path(ctrl,slot,sizeof(slot));assert(strlen(slot)==510);memset(ctrl,'a',507);strcpy(ctrl+507,".ini");slots_path(ctrl,slot,sizeof(slot));assert(strlen(slot)==511&&strcmp(slot+505,".slots"));}
  printf("PASS lifecycle source seams: game_load calls=%d slot seam=%d directory lookups=%d Vita reads=%d\n",loads,slots_resets,searches,reads);return 0;}
