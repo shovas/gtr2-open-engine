@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 17:02:25 -0500
+
+- **Garage preview scanning rejects overlong paths before listing or reading.** Host bounds and selection-reset tests passed; physical identity remains unverified (`evidence/an2/garage_preview_path_bounds_20261231.md`).
+- **Vehicle references reject truncated names and accept exactly fitting extensions.** Host resolver tests passed; live content and directory identity remain unverified (`evidence/an2/veh_reference_name_bounds_20261231.md`).
+
 ## 2026-12-31 16:58:19 -0500
 
 - **Garage actions reject ambiguous saturated folder entries.** Preview, selection, copy, delete and default actions avoid a possible truncated-folder prefix; exactly 95-byte folder names are conservatively rejected (`evidence/an2/garage_folder_identity_consumers_20261231.md`).

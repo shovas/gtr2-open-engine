@@ -276,22 +276,25 @@ void files_scan(void) {
     const char *p;
     int n, i;
     g_garage_file_n = 0;
-    if (g_folder_pick < 0 || g_folder_pick >= g_folder_n) return;
+    if (!g_userdir[0] || g_folder_pick < 0 || g_folder_pick >= g_folder_n) {
+        g_file_pick = -1;
+        return;
+    }
     /* Saturated folder slots may be truncated names, not directory identities. */
     if (strlen(g_folders[g_folder_pick]) >= sizeof(g_folders[0]) - 1) {
         g_file_pick = -1;
         return;
     }
-    settings_dir(dir, sizeof(dir));
-    {
-        char tmp[400];
-        join(tmp, sizeof(tmp), dir, g_folders[g_folder_pick]);
-        str_copy(dir, sizeof(dir), tmp);
+    n = snprintf(dir, sizeof(dir), "%s/Settings/%s", g_userdir, g_folders[g_folder_pick]);
+    if (n < 0 || (size_t)n >= sizeof(dir)) {
+        g_file_pick = -1;
+        return;
     }
     n = dir_list(dir, &names);
     for (i = 0, p = names; i < n && p && g_garage_file_n < FILES_MAX; i++, p += strlen(p) + 1) {
         size_t l = strlen(p);
         if (l < 5 || strcasecmp(p + l - 4, ".svm") != 0 || l >= sizeof(g_garage_files[0])) continue;
+        if (strlen(dir) + 1 + l >= PATH_CAP) continue;
         str_copy(g_garage_files[g_garage_file_n++], sizeof(g_garage_files[0]), p);
     }
     free(names);

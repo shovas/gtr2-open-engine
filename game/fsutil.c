@@ -495,14 +495,20 @@ int veh_ref_find(const char *veh_dir, const char *vehicles_abs, const char *name
     char dir[PATH_CAP];
     char want[160];
     size_t floor = vehicles_abs ? strlen(vehicles_abs) : 0;
+    size_t len, ext_len = 0;
     int i;
     if (!veh_dir || !veh_dir[0] || !name || !name[0]) {
         return 0;
     }
-    str_copy(want, sizeof(want), name);
-    if (ext && ext[0] && !strchr(want, '.') && strlen(want) + strlen(ext) + 1 < sizeof(want)) {
-        strcat(want, ext);
+    len = strlen(name);
+    if (ext && ext[0] && !strchr(name, '.')) ext_len = strlen(ext);
+    if (len >= sizeof(want) || ext_len > sizeof(want) - 1 - len) {
+        if (cap) out[0] = 0;
+        return 0;
     }
+    memcpy(want, name, len);
+    if (ext_len) memcpy(want + len, ext, ext_len);
+    want[len + ext_len] = 0;
     /* The VehiclesDir string may end with a separator; the folder itself is the last one tried. */
     while (floor > 1 && (vehicles_abs[floor - 1] == '/' || vehicles_abs[floor - 1] == '\\')) {
         floor--;

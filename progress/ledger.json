@@ -293,6 +293,34 @@
   ],
   "active_tasks": [
     {
+      "id": "task-veh-reference-name-bounds",
+      "label": "Reject truncated vehicle reference names",
+      "status": "completed",
+      "dependencies": [
+        "task-resolve-from-truncation"
+      ],
+      "acceptance": "Production reference resolver fakes cover name/extension fit, decoys, dotted names and parent traversal; resolver regressions and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/veh_reference_name_bounds_20261231.md"
+      ]
+    },
+    {
+      "id": "task-garage-preview-path-bounds",
+      "label": "Reject truncated garage preview paths",
+      "status": "completed",
+      "dependencies": [
+        "task-garage-folder-identity-consumers"
+      ],
+      "acceptance": "Production scan fakes cover path boundaries, decoys, selection reset and controls; garage regressions and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/garage_preview_path_bounds_20261231.md"
+      ]
+    },
+    {
       "id": "task-garage-folder-identity-consumers",
       "label": "Reject ambiguous saturated garage folder identities",
       "status": "completed",
