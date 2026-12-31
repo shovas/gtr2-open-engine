@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-server-copy-note-save",
+      "label": "Preserve server-copy notes on failed save",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production note-save fault fixture preserves previous note on write/close/rename failure and validates success/path bounds; shared writer regression and Windows build pass.",
+      "budget": "45 min targeted implementation and one build; no network, game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/server_copy_note_save_20261231.md"]
+    },
+    {
       "id": "task-duplicate-profile-identity",
       "label": "Characterize duplicate profile name resolution and deletion target",
       "status": "completed",

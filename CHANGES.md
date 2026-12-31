@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 14:18:30 -0500
+
+- **Server-copy note saves preserve earlier notes on reported failures.** The shared checked writer replaces the previous delete-before-rename path. Target paths above 302 bytes are rejected; host fault tests passed, while runtime replacement behavior remains unverified (`evidence/an2/server_copy_note_save_20261231.md`).
+
 ## 2026-12-31 14:11:59 -0500
 
 - **Supported long profile names reach app path consumers intact.** Settings, controls, garage, career and deletion call sites now receive the full active identity rather than its 47-byte prefix. Focused host seams passed; in-game behavior and other long-name fields remain unverified (`evidence/an2/active_profile_name_capacity_20261231.md`).

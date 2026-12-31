@@ -1,0 +1,7 @@
+# Server-copy note save failure handling
+
+The server-copy note writer previously removed the existing note before its rename, and ignored close failure. It now validates destination path construction and uses the existing shared `write_file`, which preserves the previous destination on reported failures and uses exclusive randomized temporary files. The note format and call-site return handling are unchanged.
+
+A host fixture links the actual `note_save`, `srvnote_write`, and shared writer against an in-memory platform seam. The pre-fix implementation failed rename-preservation, close-failure and three additional replacement/path assertions; the fixed implementation passed open, short-write, close and rename failures, existing/new success, and destination bounds. The established shared-writer failure regression also passed. A target path of 302 bytes succeeds in the fixture; 303 bytes is rejected before opening, a stricter limit than the previous fixed-temp note writer. Path construction truncation is also rejected. This is an explicit compatibility limit, not proof of PC runtime or power-loss behavior.
+
+Quick documentation checks and the Windows-target incremental `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; executable SHA-256 `5f516fcd7e8f54068349d0a15c9736b677ebae0e1a63d631e9cc71883f6aa79d`. No network, Wine or game was launched. Runtime replacement semantics, crash durability and concurrent target-update ordering remain unverified.

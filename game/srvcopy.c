@@ -4,6 +4,7 @@
 #include "srvcopy.h"
 
 #include "common.h"
+#include "fsutil.h"
 #include "modfs.h"
 #include "netarc.h"
 #include "netdl.h"
@@ -64,24 +65,15 @@ static int note_load(const char *root, const char *key, SrvNote *out) {
     return 1;
 }
 
-/* The note written beside its archive (a temporary file renamed: a note is whole or not there). 1 written. */
+/* Write the note beside its archive through the shared whole-file writer. 1 written. */
 static int note_save(const char *root, const SrvNote *nt) {
-    char path[PATH_CAP], tmp[PATH_CAP], text[SRVNOTE_MAX + 1];
+    char path[PATH_CAP], text[SRVNOTE_MAX + 1];
     size_t len = srvnote_write(nt, text, sizeof(text));
-    int fd, ok;
+    int n;
     if (!len) return 0;
-    file_of(root, nt->key, SRVNOTE_FILE, path, sizeof(path));
-    snprintf(tmp, sizeof(tmp), "%s.tmp", path);
-    fd = plat_open(tmp, PLAT_O_WRITE | PLAT_O_CREATE | PLAT_O_TRUNC);
-    if (fd < 0) return 0;
-    ok = plat_write(fd, text, len) == (int)len;
-    plat_close(fd);
-    if (ok) {
-        plat_remove(path);
-        ok = plat_rename(tmp, path) == 0;
-    }
-    if (!ok) plat_remove(tmp);
-    return ok;
+    n = snprintf(path, sizeof(path), "%s/Mods/%s/%s/%s", root, MODFS_SERVERS, nt->key, SRVNOTE_FILE);
+    if (n < 0 || (size_t)n >= sizeof(path)) return 0;
+    return write_file(path, text, len);
 }
 
 /* Seconds since 1970 of a file's date as the file system gives it (0 unknown). */
