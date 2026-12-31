@@ -2149,7 +2149,7 @@
       "status": "in_progress",
       "dependencies": ["task-player-pit-request-input", "task-player-pitboard-visual", "task-player-pit-entry-map", "task-imola-pit-trigger-geometry"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
-      "acceptance": "One guarded zero-AI port Race records synchronized 20 Hz baseline and physical A/Z/steer key pulses with input edges, displacement/speed and heading response, signed per-pulse values and sampling delay, or the exact first failed mapping/readback; no pit-entry inference.",
+      "acceptance": "One guarded zero-AI port Race records synchronized 20 Hz baseline and physical A, rolling steer, then Z key pulses with input edges, displacement/speed and heading response, signed per-pulse values and sampling delay, or the exact first failed mapping/readback; no pit-entry inference.",
       "budget": "One port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB output, >=1 GiB scratch free; at most one small reader build if absent; no engine edit/build, original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_input_pose_baseline_20261231.md",
       "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/player_pitboard_visual_20261231.md", "evidence/an2/player_pit_entry_map_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
