@@ -190,15 +190,15 @@ void lrn_read(Bot *b) {
 
 /* The file of the learning car, with two vehicles only: the port writes it in its own UserData (lrn_mirror of the VEH's
    folder), never in the game's folders. */
-static void lrn_write(const Bot *b) {
+static int lrn_write(const Bot *b) {
     char dir[PATH_CAP], mir[PATH_CAP], name[128], path[PATH_CAP + 136];
     char *text;
     size_t cap, len = 0;
-    int i, n;
+    int i, n, saved = 0;
     if (field_vehicles() != 2 || !b->veh_file[0] || !g_lrn_lat || g_lrn_n < 0 ||
-        (g_lrn_n > 0 && !g_lrn_spd) || (size_t)g_lrn_n > (SIZE_MAX - 32u) / 48u) return;
+        (g_lrn_n > 0 && !g_lrn_spd) || (size_t)g_lrn_n > (SIZE_MAX - 32u) / 48u) return 0;
     parent_of(b->veh_file, dir, sizeof(dir));
-    if (!lrn_mirror(dir, mir, sizeof(mir))) return;
+    if (!lrn_mirror(dir, mir, sizeof(mir))) return 0;
     lrn_file_name(name, sizeof(name));
     snprintf(path, sizeof(path), "%s/%s", mir, name);
     cap = 32 + (size_t)g_lrn_n * 48;
@@ -217,9 +217,13 @@ static void lrn_write(const Bot *b) {
         len += (size_t)n;
     }
     make_dirs(mir);
-    if (write_file(path, text, len)) str_copy(g_lrn_written, sizeof(g_lrn_written), path);
+    if (write_file(path, text, len)) {
+        str_copy(g_lrn_written, sizeof(g_lrn_written), path);
+        saved = 1;
+    }
 done:
     free(text);
+    return saved;
 }
 
 const char *ai_learn_file(void) {
@@ -365,11 +369,16 @@ void lrn_lap(Bot *b) {
         b->lr_tol += 0.02f;
         b->lr_err = 0;
     } else {
+        int saved;
         lrn_say(3, 0);
-        lrn_write(b);
+        saved = lrn_write(b);
         g_learning = 0;
-        lrn_say(7, 0);
-        lrn_say(4, b->lr_err);
+        if (saved) {
+            lrn_say(7, 0);
+            lrn_say(4, b->lr_err);
+        } else {
+            lrn_say(9, 0);
+        }
     }
 }
 

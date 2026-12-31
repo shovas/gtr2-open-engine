@@ -357,7 +357,7 @@ int race_chat_typed(const char *text) {
 /* What Autocalibrate AI Mode says (ai.c's hook). The centre's messages and the chat's first line go through the
    dictionary; the AI's four other lines ("I can do better...", "Track Learning successful...", "I am currently hoping
    for...", "next lap will be my last") are printed with the exe's English format and posted through the chat, which
-   looks nothing up: English in every language. */
+   looks nothing up: English in every language. The port-added save-failure line is also English. */
 void learn_event(int what, float value) {
     char text[160];
     switch (what) {
@@ -393,6 +393,9 @@ void learn_event(int what, float value) {
         else g_msg_notes[g_msg_notes_len] = 0;
         break;
     }
+    case 9:
+        chat_line("Track learning could not save its results.");
+        break;
     case 4:
         snprintf(text, sizeof(text), "Track Learning successful at %0.2f meters", (double)value);
         chat_line(text);

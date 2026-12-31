@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:25:25 -0500
+
+- **Truncated starting-vehicle fields discard an incomplete final word.** Complete earlier words remain eligible in host tests; live career behavior remains unverified (`evidence/an2/starting_vehicle_field_truncation_20261231.md`).
+- **AI learning reports a failed save instead of a stale success.** Learning still stops; the failure message is English and no retry is added. Host tests passed (`evidence/an2/ai_learn_write_report_20261231.md`).
+
 ## 2026-12-31 16:20:32 -0500
 
 - **Starting-vehicle selection no longer treats pieces of an oversized word as separate vehicles.** Host selection tests passed; tokens over 47 bytes remain unsupported and live career behavior is unverified (`evidence/an2/starting_vehicle_token_bound_20261231.md`).

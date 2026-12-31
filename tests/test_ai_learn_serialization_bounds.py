@@ -6,7 +6,8 @@ import subprocess
 import tempfile
 repo = pathlib.Path(__file__).resolve().parent.parent
 source = pathlib.Path(os.environ.get('AI_LEARN_SOURCE', repo / 'game/ai_learn.c')).read_text()
-start = source.index('static void lrn_write(const Bot *b) {')
+anchor = 'static int lrn_write(const Bot *b) {' if 'static int lrn_write(const Bot *b) {' in source else 'static void lrn_write(const Bot *b) {'
+start = source.index(anchor)
 end = source.index('\nconst char *ai_learn_file(', start)
 with tempfile.TemporaryDirectory(prefix='ai-learn-serialize.') as tmp:
     folder = pathlib.Path(tmp)

@@ -293,6 +293,34 @@
   ],
   "active_tasks": [
     {
+      "id": "task-starting-vehicle-truncated-field",
+      "label": "Reject partial starting vehicle field suffixes",
+      "status": "completed",
+      "dependencies": [
+        "task-starting-vehicle-token-bound"
+      ],
+      "acceptance": "Production parser/selection fakes cover truncation boundaries and complete prefixes; token regression and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/starting_vehicle_field_truncation_20261231.md"
+      ]
+    },
+    {
+      "id": "task-ai-learn-write-report",
+      "label": "Report failed AI learning writes accurately",
+      "status": "completed",
+      "dependencies": [
+        "task-ai-learn-serialization-bounds"
+      ],
+      "acceptance": "Production seams verify failure/success hook reporting, learning stop and last-path state; serializer regression and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/ai_learn_write_report_20261231.md"
+      ]
+    },
+    {
       "id": "task-starting-vehicle-token-bound",
       "label": "Reject split oversized starting vehicle tokens",
       "status": "completed",

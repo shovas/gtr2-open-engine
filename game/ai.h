@@ -23,7 +23,7 @@ void ai_start(int player_grid, int on_grid);
 void ai_set_no_player(int on);
 /* Autocalibrate AI Mode (spec_petits_systemes 2): race.c's hook for what the learning says (what: 1 started, 2 a lap
    off the tolerance (value: the lap's error), 3 deactivated, 4 successful (value: the error), 5 the reply to "status"
-   (value: the tolerance), 6 the reply to "finish"; for the test log, 7 the file written and 8 the car's lap); the chat's
+   (value: the tolerance), 6 the reply to "finish", 9 save failed; for the test log, 7 the file written and 8 the car's lap); the chat's
    lines given to the cars (status, finish, the reply draws); 1 while the AIW's learning flag is up. */
 void ai_set_learn_hook(void (*learn)(int what, float value));
 void ai_chat(const char *line);

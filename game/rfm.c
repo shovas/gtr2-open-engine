@@ -305,7 +305,15 @@ static RfmSeason *root_value(Rfm *rfm, RfmSeason *season, const char *key, const
     } else if (key_is(key, "StartingExperience")) {
         rfm->starting_experience = atoi(value);
     } else if (key_is(key, "StartingVehicle") && rfm->starting_vehicle_count < RFM_START_VEHICLES) {
-        str_copy(rfm->starting_vehicles[rfm->starting_vehicle_count++], 96, value);
+        char *dst = rfm->starting_vehicles[rfm->starting_vehicle_count++];
+        size_t cap = sizeof(rfm->starting_vehicles[0]), n = strlen(value);
+        str_copy(dst, cap, value);
+        /* If the first omitted byte continues a word, discard that partial word, not the earlier complete ones. */
+        if (n >= cap && value[cap - 1] != ',' && value[cap - 1] != ' ' && value[cap - 1] != '\t') {
+            size_t end = cap - 1;
+            while (end && dst[end - 1] != ',' && dst[end - 1] != ' ' && dst[end - 1] != '\t') end--;
+            dst[end] = 0;
+        }
     } else if (key_is(key, "DriveAnyUnlocked")) {
         /* "no", "false", "0" -> 0 (own to drive); "all" or "2" -> 2 (drive anything); any other value -> 1
            (unlocked to drive), as a missing key. */
