@@ -1273,3 +1273,26 @@ card59 empty list. Future route requires a fresh private full-backup bundle,
 two challenge-bound image approvals, exact process/lock ownership, and capped
 run-output evidence excluding rollback bytes. Details and exact stop logic:
 [`evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md`](../../evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md).
+
+### GTR2 Time Trial live list rejection boundary (2026-12-30)
+
+One guarded original-GTR2 WineDbg run on the pinned PE SHA-256
+`0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f`
+measured preferred `.text` `0x00401000`, runtime `.text` `0x006a1000`, delta
+`+0x002a0000`. All eight breakpoints were armed before the first TIME TRIALS
+click. On one fresh TIMETRIAL-tab invocation, `0x004975ac` and `0x004975b5`
+read the same nonzero root pointer passed at `0x004975c3`; the bounded string
+was the relative `TimeTrial/Imola/` root, with no null fallback. At first
+iterator return `0x004975e7`, EAX was nonzero. At candidate-buffer site
+`0x00497620`, the bounded path matched one pinned owned Imola `.GTT` file.
+At the boolean predicate return/test `0x0049762b`, AL was zero; the later
+iterator return `0x0049768f` had EAX zero. The derived-stem site `0x00497660`
+was not hit. Thus the observed list invocation enumerated one candidate,
+rejected it at the predicate, then exhausted. The fresh selector image had
+an empty FILES list and disabled LOAD. The specific failed condition inside
+`0x00529740` remains unknown; this is not a general `.GTT` eligibility rule
+or a GTTF-load observation. The previous no-launch preflight above is
+superseded for this invocation, while its first-versus-later iterator rule
+remains relevant. Exact method, event order, bounded string hashes and
+rollback are in
+[`evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md`](../../evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md).

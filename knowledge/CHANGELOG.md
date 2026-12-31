@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- A guarded original Time Trial list trace observed a nonzero Imola root, one owned GTT candidate, predicate AL=0, then normal iterator exhaustion; the fresh FILES list was empty and LOAD disabled. The failed predicate condition and general file eligibility remain unknown. See `topics/gtr2-time-trial.md`, `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md`.
+
 - Preflighted a one-launch Time Trial FILES-list readback without launching: install relocated root, iterator-return, predicate and stem breakpoints before the first Time Trial click; require first-return iterator EAX=0 before any candidate to claim no entries. Full rollback and bounded-output distinctions remain mandatory; card59 empty-list cause is still unknown. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md`.
 
 - Followed the Time Trial enumerator root global through target-only direct references: nine reads, no direct writer, and no alias proof to the default `TimeTrial\` member. Its runtime producer remains unknown and the blank FILES cause is unresolved. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_timetrial_list_root_source_20261230.md`.

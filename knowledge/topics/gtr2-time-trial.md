@@ -71,25 +71,27 @@ remain unknown. This does not establish the scan root or explain the empty
 list. See
 [`../../evidence/an2/gtr2_timetrial_list_root_source_20261230.md`](../../evidence/an2/gtr2_timetrial_list_root_source_20261230.md).
 
-The next bounded runtime discriminator is now preflighted: arm the relocated
-root, enumerator-return, candidate-predicate, and display-stem breakpoints
-after the main-menu readiness guard but before the first TIME TRIALS click.
-Only EAX=0 at the first enumerator return before any candidate supports “no
-entry for this invocation”; a later zero after prior entries is normal
-exhaustion. A predicate miss alone does not establish zero candidates. Prior
-WineDbg evidence supports relocation and breakpoint control, but not this
-route. No launch occurred during this preflight, and a future one-run attempt
-still requires a fresh full-backup bundle and both fresh image approvals. See
-[`../../evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md`](../../evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md).
+That runtime discriminator was carried out in a later guarded one-shot run.
+For the observed Imola/F550 route, the original enumerator received a
+nonzero `TimeTrial/Imola/` root, returned one pinned owned `.GTT` candidate,
+and the per-candidate boolean predicate returned false; the following
+iterator zero was normal exhaustion. The fresh selector still showed an
+empty FILES list and disabled LOAD. The root producer and the particular
+failed condition within the predicate remain unknown. The result applies
+to this invocation only; it does not establish a general ghost-file
+eligibility rule or successful GTTF loading. See
+[`../../evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md`](../../evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md)
+and the cumulative addresses in
+[`gtr2-binary-reverse.md`](gtr2-binary-reverse.md).
 
 ## Next discriminator
 
-The local page is now located. Determine the FILES population/filtering
-prerequisite for a compatible ghost before any guarded LOAD action or
-selector-1 trace. A bounded static predicate now exists, but it does not
-explain the empty list because its runtime inputs and selector object
-identity remain unknown; the empty observed list supplies no safe selection.
-Then establish the object identity and following `GTTF` body/ghost
+The local page and one concrete rejection boundary are now located.
+Determine which input/branch in the bounded original predicate at
+`0x00529740` rejected the observed owned candidate, without treating the
+single run as a general compatibility rule. The empty observed list supplies
+no safe selection for a LOAD action. Then establish the object identity and
+following `GTTF` body/ghost
 lifecycle contract; crosswalk the port's session/result consumers only
 after those links are evidenced. A navigable page alone is not a playable
 Time Trial journey. Treat any original-binary disassembly as read-only and
