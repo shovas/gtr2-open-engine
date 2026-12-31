@@ -304,7 +304,7 @@
     {
       "id": "task-vfs-physical-listing-error",
       "label": "Propagate physical listing errors through VFS archive merges",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-pc-directory-enumeration-error"],
       "acceptance": "Production PC/VFS fixtures preserve unresolved fallback and reject hard listing errors; Windows build passes.",
       "budget": "60 min targeted tests and one build; no game/Wine/original/network launch, full suite, package, VERSION, tag or push.",

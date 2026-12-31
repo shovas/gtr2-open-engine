@@ -298,6 +298,17 @@ static int listed(const PlatDirEntry *items, int n, const uint32_t *slots, uint3
 
 static int dir_open_idx(const char *path);
 
+/* Only the PC backend supplies a checked physical listing. Other backends
+   preserve their former archive-only fallback for any negative result. */
+static int physical_dir_open_checked(const char *path) {
+#if defined(_WIN32) || defined(RFV_TEST_CHECKED_DIR)
+    return plat_sys_dir_open_checked(path);
+#else
+    int fd = plat_sys_dir_open(path);
+    return fd >= 0 ? fd : PLAT_DIR_UNRESOLVED;
+#endif
+}
+
 int plat_dir_open(const char *path) {
     int r;
     if (!g_idx_on) return plat_sys_dir_open(path);
@@ -311,7 +322,7 @@ static int dir_open_idx(const char *path) {
     PlatDirEntry *real = 0, *items;
     PlatDirEntry ent;
     uint32_t *slots, cap = 16;
-    int fd = -1, n, nr = 0, rcap = 0, nv = 0, c, i, j, k, filt, gone;
+    int fd = -1, n, nr = 0, rcap = 0, nv = 0, c, i, j, k, filt, gone, read_result;
     char rel[PATH_CAP];
     n = g_modfs.live ? node_of(path) : -1;
     if (n >= 0 && (!g_modfs.nodes[n].is_dir || g_modfs.nodes[n].child < 0)) n = -1;
@@ -321,15 +332,23 @@ static int dir_open_idx(const char *path) {
     if (n < 0 && !filt) return plat_sys_dir_open(path);
     gone = filt && stock_path(rel) == STOCK_NOT;
     if (gone && n < 0) return -1;
-    if (!gone) fd = plat_sys_dir_open(path);
+    if (!gone) {
+        fd = physical_dir_open_checked(path);
+        if (fd < 0 && fd != PLAT_DIR_UNRESOLVED) return -1;
+    }
     if (fd >= 0) {
-        while (plat_sys_dir_read(fd, &ent) > 0) {
+        while ((read_result = plat_sys_dir_read(fd, &ent)) > 0) {
             if (filt && entry_left_out(rel, ent.name)) continue;
             if (nr == rcap) {
                 rcap = rcap ? rcap * 2 : 64;
                 real = xrealloc(real, (size_t)rcap * sizeof(PlatDirEntry));
             }
             real[nr++] = ent;
+        }
+        if (read_result < 0) {
+            free(real);
+            plat_sys_dir_close(fd);
+            return -1;
         }
     } else {
         /* A folder only the archives have: a handle of the machine's for its number (the Mods folder's listing,

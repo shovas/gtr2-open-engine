@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:05:20 -0500
+
+- **Archive directory merges reject reported physical read errors.** A hard PC listing failure no longer silently becomes an archive-only listing; unresolved paths retain the existing fallback. Host tests passed; live platform behavior remains unverified (`evidence/an2/vfs_physical_listing_error_20261231.md`).
+
 ## 2026-12-31 15:05:19 -0500
 
 - **Qualifying standings retain disqualifications.** Disqualified player and AI entries now appear as DQ and sort behind eligible entries when the standings refresh, including the qualifying grid. Host tests passed; in-game and multiplayer behavior remain unverified (`evidence/an2/qualifying_dq_standings_20261231.md`).

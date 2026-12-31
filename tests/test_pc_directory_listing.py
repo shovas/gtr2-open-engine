@@ -95,6 +95,9 @@ int main(void){int fd,n;PlatDirEntry e;char longpath[1100];CHECK(setlocale(LC_AL
  reset();force_missing=1;empty_dir=1;fd=plat_sys_dir_open("/game/assets");CHECK(fd>=0);n=0;while(plat_sys_dir_read(fd,&e)>0)n++;CHECK(n==2&&closed==1&&!active);CHECK(!plat_sys_dir_close(fd));
  reset();force_missing=1;path_missing=1;fd=plat_sys_dir_open("/game/assets");CHECK(fd>=0&&closed==1&&!active);CHECK(!plat_sys_dir_close(fd));
  reset();g_copy=1;force_missing=2;empty_dir=1;fd=plat_sys_dir_open("/game/assets");CHECK(fd>=0&&plat_sys_dir_read(fd,&e)==0&&!active);CHECK(!plat_sys_dir_close(fd));g_copy=0;
+ reset();g_copy=1;force_missing=2;CHECK(plat_sys_dir_open_checked("/game/assets")==PLAT_DIR_UNRESOLVED);CHECK(plat_sys_dir_open("/game/assets")==-1);g_copy=0;
+ reset();g_copy=1;force_missing=2;path_missing=1;CHECK(plat_sys_dir_open_checked("/game/assets")==PLAT_DIR_UNRESOLVED);g_copy=0;
+ reset();g_copy=1;force_missing=2;attr_error=1;CHECK(plat_sys_dir_open_checked("/game/assets")==PLAT_DIR_ERROR);CHECK(plat_sys_dir_open("/game/assets")==-1);g_copy=0;
  reset();force_missing=1;attr_error=1;CHECK(plat_sys_dir_open("/game/assets")<0&&!active);
  reset();force_missing=3;CHECK(plat_sys_dir_open("/game/assets")<0&&!active);
  reset();fail_malloc_at=1;CHECK(plat_sys_dir_open("/game/assets")<0&&!active);
@@ -109,7 +112,7 @@ int main(void){int fd,n;PlatDirEntry e;char longpath[1100];CHECK(setlocale(LC_AL
  reset();conversion_fail=1;CHECK(plat_sys_dir_open("/game/assets")<0&&closed==2&&!active);
  reset();iter_fail=1;CHECK(plat_sys_dir_open("/game/assets")<0&&closed==1&&!active);
  reset();iter_fail=2;CHECK(plat_sys_dir_open("/game/assets")<0&&closed==2&&!active);
- reset();{int i;for(i=0;i<DIRS_MAX;i++)g_dirs[i].used=1;CHECK(plat_sys_dir_open("/game/assets")<0&&closed==2&&!active);for(i=0;i<DIRS_MAX;i++)g_dirs[i].used=0;}
+ reset();{int i;for(i=0;i<DIRS_MAX;i++)g_dirs[i].used=1;CHECK(plat_sys_dir_open_checked("/game/assets")==PLAT_DIR_ERROR&&closed==2&&!active);for(i=0;i<DIRS_MAX;i++)g_dirs[i].used=0;}
  reset();wide_fail=1;CHECK(plat_sys_dir_open("/game/assets")<0&&!active);
  #ifdef HAS_LIST_WIDE
  {wchar_t *w;char cp[256],invalid[257],utf8[257];int i;reset();
@@ -131,9 +134,13 @@ if 'static wchar_t *list_wide(' in source:
     parts += ['static int list_utf8_segment(', 'static wchar_t *list_wide(', 'static int list_utf8_name(']
 else:
     prelude += '\nstatic wchar_t *pc_wide(const char *p){size_t n=strlen(p);wchar_t *w=malloc((n+1)*sizeof(*w));if(!w)return NULL;mbstowcs(w,p,n+1);return w;}\n'
-parts += ['static int list_into(', 'int plat_sys_dir_open(', 'int plat_sys_dir_read(', 'int plat_sys_dir_close(']
+parts += ['static int list_into(']
+if 'int plat_sys_dir_open_checked(' in source:
+    parts += ['int plat_sys_dir_open_checked(']
+parts += ['int plat_sys_dir_open(', 'int plat_sys_dir_read(', 'int plat_sys_dir_close(']
+legacy_checked = '' if 'int plat_sys_dir_open_checked(' in source else '\nint plat_sys_dir_open_checked(const char *p){return plat_sys_dir_open(p);}'
 with tempfile.TemporaryDirectory(prefix='pc-directory-list.') as tmp:
     td=pathlib.Path(tmp); test=td/'test.c'; exe=td/'test'
-    test.write_text(prelude+'\n'.join(function(x) for x in parts)+main)
+    test.write_text(prelude+'\n'.join(function(x) for x in parts)+legacy_checked+main)
     subprocess.run(['cc','-std=c99','-O0','-ffunction-sections','-fdata-sections','-I'+str(repo/'game'),str(test),str(repo/'game/common.c'),'-Wl,--gc-sections','-o',str(exe)],check=True)
     subprocess.run([str(exe)],check=True)

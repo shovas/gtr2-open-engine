@@ -151,6 +151,11 @@ int plat_sys_pread(int fd, void *buf, size_t size, uint64_t offset);
 int64_t plat_sys_seek(int fd, int64_t offset, int whence);
 int plat_sys_close(int fd);
 int plat_sys_stat(const char *path, PlatStat *out);
+/* Checked physical listing: nonnegative descriptor, unresolved path, or hard
+   error. Unresolved is not proof of physical or VFS absence. */
+enum { PLAT_DIR_ERROR = -1, PLAT_DIR_UNRESOLVED = -2 };
+int plat_sys_dir_open_checked(const char *path);
+/* Legacy contract: nonnegative descriptor or -1 for either failure. */
 int plat_sys_dir_open(const char *path);
 int plat_sys_dir_read(int dir, PlatDirEntry *out);
 int plat_sys_dir_close(int dir);

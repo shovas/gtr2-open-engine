@@ -670,7 +670,7 @@ static int list_into(const wchar_t *dir, PcDir *d, int skip_known) {
     return result;
 }
 
-int plat_sys_dir_open(const char *path) {
+int plat_sys_dir_open_checked(const char *path) {
     const char *rel = path ? under(path, g_game) : 0;
     PcDir d;
     int k, any = 0, r;
@@ -706,7 +706,7 @@ int plat_sys_dir_open(const char *path) {
     }
     if (!any) {
         free(d.e);
-        return -1;
+        return PLAT_DIR_UNRESOLVED;
     }
     AcquireSRWLockExclusive(&g_dirs_lock);
     for (k = 0; k < DIRS_MAX && g_dirs[k].used; k++) {
@@ -723,7 +723,12 @@ int plat_sys_dir_open(const char *path) {
     return k;
 failed:
     free(d.e);
-    return -1;
+    return PLAT_DIR_ERROR;
+}
+
+int plat_sys_dir_open(const char *path) {
+    int fd = plat_sys_dir_open_checked(path);
+    return fd >= 0 ? fd : -1;
 }
 
 int plat_sys_dir_read(int dir, PlatDirEntry *out) {
