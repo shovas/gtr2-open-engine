@@ -293,6 +293,23 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-reader-alias",
+      "label": "Test original selector-1 reader object identity",
+      "status": "in_progress",
+      "dependencies": [
+        "task-an-timetrial-selector-producer"
+      ],
+      "capability_ids": [
+        "cap-session-types"
+      ],
+      "acceptance": "Source-backed identity or disjointness between selector-1 initialized object and reader owner, or exact first unresolved alias edge; distinguish SUMMARY_GHOST linkage.",
+      "budget": "Read-only pinned PE; two local function windows plus one third setter caller, <=5 min and <=1 MiB text; no runtime/build/engine edit/wider xref.",
+      "evidence_destination": "evidence/an2/gtr2_gtt_reader_alias_20261230.md",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_gtt_selector_producer_20261230.md"
+      ]
+    },
+    {
       "id": "task-an-timetrial-selector-producer",
       "label": "Bound original GTTF selector producer",
       "status": "completed",
