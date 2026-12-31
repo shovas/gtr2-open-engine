@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 12:31:13 -0500
+
+- **Unchecked opponent classes no longer prematurely end filter reconstruction.** A near-capacity synthetic profile now retains a later selected class when the intervening unchecked class would not fit. Host tests cover saving and reopening all four profile keys; the in-game UI remains unverified (`evidence/an2/opponent_filter_capacity_20261231.md`).
+
 ## 2026-12-31 12:27:09 -0500
 
 - **Long opponent class filters retain late selections.** Class ticks now examine the complete filter before selections are saved. A focused host test exercises boundary-crossing and late tokens through profile save and reload; the in-game screen remains unverified (`evidence/an2/opponent_filter_ticks_20261231.md`).

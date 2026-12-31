@@ -85,6 +85,48 @@ int main(int argc, char **argv) {
                 "short filter and all existing delimiters retain matching semantics");
     ok &= check(!g_opp_on[4] && !g_opp_on[5] && !g_opp_on[6],
                 "short filter rejects partial-token matches");
+    {
+        static char capacity_names[23][48];
+        char expected[1024] = "";
+        int k;
+        /* 21 x (pipe + 47) = 1008 bytes, then a selected |Z = 1010.
+           The unchecked 20-byte item between them must not stop iteration. */
+        for (k = 0; k < 21; k++) {
+            snprintf(capacity_names[k], sizeof(capacity_names[k]), "%02d%045d", k, 0);
+            strcat(expected, "|");
+            strcat(expected, capacity_names[k]);
+        }
+        strcpy(capacity_names[21], "UUUUUUUUUUUUUUUUUUUU");
+        strcpy(capacity_names[22], "Z");
+        strcat(expected, "|Z");
+        g_opp_name = capacity_names; g_opp_count = 23;
+        strcpy(g_sp_filter, expected);
+        classes_ticks();
+        for (k = 0; k < 21; k++) ok &= check(g_opp_on[k], "capacity fixture early selected class");
+        ok &= check(!g_opp_on[21] && g_opp_on[22], "capacity fixture unchecked class and late Z tick");
+        classes_to_filter();
+        ok &= check(strlen(expected) == 1010 && strcmp(g_sp_filter, expected) == 0,
+                    "unchecked long class must not discard fitting later selection");
+#ifdef REAL_PROFILE
+        {
+            static const char *const keys[] = {"CURNT Allowed Vehicles", "PRACT Allowed Vehicles",
+                                               "QUICK Allowed Vehicles", "GPRIX Allowed Vehicles"};
+            char readback[1024];
+            ok &= check(profile_open(argv[1], "test"), "reopen capacity fixture profile");
+            for (k = 0; k < 4; k++)
+                ok &= check(profile_get(keys[k], readback, sizeof(readback)) &&
+                            strcmp(readback, expected) == 0, "reopened capacity selection preserved");
+        }
+#else
+        for (k = 0; k < 4; k++)
+            ok &= check(strcmp(saved[k], expected) == 0, "capacity profile selection preserved");
+#endif
+        g_opp_on[21] = 1;
+        classes_to_filter();
+        expected[1008] = 0;
+        ok &= check(strcmp(g_sp_filter, expected) == 0,
+                    "selected over-capacity class retains prior stop semantics");
+    }
     if (!ok) return 1;
     puts("PASS: long opponent filter token matching and tick-to-save");
     return 0;

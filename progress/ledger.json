@@ -2374,6 +2374,19 @@
       "evidence": ["evidence/an2/opponent_filter_ticks_20261231.md"]
     },
     {
+      "id": "task-opponent-filter-capacity",
+      "label": "Prevent unchecked class from truncating later opponent selections",
+      "status": "completed",
+      "dependencies": ["task-opponent-filter-ticks"],
+      "capability_ids": ["cap-content", "cap-menus"],
+      "acceptance": "Pre-fix fail and post-fix pass for valid near-capacity selected/unchecked/selected fixture through profile save and reopen, existing Card96 regression and Windows-target incremental build.",
+      "budget": "<=30min targeted patch and tests; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/opponent_filter_capacity_20261231.md",
+      "provenance": "Current loop tests length before checking selection; an unchecked 20-byte entry prematurely stops a fitting later selected 1-byte class in a valid synthetic table.",
+      "result": "Capacity tested only for selected entries; pre-fix fails and post-fix passes synthetic 1010-byte tick/save/reopen, selected-overflow guard and Card96/long-string regressions. Windows-target incremental build passed; no game UI or real-content frequency claim.",
+      "evidence": ["evidence/an2/opponent_filter_capacity_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",

@@ -156,8 +156,11 @@ void classes_to_filter(void) {
     size_t n = 0;
     int i;
     g_sp_filter[0] = 0;
-    for (i = 0; i < g_opp_count && n + strlen(g_opp_name[i]) + 2 < sizeof(g_sp_filter); i++) {
-        if (g_opp_on[i]) n += (size_t)snprintf(g_sp_filter + n, sizeof(g_sp_filter) - n, "|%s", g_opp_name[i]);
+    for (i = 0; i < g_opp_count; i++) {
+        if (g_opp_on[i]) {
+            if (n + strlen(g_opp_name[i]) + 2 >= sizeof(g_sp_filter)) break;
+            n += (size_t)snprintf(g_sp_filter + n, sizeof(g_sp_filter) - n, "|%s", g_opp_name[i]);
+        }
     }
     g_pool_valid = 0;
     filter_to_plr();
