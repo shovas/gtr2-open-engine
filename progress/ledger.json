@@ -293,6 +293,20 @@
   ],
   "active_tasks": [
     {
+      "id": "task-controller-path-integration-seams",
+      "label": "Test controller path and PC slot integration boundary",
+      "status": "completed",
+      "dependencies": [
+        "task-controller-path-lifecycle"
+      ],
+      "acceptance": "Production-body host fixture and state table cover transitions or record first unsupported faithful seam, independently reviewed.",
+      "budget": "45 minutes host-only; no game, Wine, original, network, build, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/controller_path_integration_seams_20261231.md"
+      ]
+    },
+    {
       "id": "task-resolve-from-truncation",
       "label": "Reject truncated shared resolver paths",
       "status": "completed",
