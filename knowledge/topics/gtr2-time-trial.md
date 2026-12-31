@@ -36,9 +36,11 @@ The bounded owned-PE selector-1 check now establishes that `0x00527051–0x00527
 
 A further bounded static trace found a setter at original PE `0x00526ff0` and two writes of selector 1 from `0x0052e980` through member pointers `+0x18/+0x1c`. One direct incoming reader call at `0x0052f0d7` uses its owner's `+0x6f4` stream. Object aliasing and the visible UI route remain unproved; a third setter caller was not followed (`evidence/an2/gtr2_gtt_selector_producer_20261230.md`).
 
+The bounded alias follow-up confirmed only selector-1 child pointers through parent `+0x18/+0x1c` and a reader owner in `ESI`; the third setter site writes selector 2. No object identity or UI link was established (`evidence/an2/gtr2_gtt_reader_alias_20261230.md`).
+
 ## Next discriminator
 
-First establish the original `SUMMARY_GHOST` to selector-1 reader object identity, then the following `GTTF` body/ghost lifecycle contract; crosswalk the port's session/result consumers only after those links are evidenced. A navigable page alone is not a playable
+Prepare a guarded original `SUMMARY_GHOST` to session observation and any `.GTT` file access before extending static alias tracing. Then establish the object identity and following `GTTF` body/ghost lifecycle contract; crosswalk the port's session/result consumers only after those links are evidenced. A navigable page alone is not a playable
 Time Trial journey. Treat any original-binary disassembly as read-only and
 record addresses, offsets, methods and conclusions cumulatively in
 `knowledge/topics/gtr2-binary-reverse.md`.

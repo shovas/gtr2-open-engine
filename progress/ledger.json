@@ -293,9 +293,27 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-original-route-preflight",
+      "label": "Preflight reversible original Time Trial route observation",
+      "status": "in_progress",
+      "dependencies": [
+        "task-an-timetrial-reader-alias"
+      ],
+      "capability_ids": [
+        "cap-session-types"
+      ],
+      "acceptance": "Concrete single-run command/controller/guards and reversible transaction distinguishing menu-only, Time Trial session entry and GTT access, or exact missing safe prerequisite.",
+      "budget": "Read-only source/evidence and writable test-copy inventory, <=45 min and <=1 MiB report; no launch/build/engine edit/staging.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_route_preflight_20261230.md",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_gtt_reader_alias_20261230.md",
+        "evidence/an2/gtr2_vcr_session_end_output_20261230.md"
+      ]
+    },
+    {
       "id": "task-an-timetrial-reader-alias",
       "label": "Test original selector-1 reader object identity",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-an-timetrial-selector-producer"
       ],
@@ -307,7 +325,9 @@
       "evidence_destination": "evidence/an2/gtr2_gtt_reader_alias_20261230.md",
       "baseline_evidence": [
         "evidence/an2/gtr2_gtt_selector_producer_20261230.md"
-      ]
+      ],
+      "evidence": ["evidence/an2/gtr2_gtt_reader_alias_20261230.md"],
+      "result": "Local windows show selector-1 children through +0x18/+0x1c and a reader owner ESI with stream +0x6f4; identity and SUMMARY_GHOST link unproved. Third setter site writes selector 2. Static scope exhausted."
     },
     {
       "id": "task-an-timetrial-selector-producer",

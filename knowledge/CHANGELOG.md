@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- The targeted GTTF alias follow-up found selector-1 child pointers and a distinct selector-2 setter, but no identity between those children and the reader owner. A guarded original Time Trial route is the next discriminator. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_gtt_reader_alias_20261230.md`.
+
 - Located two original selector-1 writes and one direct reader call, but the initialized objects were not proven identical to the reader owner or linked to SUMMARY_GHOST. This is the precise Time Trial route boundary. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_gtt_selector_producer_20261230.md`.
 
 - Bounded the original `GTTF`/1.0 selector-1 gate and first two path reads plus following byte, corroborated at offsets 91 and 77 in two owned ghost files. The selector producer and playback remain open. See `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_gtt_loader_edge_20261230.md`.
