@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-clear-empty-profile",
+      "label": "Clear active profile when selection is empty",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "App-level empty and NULL selection clear both identities before settings, failed open clears, and A-B-A remains correct; baseline failure, focused profile regressions and Windows incremental build.",
+      "budget": "45 min targeted host harness and incremental build; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/clear_empty_profile_20261231.md"]
+    },
+    {
       "id": "task-ds-backtomain-route",
       "label": "Repair GTR2 Driving School confirmation Yes navigation to Main Menu",
       "status": "completed",

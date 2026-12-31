@@ -945,7 +945,7 @@ void load_profile(const char *name) {
     memset(&g_career, 0, sizeof(g_career));
     g_player_name[0] = 0;
     game[0] = 0;
-    if (name && name[0] && profile_open(g_game_root, name)) {
+    if (profile_open(g_game_root, name)) {
         str_copy(g_player_name, sizeof(g_player_name), profile_current());
         profile_series(game, sizeof(game));
         /* The current skin is the player file's Player Livery, settled on the car shown. */

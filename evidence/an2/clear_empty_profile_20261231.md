@@ -1,0 +1,7 @@
+# Empty profile selection clears the active identity
+
+`load_profile` previously skipped `profile_open` for empty or null names, so the app player name became empty but the previously opened player and path remained active. The caller now invokes the existing `profile_open` clearing behavior for every selection. Failed nonempty opens already cleared the old identity. This does not isolate Driving School progress or establish original-game behavior.
+
+`python3 tests/test_load_profile_clear.py` compiles the exact transition body extracted from `game/apps.c`, production `profile.c` and `common.c`, and controlled seams for file I/O and the remaining app dependencies. Disposable Alice/Bob fixtures exercise A→empty, A→NULL, missing, and A→B→A; a settings seam observes the identity at its call. The pre-change body failed at A→empty with Alice still active and visible at that seam; the changed body passed all cases. This is not the full linked app, real settings implementation or a UI/game runtime test.
+
+Separate production-profile host regressions passed zero-null, zero-canary and normal reads, and the opponent-filter tick/save/reopen fixture. `python3 scripts/check_docs.py --mode quick` and `scripts/check_tracked_assets.sh` passed. The incremental Windows-target `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; executable SHA-256 `d88f3bb141fa0aa94c2cfee14a099451e0f12722a768ac48b2c324e7d5ea2cf7`, superseding older executable pins. No game or Wine was launched.

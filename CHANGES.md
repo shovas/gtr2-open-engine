@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 13:45:00 -0500
+
+- **Clearing a profile selection clears the active player identity.** Empty or null selections no longer leave the prior player profile active. Focused host tests and the Windows-target build passed; in-game behavior remains unverified (`evidence/an2/clear_empty_profile_20261231.md`).
+
 ## 2026-12-31 13:09:45 -0500
 
 - **Shared file saves use separately created temporary files.** The PC writer now requests exclusive creation of a randomized sibling and retries collisions, avoiding the former fixed `.tmp` name. Host fault-injection and profile integration tests and the Windows-target build passed; runtime replacement and crash durability remain unverified (`evidence/an2/writer_exclusive_temp_20261231.md`).
