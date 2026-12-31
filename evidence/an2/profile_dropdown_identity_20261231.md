@@ -1,0 +1,7 @@
+# Profile dropdown identity
+
+The profile spinner used the 47-character app display buffer to locate and compare the active profile, even though the profile layer can hold a longer identity. It now uses `profile_current()` for both operations, matching the profile list. Display text and profile storage remain unchanged.
+
+`python3 tests/test_profile_spinner.py` compiles the extracted production spinner transition with production profile scan/open and controlled POSIX filesystem/UI seams. Disposable fixtures cover recognized 48-, 55- and 59-byte names: middle-profile arrows select the adjacent profiles, a sole profile is not reloaded, ordinary wrap and an empty list work, and fixture PLR bytes stay unchanged. The pre-fix body failed the first long-name +1 case, selecting A instead of Z; the fixed body passed all nine fixture combinations. The profile-clear transition regression also passed. These tests do not run the full app or physical UI.
+
+The fixture separately exposed a scan boundary: copying `<name>.plr` into a 64-byte stem buffer before removing the extension mangles names of 60 bytes or more. This is not fixed here and is not covered by the successful dropdown cases. The Windows-target incremental `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; executable SHA-256 `6983b441af4b877e39368cb69acdb62653ea64a5cfbb7d5f794ff2158b177954`. Quick documentation checks passed. No Wine or game was launched.

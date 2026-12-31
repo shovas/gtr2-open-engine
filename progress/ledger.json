@@ -295,7 +295,7 @@
     {
       "id": "task-profile-dropdown-identity",
       "label": "Use full active profile identity for dropdown navigation",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Production transition fixture shows long B +/- selects C/A and sole long profile does not reload; baseline failure, existing profile checks and Windows build.",
       "budget": "45 min targeted code/tests and one build; no game/original launch, full suite, package, VERSION, tag or push.",

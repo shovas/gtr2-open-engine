@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 14:04:50 -0500
+
+- **Profile dropdown arrows use the active profile identity.** Recognized names longer than the app display buffer now navigate from the selected profile rather than jumping to the first entry. Focused host tests passed; the in-game UI remains unverified (`evidence/an2/profile_dropdown_identity_20261231.md`).
+
 ## 2026-12-31 13:45:00 -0500
 
 - **Clearing a profile selection clears the active player identity.** Empty or null selections no longer leave the prior player profile active. Focused host tests and the Windows-target build passed; in-game behavior remains unverified (`evidence/an2/clear_empty_profile_20261231.md`).

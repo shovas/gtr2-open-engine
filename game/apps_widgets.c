@@ -236,9 +236,9 @@ static void profile_spin_step(const char *kind, int dir) {
         /* The next or previous PLR of the list, in a loop; it is loaded at once. */
         n = profile_scan(g_game_root);
         if (n > 0) {
-            int at = profile_find(g_player_name);
+            int at = profile_find(profile_current());
             at = at < 0 ? 0 : ((at + dir) % n + n) % n;
-            if (strcasecmp(profile_name(at), g_player_name) != 0) load_profile(profile_name(at));
+            if (strcasecmp(profile_name(at), profile_current()) != 0) load_profile(profile_name(at));
         }
         return;
     }
