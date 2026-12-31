@@ -2478,6 +2478,58 @@
       "evidence": ["evidence/an2/writer_pc_canary_20261231.md"]
     },
     {
+      "id": "task-original-plr-unknown-key",
+      "label": "Observe original GTR2 unknown PLR key preservation on controlled save",
+      "status": "completed",
+      "dependencies": [],
+      "capability_ids": ["cap-install-profile", "cap-driving-school"],
+      "acceptance": "One independently reviewed isolated original load/save yields confirmed write and before/after sentinel fate, or exact first stop and verified full test-copy restoration; no clone or scoring claim.",
+      "budget": "One complete verified private test-copy rollback backup <=7GiB with >=10GiB free and one original Wine launch <=480s, <=100MiB run evidence; no original-install read/write, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/original_plr_unknown_key_20261231.md",
+      "provenance": "Card99 needs original handling of unknown profile data; no retained experiment establishes whether unknown PLR key/section survives a save.",
+      "result": "Preflight stopped before backup/edit/launch: prior full rollback reads original paths and does not restore ctime or capture all metadata. No original key-preservation verdict; no-original-access rollback and explicitly justified metadata contract remain prerequisites.",
+      "evidence": ["evidence/an2/original_plr_unknown_key_20261231.md"]
+    },
+    {
+      "id": "task-disposable-stage-containment",
+      "label": "Test no-game mount-namespace isolation for disposable reference stage",
+      "status": "completed",
+      "dependencies": [],
+      "capability_ids": ["cap-install-profile", "cap-driving-school"],
+      "acceptance": "Secure disposable namespace canary proves read-only sentinel unchanged and private work writable, or exact first failure and cleanup; no Wine/game or full containment claim.",
+      "budget": "<=20s namespace execution, <=10MiB scratch; no game/Wine/original read, copy or launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/disposable_stage_containment_20261231.md",
+      "provenance": "Disposable stage could avoid ctime rollback but Wine drive mappings/launcher environment require enforceable containment first.",
+      "result": "First negative control did not execute due stderr redirection failure. A separately bounded corrected namespace attempt recorded attempted sentinel write-open errno EROFS, successful private work write/read, unchanged host sentinel and owned temp removal. Wine/GPU/X/game isolation remains unverified.",
+      "evidence": ["evidence/an2/disposable_stage_containment_20261231.md"]
+    },
+    {
+      "id": "task-disposable-wine-boundary",
+      "label": "Audit Wine paths for isolated disposable reference stage",
+      "status": "completed",
+      "dependencies": ["task-disposable-stage-containment"],
+      "capability_ids": ["cap-install-profile", "cap-driving-school"],
+      "acceptance": "Read-only launcher/prefix/environment containment map and bounded no-game feasibility protocol or exact first missing prerequisite; no Wine/game isolation claim.",
+      "budget": "<=30min read-only, <=10MiB scratch; no Wine/game/original read/copy, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/disposable_wine_boundary_20261231.md",
+      "provenance": "Card106 confirms basic read-only bind only; existing Wine drive mappings and ambient launcher paths may escape a disposable copy.",
+      "result": "Existing prefix z: exposes root and other links target host mounts/devices; launcher uses ambient HOME/XDG and mutates selected root. Test-copy metadata inventory found no links at that moment. Synthetic drive-link namespace test is next; no Wine/game isolation claim.",
+      "evidence": ["evidence/an2/disposable_wine_boundary_20261231.md"]
+    },
+    {
+      "id": "task-synthetic-drive-containment",
+      "label": "Test proposed disposable namespace against escaping drive links",
+      "status": "completed",
+      "dependencies": ["task-disposable-wine-boundary"],
+      "capability_ids": ["cap-install-profile", "cap-driving-school"],
+      "acceptance": "Disposable no-Wine namespace tests actual source-write denial, private write success and host-only sentinel inaccessible through root/escaping links, or first failed guard and clean teardown.",
+      "budget": "One <=20s, <=10MiB synthetic namespace invocation; no original/source install read, Wine/game/prefix copy, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/synthetic_drive_containment_20261231.md",
+      "provenance": "Reference Wine prefix z: and other links can resolve host paths; basic Card106 bind test did not exercise proposed layout and escapes.",
+      "result": "First invocation stopped at missing interpreter before checks; separately bounded correction passed source write EROFS, private writes and direct/fake-z/absolute/relative escape ENOENT, with unchanged host sentinel and cleanup. Synthetic layout only; no Wine/game containment claim.",
+      "evidence": ["evidence/an2/synthetic_drive_containment_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
