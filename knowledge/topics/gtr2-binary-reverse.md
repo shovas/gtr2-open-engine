@@ -1200,3 +1200,15 @@ object identity with the reader owner or connection to `SUMMARY_GHOST` /
 Time Trial. A third direct setter call at `0x005276f5` was outside the
 two-site cap and remains uninspected. No session or GTT-body meaning follows.
 See [`evidence/an2/gtr2_gtt_selector_producer_20261230.md`](../../evidence/an2/gtr2_gtt_selector_producer_20261230.md).
+
+### GTR2 selector object alias boundary (2026-12-30)
+
+Bounded owned-PE windows around `0x0052e980` and `0x0052f0d7` do not show
+whether either child pointer initialized with selector 1 aliases the `this`
+object whose selector is tested at the reader call. The first unresolved
+edge is object identity/dataflow between the constructor's `+0x18/+0x1c`
+members and the reader caller's `ESI`. The optional setter wrapper at
+`0x005276f0` loads another object's `+4` member and writes value 2 to the
+same selector field through `0x00526ff0`; this contrast gives no object or
+mode name. No link to the original Time Trial UI / `SUMMARY_GHOST` was
+established. See [`evidence/an2/gtr2_gtt_reader_alias_20261230.md`](../../evidence/an2/gtr2_gtt_reader_alias_20261230.md).
