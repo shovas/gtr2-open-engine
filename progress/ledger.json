@@ -293,15 +293,28 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-list-identity-retry",
+      "label": "Observe original Time Trial list with corrected process identity",
+      "status": "in_progress",
+      "dependencies": ["task-an-timetrial-relative-argv-identity"],
+      "capability_ids": ["cap-session-types"],
+      "acceptance": "One source-pinned trace classifies list call absent, first iterator empty, observed candidate rejection or later opaque handling; alternatively exact first failed guard with full restore and no false zero-candidate inference.",
+      "budget": "One launch/no retry; UI <=270 s, total target <=720 s with restore continuing; <=5 screenshots, <=20 MiB debugger transcript, <=128 candidate events, <=100 MiB run output excluding <=7 GiB private backup, >=10 GiB adjacent reserve and >=1 GiB scratch free; no engine edit/build/full suite.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md; private SHA-256 bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md", "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"]
+    },
+    {
       "id": "task-an-timetrial-relative-argv-identity",
       "label": "Repair original Wine relative-argv game identity guard offline",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an-timetrial-list-runtime-readback"],
       "capability_ids": ["cap-session-types"],
       "acceptance": "Concrete fail-closed identity rule accepts observed relative GTR2.exe argv only with independent pinned test-copy cwd/mapped-path evidence and rejects mismatches, or exact missing readback primitive; no launch.",
       "budget": "<=25 minutes offline, <=1 MiB tracked report; no original/test-copy mutation, game/debugger run, build, broad RE or engine edit.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md",
-      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md", "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"]
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md", "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"],
+      "result": "Offline fail-closed predicate accepted after independent review; card63 retained argv tokenization and game cwd/maps as unknown. Harmless proc fixture and eight synthetic cases passed; no GTR2 launch or list verdict."
     },
     {
       "id": "task-an-timetrial-list-runtime-readback",
