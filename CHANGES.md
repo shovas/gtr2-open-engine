@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 04:45:19 -0500
+
+- **Long GTR2 career vehicle filters now survive profile saves.** The parser previously shortened a 560-byte filter to 254 bytes, cutting a class name. The fixed parser preserves the full value; a focused regression, Windows-target build and one copied-profile Race verified all three saved Allowed Vehicles fields byte-for-byte (`evidence/an2/long_filter_roundtrip_20261231.md`).
+
 ## 2026-12-31 03:27:20 -0500
 
 - **Driving School's confirmation Yes now returns a non-championship player to Main Menu.** The installed GTR2 menu gives that button no separate navigation action; the engine now selects Main Menu after leaving the session. A scoped parsed-menu test verified session and lesson cleanup and preserved the explicit-action route; a fresh physical-input O13 run visibly completed terminal result → school monitor → LEAVE TRACK confirmation → Main Menu. Championship behavior is source-guarded but lacks a compatible season runtime check here. Grade persistence, original scoring parity and later Race Weekend reentry remain unverified (`evidence/an2/ds_backtomain_route_20261231.md`).

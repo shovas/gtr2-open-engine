@@ -2090,14 +2090,28 @@
     {
       "id": "task-long-filter-roundtrip",
       "label": "Preserve full GTR2 career and profile Allowed Vehicles filter through parse and save",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-pit-request-input"],
       "capability_ids": ["cap-install-profile", "cap-career"],
       "acceptance": "Replace the 256-byte str_unquote bottleneck while preserving short-input semantics; targeted long/short/alias/cap regression passes, incremental Windows-target build succeeds, and one bounded private GTR2 direct Race preserves the full long filter in CCH and all three PLR keys, or preserves the first exact failed boundary.",
       "budget": "One narrow source fix, at most two focused test iterations, one <=5 minute incremental build and one <=150 second port run without retry; <=50 MiB new private evidence and >=1 GiB scratch reserve. No original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/long_filter_roundtrip_20261231.md and hashed private bundle",
       "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/ds_backtomain_route_20261231.md"],
-      "provenance": "Card76 copied PLR values became an exact 254-byte prefix of the complete CCH filter. game/common.c str_unquote copies to a 256-byte temporary before removing quotes, despite 1024-byte career/app destinations. Original-game save semantics remain unknown."
+      "provenance": "Card76 copied PLR values became an exact 254-byte prefix of the complete CCH filter. The old game/common.c str_unquote copied to a 256-byte temporary before removing quotes; Card77 removed that boundary. Original-game save semantics remain unknown.",
+      "evidence": ["evidence/an2/long_filter_roundtrip_20261231.md"],
+      "result": "Focused baseline reproduced 254-byte truncation; fixed regression passed long/short/cap/alias cases. Linux-hosted Windows cross-build succeeded. One guarded zero-AI GTR2 Race at HEAD 67c1af5 preserved the complete 560-byte CCH filter byte-for-byte in CURNT/PRACT/QUICK PLR keys; CCH/PLR source and private before/after hashes were unchanged. Race green, NVIDIA renderer, cleanup and 44-entry RUN manifest verified. Other profiles, car selection and original save normalization remain unverified."
+    },
+    {
+      "id": "task-player-pitboard-visual",
+      "label": "Verify player Request Pit PITBOARD appearance and clearance with cockpit HUD enabled",
+      "status": "in_progress",
+      "dependencies": ["task-player-pit-request-input", "task-long-filter-roundtrip"],
+      "capability_ids": ["cap-pit-stops", "cap-hud"],
+      "acceptance": "In one private zero-AI direct Race with only Allow HUD in cockpit changed 0 to 1, active S binding and two physical pulses yield ordered requested/unrequested state 1/0 and three full images visibly show PITBOARD absent/present/absent; otherwise preserve the first exact failed edge and cleanup.",
+      "budget": "<=30 minutes offline review; one <=150 second port launch/no retry; <=3 images and 50 MiB private evidence; >=1 GiB scratch reserve. No source change/build/original launch/full suite/package/VERSION/tag/push.",
+      "evidence_destination": "evidence/an2/player_pitboard_visual_20261231.md and hashed private bundle",
+      "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/long_filter_roundtrip_20261231.md", "knowledge/topics/gtr2-pit-hud-lifecycle.md"],
+      "provenance": "Card76 physical input/state passed but copied PLR had Allow HUD in cockpit=0, so its three frames could not adjudicate PITBOARD. A single private HUD-permission change can distinguish visibility with the same input route."
     },
     {
       "id": "task-championship-season-round",
