@@ -160,6 +160,11 @@ int plat_mkdir(const char *path);
 int plat_rmdir(const char *path);
 int plat_remove(const char *path);
 int plat_rename(const char *from, const char *to);
+/* PC physical write-map, same-volume no-replace move. Reported collision is
+   an OS error classification, not proof of target identity or VFS absence.
+   The current implementation accepts ASCII paths only. */
+enum { PLAT_MOVE_ERROR = -1, PLAT_MOVE_COLLISION = 0, PLAT_MOVE_OK = 1 };
+int plat_move_noreplace(const char *from, const char *to);
 /* The mod archives the player turned off (port choice ~Mod Archives, modfs.h): their file names in the Mods folder, '|'
    between them, "" for none. PC: rfpc.ini's DisabledMods (the launcher's Mods page writes it; the archives stay where
    they are). Vita: "" (an archive is turned off there by moving it into a subfolder of Mods, which is not read). */

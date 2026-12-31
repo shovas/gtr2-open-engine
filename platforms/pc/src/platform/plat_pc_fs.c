@@ -299,6 +299,26 @@ static wchar_t *map_w(const char *path, int write) {
     return pc_wide(path);
 }
 
+/* Narrow, fail-closed write mapping for the opt-in no-replace move.  Unlike
+   pc_wide's legacy mixed-encoding conversion, ASCII cannot expand or lose a
+   segment while converting, so a checked byte length preserves the name. */
+static wchar_t *map_write_checked_ascii(const char *path) {
+    const char *rel, *mapped;
+    const unsigned char *p;
+    char buf[MAX_PATH * 4];
+    int n;
+    if (!path || !path[0]) return 0;
+    if (g_copy || under(path, g_run_abs) || !(rel = under(path, g_game))) mapped = path;
+    else {
+        n = snprintf(buf, sizeof(buf), "%s%s%s", g_run, rel[0] ? "/" : "", rel);
+        if (n < 0 || (size_t)n >= sizeof(buf)) return 0;
+        mapped = buf;
+    }
+    if (strlen(mapped) >= sizeof(buf)) return 0;
+    for (p = (const unsigned char *)mapped; *p; p++) if (*p >= 0x80) return 0;
+    return pc_wide(mapped);
+}
+
 /* ---- files: a table of the system's handles, read and written at a position of their own ----
    The reading functions are plat_sys_* (plat.h): game/modfs.c puts the mod archives of the game's Mods folder over them
    (port choice ~Mod Archives) and is the plat_open, plat_read, plat_dir_open... the common code calls. */
@@ -502,6 +522,21 @@ int plat_rename(const char *from, const char *to) {
     free(a);
     free(b);
     return ok ? 0 : -1;
+}
+
+int plat_move_noreplace(const char *from, const char *to) {
+    wchar_t *a = map_write_checked_ascii(from), *b;
+    DWORD error;
+    BOOL ok;
+    if (!a) return PLAT_MOVE_ERROR;
+    b = map_write_checked_ascii(to);
+    if (!b) { free(a); return PLAT_MOVE_ERROR; }
+    ok = MoveFileExW(a, b, 0);
+    error = ok ? ERROR_SUCCESS : GetLastError();
+    free(a);
+    free(b);
+    if (ok) return PLAT_MOVE_OK;
+    return error == ERROR_FILE_EXISTS || error == ERROR_ALREADY_EXISTS ? PLAT_MOVE_COLLISION : PLAT_MOVE_ERROR;
 }
 
 /* ---- folders: the whole listing read at open (both sides of the map, the copy's names first) ---- */
