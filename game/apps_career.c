@@ -7,6 +7,7 @@
 
 #include "ai.h"
 #include "apps_internal.h"
+#include "apps_time.h"
 #include "career.h"
 #include "common.h"
 #include "content.h"
@@ -207,11 +208,11 @@ static void stats_add(const char *row) {
 }
 
 static void lap_time_text(float t, char *out, size_t cap) {
-    if (t <= 0.0f) {
+    int m, sec, ms;
+    if (!(t > 0.0f) || !apps_time_parts(t, &m, &sec, &ms)) {
         str_copy(out, cap, "-:--.---");
     } else {
-        int m = (int)(t / 60.0f);
-        snprintf(out, cap, "%d:%06.3f", m, t - (float)m * 60.0f);
+        snprintf(out, cap, "%d:%02d.%03d", m, sec, ms);
     }
 }
 

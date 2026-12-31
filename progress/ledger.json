@@ -293,6 +293,24 @@
   ],
   "active_tasks": [
     {
+      "id": "task-pc-directory-enumeration-error",
+      "label": "Reject incomplete PC physical directory listings",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Production PC listing seam rejects injected partial failures and preserves normal overlay merge; Windows build passes.",
+      "budget": "60 min targeted tests and one build; no game/Wine/original/network launch, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/pc_directory_enumeration_error_20261231.md"]
+    },
+    {
+      "id": "task-standings-time-carry",
+      "label": "Carry rounded time in standings and career statistics",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production app formatter/row host fixtures pass rollover, normal and invalid cases; Windows build passes.",
+      "budget": "45 min targeted tests; no game/original/network run, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/ao5/standings_time_carry_20261231.md"]
+    },
+    {
       "id": "task-pc-noreplace-move",
       "label": "Add opt-in same-volume physical no-replace move",
       "status": "completed",

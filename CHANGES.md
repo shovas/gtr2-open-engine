@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 14:54:54 -0500
+
+- **Standings and career statistics carry time at minute and hour boundaries.** Near-boundary times no longer show a `60.000` seconds field. Host row tests passed; in-game display remains unverified (`evidence/ao5/standings_time_carry_20261231.md`).
+
 ## 2026-12-31 14:33:07 -0500
 
 - **HUD lap times and gaps carry correctly at minute boundaries.** Values rounding to a full minute no longer display a `60.000` seconds field. Focused host tests passed; in-game presentation remains unverified (`evidence/ao5/hud_time_carry_20261231.md`).

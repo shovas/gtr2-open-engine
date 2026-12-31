@@ -7,6 +7,7 @@
 
 #include "ai.h"
 #include "apps_internal.h"
+#include "apps_time.h"
 #include "career.h"
 #include "common.h"
 #include "content.h"
@@ -404,9 +405,9 @@ static void build_upgrades(int all) {
 int g_grid_pick = -2, g_lap_slot = -1;
 
 static void lap_text(float t, char *out, size_t cap) {
-    if (t > 0 && t < 36000.0f) {
-        int m = (int)(t / 60.0f);
-        snprintf(out, cap, "%d:%06.3f", m, t - (float)m * 60.0f);
+    int m, sec, ms;
+    if (t > 0 && t < 36000.0f && apps_time_parts(t, &m, &sec, &ms)) {
+        snprintf(out, cap, "%d:%02d.%03d", m, sec, ms);
     } else {
         str_copy(out, cap, "--:--.---");
     }
@@ -449,13 +450,14 @@ static int lap_row(const RaceStanding *stand, int n, int me, int k, char *line, 
     lap_text(l->time, t, sizeof(t));
     str_copy(gap, sizeof(gap), "--:--.---");
     *best = 0;
-    if (l->time > 0 && s->best > 0) {
+    if (isfinite(l->time) && isfinite(s->best) && l->time > 0 && s->best > 0) {
         float d = l->time - s->best;
-        int m;
+        int m, sec, ms;
         if (d < 0) d = 0;
-        m = (int)(d / 60.0f);
-        snprintf(gap, sizeof(gap), "+%d:%06.3f", m, d - (float)m * 60.0f);
-        *best = d == 0;
+        if (apps_time_parts(d, &m, &sec, &ms)) {
+            snprintf(gap, sizeof(gap), "+%d:%02d.%03d", m, sec, ms);
+            *best = d == 0;
+        }
     }
     snprintf(line, cap, "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%s", place, s->name, sec, cplace, s->cls, k + 1, t, gap);
     return 1;
@@ -499,13 +501,14 @@ static void monitor_row(const RaceStanding *stand, int r, char *line, size_t cap
     str_copy(tim, sizeof(tim), "--:--.---");
     if (race) {
         if (s->status == 1 && s->laps > 0 && s->finish_t > 0) {
-            int h = (int)(s->finish_t / 3600.0f), m = (int)((s->finish_t - (float)h * 3600.0f) / 60.0f);
-            float sec = s->finish_t - (float)h * 3600.0f - (float)m * 60.0f;
-            snprintf(tim, sizeof(tim), "%d:%02d:%06.3f", h, m, sec < 0 ? 0 : sec);
+            int m, sec, ms;
+            if (apps_time_parts(s->finish_t, &m, &sec, &ms))
+                snprintf(tim, sizeof(tim), "%d:%02d:%02d.%03d", m / 60, m % 60, sec, ms);
         }
     } else if (s->best > 0 && s->best < 36000.0f) {
-        int m = (int)(s->best / 60.0f);
-        snprintf(tim, sizeof(tim), "%d:%06.3f", m, s->best - (float)m * 60.0f);
+        int m, sec, ms;
+        if (apps_time_parts(s->best, &m, &sec, &ms))
+            snprintf(tim, sizeof(tim), "%d:%02d.%03d", m, sec, ms);
     }
     /* "DQ" and the reasons through the dictionary. */
     if (s->status == 3) str_copy(tim, sizeof(tim), lang_tr("DQ"));
@@ -519,8 +522,9 @@ static void monitor_row(const RaceStanding *stand, int r, char *line, size_t cap
             if (d == 0) {
                 str_copy(gap, sizeof(gap), " 00:00.000");
             } else {
-                int m = (int)(d / 60.0f);
-                snprintf(gap, sizeof(gap), "+%02d:%06.3f", m, d - (float)m * 60.0f);
+                int m, sec, ms;
+                if (apps_time_parts(d, &m, &sec, &ms))
+                    snprintf(gap, sizeof(gap), "+%02d:%02d.%03d", m, sec, ms);
             }
         }
     } else if (s->status == 1) {
@@ -533,8 +537,9 @@ static void monitor_row(const RaceStanding *stand, int r, char *line, size_t cap
     } else if (show && s->gap == 0) {
         str_copy(gap, sizeof(gap), " 00:00.000");
     } else if (show) {
-        int m = (int)(s->gap / 60.0f);
-        snprintf(gap, sizeof(gap), "+%02d:%06.3f", m, s->gap - (float)m * 60.0f);
+        int m, sec, ms;
+        if (apps_time_parts(s->gap, &m, &sec, &ms))
+            snprintf(gap, sizeof(gap), "+%02d:%02d.%03d", m, sec, ms);
     }
     snprintf(line, cap, "%d\t%s\t%s\t%d\t%s\t%s\t%s\t%s", r + 1, name, team, cplace, cls, laps, tim, gap);
 }
