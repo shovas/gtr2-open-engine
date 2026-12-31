@@ -1,5 +1,7 @@
 ## 2026-12-30
 
+- Preflighted a one-launch Time Trial FILES-list readback without launching: install relocated root, iterator-return, predicate and stem breakpoints before the first Time Trial click; require an actual iterator EAX=0 before claiming no candidates. Full rollback and bounded-output distinctions remain mandatory; card59 empty-list cause is still unknown. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md`.
+
 - Followed the Time Trial enumerator root global through target-only direct references: nine reads, no direct writer, and no alias proof to the default `TimeTrial\` member. Its runtime producer remains unknown and the blank FILES cause is unresolved. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_timetrial_list_root_source_20261230.md`.
 
 - Bounded the original Time Trial FILES-list path: three literal xrefs identify a default directory member/config formatter and a dynamic-root `*.GTT` enumeration call; one direct boolean path-suffix predicate is now indexed. Its runtime state and relation to the selector remain unknown, so it does not explain the observed empty list. See `topics/gtr2-time-trial.md`, `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md`.

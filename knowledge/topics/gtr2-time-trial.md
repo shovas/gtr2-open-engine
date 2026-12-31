@@ -71,6 +71,16 @@ remain unknown. This does not establish the scan root or explain the empty
 list. See
 [`../../evidence/an2/gtr2_timetrial_list_root_source_20261230.md`](../../evidence/an2/gtr2_timetrial_list_root_source_20261230.md).
 
+The next bounded runtime discriminator is now preflighted: arm the relocated
+root, enumerator-return, candidate-predicate, and display-stem breakpoints
+after the main-menu readiness guard but before the first TIME TRIALS click.
+Only EAX=0 at the first/next enumerator return supports “no entry for this
+invocation”; a predicate miss alone does not establish zero candidates. Prior
+WineDbg evidence supports relocation and breakpoint control, but not this
+route. No launch occurred during this preflight, and a future one-run attempt
+still requires a fresh full-backup bundle and both fresh image approvals. See
+[`../../evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md`](../../evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md).
+
 ## Next discriminator
 
 The local page is now located. Determine the FILES population/filtering
