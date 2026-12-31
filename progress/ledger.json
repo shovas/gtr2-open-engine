@@ -303,7 +303,7 @@
         "cap-session-types"
       ],
       "acceptance": "Tier A fresh SUMMARY_GHOST; B monitor/DRIVE/cockpit plus restart; C isolated phase-tagged GTT open, or first failed guard with exact marker and full restoration. No selector or ghost-motion claim.",
-      "budget": "One original launch <=360 s including >=90 s cleanup reserve; <=5 screenshots, <=100 MiB bundle, <=100 watch events/<=1 MiB; >=1 GiB scratch free; no retry/build/engine edit.",
+      "budget": "One original launch, UI <=270 s, total <=720 s including restoration; <=5 screenshots, <=100 MiB output evidence excluding pinned rollback sources, <=100 watch events/<=1 MiB; >=1 GiB scratch free; no retry/build/engine edit. Zero uncovered rollback paths before launch.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_original_route_20261230.md; private SHA-256 bundle",
       "baseline_evidence": [
         "evidence/an2/gtr2_timetrial_route_preflight_20261230.md",
