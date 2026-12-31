@@ -2146,14 +2146,28 @@
     {
       "id": "task-player-input-pose-baseline",
       "label": "Measure copied-profile physical keyboard input to world pose response",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-pit-request-input", "task-player-pitboard-visual", "task-player-pit-entry-map", "task-imola-pit-trigger-geometry"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "One guarded zero-AI port Race records synchronized 20 Hz baseline and physical A, rolling steer, then Z key pulses with input edges, displacement/speed and heading response, signed per-pulse values and sampling delay, or the exact first failed mapping/readback; no pit-entry inference.",
       "budget": "One port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB output, >=1 GiB scratch free; at most one small reader build if absent; no engine edit/build, original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_input_pose_baseline_20261231.md",
       "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/player_pitboard_visual_20261231.md", "evidence/an2/player_pit_entry_map_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
-      "provenance": "Static trigger coordinates are known, but no retained physical player input-to-pose trajectory establishes safe control response. The existing rfmap/telemread path can correlate keyboard edges with speed, position and yaw without attempting a full lap."
+      "provenance": "Static trigger coordinates are known, but no retained physical player input-to-pose trajectory establishes safe control response. The existing rfmap/telemread path can correlate keyboard edges with speed, position and yaw without attempting a full lap.",
+      "evidence": ["evidence/an2/player_input_pose_baseline_20261231.md"],
+      "result": "A first prelaunch controller rejected its own wrapper lock; a corrected single port launch reached zero-AI Race green and a one-player Porsche shared map, but a literal 4Imol reader guard rejected the GDB display TrackName before any input. Cleanup and manifests passed. Baseline gear was neutral; no physical response or pit entry inferred."
+    },
+    {
+      "id": "task-player-input-pose-corrected",
+      "label": "Capture physical gear, throttle, steer and brake response with the correct Imola map name",
+      "status": "in_progress",
+      "dependencies": ["task-player-input-pose-baseline", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "One bounded zero-AI port Race with the pinned GDB display TrackName guard records gear 0->1 on a physical left-Alt Shift Up, A throttle/motion, rolling steer/yaw and Z stop at 20 Hz, or the exact first failed input/readback; no pit-entry inference.",
+      "budget": "One new port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB runtime output and >=1 GiB scratch free; no engine/build change, original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/player_input_pose_corrected_20261231.md",
+      "baseline_evidence": ["evidence/an2/player_input_pose_baseline_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
+      "provenance": "Card81's only game launch reached Race and filled map but exercised no input because the harness compared an internal track token with the GDB display name. The copied profile starts in neutral, so a physical gear-selection readback is the next controlled discriminator."
     },
     {
       "id": "task-championship-season-round",
