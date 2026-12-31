@@ -2279,14 +2279,28 @@
     {
       "id": "task-manual-pit-service-route",
       "label": "Map source-backed Autopit-off manual service and exit conditions after player XPITIN",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-wp968-player-xpitin-boundary", "task-imola-pit-trigger-geometry", "task-player-pit-entry-map"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "Source/content-linked condition and route table for Autopit-off player service/exit; classify Card89 passive movement and select one measurable safe next run or exact missing prerequisite, with no runtime or engine edit.",
       "budget": "<=60min targeted read-only source/data analysis; no game launch, original-install mutation, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/manual_pit_service_route_20261231.md",
       "baseline_evidence": ["evidence/an2/wp968_player_xpitin_boundary_20261231.md", "evidence/an2/player_pit_entry_map_20261231.md"],
-      "provenance": "Card89 verified player-driven XPITIN but enabled Autopit strongly explains later passive approach, refuel and exit. Manual service needs source-backed control and selected-stall route before a safe runtime test."
+      "provenance": "Card89 verified player-driven XPITIN but enabled Autopit strongly explains later passive approach, refuel and exit. Manual service needs source-backed control and selected-stall route before a safe runtime test.",
+      "result": "Source confirms Autopit=0 preserves physical request/trigger/service/exit but removes internal lane controls. Card89 log pins selected pit0/spot0. Static branch station near pit0 is 245.50m from wp968 and 3.159m across stall axis; service requires <=1.5m across and <=0.2m/s stop. No safe 245m manual run recipe without low-speed steer/point-R calibration.",
+      "evidence": ["evidence/an2/manual_pit_service_route_20261231.md"]
+    },
+    {
+      "id": "task-near-stall-steer-calibration",
+      "label": "Measure Autopit-off low-speed physical steering and point-R response near selected pit0",
+      "status": "in_progress",
+      "dependencies": ["task-manual-pit-service-route", "task-wp968-player-xpitin-boundary", "task-player-rolling-steer-import-closure"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "One zero-AI putwp=1012 run with pinned Autopit=0 records physical low-speed steering input, yaw/point-R lateral response and stable stop, or exact first failed guard, with clean teardown and verified manifests.",
+      "budget": "One launch/no retry <=150s, reader <=70s, one <=250ms steer hold, <=100MiB growth, >=1GiB scratch free; no original run, engine edit, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/near_stall_steer_calibration_20261231.md",
+      "baseline_evidence": ["evidence/an2/manual_pit_service_route_20261231.md", "evidence/an2/player_rolling_steer_import_closure_20261231.md"],
+      "provenance": "Card90 resolves pit0 but a manual 245m route needs ~3.159m lateral peel and <=0.2m/s stop; existing steering evidence was faster and overshot its pre-pulse speed guard."
     },
     {
       "id": "task-championship-season-round",

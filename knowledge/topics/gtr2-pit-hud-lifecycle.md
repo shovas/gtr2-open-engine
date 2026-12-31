@@ -122,3 +122,20 @@ source-consistent with Autopit control, though its internal throttle was not
 directly instrumented. Do not call it manually controlled service/exit. Cleanup and the final 116/116 private
 manifest passed. See
 [Card89](../../evidence/an2/wp968_player_xpitin_boundary_20261231.md).
+
+
+### Card90 manual-service route (read-only, 2026-12-31)
+
+With the player in the lane, `Autopit=0` disables the port's internal
+throttle and `autopit_drive` path but leaves pit request, trigger, service
+and exit rules active (`game/physics.c:1098–1104,1148–1151`,
+`game/race_pits.c:1743–1857`, `game/race_results.c:458–496`).
+Card89's `garages: player 0/0` selects pit0/spot0. Static Imola branch
+distance from wp968 to pit0's nearest centerline station is ~245.50 m;
+the station is ~3.159 m across from the stall axis, so centerline following
+misses the ≤1.5 m across service window. The car must also meet point-R
+distance/heading and ≤0.2 m/s stop gates. XPITOUT is ~31.46 m past that
+station. This is a source/content route, not an Autopit-off drive. A
+safe 245 m manual run first needs measured low-speed steering, point-R
+lateral and stop-distance response. See
+[Card90](../../evidence/an2/manual_pit_service_route_20261231.md).
