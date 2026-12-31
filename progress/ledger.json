@@ -293,16 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-clean-player-exit",
+      "label": "Final bounded terminal Driving School player exit through held UI input",
+      "status": "in_progress",
+      "dependencies": ["task-ds-clean-output-preflight"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
+      "acceptance": "One fresh pinned port run with clean output census reaches terminal; if >=60s remain, numeric focus + real Escape -> visible MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu, clean live lesson/no observed grade regression; otherwise exact first failed edge and cleanup.",
+      "budget": "One fresh port launch/no retry <=240s process plus bounded cleanup, <=100 MiB raw output, >=1 GiB scratch reserve; no engine edit/build/original run/full suite/package/VERSION/tag/push. If another controller guard fails, no unchanged fifth run.",
+      "evidence_destination": "evidence/an2/ds_clean_player_exit_20261231.md and new private sealed bundle",
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_window_20261231.md", "evidence/an2/ds_clean_output_preflight_20261231.md"],
+      "provenance": "Clone only card71's explicit static inputs into new secure output root, pin clean HEAD and exact post-build documentation/evidence allowlist, executable/BUILD_INFO and O13/menu/profile seed; independent PREPARE GO."
+    },
+    {
       "id": "task-ds-clean-output-preflight",
       "label": "Build a clean school controller output root and reject stale runtime artifacts offline",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ds-focus-normalized-leave"],
       "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "Static/dynamic controller output inventory; fresh private PREPARE contains no runtime output; injected stale screenshot/list/focus/window outputs each reject before a game process or input; clean fixture passes; forced shot error records exact stage and safe cleanup; numeric focus tests and safety guards remain intact. No game launch.",
       "budget": "<=45 min offline review/tests, <=5 MiB new private report; no game launch/build/engine edit/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_clean_output_preflight_20261231.md and new private sealed PREPARE bundle",
       "baseline_evidence": ["evidence/an2/ds_terminal_window_20261231.md", "evidence/an2/ds_focus_normalized_leave_20261231.md"],
-      "provenance": "Pin current controller and clean build/executable identity; new bundle must copy only explicit static inputs, with historical run evidence outside launch root."
+      "provenance": "Pin current controller and clean build/executable identity; new bundle must copy only explicit static inputs, with historical run evidence outside launch root.",
+      "evidence": ["evidence/an2/ds_clean_output_preflight_20261231.md", "../open-gtr2-evidence/an2_ds_clean_output_20261231.mYggqR/PREPARE.SHA256SUMS"],
+      "result": "Offline-only: explicit static bundle, 50-path root-output inventory and pre-lock census; 50 injected collisions and dangling symlink rejected before game/input, clean fixture passed, forced screenshot error recorded terminal-stage reason and cleanup. Numeric focus regression passed; no game/display/lock/build run. Independent review accepted."
     },
     {
       "id": "task-ds-focus-normalized-leave",
