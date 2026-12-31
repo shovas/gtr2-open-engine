@@ -599,9 +599,11 @@ static void scan_dir(const char *dir, RfmList *list, int depth) {
             continue;
         }
         snprintf(path, sizeof(path), "%s/%s", dir, ent.name);
+        /* Do not alias long filenames in file/stem or index the truncated stem with the original length. */
         if (ent.st.is_dir) {
             scan_dir(path, list, depth + 1);
-        } else if (n > 4 && strcasecmp(ent.name + n - 4, ".rfm") == 0 &&
+        } else if (n > 4 && n < sizeof(list->items[0].file) && n - 4 < sizeof(list->items[0].stem) &&
+                   strcasecmp(ent.name + n - 4, ".rfm") == 0 &&
                    LIST_ROOM(list->items, list->cap, list->count + 1)) {
             char *text = read_all(path);
             Rfm *rfm = &list->items[list->count];

@@ -194,20 +194,31 @@ static void lrn_write(const Bot *b) {
     char dir[PATH_CAP], mir[PATH_CAP], name[128], path[PATH_CAP + 136];
     char *text;
     size_t cap, len = 0;
-    int i;
-    if (field_vehicles() != 2 || !b->veh_file[0] || !g_lrn_lat) return;
+    int i, n;
+    if (field_vehicles() != 2 || !b->veh_file[0] || !g_lrn_lat || g_lrn_n < 0 ||
+        (g_lrn_n > 0 && !g_lrn_spd) || (size_t)g_lrn_n > (SIZE_MAX - 32u) / 48u) return;
     parent_of(b->veh_file, dir, sizeof(dir));
     if (!lrn_mirror(dir, mir, sizeof(mir))) return;
     lrn_file_name(name, sizeof(name));
-    make_dirs(mir);
     snprintf(path, sizeof(path), "%s/%s", mir, name);
     cap = 32 + (size_t)g_lrn_n * 48;
     text = xmalloc(cap);
-    len += (size_t)snprintf(text + len, cap - len, "size=%d\r\n", g_lrn_n);
-    for (i = 0; i < g_lrn_n && len < cap; i++)
-        len += (size_t)snprintf(text + len, cap - len, "lat=(%d,%.3f,%.3f)\r\n", i, (double)g_lrn_lat[i], (double)g_lrn_spd[i]);
-    if (len + 3 < cap) len += (size_t)snprintf(text + len, cap - len, "\r\n");
+    n = snprintf(text + len, cap - len, "size=%d\r\n", g_lrn_n);
+    if (n < 0 || (size_t)n >= cap - len) goto done;
+    len += (size_t)n;
+    for (i = 0; i < g_lrn_n; i++) {
+        n = snprintf(text + len, cap - len, "lat=(%d,%.3f,%.3f)\r\n", i, (double)g_lrn_lat[i], (double)g_lrn_spd[i]);
+        if (n < 0 || (size_t)n >= cap - len) goto done;
+        len += (size_t)n;
+    }
+    if (cap - len > 3) {
+        n = snprintf(text + len, cap - len, "\r\n");
+        if (n < 0 || (size_t)n >= cap - len) goto done;
+        len += (size_t)n;
+    }
+    make_dirs(mir);
     if (write_file(path, text, len)) str_copy(g_lrn_written, sizeof(g_lrn_written), path);
+done:
     free(text);
 }
 

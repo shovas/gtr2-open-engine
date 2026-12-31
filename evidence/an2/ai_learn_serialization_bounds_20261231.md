@@ -1,0 +1,7 @@
+# AI learning serialization bounds — 2026-12-31
+
+`lrn_write` previously accumulated `snprintf`'s would-have-written length and could pass a length beyond its allocation to `write_file` for extreme finite values. It now checks count/allocation arithmetic and each formatting result, defers directory creation until serialization succeeds, and does not publish or update the recorded path on failure. Ordinary formatting and its optional final blank-line condition are retained.
+
+`python3 tests/test_ai_learn_serialization_bounds.py` passes with production function body and fake I/O: synthetic extreme finite values, zero and multiple ordinary records, negative formatter result, invalid count/missing speed buffer, and writer failure. The worker reports the old source fails the extreme-length assertion without reading out of bounds. The shared production-writer fault fixture passed in Card99z. The allocation-overflow branch is source-reviewed but not dynamically reachable with an `int` count on this 64-bit host. Synthetic float formatting and fake storage do not establish live AI magnitudes, physical file identity or Windows runtime behavior.
+
+The combined Windows-target release build `./scripts/build_pc_linux.sh --mode release --jobs 4` passed with Card99ak present; `dist/rfpc/rfpc.exe` SHA-256 `3319bda84e0c6a0d0d7bf791879885bb8724177d364ddb45deb6903d9059788c`. No game, Wine or network run occurred.

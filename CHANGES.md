@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:16:50 -0500
+
+- **AI learning files reject overlong formatted output.** Host tests show failed formatting does not publish a partial buffer; live AI behavior remains unverified (`evidence/an2/ai_learn_serialization_bounds_20261231.md`).
+- **rFm scanning skips filenames that cannot fit its identity fields.** Host boundary tests passed; filenames of 64 bytes or more remain unsupported (`evidence/an2/rfm_scan_filename_bound_20261231.md`).
+
 ## 2026-12-31 16:11:14 -0500
 
 - **Remembered-player updates remain pending after a reported save failure.** A later eligible save can retry. Host serialization tests passed; reload and live networking remain unverified (`evidence/an2/met_players_save_failure_20261231.md`).
