@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 14:08:36 -0500
+
+- **Profile scanning preserves long supported names.** Player filenames with 60–63 byte stems are no longer shortened during scanning. Longer names are skipped or rejected instead of creating a truncated identity; other long-name UI limitations remain (`evidence/an2/profile_scan_long_stems_20261231.md`).
+
 ## 2026-12-31 14:04:50 -0500
 
 - **Profile dropdown arrows use the active profile identity.** Recognized names longer than the app display buffer now navigate from the selected profile rather than jumping to the first entry. Focused host tests passed; the in-game UI remains unverified (`evidence/an2/profile_dropdown_identity_20261231.md`).

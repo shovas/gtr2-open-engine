@@ -243,8 +243,13 @@ static void scan_dir(const char *dir, const char *folder, int depth) {
             scan_dir(path, ent.name, depth + 1);
         } else if (str_has_ext(ent.name, ".plr") && g_count < PROFILES) {
             char stem[64];
-            str_copy(stem, sizeof(stem), ent.name);
-            stem[strlen(stem) - 4] = 0;
+            size_t stem_len = strlen(ent.name) - 4;
+            if (stem_len >= sizeof(stem)) {
+                memset(&ent, 0, sizeof(ent));
+                continue;
+            }
+            memcpy(stem, ent.name, stem_len);
+            stem[stem_len] = 0;
             /* The dedicated servers' own files are not players. */
             if (!profile_is_server(stem, folder)) {
                 str_copy(g_list[g_count].name, sizeof(g_list[0].name), stem);
@@ -328,7 +333,7 @@ int profile_open(const char *root, const char *name) {
     size_t size = 0;
     int i = profile_find(name);
     text_free(&g_plr);
-    if (!name || !name[0]) return 0;
+    if (!name || !name[0] || strlen(name) >= sizeof(g_plr.name)) return 0;
     if (i >= 0) {
         str_copy(path, sizeof(path), g_list[i].path);
     } else {
@@ -393,7 +398,7 @@ int profile_create(const char *root, const char *name, const char *birth, const 
     PlrText t;
     char dir[PATH_CAP], path[PATH_CAP], id[16];
     int i, ok;
-    if (!name || !name[0]) return PROFILE_FAILED;
+    if (!name || !name[0] || strlen(name) >= sizeof(g_plr.name)) return PROFILE_FAILED;
     profile_scan(root);
     if (profile_find(name) >= 0) return PROFILE_EXISTS;
     memset(&t, 0, sizeof(t));
