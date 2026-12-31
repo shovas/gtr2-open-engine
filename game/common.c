@@ -470,19 +470,27 @@ int str_contains_ci(const char *hay, const char *needle) {
 }
 
 void str_unquote(char *dst, size_t cap, const char *src) {
-    char tmp[256];
-    char *t;
-    str_copy(tmp, sizeof(tmp), src);
-    t = str_trim(tmp);
-    if (t[0] == '"') {
-        char *end;
-        t++;
-        end = strchr(t, '"');
-        if (end) {
-            *end = 0;
-        }
+    const char *begin, *end;
+    size_t n;
+    if (!cap) return;
+    if (!src) {
+        dst[0] = 0;
+        return;
     }
-    str_copy(dst, cap, t);
+    begin = src;
+    while (*begin && isspace((unsigned char)*begin)) begin++;
+    end = begin + strlen(begin);
+    while (end > begin && isspace((unsigned char)end[-1])) end--;
+    if (begin < end && *begin == '"') {
+        const char *close;
+        begin++;
+        close = (const char *)memchr(begin, '"', (size_t)(end - begin));
+        if (close) end = close;
+    }
+    n = (size_t)(end - begin);
+    if (n >= cap) n = cap - 1;
+    memmove(dst, begin, n);
+    dst[n] = 0;
 }
 
 const char *skip_blanks(const char *p) {
