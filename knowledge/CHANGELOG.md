@@ -1,5 +1,7 @@
 ## 2026-12-31
 
+- A guarded port-only physical-input O13 route now reached a visibly verified Main Menu: terminal test-driver FAIL, measured 325 ms Escape to the school monitor, guarded held LEAVE TRACK and Yes, then one fresh central-crop capture after a 12 s wait. The copied profile changed only three Allowed Vehicles entries and `drivingschool.ini` was absent before/after, so PASS/GOLD persistence and ordinary-player parity remain unverified. This is distinct from the scripted parsed-menu result and does not prove original-GTR2 behavior or re-entry. See `topics/gtr2-driving-school.md` and `../evidence/an2/ds_backtomain_route_20261231.md`.
+
 - After the normalized confirmation-page guard passed, one held Yes click was sent in a guarded port O13 run. The screenshot 2.18 s later still showed the confirmation modal on a black transition backdrop; the port log recorded a post-session memory line and a `24hrs.mp3` music cue, but visible Main Menu and lesson cleanup remain unverified. No retry occurred. See `topics/gtr2-driving-school.md` and `../evidence/an2/ds_confirm_yes_journey_20261231.md`.
 
 - A clean port O13 run tested one measured 325 ms focused Escape and one guarded held LEAVE TRACK pulse: fresh screenshots showed the school monitor and current-event confirmation. The confirmation OCR rejected the check-icon prompt for missing literal `yes`, so no Yes/Main Menu edge was tested; grade persistence remains untested because the grade file was absent. See `topics/gtr2-driving-school.md` and `../evidence/an2/ds_held_escape_discriminator_20261231.md`.
