@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:58:19 -0500
+
+- **Garage actions reject ambiguous saturated folder entries.** Preview, selection, copy, delete and default actions avoid a possible truncated-folder prefix; exactly 95-byte folder names are conservatively rejected (`evidence/an2/garage_folder_identity_consumers_20261231.md`).
+
 ## 2026-12-31 16:54:58 -0500
 
 - **Garage setup scans reject filenames that cannot be stored in full.** Host tests cover prefix decoys; filenames of 96 bytes or more remain unsupported (`evidence/an2/garage_scan_filename_identity_20261231.md`).

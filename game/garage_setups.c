@@ -277,6 +277,11 @@ void files_scan(void) {
     int n, i;
     g_garage_file_n = 0;
     if (g_folder_pick < 0 || g_folder_pick >= g_folder_n) return;
+    /* Saturated folder slots may be truncated names, not directory identities. */
+    if (strlen(g_folders[g_folder_pick]) >= sizeof(g_folders[0]) - 1) {
+        g_file_pick = -1;
+        return;
+    }
     settings_dir(dir, sizeof(dir));
     {
         char tmp[400];
@@ -378,6 +383,7 @@ void garage_pick_file(int index) {
 int picked_path(char *out, size_t cap) {
     int n;
     if (g_folder_pick < 0 || g_folder_pick >= g_folder_n || g_file_pick < 0 || g_file_pick >= g_garage_file_n) return 0;
+    if (strlen(g_folders[g_folder_pick]) >= sizeof(g_folders[0]) - 1) return 0;
     n = snprintf(out, cap, "%s/Settings/%s/%s", g_userdir, g_folders[g_folder_pick], g_garage_files[g_file_pick]);
     return n >= 0 && (size_t)n < cap;
 }
@@ -386,6 +392,7 @@ int garage_drop_folder(int folder, const char *name) {
     char from[PATH_CAP], to[PATH_CAP];
     int n;
     if (folder < 0 || folder >= g_folder_n || !name || !name[0] || !picked_path(from, sizeof(from))) return 0;
+    if (strlen(g_folders[folder]) >= sizeof(g_folders[0]) - 1) return 0;
     n = snprintf(to, sizeof(to), "%s/Settings/%s/%s.svm", g_userdir, g_folders[folder], name);
     if (n < 0 || (size_t)n >= sizeof(to) || strcasecmp(from, to) == 0) return 0;
     if (!copy_file(from, to)) return 0;

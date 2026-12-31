@@ -673,7 +673,8 @@ int garage_click(const char *kind) {
         /* Assign: the picked setup becomes the favourite of the current track and the player's classes, replacing the
            one there. */
         char file[PATH_CAP];
-        if (g_folder_pick >= 0 && g_folder_pick < g_folder_n && g_file_pick >= 0 && g_file_pick < g_garage_file_n) {
+        if (g_folder_pick >= 0 && g_folder_pick < g_folder_n && g_file_pick >= 0 && g_file_pick < g_garage_file_n &&
+            strlen(g_folders[g_folder_pick]) < sizeof(g_folders[0]) - 1) {
             trk_sync();
             gal_file(g_folders[g_folder_pick], g_garage_files[g_file_pick], file, sizeof(file));
             gal_set(file, g_trk.key, 1);

@@ -293,6 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-garage-folder-identity-consumers",
+      "label": "Reject ambiguous saturated garage folder identities",
+      "status": "completed",
+      "dependencies": [
+        "task-garage-save-failure",
+        "task-garage-scan-filename-identity"
+      ],
+      "acceptance": "Production consumer fakes verify no preview/read/remove/copy/GAL mutation for saturated folder; normal controls and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/garage_folder_identity_consumers_20261231.md"
+      ]
+    },
+    {
       "id": "task-garage-scan-filename-identity",
       "label": "Reject truncated garage setup filenames",
       "status": "completed",
