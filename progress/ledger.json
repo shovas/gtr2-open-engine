@@ -2251,14 +2251,16 @@
     {
       "id": "task-near-xpitin-sustained-input",
       "label": "Test feedback-braked sustained physical input for near-XPITIN player entry",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-near-xpitin-player-entry", "task-player-rolling-steer-import-closure", "task-imola-pit-trigger-geometry"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "One zero-AI putwp=965 run yields a timestamped unique-player inPits 0->1 near corrected XPITIN, or exact first guarded failure, with sampled speed/focus/route, physical key edges, clean cleanup and verified manifests.",
       "budget": "Offline controller/release guard checks; one port launch/no retry <=150s, reader <=85s, <=100MiB growth, >=1GiB scratch reserve; no engine edit, original run, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/near_xpitin_sustained_input_20261231.md",
       "baseline_evidence": ["evidence/an2/near_xpitin_player_entry_20261231.md", "evidence/an2/player_rolling_steer_import_closure_20261231.md"],
-      "provenance": "Card87's intermittent A protocol did not move at putwp=965; Card86 held A produced motion but brake was delayed. A held-A/immediate-Z feedback cycle is a distinct bounded discriminator."
+      "provenance": "Card87's intermittent A protocol did not move at putwp=965; Card86 held A produced motion but brake was delayed. A held-A/immediate-Z feedback cycle is a distinct bounded discriminator.",
+      "result": "One zero-AI run read back physical S, gear 1 and 21 held-A/immediate-Z bursts. Player moved from signed XPITIN plane -20.149 to -10.573m on the branch; sampled peak 1.200m/s invoked planned no-repeat guard. All 1596 reader rows inPits=0, before the cut, so no trigger verdict. Offline tests, parser.finish, cleanup, size and 112/112 final manifest passed.",
+      "evidence": ["evidence/an2/near_xpitin_sustained_input_20261231.md"]
     },
     {
       "id": "task-championship-season-round",

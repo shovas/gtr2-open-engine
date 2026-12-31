@@ -76,3 +76,23 @@ The controller passed 18 offline safety cases and one authorized port invocation
 ### Card86 final rolling-steer calibration (2026-12-31)
 
 A fresh package passed 16 parser, 18 controller and 7 accounting offline cases. AST closure plus a no-side-effect import smoke confirmed that the exact Card83 parser and all six input-controller symbols resolve from the sealed bundle. Shell helper and output-destination closure passed after adding the two inherited omissions for staged-autotest and clean-stage reports. One final copied-profile zero-AI port run reached Race green, read back gear 0→1, reached 1.0 m/s under A, and logged throttle-driven displacement. At 8.244 km/h and 257 m from XPITIN, the pre-pulse guard admitted a 250 ms comma pulse; telemetry showed steering 0.533 and yaw +1.20°. Speed rose to 5.60 m/s (20.16 km/h) by ET 13.600 across and after the pulse, so the 10 km/h precondition was not continuously enforced and does not establish a safe longer drive. Z read back brake 1.000; 22 fresh post-release rows remained 0–0.01 m/s over ET 14.833–15.900. Cleanup was clean, the 830,709,749-byte stage was removed, 27,900,799 bytes of run growth stayed below cap, and both RUN manifests verified. This closes only the rolling-steer calibration line: no pit entry, service, original parity, or complete player pit journey was attempted. See [Card86](../../evidence/an2/player_rolling_steer_import_closure_20261231.md).
+
+
+### Card87–88 near-XPITIN physical approach (2026-12-31)
+
+Card87's opt-in telemetry reader retains the default 61-column schema and adds
+a unique-player `inPits` readback when requested; synthetic 0→1 and ambiguity
+checks passed. A live `putwp=965` zero-AI Race read `inPits=0`, one physical
+Pit Request and gear 0→1, but 80 separated A pulses did not move the car
+(maximum sampled speed 0.01 m/s). This is an input waveform limit, not a
+failed XPITIN crossing. See [Card87](../../evidence/an2/near_xpitin_player_entry_20261231.md).
+
+Card88 used a different held-A/immediate-Z controller with advancing telemetry
+and a post-brake rebound check. In one zero-AI run, 21 physical A/Z pairs moved
+the player's CG from signed XPITIN plane -20.149 m to -10.573 m with maximum
+branch cross-track 0.019 m. All 1,596 reader rows retained `inPits=0`.
+The planned 1.2 m/s sampled peak limit stopped further input before the mapped
+968→969 cut. This verifies controlled movement along the test-placed branch
+but **does not** test whether the physical feeler triggers entry. No pit stall,
+service, full-lap journey or original parity follows. See
+[Card88](../../evidence/an2/near_xpitin_sustained_input_20261231.md).
