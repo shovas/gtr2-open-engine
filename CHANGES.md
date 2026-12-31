@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:49:10 -0500
+
+- **Opponent class caps retain complete class names.** Host tests cover shared-prefix names and GDB reload during drawing; live behavior and external `OppCap` ABI compatibility remain unverified (`evidence/an2/opponent_class_cap_identity_20261231.md`).
+
 ## 2026-12-31 16:46:08 -0500
 
 - **Garage save dialogs stay open when a save reports failure.** Unsaved state is retained in host tests; ambiguous 95-byte folder entries are rejected, and no new error message is shown (`evidence/an2/garage_save_failure_20261231.md`).

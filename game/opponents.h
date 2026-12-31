@@ -17,7 +17,7 @@ typedef struct OppCandidate {
 
 /* Max Vehicles Per Class of the event's GDB: a class and its most. */
 typedef struct OppCap {
-    char cls[48];
+    const char *cls;         /* borrowed for the duration of opponents_draw */
     int most;
 } OppCap;
 

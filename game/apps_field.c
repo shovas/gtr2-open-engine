@@ -500,7 +500,7 @@ static int draw_caps(OppCap *caps, int cap) {
     const char *name;
     if (sec < 0) return 0;
     while (n < cap && (name = season_child_name(sec, n))[0]) {
-        str_copy(caps[n].cls, sizeof(caps[n].cls), name);
+        caps[n].cls = xstrdup(name);
         caps[n].most = atoi(season_child_value(sec, n));
         n++;
     }
@@ -521,7 +521,7 @@ void lookups_set(void) {
 int draw_from_pool(int n, const char *const *taken, int nt, int *out) {
     OppCandidate *c;
     char (*desc)[64];
-    int *pick, i, got;
+    int *pick, i, got, ncaps;
     OppCap caps[16];
     if (!g_cat || n <= 0) return 0;
     if (g_pool_count == 0) {
@@ -546,7 +546,9 @@ int draw_from_pool(int n, const char *const *taken, int nt, int *out) {
         c[i].driver = veh_driver(car);
     }
     lookups_set();
-    got = opponents_draw(c, g_pool_count, n, taken, nt, apps_vehicle_path(), caps, draw_caps(caps, 16), talent_q, 0, pick);
+    ncaps = draw_caps(caps, 16);
+    got = opponents_draw(c, g_pool_count, n, taken, nt, apps_vehicle_path(), caps, ncaps, talent_q, 0, pick);
+    for (i = 0; i < ncaps; i++) free((void *)caps[i].cls);
     for (i = 0; i < got; i++) out[i] = c[pick[i]].item;
     free(c);
     free(desc);
