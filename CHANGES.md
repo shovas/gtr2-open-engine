@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:40:07 -0500
+
+- **Opponent class tables scan complete class lists.** Boundary fragments no longer appear as classes and later fitting names can appear. Host tests passed; table names of 48 bytes or more remain unsupported (`evidence/an2/opponent_class_table_truncation_20261231.md`).
+
 ## 2026-12-31 16:36:17 -0500
 
 - **Automatic opponent selection considers complete class words.** Long class-list boundary fragments are skipped; host tests passed, with live persistence unverified (`evidence/an2/auto_opponent_class_truncation_20261231.md`).

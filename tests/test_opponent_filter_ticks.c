@@ -9,7 +9,7 @@
 #include <string.h>
 
 char g_sp_filter[1024];
-char g_player_name[48] = "test";
+char g_player_name[64] = "test";
 Career g_career;
 #ifndef REAL_PROFILE
 static char saved[4][1024];

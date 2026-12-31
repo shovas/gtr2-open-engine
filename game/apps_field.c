@@ -72,9 +72,22 @@ static void opp_each_token(const char *classes, void (*fn)(const char *token, vo
     }
 }
 
-static void add_class_cb(const char *token, void *ctx) {
-    (void)ctx;
-    opp_add_class(token);
+/* The table stores at most 47 bytes per class; consume long words whole without admitting fragments. */
+static void opp_add_classes(const char *classes) {
+    const char *p = classes ? classes : "";
+    char token[sizeof(g_opp_name[0])];
+    while (*p && g_opp_count < OPP_CLASSES) {
+        size_t n;
+        p += strspn(p, " \t,|");
+        n = strcspn(p, " \t,|");
+        if (!n) break;
+        if (n < sizeof(token)) {
+            memcpy(token, p, n);
+            token[n] = 0;
+            opp_add_class(token);
+        }
+        p += n;
+    }
 }
 
 static int class_listed(const char *classes, const char *token) {
@@ -105,7 +118,7 @@ static void classes_build(void) {
     g_opp_list_pick = 0;
     g_pool_valid = 0;
     for (i = 0; g_cat && i < g_cat->vehicle_count; i++) {
-        if (rfm_admits(&g_cat->vehicles[i])) opp_each_token(g_cat->vehicles[i].classes, add_class_cb, 0);
+        if (rfm_admits(&g_cat->vehicles[i])) opp_add_classes(g_cat->vehicles[i].classes);
     }
 }
 
