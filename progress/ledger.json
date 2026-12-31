@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-options-migration-failure",
+      "label": "Retain legacy options if profile save fails",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production settings/profile failure fixture preserves both old files and supports retry/reopen; ordinary save, writer regression and Windows build pass.",
+      "budget": "45 min targeted tests and one build; no game/original/network launch, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/options_migration_failure_20261231.md"]
+    },
+    {
       "id": "task-new-profile-controller-save",
       "label": "Preserve controller file on failed fresh-profile setup",
       "status": "completed",

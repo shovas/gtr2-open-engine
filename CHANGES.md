@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 14:26:13 -0500
+
+- **Legacy options survive a failed profile save.** Migration now retains the old options file until the player profile save reports success; host failure and retry tests passed, while runtime replacement remains unverified (`evidence/an2/options_migration_failure_20261231.md`).
+
 ## 2026-12-31 14:22:35 -0500
 
 - **New-profile controller setup preserves existing files on failed saves.** Fresh defaults are written without deleting or merging an existing controller file first. Host failure tests passed; runtime replacement remains unverified (`evidence/an2/new_profile_controller_save_20261231.md`).

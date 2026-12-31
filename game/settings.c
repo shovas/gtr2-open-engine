@@ -863,7 +863,10 @@ void settings_save(void) {
         }
         n += (size_t)sprintf(text + n, "%s=\"%s\"\n", t->key, t->value);
     }
-    profile_save();
+    if (!profile_save()) {
+        free(text);
+        return;
+    }
     if (n) write_file(g_path, text, n);
     else plat_remove(g_path);
     free(text);

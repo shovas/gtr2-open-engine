@@ -1,0 +1,7 @@
+# Options migration failure handling
+
+Legacy player options are staged into the active PLR before `rfvita_options.ini` is rewritten or removed. Previously `settings_save` ignored the profile save result, so persistent profile replacement failure could discard the only on-disk copy of migrated values. It now leaves the legacy options file untouched when `profile_save` reports failure; the staged profile remains dirty for a later retry.
+
+`python3 tests/test_options_migration_failure.py` links production settings, profile and shared writer with disposable POSIX filesystem and lookup/read seams. With injected PLR rename failure, the previous implementation failed the assertion after two replacement attempts because legacy bytes were changed. The fixed code preserves the old PLR and options bytes and keeps the staged value in memory. A subsequent successful save persists it; a fresh subprocess reopens the profile and observes it. Fixtures cover an otherwise empty options file, a port-only option, and ordinary successful migration/save. The shared-writer fault regression passed separately. These tests do not establish a crash-atomic multi-file transaction, lossless handling of unknown legacy keys, or Windows/Wine replacement semantics.
+
+Quick documentation checks and `./scripts/build_pc_linux.sh --mode release --jobs 4` passed. Windows-target executable SHA-256 `97fc1fb5f560f5606b55b08c9c21bbb093151bf4780a053e9b94a28b7776e529`. No game, Wine or network was launched.
