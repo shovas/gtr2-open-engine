@@ -96,3 +96,25 @@ The planned 1.2 m/s sampled peak limit stopped further input before the mapped
 but **does not** test whether the physical feeler triggers entry. No pit stall,
 service, full-lap journey or original parity follows. See
 [Card88](../../evidence/an2/near_xpitin_sustained_input_20261231.md).
+
+
+### Card89 guarded player XPITIN edge (2026-12-31)
+
+One source-mapped `putwp=968` zero-AI Imola Race produced 20 advancing
+post-placement neutral/stopped, unique-player `inPits=0` rows before input.
+Physical S produced `pitobj stop=1 ai=0 in_pits=0`, and Shift Up read back
+gear 1. During the seventh bounded held-A burst, telemetry changed
+`inPits=0` at ET25.400 to 1 at ET25.433, with throttle 1.000, CG
+lower/upper plane distances -2.384/-2.419 m and branch cross-track 0.005 m.
+The first 1 row was observed after A key-down return and before its key-up
+began; the log independently records `pitobj stop=2 ai=0 in_pits=1` at
+25.43 s. This is a verified **test-placed, physical-input port pit-entry
+slice**. CSV observation does not identify the exact feeler/contact instant
+or prove a normal full-lap journey or original parity.
+
+After the controller's final brake, its read-only reader continued and
+recorded stop states 3→4→0, refuel and XPITOUT without further commanded
+keys. The source of that passive movement is not yet classified, so do not
+call it player-controlled service/exit. Cleanup and the final 116/116 private
+manifest passed. See
+[Card89](../../evidence/an2/wp968_player_xpitin_boundary_20261231.md).
