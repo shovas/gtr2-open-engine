@@ -296,21 +296,12 @@
       "id": "task-ds-backtomain-route",
       "label": "Repair GTR2 Driving School confirmation Yes navigation to Main Menu",
       "status": "completed",
-      "dependencies": [
-        "task-ds-confirm-yes-journey"
-      ],
-      "capability_ids": [
-        "cap-driving-school",
-        "cap-session-types",
-        "cap-menus"
-      ],
+      "dependencies": ["task-ds-confirm-yes-journey"],
+      "capability_ids": ["cap-driving-school", "cap-session-types", "cap-menus"],
       "acceptance": "Parsed GTR2 CONFIRM_EXIT no-Actions Yes test demonstrates missing non-champ Main Menu navigation and passes after narrow fix, with inactive race/lesson, branch 0, no popup; championship and explicit-action BACKTOMAIN regressions pass; incremental build pin coherent and one guarded physical-input O13 run visibly reaches Main Menu after Yes or records first failed edge.",
       "budget": "One scoped source patch, <=2 focused test iterations, one <=5min incremental build, one scripted port launch/no retry <=150s and, only if it passes, one physical port launch/no retry <=240s, each plus cleanup, <=100 MiB combined output, >=1 GiB scratch reserve; no original run/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_backtomain_route_20261231.md and new private run bundle",
-      "baseline_evidence": [
-        "evidence/an2/ds_confirm_yes_journey_20261231.md",
-        "evidence/an2/ds_held_escape_discriminator_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/ds_confirm_yes_journey_20261231.md", "evidence/an2/ds_held_escape_discriminator_20261231.md"],
       "interim_evidence": "evidence/an2/ds_backtomain_route_20261231.md: scripted scoped markers pass via CP1252 offline adjudication; controller rc2 on UTF-8 decoding; physical Main Menu verification pending.",
       "provenance": "Installed CONFIRM_EXIT APP_BUTTON_BACKTOMAIN has zero Actions; port leaves session but no implicit nav route for active non-champ or retained modal after unload. Preserve championship and explicit-action semantics."
     },
@@ -318,368 +309,211 @@
       "id": "task-ds-confirm-yes-journey",
       "label": "Verify Driving School confirmation Yes to Main Menu after observed player exit edges",
       "status": "completed",
-      "dependencies": [
-        "task-ds-held-escape-discriminator"
-      ],
-      "capability_ids": [
-        "cap-driving-school",
-        "cap-session-types"
-      ],
+      "dependencies": ["task-ds-held-escape-discriminator"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "Offline modal guard accepts card73 CONFIRM_EXIT screenshot and rejects its school-monitor screenshot using ordered OCR tokens 'leave current event' without requiring literal Yes; one fresh pinned port run reaches terminal -> school monitor -> CONFIRM_EXIT, then one numeric-focus-guarded held Yes at MNU-backed (1056,512) yields a fresh visible Main Menu, clean live lesson/owned cleanup and no observed grade regression, or records the precise first failed edge.",
       "budget": "<=30 min offline guard/controller review, one port launch/no retry <=240s plus bounded cleanup, <=100 MiB output, >=1 GiB scratch reserve; no build/engine edit/original launch/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_confirm_yes_journey_20261231.md and new private sealed bundle",
-      "baseline_evidence": [
-        "evidence/an2/ds_held_escape_discriminator_20261231.md",
-        "evidence/an2/ds_clean_output_preflight_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/ds_held_escape_discriminator_20261231.md", "evidence/an2/ds_clean_output_preflight_20261231.md"],
       "provenance": "Card73 confirmed held Escape and LEAVE TRACK; installed gtr2ui.mnu CONFIRM_EXIT defines caption and APP_BUTTON_BACKTOMAIN/Button_Yes. New bundle must pin clean HEAD/build/content and exact documentation/evidence diff, pass independent PREPARE review before launch."
     },
     {
       "id": "task-ds-held-escape-discriminator",
       "label": "Test a sustained physical Escape after terminal Driving School verdict",
       "status": "completed",
-      "dependencies": [
-        "task-ds-clean-player-exit"
-      ],
-      "capability_ids": [
-        "cap-driving-school",
-        "cap-session-types"
-      ],
+      "dependencies": ["task-ds-clean-player-exit"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "One 300ms physical keydown/keyup Escape after O13 terminal and numeric X focus; require visible MONITOR_SCHOOL, then guarded held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu with clean lesson/no observed score regression, or first exact failed edge and cleanup. If held Escape fails, stop X11 retries.",
       "budget": "<=30 min offline prep, one port launch/no retry <=240s plus bounded cleanup, <=100 MiB raw output, >=1 GiB scratch reserve; no build/engine edit/original launch/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_held_escape_discriminator_20261231.md and new private sealed bundle",
-      "baseline_evidence": [
-        "evidence/an2/ds_input_enabled_return_20261230.md",
-        "evidence/an2/ds_clean_output_preflight_20261231.md",
-        "evidence/an2/ds_clean_player_exit_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_clean_output_preflight_20261231.md", "evidence/an2/ds_clean_player_exit_20261231.md"],
       "provenance": "New secure static-only controller, exact clean HEAD/build/content pins and documentation/evidence diff; offline keydown-hold-keyup release tests and independent PREPARE GO before launch."
     },
     {
       "id": "task-ds-clean-player-exit",
       "label": "Final bounded terminal Driving School player exit through held UI input",
       "status": "completed",
-      "dependencies": [
-        "task-ds-clean-output-preflight"
-      ],
-      "capability_ids": [
-        "cap-driving-school",
-        "cap-session-types"
-      ],
+      "dependencies": ["task-ds-clean-output-preflight"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "One fresh pinned port run with clean output census reaches terminal; if >=60s remain, numeric focus + real Escape -> visible MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu, clean live lesson/no observed grade regression; otherwise exact first failed edge and cleanup.",
       "budget": "One fresh port launch/no retry <=240s process plus bounded cleanup, <=100 MiB raw output, >=1 GiB scratch reserve; no engine edit/build/original run/full suite/package/VERSION/tag/push. If another controller guard fails, no unchanged fifth run.",
       "evidence_destination": "evidence/an2/ds_clean_player_exit_20261231.md and new private sealed bundle",
-      "baseline_evidence": [
-        "evidence/an2/ds_input_enabled_return_20261230.md",
-        "evidence/an2/ds_terminal_window_20261231.md",
-        "evidence/an2/ds_clean_output_preflight_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_window_20261231.md", "evidence/an2/ds_clean_output_preflight_20261231.md"],
       "provenance": "Clone only card71's explicit static inputs into new secure output root, pin clean HEAD and exact post-build documentation/evidence allowlist, executable/BUILD_INFO and O13/menu/profile seed; independent PREPARE GO.",
-      "evidence": [
-        "evidence/an2/ds_clean_player_exit_20261231.md",
-        "../open-gtr2-evidence/an2_ds_clean_player_exit_20261231.pbYzlQ/RUN.SHA256SUMS"
-      ],
+      "evidence": ["evidence/an2/ds_clean_player_exit_20261231.md", "../open-gtr2-evidence/an2_ds_clean_player_exit_20261231.pbYzlQ/RUN.SHA256SUMS"],
       "result": "One pinned run reached O13 terminal FAIL at 71.57s, numeric X11 focus matched, and one short Escape was sent with 148s remaining. Fresh screenshot 4.78s later still showed moving cockpit/FAIL; no LEAVE TRACK or Yes. Actual SDL/DI sample unknown; card33 had succeeded with plain Escape and input source is unchanged, so no deterministic engine regression shown. Cleanup and manifest passed; one-run budget consumed."
     },
     {
       "id": "task-ds-clean-output-preflight",
       "label": "Build a clean school controller output root and reject stale runtime artifacts offline",
       "status": "completed",
-      "dependencies": [
-        "task-ds-focus-normalized-leave"
-      ],
-      "capability_ids": [
-        "cap-driving-school",
-        "cap-session-types"
-      ],
+      "dependencies": ["task-ds-focus-normalized-leave"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "Static/dynamic controller output inventory; fresh private PREPARE contains no runtime output; injected stale screenshot/list/focus/window outputs each reject before a game process or input; clean fixture passes; forced shot error records exact stage and safe cleanup; numeric focus tests and safety guards remain intact. No game launch.",
       "budget": "<=45 min offline review/tests, <=5 MiB new private report; no game launch/build/engine edit/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_clean_output_preflight_20261231.md and new private sealed PREPARE bundle",
-      "baseline_evidence": [
-        "evidence/an2/ds_terminal_window_20261231.md",
-        "evidence/an2/ds_focus_normalized_leave_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/ds_terminal_window_20261231.md", "evidence/an2/ds_focus_normalized_leave_20261231.md"],
       "provenance": "Pin current controller and clean build/executable identity; new bundle must copy only explicit static inputs, with historical run evidence outside launch root.",
-      "evidence": [
-        "evidence/an2/ds_clean_output_preflight_20261231.md",
-        "../open-gtr2-evidence/an2_ds_clean_output_20261231.mYggqR/PREPARE.SHA256SUMS"
-      ],
+      "evidence": ["evidence/an2/ds_clean_output_preflight_20261231.md", "../open-gtr2-evidence/an2_ds_clean_output_20261231.mYggqR/PREPARE.SHA256SUMS"],
       "result": "Offline-only: explicit static bundle, 50-path root-output inventory and pre-lock census; 50 injected collisions and dangling symlink rejected before game/input, clean fixture passed, forced screenshot error recorded terminal-stage reason and cleanup. Numeric focus regression passed; no game/display/lock/build run. Independent review accepted."
     },
     {
       "id": "task-ds-focus-normalized-leave",
       "label": "Validate focus ID normalization and verify terminal school player exit",
       "status": "completed",
-      "dependencies": [
-        "task-ds-terminal-window"
-      ],
-      "capability_ids": [
-        "cap-driving-school",
-        "cap-session-types"
-      ],
+      "dependencies": ["task-ds-terminal-window"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "Offline strict numeric focus ID test accepts retained card33 decimal/hex pair and rejects malformed/wrong IDs without input; then one pinned port run reaches terminal and, if >=60s remain, real Escape -> MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu with clean lesson/no observed score regression, or exact first failed edge and cleanup.",
       "budget": "Offline <=30 min; one new port launch/no retry <=240s plus bounded cleanup, <=100 MiB output and >=1 GiB scratch reserve; no build/engine edit/original launch/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_focus_normalized_leave_20261231.md and new private sealed bundle",
-      "baseline_evidence": [
-        "evidence/an2/ds_input_enabled_return_20261230.md",
-        "evidence/an2/ds_terminal_window_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_window_20261231.md"],
       "provenance": "Same clean build source e2aaeed and staged exe SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13; clean launch HEAD and exact documentation-only diff allowlist checked before launch; independent PREPARE GO required.",
-      "evidence": [
-        "evidence/an2/ds_focus_normalized_leave_20261231.md",
-        "../open-gtr2-evidence/an2_ds_focus_normalized_20261231.7ZWv6v/RUN.SHA256SUMS"
-      ],
+      "evidence": ["evidence/an2/ds_focus_normalized_leave_20261231.md", "../open-gtr2-evidence/an2_ds_focus_normalized_20261231.7ZWv6v/RUN.SHA256SUMS"],
       "result": "Offline numeric focus cases passed, but one port run stopped at shot.sh terminal because the cloned PREPARE contained card69's terminal.png and append-only screens.txt. Current run reached terminal FAIL at 71.55s; no current screenshot/window tree, live focus readback or input occurred. stop_reason=not started is a misleading trap value. Cleanup and manifest passed; one-run budget consumed. No engine defect shown."
     },
     {
       "id": "task-ds-terminal-window",
       "label": "Resolve O13 terminal wait limit and conditionally verify held player leave",
       "status": "completed",
-      "dependencies": [
-        "task-ds-terminal-held-leave"
-      ],
-      "capability_ids": [
-        "cap-driving-school",
-        "cap-session-types"
-      ],
+      "dependencies": ["task-ds-terminal-held-leave"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "In one new pinned port run, O13 PASS/FAIL verdict within 120s after readiness; if >=60s remain, visible terminal -> real focused Escape -> MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu, clean lesson/no observed score regression. Otherwise preserve exact first failed edge and cleanup.",
       "budget": "One new port launch/no retry <=240s process plus bounded cleanup, <=100 MiB raw output; same proven clean-source executable, no rebuild/code edit/original run/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_terminal_window_20261231.md and new private sealed bundle",
-      "baseline_evidence": [
-        "evidence/an2/ds_input_enabled_return_20261230.md",
-        "evidence/an2/ds_terminal_held_leave_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_held_leave_20261230.md"],
       "provenance": "Use clean build source e2aaeed and exe SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13 only with a verified exact source-equivalence diff allowlist; seal and independently review changed controller before launch.",
-      "evidence": [
-        "evidence/an2/ds_terminal_window_20261231.md",
-        "../open-gtr2-evidence/an2_ds_terminal_window_20261231.ADR4JE/RUN.SHA256SUMS"
-      ],
+      "evidence": ["evidence/an2/ds_terminal_window_20261231.md", "../open-gtr2-evidence/an2_ds_terminal_window_20261231.ADR4JE/RUN.SHA256SUMS"],
       "result": "One pinned run reached visible O13 terminal FAIL at 71.60s, then raw-string focus guard failed before Escape; no leave input occurred. The current focus stdout was not retained; prior card33 decimal 18874375 equals target hex 0x1200007, indicating a likely harness representation mismatch but not proving this run's actual focus. Grade file absent pre/post; cleanup and manifests passed. One-run budget consumed; no engine defect shown."
     },
     {
       "id": "task-ds-terminal-held-leave",
       "label": "Verify terminal Driving School player leave with held release pulse",
       "status": "completed",
-      "dependencies": [
-        "task-ds-leave-release-protocol"
-      ],
-      "capability_ids": [
-        "cap-driving-school",
-        "cap-session-types"
-      ],
+      "dependencies": ["task-ds-leave-release-protocol"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "One O13 terminal, focused Escape to visible MONITOR_SCHOOL, held LEAVE TRACK to CONFIRM_EXIT and held Yes to Main Menu, clean live lesson and no observed grade regression; otherwise exact first failed edge and cleanup.",
       "budget": "One incremental current-source Windows-target release build <=5 min after limits check, then one port launch/no retry <=180 s plus bounded cleanup and <=100 MiB raw output; no code edit, original launch, GP/Race claim or full suite.",
       "evidence_destination": "evidence/an2/ds_terminal_held_leave_20261230.md; new sealed private bundle",
-      "baseline_evidence": [
-        "evidence/an2/ds_input_enabled_return_20261230.md",
-        "evidence/an2/ds_leave_release_protocol_20261230.md",
-        "evidence/an2/ds_terminal_held_leave_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_leave_release_protocol_20261230.md", "evidence/an2/ds_terminal_held_leave_20261230.md"],
       "provenance": "Clean Windows-target build source e2aaeed; later launch HEAD is acceptable only with exact mission allowlist diff and unchanged staged executable SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13. BUILD_INFO exe_matches_head was checked at build time.",
-      "evidence": [
-        "evidence/an2/ds_terminal_held_leave_20261230.md",
-        "../open-gtr2-evidence/an2_ds_terminal_held_leave_20261230.j98WZ1/RUN.SHA256SUMS"
-      ],
+      "evidence": ["evidence/an2/ds_terminal_held_leave_20261230.md", "../open-gtr2-evidence/an2_ds_terminal_held_leave_20261230.j98WZ1/RUN.SHA256SUMS"],
       "result": "One pinned port run reached NVIDIA/Vulkan visible O13 lesson and follower idx 274/303 at t=65.08s, then the 78s controller terminal wait expired before verdict. No Escape, LEAVE TRACK or Yes was sent; player leave and grade persistence remain unverified. Exact owned process/display/lock/work cleanup and manifests passed. One-run budget consumed; not an engine defect."
     },
     {
       "id": "task-an-timetrial-predicate-rejection",
       "label": "Bound observed Time Trial candidate predicate false paths offline",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-list-final-discriminator",
-        "task-an-timetrial-filelist-predicate"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-list-final-discriminator", "task-an-timetrial-filelist-predicate"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "Attribute exact false branch only if retained values discriminate it; otherwise enumerate surviving false paths and first opaque input with addresses, no general eligibility claim.",
       "budget": "<=30 minutes read-only; one predicate/helper window plus <=1 direct callee, one owned candidate, <=1 MiB tracked report; no original-list rerun, broad xref, game/build/port edit.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md",
-        "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md", "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md"],
       "result": "Three direct false paths survive: helper AL=0, owner +0x18 floating return ordered-equal zero, or suffix mismatch. Card66 retained no intermediate value to attribute exact branch. Mode-1 wrapper calls opaque 0x5cad10; no general file-eligibility rule or port code change."
     },
     {
       "id": "task-an-timetrial-list-final-discriminator",
       "label": "Final original Time Trial list discriminator with observed raw argv grammar",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-list-identity-retry"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-list-identity-retry"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "One source-pinned list classification and full restoration; any pre-route failure ends this original-list branch for now with no further controller retry.",
       "budget": "One launch/no retry; UI <=270 s, total target <=720 s with restore continuing; <=5 screenshots, <=20 MiB debugger transcript, <=128 events, <=100 MiB run output excluding <=7 GiB private backup, >=10 GiB adjacent reserve and >=1 GiB scratch free; no engine edit/build/full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md; private SHA-256 bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md",
-        "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md", "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md"],
       "result": "One nonnull TimeTrial/Imola root, one pinned owned GTT candidate, predicate AL=0, later iterator EAX=0; empty FILES/disabled LOAD. Failed predicate condition and general eligibility unknown. Full 4,229-path restore, process/lock/display cleanup and private manifest passed. Original-list launch branch closed."
     },
     {
       "id": "task-an-timetrial-list-identity-retry",
       "label": "Observe original Time Trial list with corrected process identity",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-relative-argv-identity"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-relative-argv-identity"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "One source-pinned trace classifies list call absent, first iterator empty, observed candidate rejection or later opaque handling; alternatively exact first failed guard with full restore and no false zero-candidate inference.",
       "budget": "One launch/no retry; UI <=270 s, total target <=720 s with restore continuing; <=5 screenshots, <=20 MiB debugger transcript, <=128 candidate events, <=100 MiB run output excluding <=7 GiB private backup, >=10 GiB adjacent reserve and >=1 GiB scratch free; no engine edit/build/full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md; private SHA-256 bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md",
-        "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md", "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_list_identity_retry_20261230.md"],
       "result": "One launch armed eight relocated breakpoints but the raw argv had 102 NUL padding bytes outside the predeclared grammar. No click/list hit or live cwd/map/bracket proof; exact 4,229-path rollback and private manifest passed."
     },
     {
       "id": "task-an-timetrial-relative-argv-identity",
       "label": "Repair original Wine relative-argv game identity guard offline",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-list-runtime-readback"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-list-runtime-readback"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "Concrete fail-closed identity rule accepts observed relative GTR2.exe argv only with independent pinned test-copy cwd/mapped-path evidence and rejects mismatches, or exact missing readback primitive; no launch.",
       "budget": "<=25 minutes offline, <=1 MiB tracked report; no original/test-copy mutation, game/debugger run, build, broad RE or engine edit.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md",
-        "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md", "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_relative_argv_identity_20261230.md"],
       "result": "Offline fail-closed predicate accepted after independent review; card63 retained argv tokenization and game cwd/maps as unknown. Harmless proc fixture and eight synthetic cases passed; no GTR2 launch or list verdict."
     },
     {
       "id": "task-an-timetrial-list-runtime-readback",
       "label": "Observe one original Time Trial list root and enumeration",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-list-runtime-preflight"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-list-runtime-preflight"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "One fresh relocation-pinned trace distinguishes absent list call, first iterator empty, candidate gate rejection or later opaque owner handling; exact first failed marker and full restoration; no unproved eligibility claim.",
       "budget": "One launch/no retry; UI/trace <=270 s, total target <=720 s with rollback continuing; <=5 screenshots, <=20 MiB debugger transcript, <=128 candidate events, <=100 MiB run output excluding <=7 GiB private rollback, >=10 GiB adjacent reserve and >=1 GiB scratch free; no engine edit/build/full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md; private SHA-256 bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md",
-        "evidence/an2/gtr2_timetrial_select_page_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md"],
       "result": "One launch armed eight relocated breakpoints but stopped before TIME TRIALS click on false absolute-path-in-argv guard; no list hits or route evidence. Exact 4,229-path rollback, wrapper lock and run manifest passed. No retry."
     },
     {
       "id": "task-an-timetrial-list-runtime-preflight",
       "label": "Preflight one safe original Time Trial list root/candidate readback",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-list-root-source",
-        "task-an-timetrial-select-page"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-list-root-source", "task-an-timetrial-select-page"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "Reproducible source-linked one-launch protocol discriminates null/wrong root, zero candidates and predicate rejection with exact ownership/rollback, or exact instrumentation/route/restore blocker; no launch in preflight.",
       "budget": "<=30 minutes read-only review, <=1 MiB tracked text; no PE/game asset copy, install write, game/debugger launch, build, engine edit or full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_list_root_source_20261230.md",
-        "evidence/an2/gtr2_timetrial_select_page_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_root_source_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md"],
       "result": "Reviewed one-shot WineDbg protocol with fresh relocation, breakpoints armed before Time Trial navigation, first/later iterator return distinction, two image approvals and full rollback. No launch in preflight."
     },
     {
       "id": "task-an-timetrial-list-root-source",
       "label": "Trace original Time Trial enumeration root producer",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-filelist-predicate"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-filelist-predicate"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "Prove source of dynamic root global 0x00b697e4 and any direct TimeTrial member alias, or exact first unresolved value edge after at most three direct writers; state whether this explains observed empty FILES.",
       "budget": "<=8 minutes, <=3 direct writer sites and one immediate initializer each, <=1 MiB tracked text; static O_NOATIME test-copy PE only, no original content read/game/debugger/broad sweep/engine edit.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_list_root_source_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md",
-        "evidence/an2/gtr2_timetrial_select_page_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_list_root_source_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_list_root_source_20261230.md"],
       "result": "Nine direct reads and zero direct writes of dynamic root global 0x00b697e4 in pinned PE; runtime producer/TimeTrial member alias and empty-list cause unresolved. Independently reviewed."
     },
     {
       "id": "task-an-timetrial-filelist-predicate",
       "label": "Trace original Time Trial file-list path and inclusion predicate",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-select-page"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-select-page"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "Source-backed scan root/recursion and directly evidenced track/car/profile/session filter, or exact first unresolved direct call/branch boundary; state separately whether it explains the observed empty FILES list.",
       "budget": "<=10 minutes static read-only test-copy PE; <=3 literal xref groups and one direct predicate each; <=1 MiB tracked text; no original-install content read/game launch/debugger/engine edit/full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_select_page_20261230.md",
-        "knowledge/topics/gtr2-time-trial.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_select_page_20261230.md", "knowledge/topics/gtr2-time-trial.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md"],
       "result": "Pinned PE direct xrefs found dynamic-root *.GTT enumeration, a candidate boolean with multiple false exits, and a separate nonempty display-stem gate. Root producer/recursion/runtime values and empty-list cause remain unknown; independently reviewed."
     },
     {
       "id": "task-an-timetrial-select-page",
       "label": "Observe original local Time Trial ghost-selector page",
       "status": "completed",
-      "dependencies": [
-        "task-an-timetrial-original-route"
-      ],
-      "capability_ids": [
-        "cap-session-types"
-      ],
+      "dependencies": ["task-an-timetrial-original-route"],
+      "capability_ids": ["cap-session-types"],
       "acceptance": "Fresh original screenshot proves TIMETRIAL_SELECT page, local file list and LOAD control, or exact first failed page guard with full restoration. Empty/disabled list remains valid observation; no LOAD or ghost claim.",
       "budget": "One original launch, UI <=270 s, total target <=720 s with rollback continuing on overrun; <=5 screenshots/<=100 MiB run outputs, <=7 GiB private rollback bytes with >=10 GiB adjacent free and >=1 GiB scratch free; no retry/debugger/LOAD click/engine edit/original-install content read.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_select_page_20261230.md; private SHA-256 bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_timetrial_original_route_20261230.md",
-        "../isimotor/GTR2Steam/UIData/gtr2ui.mnu:8788-8922"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_select_page_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_original_route_20261230.md", "../isimotor/GTR2Steam/UIData/gtr2ui.mnu:8788-8922"],
+      "evidence": ["evidence/an2/gtr2_timetrial_select_page_20261230.md"],
       "result": "One original Wine launch reached fresh TIMETRIAL_SELECT: FILES empty, NOTES blank, LOAD disabled. No DRIVE or LOAD click; no ghost import claim. Exact 4,229-path rollback and private manifest passed, no retry."
     },
     {
@@ -699,9 +533,7 @@
         "evidence/an2/gtr2_timetrial_route_preflight_20261230.md",
         "evidence/an2/gtr2_vcr_session_end_output_20261230.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_original_route_20261230.md"
-      ],
+      "evidence": ["evidence/an2/gtr2_timetrial_original_route_20261230.md"],
       "result": "One original launch: tier A passed; monitor and cockpit visually observed. Required new restart trace marker absent after DRIVE (one line pre/post), so tier B unmet as defined; zero bounded GTT opens, tier C unproved. Exact 4,229-path rollback and private manifest passed; no retry."
     },
     {
@@ -721,9 +553,7 @@
         "evidence/an2/gtr2_gtt_reader_alias_20261230.md",
         "evidence/an2/gtr2_vcr_session_end_output_20261230.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_timetrial_route_preflight_20261230.md"
-      ],
+      "evidence": ["evidence/an2/gtr2_timetrial_route_preflight_20261230.md"],
       "result": "One reversible original Time Trial route is defensible with 4Imol/F550 fixture, fresh SUMMARY_GHOST guard, monitor/DRIVE and phase-tagged GTT watch; no run staged. Gate readback remains a separate tier."
     },
     {
@@ -742,9 +572,7 @@
       "baseline_evidence": [
         "evidence/an2/gtr2_gtt_selector_producer_20261230.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_gtt_reader_alias_20261230.md"
-      ],
+      "evidence": ["evidence/an2/gtr2_gtt_reader_alias_20261230.md"],
       "result": "Local windows show selector-1 children through +0x18/+0x1c and a reader owner ESI with stream +0x6f4; identity and SUMMARY_GHOST link unproved. Third setter site writes selector 2. Static scope exhausted."
     },
     {
@@ -763,9 +591,7 @@
       "baseline_evidence": [
         "evidence/an2/gtr2_gtt_loader_edge_20261230.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_gtt_selector_producer_20261230.md"
-      ],
+      "evidence": ["evidence/an2/gtr2_gtt_selector_producer_20261230.md"],
       "result": "Two bounded setter calls write selector 1 through member pointers +0x18/+0x1c; one direct reader call uses owner +0x6f4. Alias to reader owner and SUMMARY_GHOST route remain unproved; third setter site uninspected under budget."
     },
     {
@@ -785,9 +611,7 @@
         "evidence/an2/gtr2_gtt_corpus_20261230.md",
         "evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_gtt_loader_edge_20261230.md"
-      ],
+      "evidence": ["evidence/an2/gtr2_gtt_loader_edge_20261230.md"],
       "result": "Pinned original selector-1 gate checks GTTF/1.0; direct caller reads two track paths then one byte. Two owned files corroborate offsets 91 and 77. Selector producer, byte meaning, session and playback remain unknown."
     },
     {
@@ -805,9 +629,7 @@
         "docs/MISSION.md#capability-inventory-the-honest-landscape--refreshed-2026-12-28-driving-school-updated-2026-12-25",
         "knowledge/topics/gtr2-replay.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_gtt_corpus_20261230.md"
-      ],
+      "evidence": ["evidence/an2/gtr2_gtt_corpus_20261230.md"],
       "result": "All 29 shipped GTT gzip streams passed bounded decode; each has GTTF/1.0 and two track paths. Independent review rechecked hashes, sizes, headers and menu lines. No runtime or port change."
     },
     {
@@ -827,9 +649,7 @@
         "evidence/an2/gtr2_vcr_controlled_capture_preflight_20261230.md",
         "evidence/an2/raceresults_finished_20261221.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_session_end_output_20261230.md"
-      ],
+      "evidence": ["evidence/an2/gtr2_vcr_session_end_output_20261230.md"],
       "result": "One original 4Imol Race Weekend reached guarded Race start and six-lap finish; independent image review approved post-race CONTINUE. New Imola HOT LAP.Vcr and changed Imola.Vcr were copied, gzip-valid and accepted by bounded structural probe. A Wine child-PGID cleanup guard and directory-atime verification each stopped safely; exact-PID recovery plus metadata finalizer restored all 4,229 test-copy paths, launcher outputs and ReplayData 0555. No port playback or class-6 motion claim."
     },
     {
@@ -858,326 +678,196 @@
       "id": "task-an2-vcr-midpoint-seek",
       "label": "Check a later original owned replay scene after one guarded midpoint seek",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-transport-timeline"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-transport-timeline"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "One paused midpoint click yields elapsed 75..210 s of 284.168, then one transport click yields later clock increase and measured scene ROI change, or exact first seek/no-motion/guard boundary; no payload or port claim.",
       "budget": "One original Wine launch <=180 s, two <=35 s independent checkpoints, <=5 controller screenshots, <=100 MiB bundle, one midpoint click and at most one transport click; no retry/drag search/debugger/port edit/build/original-install write/full suite/package/VERSION/push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_midpoint_seek_20261230.md; new hashed sibling bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_transport_timeline_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_midpoint_seek_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_transport_timeline_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_midpoint_seek_20261230.md"],
       "result": "One exact owned Imola original run sought to 149.245 / 284.168 and later visually read 151.504 / 284.168 after transport. Exterior scene changed substantially from zero to midpoint but little over the next 2.3 s; no animated pose or class-6 meaning established. Restoration and two manifests verified."
     },
     {
       "id": "task-an2-vcr-transport-timeline",
       "label": "Check original owned replay elapsed time after verified transport Play",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-owned-play-advance"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-owned-play-advance"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Fresh owned Imola time zero and visually confirmed duration/transport triangle; one transport click and two delayed elapsed readings strictly increasing within duration, or first exact failed guard/unreadable or unchanged pair; original visible time only.",
       "budget": "One original Wine launch <=180 s, two <=35 s independent checkpoints, <=5 controller screenshots, <=100 MiB raw bundle, <=10 s post-transport sampling, no retry/debugger/port edit/build/original-install write/full suite/package/VERSION/push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_transport_timeline_20261230.md; new hashed permanent sibling bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_owned_play_advance_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_transport_timeline_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_owned_play_advance_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_transport_timeline_20261230.md"],
       "result": "One exact owned Imola original run passed two fresh approvals, clicked transport once and showed TIME 0.000 -> 2.430 -> 5.645 / 284.168 within 6.4 s. Track/cockpit ROIs were effectively static; no pose/port claim. Independent cleanup passed after correction of late launcher-output mtime drift; manifests verified."
     },
     {
       "id": "task-an2-vcr-owned-play-advance",
       "label": "Check whether exact owned Imola replay time visibly advances in original Replay Studio",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-element-read-assembly"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-element-read-assembly"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Exact owned Imola selected, replay view time zero read, transport Play clicked once and two increasing elapsed-time samples within duration, or first exact failed crop/route/transport/timeout boundary; time advancement only.",
       "budget": "One original Wine launch <=180 s, <=5 screenshots, <=100 MiB raw bundle, <=10 s post-transport delay, no retry; offline crop calibration and independent pre-PLAY review. No original install edit, port build/code, broad suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_owned_play_advance_20261230.md; new hashed external bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_play_transition_20261230.md",
-        "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_owned_play_advance_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_play_transition_20261230.md", "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_owned_play_advance_20261230.md"],
       "result": "One owned-file original run reached verified selected Imola and Replay Studio cockpit; fresh image visibly showed TIME 0.000 / 284.168 and transport triangle. Strict crop OCR failed on duration at 78.94 s, before transport click or delayed samples. Exact fixture/profile/launcher restoration, process/window/lock/display cleanup and raw manifests verified; no time advancement claim."
     },
     {
       "id": "task-an2-vcr-element-read-assembly",
       "label": "Resolve one original replay per-element read/assembly helper and two class-6 boundaries",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-class6-consumer-edge"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-class6-consumer-edge"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Addressed 0x527800 element read/assembly shape and two first-class-6 boundaries, or exact first unresolved virtual/indirect edge or mismatch; no pose/payload semantics inferred.",
       "budget": "Read-only <=30 min, one helper plus <=1 immediate pivot, two first-class-6 boundaries, <=120 s corpus CPU/wall. No broad xref, payload dump, runtime, code edit, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_element_read_assembly_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_element_read_assembly_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_element_read_assembly_20261230.md"],
       "result": "Original 0x527800 checks 4-byte control and size-coded payload reads; only class1/sub0 gets an unchecked extra time byte. First class6/sub6-or-7 samples request 16 bytes at Imola 680..696 and Monza HOT LAP 1114..1130, with no semantic decoder. Pivot to original behavioral playback observation."
     },
     {
       "id": "task-an2-vcr-class6-consumer-edge",
       "label": "Trace one original replay class-6 playback consumer from the bounded record storage edge",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-element-class-crosswalk"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-element-class-crosswalk"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Addressed playback consumer with class-6 dispatch/read contract, or exact first storage/indirect-call edge and bounded candidate list; no payload meaning without direct evidence.",
       "budget": "Read-only <=45 min, one storage helper plus <=2 consumer functions and <=6 scoped candidate references; one owned element boundary only. No broad xref, data dump, game runtime, code edit, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_class6_consumer_edge_20261230.md"],
       "result": "Reader +0x75c is a linked-container append. A bounded later candidate re-reads records/elements, branches class1 versus others and generically copies non-class1 objects; no class6 subtype decoder found. Direct unresolved edge 0x527800; incoming mode2 reachability remains unproved."
     },
     {
       "id": "task-an2-vcr-element-class-crosswalk",
       "label": "Crosswalk source-backed GTR2 replay element class frequencies with the port decoder",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-structural-probe"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-structural-probe"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Two pinned owned files have complete class/subtype/size aggregates matching 5815 and 142974 elements and exact ends; addressed port compatibility matrix identifies one specific next target or source gap, with no payload or PLAY claim.",
       "budget": "Read-only <=30 min, two files and <=200000 elements each, <=120 s CPU/wall, <=1 new PE function if essential. No payload dump, broad scan, runtime, code edit, broad build, full mode, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_structural_probe_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_structural_probe_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_element_class_crosswalk_20261230.md"],
       "result": "Owned class-6 counts 5139/5815 Imola and 135608/142974 Monza HOT LAP, mostly subtypes 6/7 size16; no class-0 pose element. Port scanner consumes an extra byte for all elements and ignores class 6; original reader caller did not decode payload."
     },
     {
       "id": "task-an2-vcr-structural-probe",
       "label": "Implement a bounded GTR2 replay decoded-file structural probe without enabling playback",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-declared-count-walk"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-declared-count-walk"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Two pinned owned 1.05 files match declared record/element counts and exact decoded EOF; malformed synthetic inputs reject; targeted build and RF1 replay regression pass. No PLAY exposure.",
       "budget": "<=90 min implementation/review, <=5 min targeted build/regression, <=64 MiB decoded input, <=10000 records and <=200000 elements. No original runtime, broad suite, full mode, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_structural_probe_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_declared_count_walk_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_structural_probe_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_declared_count_walk_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_structural_probe_20261230.md"],
       "result": "Bounded C probe linked but uncalled by UI/playback. Two owned files matched exact counts/EOF; 16 malformed and 257 truncations rejected; native/Windows-target compile and incremental Windows-target link passed. RF1 replay source unchanged; live RF1 replay not rerun."
     },
     {
       "id": "task-an2-vcr-declared-count-walk",
       "label": "Validate two owned replay record grammars against declared totals and decoded file ends",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-one-record-walk"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-one-record-walk"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Both files' declared record/element totals and exact end positions agree with a source-backed walk, or first guarded failing record/element/offset; structural evidence only.",
       "budget": "Read-only <=120 s, two owned files, <=10000 records and <=200000 elements per file, header count <=256, no payload dump. No game runtime, staging, build, code edit, blind offset scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_declared_count_walk_20261230.md; knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_one_record_walk_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_declared_count_walk_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_one_record_walk_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_declared_count_walk_20261230.md"],
       "result": "Both pinned owned 1.05 files matched declared records/elements and exact decoded EOF: Imola 1985/5815/147372, Monza HOT LAP 7260/142974/3116603. Independent aggregate review reproduced the result; structural evidence only."
     },
     {
       "id": "task-an2-vcr-one-record-walk",
       "label": "Validate one original replay record boundary in two owned files from source-backed element skips",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-first-element-discriminator"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-first-element-discriminator"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Both first records yield in-bounds next positions and plausible successor 4+2 headers, or exact first violating word/position; no full replay/playback claim.",
       "budget": "Read-only <=20 min, Imola and Monza HOT LAP only, first record and <=18 elements total. No runtime, staging, build, code edit, offset sweep, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_one_record_walk_20261230.md; knowledge/topics/gtr2-replay.md; knowledge/topics/gtr2-binary-reverse.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_one_record_walk_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_one_record_walk_20261230.md"],
       "result": "Two owned first records walked with source-backed element formula and exact declared 2/16 counts; Imola next header byte660 f32 30.407/u16 3 and Monza HOT LAP byte1430 f32 20.408/u16 18. Independent arithmetic review passed. Whole-file totals, playback and port support remain unverified."
     },
     {
       "id": "task-an2-vcr-first-element-discriminator",
       "label": "Resolve original mode-1 replay cursor helper and first element width at E+19",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-first-record-contract"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-first-record-contract"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Prove whether E+19 is first element position and one element's source-backed width/next offset in both owned files, or exact unresolved indirect edge. No full-frame/playback claim.",
       "budget": "Read-only <=45 min, backend cursor helper and first element reader plus <=1 essential indirect pivot, two owned first-element slices. No runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_first_record_contract_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_first_record_contract_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_first_element_discriminator_20261230.md"],
       "result": "Original mode-1 cursor helper uses zero-delta relative seek; element helper reads four-byte word and relative-skips size field, with one special +1 branch. Owned first elements predict Imola 655 and Monza HOT LAP 1130 as next byte, conditional on successful seek/read. No whole-record/runtime/code claim."
     },
     {
       "id": "task-an2-vcr-first-record-contract",
       "label": "Map one original selector-0 replay record helper at owned E+13",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-postentry-reader-edge"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-postentry-reader-edge"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Addressed first-record width/shape with independently checkable next boundary in Imola and Monza HOT LAP, or exact unresolved indirect edge/mismatch; no frame label without timing semantics.",
       "budget": "Read-only <=45 min, one record helper and <=1 immediate width/skip pivot, two owned files, first record only. No runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_first_record_contract_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md",
-        "evidence/an2/gtr2_vcr_header_map_20261229.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_first_record_contract_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_first_record_contract_20261230.md"],
       "result": "Original first record helper calls cursor-like mode1 backend, then requests 4+2 bytes. Owned pairs are f32-like 17.018/u16 2 and 20.385/u16 16; adjacent caller uses 2-byte field as element loop count. Cursor side effects and element width remain unresolved; no runtime/code change."
     },
     {
       "id": "task-an2-vcr-postentry-reader-edge",
       "label": "Trace original 1.05 replay reader from car-entry loop to first post-entry or frame-index edge",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-entry-envelope",
-        "task-gtr2-vcr-header-map"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-entry-envelope", "task-gtr2-vcr-header-map"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Addressed post-entry read/skip order and first frame/index dispatch, or precise first indirect/unknown edge, aligned to three existing E+0..E+17 maps without asserting count meanings.",
       "budget": "Read-only <=45 min, one contiguous reader caller slice and <=1 direct helper pivot, existing three headers. Stop at first frame/index helper; no runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_entry_envelope_20261230.md",
-        "evidence/an2/gtr2_vcr_header_map_20261229.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_entry_envelope_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_postentry_reader_edge_20261230.md"],
       "result": "Original selector-0 reader consumes zero optional-item byte then three four-byte fields E+1/E+5/E+9; positive first field controls per-record helper 0x526730 at E+13. Selector0 skips prior __new.tmp 0x526b40 block. Record kind/width and live gate return remain unknown. No runtime/code change."
     },
     {
       "id": "task-an2-vcr-entry-envelope",
       "label": "Map one original 1.05 replay car-entry parser against two owned entry strides",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-preentry-reader-edge",
-        "task-gtr2-vcr-header-map"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-preentry-reader-edge", "task-gtr2-vcr-header-map"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Addressed read/skip contract predicting 139+two name lengths and 104-byte tail boundaries for Imola and Monza HOT LAP, or exact first unresolved indirect edge and mismatch. No frame/playback claim.",
       "budget": "Read-only <=60 min, one entry parser and <=2 immediate helper pivots, two existing owned maps. Stop at entry return; no launch, staging, build, implementation, broad sweep, frame scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_entry_envelope_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md",
-        "evidence/an2/gtr2_vcr_header_map_20261229.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_entry_envelope_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_entry_envelope_20261230.md"],
       "result": "Original direct entry reader requests 139+L1+L2 bytes, matching two owned adjacent-entry distances 157/160. The 104-byte post-vehicle tail has bounded 32+64+8 segments but unknown meanings; original routine does not check read counts. No runtime or code change."
     },
     {
       "id": "task-an2-vcr-preentry-reader-edge",
       "label": "Map original selector-0 replay pre-entry read widths and destinations up to first car entry",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-selector0-port-crosswalk",
-        "task-gtr2-vcr-header-map"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-selector0-port-crosswalk", "task-gtr2-vcr-header-map"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Address-backed 15-byte B-to-entry read widths/destinations and first entry offsets 94/96/96 across three owned headers, or the precise first unresolved indirect edge. No frame or playback claim.",
       "budget": "Read-only <=45 min, one contiguous original reader slice and <=1 immediate helper, three existing header maps. Stop at first entry dispatch; no launch, staging, build, implementation, frame scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md",
-        "evidence/an2/gtr2_vcr_header_map_20261229.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_preentry_reader_edge_20261230.md"],
       "result": "Pinned-PE selector-0 1.05 path reads B region in widths 1+1+4+1+4+4 before first entry; three owned files align at offsets 94/96/96. B+7 helper effect and scalar names remain unknown; B+11 signed positive count 3/6/6 controls entry dispatch. No runtime or code change."
     },
     {
       "id": "task-an2-vcr-selector0-port-crosswalk",
       "label": "Crosswalk original selector-0 replay gate and port reader to the first unknown header field",
       "status": "completed",
-      "dependencies": [
-        "task-an2-vcr-live-gate-readback",
-        "task-gtr2-vcr-header-map"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-an2-vcr-live-gate-readback", "task-gtr2-vcr-header-map"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Record addressed selector-0 condition/return contract, source-linked port mismatch, first unknown GTR2 header word and smallest safe next discriminator; or exact unresolved edge. No gate-live-return, first-frame or playback claim.",
       "budget": "Read-only <=45 min, one original PE selector branch plus immediate caller, two existing owned headers and port reader/spec. No runtime, staging, build, implementation, broad scan, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md",
-        "evidence/an2/gtr2_vcr_header_map_20261229.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md"
-      ],
-      "result": "Pinned-PE selector-0 gate compares IRSR and exact versions 1.02\u20131.05; matching live inputs predict but do not prove gate acceptance. Port shares IRSR/1.05 prefix, then rejects the owned B word as its third RF1 string length; GTR2 pre-entry/entry fields remain unmapped. No run or code change."
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_live_gate_readback_20261230.md", "evidence/an2/gtr2_vcr_header_map_20261229.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_selector0_port_crosswalk_20261230.md"],
+      "result": "Pinned-PE selector-0 gate compares IRSR and exact versions 1.02–1.05; matching live inputs predict but do not prove gate acceptance. Port shares IRSR/1.05 prefix, then rejects the owned B word as its third RF1 string length; GTR2 pre-entry/entry fields remain unmapped. No run or code change."
     },
     {
       "id": "task-an2-vcr-live-gate-readback",
@@ -1187,9 +877,7 @@
         "task-original-vcr-debugger-menu-readiness",
         "task-original-vcr-mode1-stream-contract"
       ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "capability_ids": ["cap-replay"],
       "acceptance": "In one selected owned-Imola WineDbg trace, capture same selected source and reader/gate stream, seek verdict and backend position, both four-byte read counts/bytes and reader selector; or preserve the exact first failed edge. Do not infer frame or playback fidelity.",
       "budget": "One original launch <=240 s, PLAY <=105 s, trace <=225 s, >=15 s cleanup reserve, <=20 MiB trace, <=100 MiB bundle, <=5 screenshots, no retry. Require lock, isolated display/prefix, check_limits, scratch review, >=1 GiB free and exact source/fixture pins. No original-install write, reader patch, build, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md and a new hashed private bundle",
@@ -1197,10 +885,7 @@
         "evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md",
         "evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_live_gate_readback_20261230.md",
-        "../open-gtr2-evidence/an2_vcr_live_gate_readback_20261230.GQ0ljz/RUN_SHA256SUMS"
-      ],
+      "evidence": ["evidence/an2/gtr2_vcr_live_gate_readback_20261230.md", "../open-gtr2-evidence/an2_vcr_live_gate_readback_20261230.GQ0ljz/RUN_SHA256SUMS"],
       "result": "One approved 88.46 s owned Imola WineDbg run hit 8/8 points: same selected/source/reader stream, seek boolean 1 at logical 45, two full reads matching decoded IRSR/1.05 and positions 49/53, selector 0. Gate return, first frame and port playback remain unknown. 76-file manifest, exact fixture/metadata/process/window/lock cleanup and separate independent postcheck verified."
     },
     {
@@ -1410,7 +1095,7 @@
         "evidence/am3/fuel_burn_runtime_trace_20261228.md",
         "knowledge/topics/gtr2-binary-reverse.md#am3-fuel-runtime-field-trace"
       ],
-      "result": "Static field-level trace reached a candidate coefficient used by the original fuel-tank update: loader ESI+0x740 \u2192 setup this+0x4328 \u2192 decrement of this+0x431c. Pointer identity from loader to setup input and semantic/temperature provenance of other operands remain unproven; no direct temperature operand appears in the observed sequence."
+      "result": "Static field-level trace reached a candidate coefficient used by the original fuel-tank update: loader ESI+0x740 → setup this+0x4328 → decrement of this+0x431c. Pointer identity from loader to setup input and semantic/temperature provenance of other operands remain unproven; no direct temperature operand appears in the observed sequence."
     },
     {
       "id": "task-fuel-temp-differential",
@@ -1420,7 +1105,7 @@
         "cap-damage"
       ],
       "dependencies": [],
-      "acceptance": "First run one low/high pair on the same writable original-GTR2 Wine copy, Imola/SafetyCar, dry session, 50.000 L session-start readback, and the same phase-5 full-throttle telemetry protocol. Continue to three accepted runs per temperature only if live telemetry confirms at least 5 \u00b0C ambient separation, both effective states remain dry, the same vehicle/track/session and start fuel hold, and each trace contains a 13.7\u201313.8 s full-throttle window; otherwise stop after the pair and record the exact failure. Report each run and group mean/range/sample SD, alongside track temperature. No fuel/physics tuning and no cross-engine parity claim.",
+      "acceptance": "First run one low/high pair on the same writable original-GTR2 Wine copy, Imola/SafetyCar, dry session, 50.000 L session-start readback, and the same phase-5 full-throttle telemetry protocol. Continue to three accepted runs per temperature only if live telemetry confirms at least 5 °C ambient separation, both effective states remain dry, the same vehicle/track/session and start fuel hold, and each trace contains a 13.7–13.8 s full-throttle window; otherwise stop after the pair and record the exact failure. Report each run and group mean/range/sample SD, alongside track temperature. No fuel/physics tuning and no cross-engine parity claim.",
       "evidence_destination": "evidence/am3/fuel_burn_temperature_differential_20261228.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_temperature_20261228/",
       "budget": "At most six original sessions and 60 minutes; first pair is a validation gate. No original-install writes; use only the existing writable test copy. Do not repeat direct-PLR start-time edits or mode-4 temperature/weather probes.",
@@ -1428,7 +1113,7 @@
         "evidence/am3/fuel_burn_temperature_differential_20261228.md",
         "../open-gtr2-evidence/am3_fuel_temperature_20261228/SHA256SUMS"
       ],
-      "result": "Pre-registered first-pair gate failed: live ambient differed by 2.0 \u00b0C (<5 \u00b0C), track temperature moved oppositely, and the dry state remained Dry/Sunny. Stopped after two runs; no accepted fuel-temperature comparison or sensitivity claim."
+      "result": "Pre-registered first-pair gate failed: live ambient differed by 2.0 °C (<5 °C), track temperature moved oppositely, and the dry state remained Dry/Sunny. Stopped after two runs; no accepted fuel-temperature comparison or sensitivity claim."
     },
     {
       "id": "task-fuel-start-time-ui",
@@ -1440,7 +1125,7 @@
       "dependencies": [
         "task-fuel-temp-differential"
       ],
-      "acceptance": "Use the stock SUMMARY_GRANDPRIX APP_SPINBOXSTARTHOUR UI on the writable original-GTR2 copy; preserve screenshot plus session/profile readback for both selections, and confirm same Imola/SafetyCar Race, 50.000 L start fuel, dry monitor state and at least 5 \u00b0C ambient separation in the initial two sessions. This task verifies the UI and an observed discriminator only; it does not establish repeatability or a fuel effect.",
+      "acceptance": "Use the stock SUMMARY_GRANDPRIX APP_SPINBOXSTARTHOUR UI on the writable original-GTR2 copy; preserve screenshot plus session/profile readback for both selections, and confirm same Imola/SafetyCar Race, 50.000 L start fuel, dry monitor state and at least 5 °C ambient separation in the initial two sessions. This task verifies the UI and an observed discriminator only; it does not establish repeatability or a fuel effect.",
       "evidence_destination": "evidence/am3/fuel_burn_start_time_ui_20261228.md",
       "raw_evidence_destination": "../open-gtr2-evidence/am3_fuel_start_time_20261228/",
       "budget": "At most two original sessions and 30 minutes for this first-pair validation; use the existing writable copy, one session at a time, and stop at the gate.",
@@ -1448,7 +1133,7 @@
         "evidence/am3/fuel_burn_start_time_ui_20261228.md",
         "../open-gtr2-evidence/am3_fuel_start_time_20261228/SHA256SUMS"
       ],
-      "result": "Run 452 selected/read back 03:00 and run 453 selected/persisted 15:00; ambient was 16.0/10.4 \u00b0C (5.6 \u00b0C apart), both dry/sunny, same Imola/SafetyCar, 50.000 L start. Later run454 at the same 15:00 read 19.4 \u00b0C, showing 9.0 \u00b0C same-time variance. The UI setting persists, but repeatable temperature control is not established."
+      "result": "Run 452 selected/read back 03:00 and run 453 selected/persisted 15:00; ambient was 16.0/10.4 °C (5.6 °C apart), both dry/sunny, same Imola/SafetyCar, 50.000 L start. Later run454 at the same 15:00 read 19.4 °C, showing 9.0 °C same-time variance. The UI setting persists, but repeatable temperature control is not established."
     },
     {
       "id": "task-fuel-start-time-pair",
@@ -1460,7 +1145,7 @@
       "dependencies": [
         "task-fuel-start-time-ui"
       ],
-      "acceptance": "After the original-runner input diagnostics are in source, use at most one original session at the already selected 15:00 value. Accept only if session readback remains 15:00, same writable copy/Imola/SafetyCar/dry Race/50.000 L start holds, ambient is at least 5 \u00b0C separated from valid run452, and telemetry contains a 13.7\u201313.9 s phase-5/full-throttle interval with fuel delta. Otherwise stop and record exact reason; no repeat series or parity claim.",
+      "acceptance": "After the original-runner input diagnostics are in source, use at most one original session at the already selected 15:00 value. Accept only if session readback remains 15:00, same writable copy/Imola/SafetyCar/dry Race/50.000 L start holds, ambient is at least 5 °C separated from valid run452, and telemetry contains a 13.7–13.9 s phase-5/full-throttle interval with fuel delta. Otherwise stop and record exact reason; no repeat series or parity claim.",
       "baseline_evidence": [
         "evidence/am3/fuel_burn_start_time_ui_20261228.md",
         "evidence/am3/fuel_burn_temperature_differential_20261228.md",
@@ -1473,7 +1158,7 @@
         "evidence/am3/fuel_burn_start_time_ui_20261228.md",
         "../open-gtr2-evidence/am3_fuel_start_time_20261228/SHA256SUMS"
       ],
-      "result": "Run454 at 15:00 completed a 13.830 s phase-5/full-throttle interval (49.920\u219249.466 L) at 19.4 \u00b0C ambient. It is only 3.4 \u00b0C above run452 (16.0 \u00b0C), so the registered 5 \u00b0C first-pair gate failed. Run453 at the same 15:00 setting read 10.4 \u00b0C, so same-time ambient differed by 9.0 \u00b0C. Stop; no accepted temperature-controlled fuel comparison or sensitivity claim."
+      "result": "Run454 at 15:00 completed a 13.830 s phase-5/full-throttle interval (49.920→49.466 L) at 19.4 °C ambient. It is only 3.4 °C above run452 (16.0 °C), so the registered 5 °C first-pair gate failed. Run453 at the same 15:00 setting read 10.4 °C, so same-time ambient differed by 9.0 °C. Stop; no accepted temperature-controlled fuel comparison or sensitivity claim."
     },
     {
       "id": "task-fuel-weather-provenance",
@@ -1512,10 +1197,7 @@
       "label": "Audit first retained SafetyCar shift subset for comparability",
       "status": "completed",
       "dependencies": [],
-      "capability_ids": [
-        "cap-physics",
-        "cap-telemetry"
-      ],
+      "capability_ids": ["cap-physics", "cap-telemetry"],
       "acceptance": "Five-run hashed same-car/input table for original runs 452/454 and port runs 447/448/449: deterministic duplicate-time handling, first 1->0->2 entry/exit time/speed, 80->100 interval, local acceleration and sample-resolution uncertainty; verdict on historical plateau claim and source-backed next code card only if mismatch persists.",
       "budget": "<=60 minutes offline; five retained runs, <=2 targeted source pivots after a measured mismatch. No game launch, build or code edit. Stop at mismatched car/setup/input identity, ambiguous duplicates or inadequate samples; preserve exact missing discriminator.",
       "evidence_destination": "evidence/am_diff/am2_shift_transient_20261229.md",
@@ -1534,13 +1216,8 @@
       "id": "task-am2-shift-matched-subset",
       "label": "Compare retained nominal-profile SafetyCar shift subset offline",
       "status": "completed",
-      "dependencies": [
-        "task-am2-shift-transient"
-      ],
-      "capability_ids": [
-        "cap-physics",
-        "cap-telemetry"
-      ],
+      "dependencies": ["task-am2-shift-transient"],
+      "capability_ids": ["cap-physics", "cap-telemetry"],
       "acceptance": "Six-run hashed same-car/input table for original runs 443/444/445 and successful port runs 447/448/449, verifying effective comparability first, then sample-bounded first 1->0->2 shift, 80->100 interval, within-side spread and a conditional supported/unsupported/unknown mismatch verdict. Only a persistent material difference can justify a separate falsifiable code card.",
       "budget": "<=60 minutes offline; exactly six retained run pairs; <=2 narrow read-only effective-input pivots. Shift-mechanism/source code card only after all three paired sample-bounded intervals separate same-direction by >0.10 s beyond within-side spread with effective inputs verified. Segment raw time resets before deduplication. No game launch, build, conversion or code edit; preserve exact next discriminator.",
       "evidence_destination": "evidence/am_diff/am2_shift_matched_20261229.md",
@@ -1758,7 +1435,7 @@
         "evidence/am3/weather_selector_link_20261229.md"
       ],
       "evidence": [
-        "evidence/ao4/gtr2_weather_override_regression_20261230.md",
+    "evidence/ao4/gtr2_weather_override_regression_20261230.md",
         "evidence/ao4/gtr2_weather_mode_binding_20261229.md",
         "evidence/ao4/original_rainfall_slider_20261229.md",
         "../open-gtr2-evidence/ao4_weather_binding_20261229/SHA256SUMS",
@@ -1804,12 +1481,8 @@
       "id": "task-original-vcr-normal-playback-chain",
       "label": "Trace the original GTR2 normal replay playback stream and first record boundary",
       "status": "completed",
-      "dependencies": [
-        "task-gtr2-vcr-post-block"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-gtr2-vcr-post-block"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "PE-backed selected-file normal-playback stream chain and a reproducible first record/index boundary in at least two owned Vcr files, or an explicit unresolved call/seek/variable-length edge with the smallest next discriminator; no port reader or playback claim.",
       "budget": "Read-only owned PE/files/source, <=75 minutes, <=2 focused call-chain pivots plus <=1 reader continuation, two owned files and a third only for ambiguity. No game launch, reader edit, broad xref/offset sweep, heavy scratch write, full suite, package, VERSION or push. Stop on unproven selected-stream identity, conflicting boundaries, variable length or pivot exhaustion.",
       "evidence_destination": "evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
@@ -1829,12 +1502,8 @@
       "id": "task-original-vcr-selected-stream-gate",
       "label": "Trace selected replay path assignment and reader stream-position gate",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-normal-playback-chain"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-normal-playback-chain"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "PE-addressed selected-file assignment to playback manager path and early reader gate/seek contract predicting first two length reads in two owned replays, or first indirect/ambiguous edge plus a specific resolving observation; no frame/index or reader-support claim.",
       "budget": "<=45 minutes, two targeted owned-PE disassembly/caller pivots and two owned replay files; no game launch, port edit, broad xref or blind scan, large scratch write, full suite, package, VERSION or push. Stop on missing assignment, inconsistent stream identity, unbounded call graph or pivot exhaustion.",
       "evidence_destination": "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
@@ -1854,12 +1523,8 @@
       "id": "task-original-vcr-runtime-route-preflight",
       "label": "Plan one bounded original replay selected-row and stream-cursor observation",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-selected-stream-gate"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-selected-stream-gate"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Source-linked exact original Replay Studio selection/playback route and one-launch read-only cursor/stream observation protocol with hashes and stop guards, or exact missing route or observation prerequisite. Preflight alone does not authorize launch.",
       "budget": "Read-only offline <=30 minutes; inspect retained original route, writable-copy/prefix/renderer, menu failures and WineDbg/trace mechanics. No original/port launch, install edit, code/build, broad PE sweep, heavy scratch write, full suite, package, VERSION or push. Stop if route or cursor readback cannot be bounded.",
       "evidence_destination": "evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md",
@@ -1867,43 +1532,28 @@
         "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md",
         "evidence/an2/gtr2_vcr_normal_playback_chain_20261230.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md"
-      ],
+      "evidence": ["evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md"],
       "result": "No retained original Replay Studio selected-row/Play witness or specified backend logical-cursor readback exists; writable-copy replays differ from owned examples; check_limits quick fails with /tmp 90% used and scratch over its soft limit. This closes the exact-missing-prerequisite branch. Next safely reclaim owned scratch, then separately validate menu-only selection before a parser trace."
     },
     {
       "id": "task-replay-capacity-reclaim",
       "label": "Archive two idle AA2 Wine prefixes to restore scratch headroom for replay route work",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-runtime-route-preflight"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-runtime-route-preflight"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Copy and verify all 3,634 regular files in two exact owned AA2 prefixes by path/SHA-256 before removing only those scratch originals; archived registry remains accessible, check_limits quick passes and scratch is below 32 GiB, or retain originals and report first failed guard.",
       "budget": "<=10 minutes, <=1.5 GiB home write; no game/build/conversion/full suite/push. Stop on active process, ownership/path or home-space mismatch, copy/hash mismatch, concurrent writer or unexpected mount usage.",
       "evidence_destination": "evidence/an2/replay_capacity_reclaim_20261230.md; ../open-gtr2-evidence/aa2_prefix_archive_20261230/SHA256SUMS",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/replay_capacity_reclaim_20261230.md",
-        "../open-gtr2-evidence/aa2_prefix_archive_20261230/destination.SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md"],
+      "evidence": ["evidence/an2/replay_capacity_reclaim_20261230.md", "../open-gtr2-evidence/aa2_prefix_archive_20261230/destination.SHA256SUMS"],
       "result": "Both exact AA2 prefixes were copied and verified: 3,634 file paths/hashes and full trees matched, 16 symlinks and registry files retained. Only the two scratch originals were removed; check_limits quick now passes at 88% /tmp use, 7.5 GiB free and 31.7 GiB project state. No game or parser claim."
     },
     {
       "id": "task-original-vcr-menu-route",
       "label": "Validate original GTR2 Replay Studio list, selected row and Play route",
       "status": "completed",
-      "dependencies": [
-        "task-replay-capacity-reclaim"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-replay-capacity-reclaim"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "One pinned original Wine launch reaches a visibly identified Replay Studio list from main REPLAY, selects one named row visibly and records a page-specific result after PLAY, or preserves first failed guard with screenshots/input hashes; no parser or playback inference.",
       "budget": "One original launch <=180 s, <=100 MiB external evidence, <=5 accepted screenshots; no automatic retry, debugger, original-install write, port edit/build, full suite, package, VERSION or push. Preflight renderer, runtime lock, check_limits, >=1 GiB free, exact writable-input snapshot/restore. Stop on wrong page/row, ambiguous crop, unintended mutation or cleanup failure.",
       "evidence_destination": "evidence/an2/gtr2_vcr_original_menu_route_20261230.md; external hashed private bundle",
@@ -1911,304 +1561,176 @@
         "evidence/an2/gtr2_vcr_runtime_route_preflight_20261230.md",
         "evidence/an2/replay_capacity_reclaim_20261230.md"
       ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_original_menu_route_20261230.md",
-        "../open-gtr2-evidence/an2_vcr_original_menu_route_20261230/RUN_SHA256SUMS"
-      ],
+      "evidence": ["evidence/an2/gtr2_vcr_original_menu_route_20261230.md", "../open-gtr2-evidence/an2_vcr_original_menu_route_20261230/RUN_SHA256SUMS"],
       "result": "One original Wine launch reached the verified Replay Studio page with nine named rows. Estimated title/fidelity OCR crops missed visible markers and stopped before selection/PLAY. Two screenshots, 12 restored hashes and exact cleanup verified; no parser verdict."
     },
     {
       "id": "task-original-vcr-named-row-play",
       "label": "Select a named original Replay Studio row and capture one Play transition",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-menu-route"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-menu-route"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "One pinned original Wine launch verifies Replay page with calibrated marker, visibly selects named Imola row and records page-specific result after one PLAY, or preserves first failed guard with screenshots/input hashes; no parser inference.",
       "budget": "One original launch <=180 s, <=100 MiB external evidence, <=5 root screenshots; no retry/debugger/original-install write/port edit/build/full suite/package/VERSION/push. Preflight lock, renderer, check_limits, >=1 GiB free and pin/snapshot/restore; stop on ambiguous row/highlight/page or cleanup failure.",
       "evidence_destination": "evidence/an2/gtr2_vcr_named_row_play_20261230.md; external hashed private bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_original_menu_route_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_named_row_play_20261230.md",
-        "../open-gtr2-evidence/an2_vcr_original_menu_row_play_20261230/RUN_SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_original_menu_route_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_named_row_play_20261230.md", "../open-gtr2-evidence/an2_vcr_original_menu_row_play_20261230/RUN_SHA256SUMS"],
       "result": "Calibrated original Replay Studio run selected Imola: independent image shows yellow row and white enabled PLAY. Metric parser rejected ImageMagick decimal AE output before reviewer checkpoint or PLAY. Three images, exact input restoration and cleanup verified; no playback/parser verdict."
     },
     {
       "id": "task-original-vcr-play-transition",
       "label": "Capture one independently guarded original Replay Studio Play transition",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-named-row-play"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-named-row-play"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "One original launch confirms fresh yellow Imola selection and enabled PLAY with screenshot-bound independent review, then captures a page-specific outcome after one PLAY click, or preserves first failed guard and cleanup; no parser inference.",
       "budget": "One launch <=180 s, <=100 MiB external evidence, <=5 screenshots and <=60 s reviewer checkpoint; no automatic retry, debugger, original-install write, port edit/build/full suite/package/VERSION/push. Preflight lock, renderer, check_limits, >=1 GiB free, exact pins/snapshots; stop on ambiguous state, timeout, mutation or cleanup failure.",
       "evidence_destination": "evidence/an2/gtr2_vcr_play_transition_20261230.md; external hashed private bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_named_row_play_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_play_transition_20261230.md",
-        "../open-gtr2-evidence/an2_vcr_play_transition_20261230/RUN_SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_named_row_play_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_play_transition_20261230.md", "../open-gtr2-evidence/an2_vcr_play_transition_20261230/RUN_SHA256SUMS"],
       "result": "After independent screenshot-bound approval, one original PLAY click reached a cockpit/track replay view with transport controls and TIME 0.000 / 866.488. Controller rc 1 was a FULL SCREEN OCR false negative; both images stayed at time zero. Exact restoration/cleanup verified; no owned-file parser or frame claim."
     },
     {
       "id": "task-original-vcr-cursor-preflight",
       "label": "Bound an owned replay stream path and logical cursor observation",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-play-transition"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-play-transition"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Source-linked, independently reviewable one-launch debugger protocol identifies selected owned replay path and logical cursor before/after the 0x00527000 gate, or records exact unresolved readback edge; no launch in preflight.",
       "budget": "<=45 minutes read-only local review and <=3 targeted pivots; no original/port launch, owned-file staging, build, broad disassembly, full suite, package, VERSION or push. Stop if logical cursor cannot be read without guessing.",
       "evidence_destination": "evidence/an2/gtr2_vcr_cursor_preflight_20261230.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_play_transition_20261230.md",
-        "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_cursor_preflight_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_play_transition_20261230.md", "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_cursor_preflight_20261230.md"],
       "result": "Read-only WineDbg/PE review identified path/stream/mode observation points and exact owned-file staging constraints. The +0x2c call reconciles desired position but is not an independent logical tell; no launch/staging occurred. Cursor protocol remains unresolved."
     },
     {
       "id": "task-original-vcr-tell-slot",
       "label": "Check one replay stream vtable slot for nonmutating logical-position readback",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-cursor-preflight"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-cursor-preflight"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "Pinned-PE-backed +0x28 slot contract establishes nonmutating effective logical/decompressed position and failure semantics sufficient for a one-run cursor trace, or records exact unresolved/rejected edge.",
       "budget": "<=25 minutes, one vtable slot and <=1 immediate backend pivot; read-only PE/source, no game/debugger launch, staging, code edit, broad sweep, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/an2/gtr2_vcr_tell_slot_20261230.md; knowledge/topics/gtr2-binary-reverse.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_cursor_preflight_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_tell_slot_20261230.md",
-        "knowledge/topics/gtr2-binary-reverse.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_cursor_preflight_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_tell_slot_20261230.md", "knowledge/topics/gtr2-binary-reverse.md"],
       "result": "Pinned PE shows +0x28 takes a string and returns a success boolean, not a byte position. One immediate backend pivot confirms string handling; no launch/staging. Reject this slot as tell."
     },
     {
       "id": "task-original-vcr-owned-path-mode",
       "label": "Trace one owned Imola replay source/destination path and stream mode",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-tell-slot"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-tell-slot"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "One hash-pinned owned Imola selection links UI row to opened source, copied destination and reader stream mode, or preserves exact first failed edge; no logical-cursor or frame claim.",
       "budget": "One original WineDbg launch <=240 s, <=20 MiB trace, <=100 MiB total evidence, <=5 screenshots; no retry, code edit, original-install write, broad debugger sweep, full suite, package, VERSION or push. Lock/renderer/check_limits/>=1 GiB free and exact staged-fixture restore required.",
       "evidence_destination": "evidence/an2/gtr2_vcr_owned_path_mode_20261230.md; external hashed private bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_cursor_preflight_20261230.md",
-        "evidence/an2/gtr2_vcr_tell_slot_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_owned_path_mode_20261230.md",
-        "../open-gtr2-evidence/an2_vcr_owned_path_mode_20261230/RUN_SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_cursor_preflight_20261230.md", "evidence/an2/gtr2_vcr_tell_slot_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_owned_path_mode_20261230.md", "../open-gtr2-evidence/an2_vcr_owned_path_mode_20261230/RUN_SHA256SUMS"],
       "result": "Pinned preflight/staging passed, then redundant pexpect preexec_fn=os.setsid raised EPERM before WineDbg/game launch. Fixture, metadata and nine input hashes restored; no path/mode observation. Used bundle cannot relaunch."
     },
     {
       "id": "task-original-vcr-proxy-launch-correction",
       "label": "Correct redundant PTY setsid and rerun one guarded owned replay path/mode trace",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-owned-path-mode"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-owned-path-mode"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "A fresh one-launch bundle without redundant preexec captures owned selected/source/destination path and reader mode, or preserves first new failed guard with exact fixture restoration and cleanup; no cursor claim.",
       "budget": "One launch <=240 s, <=20 MiB trace, <=100 MiB bundle, <=5 screenshots; no automatic retry, code edit, original-install write, broad sweep, full suite, package, VERSION or push. Lock/renderer/check_limits/>=1 GiB free and exact staged-fixture restore required.",
       "evidence_destination": "evidence/an2/gtr2_vcr_proxy_launch_correction_20261230.md; new hashed external bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_owned_path_mode_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_proxy_launch_correction_20261230.md",
-        "../open-gtr2-evidence/an2_vcr_proxy_launch_correction_20261230/RUN_SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_owned_path_mode_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_proxy_launch_correction_20261230.md", "../open-gtr2-evidence/an2_vcr_proxy_launch_correction_20261230/RUN_SHA256SUMS"],
       "result": "WineDbg proxy and PE relocation worked after removing redundant setsid. Two allowed captures at 13/19 s were startup splashes; first menu guard stopped before replay or breakpoint hits. Staged fixture and nine hashes restored; no path/mode result."
     },
     {
       "id": "task-original-vcr-debugger-menu-readiness",
       "label": "Recalibrate debugger menu readiness before one owned replay path/mode trace",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-proxy-launch-correction"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-proxy-launch-correction"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "A fresh one-launch controller calibrates menu OCR on three retained positive and two splash negative images, reserves two screenshots for ~45/75 s, and captures owned selected/source/destination path and reader mode if the time reserve holds; otherwise preserves first guard and restoration. No cursor/frame claim.",
       "budget": "One WineDbg launch <=240 s, <=20 MiB trace, <=100 MiB bundle, <=5 screenshots; no automatic retry, original-install write, code edit, broad sweep, full suite, package, VERSION or push. Lock/renderer/check_limits/>=1 GiB free, exact PID/window absence before fixture restore, and cleanup time reserve required.",
       "evidence_destination": "evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md; new private hashed bundle",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_proxy_launch_correction_20261230.md",
-        "evidence/an2/gtr2_vcr_play_transition_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md",
-        "../open-gtr2-evidence/an2_vcr_debugger_menu_readiness_20261230.uo363W/RUN_SHA256SUMS",
-        "../open-gtr2-evidence/an2_vcr_debugger_menu_readiness_20261230.uo363W/postrun/POSTRUN_SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_proxy_launch_correction_20261230.md", "evidence/an2/gtr2_vcr_play_transition_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md", "../open-gtr2-evidence/an2_vcr_debugger_menu_readiness_20261230.uo363W/RUN_SHA256SUMS", "../open-gtr2-evidence/an2_vcr_debugger_menu_readiness_20261230.uo363W/postrun/POSTRUN_SHA256SUMS"],
       "result": "Offline OCR accepted 3/3 menu positives and rejected 2/2 splash negatives. One 78.90 s owned Imola run linked selected path, source, __vcr.tmp destination and identical reader/gate stream mode 1; stored desired 45 is not effective cursor. Postrun temp near-match has no pre-run hash. Exact fixture/metadata and process/window/lock cleanup verified; no gate verdict, first frame or playback claim."
     },
     {
       "id": "task-original-vcr-mode1-stream-contract",
       "label": "Resolve selected replay mode-1 stream seek/read contract",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-debugger-menu-readiness"
-      ],
-      "capability_ids": [
-        "cap-replay"
-      ],
+      "dependencies": ["task-original-vcr-debugger-menu-readiness"],
+      "capability_ids": ["cap-replay"],
       "acceptance": "PE-addressed mode-1 seek/read position contract predicts first IRSR/version reads in owned Imola and Monza, or exact first unresolved indirect edge and smallest discriminator; no gate verdict/frame/playback claim.",
       "budget": "Read-only <=45 min, <=2 backend pivots and two owned headers. No game/debugger launch, fixture staging, engine edit, broad xref/offset sweep, full suite, package, VERSION or push. Stop on ambiguity, conflict or pivot exhaustion.",
       "evidence_destination": "evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md; knowledge/topics/gtr2-binary-reverse.md; knowledge/topics/gtr2-replay.md",
-      "baseline_evidence": [
-        "evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md",
-        "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md"
-      ],
-      "evidence": [
-        "evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/an2/gtr2_vcr_debugger_menu_readiness_20261230.md", "evidence/an2/gtr2_vcr_selected_stream_gate_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_vcr_mode1_stream_contract_20261230.md"],
       "result": "Static two-backend-pivot trace shows mode-1 +0x2c requests absolute backend seek to desired 45 and checks returned position; +0x1c reads from the same backend. Owned Imola and Monza decoded headers align IRSR/version at 45/49 conditionally. Live seek/read returns, bytes, gate verdict and playback remain unknown; pivot limit reached."
     },
     {
       "id": "task-ao4-cancel-reentry-readback",
       "label": "Verify unsaved Rainfall preview cancellation with calibrated interior value",
       "status": "completed",
-      "dependencies": [
-        "task-original-vcr-mode1-stream-contract"
-      ],
-      "capability_ids": [
-        "cap-weather"
-      ],
+      "dependencies": ["task-original-vcr-mode1-stream-contract"],
+      "capability_ids": ["cap-weather"],
       "acceptance": "Offline Rainfall-only discriminator separates saved NONE and 40% preview, then one held-page port run records ordered Summary -> Options -> Main Menu -> Summary with restored NONE and byte-identical PLR; or exact first failed guard. No physics/original parity claim.",
       "budget": "One offline guard matrix plus one <=120 s port launch, <=100 MiB private evidence, <=4 accepted screenshots. Lock/display/renderer/check_limits/scratch review and >=256 MiB free; no original launch, build, engine edit, full suite, package, VERSION or push. Stop at ambiguous crop, wrong page, changed PLR, unintended session or cleanup failure; no retry.",
       "evidence_destination": "evidence/ao4/rainfall_cancel_reentry_readback_20261230.md; new hashed external bundle",
-      "baseline_evidence": [
-        "evidence/ao4/rainfall_cancel_reentry_20261230.md",
-        "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"
-      ],
-      "evidence": [
-        "evidence/ao4/rainfall_cancel_reentry_readback_20261230.md",
-        "../open-gtr2-evidence/ao4_rainfall_cancel_readback_20261230.d7OaZI/SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/ao4/rainfall_cancel_reentry_20261230.md", "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"],
+      "evidence": ["evidence/ao4/rainfall_cancel_reentry_readback_20261230.md", "../open-gtr2-evidence/ao4_rainfall_cancel_readback_20261230.d7OaZI/SHA256SUMS"],
       "result": "Offline Rainfall guard passed; one 21.27 s port run saw 50% unsaved preview and ordered Summary/Options/Main Menu/Summary logs with unchanged PLR and no session. Immediate reentry screenshot still showed Main Menu, so restored NONE was not observed; one-run card exhausted."
     },
     {
       "id": "task-ao4-cancel-reentry-rendered",
       "label": "Read Rainfall after rendered Race Weekend summary reentry",
       "status": "completed",
-      "dependencies": [
-        "task-ao4-cancel-reentry-readback"
-      ],
-      "capability_ids": [
-        "cap-weather"
-      ],
+      "dependencies": ["task-ao4-cancel-reentry-readback"],
+      "capability_ids": ["cap-weather"],
       "acceptance": "Offline Main Menu rejection and Summary acceptance, then one port run shows interior unsaved Rainfall preview, ordered exit/reentry, rendered Summary with restored NONE, byte-identical PLR and no session; or first failed guard. No physics/original parity claim.",
       "budget": "One <=120 s port launch, <=100 MiB private evidence, <=4 root screenshots; only one extra delayed reentry capture if first is stale. Lock/display/renderer/check_limits/scratch review and >=256 MiB free. No original launch, build, engine edit, full suite, package, VERSION or push; stop at ambiguity, wrong page/PLR/session, two stale images or cleanup failure; no retry.",
       "evidence_destination": "evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md; new hashed external bundle",
-      "baseline_evidence": [
-        "evidence/ao4/rainfall_cancel_reentry_readback_20261230.md"
-      ],
-      "evidence": [
-        "evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md",
-        "../open-gtr2-evidence/ao4_rainfall_cancel_rendered_20261230.oWsagp/SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/ao4/rainfall_cancel_reentry_readback_20261230.md"],
+      "evidence": ["evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md", "../open-gtr2-evidence/ao4_rainfall_cancel_rendered_20261230.oWsagp/SHA256SUMS"],
       "result": "One 20.92 s port run showed saved NONE, unsaved 40% preview, ordered Summary/Options/Main Menu/Summary, then rendered Summary with restored NONE. All five PLR checkpoints byte-identical; no session/weather/load. Three images, 28-file manifest and process/display/lock cleanup verified. Port UI cancellation only; no original or physics parity."
     },
     {
       "id": "task-ao4-rf1-cd-zero-ai-race",
       "label": "Check current-build RF1 C/D weather selectors at zero-AI Race start",
       "status": "completed",
-      "dependencies": [
-        "task-ao4-cancel-reentry-rendered",
-        "task-rf1-c-current-selector"
-      ],
-      "capability_ids": [
-        "cap-weather"
-      ],
+      "dependencies": ["task-ao4-cancel-reentry-rendered", "task-rf1-c-current-selector"],
+      "capability_ids": ["cap-weather"],
       "acceptance": "On one pinned current executable, serial zero-AI RF1 C(weather=4, Variable on) and D(weather=6, Variable off) each log Variable option, session-7 mode 6, Race begins(type 7, 0 AI) and no generated weather file; or first exact failed case/marker. No nine-AI, physics or original parity claim.",
       "budget": "At most two serial RF1 launches <=120 s each, <=220 MiB new evidence, >=512 MiB scratch free; lock, isolated display/prefix, actual renderer, check_limits and cleanup. Stop on C failure, changed pins, unexpected file or missing Race marker; no retry, original launch, engine edit, broad suite, package, VERSION or push.",
       "evidence_destination": "evidence/ao4/rf1_cd_zero_ai_race_20261230.md; new hashed external bundle",
-      "baseline_evidence": [
-        "evidence/ao4/rf1_weather_regression_20261229.md",
-        "evidence/ao4/rf1_c_current_selector_20261229.md"
-      ],
-      "evidence": [
-        "evidence/ao4/rf1_cd_zero_ai_race_20261230.md",
-        "../open-gtr2-evidence/ao4_rf1_cd_zero_ai_race_20261230.zHmAs3/RUN_SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/ao4/rf1_weather_regression_20261229.md", "evidence/ao4/rf1_c_current_selector_20261229.md"],
+      "evidence": ["evidence/ao4/rf1_cd_zero_ai_race_20261230.md", "../open-gtr2-evidence/ao4_rf1_cd_zero_ai_race_20261230.zHmAs3/RUN_SHA256SUMS"],
       "result": "One pinned current-build RF1 zero-AI C/D pair reached session-7 mode 6 and Race begins(type 7,0 AI) with expected Variable options and no weather file; C 28.61 s, D 20.45 s. Manifest 27/27 and exact cleanup verified. No nine-AI timing, B live file-block readback, rain physics or original parity claim."
     },
     {
       "id": "task-ao4-stock-rainfall-none-commit",
       "label": "Verify stock GTR2 Rainfall NONE save and fixed-dry session",
       "status": "completed",
-      "dependencies": [
-        "task-ao4-cancel-reentry-rendered",
-        "task-ao4-rf1-cd-zero-ai-race"
-      ],
-      "capability_ids": [
-        "cap-weather"
-      ],
+      "dependencies": ["task-ao4-cancel-reentry-rendered", "task-ao4-rf1-cd-zero-ai-race"],
+      "capability_ids": ["cap-weather"],
       "acceptance": "One pinned held GTR2 Grand Prix port run from saved 50% shows settled NONE with PLR unchanged before Continue, then FRACE1/QUICK unchanged after Continue and a fixed-dry mode-0 session with no generated weather file; or exact first failed guard. Rain Amount is reported as observed, not assumed.",
       "budget": "One <=120 s port launch, <=100 MiB private evidence, <=4 screenshots. Lock, isolated display, actual renderer, check_limits/scratch review and >=256 MiB free. No original launch, build, engine edit, full suite, package, VERSION or push; stop at mismatched pins/seed, ambiguous label, premature PLR write, wrong save/session or cleanup; no retry.",
       "evidence_destination": "evidence/ao4/stock_rainfall_none_commit_20261230.md; new hashed external bundle",
-      "baseline_evidence": [
-        "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md",
-        "evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md"
-      ],
-      "evidence": [
-        "evidence/ao4/stock_rainfall_none_commit_20261230.md",
-        "../open-gtr2-evidence/ao4_port_rainfall_none_20261230.RUqQKr/SHA256SUMS"
-      ],
+      "baseline_evidence": ["evidence/ao4/gtr2_stock_rainfall_binding_20261229.md", "evidence/ao4/rainfall_cancel_reentry_rendered_20261230.md"],
+      "evidence": ["evidence/ao4/stock_rainfall_none_commit_20261230.md", "../open-gtr2-evidence/ao4_port_rainfall_none_20261230.RUqQKr/SHA256SUMS"],
       "result": "One command stopped before Wine/game at an xwininfo prose-format assumption in the new cleanup guard. Lock/display cleared; 9-file external manifest verified. No target-0 UI/save/session verdict; one-command card exhausted."
     },
     {
       "id": "task-ao4-none-display-guard-correction",
       "label": "Correct display cleanup guard before one stock Rainfall NONE attempt",
       "status": "completed",
-      "dependencies": [
-        "task-ao4-stock-rainfall-none-commit"
-      ],
-      "capability_ids": [
-        "cap-weather"
-      ],
+      "dependencies": ["task-ao4-stock-rainfall-none-commit"],
+      "capability_ids": ["cap-weather"],
       "acceptance": "Offline owned Xvfb proves stable baseline and child-window detection, then one pinned port run shows saved 50%, two settled NONE previews with unchanged PLR, FRACE1/QUICK unchanged after Continue, fixed-dry mode-0 session, no weather file and exact window/process cleanup; or first failed guard.",
       "budget": "One offline Xvfb-only display probe plus one <=120 s game launch, <=100 MiB private evidence, <=4 screenshots; lock/display/renderer/check_limits/scratch review and >=256 MiB free. No original launch, build, engine edit, broad suite, package, VERSION or push. Stop at unstable tree, mismatched pins/resources, ambiguous slider/PLR/session or cleanup; no retry.",
       "evidence_destination": "evidence/ao4/stock_rainfall_none_guard_correction_20261230.md; new hashed external bundle",
-      "baseline_evidence": [
-        "evidence/ao4/stock_rainfall_none_commit_20261230.md",
-        "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"
-      ],
-      "evidence": [
-        "evidence/ao4/stock_rainfall_none_guard_correction_20261230.md"
-      ],
+      "baseline_evidence": ["evidence/ao4/stock_rainfall_none_commit_20261230.md", "evidence/ao4/gtr2_stock_rainfall_binding_20261229.md"],
+      "evidence": ["evidence/ao4/stock_rainfall_none_guard_correction_20261230.md"],
       "result": "One corrected port run showed saved 50% then two settled NONE previews with unchanged PLR until Continue; FRACE Weather 2->1, Rain Amount 0.50000->0.30000, QUICK unchanged, reached NVIDIA Race Weather mode 0 with four AI and no generated weather file. Byte-exact X tree cleanup guard failed on one unnamed 10x10 child of unknown owner, though exact launched processes/owned Xvfb/lock cleared. Scoped functional evidence accepted; card exhausted, no retry."
     },
     {
@@ -2216,9 +1738,7 @@
       "label": "Check RF1 Variable-on weather override selector on current executable",
       "status": "completed",
       "dependencies": [],
-      "capability_ids": [
-        "cap-weather"
-      ],
+      "capability_ids": ["cap-weather"],
       "acceptance": "One pinned current-executable RF1 C run logs Variable Weather=1 and first session-1 effective Weather mode 6 with no generated mode-4 weather file, or preserves the exact first failed branch and cleanup evidence. Early selector only, no Race or physics parity claim.",
       "budget": "One private RF1 launch <=60 s, <100 MiB external evidence, check_limits and 256 MiB scratch free guard. Stop at exe/input mismatch, lock/display/resource failure, missing marker, unexpected generated file or cleanup failure. No build, code edit, original game, full suite, package, VERSION or push.",
       "evidence_destination": "evidence/ao4/rf1_c_current_selector_20261229.md",
@@ -2259,12 +1779,8 @@
       "id": "task-gtr2-rain-amount-consumer",
       "label": "Trace original selector-2 condition node toward physical weather output",
       "status": "completed",
-      "dependencies": [
-        "task-gtr2-rain-amount-runtime-trace"
-      ],
-      "capability_ids": [
-        "cap-weather"
-      ],
+      "dependencies": ["task-gtr2-rain-amount-runtime-trace"],
+      "capability_ids": ["cap-weather"],
       "acceptance": "Identify a concrete original field-to-physical-output chain and minimal GTR2-only change with a falsifiable test, or first unresolved indirect edge and exact runtime readback for a controlled 0.2/0.8 original pair.",
       "budget": "Read-only owned PE/source/local specs, <=45 minutes and <=3 bounded caller/data pivots from node+8/converter 0x5a0e20. No game launch, port edit, broad xref sweep, heavy scratch write, full suite, package or push. Stop on conflicting object identity or exhausted pivots.",
       "evidence_destination": "evidence/ao4/rain_amount_consumer_trace_20261229.md; knowledge/topics/gtr2-binary-reverse.md",
@@ -2283,12 +1799,8 @@
       "id": "task-gtr2-rain-numeric-readback-audit",
       "label": "Find a numeric original GTR2 rain or track-wetness readback before an amount pair",
       "status": "completed",
-      "dependencies": [
-        "task-gtr2-rain-amount-consumer"
-      ],
-      "capability_ids": [
-        "cap-weather"
-      ],
+      "dependencies": ["task-gtr2-rain-amount-consumer"],
+      "capability_ids": ["cap-weather"],
       "acceptance": "Exact original downstream numeric field, producer and unit with a controlled 0.2/0.8 protocol, or bounded negative coverage and the first missing observation; do not count setup curve or categorical monitor as physical readback.",
       "budget": "<=30 minutes read-only audit of existing shared-map/log/telemetry definitions and retained B2/AO4 artifacts. No game launch, PE sweep, port edit, heavy scratch write, full suite, package or push.",
       "evidence_destination": "evidence/ao4/rain_numeric_readback_audit_20261229.md",
@@ -2297,9 +1809,7 @@
         "evidence/am_brake/b2_weather_method_20261224.md",
         "evidence/ao4/original_wetness_watch_final_20261229.md"
       ],
-      "evidence": [
-        "evidence/ao4/rain_numeric_readback_audit_20261229.md"
-      ],
+      "evidence": ["evidence/ao4/rain_numeric_readback_audit_20261229.md"],
       "result": "Negative bounded audit: shipped shared map has no rain/Conditions/wetness scalar; all four surf_* columns were zero over all rows in retained wet 419/421 and dry 420/422. Curve breakpoint is internal, Wet label categorical, and stop-time/temperature confounded. A numeric downstream producer or controlled physical response is the missing observation; no new original pair or port physics patch is justified yet."
     },
     {
@@ -2307,9 +1817,7 @@
       "label": "Verify port player pit HUD states through service, leaving and exit",
       "status": "completed",
       "dependencies": [],
-      "capability_ids": [
-        "cap-hud"
-      ],
+      "capability_ids": ["cap-hud"],
       "acceptance": "Join actual player pittest state logs to port screenshots for HUD states 2/3/4 and verify state-4 exit to none, or document exact missing route; retain prior state-1 PITBOARD evidence and original-parity caveat.",
       "budget": "Offline route/input preflight first; then at most one private port run <=240 s with <=6 screenshots (~30 MiB), runtime lock, renderer and scratch guards. No original launch, speculative HUD edit, broad suite, package, VERSION or push; stop on missing T19 input, resource/lock failure, missed state 4 or ambiguous timing.",
       "evidence_destination": "evidence/ao5/pit_hud_lifecycle_20261229.md; small external SHA-256 raw bundle",
@@ -2317,9 +1825,7 @@
         "evidence/journey/t19_preregister.md",
         "evidence/an2/hud_verify_ao5_20261223.md"
       ],
-      "evidence": [
-        "evidence/ao5/pit_hud_lifecycle_20261229.md"
-      ],
+      "evidence": ["evidence/ao5/pit_hud_lifecycle_20261229.md"],
       "result": "Stopped before launch under the exact-input gate: retained T5 autotest.txt omits documented forcepit, T19 cites cmd=Toggle AI Control@27 while T15 says it was dropped and current source has its own handover. Existing state1/2 captures stand; no state3/4 image or HUD verdict. A separately specified fresh route follows."
     },
     {
@@ -2327,30 +1833,24 @@
       "label": "Capture port player pit HUD service, leaving and exit on a new source-specified route",
       "status": "completed",
       "dependencies": [],
-      "capability_ids": [
-        "cap-hud"
-      ],
+      "capability_ids": ["cap-hud"],
       "acceptance": "Private preregistered Imola/Porsche journey+forcepit input, then state/log-matched images for player service, leaving and none with overlay disposition, or exact first missing route/clock prerequisite. Retained state1 evidence may be reused; no original parity claim.",
-      "budget": "Pre-register exact input/exe/HUD/shot-clock and matching rule; at most one private port run <=240 s with <=22 shotat captures across race clock 40\u201382 s (~115 MiB TGA), runtime lock/renderer/scratch guards. No original run, speculative HUD correction, broad suite, package, VERSION or push. Stop on missed state4 or ambiguity.",
+      "budget": "Pre-register exact input/exe/HUD/shot-clock and matching rule; at most one private port run <=240 s with <=22 shotat captures across race clock 40–82 s (~115 MiB TGA), runtime lock/renderer/scratch guards. No original run, speculative HUD correction, broad suite, package, VERSION or push. Stop on missed state4 or ambiguity.",
       "evidence_destination": "evidence/ao5/pit_hud_fresh_route_20261229.md; external SHA-256 raw bundle",
       "baseline_evidence": [
         "evidence/ao5/pit_hud_lifecycle_20261229.md",
         "evidence/journey/t19_preregister.md",
         "evidence/an2/hud_verify_ao5_20261223.md"
       ],
-      "evidence": [
-        "evidence/ao5/pit_hud_fresh_route_20261229.md"
-      ],
-      "result": "Preflight stopped before launch: GREEN_DELAY=30 and sesmins=0.5 give non-Race session clocks up to 60, while shotat keeps a static cross-session index. The proposed 40\u201382 schedule can fire before Race; no HUD state capture. A different log-triggered mechanism follows."
+      "evidence": ["evidence/ao5/pit_hud_fresh_route_20261229.md"],
+      "result": "Preflight stopped before launch: GREEN_DELAY=30 and sesmins=0.5 give non-Race session clocks up to 60, while shotat keeps a static cross-session index. The proposed 40–82 schedule can fire before Race; no HUD state capture. A different log-triggered mechanism follows."
     },
     {
       "id": "task-ao5-pit-hud-log-capture",
       "label": "Capture port pit HUD on actual player state-log transitions",
       "status": "completed",
       "dependencies": [],
-      "capability_ids": [
-        "cap-hud"
-      ],
+      "capability_ids": ["cap-hud"],
       "acceptance": "Private port log-triggered service/leaving/none screenshots with exact trigger/capture times and hashes, resolving PITMENU visibility and exit, or first failed trigger. Retain prior state1/2 evidence and no original parity claim.",
       "budget": "Offline watcher replay/preflight first; one private <=240s port launch, <=7 PNGs, <200MiB planned, runtime lock/renderer/scratch guards. No original game, speculative HUD edit, broad suite, package, VERSION or push; stop on missed state, excess capture latency or no Race.",
       "evidence_destination": "evidence/ao5/pit_hud_log_capture_20261229.md; external SHA-256 raw bundle",
@@ -2371,9 +1871,7 @@
       "label": "Capture player pit HUD states on a direct test-only Race route",
       "status": "completed",
       "dependencies": [],
-      "capability_ids": [
-        "cap-hud"
-      ],
+      "capability_ids": ["cap-hud"],
       "acceptance": "Direct private Race reaches player pittest service, leaving and none with actual log-aligned screenshots for each, or first missing route/phase/trigger; preserve no-original-parity caveat.",
       "budget": "Pre-register direct track race drive pittest input, stage/source path, profile/build/renderer/scratch and reuse reviewed log watcher. At most one private <=240s port run, <=7 PNGs, <200MiB capture plan, runtime lock. Stop on missed state/cap. No original game, speculative HUD edit, broad suite, package, VERSION or push; no further route variant this turn if it fails.",
       "evidence_destination": "evidence/ao5/pit_hud_direct_race_20261229.md; external SHA-256 raw bundle",
@@ -2392,12 +1890,8 @@
       "id": "task-ao5-pit-hud-exit-route",
       "label": "Resolve player pit HUD exit capture without bypassing XPITOUT",
       "status": "completed",
-      "dependencies": [
-        "task-ao5-pit-hud-direct-race"
-      ],
-      "capability_ids": [
-        "cap-hud"
-      ],
+      "dependencies": ["task-ao5-pit-hud-direct-race"],
+      "capability_ids": ["cap-hud"],
       "acceptance": "One source-backed minimal test-only control route that reaches XPITOUT after service, then bounded port none-after-leaving log plus overlay-exit image; or first unresolved control/exit edge documented without a new run.",
       "budget": "<=3 source pivots first. At most one <=240s port runtime only under a separately reviewed plan and fresh lock/renderer/scratch guards; no original run, speculative production HUD edit, broad suite, package, VERSION or push. This turn's direct-Race one-run budget is exhausted.",
       "evidence_destination": "evidence/ao5/pit_hud_exit_route.md",
@@ -2405,21 +1899,15 @@
         "evidence/ao5/pit_hud_direct_race_20261229.md",
         "evidence/journey/t19_preregister.md"
       ],
-      "evidence": [
-        "evidence/ao5/pit_hud_exit_route.md"
-      ],
+      "evidence": ["evidence/ao5/pit_hud_exit_route.md"],
       "result": "Source boundary: pittest holds brake during the leaving interval, while pit_object_out clears LEAVING only at XPITOUT. Held brake is a plausible, uninstrumented cause of no exit. Existing AI-to-player handover is before placement; no exact post-service motion route is proven. This meets the first-unresolved-control-edge branch; no new run or HUD edit."
     },
     {
       "id": "task-ao5-pit-hud-exit-control",
       "label": "Add an opt-in test-only post-service pit exit route and verify HUD dismissal",
       "status": "completed",
-      "dependencies": [
-        "task-ao5-pit-hud-exit-route"
-      ],
-      "capability_ids": [
-        "cap-hud"
-      ],
+      "dependencies": ["task-ao5-pit-hud-exit-route"],
+      "capability_ids": ["cap-hud"],
       "acceptance": "Opt-in post-service AI motion produces a logged TRIGGER_PITOUT with prior in_pits=1, then service->leaving->none, retained fuel/tyre service and state-matched image showing PITMENU absent at none; a branch-loss forced NONE alone fails. Or record the exact unsafe/unresolved control edge before code/run. No original visual parity claim.",
       "budget": "Consumed one focused build and two distinct <=240s private Wine runs. First proved XPITOUT but none import timed out; second used an offline-tested FFmpeg one-frame watcher with identical exe/input/profile and captured complete state images. Fresh guards and scratch soft-limit review passed each time. No production HUD edit, broad suite, original run, package, VERSION or push.",
       "evidence_destination": "evidence/ao5/pit_hud_exit_control.md",
@@ -2542,7 +2030,7 @@
       "capability_ids": [
         "cap-replay"
       ],
-      "acceptance": "At E+261 and a \u00b116-byte neighborhood, identify a sustained frame/index sequence in Imola and Monza HOT LAP with count/file-end consistency, or record a negative window and the next unresolved original read/seek after 0x00526b40.",
+      "acceptance": "At E+261 and a ±16-byte neighborhood, identify a sustained frame/index sequence in Imola and Monza HOT LAP with count/file-end consistency, or record a negative window and the next unresolved original read/seek after 0x00526b40.",
       "budget": "45 minutes read-only, two files, one original-function continuation; no game launch, code edit, broad search or proprietary output copy. Stop without a reader change if records/stream position remain ambiguous.",
       "evidence_destination": "evidence/an2/gtr2_vcr_post_block_20261229.md",
       "knowledge_destination": "knowledge/topics/gtr2-replay.md",
@@ -2554,7 +2042,7 @@
         "knowledge/topics/gtr2-binary-reverse.md",
         "knowledge/topics/gtr2-replay.md"
       ],
-      "result": "RF1 frame scan at E+261 \u00b116 found no start with more than 20 valid frames in either of two owned files; maxima 3 and 2. Original 0x00529880 closes after fixed block read with no further read/seek. Direct playback loader/index remains unidentified; park reader changes until independent source evidence."
+      "result": "RF1 frame scan at E+261 ±16 found no start with more than 20 valid frames in either of two owned files; maxima 3 and 2. Original 0x00529880 closes after fixed block read with no further read/seek. Direct playback loader/index remains unidentified; park reader changes until independent source evidence."
     },
     {
       "id": "task-fuel-weather-read-trace",
@@ -2589,176 +2077,96 @@
       "id": "task-player-pit-request-input",
       "label": "Verify physical player Request Pit input and cancellation in a direct GTR2 Race",
       "status": "completed",
-      "dependencies": [
-        "task-ao5-pit-hud-exit-control"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-hud"
-      ],
+      "dependencies": ["task-ao5-pit-hud-exit-control"],
+      "capability_ids": ["cap-pit-stops", "cap-hud"],
       "acceptance": "Resolve active copied controller binding; in one zero-AI direct Race with no pit test words or AI takeover, two distinct focused physical key pulses cause exactly one ordered Pitstop Requested then Pitstop Unrequested log message, with native PITBOARD present on request and absent after cancel, or preserve the exact first failed guard/edge.",
       "budget": "<=45 min offline review; one port launch/no retry <=150s plus cleanup; <=3 images and <=50 MiB private evidence; >=1 GiB scratch reserve. No code edit/build unless a separately evidenced engine defect is replanned, no original/full/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/player_pit_request_input_20261231.md and sealed private bundle",
-      "baseline_evidence": [
-        "evidence/journey/t5_run1.md",
-        "evidence/ao5/pit_hud_exit_control.md",
-        "docs/specs/spec_commandes.md"
-      ],
+      "baseline_evidence": ["evidence/journey/t5_run1.md", "evidence/ao5/pit_hud_exit_control.md", "docs/specs/spec_commandes.md"],
       "provenance": "T5 AI service and later AO5 test-only player service/exit did not prove the actual Request Pit control. Card76 verified two physical input edges and logged player state 1 then 0. Cockpit PITBOARD visual readback was unavailable because the copied PLR disabled cockpit HUD.",
-      "evidence": [
-        "evidence/an2/player_pit_request_input_20261231.md"
-      ],
+      "evidence": ["evidence/an2/player_pit_request_input_20261231.md"],
       "result": "One zero-AI direct Race loaded the copied S binding. Two focused physical pulses yielded one requested then one unrequested message and pit-object stop states 1 then 0; cleanup and 60-file manifest passed. Three images did not prove PITBOARD appearance/clearance because Allow HUD in cockpit=0. The disposable PLR also shortened three Allowed Vehicles values; Card77 follows that separate engine defect."
     },
     {
       "id": "task-long-filter-roundtrip",
       "label": "Preserve full GTR2 career and profile Allowed Vehicles filter through parse and save",
       "status": "completed",
-      "dependencies": [
-        "task-player-pit-request-input"
-      ],
-      "capability_ids": [
-        "cap-install-profile",
-        "cap-career"
-      ],
+      "dependencies": ["task-player-pit-request-input"],
+      "capability_ids": ["cap-install-profile", "cap-career"],
       "acceptance": "Replace the 256-byte str_unquote bottleneck while preserving short-input semantics; targeted long/short/alias/cap regression passes, incremental Windows-target build succeeds, and one bounded private GTR2 direct Race preserves the full long filter in CCH and all three PLR keys, or preserves the first exact failed boundary.",
       "budget": "One narrow source fix, at most two focused test iterations, one <=5 minute incremental build and one <=150 second port run without retry; <=50 MiB new private evidence and >=1 GiB scratch reserve. No original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/long_filter_roundtrip_20261231.md and hashed private bundle",
-      "baseline_evidence": [
-        "evidence/an2/player_pit_request_input_20261231.md",
-        "evidence/an2/ds_backtomain_route_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/ds_backtomain_route_20261231.md"],
       "provenance": "Card76 copied PLR values became an exact 254-byte prefix of the complete CCH filter. The old game/common.c str_unquote copied to a 256-byte temporary before removing quotes; Card77 removed that boundary. Original-game save semantics remain unknown.",
-      "evidence": [
-        "evidence/an2/long_filter_roundtrip_20261231.md"
-      ],
+      "evidence": ["evidence/an2/long_filter_roundtrip_20261231.md"],
       "result": "Focused baseline reproduced 254-byte truncation; fixed regression passed long/short/cap/alias cases. Linux-hosted Windows cross-build succeeded. One guarded zero-AI GTR2 Race at HEAD 67c1af5 preserved the complete 560-byte CCH filter byte-for-byte in CURNT/PRACT/QUICK PLR keys; CCH/PLR source and private before/after hashes were unchanged. Race green, NVIDIA renderer, cleanup and 44-entry RUN manifest verified. Other profiles, car selection and original save normalization remain unverified."
     },
     {
       "id": "task-player-pitboard-visual",
       "label": "Verify player Request Pit PITBOARD appearance and clearance with cockpit HUD enabled",
       "status": "completed",
-      "dependencies": [
-        "task-player-pit-request-input",
-        "task-long-filter-roundtrip"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-hud"
-      ],
+      "dependencies": ["task-player-pit-request-input", "task-long-filter-roundtrip"],
+      "capability_ids": ["cap-pit-stops", "cap-hud"],
       "acceptance": "In one private zero-AI direct Race with only Allow HUD in cockpit changed 0 to 1, active S binding and two physical pulses yield no baseline request message, ordered requested/unrequested logged states 1/0 and three full images visibly show PITBOARD absent/present/absent; otherwise preserve the first exact failed edge and cleanup.",
       "budget": "<=30 minutes offline review; one <=150 second port launch/no retry; <=3 images and 50 MiB private evidence; >=1 GiB scratch reserve. No source change/build/original launch/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/player_pitboard_visual_20261231.md and hashed private bundle",
-      "baseline_evidence": [
-        "evidence/an2/player_pit_request_input_20261231.md",
-        "evidence/an2/long_filter_roundtrip_20261231.md",
-        "knowledge/topics/gtr2-pit-hud-lifecycle.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/long_filter_roundtrip_20261231.md", "knowledge/topics/gtr2-pit-hud-lifecycle.md"],
       "provenance": "Card76 physical input/state passed but copied PLR had Allow HUD in cockpit=0. Card78 changed only that private permission and independently verified visible PITBOARD panel appearance/clearance with physical request/cancel. The predeclared ROI OCR was geometrically invalid; full frames and source-corrected coordinates govern the visual verdict.",
-      "evidence": [
-        "evidence/an2/player_pitboard_visual_20261231.md"
-      ],
+      "evidence": ["evidence/an2/player_pitboard_visual_20261231.md"],
       "result": "One zero-AI direct Race with two focused S pulses logged requested/state 1 then unrequested/state 0. Full frames visibly show native PITBOARD absent/present/absent at screen x about 950-1270; wrong-geometry ROI OCR was discarded. The board's tiny PIT text is not confidently legible. Full 560-byte CCH/PLR filter survived; cleanup and RUN manifest verified. No manually driven service or original parity claim."
     },
     {
       "id": "task-player-pit-entry-map",
       "label": "Map a safe physical player pit-lane entry route before manual service",
       "status": "completed",
-      "dependencies": [
-        "task-player-pit-request-input",
-        "task-player-pitboard-visual"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-controls"
-      ],
+      "dependencies": ["task-player-pit-request-input", "task-player-pitboard-visual"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "From source, writable Imola AIW and retained evidence, produce a cited start-to-pit-entry-to-stall topology with coordinate frame, branch/trigger identifiers, distances/tolerances and closed-loop physical-input feedback/stop conditions for a later single run; or record the first exact missing coordinate/control observation without guessing a route.",
       "budget": "<=45 minutes read-only source/content/evidence analysis. No game launch, code edit/build, broad corpus scan, original-install write, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_pit_entry_map_20261231.md",
-      "baseline_evidence": [
-        "evidence/journey/t5_run1.md",
-        "evidence/ao5/pit_hud_exit_control.md",
-        "evidence/an2/player_pit_request_input_20261231.md",
-        "evidence/an2/player_pitboard_visual_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/journey/t5_run1.md", "evidence/ao5/pit_hud_exit_control.md", "evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/player_pitboard_visual_20261231.md"],
       "provenance": "Physical request/HUD is verified, but service/exit is AI-owned or test-positioned. Card79 mapped Imola AIW topology and stall window; independent review found the text .trk is the scene and the named trigger GMTs exist in its archive, correcting the initial missing-geometry claim. No retained manual steering trace proves the route.",
-      "evidence": [
-        "evidence/an2/player_pit_entry_map_20261231.md"
-      ],
+      "evidence": ["evidence/an2/player_pit_entry_map_20261231.md"],
       "result": "Read-only Imola AIW map follows grid-near wp1 to main wp870 (~4.52 km), branch wp947 to wp1067 (~613 m), with team-0 example PitPos. No player pose/input trajectory was observed. XPITIN/XPITOUT trigger geometry was initially called missing due to no standalone SCN; independent review found named CollTarget meshes in 4Imol.gtr and Card80 decoded their planes."
     },
     {
       "id": "task-imola-pit-trigger-geometry",
       "label": "Decode Imola XPITIN and XPITOUT trigger geometry from the writable track copy",
       "status": "completed",
-      "dependencies": [
-        "task-player-pit-entry-map"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-content"
-      ],
+      "dependencies": ["task-player-pit-entry-map"],
+      "capability_ids": ["cap-pit-stops", "cap-content"],
       "acceptance": "Pin the writable .trk/.gtr; extract only XPITIN.GMT and XPITOUT.GMT through source-backed MAS/GMT parsing; compute reproducible world-space transformed triangle bounds, representative centroid/normal and adjacent AIW segment/crossing-side correlation for both, or record the first exact parser/pose ambiguity without guessing geometry.",
       "budget": "<=60 minutes read-only source/writable-copy analysis, two named archive members, <=10 MiB private working output; no game launch, original-install read/write, engine edit/build, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/imola_pit_trigger_geometry_20261231.md",
-      "baseline_evidence": [
-        "evidence/an2/player_pit_entry_map_20261231.md",
-        "knowledge/topics/gtr2-pit-hud-lifecycle.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_pit_entry_map_20261231.md", "knowledge/topics/gtr2-pit-hud-lifecycle.md"],
       "provenance": "The text 4Imol.trk declares xpitin/xpitout CollTarget instances; 4Imol.gtr contains both named GMT members. AIW topology cannot substitute for the collision planes, but their bytes are locally available.",
-      "evidence": [
-        "evidence/an2/imola_pit_trigger_geometry_20261231.md"
-      ],
+      "evidence": ["evidence/an2/imola_pit_trigger_geometry_20261231.md"],
       "result": "Both GTR2 GMT 2.10 triggers decoded at identity effective pose, two triangles each. XPITIN is slightly non-coplanar; XPITOUT nearly planar. Branch AIW chords 967->968 and 1020->1021 intersect lower faces at ~104.72 m and ~378.5 m from wp947. Two long main-loop chords also intersect XPITIN; no physical route or event parity inferred."
     },
     {
       "id": "task-player-input-pose-baseline",
       "label": "Measure copied-profile physical keyboard input to world pose response",
       "status": "completed",
-      "dependencies": [
-        "task-player-pit-request-input",
-        "task-player-pitboard-visual",
-        "task-player-pit-entry-map",
-        "task-imola-pit-trigger-geometry"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-controls"
-      ],
+      "dependencies": ["task-player-pit-request-input", "task-player-pitboard-visual", "task-player-pit-entry-map", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "One guarded zero-AI port Race records synchronized 20 Hz baseline and physical A, rolling steer, then Z key pulses with input edges, displacement/speed and heading response, signed per-pulse values and sampling delay, or the exact first failed mapping/readback; no pit-entry inference.",
       "budget": "One port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB output, >=1 GiB scratch free; at most one small reader build if absent; no engine edit/build, original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_input_pose_baseline_20261231.md",
-      "baseline_evidence": [
-        "evidence/an2/player_pit_request_input_20261231.md",
-        "evidence/an2/player_pitboard_visual_20261231.md",
-        "evidence/an2/player_pit_entry_map_20261231.md",
-        "evidence/an2/imola_pit_trigger_geometry_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/player_pitboard_visual_20261231.md", "evidence/an2/player_pit_entry_map_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
       "provenance": "Static trigger coordinates are known, but no retained physical player input-to-pose trajectory establishes safe control response. The existing rfmap/telemread path can correlate keyboard edges with speed, position and yaw without attempting a full lap.",
-      "evidence": [
-        "evidence/an2/player_input_pose_baseline_20261231.md"
-      ],
+      "evidence": ["evidence/an2/player_input_pose_baseline_20261231.md"],
       "result": "A first prelaunch controller rejected its own wrapper lock; a corrected single port launch reached zero-AI Race green and a one-player Porsche shared map, but a literal 4Imol reader guard rejected the GDB display TrackName before any input. Cleanup and manifests passed. Baseline gear was neutral; no physical response or pit entry inferred."
     },
     {
       "id": "task-player-input-pose-corrected",
       "label": "Capture physical gear, throttle, steer and brake response with the correct Imola map name",
       "status": "completed",
-      "dependencies": [
-        "task-player-input-pose-baseline",
-        "task-imola-pit-trigger-geometry"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-controls"
-      ],
+      "dependencies": ["task-player-input-pose-baseline", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "One bounded zero-AI port Race with the pinned GDB display TrackName guard records gear 0->1 on a physical left-Alt Shift Up, A throttle/motion, rolling steer/yaw and Z stop at 20 Hz, or the exact first failed input/readback; no pit-entry inference.",
       "budget": "One new port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB runtime output and >=1 GiB scratch free; no engine/build change, original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_input_pose_corrected_20261231.md",
-      "baseline_evidence": [
-        "evidence/an2/player_input_pose_baseline_20261231.md",
-        "evidence/an2/imola_pit_trigger_geometry_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_input_pose_baseline_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
       "provenance": "Card81's only game launch reached Race and filled map but exercised no input because the harness compared an internal track token with the GDB display name. The copied profile starts in neutral, so a physical gear-selection readback is the next controlled discriminator.",
       "resource_stop": "2026-12-31 PREPARE only: post-stage check_limits refused shared scratch at 90% used; no PREPARE seal, Wine, Xvfb, game, or input. The 879,804,060-byte stage was removed; evidence/an2/player_input_pose_corrected_20261231.md.",
       "result": "Resource refusal was recovered; a sealed invocation stopped prelaunch on staged Driving School autotest and cleaned up. The final corrected stage reached zero-AI Imola Race green/NVIDIA and one-player map, but CRLF CSV header rejection stopped before any key input. One game-launch budget consumed; no physical response or pit entry established. Evidence and both RUN manifests verified."
@@ -2767,21 +2175,12 @@
       "id": "task-player-pose-crlf-correction",
       "label": "Offline-validate CRLF telemetry parsing and measure one physical input response",
       "status": "completed",
-      "dependencies": [
-        "task-player-input-pose-corrected",
-        "task-imola-pit-trigger-geometry"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-controls"
-      ],
+      "dependencies": ["task-player-input-pose-corrected", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "Retained CRLF and LF telemetry, quoted commas, split CR/LF chunks and malformed rows pass/fail strict offline regression with no key dispatch; one bounded zero-AI port run then records physical gear, throttle/motion, guarded steer/yaw, brake/stop or the exact first missing edge, with clean cleanup and manifests.",
       "budget": "<=30 min offline review; one new port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB runtime output, >=1 GiB scratch free and passing post-stage check_limits; no engine/reader build, original launch, long drive, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_pose_crlf_correction_20261231.md",
-      "baseline_evidence": [
-        "evidence/an2/player_input_pose_corrected_20261231.md",
-        "evidence/an2/player_input_pose_baseline_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_input_pose_corrected_20261231.md", "evidence/an2/player_input_pose_baseline_20261231.md"],
       "provenance": "Card82 final run reached Race/map readiness but measure.py rejected the reader's CRLF CSV header before any key pulse; parser and all physical responses remain unverified. A new offline-validated private consumer fix is the narrow next discriminator.",
       "result": "Pure parser passed 16 offline cases. One port launch read back gear 0->1, A throttle to 1.000 and Z brake to 0.986; 300 ms A-end speed 0.01 m/s, so guarded steer was skipped. Post-Z transient reached 0.30 m/s before settling; stable immediate stop and steering remain unverified. Cleanup and RUN manifests passed; no retry."
     },
@@ -2789,21 +2188,12 @@
       "id": "task-player-rolling-steer-discriminator",
       "label": "Use speed-capped physical throttle to measure rolling steer and stable post-brake stop",
       "status": "completed",
-      "dependencies": [
-        "task-player-pose-crlf-correction",
-        "task-imola-pit-trigger-geometry"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-controls"
-      ],
+      "dependencies": ["task-player-pose-crlf-correction", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "One bounded zero-AI port run holds physical A until fresh telemetry reaches 1.0 m/s or 1.5 s, capped at 10 km/h; guarded 250 ms steer only at 0.5-10 km/h and >=200m from XPITIN, followed by Z and >=1s post-release stability. Record exact responses or first unmet guard, clean cleanup and manifests; no pit-entry claim.",
       "budget": "<=30 min offline release/guard checks, one port launch/no retry <=150s plus bounded cleanup, <=100 MiB output, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_rolling_steer_20261231.md",
-      "baseline_evidence": [
-        "evidence/an2/player_pose_crlf_correction_20261231.md",
-        "evidence/an2/imola_pit_trigger_geometry_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_pose_crlf_correction_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
       "provenance": "Card83 verified physical gear/throttle/brake inputs but its 300ms A pulse was below the rolling-steer speed threshold. Delayed low-speed creep and post-brake rebound require a feedback-limited A window and post-release stop observation.",
       "result": "18 pure controller cases passed and sealed stage/input/pins/limits verified. Sole launch loaded profile and NVIDIA renderer, then volatile shader-cache .spv.tmp vanished during live du traversal; pipefail stopped the wrapper before Race green, reader or key input. Owned cleanup and RUN/FINAL manifests passed; no vehicle/control conclusion or retry."
     },
@@ -2811,20 +2201,12 @@
       "id": "task-player-rolling-steer-census-repair",
       "label": "Repair volatile live output accounting, then run one guarded rolling-steer discriminator",
       "status": "completed",
-      "dependencies": [
-        "task-player-rolling-steer-discriminator"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-controls"
-      ],
+      "dependencies": ["task-player-rolling-steer-discriminator"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "Offline injected transient/persistent/over-cap size tests and 18 pure controller cases pass. One sealed zero-AI port run measures bounded physical gear, A motion, guarded steering, Z and >=1s post-release stability or exact first failed guard; keep <=100 MiB growth, clean owned teardown and verified RUN/FINAL manifests.",
       "budget": "<=30 min offline repair/review, one port launch/no retry <=150s plus bounded cleanup, <=100 MiB runtime growth, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_rolling_steer_census_repair_20261231.md",
-      "baseline_evidence": [
-        "evidence/an2/player_rolling_steer_20261231.md",
-        "evidence/an2/player_pose_crlf_correction_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_rolling_steer_20261231.md", "evidence/an2/player_pose_crlf_correction_20261231.md"],
       "provenance": "Card84's live du -sb failed on a disappearing shader-cache temporary file before any control input. A bounded retry requiring a complete successful traversal preserves the runtime growth gate while removing this harness-only transient.",
       "result": "Seven accounting and 18 controller offline cases passed; sealed stage and pins verified. Sole launch cleared live accounting, reached zero-AI Race green and a filled one-player Porsche map, then measure.py failed importing absent telemetry_parser.py before any key. Growth 27,684,003 B, cleanup and RUN/FINAL manifests passed. Census repaired; physical response unmeasured."
     },
@@ -2832,20 +2214,12 @@
       "id": "task-player-rolling-steer-import-closure",
       "label": "Prove complete private measurement imports before one final bounded physical calibration",
       "status": "completed",
-      "dependencies": [
-        "task-player-rolling-steer-census-repair"
-      ],
-      "capability_ids": [
-        "cap-pit-stops",
-        "cap-controls"
-      ],
+      "dependencies": ["task-player-rolling-steer-census-repair"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "Static local-import and safe dynamic symbol closure pass with verified Card83 CRLF parser; 16 parser, 18 controller and 7 accounting cases pass. One sealed zero-AI port launch captures bounded physical control response or the first unmet guard, with <=100 MiB growth, clean owned teardown and verified RUN/FINAL manifests; then close this calibration line regardless of verdict.",
       "budget": "<=30 min offline closure/review, one port launch/no retry <=150s plus bounded cleanup, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_rolling_steer_import_closure_20261231.md",
-      "baseline_evidence": [
-        "evidence/an2/player_rolling_steer_census_repair_20261231.md",
-        "evidence/an2/player_pose_crlf_correction_20261231.md"
-      ],
+      "baseline_evidence": ["evidence/an2/player_rolling_steer_census_repair_20261231.md", "evidence/an2/player_pose_crlf_correction_20261231.md"],
       "provenance": "Card85 cleared accounting and reached Race/map readiness but omitted telemetry_parser.py from the private bundle, stopping measure.py before input. Independent review recommends one final package-closed attempt, then separate pit-route reassessment.",
       "result": "16 parser, 18 controller and 7 accounting cases plus import/shell closure passed. One sealed run read back physical gear 0->1, A throttle/motion to 1.73m/s, comma steer 0.533 with +1.20deg yaw, Z brake 1.000 and 22 stable post-release rows. Speed rose to 5.60m/s across/after the fixed steer pulse, so <=10km/h was only a pre-pulse guard. No pit entry/parity claim. Growth 27,900,799B; cleanup and RUN/FINAL manifests passed. Calibration line closed."
     },
