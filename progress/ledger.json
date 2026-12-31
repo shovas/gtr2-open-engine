@@ -2116,6 +2116,18 @@
       "result": "One zero-AI direct Race with two focused S pulses logged requested/state 1 then unrequested/state 0. Full frames visibly show native PITBOARD absent/present/absent at screen x about 950-1270; wrong-geometry ROI OCR was discarded. The board's tiny PIT text is not confidently legible. Full 560-byte CCH/PLR filter survived; cleanup and RUN manifest verified. No manually driven service or original parity claim."
     },
     {
+      "id": "task-player-pit-entry-map",
+      "label": "Map a safe physical player pit-lane entry route before manual service",
+      "status": "in_progress",
+      "dependencies": ["task-player-pit-request-input", "task-player-pitboard-visual"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "From source, writable Imola AIW and retained evidence, produce a cited start-to-pit-entry-to-stall topology with coordinate frame, branch/trigger identifiers, distances/tolerances and closed-loop physical-input feedback/stop conditions for a later single run; or record the first exact missing coordinate/control observation without guessing a route.",
+      "budget": "<=45 minutes read-only source/content/evidence analysis. No game launch, code edit/build, broad corpus scan, original-install write, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/player_pit_entry_map_20261231.md",
+      "baseline_evidence": ["evidence/journey/t5_run1.md", "evidence/ao5/pit_hud_exit_control.md", "evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/player_pitboard_visual_20261231.md"],
+      "provenance": "Physical request/HUD is verified, but service/exit is AI-owned or test-positioned. race_pits.c requires actual lane entry, a stall position/heading window and near-zero speed. No retained manual steering trace proves the route."
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
