@@ -40,5 +40,7 @@ int main(void){char game[96],longval[140],big[701];
  reset();memset(longval,'x',sizeof(longval)-1);longval[sizeof(longval)-1]=0;{static char line[200];snprintf(line,sizeof(line),"Game Description=\"%s\"\n",longval);legacy=line;profile_series(game,sizeof(game));assert(!saves&&!removes&&!strcmp(game,"Current"));}
  reset();memset(big,'x',sizeof(big)-1);big[sizeof(big)-1]=0;strcpy(g_game_root,big);profile_series(game,sizeof(game));assert(!reads&&!saves&&!removes&&!strcmp(game,"Current"));
  reset();memset(g_game_root,'x',PATH_CAP-1-strlen("/UserData/Alice/rfvita.ini"));g_game_root[PATH_CAP-1-strlen("/UserData/Alice/rfvita.ini")]=0;profile_series(game,sizeof(game));assert(reads==1&&removes==1);
+ reset();memset(g_game_root,'x',PATH_CAP-strlen("/UserData/Alice/rfvita.ini"));g_game_root[PATH_CAP-strlen("/UserData/Alice/rfvita.ini")]=0;profile_series(game,sizeof(game));assert(!reads&&!saves&&!removes&&!strcmp(game,"Current"));
+ reset();{static char value[96],line[150];memset(value,'x',95);value[95]=0;snprintf(line,sizeof(line),"Game Description=\"%s\"\n",value);legacy=line;profile_series(game,sizeof(game));assert(saves==1&&removes==1&&!strcmp(game,value));}
  reset();legacy="  Game Description = \"A\"  \n";profile_series(game,sizeof(game));assert(saves==1&&removes==1&&!strcmp(game,"A"));
  puts("PASS profile series migration failure");return 0;}
