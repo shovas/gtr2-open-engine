@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:20:32 -0500
+
+- **Starting-vehicle selection no longer treats pieces of an oversized word as separate vehicles.** Host selection tests passed; tokens over 47 bytes remain unsupported and live career behavior is unverified (`evidence/an2/starting_vehicle_token_bound_20261231.md`).
+
 ## 2026-12-31 16:16:50 -0500
 
 - **AI learning files reject overlong formatted output.** Host tests show failed formatting does not publish a partial buffer; live AI behavior remains unverified (`evidence/an2/ai_learn_serialization_bounds_20261231.md`).

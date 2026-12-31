@@ -345,10 +345,11 @@ static void grant_starting_vehicles(Career *career, const Rfm *rfm, const Vehicl
             while (*p == ' ' || *p == ',' || *p == '\t') {
                 p++;
             }
-            while (p[n] && p[n] != ',' && p[n] != ' ' && p[n] != '\t' && n + 1 < 48) {
+            /* Consume the whole word, even when it is too long to represent. */
+            while (p[n] && p[n] != ',' && p[n] != ' ' && p[n] != '\t') {
                 n++;
             }
-            if (n) {
+            if (n && n < sizeof(names[0])) {
                 int known = 0;
                 memcpy(names[count], p, n);
                 names[count][n] = 0;
