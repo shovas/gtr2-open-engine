@@ -169,8 +169,9 @@ void gal_file(const char *folder, const char *name, char *out, size_t cap);
 void settings_folders(void);
 int picked_path(char *out, size_t cap);
 /* A setup dragged with the mouse ("Garage Setting File", spec_pages_osc T8, spec_replay 14) and dropped on a folder of
-   the list: <Settings>\<that folder>\<name>.svm, when it is not the picked file itself, is removed then made a copy of
-   the picked file; on Delete: the picked file is removed at once, its .gal entries with it. 1 when a file changed. */
+   the list: <Settings>\<that folder>\<name>.svm, when it is not the picked file itself, is replaced with a copy of
+   the picked file after a successful save; on Delete: the picked file is removed at once, its .gal entries with it.
+   1 when a file changed. */
 void gal_load(void);
 void gal_forget(const char *file);
 void name_of(const char *path, char *out, size_t cap);

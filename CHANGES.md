@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:14:29 -0500
+
+- **Garage setup drag-copy preserves the destination on reported failure.** A failed source read or save no longer explicitly deletes the previous setup or reports a successful refresh. Host tests passed; PC runtime replacement remains unverified (`evidence/an2/garage_drop_save_failure_20261231.md`).
+
 ## 2026-12-31 15:05:20 -0500
 
 - **Archive directory merges reject reported physical read errors.** A hard PC listing failure no longer silently becomes an archive-only listing; unresolved paths retain the existing fallback. Host tests passed; live platform behavior remains unverified (`evidence/an2/vfs_physical_listing_error_20261231.md`).

@@ -293,6 +293,24 @@
   ],
   "active_tasks": [
     {
+      "id": "task-profile-scan-issues",
+      "label": "Expose observed profile scan limits and errors",
+      "status": "in_progress",
+      "dependencies": ["task-vfs-physical-listing-error"],
+      "acceptance": "Production scanner fake reports observed limits/errors without changing list/actions; profile regressions and Windows build pass.",
+      "budget": "60 min targeted tests and one build; no Wine/game/original/network launch, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/profile_scan_issues_20261231.md"]
+    },
+    {
+      "id": "task-garage-drop-save-failure",
+      "label": "Preserve setup on failed garage drag-copy",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production drop fixture proves failure preservation, normal overwrite, bounds and refresh behavior; writer regression and Windows build pass.",
+      "budget": "45 min targeted tests and one build; no Wine/game/original/network launch, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/garage_drop_save_failure_20261231.md"]
+    },
+    {
       "id": "task-qualifying-dq-standings",
       "label": "Retain disqualification in non-race standings",
       "status": "completed",

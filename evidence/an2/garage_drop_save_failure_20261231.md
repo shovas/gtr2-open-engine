@@ -1,0 +1,7 @@
+# Garage setup drag-copy save failure
+
+The garage folder drop previously removed the destination before attempting a copy and returned success even when source read or destination write failed. It now checks source and destination path construction, uses the shared writer without pre-deletion, and refreshes the list only after reported success. Existing successful overwrite and self-drop behavior are retained; other copy callers still ignore their copy result as before.
+
+`python3 tests/test_garage_drop_save.py` compiles the actual drop, path and copy bodies with controlled in-memory storage seams. The pre-change code failed preservation assertions after injected read and write failures. The changed code passes those cases, successful overwrite/new target, self-drop, invalid selection, path bounds and refresh behavior. The production shared-writer fault regression passed separately; its target path limit is 302 bytes. The `PHYS_HARNESS` stdio branch still writes directly and is not covered by the preservation claim.
+
+Quick documentation checks and `./scripts/build_pc_linux.sh --mode release --jobs 4` passed with the contemporaneous profile-scan diagnostic also present; executable SHA-256 `f9da94138f2cdd48012263900ec44bab211e0eeda339604e28b0599d60383d00`. These are host-seam and cross-build results, not PC/Wine replacement, in-game UI or original-runtime evidence. No game or Wine was launched.
