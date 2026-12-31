@@ -70,6 +70,15 @@ string anchors above were confirmed against a live hex dump — `evidence/teleme
 - **`tools/telemread.c`** → `build/telemread.exe` (win64, zig): waits for the map *and* for
   `trackName` to fill, streams CSV at `--hz`, `--hex N` dumps raw bytes for layout forensics.
   Build: `python3 -m ziglang cc -target x86_64-windows-gnu -O2 -o build/telemread.exe tools/telemread.c`
+- **Opt-in player pit-state reader (Card87, offline checked):** `--pit-state` appends `inPits`
+  after the existing 61 CSV columns. It accepts only one vehicle with `isPlayer==1` and
+  `control==0`, and rejects absent/duplicate players, an invalid vehicle count or a
+  non-boolean `inPits` byte before writing a misleading row. Without the flag, the
+  established 61-column output is retained. `game/rfmap.c:278–285` writes the port's
+  `hud.in_pits` into this slot, and `game/race_results.c:456–496` sets that state on
+  physical trigger events. `tests/test_telemread_pit_state.c` verifies only synthetic
+  0→1/readback, schema and rejection behavior; live player entry is still untested.
+  See [`Card87 reader evidence`](../../evidence/an2/near_xpitin_player_entry_20261231.md).
 - **Reader validation criteria** (defined before the first validated run):
   known track anchor; stationary baseline (idle rpm, 0 speed); monotonic 0–100 with in-range
   rpm/gear/throttle; 47 columns per row; `vehicleName` recorded and compared to the selected car.
