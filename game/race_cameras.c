@@ -71,10 +71,12 @@
 static void trackside_step(float dt);
 
 static int floats_of(const char *line, const char *key, float *out, int n) {
-    const char *p = strstr(line, key);
+    const char *p = line;
+    size_t key_len = strlen(key);
     int got = 0;
-    if (!p) return 0;
-    p += strlen(key);
+    while (*p && strncasecmp(p, key, key_len) != 0) p++;
+    if (!*p && key_len) return 0;
+    p += key_len;
     while (*p == ' ' || *p == '=' || *p == '(') p++;
     while (got < n && *p) {
         char *end;

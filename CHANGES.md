@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 17:35:00 -0500
+
+- **Camera numeric settings now accept mixed-case keys consistently.** Focused parser tests passed; original-game parity and runtime appearance remain unverified (`evidence/an2/camera_numeric_key_case_20261231.md`).
+
 ## 2026-12-31 17:31:00 -0500
 
 - **Fixed setup lookup ignores vehicle fields that merely begin with `Classes`.** Focused host tests passed; original-game parsing and hosted runtime behavior remain unverified (`evidence/an2/fixed_setup_class_key_20261231.md`).
