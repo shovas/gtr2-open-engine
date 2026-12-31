@@ -2167,7 +2167,9 @@
       "budget": "One new port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB runtime output and >=1 GiB scratch free; no engine/build change, original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_input_pose_corrected_20261231.md",
       "baseline_evidence": ["evidence/an2/player_input_pose_baseline_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
-      "provenance": "Card81's only game launch reached Race and filled map but exercised no input because the harness compared an internal track token with the GDB display name. The copied profile starts in neutral, so a physical gear-selection readback is the next controlled discriminator."
+      "provenance": "Card81's only game launch reached Race and filled map but exercised no input because the harness compared an internal track token with the GDB display name. The copied profile starts in neutral, so a physical gear-selection readback is the next controlled discriminator.",
+      "resource_stop": "2026-12-31 PREPARE only: post-stage check_limits refused shared scratch at 90% used; no PREPARE seal, Wine, Xvfb, game, or input. The 879,804,060-byte stage was removed; evidence/an2/player_input_pose_corrected_20261231.md.",
+      "next_unmet_condition": "Archive and hash-verify six inactive owned AO4 private runtime copies off shared scratch, remove only verified originals, then restage a fresh pinned Card82 bundle and require passing post-stage check_limits plus independent GO before the one launch."
     },
     {
       "id": "task-championship-season-round",
