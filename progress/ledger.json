@@ -2409,7 +2409,7 @@
       "budget": "<=90min focused source/implementation/host tests; no game/original launch, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/ds_profile_progress_20261231.md",
       "provenance": "Progress file and cache are shared under plat_port_dir across profile switches. Legacy shared file has unknown owner and must remain untouched.",
-      "next_step": "Production host fixture reproduces Bob reading Alice PASS in same and fresh processes. Source audit found stale identity, long-name truncation, in-flight switching and sidecar orphaning; develop lifecycle and fault-injection design before implementation. No game runtime or original parity evidence.",
+      "next_step": "Production host fixture reproduces Bob reading Alice PASS in same and fresh processes. Private host experiment round-tripped 68,612-byte synthetic PLR value and exposed clone inheritance; private clone-clear variant passed. Codec compatibility, lifecycle identity and failure recovery remain open before production implementation; no game runtime or original parity evidence.",
       "evidence": ["evidence/an2/ds_profile_progress_20261231.md"]
     },
     {

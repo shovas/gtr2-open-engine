@@ -103,3 +103,9 @@ alone is not a lifecycle generation, and a long app-name prefix is not a
 unique identity. An encoded PLR design remains unselected pending format and
 clone evidence. No ownership of the legacy shared file may be inferred from
 this synthetic fixture.
+
+## Namespaced PLR design experiment (offline)
+
+Private synthetic experiment `../open-gtr2-evidence/an2-ds-plr-design.Aiwf1KIk/` encoded 256 distinct 127-byte titles into a 68,612-byte value; ten malformed/overflow/duplicate cases were rejected by the Python codec. The production profile parser/setter/writer round-tripped the synthetic value using a POSIX file seam. Production `profile_create` copied it to the new profile, failing the intended isolation check; a private source-copy variant clearing the namespaced value on clone passed while preserving other settings and a separate legacy file. Independent rerun reproduced both results; `SHA256SUMS` SHA-256 `9c3cc216f08380014dab4123756397cd4782c8c8dc379adcc9bba6a7082a86b4` verified 8/8.
+
+This establishes only host format feasibility. The codec and clone change are not production code; original-GTR2 behavior with a 68 KiB PLR line, float/legacy time equivalence, duplicate keys, malformed-state recovery, profile generation, in-flight switching, delete/recreate and write/rename fault recovery remain unverified. The unknown-owner shared legacy file remains untouched. No game or Wine was run.
