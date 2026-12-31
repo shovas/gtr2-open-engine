@@ -2465,6 +2465,19 @@
       "evidence": ["evidence/an2/writer_exclusive_temp_20261231.md"]
     },
     {
+      "id": "task-writer-pc-canary",
+      "label": "Verify exclusive temporary creation in PC backend under Wine",
+      "status": "completed",
+      "dependencies": ["task-writer-exclusive-temp"],
+      "capability_ids": ["cap-install-profile", "cap-config"],
+      "acceptance": "Actual PC backend non-game Wine canary validates exclusive collision, write/replace and descriptor exhaustion/retry on disposable files, or exact first stop and clean teardown; no native Windows or durability claim.",
+      "budget": "One <=60s non-game Wine launch after independent preflight; existing configured private prefix, no new prefix/game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/writer_pc_canary_20261231.md",
+      "provenance": "Card103 host fake and Windows-target build leave PC CREATE_NEW and descriptor exhaustion unverified.",
+      "result": "Actual PC backend console canary cross-compiled; offline private-directory guard model passed. Stopped before Wine launch because actual cwd/prefix/lock identity and escaped-helper cleanup controller remain unverified. No PC runtime verdict; one-run allowance unspent.",
+      "evidence": ["evidence/an2/writer_pc_canary_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
