@@ -1426,7 +1426,7 @@ static void game_comment(const uint8_t *file, size_t size, const char *key, char
    the menus set (with_keys: the keys settings.c holds for it, settings_controller_next) its value, every other line
    stays as it was; a command or a key the file lacks is added at the end of its section. A missing file is made
    ("[CONTROLS]" first; crlf_new its ends of line). Written only when it changes. */
-static int write_ctrl_file(const char *path, int crlf_new, int with_keys) {
+static int write_ctrl_file(const char *path, int crlf_new, int with_keys, int fresh) {
     uint8_t *text = 0;
     size_t size = 0, cap, n = 0, total;
     char *out, *full, dir[PATH_CAP];
@@ -1437,8 +1437,8 @@ static int write_ctrl_file(const char *path, int crlf_new, int with_keys) {
     int c, ok, nkeys = 0, nadd = 0, it = 0, k;
     const char *kk;
     float kv;
-    if (!read_file(path, &text, &size)) size = 0;
-    p = (const char *)text;
+    if (fresh || !read_file(path, &text, &size)) size = 0;
+    p = text ? (const char *)text : "";
     end = p + size;
     eol = (size ? memchr(p, '\r', size) != 0 : crlf_new) ? "\r\n" : "\n";
     while (with_keys && nkeys < 256 && settings_controller_next(&it, &kk, &kv)) {
@@ -1614,7 +1614,7 @@ static void game_missing_file(void) {
         return;
     }
     game_load_base();
-    if (write_ctrl_file(g_path, 1, 0)) slots_save();
+    if (write_ctrl_file(g_path, 1, 0, 0)) slots_save();
     {
         /* The game's defaults also set the Basic Controls key: written with the file's keys (settings.c's hook). */
         const SettingDef *basic = settings_find("APP_SPINBOX_GAMEOPT_BASICCONTROLS");
@@ -1688,11 +1688,11 @@ static void game_load(const char *player) {
 static int ctrl_keys_hook(const char *player) {
     if (g_game_test || !g_path[0]) return 0;
     if (g_game) {
-        int ok = strcasecmp(player ? player : "", g_player) == 0 && write_ctrl_file(g_path, 1, 1);
+        int ok = strcasecmp(player ? player : "", g_player) == 0 && write_ctrl_file(g_path, 1, 1, 0);
         if (ok) slots_save();
         return ok;
     }
-    return plat_id() == PLAT_VITA && write_ctrl_file(g_path, 0, 1);
+    return plat_id() == PLAT_VITA && write_ctrl_file(g_path, 0, 1, 0);
 }
 
 const char *controls_file(void) {
@@ -1728,12 +1728,12 @@ void controls_load(const char *root) {
 void controls_save(void) {
     if (g_game_test) return;
     if (g_game) {
-        if (g_path[0] && write_ctrl_file(g_path, 1, 0)) slots_save();
+        if (g_path[0] && write_ctrl_file(g_path, 1, 0, 0)) slots_save();
         return;
     }
     /* The Vita's file (PS Vita.ini) is the console's: a PC on the Vita's path (a test, ~Vita Pad Bindings 1) reads it
        when it is there and keeps its layout in memory, never writing it. */
-    if (g_path[0] && plat_id() == PLAT_VITA) write_ctrl_file(g_path, 0, 0);
+    if (g_path[0] && plat_id() == PLAT_VITA) write_ctrl_file(g_path, 0, 0, 0);
 }
 
 void controls_set_player(const char *root, const char *player) {
@@ -2670,12 +2670,14 @@ int controls_new_profile(const char *root, const char *player, char *note, size_
     char dir[PATH_CAP], found[PATH_CAP], to[PATH_CAP];
     uint8_t *text = 0;
     size_t size = 0;
-    int ok, j1, j2;
+    int ok, j1, j2, n;
     if (cap) note[0] = 0;
     if (port_on(PORT_VITA_PAD_BINDINGS) || !player || !player[0]) return 0;
     control = settings_string("Current Control File", "Controller");
-    snprintf(dir, sizeof(dir), "%s/UserData/%s", plat_own_root(root), player);
-    snprintf(to, sizeof(to), "%s/%s.ini", dir, control[0] ? control : "Controller");
+    n = snprintf(dir, sizeof(dir), "%s/UserData/%s", plat_own_root(root), player);
+    if (n < 0 || (size_t)n >= sizeof(dir)) return 0;
+    n = snprintf(to, sizeof(to), "%s/%s.ini", dir, control[0] ? control : "Controller");
+    if (n < 0 || (size_t)n >= sizeof(to)) return 0;
     make_dirs(dir);
     j1 = plat_joy_info(0, &ji);
     if (j1 && strncmp(ji.name, "Logitech G25 Racing Wheel", 25) == 0) preset = "LogitechG25";
@@ -2698,8 +2700,7 @@ int controls_new_profile(const char *root, const char *player, char *note, size_
         /* The new profile's registry starts from the registration defaults (every key reset). */
         game_registration();
         game_basic_preset(value);
-        plat_remove(to);
-        ok = write_ctrl_file(to, 1, 0);
+        ok = write_ctrl_file(to, 1, 0, 1);
         memcpy(g_bind, keep, sizeof(keep));
         g_bind_game = keep_game;
         if (cap) snprintf(note, cap, "controls: new profile %s: Basic Controls %d %s as its controller file", player, value, ok ? "written" : "NOT written");

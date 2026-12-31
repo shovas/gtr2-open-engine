@@ -1,0 +1,7 @@
+# New-profile controller fallback save
+
+The non-preset new-profile path previously removed its target before generating defaults. If writing failed, a controller file already present in a reused profile directory was lost. It now serializes fresh defaults without reading the existing file, uses the checked shared writer without pre-deletion, and checks directory and target path construction before filesystem operations. Existing-profile controller saves retain the normal merge mode. The fallback still restores the in-memory bindings after either write result.
+
+A host fixture includes the production controller code and exercises its new-profile fallback and serializer with fake platform/storage operations. The pre-fix code failed four assertions, including preservation of the sentinel on injected write failure; the new code preserves the exact sentinel, generates fresh defaults without its unknown line on success, restores bindings on success/failure, preserves unknown lines in ordinary merge, and rejects both overlong directory and target paths before filesystem operations. The shared-writer fault fixture also passed separately. These fakes do not establish PC runtime replacement, crash durability or physical input behavior.
+
+Quick documentation checks and Windows-target incremental `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; executable SHA-256 `79858aee6d7e76bd49ebdf291d6c802d6463322c3bb8d380583a087b46ba65f2`. No game, Wine or network was used. The shared writer rejects target paths above 302 bytes.

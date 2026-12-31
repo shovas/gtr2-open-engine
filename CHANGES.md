@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 14:22:35 -0500
+
+- **New-profile controller setup preserves existing files on failed saves.** Fresh defaults are written without deleting or merging an existing controller file first. Host failure tests passed; runtime replacement remains unverified (`evidence/an2/new_profile_controller_save_20261231.md`).
+
 ## 2026-12-31 14:18:30 -0500
 
 - **Server-copy note saves preserve earlier notes on reported failures.** The shared checked writer replaces the previous delete-before-rename path. Target paths above 302 bytes are rejected; host fault tests passed, while runtime replacement behavior remains unverified (`evidence/an2/server_copy_note_save_20261231.md`).
