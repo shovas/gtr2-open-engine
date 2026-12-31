@@ -2074,6 +2074,18 @@
       "result": "The initial menu-only attempt remains a negative result. The later guard-repair run met the deferred observation: original Race Weekend reached Qualifying 2, with game write then read of install weather.txt and 30.0/38.3 C live temperatures matching post-file Qualify2 values after rounding. Exact pre-state copies were found in the prior trace bundle by hash; saved FRACE Weather=0 and Race Start Hour=15 remained, PLR changed only Run Qualify2 0 to 1. This establishes I/O and correlation, not temperature causality or selector mapping; no result metadata or drivable scene was captured. See evidence/am3/fuel_weather_guard_repair_20261229.md."
     },
     {
+      "id": "task-player-pit-request-input",
+      "label": "Verify physical player Request Pit input and cancellation in a direct GTR2 Race",
+      "status": "in_progress",
+      "dependencies": ["task-ao5-pit-hud-exit-control"],
+      "capability_ids": ["cap-pit-stops", "cap-hud"],
+      "acceptance": "Resolve active copied controller binding; in one zero-AI direct Race with no pit test words or AI takeover, two distinct focused physical key pulses cause exactly one ordered Pitstop Requested then Pitstop Unrequested log message, with native PITBOARD present on request and absent after cancel, or preserve the exact first failed guard/edge.",
+      "budget": "<=45 min offline review; one port launch/no retry <=150s plus cleanup; <=3 images and <=50 MiB private evidence; >=1 GiB scratch reserve. No code edit/build unless a separately evidenced engine defect is replanned, no original/full/package/VERSION/tag/push.",
+      "evidence_destination": "evidence/an2/player_pit_request_input_20261231.md and sealed private bundle",
+      "baseline_evidence": ["evidence/journey/t5_run1.md", "evidence/ao5/pit_hud_exit_control.md", "docs/specs/spec_commandes.md"],
+      "provenance": "T5 AI service and later AO5 test-only player service/exit do not prove the actual Request Pit control. Existing race message logging should distinguish the two physical input edges without instrumentation."
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
