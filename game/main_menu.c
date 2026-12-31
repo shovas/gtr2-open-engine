@@ -82,7 +82,9 @@ int run_code(Nav *nav, const char *code) {
             nav_open(PAGE_CONFIRM);
         } else {
             nav_set_game_mode(GAME_MODE_REPLAY);
-            nav_open("REPLAY MINIMIZED");
+            /* GTR2's stock menu calls the replay list REPLAY_STUDIO_SIMMAIN;
+               RF1 keeps its REPLAY MINIMIZED page. */
+            nav_open(settings_gtr2_mode() ? "REPLAY_STUDIO_SIMMAIN" : "REPLAY MINIMIZED");
         }
     } else if (str_eq(code, "Check, then exit game")) {
         /* The game's code 14: the EXIT GAME page (credits), after a confirmation when a session is loaded. */

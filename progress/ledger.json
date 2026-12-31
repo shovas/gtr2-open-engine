@@ -2343,7 +2343,21 @@
       "evidence_destination": "evidence/an2/joysim_analog_handoff_20261231.md",
       "baseline_evidence": ["evidence/an2/low_energy_handoff_model_20261231.md", "evidence/an2/analog_control_feasibility_20261231.md", "evidence/an2/near_stall_steer_calibration_20261231.md"],
       "provenance": "Card93 found no accessible physical controller but source-backed built-in joysim axis commands; overlap may remove Card91's keyboard steering handoff delay for a port-only test, pending waveform/guard review.",
-      "next_step": "Offline primitives and an owned dummy-child adapter pass targeted tests; integrate timestamped log/CSV, verify neutral and slot health, calibrate and pin profile/filter values, test descendants after leader exit, and independently review PREPARE. window.txt cannot preempt an active in-memory list; no launch before these guards pass."
+      "next_step": "Offline primitives and an owned dummy-child adapter pass targeted tests; integrate timestamped log/CSV, verify neutral and slot health, calibrate and pin profile/filter values, two-prefix fixture stopped before launch: no verified combined 1GiB hard bound or real helper census; reconsider after storage bound or justified budget change and independently reviewed cleanup controller; verify Wine descendant containment and post-escalation cleanup beyond three passing synthetic guardian tests, integrate corrected sampled slot/neutral parser (seven synthetic tests pass), with fresh pinned log offset, post-bracket command whitelist and independent review, and independently review PREPARE. window.txt cannot preempt an active in-memory list; no launch before these guards pass."
+    },
+    {
+      "id": "task-gtr2-replay-nav",
+      "label": "Correct GTR2 replay action destination and preserve RF1 navigation",
+      "status": "completed",
+      "dependencies": [],
+      "capability_ids": ["cap-replay", "cap-menus"],
+      "acceptance": "Targeted tests prove GTR2 and RF1 no-session replay destinations and unchanged active-session branches; optionally one bounded port menu probe. No replay import/playback claim.",
+      "budget": "<=60min source/patch/targeted tests; <=1 serial port menu launch <=120s after preflight; no original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/gtr2_replay_navigation_20261231.md",
+      "baseline_evidence": ["evidence/an2/original_vcr_interchange_20261229.md"],
+      "provenance": "Recorded GTR2 studiotest requested missing RF1 REPLAY MINIMIZED page; determine correct stock page and scope before patching.",
+      "result": "No-session replay action selects stock GTR2 REPLAY_STUDIO_SIMMAIN in GTR2 mode and RF1 REPLAY MINIMIZED otherwise; isolated actual run_code tests cover both and active-session branches. No game runtime; original replay import/playback unverified.",
+      "evidence": ["evidence/an2/gtr2_replay_navigation_20261231.md"]
     },
     {
       "id": "task-championship-season-round",
