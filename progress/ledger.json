@@ -2277,6 +2277,18 @@
       "evidence": ["evidence/an2/wp968_player_xpitin_boundary_20261231.md"]
     },
     {
+      "id": "task-manual-pit-service-route",
+      "label": "Map source-backed Autopit-off manual service and exit conditions after player XPITIN",
+      "status": "in_progress",
+      "dependencies": ["task-wp968-player-xpitin-boundary", "task-imola-pit-trigger-geometry", "task-player-pit-entry-map"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "Source/content-linked condition and route table for Autopit-off player service/exit; classify Card89 passive movement and select one measurable safe next run or exact missing prerequisite, with no runtime or engine edit.",
+      "budget": "<=60min targeted read-only source/data analysis; no game launch, original-install mutation, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/manual_pit_service_route_20261231.md",
+      "baseline_evidence": ["evidence/an2/wp968_player_xpitin_boundary_20261231.md", "evidence/an2/player_pit_entry_map_20261231.md"],
+      "provenance": "Card89 verified player-driven XPITIN but enabled Autopit strongly explains later passive approach, refuel and exit. Manual service needs source-backed control and selected-stall route before a safe runtime test."
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",

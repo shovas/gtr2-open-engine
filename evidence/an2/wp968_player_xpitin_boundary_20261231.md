@@ -30,3 +30,28 @@ Launch HEAD was `a77df8a75e661555e02c152d597c00b0ea0dc0bc` with a clean tree. Po
 Private raw bundle: `../open-gtr2-evidence/an2-wp968-player-boundary.l6OrCZ/`. Important files are `PREPARE.READBACK.txt`, `PREPARE.geometry_check.txt`, `input_edges.tsv`, `telemetry_clock.tsv`, `entry_summary.txt`, `actions.txt`, `burst_outcomes.tsv`, `run_log.txt`, `telemetry.csv`, `telemread.stderr`, `telemetry_validate.txt`, `cleanup.txt` and `work_growth.txt`. The PREPARE manifest SHA-256 is `51f33178edf92e9127523411e5fa929710e8e8e44766c64d8ea525a386b456c4` (56/56 verified). The final `RUN.FINAL.SHA256SUMS` SHA-256 is `84b81c94ae999b0cbff53a56032d8c0f4bbb36301e19b8e17cb99d8f3a7c0b34` (116/116 verified).
 
 The wrapper and controller returned 0 with `ENTRY_OBSERVED`. Cleanup reported no issue: the exact game, reader and Xvfb process groups exited; the fresh stage, display `:77`, X lock and runtime lock were absent at readback. Runtime stage growth was 28,471,314 bytes against the 100 MiB cap. No retry occurred. The later passive pit-service/exit trace does not extend the scoped player-input acceptance beyond the first guarded 0→1 edge.
+
+
+## Source-led classification of later movement (postrun review)
+
+The later movement is consistent with the port's **Autopit aid**, rather than
+unpowered coasting. The pinned seed and postrun PLR both have `Autopit="1"`
+and `No AI Control="1" // AI never has control over car (except autopit)`.
+In `game/physics.c:1098–1104`, the player in the pit lane with
+`PHYS_AID_AUTOPIT` substitutes internal throttle `1 - brake`;
+`game/physics.c:1148` then calls `autopit_drive`
+(`game/physics_line_aids.c:582+`). The shared reader exposes the driver's
+*unfiltered* `g_throttle_in/g_brake_in/g_steer_input`
+(`game/rfmap.c:238–240`), so its zero pedal columns after the last key do
+not show the internal Autopit command.
+
+After controller input ended at ET26.783, the read-only CSV speed rose from
+0.14 m/s to 21.46 m/s at ET32.200, stopped around ET43–44 while
+`pitobj` advanced to service and fuel rose from about 49.77 to 65.00 L,
+then moved again before XPITOUT at ET53.583. `game/race_pits.c:207–220`
+maps stop states 2/3/4 to approach/service/leaving. The exit log's `ai=0`
+excludes the normal AI takeover at that point; it does **not** exclude
+Autopit. This source/profile/timeline combination strongly supports Autopit
+control of the post-entry service and exit, but the run did not directly
+instrument `g_pass_autopit` or internal throttle. It is still a port-only
+test-placed observation, not manually controlled service or original parity.

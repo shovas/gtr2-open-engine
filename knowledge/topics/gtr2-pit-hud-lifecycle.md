@@ -114,7 +114,11 @@ or prove a normal full-lap journey or original parity.
 
 After the controller's final brake, its read-only reader continued and
 recorded stop states 3→4→0, refuel and XPITOUT without further commanded
-keys. The source of that passive movement is not yet classified, so do not
-call it player-controlled service/exit. Cleanup and the final 116/116 private
+keys. The pinned PLR has `Autopit=1`; `game/physics.c:1098–1104,1148` selects
+Autopit inside the lane and calls `autopit_drive`, while `rfmap.c:238–240`
+reports unfiltered *driver* input. Speed rose to 21.46 m/s after the last key,
+then the car stopped/refuelled/exited with `ai=0`. This is strongly
+source-consistent with Autopit control, though its internal throttle was not
+directly instrumented. Do not call it manually controlled service/exit. Cleanup and the final 116/116 private
 manifest passed. See
 [Card89](../../evidence/an2/wp968_player_xpitin_boundary_20261231.md).
