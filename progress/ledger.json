@@ -2400,6 +2400,19 @@
       "evidence": ["evidence/an2/profile_zero_capacity_20261231.md"]
     },
     {
+      "id": "task-ds-profile-progress",
+      "label": "Isolate Driving School progress by player profile",
+      "status": "in_progress",
+      "dependencies": [],
+      "capability_ids": ["cap-driving-school", "cap-install-profile"],
+      "acceptance": "Pre-fix failure and post-fix A/B same-process and fresh-process progress isolation, no-profile and legacy-file preservation, same-player non-downgrade regression, Windows-target incremental build; no original parity claim.",
+      "budget": "<=90min focused source/implementation/host tests; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/ds_profile_progress_20261231.md",
+      "provenance": "Progress file and cache are shared under plat_port_dir across profile switches. Legacy shared file has unknown owner and must remain untouched.",
+      "next_step": "Source audit found stale identity on empty load, long-name truncation, in-flight switching and sidecar orphaning; compare safe storage/migration designs with lifecycle and failure fixtures before implementation. No runtime or original parity evidence.",
+      "evidence": ["evidence/an2/ds_profile_progress_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
