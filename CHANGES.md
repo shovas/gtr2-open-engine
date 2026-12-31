@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:54:04 -0500
+
+- **Legacy series data survives a reported profile-save failure.** Migration retains ambiguous legacy files and retries a recognized value on a later load. Host tests passed; live persistence remains unverified (`evidence/an2/profile_series_migration_failure_20261231.md`).
+
 ## 2026-12-31 15:48:58 -0500
 
 - **Case-insensitive file lookup accepts an exactly sized output buffer.** Cached and uncached host fixtures pass; live platform behavior remains unverified (`evidence/an2/find_ci_exact_fit_20261231.md`).

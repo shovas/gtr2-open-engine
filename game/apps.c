@@ -737,25 +737,67 @@ static void quoted_value(const char *text, const char *key, char *out, size_t ca
     out[n] = 0;
 }
 
+/* Only migrate an unambiguous one-key legacy file. Unknown contents must not be discarded or repeatedly reapplied. */
+static int legacy_series_value(const char *text, size_t size, char *out, size_t cap) {
+    static const char key[] = "Game Description";
+    const char *p = text, *end = text + size;
+    int found = 0;
+    while (p < end) {
+        const char *line = p, *last, *v, *q;
+        size_t n;
+        while (p < end && *p != '\r' && *p != '\n') {
+            if (!*p) return 0;
+            p++;
+        }
+        last = p;
+        while (p < end && (*p == '\r' || *p == '\n')) p++;
+        while (line < last && (*line == ' ' || *line == '\t')) line++;
+        while (last > line && (last[-1] == ' ' || last[-1] == '\t')) last--;
+        if (line == last) continue;
+        if (found || (size_t)(last - line) < sizeof(key) - 1 || strncasecmp(line, key, sizeof(key) - 1)) return 0;
+        v = line + sizeof(key) - 1;
+        while (v < last && (*v == ' ' || *v == '\t')) v++;
+        if (v == last || *v++ != '=') return 0;
+        while (v < last && (*v == ' ' || *v == '\t')) v++;
+        if (v == last) return 0;
+        if (*v++ != '"') return 0;
+        q = v;
+        while (q < last && *q != '"') q++;
+        if (q == last) return 0;
+        last = q++;
+        while (q < p && (*q == ' ' || *q == '\t')) q++;
+        if (q < p && *q != '\r' && *q != '\n') return 0;
+        n = (size_t)(last - v);
+        if (!n || n >= cap) return 0;
+        memcpy(out, v, n);
+        out[n] = 0;
+        found = 1;
+    }
+    return found;
+}
+
 /* The profile's series: Game Description of its PLR. Older builds kept it in UserData/<player>/rfvita.ini (the port's
    own file): that value, the one in use, goes to the PLR and the file is removed. */
 static void profile_series(char *game, size_t cap) {
     char path[PATH_CAP];
     uint8_t *data = 0;
     size_t size = 0;
+    int n;
     game[0] = 0;
     profile_get("Game Description", game, cap);
-    snprintf(path, sizeof(path), "%s/UserData/%s/rfvita.ini", plat_own_root(g_game_root), g_player_name);
+    if (!profile_current()[0] || strcasecmp(profile_current(), g_player_name)) return;
+    n = snprintf(path, sizeof(path), "%s/UserData/%s/rfvita.ini", plat_own_root(g_game_root), g_player_name);
+    if (n < 0 || (size_t)n >= sizeof(path)) return;
     if (read_file(path, &data, &size)) {
-        char old[96];
-        quoted_value((char *)data, "Game Description", old, sizeof(old));
+        char old[96], actual[96];
+        int valid = legacy_series_value((char *)data, size, old, sizeof(old));
         free(data);
-        if (old[0]) {
+        if (valid) {
             str_copy(game, cap, old);
             profile_set_text("DRIVER", "Game Description", old);
-            profile_save();
+            if (profile_get("Game Description", actual, sizeof(actual)) && !strcmp(actual, old) && profile_save())
+                plat_remove(path);
         }
-        plat_remove(path);
     }
 }
 

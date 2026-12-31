@@ -1,0 +1,7 @@
+# Legacy profile series migration — 2026-12-31
+
+`profile_series` previously ignored `profile_save` failure and removed the legacy `rfvita.ini`. It now checks the full path and active name, accepts only a single complete quoted `Game Description` with whitespace/blank lines, verifies the active profile value, and removes the file only after reported save success. Empty, malformed, oversized, duplicate, commented and other unrecognized content stays untouched and is not repeatedly applied. Unchanged active profile values are permitted; a failed save retains the legacy source for retry.
+
+`python3 tests/test_profile_series_migration_failure.py` passes with extracted production parser and migration bodies and fake profile/storage seams: failed save/retry, unchanged value, inactive or mismatched name, malformed and additional content, embedded NUL and path bounds. The worker reports the old source fails the injected-save assertion. `python3 tests/test_load_profile_clear.py` passes, and an independent review checked parser bounds and profile save return semantics. Fakes do not establish physical identity, crash durability, atomicity or real PLR persistence. Name equality alone does not establish profile ownership.
+
+The Windows-target release build `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; `dist/rfpc/rfpc.exe` SHA-256 `8ab4357b259ab6625c80b64b0bdc6e44132f0f55dc20406a29fbfaddf4998de6`. No game, Wine, original or network run occurred. The broader cross-profile transition barrier remains unresolved.
