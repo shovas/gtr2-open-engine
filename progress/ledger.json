@@ -2127,19 +2127,33 @@
       "baseline_evidence": ["evidence/journey/t5_run1.md", "evidence/ao5/pit_hud_exit_control.md", "evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/player_pitboard_visual_20261231.md"],
       "provenance": "Physical request/HUD is verified, but service/exit is AI-owned or test-positioned. Card79 mapped Imola AIW topology and stall window; independent review found the text .trk is the scene and the named trigger GMTs exist in its archive, correcting the initial missing-geometry claim. No retained manual steering trace proves the route.",
       "evidence": ["evidence/an2/player_pit_entry_map_20261231.md"],
-      "result": "Read-only Imola AIW map follows grid-near wp1 to main wp870 (~4.52 km), branch wp947 to wp1067 (~613 m), with team-0 example PitPos. No player pose/input trajectory was observed. XPITIN/XPITOUT trigger geometry was initially called missing due to no standalone SCN; independent review found named CollTarget meshes in 4Imol.gtr, so Card80 will decode their actual planes."
+      "result": "Read-only Imola AIW map follows grid-near wp1 to main wp870 (~4.52 km), branch wp947 to wp1067 (~613 m), with team-0 example PitPos. No player pose/input trajectory was observed. XPITIN/XPITOUT trigger geometry was initially called missing due to no standalone SCN; independent review found named CollTarget meshes in 4Imol.gtr and Card80 decoded their planes."
     },
     {
       "id": "task-imola-pit-trigger-geometry",
       "label": "Decode Imola XPITIN and XPITOUT trigger geometry from the writable track copy",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-pit-entry-map"],
       "capability_ids": ["cap-pit-stops", "cap-content"],
       "acceptance": "Pin the writable .trk/.gtr; extract only XPITIN.GMT and XPITOUT.GMT through source-backed MAS/GMT parsing; compute reproducible world-space transformed triangle bounds, representative centroid/normal and adjacent AIW segment/crossing-side correlation for both, or record the first exact parser/pose ambiguity without guessing geometry.",
       "budget": "<=60 minutes read-only source/writable-copy analysis, two named archive members, <=10 MiB private working output; no game launch, original-install read/write, engine edit/build, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/imola_pit_trigger_geometry_20261231.md",
       "baseline_evidence": ["evidence/an2/player_pit_entry_map_20261231.md", "knowledge/topics/gtr2-pit-hud-lifecycle.md"],
-      "provenance": "The text 4Imol.trk declares xpitin/xpitout CollTarget instances; 4Imol.gtr contains both named GMT members. AIW topology cannot substitute for the collision planes, but their bytes are locally available."
+      "provenance": "The text 4Imol.trk declares xpitin/xpitout CollTarget instances; 4Imol.gtr contains both named GMT members. AIW topology cannot substitute for the collision planes, but their bytes are locally available.",
+      "evidence": ["evidence/an2/imola_pit_trigger_geometry_20261231.md"],
+      "result": "Both GTR2 GMT 2.10 triggers decoded at identity effective pose, two triangles each. XPITIN is slightly non-coplanar; XPITOUT nearly planar. Branch AIW chords 967->968 and 1020->1021 intersect lower faces at ~104.72 m and ~378.5 m from wp947. Two long main-loop chords also intersect XPITIN; no physical route or event parity inferred."
+    },
+    {
+      "id": "task-player-input-pose-baseline",
+      "label": "Measure copied-profile physical keyboard input to world pose response",
+      "status": "in_progress",
+      "dependencies": ["task-player-pit-request-input", "task-player-pitboard-visual", "task-player-pit-entry-map", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "One guarded zero-AI port Race records synchronized 20 Hz baseline and physical A/Z/steer key pulses with input edges, displacement/speed and heading response, signed per-pulse values and sampling delay, or the exact first failed mapping/readback; no pit-entry inference.",
+      "budget": "One port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB output, >=1 GiB scratch free; at most one small reader build if absent; no engine edit/build, original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/player_input_pose_baseline_20261231.md",
+      "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/player_pitboard_visual_20261231.md", "evidence/an2/player_pit_entry_map_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
+      "provenance": "Static trigger coordinates are known, but no retained physical player input-to-pose trajectory establishes safe control response. The existing rfmap/telemread path can correlate keyboard edges with speed, position and yaw without attempting a full lap."
     },
     {
       "id": "task-championship-season-round",

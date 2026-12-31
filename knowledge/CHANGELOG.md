@@ -1,5 +1,7 @@
 ## 2026-12-31
 
+- Mapped the writable Imola AIW pit branch and decoded XPITIN/XPITOUT from two pinned GTR2 GMT members with source-backed identity scene pose. The branch chords intersect both triggers, while two long main-loop closing chords also intersect XPITIN; physical crossing and original event behavior remain untested. See `topics/gtr2-pit-hud-lifecycle.md`, `../evidence/an2/player_pit_entry_map_20261231.md` and `../evidence/an2/imola_pit_trigger_geometry_20261231.md`.
+
 - A HUD-enabled private follow-up verified the native PITBOARD panel visibly appears and clears on a player’s physical Request Pit/cancel inputs. The sealed ROI OCR targeted unscaled source x coordinates and was discarded; full frames and a source-corrected screen region support the verdict. See `topics/gtr2-pit-hud-lifecycle.md` and `../evidence/an2/player_pitboard_visual_20261231.md`.
 
 - Diagnosed the port’s long career-filter truncation at generic `str_unquote` and verified a source fix with focused cases, one Windows-target build and a copied-profile Race preserving the full 560-byte CCH value in three PLR fields. See `topics/gtr2-profile-filters.md` and `../evidence/an2/long_filter_roundtrip_20261231.md`.
