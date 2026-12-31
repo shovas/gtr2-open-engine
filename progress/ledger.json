@@ -293,16 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-terminal-window",
+      "label": "Resolve O13 terminal wait limit and conditionally verify held player leave",
+      "status": "in_progress",
+      "dependencies": ["task-ds-terminal-held-leave"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
+      "acceptance": "In one new pinned port run, O13 PASS/FAIL verdict within 120s after readiness; if >=30s remain, visible terminal -> real focused Escape -> MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu, clean lesson/no observed score regression. Otherwise preserve exact first failed edge and cleanup.",
+      "budget": "One new port launch/no retry <=240s process plus bounded cleanup, <=100 MiB raw output; same proven clean-source executable, no rebuild/code edit/original run/full suite/package/VERSION/tag/push.",
+      "evidence_destination": "evidence/an2/ds_terminal_window_20261231.md and new private sealed bundle",
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_held_leave_20261230.md"],
+      "provenance": "Use clean build source e2aaeed and exe SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13 only with a verified exact source-equivalence diff allowlist; seal and independently review changed controller before launch."
+    },
+    {
       "id": "task-ds-terminal-held-leave",
       "label": "Verify terminal Driving School player leave with held release pulse",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ds-leave-release-protocol"],
       "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "One O13 terminal, focused Escape to visible MONITOR_SCHOOL, held LEAVE TRACK to CONFIRM_EXIT and held Yes to Main Menu, clean live lesson and no observed grade regression; otherwise exact first failed edge and cleanup.",
       "budget": "One incremental current-source Windows-target release build <=5 min after limits check, then one port launch/no retry <=180 s plus bounded cleanup and <=100 MiB raw output; no code edit, original launch, GP/Race claim or full suite.",
       "evidence_destination": "evidence/an2/ds_terminal_held_leave_20261230.md; new sealed private bundle",
       "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_leave_release_protocol_20261230.md", "evidence/an2/ds_terminal_held_leave_20261230.md"],
-      "provenance": "Clean Windows-target build source e2aaeed; later launch HEAD is acceptable only with exact mission allowlist diff and unchanged staged executable SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13. BUILD_INFO exe_matches_head was checked at build time."
+      "provenance": "Clean Windows-target build source e2aaeed; later launch HEAD is acceptable only with exact mission allowlist diff and unchanged staged executable SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13. BUILD_INFO exe_matches_head was checked at build time.",
+      "evidence": ["evidence/an2/ds_terminal_held_leave_20261230.md", "../open-gtr2-evidence/an2_ds_terminal_held_leave_20261230.j98WZ1/RUN.SHA256SUMS"],
+      "result": "One pinned port run reached NVIDIA/Vulkan visible O13 lesson and follower idx 274/303 at t=65.08s, then the 78s controller terminal wait expired before verdict. No Escape, LEAVE TRACK or Yes was sent; player leave and grade persistence remain unverified. Exact owned process/display/lock/work cleanup and manifests passed. One-run budget consumed; not an engine defect."
     },
     {
       "id": "task-an-timetrial-predicate-rejection",
