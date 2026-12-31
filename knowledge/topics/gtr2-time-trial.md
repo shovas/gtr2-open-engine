@@ -74,8 +74,9 @@ list. See
 The next bounded runtime discriminator is now preflighted: arm the relocated
 root, enumerator-return, candidate-predicate, and display-stem breakpoints
 after the main-menu readiness guard but before the first TIME TRIALS click.
-Only EAX=0 at the first/next enumerator return supports “no entry for this
-invocation”; a predicate miss alone does not establish zero candidates. Prior
+Only EAX=0 at the first enumerator return before any candidate supports “no
+entry for this invocation”; a later zero after prior entries is normal
+exhaustion. A predicate miss alone does not establish zero candidates. Prior
 WineDbg evidence supports relocation and breakpoint control, but not this
 route. No launch occurred during this preflight, and a future one-run attempt
 still requires a fresh full-backup bundle and both fresh image approvals. See

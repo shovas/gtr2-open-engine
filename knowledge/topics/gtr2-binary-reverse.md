@@ -1262,8 +1262,10 @@ root/fallback/call breakpoints at `0x004975ac`, `0x004975b5`, and `0x004975c3`,
 plus first-entry/loop-return sites `0x004975e7` and `0x0049768f`, before the
 first TIME TRIALS click. The latter two sites follow the enumerator-next call
 `0x004975e2` on first return and `0x0049768a` on loop return; EAX is copied to
-ESI and immediately tested against zero at both sites. EAX=0 proves no entry
-for that reached invocation, not why the scan found none. Separately capture
+ESI and immediately tested against zero at both sites. Only EAX=0 at the
+first return before any nonzero entry/candidate proves no entry for that
+observed invocation; a later zero after prior entries is normal exhaustion,
+not an empty enumeration. Neither result identifies why the scan found none. Separately capture
 candidate input/predicate return at `0x00497620`/`0x0049762b` and empty-stem
 gate `0x00497660`; a missed predicate breakpoint is not evidence of zero
 candidates. This preflight did not run the game and does not yet explain the

@@ -110,9 +110,12 @@ Continue and monitor/TIMETRIAL-tab visibility before the single tab click.
 4. Interpret only the captured control flow:
    - No post-arm root/call hit: the list call was not reached in the observed
      interval; say so, and do not claim zero candidates.
-   - Root/call reached, then first or subsequent iterator-return EAX is zero
-     before any candidate/predicate hit: the enumerator returned no entry for
-     that observed invocation. Do not infer why from root text alone.
+   - Root/call reached, then the **first** iterator-return EAX is zero before
+     any candidate/predicate hit: the enumerator returned no entry for that
+     observed invocation. Do not infer why from root text alone.
+   - A later iterator-return EAX of zero after one or more nonzero entries is
+     ordinary termination of a nonempty enumeration; it cannot support a
+     zero-candidate claim. Preserve the number of prior nonzero entries.
    - Iterator return nonzero and candidate reaches `0x0049762b` with AL zero:
      that candidate was rejected by the observed predicate.
    - AL true followed by zero stem length at `0x00497660`: the observed later
@@ -120,7 +123,8 @@ Continue and monitor/TIMETRIAL-tab visibility before the single tab click.
    - Nonzero stem reaching the owner call or an empty final page leaves owner
      population/rendering semantics unresolved; do not claim the candidate was
      accepted into FILES.
-   EAX=0 must be read at the enumerator's first/next return site. Predicate
+   EAX=0 must be read at the enumerator's first/next return site and
+   interpreted with the count of prior nonzero returns/candidate hits. Predicate
    misses, lack of screenshots, or a breakpoint timeout are not substitutes for
    that observation.
 5. Terminate only the exact verified game PID/start-time/UID/cmdline and the
