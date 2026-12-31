@@ -2076,14 +2076,28 @@
     {
       "id": "task-player-pit-request-input",
       "label": "Verify physical player Request Pit input and cancellation in a direct GTR2 Race",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ao5-pit-hud-exit-control"],
       "capability_ids": ["cap-pit-stops", "cap-hud"],
       "acceptance": "Resolve active copied controller binding; in one zero-AI direct Race with no pit test words or AI takeover, two distinct focused physical key pulses cause exactly one ordered Pitstop Requested then Pitstop Unrequested log message, with native PITBOARD present on request and absent after cancel, or preserve the exact first failed guard/edge.",
       "budget": "<=45 min offline review; one port launch/no retry <=150s plus cleanup; <=3 images and <=50 MiB private evidence; >=1 GiB scratch reserve. No code edit/build unless a separately evidenced engine defect is replanned, no original/full/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/player_pit_request_input_20261231.md and sealed private bundle",
       "baseline_evidence": ["evidence/journey/t5_run1.md", "evidence/ao5/pit_hud_exit_control.md", "docs/specs/spec_commandes.md"],
-      "provenance": "T5 AI service and later AO5 test-only player service/exit do not prove the actual Request Pit control. Existing race message logging should distinguish the two physical input edges without instrumentation."
+      "provenance": "T5 AI service and later AO5 test-only player service/exit did not prove the actual Request Pit control. Card76 verified two physical input edges and logged player state 1 then 0. Cockpit PITBOARD visual readback was unavailable because the copied PLR disabled cockpit HUD.",
+      "evidence": ["evidence/an2/player_pit_request_input_20261231.md"],
+      "result": "One zero-AI direct Race loaded the copied S binding. Two focused physical pulses yielded one requested then one unrequested message and pit-object stop states 1 then 0; cleanup and 60-file manifest passed. Three images did not prove PITBOARD appearance/clearance because Allow HUD in cockpit=0. The disposable PLR also shortened three Allowed Vehicles values; Card77 follows that separate engine defect."
+    },
+    {
+      "id": "task-long-filter-roundtrip",
+      "label": "Preserve full GTR2 career and profile Allowed Vehicles filter through parse and save",
+      "status": "in_progress",
+      "dependencies": ["task-player-pit-request-input"],
+      "capability_ids": ["cap-install-profile", "cap-career"],
+      "acceptance": "Replace the 256-byte str_unquote bottleneck while preserving short-input semantics; targeted long/short/alias/cap regression passes, incremental Windows-target build succeeds, and one bounded private GTR2 direct Race preserves the full long filter in CCH and all three PLR keys, or preserves the first exact failed boundary.",
+      "budget": "One narrow source fix, at most two focused test iterations, one <=5 minute incremental build and one <=150 second port run without retry; <=50 MiB new private evidence and >=1 GiB scratch reserve. No original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/long_filter_roundtrip_20261231.md and hashed private bundle",
+      "baseline_evidence": ["evidence/an2/player_pit_request_input_20261231.md", "evidence/an2/ds_backtomain_route_20261231.md"],
+      "provenance": "Card76 copied PLR values became an exact 254-byte prefix of the complete CCH filter. game/common.c str_unquote copies to a 256-byte temporary before removing quotes, despite 1024-byte career/app destinations. Original-game save semantics remain unknown."
     },
     {
       "id": "task-championship-season-round",
