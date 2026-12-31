@@ -270,17 +270,20 @@ static int mode4_make(const char *root, const char *gdb_path, const Rfm *rfm, un
     }
     make_dirs(dir);
     snprintf(g_fx.m4_path, sizeof(g_fx.m4_path), "%s/weather.txt", dir);
-    write_file(g_fx.m4_path, g_fx.m4_text, len);
-    /* Read back from the file as the game does (from memory when it could not be written). */
-    {
+    /* Read back only after publication succeeded; otherwise keep this seed's generated text. */
+    if (write_file(g_fx.m4_path, g_fx.m4_text, len)) {
         uint8_t *data = 0;
         size_t size = 0;
-        if (read_file(g_fx.m4_path, &data, &size) && size > 0) {
-            char *t = realloc(data, size + 1);
-            if (t) {
-                t[size] = 0;
-                free(g_fx.m4_text);
-                g_fx.m4_text = t;
+        if (read_file(g_fx.m4_path, &data, &size)) {
+            if (size > 0) {
+                char *t = realloc(data, size + 1);
+                if (t) {
+                    t[size] = 0;
+                    free(g_fx.m4_text);
+                    g_fx.m4_text = t;
+                } else {
+                    free(data);
+                }
             } else {
                 free(data);
             }

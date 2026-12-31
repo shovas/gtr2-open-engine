@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:46:52 -0500
+
+- **Seeded weather retains its freshly generated data when publication fails.** A stale readable file no longer replaces it after a reported write failure. Host tests passed; live session behavior remains unverified (`evidence/an2/weather_generation_write_failure_20261231.md`).
+
 ## 2026-12-31 15:41:16 -0500
 
 - **A failed controller backup no longer triggers a default write over the original.** The profile can retry migration on a later load. Host fault tests passed; live runtime remains unverified (`evidence/an2/controller_migration_failure_20261231.md`).

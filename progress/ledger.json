@@ -295,7 +295,7 @@
     {
       "id": "task-weather-generation-write-failure",
       "label": "Retain freshly seeded weather when publication fails",
-      "status": "planned",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Production weather fixture covers failed write with stale file, success and failed read, seed/block controls; weather regressions and Windows build pass.",
       "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
