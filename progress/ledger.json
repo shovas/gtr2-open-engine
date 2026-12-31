@@ -293,9 +293,20 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-select-page",
+      "label": "Observe original local Time Trial ghost-selector page",
+      "status": "in_progress",
+      "dependencies": ["task-an-timetrial-original-route"],
+      "capability_ids": ["cap-session-types"],
+      "acceptance": "Fresh original screenshot proves TIMETRIAL_SELECT page, local file list and LOAD control, or exact first failed page guard with full restoration. Empty/disabled list remains valid observation; no LOAD or ghost claim.",
+      "budget": "One original launch, UI <=270 s, total target <=720 s with rollback continuing on overrun; <=5 screenshots/<=100 MiB run outputs, <=7 GiB private rollback bytes with >=10 GiB adjacent free and >=1 GiB scratch free; no retry/debugger/LOAD click/engine edit/original-install content read.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_select_page_20261230.md; private SHA-256 bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_original_route_20261230.md", "../isimotor/GTR2Steam/UIData/gtr2ui.mnu:8788-8922"]
+    },
+    {
       "id": "task-an-timetrial-original-route",
       "label": "Observe one original player Time Trial entry",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-an-timetrial-original-route-preflight"
       ],
@@ -308,7 +319,9 @@
       "baseline_evidence": [
         "evidence/an2/gtr2_timetrial_route_preflight_20261230.md",
         "evidence/an2/gtr2_vcr_session_end_output_20261230.md"
-      ]
+      ],
+      "evidence": ["evidence/an2/gtr2_timetrial_original_route_20261230.md"],
+      "result": "One original launch: tier A passed; monitor and cockpit visually observed. Required new restart trace marker absent after DRIVE (one line pre/post), so tier B unmet as defined; zero bounded GTT opens, tier C unproved. Exact 4,229-path rollback and private manifest passed; no retry."
     },
     {
       "id": "task-an-timetrial-original-route-preflight",
