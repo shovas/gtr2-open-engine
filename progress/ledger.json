@@ -299,7 +299,7 @@
       "dependencies": ["task-ds-leave-release-protocol"],
       "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "One O13 terminal, focused Escape to visible MONITOR_SCHOOL, held LEAVE TRACK to CONFIRM_EXIT and held Yes to Main Menu, clean live lesson and no observed grade regression; otherwise exact first failed edge and cleanup.",
-      "budget": "One port launch/no retry <=180 s plus bounded cleanup, <=100 MiB raw output, same pinned build; no code edit/build, original launch, GP/Race claim or full suite.",
+      "budget": "One incremental current-source Windows-target release build <=5 min after limits check, then one port launch/no retry <=180 s plus bounded cleanup and <=100 MiB raw output; no code edit, original launch, GP/Race claim or full suite.",
       "evidence_destination": "evidence/an2/ds_terminal_held_leave_20261230.md; new sealed private bundle",
       "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_leave_release_protocol_20261230.md"]
     },
