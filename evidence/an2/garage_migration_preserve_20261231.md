@@ -21,3 +21,13 @@ A safe complete migration needs a distinguishable physical read result,
 no-overwrite publication for absent destinations, a lossless merge or explicit
 preservation of unrecognized GAL data, and retry tests. None is established by
 this baseline. No game or Wine was launched.
+
+An independent source review narrowed the missing read contract: `plat_stat`
+can include virtual archive entries and also collapses absence and errors;
+PC read and write mappings may differ. Exclusive physical create can detect a
+collision but would create an empty destination and may shadow a virtual
+entry. The existing replace-rename is not a no-replace publication primitive.
+Consequently neither `plat_stat` nor an exclusive reservation alone proves a
+visible GAL is absent, and a destination-safe fix needs virtual-resolution-aware
+absence plus no-replace publication. These are source deductions, not a runtime
+filesystem experiment.
