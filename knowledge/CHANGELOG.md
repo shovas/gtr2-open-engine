@@ -1,5 +1,7 @@
 ## 2026-12-31
 
+- A clean port O13 run tested one measured 325 ms focused Escape and one guarded held LEAVE TRACK pulse: fresh screenshots showed the school monitor and current-event confirmation. The confirmation OCR rejected the check-icon prompt for missing literal `yes`, so no Yes/Main Menu edge was tested; grade persistence remains untested because the grade file was absent. See `topics/gtr2-driving-school.md` and `../evidence/an2/ds_held_escape_discriminator_20261231.md`.
+
 - Reconciled the Driving School player-input boundary: a clean terminal O13 run with numeric X11 focus sent a short Escape but remained in the cockpit; card33 had reached the school monitor on the same route. The platform samples keyboard state per frame under SDL focus, and neither the SDL focus state nor DIK1 sample was captured, so the cause remains unresolved. Recorded the earlier controller timing, focus-format and stale-output limits separately; see `topics/gtr2-driving-school.md` and `../evidence/an2/ds_clean_player_exit_20261231.md`.
 
 ## 2026-12-30

@@ -293,9 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-confirm-yes-journey",
+      "label": "Verify Driving School confirmation Yes to Main Menu after observed player exit edges",
+      "status": "in_progress",
+      "dependencies": ["task-ds-held-escape-discriminator"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
+      "acceptance": "Offline modal guard accepts card73 CONFIRM_EXIT screenshot and rejects its school-monitor screenshot using ordered OCR tokens 'leave current event' without requiring literal Yes; one fresh pinned port run reaches terminal -> school monitor -> CONFIRM_EXIT, then one numeric-focus-guarded held Yes at MNU-backed (1056,512) yields a fresh visible Main Menu, clean live lesson/owned cleanup and no observed grade regression, or records the precise first failed edge.",
+      "budget": "<=30 min offline guard/controller review, one port launch/no retry <=240s plus bounded cleanup, <=100 MiB output, >=1 GiB scratch reserve; no build/engine edit/original launch/full suite/package/VERSION/tag/push.",
+      "evidence_destination": "evidence/an2/ds_confirm_yes_journey_20261231.md and new private sealed bundle",
+      "baseline_evidence": ["evidence/an2/ds_held_escape_discriminator_20261231.md", "evidence/an2/ds_clean_output_preflight_20261231.md"],
+      "provenance": "Card73 confirmed held Escape and LEAVE TRACK; installed gtr2ui.mnu CONFIRM_EXIT defines caption and APP_BUTTON_BACKTOMAIN/Button_Yes. New bundle must pin clean HEAD/build/content and exact documentation/evidence diff, pass independent PREPARE review before launch."
+    },
+    {
       "id": "task-ds-held-escape-discriminator",
       "label": "Test a sustained physical Escape after terminal Driving School verdict",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ds-clean-player-exit"],
       "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "One 300ms physical keydown/keyup Escape after O13 terminal and numeric X focus; require visible MONITOR_SCHOOL, then guarded held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu with clean lesson/no observed score regression, or first exact failed edge and cleanup. If held Escape fails, stop X11 retries.",
