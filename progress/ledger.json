@@ -2213,14 +2213,15 @@
     {
       "id": "task-player-rolling-steer-import-closure",
       "label": "Prove complete private measurement imports before one final bounded physical calibration",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-rolling-steer-census-repair"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "Static local-import and safe dynamic symbol closure pass with verified Card83 CRLF parser; 16 parser, 18 controller and 7 accounting cases pass. One sealed zero-AI port launch captures bounded physical control response or the first unmet guard, with <=100 MiB growth, clean owned teardown and verified RUN/FINAL manifests; then close this calibration line regardless of verdict.",
       "budget": "<=30 min offline closure/review, one port launch/no retry <=150s plus bounded cleanup, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_rolling_steer_import_closure_20261231.md",
       "baseline_evidence": ["evidence/an2/player_rolling_steer_census_repair_20261231.md", "evidence/an2/player_pose_crlf_correction_20261231.md"],
-      "provenance": "Card85 cleared accounting and reached Race/map readiness but omitted telemetry_parser.py from the private bundle, stopping measure.py before input. Independent review recommends one final package-closed attempt, then separate pit-route reassessment."
+      "provenance": "Card85 cleared accounting and reached Race/map readiness but omitted telemetry_parser.py from the private bundle, stopping measure.py before input. Independent review recommends one final package-closed attempt, then separate pit-route reassessment.",
+      "result": "16 parser, 18 controller and 7 accounting cases plus import/shell closure passed. One sealed run read back physical gear 0->1, A throttle/motion to 1.73m/s, comma steer 0.533 with +1.20deg yaw, Z brake 1.000 and 22 stable post-release rows. Speed rose to 5.60m/s across/after the fixed steer pulse, so <=10km/h was only a pre-pulse guard. No pit entry/parity claim. Growth 27,900,799B; cleanup and RUN/FINAL manifests passed. Calibration line closed."
     },
     {
       "id": "task-championship-season-round",
