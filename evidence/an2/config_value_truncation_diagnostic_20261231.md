@@ -1,0 +1,7 @@
+# Configuration value truncation diagnostic — 2026-12-31
+
+The opt-in `rfm_config_value_diagnostic` reports observed truncation of a stored rFm override, Config.ini value, fallback, or caller output capacity while retaining the legacy found/not-found return and source precedence. It follows the existing `str_unquote` whitespace and first-quote rules. A zero-capacity output reports truncation because it cannot hold a terminator. The diagnostic does not distinguish an absent Config.ini key from an unreadable file, detect all raw parser/comment loss, report the separate 95-byte separator omission, or establish safe path identity. Existing callers do not use it to alter behavior.
+
+`python3 tests/test_config_value_diagnostic.py` passes with production parser/API and fake file I/O for quoted/unquoted/missing quote, whitespace, exact/overflow/zero capacities, duplicate precedence, fallback, absent/unreadable and override metadata. It compares the diagnostic and refactored legacy wrapper. Independently compiled pre-change and working-tree legacy implementations produced identical return codes and first 20 output bytes in 11 synthetic representative cases; this is sampled equivalence, not exhaustive real I/O. Card99bc and related rFm fixtures pass. Overlapping diagnostic/output storage is not a tested contract.
+
+The Windows-target release build `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; `dist/rfpc/rfpc.exe` SHA-256 `462cc534f93ba1c52b6c5170e2abc72d87da034ae3c88a4b61cdc75b319c340c`. No game, Wine or network run occurred.

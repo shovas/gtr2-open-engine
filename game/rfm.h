@@ -137,6 +137,10 @@ int rfm_config_override_truncated(const Rfm *rfm, const char *key);
 /* A Config.ini value as the game sees it now (root = game folder): the current rFm's ConfigOverrides, else
    Config.ini, else fallback. Returns 1 when a file gave it. */
 int rfm_config_value(const char *root, const char *key, const char *fallback, char *out, size_t cap);
+/* As rfm_config_value, additionally reporting observed value truncation in *truncated when non-null. A zero-capacity
+   output cannot hold even the terminator. Does not distinguish unavailable Config.ini from an absent key. */
+int rfm_config_value_diagnostic(const char *root, const char *key, const char *fallback, char *out, size_t cap,
+                                int *truncated);
 /* Config.ini's own value, whatever the current rFm overrides (else fallback). Returns 1 when Config.ini gave it. */
 int rfm_config_ini_value(const char *root, const char *key, const char *fallback, char *out, size_t cap);
 /* A folder key (OptionsDir, MovieDir, OptionsSounds...) as the game sees it now, relative to the game folder: the

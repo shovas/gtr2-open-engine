@@ -1,6 +1,6 @@
 # Capabilities
 
-- The opt-in rFm override diagnostic reports parser-observed truncation of stored override values; zero also covers absent keys and does not establish configuration or path completeness. Existing configuration actions do not consume it (`evidence/an2/rfm_override_truncation_diagnostic_20261231.md`).
+- The opt-in rFm override diagnostic reports parser-observed truncation of stored override values; zero also covers absent keys and does not establish configuration or path completeness. Existing configuration actions do not consume it (`evidence/an2/rfm_override_truncation_diagnostic_20261231.md`). The separate `rfm_config_value_diagnostic` additionally reports observed Config.ini, fallback and output-buffer truncation, without distinguishing absent from unreadable (`evidence/an2/config_value_truncation_diagnostic_20261231.md`).
 
 Lower-level, technically possible actions/workflows this repository currently supports. Items marked "planned" are not implemented yet.
 

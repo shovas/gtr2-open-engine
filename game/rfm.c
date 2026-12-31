@@ -8,6 +8,7 @@
 #include "fsutil.h"
 #include "plat.h"
 
+#include <ctype.h>
 #include <strings.h>
 
 #define FILTER_TERMS 48
@@ -467,23 +468,52 @@ int rfm_config_override_truncated(const Rfm *rfm, const char *key) {
     return 0;
 }
 
-int rfm_config_value(const char *root, const char *key, const char *fallback, char *out, size_t cap) {
+/* Length produced by str_unquote before the destination bound, using its whitespace and first-quote rules. */
+static size_t unquoted_length(const char *src) {
+    const char *begin = src, *end, *close;
+    while (*begin && isspace((unsigned char)*begin)) begin++;
+    end = begin + strlen(begin);
+    while (end > begin && isspace((unsigned char)end[-1])) end--;
+    if (begin < end && *begin == '"') {
+        begin++;
+        close = memchr(begin, '"', (size_t)(end - begin));
+        if (close) end = close;
+    }
+    return (size_t)(end - begin);
+}
+
+static int config_ini_value_diagnostic(const char *root, const char *key, const char *fallback, char *out, size_t cap,
+                                       int *truncated);
+
+int rfm_config_value_diagnostic(const char *root, const char *key, const char *fallback, char *out, size_t cap,
+                                int *truncated) {
     int i;
     if (g_current) {
         for (i = 0; i < g_current->config_count; i++) {
             if (key_is(g_current->config_key[i], key)) {
+                if (truncated) *truncated = g_current->config_val_truncated[i] || strlen(g_current->config_val[i]) >= cap;
                 str_copy(out, cap, g_current->config_val[i]);
                 return 1;
             }
         }
     }
-    return rfm_config_ini_value(root, key, fallback, out, cap);
+    return config_ini_value_diagnostic(root, key, fallback, out, cap, truncated);
+}
+
+int rfm_config_value(const char *root, const char *key, const char *fallback, char *out, size_t cap) {
+    return rfm_config_value_diagnostic(root, key, fallback, out, cap, 0);
 }
 
 int rfm_config_ini_value(const char *root, const char *key, const char *fallback, char *out, size_t cap) {
+    return config_ini_value_diagnostic(root, key, fallback, out, cap, 0);
+}
+
+static int config_ini_value_diagnostic(const char *root, const char *key, const char *fallback, char *out, size_t cap,
+                                       int *truncated) {
     char path[PATH_CAP];
     char *text;
     int found = 0;
+    if (truncated) *truncated = strlen(fallback ? fallback : "") >= cap;
     str_copy(out, cap, fallback ? fallback : "");
     if (!root || !find_ci(root, "Config.ini", path, sizeof(path))) return 0;
     text = read_all(path);
@@ -501,6 +531,7 @@ int rfm_config_ini_value(const char *root, const char *key, const char *fallback
                 *eq = 0;
                 str_unquote(k, sizeof(k), line);
                 if (key_is(k, key)) {
+                    if (truncated) *truncated = unquoted_length(eq + 1) >= cap;
                     str_unquote(out, cap, eq + 1);
                     found = 1;
                 }

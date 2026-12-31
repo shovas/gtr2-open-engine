@@ -293,6 +293,20 @@
   ],
   "active_tasks": [
     {
+      "id": "task-config-value-truncation-diagnostic",
+      "label": "Expose observed configuration output truncation",
+      "status": "completed",
+      "dependencies": [
+        "task-rfm-override-truncation-diagnostic"
+      ],
+      "acceptance": "Production API/parser fakes cover override, Config.ini, fallback and copy boundaries with unchanged legacy behavior; Windows build passes.",
+      "budget": "60 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/config_value_truncation_diagnostic_20261231.md"
+      ]
+    },
+    {
       "id": "task-rfm-override-truncation-diagnostic",
       "label": "Expose observed rFm override truncation",
       "status": "completed",
