@@ -2200,14 +2200,27 @@
     {
       "id": "task-player-rolling-steer-census-repair",
       "label": "Repair volatile live output accounting, then run one guarded rolling-steer discriminator",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-rolling-steer-discriminator"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "Offline injected transient/persistent/over-cap size tests and 18 pure controller cases pass. One sealed zero-AI port run measures bounded physical gear, A motion, guarded steering, Z and >=1s post-release stability or exact first failed guard; keep <=100 MiB growth, clean owned teardown and verified RUN/FINAL manifests.",
       "budget": "<=30 min offline repair/review, one port launch/no retry <=150s plus bounded cleanup, <=100 MiB runtime growth, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_rolling_steer_census_repair_20261231.md",
       "baseline_evidence": ["evidence/an2/player_rolling_steer_20261231.md", "evidence/an2/player_pose_crlf_correction_20261231.md"],
-      "provenance": "Card84's live du -sb failed on a disappearing shader-cache temporary file before any control input. A bounded retry requiring a complete successful traversal preserves the runtime growth gate while removing this harness-only transient."
+      "provenance": "Card84's live du -sb failed on a disappearing shader-cache temporary file before any control input. A bounded retry requiring a complete successful traversal preserves the runtime growth gate while removing this harness-only transient.",
+      "result": "Seven accounting and 18 controller offline cases passed; sealed stage and pins verified. Sole launch cleared live accounting, reached zero-AI Race green and a filled one-player Porsche map, then measure.py failed importing absent telemetry_parser.py before any key. Growth 27,684,003 B, cleanup and RUN/FINAL manifests passed. Census repaired; physical response unmeasured."
+    },
+    {
+      "id": "task-player-rolling-steer-import-closure",
+      "label": "Prove complete private measurement imports before one final bounded physical calibration",
+      "status": "in_progress",
+      "dependencies": ["task-player-rolling-steer-census-repair"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "Static local-import and safe dynamic symbol closure pass with verified Card83 CRLF parser; 16 parser, 18 controller and 7 accounting cases pass. One sealed zero-AI port launch captures bounded physical control response or the first unmet guard, with <=100 MiB growth, clean owned teardown and verified RUN/FINAL manifests; then close this calibration line regardless of verdict.",
+      "budget": "<=30 min offline closure/review, one port launch/no retry <=150s plus bounded cleanup, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/player_rolling_steer_import_closure_20261231.md",
+      "baseline_evidence": ["evidence/an2/player_rolling_steer_census_repair_20261231.md", "evidence/an2/player_pose_crlf_correction_20261231.md"],
+      "provenance": "Card85 cleared accounting and reached Race/map readiness but omitted telemetry_parser.py from the private bundle, stopping measure.py before input. Independent review recommends one final package-closed attempt, then separate pit-route reassessment."
     },
     {
       "id": "task-championship-season-round",
