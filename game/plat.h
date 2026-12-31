@@ -104,7 +104,10 @@ const char *plat_wipers_dir(void);
 /* ---- files ----
    Paths use '/' (the Vita's file system is case-sensitive: fsutil.c finds names without case). */
 
-enum { PLAT_O_READ = 1, PLAT_O_WRITE = 2, PLAT_O_CREATE = 4, PLAT_O_TRUNC = 8, PLAT_O_APPEND = 16 };
+enum { PLAT_O_READ = 1, PLAT_O_WRITE = 2, PLAT_O_CREATE = 4, PLAT_O_TRUNC = 8, PLAT_O_APPEND = 16,
+       PLAT_O_EXCL = 32 };
+/* Exclusive creation encountered an existing path; other failures return -1. */
+enum { PLAT_OPEN_EXISTS = -2 };
 enum { PLAT_SEEK_SET = 0, PLAT_SEEK_CUR = 1, PLAT_SEEK_END = 2 };
 
 /* A date as the file system gives it (0 everywhere when it gives none). */

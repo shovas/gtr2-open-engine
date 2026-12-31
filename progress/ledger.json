@@ -2452,6 +2452,19 @@
       "evidence": ["evidence/an2/write_file_failure_20261231.md"]
     },
     {
+      "id": "task-writer-exclusive-temp",
+      "label": "Prevent shared file-save temporary collisions",
+      "status": "completed",
+      "dependencies": ["task-write-file-failure"],
+      "capability_ids": ["cap-install-profile", "cap-config"],
+      "acceptance": "Fault-injected actual writer tests cover pre-existing temp, collision and interleaving, RNG/open/write/close/rename failure, descriptor exhaustion and length bounds; existing writer/profile tests and incremental Windows-target build pass. PC platform semantics explicitly scoped.",
+      "budget": "<=90min targeted platform/engine implementation and tests; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/writer_exclusive_temp_20261231.md",
+      "provenance": "write_file opens a fixed create/truncate sibling; concurrent saves and pre-existing temp can collide. No exclusive-create flag currently exists.",
+      "result": "Random exclusive sibling with bounded collision retry, PC CREATE_NEW and descriptor reservation; host fake and profile integration tests pass, Windows-target build passes. PC runtime/exhaustion, crash durability and target update ordering remain unverified; target path maximum 302 bytes.",
+      "evidence": ["evidence/an2/writer_exclusive_temp_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",

@@ -31,8 +31,10 @@ int plat_open(const char *path, int flags) {
     int f = (flags & PLAT_O_WRITE) ? O_WRONLY : O_RDONLY;
     if (flags & PLAT_O_CREATE) f |= O_CREAT;
     if (flags & PLAT_O_TRUNC) f |= O_TRUNC;
-    return open(path, f, 0600);
+    if (flags & PLAT_O_EXCL) f |= O_EXCL;
+    { int fd = open(path, f, 0600); return fd < 0 && errno == EEXIST ? PLAT_OPEN_EXISTS : fd; }
 }
+int plat_random(void *out, size_t n) { static unsigned char nonce; memset(out, nonce++, n); return 1; }
 int plat_write(int fd, const void *buf, size_t size) { return (int)write(fd, buf, size); }
 int plat_close(int fd) { return close(fd); }
 int plat_remove(const char *path) { return unlink(path); }

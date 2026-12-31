@@ -9,7 +9,7 @@
 typedef struct { char path[512], data[128]; size_t size; int exists; } TestFile;
 static TestFile files[4];
 static int fail_open, short_write, fail_close, fail_rename;
-static int opens, closes, renames, destination_removes;
+static int opens, closes, renames, destination_removes, random_calls, fail_random, interleave, nested_ok, force_collision, no_descriptors;
 static char destination[512];
 static int find(const char *path) {
     int i; for (i=0;i<4;i++) if (files[i].exists && !strcmp(files[i].path,path)) return i;
@@ -25,17 +25,19 @@ static void seed(const char *path,const char *data) {
 }
 static void reset(const char *path) {
     memset(files,0,sizeof(files));fail_open=short_write=fail_close=fail_rename=0;
-    opens=closes=renames=destination_removes=0;snprintf(destination,sizeof(destination),"%s",path);
+    opens=closes=renames=destination_removes=random_calls=fail_random=interleave=nested_ok=force_collision=no_descriptors=0;snprintf(destination,sizeof(destination),"%s",path);
 }
 static int contents(const char *path,const char *expected) {
     int i=find(path);return i>=0 && files[i].size==strlen(expected) && !memcmp(files[i].data,expected,files[i].size);
 }
 int plat_open(const char *path,int flags) {
-    int i;(void)flags;opens++;if(fail_open)return -1;i=create(path);if(i<0)return -1;
+    int i;opens++;if(fail_open || no_descriptors)return -1;if(force_collision)return PLAT_OPEN_EXISTS;if((flags & PLAT_O_EXCL) && find(path)>=0)return PLAT_OPEN_EXISTS;i=create(path);if(i<0)return -1;
     files[i].size=0;files[i].data[0]=0;return i+1;
 }
+int plat_random(void *out,size_t n) { if(fail_random)return 0; memset(out,random_calls++,n);return 1; }
 int plat_write(int fd,const void *buf,size_t size) {
     size_t n=short_write&&size?size-1:size;int i=fd-1;
+    if(interleave) { interleave=0; nested_ok=write_file(destination,"INNER",5); }
     if(i<0||i>=4||!files[i].exists||n>=sizeof(files[i].data))return -1;
     memcpy(files[i].data,buf,n);files[i].data[n]=0;files[i].size=n;return (int)n;
 }
@@ -70,6 +72,24 @@ int main(void) {
     reset("profile");seed("profile","OLD");r=write_file("profile","X",(size_t)INT_MAX+1);
     ok &= check(r==0&&contents("profile","OLD")&&opens==0,"unrepresentable write rejected before open");
 #endif
+    reset("profile");seed("profile","OLD");seed("profile.tmp.00000000000000000000000000000000","OTHER");r=write_file("profile","NEW",3);
+    ok &= check(r==1&&opens==2&&contents("profile.tmp.00000000000000000000000000000000","OTHER"),"collision retries without touching other temp");
+    reset("profile");seed("profile","OLD");force_collision=1;r=write_file("profile","NEW",3);
+    ok &= check(r==0&&opens==8&&contents("profile","OLD"),"collision retry budget");
+    reset("profile");seed("profile","OLD");seed("profile.tmp","OTHER");r=write_file("profile","NEW",3);
+    ok &= check(r==1&&contents("profile.tmp","OTHER"),"fixed legacy temp untouched");
+    reset("profile");seed("profile","OLD");no_descriptors=1;r=write_file("profile","NEW",3);
+    ok &= check(r==0&&opens==1&&contents("profile","OLD")&&find("profile.tmp.00000000000000000000000000000000")<0,"descriptor exhaustion leaves no temp");
+    reset("profile");seed("profile","OLD");fail_random=1;r=write_file("profile","NEW",3);
+    ok &= check(r==0&&opens==0&&contents("profile","OLD"),"random failure before open");
+    reset("profile");seed("profile","OLD");interleave=1;r=write_file("profile","OUTER",5);
+    ok &= check(r==1&&nested_ok&&contents("profile","OUTER")&&opens==2,"interleaved writers own separate temps");
+    memset(longpath,'b',302);longpath[302]=0;
+    reset(longpath);r=write_file(longpath,"NEW",3);
+    ok &= check(r==1&&contents(longpath,"NEW"),"maximum fitting sibling path");
+    longpath[302]='b';longpath[303]=0;
+    reset(longpath);r=write_file(longpath,"NEW",3);
+    ok &= check(r==0&&opens==0&&random_calls==0,"first nonfitting sibling path rejected");
     reset("profile");seed("profile","OLD");r=write_file("profile","",0);
     ok &= check(r==1&&contents("profile",""),"empty content success");
     if(!ok)return 1;puts("PASS: write_file preserves existing destination on injected failures");return 0;

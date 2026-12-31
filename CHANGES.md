@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 13:09:45 -0500
+
+- **Shared file saves use separately created temporary files.** The PC writer now requests exclusive creation of a randomized sibling and retries collisions, avoiding the former fixed `.tmp` name. Host fault-injection and profile integration tests and the Windows-target build passed; runtime replacement and crash durability remain unverified (`evidence/an2/writer_exclusive_temp_20261231.md`).
+
 ## 2026-12-31 13:04:45 -0500
 
 - **Failed save replacement no longer triggers a destructive fallback.** Shared file saves now report failed temporary writes, closes or replacement without first deleting the destination or directly overwriting it. Fault-injection and a host profile save/retry test passed; platform replacement failure behavior and concurrent saves remain unverified (`evidence/an2/write_file_failure_20261231.md`).

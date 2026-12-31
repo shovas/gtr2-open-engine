@@ -325,10 +325,33 @@ int plat_sys_open(const char *path, int flags) {
     if (flags & PLAT_O_READ) access |= GENERIC_READ;
     if (flags & PLAT_O_WRITE) access |= GENERIC_WRITE;
     if (!access) access = GENERIC_READ;
-    if ((flags & PLAT_O_CREATE) && (flags & PLAT_O_TRUNC)) disp = CREATE_ALWAYS;
+    if ((flags & PLAT_O_EXCL) && ((flags & (PLAT_O_CREATE | PLAT_O_WRITE)) !=
+                                  (PLAT_O_CREATE | PLAT_O_WRITE))) { free(w); return -1; }
+    if (flags & PLAT_O_EXCL) disp = CREATE_NEW;
+    else if ((flags & PLAT_O_CREATE) && (flags & PLAT_O_TRUNC)) disp = CREATE_ALWAYS;
     else if (flags & PLAT_O_CREATE) disp = OPEN_ALWAYS;
     else if (flags & PLAT_O_TRUNC) disp = TRUNCATE_EXISTING;
     else disp = OPEN_EXISTING;
+    /* Hold the slot lock across exclusive creation so failure to allocate a
+       descriptor cannot leave behind a newly created file. */
+    if (flags & PLAT_O_EXCL) {
+        DWORD error;
+        AcquireSRWLockExclusive(&g_files_lock);
+        for (fd = 0; fd < FILES_MAX && g_files[fd].h; fd++) {}
+        if (fd >= FILES_MAX) { ReleaseSRWLockExclusive(&g_files_lock); free(w); return -1; }
+        h = CreateFileW(w, access, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0, disp, FILE_ATTRIBUTE_NORMAL, 0);
+        error = h == INVALID_HANDLE_VALUE ? GetLastError() : ERROR_SUCCESS;
+        free(w);
+        if (h == INVALID_HANDLE_VALUE) {
+            ReleaseSRWLockExclusive(&g_files_lock);
+            return error == ERROR_FILE_EXISTS || error == ERROR_ALREADY_EXISTS ? PLAT_OPEN_EXISTS : -1;
+        }
+        g_files[fd].h = h;
+        g_files[fd].pos = 0;
+        g_files[fd].append = (flags & PLAT_O_APPEND) != 0;
+        ReleaseSRWLockExclusive(&g_files_lock);
+        return fd;
+    }
     h = CreateFileW(w, access, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, 0, disp, FILE_ATTRIBUTE_NORMAL, 0);
     free(w);
     if (h == INVALID_HANDLE_VALUE) return -1;

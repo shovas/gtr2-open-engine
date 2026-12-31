@@ -551,43 +551,37 @@ int dir_list(const char *dir, char **names) {
     return count;
 }
 
-static int write_whole(const char *path, const void *data, size_t size, int *opened) {
-    int fd = plat_open(path, PLAT_O_WRITE | PLAT_O_CREATE | PLAT_O_TRUNC);
-    int ok;
-    *opened = 0;
-    if (fd < 0) {
-        return 0;
-    }
-    *opened = 1;
-    ok = plat_write(fd, data, size) == (int)size;
-    if (plat_close(fd) < 0) {
-        ok = 0;
-    }
-    return ok;
-}
-
 /* Port choice: write beside the target, then ask the platform to replace it. A failed temporary write does not touch
-   the target; replacement failure is reported without a direct-write fallback. The fixed temp name is not exclusive. */
+   the target; replacement failure is reported without a direct-write fallback. */
 int write_file(const char *path, const void *data, size_t size) {
     char tmp[340];
-    int n, opened = 0;
+    static const char hex[] = "0123456789abcdef";
+    unsigned char nonce[16];
+    int n, fd, ok, attempt, i;
     if (size > (size_t)INT_MAX) {
         return 0;
     }
-    n = snprintf(tmp, sizeof(tmp), "%s.tmp", path);
-    if (n < 0 || (size_t)n >= sizeof(tmp)) {
+    n = snprintf(tmp, sizeof(tmp), "%s.tmp.", path);
+    if (n < 0 || (size_t)n + 32 >= sizeof(tmp)) {
         return 0;
     }
-    if (!write_whole(tmp, data, size, &opened)) {
-        if (opened) {
-            plat_remove(tmp);
+    for (attempt = 0; attempt < 8; attempt++) {
+        if (!plat_random(nonce, sizeof(nonce))) return 0;
+        for (i = 0; i < 16; i++) {
+            tmp[n + i * 2] = hex[nonce[i] >> 4];
+            tmp[n + i * 2 + 1] = hex[nonce[i] & 15];
         }
+        tmp[n + 32] = 0;
+        fd = plat_open(tmp, PLAT_O_WRITE | PLAT_O_CREATE | PLAT_O_EXCL);
+        if (fd == PLAT_OPEN_EXISTS) continue;
+        if (fd < 0) return 0;
+        ok = plat_write(fd, data, size) == (int)size;
+        if (plat_close(fd) < 0) ok = 0;
+        if (!ok) { plat_remove(tmp); return 0; }
+        if (plat_rename(tmp, path) >= 0) return 1;
+        plat_remove(tmp);
         return 0;
     }
-    if (plat_rename(tmp, path) >= 0) {
-        return 1;
-    }
-    plat_remove(tmp);
     return 0;
 }
 
