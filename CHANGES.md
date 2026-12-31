@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 17:07:49 -0500
+
+- **Track sibling lookup rejects oversized derived names without using a clipped basename.** Host path-boundary tests passed; live track loading remains unverified (`evidence/an2/track_sibling_name_bounds_20261231.md`).
+
 ## 2026-12-31 17:05:12 -0500
 
 - **Catalog walks skip child paths that cannot fit in full.** Host recursion and reused-listing tests passed; physical filesystem behavior remains unverified (`evidence/an2/catalog_walk_child_bounds_20261231.md`).

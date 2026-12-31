@@ -689,17 +689,16 @@ int sibling(const char *gdb_path, const char *ext, char *out, size_t cap) {
     char dir[PATH_CAP];
     char name[96];
     const char *slash = strrchr(gdb_path, '/');
-    char *dot;
+    const char *base = slash ? slash + 1 : gdb_path;
+    const char *dot = strrchr(base, '.');
+    size_t stem_len = dot ? (size_t)(dot - base) : strlen(base);
+    size_t ext_len = strlen(ext);
     parent_of(gdb_path, dir, sizeof(dir));
-    str_copy(name, sizeof(name), slash ? slash + 1 : gdb_path);
-    dot = strrchr(name, '.');
-    if (dot) {
-        *dot = 0;
-    }
-    if (strlen(name) + strlen(ext) + 1 >= sizeof(name)) {
+    if (stem_len >= sizeof(name) || ext_len > sizeof(name) - 1 - stem_len) {
         return 0;
     }
-    strcat(name, ext);
+    memcpy(name, base, stem_len);
+    memcpy(name + stem_len, ext, ext_len + 1);
     return find_ci(dir, name, out, cap);
 }
 
