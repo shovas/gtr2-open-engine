@@ -1296,3 +1296,31 @@ superseded for this invocation, while its first-versus-later iterator rule
 remains relevant. Exact method, event order, bounded string hashes and
 rollback are in
 [`evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md`](../../evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md).
+
+### GTR2 Time Trial predicate false-path boundary (2026-12-30)
+
+The same pinned PE's `0x00529740–0x00529874` predicate exposes three direct
+false paths for card66's final AL=0 in the inspected slice. `0x0052977e–0x00529785` calls
+`0x00623db0` on the candidate and branches to shared false return
+`0x00529848` if helper AL=0. `0x00529790–0x005297a1` calls `0x00527000`
+through owner `+0x18`, compares its floating return with zero, and takes
+the same false path on ordered equality. `0x005297ca–0x00529831` takes a
+global string at `0x0094fc0c` (null fallback `0x0066bc50`), compares its
+final-backslash suffix with a locally formed string, and returns false on
+mismatch. Card66 captured none of these intermediate values, so its AL=0
+cannot identify the branch. The caller's later stem site `0x00497660` was
+unhit, consistent with the early skip.
+
+The bounded direct helper `0x00623db0–0x00623e7a` selects a mode from a
+two-byte candidate prefix, invokes a virtual method and a 0x400-byte path
+buffer formatter, then selects either `0x00623b90` or `0x005caf40`.
+The retained relative candidate prefix differs from the special marker at
+`0x0069b83c`, so its expected mode is 1, assuming unchanged input. In that
+arm, `0x005caf40` is an immediate wrapper to `0x005cad10`; a zero returned
+pointer makes helper AL=0 at `0x00623e74`. The wrapper's inner return and
+the formatter/virtual side effects were outside the bounded inspection.
+The 105,900-byte on-disk candidate and card66's outer trace cannot prove
+that this transformed path opened successfully. Exact failing input remains
+unknown; do not infer a track, car, profile or filename eligibility rule.
+Method, exact commands, branch table and stop boundary:
+[`evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md`](../../evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md).

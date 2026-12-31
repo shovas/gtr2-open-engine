@@ -84,14 +84,26 @@ eligibility rule or successful GTTF loading. See
 and the cumulative addresses in
 [`gtr2-binary-reverse.md`](gtr2-binary-reverse.md).
 
+A bounded follow-up of `0x00529740` and its direct `0x00623db0` helper
+found three direct false paths in that bounded slice: the helper can fail, an owner `+0x18`
+floating return can compare equal to zero, or a global/local suffix
+comparison can fail. The retained run captured only the final AL=0, so it
+does not distinguish these paths. The owned relative candidate's prefix
+selects the helper's expected mode-1 arm if unchanged, and the file still
+exists on disk; that does not prove the helper opened its transformed path.
+The first opaque return is behind the one followed wrapper at `0x005caf40`
+to `0x005cad10`. See
+[`../../evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md`](../../evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md).
+
 ## Next discriminator
 
 The local page and one concrete rejection boundary are now located.
-Determine which input/branch in the bounded original predicate at
-`0x00529740` rejected the observed owned candidate, without treating the
-single run as a general compatibility rule. The empty observed list supplies
-no safe selection for a LOAD action. Then establish the object identity and
-following `GTTF` body/ghost
+The bounded static slice did not distinguish the failed input. A future
+discriminator must obtain the helper return, then the floating return or
+comparison strings if that helper passed, with new evidence and scope before
+assigning a rule. The spent original-list run is not a retry template. The
+empty observed list supplies no safe selection for a LOAD action. Then
+establish the object identity and following `GTTF` body/ghost
 lifecycle contract; crosswalk the port's session/result consumers only
 after those links are evidenced. A navigable page alone is not a playable
 Time Trial journey. Treat any original-binary disassembly as read-only and
