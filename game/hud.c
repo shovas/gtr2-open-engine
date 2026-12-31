@@ -21,6 +21,8 @@
 #include "settings.h"
 
 #include <math.h>
+#include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <strings.h>
 
@@ -759,22 +761,38 @@ static void hud_commands(const HudInput *in, int visible) {
    Built apart from the drawing (spec_lcd_tableau 9.1): the HUD below and the cockpit's LCD (cockpit.c, through race.c)
    show the same strings, each in its own layout. */
 
+/* Round before splitting, so 59.9999 seconds cannot display as 00:60.000. */
+static int hud_time_parts(float t, int *minutes, int *seconds, int *millis) {
+    double rounded;
+    uint64_t total;
+    if (!isfinite(t) || t < 0) return 0;
+    /* Match printf's current rounding mode for halfway values. */
+    rounded = nearbyint((double)t * 1000.0);
+    if (rounded > (double)INT_MAX * 60000.0 + 59999.0) return 0;
+    total = (uint64_t)rounded;
+    *minutes = (int)(total / 60000u);
+    *seconds = (int)((total / 1000u) % 60u);
+    *millis = (int)(total % 1000u);
+    return 1;
+}
+
 static void fmt_time(char *out, size_t cap, float t, const char *sign) {
-    int m;
-    float s;
-    if (!(t > 0)) {
+    int m, s, ms;
+    if (!(t > 0) || !hud_time_parts(t, &m, &s, &ms)) {
         str_copy(out, cap, " --:--.---");
         return;
     }
-    m = (int)((float)(int)t / 60.0f);
-    s = t - (float)m * 60.0f;
-    snprintf(out, cap, "%s%.2d:%06.3f", sign, m, s);
+    snprintf(out, cap, "%s%.2d:%02d.%03d", sign, m, s, ms);
 }
 
 static void fmt_gap(char *out, size_t cap, float d) {
     float a = fabsf(d);
-    int m = (int)((float)(int)a / 60.0f);
-    snprintf(out, cap, "%s%.2d:%06.3f", d < 0 ? "-" : "+", m, a - (float)m * 60.0f);
+    int m, s, ms;
+    if (!hud_time_parts(a, &m, &s, &ms)) {
+        str_copy(out, cap, " --:--.---");
+        return;
+    }
+    snprintf(out, cap, "%s%.2d:%02d.%03d", d < 0 ? "-" : "+", m, s, ms);
 }
 
 /* The standings rows. The HUD's parts and the LCD read them several times in one frame (stats bar, Automap, MFD page,
@@ -1906,10 +1924,9 @@ static void logo(float screen_h) {
    position/gap cluster top-left, lap cluster top-right, fuel/flags/aids bottom-left,
    speed/gear/tach bottom-right. */
 static void gtr2_time(char *out, size_t cap, float t) {
-    int m;
-    if (!(t > 0)) { snprintf(out, cap, "--:--.---"); return; }
-    m = (int)(t / 60.0f);
-    snprintf(out, cap, "%d:%06.3f", m, (double)(t - 60.0f * m));
+    int m, s, ms;
+    if (!(t > 0) || !hud_time_parts(t, &m, &s, &ms)) { snprintf(out, cap, "--:--.---"); return; }
+    snprintf(out, cap, "%d:%02d.%03d", m, s, ms);
 }
 
 /* Session time as h:mm:ss (the capture reads "LAP 01/ 0:09:47"). */
