@@ -293,15 +293,28 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-filelist-predicate",
+      "label": "Trace original Time Trial file-list path and inclusion predicate",
+      "status": "in_progress",
+      "dependencies": ["task-an-timetrial-select-page"],
+      "capability_ids": ["cap-session-types"],
+      "acceptance": "Source-backed scan root/recursion and directly evidenced track/car/profile/session filter, or exact first unresolved direct call/branch boundary; state separately whether it explains the observed empty FILES list.",
+      "budget": "<=10 minutes static read-only test-copy PE; <=3 literal xref groups and one direct predicate each; <=1 MiB tracked text; no original-install content read/game launch/debugger/engine edit/full suite.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md",
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_select_page_20261230.md", "knowledge/topics/gtr2-time-trial.md"]
+    },
+    {
       "id": "task-an-timetrial-select-page",
       "label": "Observe original local Time Trial ghost-selector page",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an-timetrial-original-route"],
       "capability_ids": ["cap-session-types"],
       "acceptance": "Fresh original screenshot proves TIMETRIAL_SELECT page, local file list and LOAD control, or exact first failed page guard with full restoration. Empty/disabled list remains valid observation; no LOAD or ghost claim.",
       "budget": "One original launch, UI <=270 s, total target <=720 s with rollback continuing on overrun; <=5 screenshots/<=100 MiB run outputs, <=7 GiB private rollback bytes with >=10 GiB adjacent free and >=1 GiB scratch free; no retry/debugger/LOAD click/engine edit/original-install content read.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_select_page_20261230.md; private SHA-256 bundle",
-      "baseline_evidence": ["evidence/an2/gtr2_timetrial_original_route_20261230.md", "../isimotor/GTR2Steam/UIData/gtr2ui.mnu:8788-8922"]
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_original_route_20261230.md", "../isimotor/GTR2Steam/UIData/gtr2ui.mnu:8788-8922"],
+      "evidence": ["evidence/an2/gtr2_timetrial_select_page_20261230.md"],
+      "result": "One original Wine launch reached fresh TIMETRIAL_SELECT: FILES empty, NOTES blank, LOAD disabled. No DRIVE or LOAD click; no ghost import claim. Exact 4,229-path rollback and private manifest passed, no retry."
     },
     {
       "id": "task-an-timetrial-original-route",
