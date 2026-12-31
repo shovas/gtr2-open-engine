@@ -295,7 +295,7 @@
     {
       "id": "task-controller-migration-failure",
       "label": "Preserve controller when legacy backup fails",
-      "status": "planned",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Production host fixture shows failed or oversized backup causes no removal or default overwrite, failed removal causes no default overwrite, successful retry and normal cases pass; controller regressions and Windows build pass.",
       "budget": "45 minutes targeted work and one build; no game, Wine, original, network, full suite, package, tag or push.",

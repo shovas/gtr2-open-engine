@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:41:16 -0500
+
+- **A failed controller backup no longer triggers a default write over the original.** The profile can retry migration on a later load. Host fault tests passed; live runtime remains unverified (`evidence/an2/controller_migration_failure_20261231.md`).
+
 ## 2026-12-31 15:31:13 -0500
 
 - **Oversized profile settings paths are rejected before lookup or saving.** Host boundary and migration failure tests passed; live runtime and filesystem identity behavior remain unverified (`evidence/an2/settings_path_truncation_20261231.md`).

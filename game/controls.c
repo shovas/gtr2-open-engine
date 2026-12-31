@@ -1656,10 +1656,16 @@ static void game_load(const char *player) {
     have = g_path[0] && read_file(g_path, &text, &size);
     if (have && port_format(text, size) && !g_game_test) {
         char old[PATH_CAP];
-        snprintf(old, sizeof(old), "%s.old", g_path);
-        ctl_log("controls: profile %s: %s is in the port's own format (bindings of the Vita's file, no [ Joystick ]): kept as %s, "
-             "read as a missing file", g_player, g_path, old);
-        if (write_file(old, text, size)) plat_remove(g_path);
+        int n = snprintf(old, sizeof(old), "%s.old", g_path);
+        if (n < 0 || (size_t)n >= sizeof(old) || !write_file(old, text, size) || plat_remove(g_path) != 0) {
+            /* Keep the source intact and prevent later saves or the settings hook from overwriting it.
+               A future profile reload reconstructs the path and can retry the migration. */
+            ctl_log("controls: profile %s: controller migration failed; original kept", g_player);
+            g_path[0] = 0;
+            g_slots_path[0] = 0;
+        } else {
+            ctl_log("controls: profile %s: port-format controller kept as %s, read as a missing file", g_player, old);
+        }
         have = 0;
     }
     free(text);
