@@ -2187,14 +2187,27 @@
     {
       "id": "task-player-rolling-steer-discriminator",
       "label": "Use speed-capped physical throttle to measure rolling steer and stable post-brake stop",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-pose-crlf-correction", "task-imola-pit-trigger-geometry"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "One bounded zero-AI port run holds physical A until fresh telemetry reaches 1.0 m/s or 1.5 s, capped at 10 km/h; guarded 250 ms steer only at 0.5-10 km/h and >=200m from XPITIN, followed by Z and >=1s post-release stability. Record exact responses or first unmet guard, clean cleanup and manifests; no pit-entry claim.",
       "budget": "<=30 min offline release/guard checks, one port launch/no retry <=150s plus bounded cleanup, <=100 MiB output, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_rolling_steer_20261231.md",
       "baseline_evidence": ["evidence/an2/player_pose_crlf_correction_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
-      "provenance": "Card83 verified physical gear/throttle/brake inputs but its 300ms A pulse was below the rolling-steer speed threshold. Delayed low-speed creep and post-brake rebound require a feedback-limited A window and post-release stop observation."
+      "provenance": "Card83 verified physical gear/throttle/brake inputs but its 300ms A pulse was below the rolling-steer speed threshold. Delayed low-speed creep and post-brake rebound require a feedback-limited A window and post-release stop observation.",
+      "result": "18 pure controller cases passed and sealed stage/input/pins/limits verified. Sole launch loaded profile and NVIDIA renderer, then volatile shader-cache .spv.tmp vanished during live du traversal; pipefail stopped the wrapper before Race green, reader or key input. Owned cleanup and RUN/FINAL manifests passed; no vehicle/control conclusion or retry."
+    },
+    {
+      "id": "task-player-rolling-steer-census-repair",
+      "label": "Repair volatile live output accounting, then run one guarded rolling-steer discriminator",
+      "status": "in_progress",
+      "dependencies": ["task-player-rolling-steer-discriminator"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "Offline injected transient/persistent/over-cap size tests and 18 pure controller cases pass. One sealed zero-AI port run measures bounded physical gear, A motion, guarded steering, Z and >=1s post-release stability or exact first failed guard; keep <=100 MiB growth, clean owned teardown and verified RUN/FINAL manifests.",
+      "budget": "<=30 min offline repair/review, one port launch/no retry <=150s plus bounded cleanup, <=100 MiB runtime growth, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/player_rolling_steer_census_repair_20261231.md",
+      "baseline_evidence": ["evidence/an2/player_rolling_steer_20261231.md", "evidence/an2/player_pose_crlf_correction_20261231.md"],
+      "provenance": "Card84's live du -sb failed on a disappearing shader-cache temporary file before any control input. A bounded retry requiring a complete successful traversal preserves the runtime growth gate while removing this harness-only transient."
     },
     {
       "id": "task-championship-season-round",
