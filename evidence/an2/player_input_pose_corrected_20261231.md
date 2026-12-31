@@ -19,3 +19,7 @@ This is a resource-preflight stop only. It says nothing about whether the `Alt_L
 ## Reconsideration
 
 Reopen Card82 preparation only when the shared scratch filesystem is below the `check_limits` refusal threshold and the post-stage check passes. Restage into a fresh secure random directory, rerun and seal all PREPARE checks, then obtain independent controller review and the coordinator's GO before any launch. Preserve the one-launch/no-retry Card82 limit.
+
+## Bounded scratch recovery (coordinator)
+
+The six inactive, owned AO4 private runtime copies named in the mission were copied with metadata to `../open-gtr2-evidence/ao4-scratch-archive.hovw0dyc/`. Source and destination inventories matched across 5,880 file/directory/symlink entries, including SHA-256 of every regular file, each symlink target, mode and size. The archive is 1,385,007,599 bytes including its `archive_manifest.tsv`; that manifest's SHA-256 is `0cb3f8ad4a398ad72fd3ee279aab386bff4569f616a5d8a1f9255de07bb655f3`. Only after equivalence and a no-runtime-lock recheck were the six source copies removed. No referenced tracked path named those exact private copies. A subsequent `scripts/check_limits.sh --mode quick` passed with the shared scratch mount at 86% used, about 8.4 GiB free, and project scratch state at 29.0 GiB. This clears the preparation resource prerequisite only; Card82 still needs a fresh, independently reviewed PREPARE and an actual single-run result.

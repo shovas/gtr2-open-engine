@@ -107,6 +107,10 @@ not theoretical: `/tmp/opencode` on this host **belongs to another account**
   `unexpected EOF while looking for matching '"'` (exit 2) *after* writing correct
   verdicts. Never edit a script that is currently running; `bash -n` afterwards.
 
+### Card82 scratch guard and recovery (2026-12-31)
+
+A private 879,804,060-byte zero-AI telemetry stage pushed the shared mount to the 90% `check_limits` refusal threshold; it was removed before any game launch. Six inactive owned AO4 port runtime copies (about 1.38 GB) were then copied with metadata into `../open-gtr2-evidence/ao4-scratch-archive.hovw0dyc/`, verified by sorted SHA-256 regular-file and symlink-target inventories (5,880 entries), and removed only after equivalence. The new private archive manifest is SHA-256 `0cb3f8ad4a398ad72fd3ee279aab386bff4569f616a5d8a1f9255de07bb655f3`; the tracked evidence is [Card82 resource stop](../../evidence/an2/player_input_pose_corrected_20261231.md). `check_limits --mode quick` then passed at 86% shared-mount use and 29.0 GiB project state. This is a resource recovery, not an input-response result.
+
 ## The history
 
 **Move 1 (`/tmp` → `$HOME/tmp`)** predates the incident: scratch and evidence were moved out
