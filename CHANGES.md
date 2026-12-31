@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:31:13 -0500
+
+- **Oversized profile settings paths are rejected before lookup or saving.** Host boundary and migration failure tests passed; live runtime and filesystem identity behavior remain unverified (`evidence/an2/settings_path_truncation_20261231.md`).
+
 ## 2026-12-31 15:27:14 -0500
 
 - **Received setups preserve occupied slots and reject oversized paths.** A full set of 99 slots now reports failure instead of overwriting slot 99; cleanup skips oversized child paths. Host tests passed; live multiplayer and concurrent file access remain unverified (`evidence/an2/received_setup_safety_20261231.md`).

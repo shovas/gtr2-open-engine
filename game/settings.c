@@ -769,6 +769,7 @@ void settings_load(const char *root, const char *player) {
     char path[PATH_CAP];
     char name[160];
     const char *control;
+    int n;
     g_wetness_pending = g_wetness_rain_touched = 0;
     g_value_count = 0;
     g_text_count = 0;
@@ -780,21 +781,23 @@ void settings_load(const char *root, const char *player) {
         /* No profile yet (first start): the game's defaults, nothing saved until one is created. */
         return;
     }
-    snprintf(dir, sizeof(dir), "%s/UserData/%s", plat_own_root(root), player);
-    snprintf(name, sizeof(name), "%s.plr", player);
-    if (find_ci(dir, name, path, sizeof(path))) {
+    n = snprintf(dir, sizeof(dir), "%s/UserData/%s", plat_own_root(root), player);
+    if (n < 0 || (size_t)n >= sizeof(dir)) return;
+    n = snprintf(g_path, sizeof(g_path), "%s/rfvita_options.ini", dir);
+    if (n < 0 || (size_t)n >= sizeof(g_path)) { g_path[0] = 0; return; }
+    n = snprintf(name, sizeof(name), "%s.plr", player);
+    if (n >= 0 && (size_t)n < sizeof(name) && find_ci(dir, name, path, sizeof(path))) {
         load_into(path, 1, 0);
     }
     /* [ Controls ] Current Control File names the controller file of the profile (keyboard and joystick
        rates, dead zones, force feedback, Auto Reverse, Steering Wheel Range). */
     control = settings_string("Current Control File", "Controller");
-    snprintf(name, sizeof(name), "%s.ini", control[0] ? control : "Controller");
-    if (find_ci(dir, name, path, sizeof(path))) {
+    n = snprintf(name, sizeof(name), "%s.ini", control[0] ? control : "Controller");
+    if (n >= 0 && (size_t)n < sizeof(name) && find_ci(dir, name, path, sizeof(path))) {
         g_parsing_ctrl = 1;
         load_into(path, 0, 0);
         g_parsing_ctrl = 0;
     }
-    snprintf(g_path, sizeof(g_path), "%s/rfvita_options.ini", dir);
     load_into(g_path, 1, 1);
     str_copy(g_weather_labels, sizeof(g_weather_labels), port_on(PORT_VARIABLE_WEATHER) ? WEATHER_GAME "|Variable" : WEATHER_GAME);
     if (port_on(PORT_VITA_PAD_BINDINGS)) {

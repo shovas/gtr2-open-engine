@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-settings-path-truncation",
+      "label": "Reject truncated profile settings paths",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production tests cover path boundaries, decoys, normal load, migration failure and Windows build.",
+      "budget": "45 minutes targeted tests and one build; no runtime, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/settings_path_truncation_20261231.md"
+      ]
+    },
+    {
       "id": "task-received-setup-safety",
       "label": "Preserve received setups on exhaustion and truncated paths",
       "status": "completed",
