@@ -293,6 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-content-category-identity",
+      "label": "Preserve full category identity in content trees",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production-body fixture covers long category prefix collisions, reachable vehicle ranges, normal teams and venues; content regressions and Windows build pass.",
+      "budget": "60 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/content_category_identity_20261231.md"
+      ]
+    },
+    {
+      "id": "task-rfm-filter-token-identity",
+      "label": "Compare full rFm filter and property tokens",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production matcher tests cover long equal/unequal, short/long, NOT/AND/OR, wildcard, delimiters and term cap; filter regressions and Windows build pass.",
+      "budget": "60 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/rfm_filter_token_identity_20261231.md"
+      ]
+    },
+    {
       "id": "task-starting-vehicle-truncated-field",
       "label": "Reject partial starting vehicle field suffixes",
       "status": "completed",

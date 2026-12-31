@@ -1,0 +1,27 @@
+/* Production content tree and string-pool bodies with synthetic catalogue rows. */
+#include "content.h"
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+void *xmalloc(size_t n){void *p=malloc(n);assert(p);return p;}
+void *xrealloc(void *p,size_t n){void *q=realloc(p,n);assert(q);return q;}
+void str_copy(char *o,size_t cap,const char *s){if(cap)snprintf(o,cap,"%s",s);}
+const char *content_field(const CatalogItem *item,const char *key){if(!strcmp(key,"VenueName"))return item->category;if(!strcmp(key,"FullTeamName"))return "";return "";}
+static const char *track_event(const CatalogItem *item){return item->label;}
+#include "content_category_bodies.inc"
+static void dispose(Catalog *c){free(c->rows);free(c->track_rows);pool_free();memset(c,0,sizeof(*c));}
+static void setup(Catalog *c,CatalogItem *items,int *visible,int n){memset(c,0,sizeof(*c));c->vehicles=items;c->visible=visible;c->visible_count=n;}
+int main(void){Catalog c;CatalogItem items[4];int visible[]={0,1,2,3},first,end;char a[256],b[256];
+ memset(items,0,sizeof(items));memset(a,'x',159);a[159]='A';a[160]=0;memcpy(b,a,161);b[159]='B';items[0].category=a;items[1].category=b;items[0].team=items[1].team="Same";setup(&c,items,visible,2);build_rows(&c);assert(c.row_count==4&&strlen(c.rows[0].text)==160&&strlen(c.rows[2].text)==160);assert(content_team_range(&c,1,&first,&end)&&first==0&&end==1);assert(content_team_range(&c,3,&first,&end)&&first==1&&end==2);c.row_pick=1;assert(content_row_car(&c,0)==&items[0]&&!content_row_car(&c,1));c.row_pick=3;assert(content_row_car(&c,0)==&items[1]);a[0]='Z';assert(c.rows[0].text[0]=='x');dispose(&c);
+ memset(items,0,sizeof(items));items[0].category="Group";items[1].category="group";items[2].category="Group";items[0].team=items[1].team="Same";items[2].team="Other";setup(&c,items,visible,3);build_rows(&c);assert(c.row_count==3&&content_team_range(&c,1,&first,&end)&&first==0&&end==2&&content_team_range(&c,2,&first,&end)&&first==2&&end==3);dispose(&c);
+ items[0].category="Group";items[1].category="Group ";items[0].team=items[1].team="Same";setup(&c,items,visible,2);build_rows(&c);assert(c.row_count==3&&content_team_range(&c,1,&first,&end)&&first==0&&end==1&&content_team_range(&c,2,&first,&end)&&first==1&&end==2);dispose(&c);
+ items[0].category="A,B,C,D,One";items[1].category="A,B,C,D,Two";setup(&c,items,visible,2);build_rows(&c);assert(c.row_count==6&&content_team_range(&c,4,&first,&end)&&first==0&&end==1&&content_team_range(&c,5,&first,&end)&&first==1&&end==2);dispose(&c);
+ memset(items,0,sizeof(items));items[0].category="";items[1].category=" ";items[0].team=items[1].team="Same";setup(&c,items,visible,2);build_rows(&c);assert(c.row_count==2&&c.rows[0].depth==0&&c.rows[1].depth==0);assert(content_team_range(&c,0,&first,&end)&&first==0&&end==1);assert(content_team_range(&c,1,&first,&end)&&first==1&&end==2);c.row_pick=0;assert(content_row_car(&c,0)==&items[0]);c.row_pick=1;assert(content_row_car(&c,0)==&items[1]);dispose(&c);
+ memset(items,0,sizeof(items));items[0].category="A,,B";items[1].category="A,,C";items[0].team=items[1].team="Same";setup(&c,items,visible,2);build_rows(&c);assert(c.row_count==3&&!strcmp(c.rows[0].text,"A")&&c.rows[1].depth==1&&c.rows[2].depth==1);assert(content_team_range(&c,1,&first,&end)&&first==0&&end==1);assert(content_team_range(&c,2,&first,&end)&&first==1&&end==2);c.row_pick=1;assert(content_row_car(&c,0)==&items[0]);c.row_pick=2;assert(content_row_car(&c,0)==&items[1]);dispose(&c);
+ memset(items,0,sizeof(items));items[0].category="A";items[1].category="A,B";items[2].category="A,C";items[3].category="B";items[0].team=items[1].team=items[2].team=items[3].team="Same";setup(&c,items,visible,4);build_rows(&c);assert(c.row_count==8&&!strcmp(c.rows[0].text,"A")&&!strcmp(c.rows[2].text,"B")&&!strcmp(c.rows[4].text,"C")&&!strcmp(c.rows[6].text,"B"));assert(c.rows[0].depth==0&&c.rows[1].depth==1&&c.rows[2].depth==1&&c.rows[3].depth==2&&c.rows[4].depth==1&&c.rows[5].depth==2&&c.rows[6].depth==0&&c.rows[7].depth==1);{int j;for(j=0;j<4;j++){int row=1+2*j;assert(content_team_range(&c,row,&first,&end)&&first==j&&end==j+1);c.row_pick=row;assert(content_row_car(&c,0)==&items[j]);}}dispose(&c);
+ memset(items,0,sizeof(items));memset(a,'x',159);a[159]='A';a[160]=0;memcpy(b,a,161);b[159]='B';items[0].category=a;items[1].category=b;items[0].label="Track 1";items[1].label="Track 2";memset(&c,0,sizeof(c));c.tracks=items;c.visible_tracks=visible;c.visible_track_count=2;build_track_rows(&c);assert(c.track_row_count==4&&strlen(c.track_rows[0].text)==160&&strlen(c.track_rows[2].text)==160&&c.track_rows[1].team_first==0&&c.track_rows[3].team_first==1);dispose(&c);
+ items[0].category="Venue";items[1].category="venue";memset(&c,0,sizeof(c));c.tracks=items;c.visible_tracks=visible;c.visible_track_count=2;build_track_rows(&c);assert(c.track_row_count==4);dispose(&c);
+ {size_t n=70000;char *large_a=malloc(n+1),*large_b=malloc(n+1);assert(large_a&&large_b);memset(large_a,'z',n);large_a[n-1]='A';large_a[n]=0;memcpy(large_b,large_a,n+1);large_b[n-1]='B';memset(items,0,sizeof(items));items[0].category=large_a;items[1].category=large_b;items[0].team=items[1].team="Same";setup(&c,items,visible,2);build_rows(&c);assert(c.row_count==4&&strlen(c.rows[0].text)==n&&strlen(c.rows[2].text)==n&&content_team_range(&c,3,&first,&end)&&first==1&&end==2);large_a[0]='Q';assert(c.rows[0].text[0]=='z');dispose(&c);free(large_a);free(large_b);}
+ puts("PASS content category identity");return 0;}

@@ -2,6 +2,11 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:31:49 -0500
+
+- **rFm filters distinguish full class tokens.** Host tests cover long shared-prefix terms and existing operator behavior; live content and original parity remain unverified (`evidence/an2/rfm_filter_token_identity_20261231.md`).
+- **Content trees retain full category identity.** Host tests show long shared-prefix categories and differing team ranges remain selectable; live catalog behavior remains unverified (`evidence/an2/content_category_identity_20261231.md`).
+
 ## 2026-12-31 16:25:25 -0500
 
 - **Truncated starting-vehicle fields discard an incomplete final word.** Complete earlier words remain eligible in host tests; live career behavior remains unverified (`evidence/an2/starting_vehicle_field_truncation_20261231.md`).

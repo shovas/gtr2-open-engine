@@ -914,8 +914,9 @@ void content_scan_report(char *out, size_t cap) {
 }
 
 /* Category="Kodi,2005 ZR" is a tree path; teams are the leaves. */
-static int category_level(const char *category, int level, char *out, size_t cap) {
+static int category_level(const char *category, int level, const char **out, size_t *len) {
     const char *p = category;
+    const char *end;
     int i;
     for (i = 0; i < level && p; i++) {
         p = strchr(p, ',');
@@ -923,25 +924,15 @@ static int category_level(const char *category, int level, char *out, size_t cap
             p++;
         }
     }
-    if (!p || !*p) {
-        out[0] = 0;
-        return 0;
-    }
-    {
-        size_t n = 0;
-        while (*p == ' ') {
-            p++;
-        }
-        while (p[n] && p[n] != ',' && n + 1 < cap) {
-            out[n] = p[n];
-            n++;
-        }
-        while (n > 0 && out[n - 1] == ' ') {
-            n--;
-        }
-        out[n] = 0;
-    }
-    return out[0] != 0;
+    if (!p || !*p) return 0;
+    while (*p == ' ') p++;
+    end = strchr(p, ',');
+    if (!end) end = p + strlen(p);
+    while (end > p && end[-1] == ' ') end--;
+    if (end == p) return 0;
+    *out = p;
+    *len = (size_t)(end - p);
+    return 1;
 }
 
 static TreeRow *new_row(TreeRow **rows, int *count, int *cap) {
@@ -953,54 +944,56 @@ static TreeRow *new_row(TreeRow **rows, int *count, int *cap) {
 }
 
 static void build_rows(Catalog *catalog) {
-    char prev_levels[4][160];
+    const char *prev_levels[4] = {"", "", "", ""};
     const char *prev_team = "";
+    const char *prev_category = "";
     int i;
-    memset(prev_levels, 0, sizeof(prev_levels));
     catalog->row_count = 0;
     for (i = 0; i < catalog->visible_count; i++) {
         const CatalogItem *car = &catalog->vehicles[catalog->visible[i]];
         int level;
         int changed = 0;
         for (level = 0; level < 4; level++) {
-            char name[160];
-            if (!category_level(car->category, level, name, sizeof(name))) {
+            const char *name;
+            size_t len;
+            if (!category_level(car->category, level, &name, &len)) {
                 break;
             }
-            if (changed || strcasecmp(name, prev_levels[level]) != 0) {
+            if (changed || strlen(prev_levels[level]) != len || strncasecmp(name, prev_levels[level], len) != 0) {
                 TreeRow *row = new_row(&catalog->rows, &catalog->row_count, &catalog->row_cap);
-                row->text = intern(name);
+                row->text = intern_n(name, len);
                 row->depth = level;
                 row->team_first = -1;
-                str_copy(prev_levels[level], sizeof(prev_levels[level]), name);
+                prev_levels[level] = row->text;
                 changed = 1;
             }
         }
         if (changed) {
             for (; level < 4; level++) {
-                prev_levels[level][0] = 0;
+                prev_levels[level] = "";
             }
         }
-        if (changed || strcasecmp(car->team, prev_team) != 0) {
+        if (changed || strcasecmp(car->team, prev_team) != 0 || strcasecmp(car->category, prev_category) != 0) {
             TreeRow *row = new_row(&catalog->rows, &catalog->row_count, &catalog->row_cap);
             int depth = 0;
-            char tmp[160];
-            while (depth < 4 && category_level(car->category, depth, tmp, sizeof(tmp))) {
+            const char *name;
+            size_t len;
+            while (depth < 4 && category_level(car->category, depth, &name, &len)) {
                 depth++;
             }
             row->text = content_field(car, "FullTeamName")[0] ? content_field(car, "FullTeamName") : car->team;
             row->depth = depth;
             row->team_first = i;
             prev_team = car->team;
+            prev_category = car->category;
         }
     }
 }
 
 /* Every venue gets a folder, even with a single layout; only levels differing from the previous track open new ones. */
 static void build_track_rows(Catalog *catalog) {
-    char prev_levels[4][160];
+    const char *prev_levels[4] = {"", "", "", ""};
     int i;
-    memset(prev_levels, 0, sizeof(prev_levels));
     catalog->track_row_count = 0;
     for (i = 0; i < catalog->visible_track_count; i++) {
         const CatalogItem *track = &catalog->tracks[catalog->visible_tracks[i]];
@@ -1009,23 +1002,24 @@ static void build_track_rows(Catalog *catalog) {
         int level;
         int changed = 0;
         for (level = 0; level < 4; level++) {
-            char name[160];
-            if (!category_level(venue, level, name, sizeof(name))) {
+            const char *name;
+            size_t len;
+            if (!category_level(venue, level, &name, &len)) {
                 break;
             }
-            if (changed || strcmp(name, prev_levels[level]) != 0) {
+            if (changed || strlen(prev_levels[level]) != len || strncmp(name, prev_levels[level], len) != 0) {
                 row = new_row(&catalog->track_rows, &catalog->track_row_count, &catalog->track_row_cap);
-                row->text = intern(name);
+                row->text = intern_n(name, len);
                 row->depth = level;
                 row->team_first = -1;
-                str_copy(prev_levels[level], sizeof(prev_levels[level]), name);
+                prev_levels[level] = row->text;
                 changed = 1;
             }
         }
         {
             int k;
             for (k = level; k < 4; k++) {
-                prev_levels[k][0] = 0;
+                prev_levels[k] = "";
             }
         }
         row = new_row(&catalog->track_rows, &catalog->track_row_count, &catalog->track_row_cap);

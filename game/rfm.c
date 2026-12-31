@@ -12,27 +12,23 @@
 
 #define FILTER_TERMS 48
 
-static int split_terms(const char *text, const char *delims, char terms[][48], char *modes, int cap) {
+typedef struct FilterTerm {
+    const char *text;
+    size_t len;
+} FilterTerm;
+
+static int split_terms(const char *text, const char *delims, FilterTerm terms[], char *modes, int cap) {
     const char *p = text;
     int count = 0;
     char mode = '|';
     while (p && *p && count < cap) {
         size_t n = 0;
         while (*p && strchr(delims, *p)) {
-            if (modes && (*p == '|' || *p == '&' || *p == '!')) {
-                mode = *p;
-            }
+            if (modes && (*p == '|' || *p == '&' || *p == '!')) mode = *p;
             p++;
         }
-        if (!*p) {
-            break;
-        }
-        while (p[n] && !strchr(delims, p[n])) {
-            n++;
-        }
-        if (n >= 48) {
-            n = 47;
-        }
+        if (!*p) break;
+        while (p[n] && !strchr(delims, p[n])) n++;
         if (modes && n == 3 && strncasecmp(p, "OR:", 3) == 0) {
             mode = '|';
         } else if (modes && n == 4 && strncasecmp(p, "AND:", 4) == 0) {
@@ -40,34 +36,28 @@ static int split_terms(const char *text, const char *delims, char terms[][48], c
         } else if (modes && n == 4 && strncasecmp(p, "NOT:", 4) == 0) {
             mode = '!';
         } else {
-            memcpy(terms[count], p, n);
-            terms[count][n] = 0;
-            if (modes) {
-                modes[count] = mode;
-            }
+            terms[count].text = p;
+            terms[count].len = n;
+            if (modes) modes[count] = mode;
             count++;
-        }
-        while (p[n] && !strchr(delims, p[n])) {
-            n++;
         }
         p += n;
     }
     return count;
 }
 
-static int has_term(char props[][48], int prop_count, const char *term) {
+static int has_term(const FilterTerm props[], int prop_count, FilterTerm term) {
     int i;
     for (i = 0; i < prop_count; i++) {
-        if (strcasecmp(props[i], term) == 0 || strcmp(term, "*") == 0) {
-            return 1;
-        }
+        if ((props[i].len == term.len && strncasecmp(props[i].text, term.text, term.len) == 0) ||
+            (term.len == 1 && term.text[0] == '*')) return 1;
     }
     return 0;
 }
 
 int rfm_filter_match(const char *filter, const char *properties) {
-    static char terms[FILTER_TERMS][48];
-    static char props[FILTER_TERMS][48];
+    /* Spans reference the two input strings only for this call; no term is clipped before comparison. */
+    FilterTerm terms[FILTER_TERMS], props[FILTER_TERMS];
     char modes[FILTER_TERMS];
     int term_count = split_terms(filter, " ,\t|&!", terms, modes, FILTER_TERMS);
     int prop_count = split_terms(properties, " ,\t", props, 0, FILTER_TERMS);
@@ -75,28 +65,18 @@ int rfm_filter_match(const char *filter, const char *properties) {
     int matched = 0;
     int i;
     for (i = 0; i < term_count; i++) {
-        if (modes[i] == '|' && has_term(props, prop_count, terms[i])) {
-            matched = 1;
-        }
-        if (modes[i] == '&') {
-            and_count++;
-        }
+        if (modes[i] == '|' && has_term(props, prop_count, terms[i])) matched = 1;
+        if (modes[i] == '&') and_count++;
     }
     if (!matched) {
-        if (and_count == 0) {
-            return 0;
-        }
+        if (and_count == 0) return 0;
         for (i = 0; i < term_count; i++) {
-            if (modes[i] == '&' && !has_term(props, prop_count, terms[i])) {
-                return 0;
-            }
+            if (modes[i] == '&' && !has_term(props, prop_count, terms[i])) return 0;
         }
         matched = 1;
     }
     for (i = 0; i < term_count; i++) {
-        if (modes[i] == '!' && has_term(props, prop_count, terms[i])) {
-            return 0;
-        }
+        if (modes[i] == '!' && has_term(props, prop_count, terms[i])) return 0;
     }
     return matched;
 }

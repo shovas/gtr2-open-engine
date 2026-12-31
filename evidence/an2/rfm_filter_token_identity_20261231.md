@@ -1,0 +1,5 @@
+# rFm filter token identity — 2026-12-31
+
+`rfm_filter_match` previously clipped filter and property terms to 47 bytes before equality tests, allowing long shared-prefix aliases. It now compares full token spans during the call, retaining the existing operators, grouping, wildcard and 48-term cap.
+
+`python3 tests/test_rfm_filter_token_identity.py` passes with the production matcher: long equal and different terms, short/long prefixes, AND/OR/NOT, wildcard, delimiters and term limits. The worker reports isolated long-vs-long, short-vs-long and NOT baselines fail. A 10,000-case deterministic synthetic short-token comparison produced no verdict differences; this is not a corpus or original-parity claim. Existing starting-vehicle and rFm scanner fixtures also pass. The Windows-target release build `./scripts/build_pc_linux.sh --mode release --jobs 4` passed with Card99ap present; `dist/rfpc/rfpc.exe` SHA-256 `09786222635e6933c6f977fb2c8a6c02f9a244ba6915b352d3ac19781b43b73b`. No game, Wine or network run occurred.
