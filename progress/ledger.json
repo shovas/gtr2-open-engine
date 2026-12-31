@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-pc-relative-open-link",
+      "label": "Check Windows-target relative open inspection linkage",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Small non-destructive Windows-target link probe succeeds or records exact compiler/linker boundary; no runtime claim.",
+      "budget": "20 min, at most two compile/link approaches; no Wine/game/original run.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/pc_relative_open_link_20261231.md"]
+    },
+    {
       "id": "task-garage-migration-preserve",
       "label": "Preserve legacy garage setup autoload data during migration",
       "status": "in_progress",
