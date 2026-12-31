@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 17:05:12 -0500
+
+- **Catalog walks skip child paths that cannot fit in full.** Host recursion and reused-listing tests passed; physical filesystem behavior remains unverified (`evidence/an2/catalog_walk_child_bounds_20261231.md`).
+
 ## 2026-12-31 17:02:25 -0500
 
 - **Garage preview scanning rejects overlong paths before listing or reading.** Host bounds and selection-reset tests passed; physical identity remains unverified (`evidence/an2/garage_preview_path_bounds_20261231.md`).

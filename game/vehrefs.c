@@ -60,12 +60,14 @@ static void walk_dir(const char *dir, VrefVisit visit, void *ctx, int depth) {
     qsort(files, (size_t)nf, sizeof(WalkEntry), entry_order);
     for (i = 0; i < nd; i++) {
         char child[PATH_CAP];
-        snprintf(child, sizeof(child), "%s/%s", dir, subs[i].name);
+        int n = snprintf(child, sizeof(child), "%s/%s", dir, subs[i].name);
+        if (n < 0 || (size_t)n >= sizeof(child)) continue;
         walk_dir(child, visit, ctx, depth + 1);
     }
     for (i = 0; i < nf; i++) {
         char child[PATH_CAP];
-        snprintf(child, sizeof(child), "%s/%s", dir, files[i].name);
+        int n = snprintf(child, sizeof(child), "%s/%s", dir, files[i].name);
+        if (n < 0 || (size_t)n >= sizeof(child)) continue;
         visit(ctx, child, files[i].name, files[i].stamped ? &files[i].stamp : 0);
     }
     free(subs);
