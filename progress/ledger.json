@@ -293,15 +293,28 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-terminal-held-leave",
+      "label": "Verify terminal Driving School player leave with held release pulse",
+      "status": "in_progress",
+      "dependencies": ["task-ds-leave-release-protocol"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
+      "acceptance": "One O13 terminal, focused Escape to visible MONITOR_SCHOOL, held LEAVE TRACK to CONFIRM_EXIT and held Yes to Main Menu, clean live lesson and no observed grade regression; otherwise exact first failed edge and cleanup.",
+      "budget": "One port launch/no retry <=180 s plus bounded cleanup, <=100 MiB raw output, same pinned build; no code edit/build, original launch, GP/Race claim or full suite.",
+      "evidence_destination": "evidence/an2/ds_terminal_held_leave_20261230.md; new sealed private bundle",
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_leave_release_protocol_20261230.md"]
+    },
+    {
       "id": "task-an-timetrial-predicate-rejection",
       "label": "Bound observed Time Trial candidate predicate false paths offline",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an-timetrial-list-final-discriminator", "task-an-timetrial-filelist-predicate"],
       "capability_ids": ["cap-session-types"],
       "acceptance": "Attribute exact false branch only if retained values discriminate it; otherwise enumerate surviving false paths and first opaque input with addresses, no general eligibility claim.",
       "budget": "<=30 minutes read-only; one predicate/helper window plus <=1 direct callee, one owned candidate, <=1 MiB tracked report; no original-list rerun, broad xref, game/build/port edit.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md",
-      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md", "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md"]
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_final_discriminator_20261230.md", "evidence/an2/gtr2_timetrial_filelist_predicate_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md"],
+      "result": "Three direct false paths survive: helper AL=0, owner +0x18 floating return ordered-equal zero, or suffix mismatch. Card66 retained no intermediate value to attribute exact branch. Mode-1 wrapper calls opaque 0x5cad10; no general file-eligibility rule or port code change."
     },
     {
       "id": "task-an-timetrial-list-final-discriminator",
