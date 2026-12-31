@@ -17,7 +17,7 @@ static double session_abs_start(int i,const Rfm *r){(void)r;return i;}
 static double track_gdb_value(const char *k,double v){(void)k;return v;}
 static size_t weather_random_text(double a,double b,const double *s,unsigned seed,char *out,size_t cap){(void)a;(void)b;(void)s;return (size_t)snprintf(out,cap,"seed=%u",seed);}
 static const char *plat_own_root(const char *r){return r;}
-static void rfm_config_value(const char *r,const char *key,const char *fallback,char *out,size_t cap){(void)r;(void)key;str_copy(out,cap,fallback);}
+static int rfm_config_value_diagnostic(const char *r,const char *key,const char *fallback,char *out,size_t cap,int *truncated){(void)r;(void)key;str_copy(out,cap,fallback);*truncated=0;return 0;}
 static int resolve_from(const char *root,const char *rel,char *out,size_t cap){(void)root;(void)rel;(void)out;(void)cap;return 0;}
 static void make_dirs(const char *p){(void)p;}
 static int write_file(const char *path,const void *text,size_t size){(void)path;(void)text;(void)size;writes++;return write_ok;}

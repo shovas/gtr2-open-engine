@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 17:18:37 -0500
+
+- **Generated weather stays in memory when its configured publication path is observed truncated.** Seed retry no longer uses clipped or stale track inputs; host tests passed, while live multiplayer and filesystem identity remain unverified (`evidence/an2/weather_publication_path_bounds_20261231.md`).
+
 ## 2026-12-31 17:07:49 -0500
 
 - **Track sibling lookup rejects oversized derived names without using a clipped basename.** Host path-boundary tests passed; live track loading remains unverified (`evidence/an2/track_sibling_name_bounds_20261231.md`).

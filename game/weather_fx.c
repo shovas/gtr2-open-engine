@@ -237,11 +237,21 @@ static int mode4_make(const char *root, const char *gdb_path, const Rfm *rfm, un
     g_fx.m4_text = 0;
     g_fx.m4_ok = 0;
     g_fx.m4_path[0] = 0;
-    if (!gdb_path) return 0;
+    if (!gdb_path) {
+        g_fx.m4_root[0] = g_fx.m4_gdb[0] = 0;
+        g_fx.m4_rfm = 0;
+        return 0;
+    }
     g_fx.m4_seed = seed;
-    str_copy(g_fx.m4_root, sizeof(g_fx.m4_root), root ? root : "");
-    str_copy(g_fx.m4_gdb, sizeof(g_fx.m4_gdb), gdb_path);
-    g_fx.m4_rfm = rfm;
+    if (strlen(root ? root : "") < sizeof(g_fx.m4_root) && strlen(gdb_path) < sizeof(g_fx.m4_gdb)) {
+        str_copy(g_fx.m4_root, sizeof(g_fx.m4_root), root ? root : "");
+        str_copy(g_fx.m4_gdb, sizeof(g_fx.m4_gdb), gdb_path);
+        g_fx.m4_rfm = rfm;
+    } else {
+        /* A later seed retry must not use clipped inputs. */
+        g_fx.m4_root[0] = g_fx.m4_gdb[0] = 0;
+        g_fx.m4_rfm = 0;
+    }
     for (s = 0; s < 8; s++) start[s] = session_abs_start(s, rfm);
     g_fx.m4_text = malloc(cap);
     if (!g_fx.m4_text) return 0;
@@ -259,17 +269,26 @@ static int mode4_make(const char *root, const char *gdb_path, const Rfm *rfm, un
         char rel[160], *c;
         const char *base = plat_own_root(root);
         size_t n;
-        rfm_config_value(root, "LogDir", "UserData\\Log\\", rel, sizeof(rel));
+        int truncated = 0, written;
+        rfm_config_value_diagnostic(root, "LogDir", "UserData\\Log\\", rel, sizeof(rel), &truncated);
+        if (truncated) goto generated;
         for (c = rel; *c; c++) {
             if (*c == '\\') *c = '/';
         }
         while (rel[0] == '/') memmove(rel, rel + 1, strlen(rel));
         n = strlen(rel);
         if (n && rel[n - 1] == '/') rel[n - 1] = 0;
-        if (!rel[0] || !resolve_from(base, rel, dir, sizeof(dir))) snprintf(dir, sizeof(dir), "%s/%s", base, rel);
+        if (!rel[0] || !resolve_from(base, rel, dir, sizeof(dir))) {
+            written = snprintf(dir, sizeof(dir), "%s/%s", base, rel);
+            if (written < 0 || (size_t)written >= sizeof(dir)) goto generated;
+        }
+        written = snprintf(g_fx.m4_path, sizeof(g_fx.m4_path), "%s/weather.txt", dir);
+        if (written < 0 || (size_t)written >= sizeof(g_fx.m4_path)) {
+            g_fx.m4_path[0] = 0;
+            goto generated;
+        }
     }
     make_dirs(dir);
-    snprintf(g_fx.m4_path, sizeof(g_fx.m4_path), "%s/weather.txt", dir);
     /* Read back only after publication succeeded; otherwise keep this seed's generated text. */
     if (write_file(g_fx.m4_path, g_fx.m4_text, len)) {
         uint8_t *data = 0;
@@ -289,6 +308,7 @@ static int mode4_make(const char *root, const char *gdb_path, const Rfm *rfm, un
             }
         }
     }
+generated:
     g_fx.m4_ok = 1;
     return 1;
 }
