@@ -301,7 +301,8 @@
       "acceptance": "One O13 terminal, focused Escape to visible MONITOR_SCHOOL, held LEAVE TRACK to CONFIRM_EXIT and held Yes to Main Menu, clean live lesson and no observed grade regression; otherwise exact first failed edge and cleanup.",
       "budget": "One incremental current-source Windows-target release build <=5 min after limits check, then one port launch/no retry <=180 s plus bounded cleanup and <=100 MiB raw output; no code edit, original launch, GP/Race claim or full suite.",
       "evidence_destination": "evidence/an2/ds_terminal_held_leave_20261230.md; new sealed private bundle",
-      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_leave_release_protocol_20261230.md"]
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_leave_release_protocol_20261230.md", "evidence/an2/ds_terminal_held_leave_20261230.md"],
+      "provenance": "Clean Windows-target build source e2aaeed; later launch HEAD is acceptable only with exact mission allowlist diff and unchanged staged executable SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13. BUILD_INFO exe_matches_head was checked at build time."
     },
     {
       "id": "task-an-timetrial-predicate-rejection",
