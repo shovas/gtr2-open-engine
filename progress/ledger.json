@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-profile-switch-barrier",
+      "label": "Determine profile switch failure barrier placement",
+      "status": "completed",
+      "dependencies": ["task-clear-empty-profile"],
+      "acceptance": "Source-linked transition table and faithful executable fixtures where feasible; identify unsupported boundary and first side effect.",
+      "budget": "20 minutes host-only disposable fixtures; no original or game launch.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/profile_switch_barrier_20261231.md"]
+    },
+    {
       "id": "task-clear-empty-profile",
       "label": "Clear active profile when selection is empty",
       "status": "completed",

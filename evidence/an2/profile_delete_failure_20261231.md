@@ -52,3 +52,27 @@ current common directory API has neither reparse status nor reliable
 complete-enumeration reporting. Preserve the existing deletion policy
 until that design is independently reviewed; do not claim recursive
 deletion is atomic or confined.
+
+## Independent handle-based design review
+
+The existing PC interface has no reusable no-follow, handle-relative delete
+primitive. Merely exposing the reparse flag and then recursing by pathname
+would still leave ancestor and check-to-use swap risks. A candidate is to pin
+a trusted root directory handle, open each validated child relative to its
+held parent with no-follow semantics, query the opened handle, distinguish
+complete enumeration from errors, and remove only inspected held handles.
+Windows API linkage, handle-relative enumeration and disposition, sharing,
+root and volume policy, Wine behavior and rename races remain unverified;
+`FILE_FLAG_OPEN_REPARSE_POINT` on a full pathname protects only its final
+component and is not by itself proof of ancestor confinement. A first useful
+slice is a non-destructive inspection prototype with error-injection and
+sentinel fixtures, before implementing any removal. Existing deletion remains
+unchanged and is not claimed safe or fail-closed.
+
+Microsoft's documented [`NtCreateFile`](https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntcreatefile)
+contract supports a relative object name with a directory `RootDirectory` and
+describes `FILE_OPEN_REPARSE_POINT` as opening the reparse point itself.
+Its [`SetFileInformationByHandle`](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle)
+documentation says a deletion disposition needs DELETE access. These are
+API facts, not proof that a proposed combination, root-acquisition policy,
+enumeration strategy, concurrent-rename model or Wine implementation is safe.
