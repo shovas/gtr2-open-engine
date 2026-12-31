@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:05:19 -0500
+
+- **Qualifying standings retain disqualifications.** Disqualified player and AI entries now appear as DQ and sort behind eligible entries when the standings refresh, including the qualifying grid. Host tests passed; in-game and multiplayer behavior remain unverified (`evidence/an2/qualifying_dq_standings_20261231.md`).
+
 ## 2026-12-31 14:55:44 -0500
 
 - **PC directory reads reject incomplete listings on reported errors.** Enumeration and conversion failures no longer silently return partial physical lists. An unrepresentable filename can cause the listing to fail; host fault tests passed, with Wine behavior unverified (`evidence/an2/pc_directory_enumeration_error_20261231.md`).

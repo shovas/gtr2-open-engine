@@ -1,0 +1,7 @@
+# Non-race disqualification in standings
+
+`race_standings` previously zeroed player and AI status outside races, even though the non-race comparator sorts disqualified cars last and the monitor displays DQ. The port's qualifying lap-allowance path can set player status 3. Qualifying grid construction consumes standings. The change preserves only DQ status outside races; ordinary finished and retired status remain represented as before. Session reset is source-reviewed in `game/race_session.c` and AI bot initialization; no original runtime parity is asserted.
+
+`python3 tests/test_qualifying_dq_standings.py` compiles actual production standings, comparator and grid code and the extracted monitor-row body with controlled race/AI seams. Prior code failed player and AI DQ status/monitor/grid assertions. The changed code passes both DQ orderings, monitor DQ, qualifying grid, normal qualifying/practice/race controls and a caller-supplied session reset. The fixture shows DQ status on the next standings read but existing order may remain cached until its 0.25-second refresh; grid construction forces refresh. The real steward/input paths, multiplayer and in-game UI were not run.
+
+The standings timing regression and Windows-target `./scripts/build_pc_linux.sh --mode release --jobs 4` passed. The build also included the contemporaneous VFS change in the working tree; executable SHA-256 `1efc46bbb1c3ba841cafd8503f3f6c0901d74b3b24d25d6c37bb121f20481240`. No game, Wine or network was launched.

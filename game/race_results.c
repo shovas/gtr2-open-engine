@@ -745,7 +745,8 @@ int race_standings(RaceStanding *out, int cap) {
     field[0].s.best = g_best_lap;
     field[0].s.player = 1;
     field[0].s.ai = -1;
-    field[0].s.status = race ? g_finish_status : 0;
+    /* Outside a race, ordinary finishes/retirements stay hidden; DQ must still sort last. */
+    field[0].s.status = race || g_finish_status == 3 ? g_finish_status : 0;
     field[0].s.finish_t = race ? g_finish_t : 0;
     field[0].s.dnf_why = race ? g_dnf_why : 0;
     if (field[0].s.status != 2) player_score(&g_pl_score);
@@ -763,7 +764,8 @@ int race_standings(RaceStanding *out, int cap) {
         ai_score(i, &f->sc);
         f->s.ai = i;
         f->key = none ? n + 1 : n;
-        f->s.status = race ? ai_finish_status(i) : 0;
+        f->s.status = ai_finish_status(i);
+        if (!race && f->s.status != 3) f->s.status = 0;
         if (race) ai_result(i, &f->s.finish_t, &f->s.dnf_why);
         n++;
     }
