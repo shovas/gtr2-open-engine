@@ -293,9 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-weather-generation-write-failure",
+      "label": "Retain freshly seeded weather when publication fails",
+      "status": "planned",
+      "dependencies": [],
+      "acceptance": "Production weather fixture covers failed write with stale file, success and failed read, seed/block controls; weather regressions and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/weather_generation_write_failure_20261231.md"
+      ]
+    },
+    {
       "id": "task-controller-path-lifecycle",
       "label": "Establish controller path and slot state lifecycle",
-      "status": "planned",
+      "status": "completed",
       "dependencies": [
         "task-controller-migration-failure"
       ],
