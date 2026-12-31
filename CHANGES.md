@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:11:14 -0500
+
+- **Remembered-player updates remain pending after a reported save failure.** A later eligible save can retry. Host serialization tests passed; reload and live networking remain unverified (`evidence/an2/met_players_save_failure_20261231.md`).
+
 ## 2026-12-31 16:07:05 -0500
 
 - **A failed known-series list update no longer triggers automatic series selection.** Host failure and retry tests passed; live startup and later profile-save behavior remain unverified (`evidence/an2/known_rfm_write_failure_20261231.md`).

@@ -1087,9 +1087,9 @@ static void met_save(void) {
         }
     }
     port_dir_path(path, sizeof(path), "players_met.txt");
-    if (n < cap) write_file(path, out, n);
+    /* Do not mark a partial list or a failed write as saved; a later call can retry it. */
+    if (k == g_met_n && n < cap && write_file(path, out, n)) g_met_dirty = 0;
     free(out);
-    g_met_dirty = 0;
 }
 
 void netfind_met(const uint8_t key[32], const char *name, int host, const PlatAddr *addr, int n) {

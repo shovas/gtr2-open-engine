@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-met-players-save-failure",
+      "label": "Retry remembered-player updates after save failure",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production-body fake covers failed write and retry, successful save, clean no-op and incomplete serialization; writer regression and Windows build pass.",
+      "budget": "45 minutes targeted tests and one build; no network, game, Wine, original, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/met_players_save_failure_20261231.md"
+      ]
+    },
+    {
       "id": "task-known-rfm-write-failure",
       "label": "Avoid series switch after failed known-list update",
       "status": "completed",

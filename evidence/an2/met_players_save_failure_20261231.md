@@ -1,0 +1,7 @@
+# Remembered-player save failure — 2026-12-31
+
+`met_save` previously cleared its dirty flag even when writing failed or serialization did not fit. It now clears the flag only after all records fit and the write reports success. A later eligible call can retry; the code does not guarantee when a retry occurs.
+
+`python3 tests/test_met_save_failure.py` passes with extracted production serializer and fake storage: failed write retains the previous bytes and dirty state; successful retry writes expected text and clears it; clean state is a no-op. A synthetic enlarged header exercises the incomplete-list guard; it is not an observed normal overflow. Sixteen maximum-size synthetic records fit and serialize. Independent source review found the normal 16-record, four-address, bounded-name/address invariants leave adequate per-record space. The worker reports the prior source fails the injected-write assertion. The actual shared-writer failure fixture also passed separately in Card99z. This test does not reload via the production parser or exercise network traffic.
+
+The Windows-target release build `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; `dist/rfpc/rfpc.exe` SHA-256 `cec49558b3a6e503d6b2b92ceca58a13e1e27024319300fe699bbe948a93fa67`. Filesystem identity, concurrency, crash durability, live networking and runtime behavior remain unverified. No network, game or Wine run occurred.
