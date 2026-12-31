@@ -2174,14 +2174,27 @@
     {
       "id": "task-player-pose-crlf-correction",
       "label": "Offline-validate CRLF telemetry parsing and measure one physical input response",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-input-pose-corrected", "task-imola-pit-trigger-geometry"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "Retained CRLF and LF telemetry, quoted commas, split CR/LF chunks and malformed rows pass/fail strict offline regression with no key dispatch; one bounded zero-AI port run then records physical gear, throttle/motion, guarded steer/yaw, brake/stop or the exact first missing edge, with clean cleanup and manifests.",
       "budget": "<=30 min offline review; one new port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB runtime output, >=1 GiB scratch free and passing post-stage check_limits; no engine/reader build, original launch, long drive, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/player_pose_crlf_correction_20261231.md",
       "baseline_evidence": ["evidence/an2/player_input_pose_corrected_20261231.md", "evidence/an2/player_input_pose_baseline_20261231.md"],
-      "provenance": "Card82 final run reached Race/map readiness but measure.py rejected the reader's CRLF CSV header before any key pulse; parser and all physical responses remain unverified. A new offline-validated private consumer fix is the narrow next discriminator."
+      "provenance": "Card82 final run reached Race/map readiness but measure.py rejected the reader's CRLF CSV header before any key pulse; parser and all physical responses remain unverified. A new offline-validated private consumer fix is the narrow next discriminator.",
+      "result": "Pure parser passed 16 offline cases. One port launch read back gear 0->1, A throttle to 1.000 and Z brake to 0.986; 300 ms A-end speed 0.01 m/s, so guarded steer was skipped. Post-Z transient reached 0.30 m/s before settling; stable immediate stop and steering remain unverified. Cleanup and RUN manifests passed; no retry."
+    },
+    {
+      "id": "task-player-rolling-steer-discriminator",
+      "label": "Use speed-capped physical throttle to measure rolling steer and stable post-brake stop",
+      "status": "in_progress",
+      "dependencies": ["task-player-pose-crlf-correction", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "One bounded zero-AI port run holds physical A until fresh telemetry reaches 1.0 m/s or 1.5 s, capped at 10 km/h; guarded 250 ms steer only at 0.5-10 km/h and >=200m from XPITIN, followed by Z and >=1s post-release stability. Record exact responses or first unmet guard, clean cleanup and manifests; no pit-entry claim.",
+      "budget": "<=30 min offline release/guard checks, one port launch/no retry <=150s plus bounded cleanup, <=100 MiB output, >=1 GiB scratch free; no engine/reader build, original run, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/player_rolling_steer_20261231.md",
+      "baseline_evidence": ["evidence/an2/player_pose_crlf_correction_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
+      "provenance": "Card83 verified physical gear/throttle/brake inputs but its 300ms A pulse was below the rolling-steer speed threshold. Delayed low-speed creep and post-brake rebound require a feedback-limited A window and post-release stop observation."
     },
     {
       "id": "task-championship-season-round",

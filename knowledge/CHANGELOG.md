@@ -1,4 +1,6 @@
 ## 2026-12-31
+- Added a strict private telemetry parser accepting LF/CRLF and a 16-case offline regression matrix, then one bounded port run measured Shift Up gear 0→1, throttle and brake readbacks. A did not produce measurable movement; steering was safely skipped below the speed threshold, and the post-brake-release motion transient means an in-pulse stop is not a stable stop. Cleanup and both manifests passed; no pit-entry claim. See `topics/gtr2-pit-hud-lifecycle.md` and `../evidence/an2/player_pose_crlf_correction_20261231.md`.
+
 - One sealed, resource-safe Card82 port run reached zero-AI Imola Race green and filled the one-player map, then the measurement helper rejected the CSV header's trailing carriage return before any input pulse. Cleanup and both manifests passed; no physical input response was measured and Card82's one-launch/no-retry allowance is spent. See `topics/gtr2-pit-hud-lifecycle.md` and `../evidence/an2/player_input_pose_corrected_20261231.md`.
 
 - One sealed Card82 controller invocation was stopped prelaunch because a staged Driving School autotest differed from its pinned direct-Race input; cleanup and final manifest passed, with no physical input result. See `topics/gtr2-pit-hud-lifecycle.md` and `../evidence/an2/player_input_pose_corrected_20261231.md`.
