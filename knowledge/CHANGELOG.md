@@ -1,6 +1,8 @@
 ## 2026-12-30
 
-- The targeted GTTF alias follow-up found selector-1 child pointers and a distinct selector-2 setter, but no identity between those children and the reader owner. A guarded original Time Trial route is the next discriminator. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_gtt_reader_alias_20261230.md`.
+- Observed the original Time Trial local selector route under Wine: the monitor TIMETRIAL tab opens a page with an empty FILES list and disabled LOAD in the pinned Imola/F550 case. The UI definition identifies the page, while the runtime image establishes only page visibility; ghost-list filtering and loading remain unknown. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_timetrial_select_page_20261230.md`.
+
+- The targeted GTTF alias follow-up found selector-1 child pointers and a distinct selector-2 setter, but no identity between those children and the reader owner. At that stage a guarded original Time Trial route was the next discriminator; the newer selector-page observation above supersedes that plan. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_gtt_reader_alias_20261230.md`.
 
 - Located two original selector-1 writes and one direct reader call, but the initialized objects were not proven identical to the reader owner or linked to SUMMARY_GHOST. This is the precise Time Trial route boundary. See `topics/gtr2-time-trial.md` and `../evidence/an2/gtr2_gtt_selector_producer_20261230.md`.
 

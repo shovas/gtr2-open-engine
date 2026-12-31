@@ -1,6 +1,6 @@
 # GTR2 Time Trial and shipped ghost files
 
-Status: original menu and offline corpus observed; port player journey missing (2026-12-30).
+Status: original summary, cockpit and local selector page observed; ghost loading and port player journey remain open (2026-12-30).
 Use this topic before changing Time Trial menu activation, session kind, ghost import,
 results, or career state. Full per-file hashes and method are in
 `evidence/an2/gtr2_gtt_corpus_20261230.md`.
@@ -12,6 +12,22 @@ results, or career state. Full per-file hashes and method are in
   The page at `:12953-13130` offers skip outlap, visible raceline,
   persistent ghost, and Continue to `MONITORPAGE`. This describes UI intent,
   not the actual session or ghost behavior.
+- The installed `MONITOR_TIMETRIAL` tab action at the same UI file
+  `:8788-8798` targets `TIMETRIAL_SELECT`. That page's local file-list
+  and LOAD control definitions are at `:8848-8922`. This describes the
+  menu's intended route; it does not establish a successful load.
+- A single guarded original-GTR2 Wine route reached a fresh, reviewer-approved
+  `SUMMARY_GHOST` for Imola GP 2004, then the monitor and a visible F550
+  cockpit after DRIVE. A new `Entered Game::Restart()` trace line did not
+  appear, so that run's defined session tier remained unmet despite the
+  cockpit image. A path-filtered watcher captured zero TimeTrial opens on
+  that route. See `../../evidence/an2/gtr2_timetrial_original_route_20261230.md`.
+- A separate one-click original monitor route reached the local selector
+  page. Fresh image review showed the TIMETRIAL tab active, an empty `FILES`
+  list, blank NOTES and visible grey/disabled LOAD. No LOAD or DRIVE click
+  was made. Why the list was empty is unknown; do not infer absence or
+  incompatibility of the 29 shipped `.GTT` files. See
+  `../../evidence/an2/gtr2_timetrial_select_page_20261230.md`.
 - The owned original install contains 29 `TimeTrial/**/*.GTT` files. All 29
   are complete gzip streams. Decoded header offset 45 is `GTTF`, with f32
   version 1.0 at 49. A u32 at 53 gives a `.TRK` basename starting at 57;
@@ -40,7 +56,12 @@ The bounded alias follow-up confirmed only selector-1 child pointers through par
 
 ## Next discriminator
 
-Prepare a guarded original `SUMMARY_GHOST` to session observation and any `.GTT` file access before extending static alias tracing. Then establish the object identity and following `GTTF` body/ghost lifecycle contract; crosswalk the port's session/result consumers only after those links are evidenced. A navigable page alone is not a playable
+The local page is now located. Determine the FILES population/filtering
+prerequisite for a compatible ghost before any guarded LOAD action or
+selector-1 trace; the empty observed list supplies no safe selection.
+Then establish the object identity and following `GTTF` body/ghost
+lifecycle contract; crosswalk the port's session/result consumers only
+after those links are evidenced. A navigable page alone is not a playable
 Time Trial journey. Treat any original-binary disassembly as read-only and
 record addresses, offsets, methods and conclusions cumulatively in
 `knowledge/topics/gtr2-binary-reverse.md`.

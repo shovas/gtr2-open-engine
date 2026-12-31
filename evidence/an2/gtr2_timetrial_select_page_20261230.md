@@ -1,0 +1,28 @@
+# Original Time Trial local selector page (2026-12-30)
+
+Card 59 used one guarded ordinary original-GTR2 Wine launch on the writable test copy. The original player route reached the `TIMETRIAL` monitor tab, and one tab click revealed a local selector page with a `FILES` list and `LOAD` control. The fresh list was visibly empty and `LOAD` was grey/disabled. This is page-route evidence only: no file was selected, no LOAD or DRIVE click occurred, and no ghost load or selector-1 read is claimed.
+
+## Source contract and guard
+
+- Installed `../isimotor/GTR2Steam/UIData/gtr2ui.mnu:8788-8798` defines the `MONITOR_TIMETRIAL` tab action to `TIMETRIAL_SELECT`. The destination at `:8848-8922` defines the local `APP_UNIQUE_SELBOX_TIMETRIALFILELIST` and `APP_BUTTON_TIMETRIALLOAD` / `LOAD TIMETRIAL`. These are UI definitions, not proof that the list populates or a loader succeeds. Only file metadata was pinned during this run; no original-install content was read by the new preparation/controller.
+- A bounded offline OCR calibration on the retained card58 monitor image and summary/cockpit/main-menu negatives did not yield a reliable tab-text discriminator: the positive tab crop read `' SNS`. The controller therefore required a **fresh** monitor screenshot with a SHA-256/challenge-bound independent review of the visible, enabled `TIMETRIAL` tab before clicking `(985,691)`. It separately required independent review of the fresh `SUMMARY_GHOST` page before Continue. Both approvals matched their respective fresh image hashes and challenges.
+- The private one-shot bundle `../open-gtr2-evidence/an2_timetrial_select_page_20261230.juAlgK` pinned HEAD `68fd889fce7d6553c943a8606d25ff30e694a826`, the current 4,229 test-copy paths/3,999 files, four retained card58 screenshot hashes, original UI file metadata, actual renderer, and complete private rollback bytes. The full test-copy backup was 6,394,034,521 bytes (<7 GiB): 55 selected and 3,944 outside files, zero uncovered paths. Adjacent free space at prepare was 338,154,442,752 bytes. `PREPARE_SHA256SUMS` has 4,010 entries and passed `sha256sum -c --quiet`.
+
+## One-run result
+
+| Time from runner start | Direct observation |
+| --- | --- |
+| 32.55–32.59 s | Full preflight passed; owned `:90` started; the test-copy F550 PLR and `.gal` were staged; original launcher started. TimeTrial/ReplayData remained mode `0555`. |
+| 57.68–60.15 s | Original MENU marker and exact game window/PID passed. Fresh main-menu OCR read `TIME TRIALS`; one click at `(420,605)`. |
+| 63.98–74.12 s | Fresh `summary_ghost.png` SHA-256 `bd197e1b417b0e9176ec77397706a37d9af90bba7c262f6ecfc38b07d357d88f` was independently approved for Imola GP 2004, Skip Outlap, Visible Raceline, Persistent, and enabled Continue. One Continue click followed. |
+| 82.94–94.36 s | Fresh monitor image SHA-256 `16ca58efb61a207ee37a9f4b77071cb826445b2d6436e60c35733892e9a755e6` passed a live red DRIVE pixel readback; the independent reviewer confirmed the visible, available `TIMETRIAL` tab. One tab click followed. DRIVE was not clicked. |
+| 98.05–98.79 s | Fresh `timetrial_select.png` SHA-256 `f1b49ba716f75e735ea7f32590b5b6fa923a9e518efb53caebe7d6705f020132` differed from the monitor image. Independent full-image review showed the `TIMETRIAL` tab active/red, an empty left `FILES` list, blank `NOTES`, and visible grey/disabled `LOAD` (also grey Rename/Save/Delete). Persistent, Skip Outlap and Visible Raceline controls were visible. No list item, LOAD, or DRIVE action occurred. |
+| 98.79–173.47 s | Exact attributed Wine child group received TERM; game process/window and launcher writers exited. The controller copied 91,593 bytes of changed output (none omitted), then restored all selected and outside test-copy files/metadata and the three launcher outputs. Direct stat plus O_NOATIME hash verified all 4,229 paths. Owned Xvfb stopped; final same-user GTR2 process check was empty. |
+
+The observed empty list does **not** establish that the shipped `.GTT` corpus is unusable. The selector may filter by track, vehicle, profile, session state or another condition; the visible page alone does not identify which. The run establishes where the player would initiate a local ghost load, and why a later guarded file-list/LOAD experiment needs a separate plan. The card58 passive watcher result remains a zero-open observation on a different route; this card did not run a watcher or debugger.
+
+## Raw evidence and limits
+
+The private bundle contains `PREPARE.json`, all private rollback bytes, both SHA-256 manifests, the offline tab calibration matrix, `events.txt`, two fresh review requests/approvals, four root screenshots, `SELECT_PAGE_OBSERVATION.json`, launcher output, changed-output copies, `output_diff.json`, `RESTORE_VERDICT.json`, and `verdict.json`. The runner exited 0: summary approval true, monitor tab approval true, selection image captured true, four screenshots, 173.47 seconds, no retry. Its machine-readable page classification stayed “pending independent full-image review”; the independent review above supplied the observed empty/disabled result. `RESTORE_VERDICT.json` reports 4,229 paths checked, one outside directory metadata change reverted, no game processes, and display stopped. No new path required removal.
+
+The PREPARE manifest SHA-256 is `adbcb051a1f350906580e5a2a86d8b347d2472337d3cf34fea2f7b0b5e715745`. The RUN manifest SHA-256 is `9a6453aa167ba35e9d89efd1806aa6c2763ab05512f15a9c60aaff151b4752a5`; independent `sha256sum -c --quiet RUN_SHA256SUMS` passed. The full private backup contains owned game bytes and must not be committed or redistributed.
