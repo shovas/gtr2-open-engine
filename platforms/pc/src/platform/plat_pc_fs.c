@@ -30,6 +30,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 
 /* ---- UTF-8 <-> UTF-16 ----
    The common code's paths are the game's ANSI bytes (page 1252: a dictionary's text, a name typed in its code page 850,
@@ -550,67 +551,158 @@ typedef struct PcDir {
 static PcDir g_dirs[DIRS_MAX];
 static SRWLOCK g_dirs_lock = SRWLOCK_INIT;
 
+/* Preserve the path_to_system contract without its fixed-buffer truncation. */
+static int list_utf8_segment(const unsigned char *s, size_t n) {
+    size_t i = 0, j, k;
+    while (i < n) {
+        unsigned c = s[i];
+        if (c < 0x80) { i++; continue; }
+        if (c >= 0xC2 && c <= 0xDF) k = 1;
+        else if (c >= 0xE0 && c <= 0xEF) k = 2;
+        else if (c >= 0xF0 && c <= 0xF4) k = 3;
+        else return 0;
+        for (j = 1; j <= k; j++)
+            if (i + j >= n || (s[i + j] & 0xC0) != 0x80) return 0;
+        i += k + 1;
+    }
+    return 1;
+}
+
+static wchar_t *list_wide(const char *path) {
+    const unsigned char *p, *q;
+    const char *utf8;
+    char *converted;
+    wchar_t *wide = 0;
+    size_t len, cap;
+    int n;
+    if (!path || !path[0]) return 0;
+    len = strlen(path);
+    if (len > ((size_t)-1 - 1) / 3) return 0;
+    /* path_to_system has a 256-byte temporary only for non-UTF-8 segments. */
+    for (p = (const unsigned char *)path; *p; p = *q ? q + 1 : q) {
+        for (q = p; *q && *q != '/' && *q != '\\'; q++) {}
+        if ((size_t)(q - p) >= PATH_CAP_SEG && !list_utf8_segment(p, (size_t)(q - p))) return 0;
+    }
+    cap = len * 3 + 1;
+    converted = malloc(cap);
+    if (!converted) return 0;
+    utf8 = path_to_system(path, converted, cap);
+    n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, 0, 0);
+    if (n > 0) {
+        wide = malloc((size_t)n * sizeof(*wide));
+        if (wide && !MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, utf8, -1, wide, n)) {
+            free(wide);
+            wide = 0;
+        }
+    }
+    free(converted);
+    return wide;
+}
+
+static int list_utf8_name(const wchar_t *wide, char *out, size_t cap) {
+    int n;
+    if (cap > INT_MAX) return 0;
+    n = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, -1, out, (int)cap, 0, 0);
+    return n > 0;
+}
+
+/* 1 = directory listed (including empty), 0 = absent, -1 = incomplete. */
 static int list_into(const wchar_t *dir, PcDir *d, int skip_known) {
     WIN32_FIND_DATAW fd;
     HANDLE h;
     size_t n = wcslen(dir);
-    wchar_t *pattern = malloc((n + 3) * sizeof(wchar_t));
-    int cap = d->n, found = 0;
-    if (!pattern) return 0;
+    wchar_t *pattern;
+    int cap = d->n, result = 1;
+    DWORD error;
+    if (n > ((size_t)-1 / sizeof(*pattern)) - 3) return -1;
+    pattern = malloc((n + 3) * sizeof(*pattern));
+    if (!pattern) return -1;
     memcpy(pattern, dir, n * sizeof(wchar_t));
     pattern[n] = L'/';
     pattern[n + 1] = L'*';
     pattern[n + 2] = 0;
     h = FindFirstFileW(pattern, &fd);
+    error = h == INVALID_HANDLE_VALUE ? GetLastError() : ERROR_SUCCESS;
     free(pattern);
-    if (h == INVALID_HANDLE_VALUE) return 0;
-    found = 1;
-    do {
+    if (h == INVALID_HANDLE_VALUE) {
+        DWORD attr;
+        if (error == ERROR_PATH_NOT_FOUND) return 0;
+        if (error != ERROR_FILE_NOT_FOUND) return -1;
+        attr = GetFileAttributesW(dir);
+        if (attr != INVALID_FILE_ATTRIBUTES) return (attr & FILE_ATTRIBUTE_DIRECTORY) ? 1 : -1;
+        error = GetLastError();
+        return error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND ? 0 : -1;
+    }
+    for (;;) {
         PlatDirEntry e;
         int k, dup = 0;
-        if (wcscmp(fd.cFileName, L".") == 0 || wcscmp(fd.cFileName, L"..") == 0) continue;
-        if (!pc_utf8(fd.cFileName, e.name, sizeof(e.name))) continue;
-        name_from_system(e.name, sizeof(e.name));
+        char original[(sizeof(fd.cFileName) / sizeof(fd.cFileName[0])) * 4 + 1];
+        char candidate[sizeof(original)], roundtrip[sizeof(original) * 3 + 1];
+        if (wcscmp(fd.cFileName, L".") == 0 || wcscmp(fd.cFileName, L"..") == 0) goto next;
+        if (!list_utf8_name(fd.cFileName, original, sizeof(original))) { result = -1; break; }
+        memcpy(candidate, original, strlen(original) + 1);
+        name_from_system(candidate, sizeof(candidate));
+        if (strlen(candidate) >= sizeof(e.name) ||
+            strcmp(path_to_system(candidate, roundtrip, sizeof(roundtrip)), original) != 0) { result = -1; break; }
+        memcpy(e.name, candidate, strlen(candidate) + 1);
         if (skip_known) {
             for (k = 0; k < skip_known && !dup; k++) dup = _stricmp(d->e[k].name, e.name) == 0;
-            if (dup) continue;
+            if (dup) goto next;
         }
         stat_of(fd.dwFileAttributes, fd.nFileSizeHigh, fd.nFileSizeLow, &fd.ftLastWriteTime, &fd.ftCreationTime, &e.st);
         if (d->n == cap) {
-            PlatDirEntry *p = realloc(d->e, (size_t)(cap ? cap * 2 : 64) * sizeof(*p));
-            if (!p) break;
+            PlatDirEntry *p;
+            if (cap > INT_MAX / 2 || (size_t)(cap ? cap * 2 : 64) > (size_t)-1 / sizeof(*p)) { result = -1; break; }
+            p = realloc(d->e, (size_t)(cap ? cap * 2 : 64) * sizeof(*p));
+            if (!p) { result = -1; break; }
             d->e = p;
             cap = cap ? cap * 2 : 64;
         }
         d->e[d->n++] = e;
-    } while (FindNextFileW(h, &fd));
-    FindClose(h);
-    return found;
+    next:
+        if (!FindNextFileW(h, &fd)) {
+            error = GetLastError();
+            if (error != ERROR_NO_MORE_FILES) result = -1;
+            break;
+        }
+    }
+    if (!FindClose(h)) result = -1;
+    return result;
 }
 
 int plat_sys_dir_open(const char *path) {
     const char *rel = path ? under(path, g_game) : 0;
     PcDir d;
-    int k, any = 0;
+    int k, any = 0, r;
     memset(&d, 0, sizeof(d));
     if (!path) return -1;
     if (rel && !g_copy && !under(path, g_run_abs)) {
         char buf[MAX_PATH * 4];
         wchar_t *w;
-        snprintf(buf, sizeof(buf), "%s%s%s", g_run, rel[0] ? "/" : "", rel);
-        w = pc_wide(buf);
-        if (w) any |= list_into(w, &d, 0);
+        int n = snprintf(buf, sizeof(buf), "%s%s%s", g_run, rel[0] ? "/" : "", rel);
+        if (n < 0 || (size_t)n >= sizeof(buf)) goto failed;
+        w = list_wide(buf);
+        if (!w) goto failed;
+        r = list_into(w, &d, 0);
         free(w);
+        if (r < 0) goto failed;
+        any |= r;
         if (!is_userdata(rel)) {
             int known = d.n;
-            w = pc_wide(path);
-            if (w) any |= list_into(w, &d, known);
+            w = list_wide(path);
+            if (!w) goto failed;
+            r = list_into(w, &d, known);
             free(w);
+            if (r < 0) goto failed;
+            any |= r;
         }
     } else {
-        wchar_t *w = pc_wide(path);
-        if (w) any = list_into(w, &d, 0);
+        wchar_t *w = list_wide(path);
+        if (!w) goto failed;
+        r = list_into(w, &d, 0);
         free(w);
+        if (r < 0) goto failed;
+        any = r;
     }
     if (!any) {
         free(d.e);
@@ -629,6 +721,9 @@ int plat_sys_dir_open(const char *path) {
         return -1;
     }
     return k;
+failed:
+    free(d.e);
+    return -1;
 }
 
 int plat_sys_dir_read(int dir, PlatDirEntry *out) {

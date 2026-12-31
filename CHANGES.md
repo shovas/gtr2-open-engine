@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 14:55:44 -0500
+
+- **PC directory reads reject incomplete listings on reported errors.** Enumeration and conversion failures no longer silently return partial physical lists. An unrepresentable filename can cause the listing to fail; host fault tests passed, with Wine behavior unverified (`evidence/an2/pc_directory_enumeration_error_20261231.md`).
+
 ## 2026-12-31 14:54:54 -0500
 
 - **Standings and career statistics carry time at minute and hour boundaries.** Near-boundary times no longer show a `60.000` seconds field. Host row tests passed; in-game display remains unverified (`evidence/ao5/standings_time_carry_20261231.md`).
