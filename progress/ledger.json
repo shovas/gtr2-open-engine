@@ -298,7 +298,7 @@
       "status": "in_progress",
       "dependencies": ["task-ds-terminal-held-leave"],
       "capability_ids": ["cap-driving-school", "cap-session-types"],
-      "acceptance": "In one new pinned port run, O13 PASS/FAIL verdict within 120s after readiness; if >=30s remain, visible terminal -> real focused Escape -> MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu, clean lesson/no observed score regression. Otherwise preserve exact first failed edge and cleanup.",
+      "acceptance": "In one new pinned port run, O13 PASS/FAIL verdict within 120s after readiness; if >=60s remain, visible terminal -> real focused Escape -> MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu, clean lesson/no observed score regression. Otherwise preserve exact first failed edge and cleanup.",
       "budget": "One new port launch/no retry <=240s process plus bounded cleanup, <=100 MiB raw output; same proven clean-source executable, no rebuild/code edit/original run/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_terminal_window_20261231.md and new private sealed bundle",
       "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_held_leave_20261230.md"],
