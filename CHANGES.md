@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 12:27:09 -0500
+
+- **Long opponent class filters retain late selections.** Class ticks now examine the complete filter before selections are saved. A focused host test exercises boundary-crossing and late tokens through profile save and reload; the in-game screen remains unverified (`evidence/an2/opponent_filter_ticks_20261231.md`).
+
 ## 2026-12-31 12:02:05 -0500
 
 - **GTR2 replay action now targets the stock replay list page.** The no-session action previously requested an RF1 page absent from the stock GTR2 menu. Targeted branch tests cover both game modes and active-session paths; live navigation and original replay import remain unverified (`evidence/an2/gtr2_replay_navigation_20261231.md`).

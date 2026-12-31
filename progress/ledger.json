@@ -2360,6 +2360,20 @@
       "evidence": ["evidence/an2/gtr2_replay_navigation_20261231.md"]
     },
     {
+      "id": "task-opponent-filter-ticks",
+      "label": "Preserve late opponent class selections in long profile filters",
+      "status": "completed",
+      "dependencies": [],
+      "capability_ids": ["cap-content", "cap-menus"],
+      "acceptance": "Pre-fix failing and post-fix passing focused tests for long whole-token membership and tick-to-filter save path; existing long profile regression passes. Runtime UI claims remain unverified.",
+      "budget": "<=60min targeted implementation/tests; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/opponent_filter_ticks_20261231.md",
+      "baseline_evidence": ["evidence/an2/long_filter_roundtrip_20261231.md"],
+      "provenance": "classes_ticks truncates g_sp_filter to 255 bytes before class matching; saving selections can lose late entries even after profile parser fix.",
+      "result": "Nonmutating complete-token scan preserves delimiter and case behavior. Real classes_ticks/classes_to_filter/profile save and reopen host test failed pre-fix and passed post-fix; existing long-string test passed. POSIX file seam, no game UI or active-rFm acceptance claim.",
+      "evidence": ["evidence/an2/opponent_filter_ticks_20261231.md"]
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",

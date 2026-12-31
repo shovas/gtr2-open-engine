@@ -78,17 +78,14 @@ static void add_class_cb(const char *token, void *ctx) {
 }
 
 static int class_listed(const char *classes, const char *token) {
-    char buf[256];
-    char *p;
-    str_copy(buf, sizeof(buf), classes ? classes : "");
-    for (p = buf; *p;) {
-        char *start;
-        while (*p == ' ' || *p == '\t' || *p == ',' || *p == '|' || *p == '&' || *p == '!') p++;
-        if (!*p) break;
-        start = p;
-        while (*p && *p != ' ' && *p != '\t' && *p != ',' && *p != '|' && *p != '&' && *p != '!') p++;
-        if (*p) *p++ = 0;
-        if (strcasecmp(start, token) == 0) return 1;
+    const char *p = classes ? classes : "";
+    size_t token_len = strlen(token);
+    while (*p) {
+        size_t n;
+        p += strspn(p, " \t,|&!");
+        n = strcspn(p, " \t,|&!");
+        if (n && n == token_len && strncasecmp(p, token, n) == 0) return 1;
+        p += n;
     }
     return 0;
 }
