@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-garage-migration-preserve",
+      "label": "Preserve legacy garage setup autoload data during migration",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Production host fixture proves source preservation on failed or ambiguous migration, idempotent retry and valid conversion; focused regression and Windows build pass.",
+      "budget": "45 min targeted host tests and one build; no game/original launch, full suite, package, VERSION, tag or push.",
+      "interim_evidence": "Injected host GAL write failure still attempts legacy removal; missing versus unreadable destination and lossless merge remain unresolved. See evidence.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/garage_migration_preserve_20261231.md"]
+    },
+    {
       "id": "task-profile-switch-barrier",
       "label": "Determine profile switch failure barrier placement",
       "status": "completed",
