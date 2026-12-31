@@ -293,15 +293,28 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-list-runtime-readback",
+      "label": "Observe one original Time Trial list root and enumeration",
+      "status": "in_progress",
+      "dependencies": ["task-an-timetrial-list-runtime-preflight"],
+      "capability_ids": ["cap-session-types"],
+      "acceptance": "One fresh relocation-pinned trace distinguishes absent list call, first iterator empty, candidate gate rejection or later opaque owner handling; exact first failed marker and full restoration; no unproved eligibility claim.",
+      "budget": "One launch/no retry; UI/trace <=270 s, total target <=720 s with rollback continuing; <=5 screenshots, <=20 MiB debugger transcript, <=128 candidate events, <=100 MiB run output excluding <=7 GiB private rollback, >=10 GiB adjacent reserve and >=1 GiB scratch free; no engine edit/build/full suite.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_list_runtime_readback_20261230.md; private SHA-256 bundle",
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"]
+    },
+    {
       "id": "task-an-timetrial-list-runtime-preflight",
       "label": "Preflight one safe original Time Trial list root/candidate readback",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-an-timetrial-list-root-source", "task-an-timetrial-select-page"],
       "capability_ids": ["cap-session-types"],
       "acceptance": "Reproducible source-linked one-launch protocol discriminates null/wrong root, zero candidates and predicate rejection with exact ownership/rollback, or exact instrumentation/route/restore blocker; no launch in preflight.",
       "budget": "<=30 minutes read-only review, <=1 MiB tracked text; no PE/game asset copy, install write, game/debugger launch, build, engine edit or full suite.",
       "evidence_destination": "evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md",
-      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_root_source_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"]
+      "baseline_evidence": ["evidence/an2/gtr2_timetrial_list_root_source_20261230.md", "evidence/an2/gtr2_timetrial_select_page_20261230.md"],
+      "evidence": ["evidence/an2/gtr2_timetrial_list_runtime_preflight_20261230.md"],
+      "result": "Reviewed one-shot WineDbg protocol with fresh relocation, breakpoints armed before Time Trial navigation, first/later iterator return distinction, two image approvals and full rollback. No launch in preflight."
     },
     {
       "id": "task-an-timetrial-list-root-source",
