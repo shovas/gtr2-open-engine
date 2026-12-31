@@ -2263,6 +2263,18 @@
       "evidence": ["evidence/an2/near_xpitin_sustained_input_20261231.md"]
     },
     {
+      "id": "task-wp968-player-xpitin-boundary",
+      "label": "Test player XPITIN state edge from source-mapped near-plane Imola waypoint 968",
+      "status": "in_progress",
+      "dependencies": ["task-near-xpitin-sustained-input", "task-near-xpitin-player-entry", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "Fresh unique-player post-placement baseline of >=20 advancing rows stays inPits=0; one zero-AI physical S/Shift/A/Z approach gives timestamped post-input 0->1 near XPITIN, or exact first placement/guard failure, with clean cleanup and verified manifests.",
+      "budget": "One port launch/no retry <=150s, reader <=80s, <=8 held-A/Z bursts or 20s approach, <=100MiB growth, >=1GiB scratch reserve; no original run, engine edit, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/wp968_player_xpitin_boundary_20261231.md",
+      "baseline_evidence": ["evidence/an2/near_xpitin_sustained_input_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
+      "provenance": "Card88 demonstrated controlled physical branch movement but stopped 10.573m before the mapped cut. Corrected linked waypoint 968 starts adjacent to the lower XPITIN plane, making a clean baseline plus short post-input transition a distinct geometry discriminator."
+    },
+    {
       "id": "task-championship-season-round",
       "label": "Verify championship season creation and round progression with GTR2-compatible rFm content",
       "status": "blocked",
