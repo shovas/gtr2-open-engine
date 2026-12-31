@@ -636,23 +636,27 @@ const char *garage_take_message(void) {
 
 /* The chosen folder + name + ".svm"; 0 without a folder or a name. */
 static int save_path(const char *name, char *path, size_t cap) {
-    char dir[PATH_CAP];
-    if (!g_ready || g_folder_pick < 0 || g_folder_pick >= g_folder_n || !name[0]) return 0;
-    settings_dir(dir, sizeof(dir));
-    snprintf(path, cap, "%s/%s/%s.svm", dir, g_folders[g_folder_pick], name);
-    return 1;
+    int n;
+    if (!g_ready || !g_userdir[0] || g_folder_pick < 0 || g_folder_pick >= g_folder_n || !name || !name[0]) return 0;
+    /* A full folder slot may be a truncated directory name, so its identity is ambiguous. */
+    if (strlen(g_folders[g_folder_pick]) >= sizeof(g_folders[0]) - 1) return 0;
+    n = snprintf(path, cap, "%s/Settings/%s/%s.svm", g_userdir, g_folders[g_folder_pick], name);
+    return n >= 0 && (size_t)n < cap;
 }
 
-static void save_to(const char *name) {
+static int save_to(const char *name) {
     char path[PATH_CAP], *text;
-    if (!save_path(name, path, sizeof(path))) return;
+    int ok;
+    if (!save_path(name, path, sizeof(path))) return 0;
     text = svm_text(&g_gar, &g_garage_veh);
-    if (write_text(path, text)) {
+    ok = write_text(path, text);
+    if (ok) {
         g_gar.modified = 0;
         str_copy(g_cur_name, sizeof(g_cur_name), name);
     }
     free(text);
-    files_scan();
+    if (ok) files_scan();
+    return ok;
 }
 
 int garage_click(const char *kind) {
@@ -690,9 +694,9 @@ int garage_button(const char *kind) {
 #endif
             return -1;
         }
-        save_to(save_name());
+        if (!save_to(save_name())) return -1;
     } else if (str_eq(kind, "APP_BUTTON_GARAGE_SAVESETUPCONFIRMATION")) {
-        save_to(save_name());
+        if (!save_to(save_name())) return -1;
     } else if (str_eq(kind, "APP_BUTTON_GARAGE_DELETESETUP")) {
         /* Accept of DELETE GARAGE SETUP: the picked .svm is removed and the list read again, nothing picked. */
         char path[PATH_CAP], file[PATH_CAP];

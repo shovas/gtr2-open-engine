@@ -24,7 +24,7 @@ static const char *save_name(void) { return "name"; }
 static int save_path(const char *name, char *out, size_t cap) { (void)name; snprintf(out,cap,"save"); return 1; }
 static int file_exists(const char *path) { (void)path; return existing; }
 static void nav_open(const char *page) { assert(strcmp(page,"GARAGE_SAVE_FILE_OVERWRITE_CONFIRMATION") == 0); opens++; }
-static void save_to(const char *name) { assert(strcmp(name,"name") == 0); saves++; }
+static int save_to(const char *name) { assert(strcmp(name,"name") == 0); saves++; return 1; }
 #include "garage_delete_bodies.inc"
 int main(void) {
     fail_remove = 1;

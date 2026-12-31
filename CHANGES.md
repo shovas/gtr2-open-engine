@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:46:08 -0500
+
+- **Garage save dialogs stay open when a save reports failure.** Unsaved state is retained in host tests; ambiguous 95-byte folder entries are rejected, and no new error message is shown (`evidence/an2/garage_save_failure_20261231.md`).
+
 ## 2026-12-31 16:40:07 -0500
 
 - **Opponent class tables scan complete class lists.** Boundary fragments no longer appear as classes and later fitting names can appear. Host tests passed; table names of 48 bytes or more remain unsupported (`evidence/an2/opponent_class_table_truncation_20261231.md`).

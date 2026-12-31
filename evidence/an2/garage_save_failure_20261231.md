@@ -1,0 +1,7 @@
+# Garage save failure — 2026-12-31
+
+The normal and confirmation save handlers formerly permitted dialog progression after a reported write failure. They now reject invalid or truncated complete paths before lookup/write, return the existing dialog-suppression result on failure, and change modified/name/list state only after reported success. No new explanatory error message is displayed. A folder entry occupying all 95 available bytes is rejected because it may be a prefix of a longer directory; this conservatively also rejects a legitimate exactly 95-byte folder name.
+
+`python3 tests/test_garage_save_failure.py` passes with production save path, save handler and button bodies plus fake storage: normal and confirmation failures, state preservation, success, existing-file confirmation, 94/95-byte folder boundary, truncated decoy and 511/512-byte formatting bounds. The worker reports the old handler fails the write-failure assertion. The delete, drop-save and received-setup fixtures pass. The exact long-path tests use a fake writer; the real shared writer has a separate 302-byte target limit. The PHYS_HARNESS stdio path uses direct writes and is not covered by the PC replacement-preservation claim. No real filesystem identity, overwrite-confirmation race, live UI or runtime result follows.
+
+The Windows-target release build `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; `dist/rfpc/rfpc.exe` SHA-256 `e6a5247d5de9f35815e54a80596fefd4a801d3e633c5690f9941a80b52bf67ee`. No game, Wine or network run occurred.
