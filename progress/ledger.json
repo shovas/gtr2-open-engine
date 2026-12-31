@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-duplicate-profile-identity",
+      "label": "Characterize duplicate profile name resolution and deletion target",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production profile fixture shows duplicate open and intercepted delete targets for two controlled orders; proposal states observed-set and incomplete-scan limits.",
+      "budget": "30 min host-only, no actual deletion or game/original launch.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/duplicate_profile_identity_20261231.md"]
+    },
+    {
       "id": "task-active-profile-name-capacity",
       "label": "Pass full supported active profile identities to app path consumers",
       "status": "completed",
