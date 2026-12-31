@@ -293,6 +293,19 @@
   ],
   "active_tasks": [
     {
+      "id": "task-sized-tmpfs-feasibility",
+      "label": "Test bounded no-game aggregate scratch mechanism",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Reviewed one-shot isolated \u226416 MiB synthetic tmpfs test demonstrates shared cap/cleanup or records first exact denial; no Wine or game.",
+      "budget": "\u226430 seconds, \u226416 MiB mounted storage, \u22642 MiB outside; no Wine, game, original, network, full suite, package, tag or push.",
+      "interim_evidence": "Coordinator observed one synthetic 16 MiB ENOSPC and clean teardown; raw output was not retained for independent verification. One-shot budget exhausted; see evidence.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/sized_tmpfs_feasibility_20261231.md"
+      ]
+    },
+    {
       "id": "task-weather-publication-path-bounds",
       "label": "Guard generated weather publication paths and retry inputs",
       "status": "completed",
