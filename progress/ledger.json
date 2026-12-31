@@ -293,16 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-focus-normalized-leave",
+      "label": "Validate focus ID normalization and verify terminal school player exit",
+      "status": "in_progress",
+      "dependencies": ["task-ds-terminal-window"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
+      "acceptance": "Offline strict numeric focus ID test accepts retained card33 decimal/hex pair and rejects malformed/wrong IDs without input; then one pinned port run reaches terminal and, if >=60s remain, real Escape -> MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu with clean lesson/no observed score regression, or exact first failed edge and cleanup.",
+      "budget": "Offline <=30 min; one new port launch/no retry <=240s plus bounded cleanup, <=100 MiB output and >=1 GiB scratch reserve; no build/engine edit/original launch/full suite/package/VERSION/tag/push.",
+      "evidence_destination": "evidence/an2/ds_focus_normalized_leave_20261231.md and new private sealed bundle",
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_window_20261231.md"],
+      "provenance": "Same clean build source e2aaeed and staged exe SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13; clean launch HEAD and exact documentation-only diff allowlist checked before launch; independent PREPARE GO required."
+    },
+    {
       "id": "task-ds-terminal-window",
       "label": "Resolve O13 terminal wait limit and conditionally verify held player leave",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ds-terminal-held-leave"],
       "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "In one new pinned port run, O13 PASS/FAIL verdict within 120s after readiness; if >=60s remain, visible terminal -> real focused Escape -> MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu, clean lesson/no observed score regression. Otherwise preserve exact first failed edge and cleanup.",
       "budget": "One new port launch/no retry <=240s process plus bounded cleanup, <=100 MiB raw output; same proven clean-source executable, no rebuild/code edit/original run/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_terminal_window_20261231.md and new private sealed bundle",
       "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_held_leave_20261230.md"],
-      "provenance": "Use clean build source e2aaeed and exe SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13 only with a verified exact source-equivalence diff allowlist; seal and independently review changed controller before launch."
+      "provenance": "Use clean build source e2aaeed and exe SHA c04ef8cc752e253023958d630b56804f6554cf885d2b05b5bd24635fde9fea13 only with a verified exact source-equivalence diff allowlist; seal and independently review changed controller before launch.",
+      "evidence": ["evidence/an2/ds_terminal_window_20261231.md", "../open-gtr2-evidence/an2_ds_terminal_window_20261231.ADR4JE/RUN.SHA256SUMS"],
+      "result": "One pinned run reached visible O13 terminal FAIL at 71.60s, then raw-string focus guard failed before Escape; no leave input occurred. The current focus stdout was not retained; prior card33 decimal 18874375 equals target hex 0x1200007, indicating a likely harness representation mismatch but not proving this run's actual focus. Grade file absent pre/post; cleanup and manifests passed. One-run budget consumed; no engine defect shown."
     },
     {
       "id": "task-ds-terminal-held-leave",
