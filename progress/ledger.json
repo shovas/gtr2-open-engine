@@ -293,16 +293,30 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-held-escape-discriminator",
+      "label": "Test a sustained physical Escape after terminal Driving School verdict",
+      "status": "in_progress",
+      "dependencies": ["task-ds-clean-player-exit"],
+      "capability_ids": ["cap-driving-school", "cap-session-types"],
+      "acceptance": "One 300ms physical keydown/keyup Escape after O13 terminal and numeric X focus; require visible MONITOR_SCHOOL, then guarded held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu with clean lesson/no observed score regression, or first exact failed edge and cleanup. If held Escape fails, stop X11 retries.",
+      "budget": "<=30 min offline prep, one port launch/no retry <=240s plus bounded cleanup, <=100 MiB raw output, >=1 GiB scratch reserve; no build/engine edit/original launch/full suite/package/VERSION/tag/push.",
+      "evidence_destination": "evidence/an2/ds_held_escape_discriminator_20261231.md and new private sealed bundle",
+      "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_clean_output_preflight_20261231.md", "evidence/an2/ds_clean_player_exit_20261231.md"],
+      "provenance": "New secure static-only controller, exact clean HEAD/build/content pins and documentation/evidence diff; offline keydown-hold-keyup release tests and independent PREPARE GO before launch."
+    },
+    {
       "id": "task-ds-clean-player-exit",
       "label": "Final bounded terminal Driving School player exit through held UI input",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ds-clean-output-preflight"],
       "capability_ids": ["cap-driving-school", "cap-session-types"],
       "acceptance": "One fresh pinned port run with clean output census reaches terminal; if >=60s remain, numeric focus + real Escape -> visible MONITOR_SCHOOL -> held LEAVE TRACK -> CONFIRM_EXIT -> held Yes -> Main Menu, clean live lesson/no observed grade regression; otherwise exact first failed edge and cleanup.",
       "budget": "One fresh port launch/no retry <=240s process plus bounded cleanup, <=100 MiB raw output, >=1 GiB scratch reserve; no engine edit/build/original run/full suite/package/VERSION/tag/push. If another controller guard fails, no unchanged fifth run.",
       "evidence_destination": "evidence/an2/ds_clean_player_exit_20261231.md and new private sealed bundle",
       "baseline_evidence": ["evidence/an2/ds_input_enabled_return_20261230.md", "evidence/an2/ds_terminal_window_20261231.md", "evidence/an2/ds_clean_output_preflight_20261231.md"],
-      "provenance": "Clone only card71's explicit static inputs into new secure output root, pin clean HEAD and exact post-build documentation/evidence allowlist, executable/BUILD_INFO and O13/menu/profile seed; independent PREPARE GO."
+      "provenance": "Clone only card71's explicit static inputs into new secure output root, pin clean HEAD and exact post-build documentation/evidence allowlist, executable/BUILD_INFO and O13/menu/profile seed; independent PREPARE GO.",
+      "evidence": ["evidence/an2/ds_clean_player_exit_20261231.md", "../open-gtr2-evidence/an2_ds_clean_player_exit_20261231.pbYzlQ/RUN.SHA256SUMS"],
+      "result": "One pinned run reached O13 terminal FAIL at 71.57s, numeric X11 focus matched, and one short Escape was sent with 148s remaining. Fresh screenshot 4.78s later still showed moving cockpit/FAIL; no LEAVE TRACK or Yes. Actual SDL/DI sample unknown; card33 had succeeded with plain Escape and input source is unchanged, so no deterministic engine regression shown. Cleanup and manifest passed; one-run budget consumed."
     },
     {
       "id": "task-ds-clean-output-preflight",

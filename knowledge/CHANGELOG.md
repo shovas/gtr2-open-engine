@@ -1,3 +1,7 @@
+## 2026-12-31
+
+- Reconciled the Driving School player-input boundary: a clean terminal O13 run with numeric X11 focus sent a short Escape but remained in the cockpit; card33 had reached the school monitor on the same route. The platform samples keyboard state per frame under SDL focus, and neither the SDL focus state nor DIK1 sample was captured, so the cause remains unresolved. Recorded the earlier controller timing, focus-format and stale-output limits separately; see `topics/gtr2-driving-school.md` and `../evidence/an2/ds_clean_player_exit_20261231.md`.
+
 ## 2026-12-30
 
 - Bounded the Time Trial candidate predicate on the pinned original PE: helper failure, ordered-zero floating return, and suffix mismatch all remain possible explanations for the one observed AL=0. The retained trace does not identify the failed branch; no file-eligibility rule follows. See `topics/gtr2-time-trial.md`, `topics/gtr2-binary-reverse.md` and `../evidence/an2/gtr2_timetrial_predicate_rejection_20261230.md`.
