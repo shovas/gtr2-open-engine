@@ -139,3 +139,18 @@ station. This is a source/content route, not an Autopit-off drive. A
 safe 245 m manual run first needs measured low-speed steering, point-R
 lateral and stop-distance response. See
 [Card90](../../evidence/an2/manual_pit_service_route_20261231.md).
+
+
+### Card91 near-stall right-steer guard (2026-12-31)
+
+A pinned private `Autopit=0`, zero-AI `putwp=1012` run read back one
+physical period/right steering pulse. It reached sampled steer 0.108,
+yaw 79.18→79.02°, and modeled point-R stall-across -3.361→-3.328 m
+(+0.033 m toward pit0). The 69.773 ms key interval followed an A hold
+that had already reached 0.750 m/s. Residual post-A acceleration carried
+sampled speed to **2.93 m/s (10.55 km/h) during Z**, violating both the
+1.2 m/s calibration and 10 km/h safety guard. Z subsequently stopped
+with no rebound; `inPits` stayed 0. This establishes a small directional
+response, **not** a safe low-speed steering/control envelope. The one
+launch was exhausted; do not repeat its waveform. See
+[Card91](../../evidence/an2/near_stall_steer_calibration_20261231.md).

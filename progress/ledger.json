@@ -2293,14 +2293,28 @@
     {
       "id": "task-near-stall-steer-calibration",
       "label": "Measure Autopit-off low-speed physical steering and point-R response near selected pit0",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-manual-pit-service-route", "task-wp968-player-xpitin-boundary", "task-player-rolling-steer-import-closure"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "One zero-AI putwp=1012 run with pinned Autopit=0 records physical low-speed steering input, yaw/point-R lateral response and stable stop, or exact first failed guard, with clean teardown and verified manifests.",
       "budget": "One launch/no retry <=150s, reader <=70s, one <=250ms steer hold, <=100MiB growth, >=1GiB scratch free; no original run, engine edit, full suite, package, VERSION, tag or push.",
       "evidence_destination": "evidence/an2/near_stall_steer_calibration_20261231.md",
       "baseline_evidence": ["evidence/an2/manual_pit_service_route_20261231.md", "evidence/an2/player_rolling_steer_import_closure_20261231.md"],
-      "provenance": "Card90 resolves pit0 but a manual 245m route needs ~3.159m lateral peel and <=0.2m/s stop; existing steering evidence was faster and overshot its pre-pulse speed guard."
+      "provenance": "Card90 resolves pit0 but a manual 245m route needs ~3.159m lateral peel and <=0.2m/s stop; existing steering evidence was faster and overshot its pre-pulse speed guard.",
+      "result": "One Autopit=0 wp1012 run read physical period steer peak0.108, yaw79.18->79.02deg and modeled point-R across +0.033m toward pit0, but sampled speed peaked2.93m/s during Z after A release, violating 1.2m/s calibration and 10km/h safety bounds. Controller rc2; Z later stopped, 77-row postrun strict CSV parse, cleanup and manifests passed. No safe manual-service waveform.",
+      "evidence": ["evidence/an2/near_stall_steer_calibration_20261231.md"]
+    },
+    {
+      "id": "task-low-energy-handoff-model",
+      "label": "Model physical throttle/brake delay and decide safe manual steering handoff",
+      "status": "in_progress",
+      "dependencies": ["task-near-stall-steer-calibration", "task-wp968-player-xpitin-boundary"],
+      "capability_ids": ["cap-controls", "cap-pit-stops"],
+      "acceptance": "Reproducible key/telemetry timing table across comparable retained bursts, source-linked delay explanation, held-out envelope error and go/no-go for one distinct safe future calibration or exact alternative.",
+      "budget": "<=60min read-only trace/source analysis; no game launch, engine edit, original run, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/low_energy_handoff_model_20261231.md",
+      "baseline_evidence": ["evidence/an2/near_stall_steer_calibration_20261231.md", "evidence/an2/near_xpitin_sustained_input_20261231.md", "evidence/an2/wp968_player_xpitin_boundary_20261231.md"],
+      "provenance": "Card91 showed measured right steer but delayed post-A acceleration caused sampled overspeed under Z; a predictive keyboard handoff requires trace/source modeling before any runtime retry."
     },
     {
       "id": "task-championship-season-round",
