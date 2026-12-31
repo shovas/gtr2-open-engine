@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 15:27:14 -0500
+
+- **Received setups preserve occupied slots and reject oversized paths.** A full set of 99 slots now reports failure instead of overwriting slot 99; cleanup skips oversized child paths. Host tests passed; live multiplayer and concurrent file access remain unverified (`evidence/an2/received_setup_safety_20261231.md`).
+
 ## 2026-12-31 15:22:21 -0500
 
 - **Failed garage setup deletion preserves its association and selection.** The confirmation stays open if removal fails; no new error message is shown. Host tests passed; game behavior remains unverified (`evidence/an2/garage_delete_failure_20261231.md`).

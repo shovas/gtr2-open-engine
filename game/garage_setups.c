@@ -409,7 +409,7 @@ int garage_drop_delete(void) {
 /* The received setups' folder: the player's Settings folder + "Received" through the dictionary. The dictionary's text
    is in the game's code page (850: French "Reçu" holds 0x87); the port's paths are UTF-8, so its bytes from 128 up are
    given as their characters (the game hands the bytes to Windows' ANSI functions as they are). */
-static void received_name(char *out, size_t cap) {
+static int received_name(char *out, size_t cap) {
     const char *t = lang_tr("Received");
     size_t o = 0;
     for (; *t && o + 4 < cap; t++) {
@@ -432,26 +432,38 @@ static void received_name(char *out, size_t cap) {
         }
     }
     out[o] = 0;
-    if (!o) str_copy(out, cap, "Received");
+    if (*t) { if (cap) out[0] = 0; return 0; }
+    if (!o) {
+        if (cap < sizeof("Received")) return 0;
+        str_copy(out, cap, "Received");
+    }
+    return 1;
 }
 
 static int received_dir(char *out, size_t cap) {
-    char dir[PATH_CAP], name[96];
-    if (!g_userdir[0]) return 0;
-    settings_dir(dir, sizeof(dir));
-    received_name(name, sizeof(name));
-    join(out, cap, dir, name);
+    char name[96];
+    int n;
+    if (!g_userdir[0] || !cap) return 0;
+    if (!received_name(name, sizeof(name))) return 0;
+    n = snprintf(out, cap, "%s/Settings/%s", g_userdir, name);
+    if (n < 0 || (size_t)n >= cap) { out[0] = 0; return 0; }
     return 1;
 }
 
 /* A setup another player sent (with Keep Received Setups): Settings/Received/<the sender's name><NN>.svm, NN the first
-   free of 01 to 99 (99 written again when all are taken), the folders made. base is the sender's name made a file name
+   free of 01 to 99, the folders made. base is the sender's name made a file name
    (netsvm_file_base), text a setup file already read by netsvm_check. 1 written. */
 int garage_received_save(const char *base, const char *text, char *path, size_t cap) {
     char dir[PATH_CAP], file[PATH_CAP];
-    int i;
+    int i, n;
     if (path && cap) path[0] = 0;
     if (!text || !received_dir(dir, sizeof(dir))) return 0;
+    for (i = 1; i < 100; i++) {
+        n = snprintf(file, sizeof(file), "%s/%s%02d.svm", dir, base && base[0] ? base : "Unknown", i);
+        if (n < 0 || (size_t)n >= sizeof(file)) return 0;
+        if (!file_exists(file)) break;
+    }
+    if (i == 100) return 0;
     {
         char settings[PATH_CAP];
         settings_dir(settings, sizeof(settings));
@@ -459,11 +471,6 @@ int garage_received_save(const char *base, const char *text, char *path, size_t 
         MAKE_DIR(settings);
         MAKE_DIR(dir);
     }
-    for (i = 1; i < 100; i++) {
-        snprintf(file, sizeof(file), "%s/%s%02d.svm", dir, base && base[0] ? base : "Unknown", i);
-        if (!file_exists(file)) break;
-    }
-    if (i == 100) snprintf(file, sizeof(file), "%s/%s99.svm", dir, base && base[0] ? base : "Unknown");
     if (!write_text(file, text)) return 0;
     if (path && cap) str_copy(path, cap, file);
     /* The setups page shows it at its next reading (its folders and the picked folder's files). */
@@ -484,7 +491,8 @@ int garage_received_clear(void) {
         size_t l = strlen(p);
         char file[PATH_CAP];
         if (l < 5 || strcasecmp(p + l - 4, ".svm") != 0) continue;
-        join(file, sizeof(file), dir, p);
+        int length = snprintf(file, sizeof(file), "%s/%s", dir, p);
+        if (length < 0 || (size_t)length >= sizeof(file)) continue;
 #ifndef PHYS_HARNESS
         gone += plat_remove(file) == 0;
 #else
@@ -513,8 +521,7 @@ const char *garage_folder_text(int index) {
         char dir[PATH_CAP], *names = 0;
         const char *p;
         int n, i, count = 0;
-        received_dir(dir, sizeof(dir));
-        n = dir_list(dir, &names);
+        n = received_dir(dir, sizeof(dir)) ? dir_list(dir, &names) : -1;
         for (i = 0, p = names; i < n && p; i++, p += strlen(p) + 1) {
             size_t l = strlen(p);
             count += l >= 5 && strcasecmp(p + l - 4, ".svm") == 0;

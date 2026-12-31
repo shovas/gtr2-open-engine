@@ -1,0 +1,7 @@
+# Received setup exhaustion and paths — 2026-12-31
+
+The sequential sender-slot loop previously overwrote slot 99 when slots 01–99 were occupied. The port now reports failure without writing in that case. Player, received-directory and received-file paths are also rejected on observed truncation before the affected write or removal; automatic cleanup skips an overlong child. Ordinary first-free receipt and cleanup are retained. The source specification describes a first free slot but does not establish original behavior at exhaustion.
+
+`python3 tests/test_garage_received_safety.py` passes with production function bodies and fake I/O: first-free slot 99, full slots, failed write, 511/512-byte target boundaries, truncated player and received directories, long localized names, truncated cleanup child, normal cleanup, and network failure/success handling. The worker reports the full-slot assertion fails against the original implementation. The fixture uses `PHYS_HARNESS` and ASCII localization; it does not verify PC code-page conversion. Garage drop and delete fixtures also pass. The Windows-target build `./scripts/build_pc_linux.sh --mode release --jobs 4` succeeded; `dist/rfpc/rfpc.exe` SHA-256 `1e431ddec64cc80235afb67620483aa22f5e79e9b4b110749f4a4ec332a87c8a`.
+
+No live game, multiplayer, real filesystem fault or original-game test was run. First-free testing and writing remain non-atomic; concurrent creators, path swaps, no-follow behavior and the conservative localized-name length limit remain outside this evidence.

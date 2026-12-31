@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-received-setup-safety",
+      "label": "Preserve received setups on exhaustion and truncated paths",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production fixtures cover full slots and path overflow without writes or removals, normal controls and Windows build.",
+      "budget": "60 minutes targeted tests and one build; no runtime, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/received_setup_safety_20261231.md"
+      ]
+    },
+    {
       "id": "task-garage-delete-failure",
       "label": "Preserve garage association on failed deletion",
       "status": "completed",

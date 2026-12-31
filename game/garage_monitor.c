@@ -28,8 +28,11 @@
 
 void garage_set_player(const char *root, const char *player, const char *header) {
     str_copy(g_garage_root, sizeof(g_garage_root), root ? root : "");
-    if (root && player && player[0]) snprintf(g_userdir, sizeof(g_userdir), "%s/UserData/%s", user_root(root), player);
-    else g_userdir[0] = 0;
+    g_userdir[0] = 0;
+    if (root && player && player[0]) {
+        int n = snprintf(g_userdir, sizeof(g_userdir), "%s/UserData/%s", user_root(root), player);
+        if (n < 0 || (size_t)n >= sizeof(g_userdir)) g_userdir[0] = 0;
+    }
     str_copy(g_player, sizeof(g_player), player ? player : "");
     str_copy(g_header, sizeof(g_header), header ? header : "");
     /* Another player: his .gal is read at its first use. */
