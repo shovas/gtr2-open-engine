@@ -293,9 +293,27 @@
   ],
   "active_tasks": [
     {
+      "id": "task-an-timetrial-original-route",
+      "label": "Observe one original player Time Trial entry",
+      "status": "in_progress",
+      "dependencies": [
+        "task-an-timetrial-original-route-preflight"
+      ],
+      "capability_ids": [
+        "cap-session-types"
+      ],
+      "acceptance": "Tier A fresh SUMMARY_GHOST; B monitor/DRIVE/cockpit plus restart; C isolated phase-tagged GTT open, or first failed guard with exact marker and full restoration. No selector or ghost-motion claim.",
+      "budget": "One original launch <=360 s including >=90 s cleanup reserve; <=5 screenshots, <=100 MiB bundle, <=100 watch events/<=1 MiB; >=1 GiB scratch free; no retry/build/engine edit.",
+      "evidence_destination": "evidence/an2/gtr2_timetrial_original_route_20261230.md; private SHA-256 bundle",
+      "baseline_evidence": [
+        "evidence/an2/gtr2_timetrial_route_preflight_20261230.md",
+        "evidence/an2/gtr2_vcr_session_end_output_20261230.md"
+      ]
+    },
+    {
       "id": "task-an-timetrial-original-route-preflight",
       "label": "Preflight reversible original Time Trial route observation",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-an-timetrial-reader-alias"
       ],
@@ -308,7 +326,9 @@
       "baseline_evidence": [
         "evidence/an2/gtr2_gtt_reader_alias_20261230.md",
         "evidence/an2/gtr2_vcr_session_end_output_20261230.md"
-      ]
+      ],
+      "evidence": ["evidence/an2/gtr2_timetrial_route_preflight_20261230.md"],
+      "result": "One reversible original Time Trial route is defensible with 4Imol/F550 fixture, fresh SUMMARY_GHOST guard, monitor/DRIVE and phase-tagged GTT watch; no run staged. Gate readback remains a separate tier."
     },
     {
       "id": "task-an-timetrial-reader-alias",
