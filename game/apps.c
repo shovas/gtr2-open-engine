@@ -46,7 +46,7 @@ const Menu *g_apps_menu;
 char g_game_root[PATH_CAP];
 char g_ui_dir[PATH_CAP];
 /* The current profile's name ("" before the first profile is made). */
-char g_player_name[48];
+char g_player_name[64];
 Catalog *g_cat;
 RfmList g_rfms;
 int g_rfm = -1;

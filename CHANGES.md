@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 14:11:59 -0500
+
+- **Supported long profile names reach app path consumers intact.** Settings, controls, garage, career and deletion call sites now receive the full active identity rather than its 47-byte prefix. Focused host seams passed; in-game behavior and other long-name fields remain unverified (`evidence/an2/active_profile_name_capacity_20261231.md`).
+
 ## 2026-12-31 14:08:36 -0500
 
 - **Profile scanning preserves long supported names.** Player filenames with 60–63 byte stems are no longer shortened during scanning. Longer names are skipped or rejected instead of creating a truncated identity; other long-name UI limitations remain (`evidence/an2/profile_scan_long_stems_20261231.md`).

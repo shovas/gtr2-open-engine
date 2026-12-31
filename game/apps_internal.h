@@ -152,7 +152,7 @@ typedef struct SliderState {
 extern const Menu *g_apps_menu;
 extern char g_game_root[PATH_CAP];
 extern char g_ui_dir[PATH_CAP];
-extern char g_player_name[48];
+extern char g_player_name[64];
 extern Catalog *g_cat;
 extern RfmList g_rfms;
 extern int g_rfm;

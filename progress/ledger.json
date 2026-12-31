@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-active-profile-name-capacity",
+      "label": "Pass full supported active profile identities to app path consumers",
+      "status": "completed",
+      "dependencies": ["task-profile-scan-long-stems"],
+      "acceptance": "Production transition fixtures show distinct 48/63-byte names reach settings, controls, garage, career and delete caller intact; profile regressions and Windows build pass.",
+      "budget": "45 min targeted code/tests and one build; no game/original launch, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/active_profile_name_capacity_20261231.md"]
+    },
+    {
       "id": "task-profile-scan-long-stems",
       "label": "Preserve supported long player names during scanning",
       "status": "completed",
