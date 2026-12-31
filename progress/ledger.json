@@ -2160,7 +2160,7 @@
     {
       "id": "task-player-input-pose-corrected",
       "label": "Capture physical gear, throttle, steer and brake response with the correct Imola map name",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-player-input-pose-baseline", "task-imola-pit-trigger-geometry"],
       "capability_ids": ["cap-pit-stops", "cap-controls"],
       "acceptance": "One bounded zero-AI port Race with the pinned GDB display TrackName guard records gear 0->1 on a physical left-Alt Shift Up, A throttle/motion, rolling steer/yaw and Z stop at 20 Hz, or the exact first failed input/readback; no pit-entry inference.",
@@ -2169,7 +2169,19 @@
       "baseline_evidence": ["evidence/an2/player_input_pose_baseline_20261231.md", "evidence/an2/imola_pit_trigger_geometry_20261231.md"],
       "provenance": "Card81's only game launch reached Race and filled map but exercised no input because the harness compared an internal track token with the GDB display name. The copied profile starts in neutral, so a physical gear-selection readback is the next controlled discriminator.",
       "resource_stop": "2026-12-31 PREPARE only: post-stage check_limits refused shared scratch at 90% used; no PREPARE seal, Wine, Xvfb, game, or input. The 879,804,060-byte stage was removed; evidence/an2/player_input_pose_corrected_20261231.md.",
-      "next_unmet_condition": "Scratch recovered; first sealed invocation stopped before game on staged Driving School autotest mismatch, cleanup and RUN manifests passed. New secure PREPARE must install and byte/hash/content-check the sealed 75-byte direct-Race autotest in the private stage before manifest, then pass all staged pins, limits, cleanup and independent GO. If another prelaunch guard fails, preserve first failure and pivot rather than iterating Card82 again."
+      "result": "Resource refusal was recovered; a sealed invocation stopped prelaunch on staged Driving School autotest and cleaned up. The final corrected stage reached zero-AI Imola Race green/NVIDIA and one-player map, but CRLF CSV header rejection stopped before any key input. One game-launch budget consumed; no physical response or pit entry established. Evidence and both RUN manifests verified."
+    },
+    {
+      "id": "task-player-pose-crlf-correction",
+      "label": "Offline-validate CRLF telemetry parsing and measure one physical input response",
+      "status": "in_progress",
+      "dependencies": ["task-player-input-pose-corrected", "task-imola-pit-trigger-geometry"],
+      "capability_ids": ["cap-pit-stops", "cap-controls"],
+      "acceptance": "Retained CRLF and LF telemetry, quoted commas, split CR/LF chunks and malformed rows pass/fail strict offline regression with no key dispatch; one bounded zero-AI port run then records physical gear, throttle/motion, guarded steer/yaw, brake/stop or the exact first missing edge, with clean cleanup and manifests.",
+      "budget": "<=30 min offline review; one new port launch/no retry <=150 seconds plus bounded cleanup, <=100 MiB runtime output, >=1 GiB scratch free and passing post-stage check_limits; no engine/reader build, original launch, long drive, full suite, package, VERSION, tag or push.",
+      "evidence_destination": "evidence/an2/player_pose_crlf_correction_20261231.md",
+      "baseline_evidence": ["evidence/an2/player_input_pose_corrected_20261231.md", "evidence/an2/player_input_pose_baseline_20261231.md"],
+      "provenance": "Card82 final run reached Race/map readiness but measure.py rejected the reader's CRLF CSV header before any key pulse; parser and all physical responses remain unverified. A new offline-validated private consumer fix is the narrow next discriminator."
     },
     {
       "id": "task-championship-season-round",
