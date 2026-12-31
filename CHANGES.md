@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 16:54:58 -0500
+
+- **Garage setup scans reject filenames that cannot be stored in full.** Host tests cover prefix decoys; filenames of 96 bytes or more remain unsupported (`evidence/an2/garage_scan_filename_identity_20261231.md`).
+
 ## 2026-12-31 16:52:11 -0500
 
 - **AI telemetry stops when all numbered slots are reported occupied.** The final slot is no longer intentionally truncated on exhaustion; stale or failed filesystem stamps remain a separate risk (`evidence/an2/ai_telemetry_slot_exhaustion_20261231.md`).

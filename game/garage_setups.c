@@ -286,7 +286,7 @@ void files_scan(void) {
     n = dir_list(dir, &names);
     for (i = 0, p = names; i < n && p && g_garage_file_n < FILES_MAX; i++, p += strlen(p) + 1) {
         size_t l = strlen(p);
-        if (l < 5 || strcasecmp(p + l - 4, ".svm") != 0 || l - 4 >= sizeof(g_garage_files[0])) continue;
+        if (l < 5 || strcasecmp(p + l - 4, ".svm") != 0 || l >= sizeof(g_garage_files[0])) continue;
         str_copy(g_garage_files[g_garage_file_n++], sizeof(g_garage_files[0]), p);
     }
     free(names);
