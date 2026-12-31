@@ -302,6 +302,7 @@
       "budget": "One scoped source patch, <=2 focused test iterations, one <=5min incremental build, one scripted port launch/no retry <=150s and, only if it passes, one physical port launch/no retry <=240s, each plus cleanup, <=100 MiB combined output, >=1 GiB scratch reserve; no original run/full suite/package/VERSION/tag/push.",
       "evidence_destination": "evidence/an2/ds_backtomain_route_20261231.md and new private run bundle",
       "baseline_evidence": ["evidence/an2/ds_confirm_yes_journey_20261231.md", "evidence/an2/ds_held_escape_discriminator_20261231.md"],
+      "interim_evidence": "evidence/an2/ds_backtomain_route_20261231.md: scripted scoped markers pass via CP1252 offline adjudication; controller rc2 on UTF-8 decoding; physical Main Menu verification pending.",
       "provenance": "Installed CONFIRM_EXIT APP_BUTTON_BACKTOMAIN has zero Actions; port leaves session but no implicit nav route for active non-champ or retained modal after unload. Preserve championship and explicit-action semantics."
     },
     {
