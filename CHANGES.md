@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 23:03:42 -0500
+
+- **Driving School avoids overwriting observed unrecognized progress fragments.** The loaded cache suppresses saving for the scoped malformed rows; the UI can still show unsaved results (`evidence/an2/ds_progress_unrecognized_guard_20261231.md`).
+
 ## 2026-12-31 23:00:49 -0500
 
 - **Season and event tree lookups retain names and values adjacent to inline braces.** Host parser fixtures pass; stock-content occurrence and live compatibility remain unverified (`evidence/an2/season_inline_brace_20261231.md`).

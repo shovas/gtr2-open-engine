@@ -295,7 +295,7 @@
     {
       "id": "task-ds-progress-unrecognized-guard",
       "label": "Preserve unrecognized Driving School progress fragments",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-ds-progress-capacity-guard",
         "task-ds-progress-equals-title"

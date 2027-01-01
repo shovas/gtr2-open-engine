@@ -457,10 +457,19 @@ static void ds_prog_load(void) {
         }
         /* The writer puts numeric grade/time after the last '='; titles may contain it. */
         eq = strrchr(line, '=');
-        if (!eq) continue;
+        if (!eq) {
+            const char *p = line;
+            while (*p && isspace((unsigned char)*p)) p++;
+            /* Do not use trim_line here: it also removes comment-like text. */
+            if (*p) g_ds_prog_read_error = 1;
+            continue;
+        }
         *eq++ = 0;
         c2 = strchr(eq, ',');
-        if (!c2) continue;
+        if (!c2) {
+            g_ds_prog_read_error = 1;
+            continue;
+        }
         *c2++ = 0;
         grade = atoi(eq);
         bt = (float)atof(c2);

@@ -55,9 +55,9 @@ int main(void) {
     round_trip(longest);
     reset("not-a-row\nno-comma=1\n", 1);
     ds_prog_load();
-    assert(!g_ds_prog_count && !g_ds_prog_read_error);
+    assert(!g_ds_prog_count && g_ds_prog_read_error);
     assert(!output_opens && !attempted_renames && !remove_calls);
-    puts("round trips: plain/equals/multiple/commas/127 bytes; malformed no-comma ignored");
+    puts("round trips: plain/equals/multiple/commas/127 bytes; malformed no-comma marked unsafe");
 #endif
     return 0;
 }

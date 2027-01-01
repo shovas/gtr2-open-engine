@@ -5,6 +5,10 @@ persisted a PASS through a test-driver ATTEMPT, and has exercised completed FAIL
 paths. Original score parity, earned GOLD, and a complete player-facing journey remain open. Do
 not claim Driving School support as a finished player mode.
 
+## 2026-12-31 unrecognized progress fragments
+
+A host fixture reproduced discarded nonblank no-`=` or no-comma fragments on a later save. The loader now marks that cache unsafe while still reading later valid rows; blank lines remain benign. Comment-like text with both delimiters can still be treated as a row, and input-open failures remain ambiguous. See `evidence/an2/ds_progress_unrecognized_guard_20261231.md`; live behavior remains unverified.
+
 ## 2026-12-31 custom progress-title delimiter
 
 The progress writer appends numeric grade/time after the final `=`; the loader now uses that delimiter so engine-written custom lesson titles containing `=` round-trip in a synthetic writer/fresh-cache fixture. Some malformed hand-edited rows change interpretation; no stock or live failure was established. See `evidence/an2/ds_progress_equals_title_20261231.md`.
