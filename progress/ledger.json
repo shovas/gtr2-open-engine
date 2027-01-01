@@ -295,14 +295,15 @@
     {
       "id": "task-controller-preset-read-failure-model",
       "label": "Model controller preset merge after current-file read failure",
-      "status": "in_progress",
+      "status": "blocked",
       "dependencies": [],
       "acceptance": "Actual file_load and merge_over host matrix covers present/read failure/absent, settings-save/write failure, retry, PC/non-game reload order and retained keys with independent review, or exact unfaithful seam.",
       "budget": "At most 45 minutes focused host model/source review; no production edit, Windows build, game, Wine, original runtime, network, full suite, package, tag or push.",
       "evidence": [
         "docs/MISSION.md"
       ],
-      "evidence_destination": "evidence/an2/controller_preset_read_failure_model_20261231.md"
+      "evidence_destination": "evidence/an2/controller_preset_read_failure_model_20261231.md",
+      "blocker": "Actual merge_over performs undefined NULL-plus-zero arithmetic on failed read; settings-save hook and controls_basic fallback can also write. Reconsider with a separately reviewed well-defined test-only seam and caller policy."
     },
     {
       "id": "task-gal-ambiguous-stat-model",
