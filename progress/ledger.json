@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-launch-selection-model",
+      "label": "Model Driving School content selection and launch side effects",
+      "status": "in_progress",
+      "dependencies": ["task-ds-descriptor-default-guard", "task-ds-lesson-metadata-bounds"],
+      "acceptance": "Actual launch/selector host model compares missing, ambiguous, invisible, valid and empty selections with identity and side-effect snapshots, or records exact unsupported seam; independent review.",
+      "budget": "At most 45 minutes host-only source/model; no production edit, game, Wine, original runtime, network, Windows build, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/ds_lesson_metadata_bounds_20270101.md"],
+      "evidence_destination": "evidence/an2/ds_launch_selection_model_20270101.md"
+    },
+    {
       "id": "task-ds-lesson-metadata-bounds",
       "label": "Guard clipped Driving School lesson track and car overrides",
       "status": "completed",
