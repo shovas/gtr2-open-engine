@@ -293,6 +293,19 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-progress-capacity-guard",
+      "label": "Preserve Driving School progress when input exceeds cache capacity",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Production-body host fixture verifies exact-capacity EOF can save, observed extra valid or blank/invalid tail suppresses all output and preserves old bytes, ordinary and stream-error regressions pass; independent review and Windows-target build pass.",
+      "budget": "At most 45 minutes focused host code/tests and one Windows-target build; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/ds_partial_read_guard_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/ds_progress_capacity_guard_20261231.md"
+    },
+    {
       "id": "task-guardian-death-negative-control",
       "label": "Test recovery marker after guardian death with one known detached helper",
       "status": "blocked",
