@@ -32,3 +32,5 @@ exact-boundary policy are unchanged. No claim about a changed overflow
 policy or real game UI follows from this test.
 
 The incremental Windows-target `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; resulting executable SHA-256 `efbce8efb33d87d258e6ac079a714fa6a82fa120da3ca2bbd36c28a948fd221e`. No runtime UI was run.
+
+**Subsequent change:** Card99ck permits the previously unchanged exact-fit boundary in both class builders while retaining selected-overflow stop. See [exact-fit evidence](opponent_filter_exact_fit_20261231.md).

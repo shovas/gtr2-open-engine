@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-opponent-filter-exact-fit",
+      "label": "Retain exactly fitting selected opponent filter",
+      "status": "completed",
+      "dependencies": ["task-opponent-pool-filter-length"],
+      "acceptance": "Actual all/tick fixture preserves 1023-byte exact fit and terminator, covers smaller/zero capacity and selected overflow; profile save/reopen and opponent regressions, review and Windows build pass.",
+      "budget": "At most 45 minutes focused host tests and one build after preflight; no Wine/game/original runtime/network/full suite/package/tag/push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/opponent_filter_exact_fit_20261231.md"]
+    },
+    {
       "id": "task-results-header-replay-timeline",
       "label": "Assess retained result header replay timeline lead",
       "status": "completed",

@@ -111,8 +111,11 @@ static void classes_build(void) {
 void classes_all(char *out, size_t cap) {
     size_t n = 0;
     int i;
+    if (!out || !cap) return;
     out[0] = 0;
-    for (i = 0; i < g_opp_count && n + strlen(g_opp_name[i]) + 2 < cap; i++) {
+    for (i = 0; i < g_opp_count; i++) {
+        size_t remaining = cap - n, len = strlen(g_opp_name[i]);
+        if (remaining < 2 || len > remaining - 2) break;
         n += (size_t)snprintf(out + n, cap - n, "|%s", g_opp_name[i]);
     }
 }
@@ -156,7 +159,8 @@ void classes_to_filter(void) {
     g_sp_filter[0] = 0;
     for (i = 0; i < g_opp_count; i++) {
         if (g_opp_on[i]) {
-            if (n + strlen(g_opp_name[i]) + 2 >= sizeof(g_sp_filter)) break;
+            size_t remaining = sizeof(g_sp_filter) - n, len = strlen(g_opp_name[i]);
+            if (remaining < 2 || len > remaining - 2) break;
             n += (size_t)snprintf(g_sp_filter + n, sizeof(g_sp_filter) - n, "|%s", g_opp_name[i]);
         }
     }
