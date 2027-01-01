@@ -295,7 +295,7 @@
     {
       "id": "task-filter-streaming-prototype",
       "label": "Evaluate allocation-free longer opponent filter matching",
-      "status": "in_progress",
+      "status": "blocked",
       "dependencies": [
         "task-checked-matcher-loose-corpus-cost"
       ],
@@ -306,7 +306,8 @@
         "evidence/an2/checked_matcher_loose_corpus_cost_20261231.md",
         "evidence/an2/notai_pool_discriminator_20261231.md"
       ],
-      "evidence_destination": "evidence/an2/filter_streaming_prototype_20261231.md"
+      "evidence_destination": "evidence/an2/filter_streaming_prototype_20261231.md",
+      "blocker": "Guarded corpus returned only STOP RuntimeError; first failing stage and child execution unknown. Proxy gate unevaluated and synthetic NotAI difference independently prevents production routing; reconsider with separately reviewed staged diagnostic and original semantics evidence."
     },
     {
       "id": "task-season-same-path-cache-model",
