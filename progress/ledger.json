@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-wine-isolation-containment-design",
+      "label": "Design bounded no-game Wine isolation containment",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Source-linked surface/enforcement/identity matrix and independently reviewed smallest distinct no-game negative control, or exact first unsupported confinement/liveness edge; no runtime claims.",
+      "budget": "At most 30 minutes read-only source/evidence; no mounts/process launches/Wine/game/external state writes/build/network/full suite/package/tag/push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/wine_isolation_containment_design_20261231.md"]
+    },
+    {
       "id": "task-opponent-filter-exact-fit",
       "label": "Retain exactly fitting selected opponent filter",
       "status": "completed",
