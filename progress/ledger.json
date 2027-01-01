@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-checked-matcher-loose-corpus-cost",
+      "label": "Measure checked matcher on loose vehicle corpus",
+      "status": "completed",
+      "dependencies": ["task-veh-guard-corpus-census", "task-notai-pool-discriminator", "task-rfm-checked-fold-cost"],
+      "acceptance": "Synthetic adapter controls and aggregate-only two-root coverage, per-batch timing/status and legacy/checked transitions using actual matcher and complete parsed Classes; independent review, explicit admission/runtime limits.",
+      "budget": "At most 30 minutes; benchmark <=30s/64MiB address space, <=8MiB input/root and <=256KiB/file, compiler scratch preflight; no corpus writes/game/Wine/network/production edits/full suite/package/tag/push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/checked_matcher_loose_corpus_cost_20261231.md"]
+    },
+    {
       "id": "task-rfm-checked-fold-cost",
       "label": "Evaluate checked ASCII matcher comparator cost",
       "status": "completed",
@@ -316,7 +325,7 @@
       "status": "blocked",
       "dependencies": ["task-rfm-checked-uncapped-api", "task-notai-pool-discriminator"],
       "acceptance": "Test-only staged pool model covers first/middle/last errors, stale/partial/fallback/cache/retry and caller side-effect boundaries, plus source-linked caller/locale contract or precise stop.",
-      "blocker": "Cards99cf/99cg removed locale dependency and mitigated synthetic stress cost; representative catalogue cost and caller rollback, partial pool, championship fee and UI error contracts remain unmodeled.",
+      "blocker": "Cards99cf/99cg removed locale dependency and mitigated synthetic stress cost; Card99ch measured a loose-corpus proxy. Caller rollback, partial pool, championship fee and UI error contracts remain unmodeled.",
       "budget": "At most 45 minutes focused host fixture/source review, measured elapsed/RSS and compiler scratch preflight; no production edits/build/Wine/game/original runtime/network/full suite/package/tag/push.",
       "evidence": ["docs/MISSION.md", "evidence/an2/checked_pool_transition_model_20261231.md"]
     },
