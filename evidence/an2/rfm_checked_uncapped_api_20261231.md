@@ -7,3 +7,5 @@
 `python3 tests/test_rfm_filter_token_identity.py`, `tests/test_opponent_pool_filter_length.py` and `tests/test_notai_pool_discriminator.py` pass. Independent source and fixture review found no blocker. `./scripts/check_limits.sh` and `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; the latter built the Windows x64 target. No Wine, game, original runtime or network test was performed.
 
 Future integration must migrate each caller with explicit allocation/overflow error handling, avoid caching partial results and decide how to surface or retry failures. A nonzero error must never be passed through a Boolean match test. Non-C locale ordering, live performance and original behavior beyond 48 terms remain unverified.
+
+**Subsequent change:** Card99cf replaces the checked API C-locale prerequisite with explicit locale-independent ASCII byte folding. High-byte/codepage and original behavior remain unverified; stress timing is recorded in [ASCII fold evidence](rfm_checked_ascii_fold_20261231.md). Existing legacy matcher remains unchanged.

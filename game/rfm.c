@@ -101,9 +101,22 @@ static int checked_term_growth(size_t capacity, size_t *next, size_t *bytes) {
     return checked_term_bytes(*next, bytes);
 }
 
+/* Tokens are byte spans: fold ASCII only, independent of process or thread locale. */
+static int checked_ascii_cmp(const char *a, const char *b, size_t length) {
+    size_t i;
+    for (i = 0; i < length; i++) {
+        unsigned char x = (unsigned char)a[i], y = (unsigned char)b[i];
+        if (x == y) continue;
+        if (x >= 0x41 && x <= 0x5a) x = (unsigned char)(x + 0x20);
+        if (y >= 0x41 && y <= 0x5a) y = (unsigned char)(y + 0x20);
+        if (x != y) return x < y ? -1 : 1;
+    }
+    return 0;
+}
+
 static int checked_term_cmp(FilterTerm a, FilterTerm b) {
     if (a.len != b.len) return a.len < b.len ? -1 : 1;
-    return strncasecmp(a.text, b.text, a.len);
+    return checked_ascii_cmp(a.text, b.text, a.len);
 }
 
 static int checked_has_term(const FilterTerm *terms, size_t count, FilterTerm term, int sorted) {
@@ -184,9 +197,9 @@ static RfmMatchStatus rfm_match_checked_impl(const char *filter, const char *pro
         term.text = p;
         term.len = strcspn(p, " ,\t|&!");
         p += term.len;
-        if (term.len == 3 && !strncasecmp(term.text, "OR:", 3)) mode = '|';
-        else if (term.len == 4 && !strncasecmp(term.text, "AND:", 4)) mode = '&';
-        else if (term.len == 4 && !strncasecmp(term.text, "NOT:", 4)) mode = '!';
+        if (term.len == 3 && !checked_ascii_cmp(term.text, "OR:", 3)) mode = '|';
+        else if (term.len == 4 && !checked_ascii_cmp(term.text, "AND:", 4)) mode = '&';
+        else if (term.len == 4 && !checked_ascii_cmp(term.text, "NOT:", 4)) mode = '!';
         else {
             found = checked_has_term(terms, count, term, sorted);
             if (mode == '|' && found) or_match = 1;

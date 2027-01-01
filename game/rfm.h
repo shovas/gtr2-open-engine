@@ -165,8 +165,8 @@ typedef enum RfmMatchStatus {
 } RfmMatchStatus;
 
 /* Opt-in uncapped matcher. NULL inputs mean empty strings. Only on OK is *matched
-   set to 0 or 1; other statuses leave it unchanged. Inputs must remain valid and
-   LC_CTYPE must use the C locale and remain unchanged throughout the call;
-   other locales have not been verified. No input is retained.
+   set to 0 or 1; other statuses leave it unchanged. Inputs must remain valid.
+   Comparisons fold only unsigned ASCII bytes A-Z, independently of locale; all
+   other bytes are preserved. No input is retained.
    Existing rfm_filter_match retains its independent 48-term limits. */
 RfmMatchStatus rfm_filter_match_checked(const char *filter, const char *properties, int *matched);
