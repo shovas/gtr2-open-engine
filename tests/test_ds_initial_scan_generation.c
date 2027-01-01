@@ -23,6 +23,7 @@ static int plat_dir_read(int fd,PlatDirEntry *de){reads++;if(first_read_fail&&fd
 static int plat_dir_close(int fd){(void)fd;closes++;return 0;}
 static int str_ends_ci(const char *s,const char *suffix){size_t a=strlen(s),b=strlen(suffix);return a>=b&&!strcasecmp(s+a-b,suffix);}
 static int parse_dst(const char *p,DsCategory *cat){(void)p;parse_calls++;if(parse_fail)return 0;memset(cat,0,sizeof(*cat));strcpy(cat->name,"cat");strcpy(cat->filter,"lesson");return 1;}
+static const char *path_base(const char *p){const char *s=strrchr(p,'/');return s?s+1:p;}
 static void path_stem(const char *p,char *out,size_t cap){const char *dot=strrchr(p,'.');snprintf(out,cap,"%.*s",(int)(dot?dot-p:(ptrdiff_t)strlen(p)),p);}
 static void scan_subdir_for_cats(const char *dir,const DsCategory *cats,int n){assert(!strcmp(dir,"school/course"));sub_calls++;if(n>0&&!sub_fail){assert(!strcmp(cats[0].filter,"lesson"));strcpy(g_entries[g_entry_count++].title,"lesson");if(two_lessons)strcpy(g_entries[g_entry_count++].title,"second");}}
 static int cmp_entry(const void *a,const void *b){return strcmp(((const DsEntry*)a)->title,((const DsEntry*)b)->title);}

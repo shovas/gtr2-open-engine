@@ -7,6 +7,8 @@ not claim Driving School support as a finished player mode.
 
 ## 2027-01-01 initial scan recovery
 
+Discovery checks representability of category and lesson stems, required paths and progress titles before lookup or publication; optional description overflow falls back or stays empty. Exact-fit and prefix-decoy results use synthetic host I/O, not stock or live evidence. See `evidence/an2/ds_discovery_bounds_20270101.md`.
+
 The scanner retries reported root-resolution or first directory-open failures after a later mod generation in a production-body host fixture. A successfully opened empty or partial scan stays cached; same-generation recovery, arbitrary physical edits and live VFS behavior remain unverified. See `evidence/an2/ds_initial_scan_generation_retry_20270101.md`.
 
 ## 2026-12-31 unrecognized progress fragments

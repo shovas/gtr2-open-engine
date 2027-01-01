@@ -16,7 +16,7 @@ baseline=(r/'tests/fixtures/ds_scan_99dk_baseline.inc').read_text()
 with tempfile.TemporaryDirectory(prefix='ds-scan-gen.') as d:
  p=pathlib.Path(d)
  for old in (True,False):
-  (p/'body.inc').write_text((baseline if old else current)+'\n'+'\n'.join(extract(s,x) for x in ('int ds_count(', 'int ds_categories(', 'const DsEntry *ds_entry(', 'int ds_pick(', 'void ds_set_pick(')))
+  (p/'body.inc').write_text((extract(s,'static int ds_stem(')+'\n' if not old else '')+(baseline if old else current)+'\n'+'\n'.join(extract(s,x) for x in ('int ds_count(', 'int ds_categories(', 'const DsEntry *ds_entry(', 'int ds_pick(', 'void ds_set_pick(')))
   exe=p/'test';cmd=['cc','-std=c99','-O0','-Wall','-Wextra','-I'+str(p)]
   if old:cmd.append('-DPINNED_BASELINE')
   cmd += [str(r/'tests/test_ds_initial_scan_generation.c'),'-o',str(exe)]

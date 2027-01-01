@@ -85,12 +85,22 @@ static int split_kv(char *line, char **key, char **val) {
     return (*key)[0] != 0;
 }
 
+/* A complete basename stem, using path_stem's last-dot rule without clipping. */
+static int ds_stem(const char *path, char *out, size_t cap) {
+    const char *base = path_base(path), *dot = strrchr(base, '.');
+    size_t n = dot && dot != base ? (size_t)(dot - base) : strlen(base);
+    if (!cap || n >= cap) return 0;
+    memcpy(out, base, n);
+    out[n] = 0;
+    return 1;
+}
+
 static int parse_dst(const char *path, DsCategory *out) {
     uint8_t *buf = 0;
     size_t sz = 0;
     char *p;
     memset(out, 0, sizeof(*out));
-    path_stem(path, out->name, sizeof(out->name));
+    if (!ds_stem(path, out->name, sizeof(out->name))) return 0;
     if (!read_file(path, &buf, &sz) || !buf) return 0;
     p = (char *)buf;
     while (*p) {
@@ -111,24 +121,26 @@ static int parse_dst(const char *path, DsCategory *out) {
 }
 
 static void add_entry_from_ds(const DsCategory *cat, const char *subdir, const char *fname) {
-    DsEntry *e;
+    DsEntry entry;
     char stem[96], txt_cand[256];
+    int n;
     PlatStat st;
-    if (g_entry_count >= DS_MAX_ENTRIES) return;
-    e = &g_entries[g_entry_count++];
-    memset(e, 0, sizeof(*e));
-    path_stem(fname, stem, sizeof(stem));
-    snprintf(e->title, sizeof(e->title), "%s - %s", cat->name, stem);
-    str_copy(e->category, sizeof(e->category), cat->name);
-    snprintf(e->ds_path, sizeof(e->ds_path), "%s/%s", subdir, fname);
-    snprintf(txt_cand, sizeof(txt_cand), "%s/%s.txt", subdir, stem);
-    if (plat_stat(txt_cand, &st) == 0 && !st.is_dir)
-        str_copy(e->txt_path, sizeof(e->txt_path), txt_cand);
+    if (g_entry_count >= DS_MAX_ENTRIES || !ds_stem(fname, stem, sizeof(stem))) return;
+    memset(&entry, 0, sizeof(entry));
+    n = snprintf(entry.title, sizeof(entry.title), "%s - %s", cat->name, stem);
+    if (n < 0 || (size_t)n >= sizeof(entry.title)) return;
+    n = snprintf(entry.ds_path, sizeof(entry.ds_path), "%s/%s", subdir, fname);
+    if (n < 0 || (size_t)n >= sizeof(entry.ds_path)) return;
+    str_copy(entry.category, sizeof(entry.category), cat->name);
+    n = snprintf(txt_cand, sizeof(txt_cand), "%s/%s.txt", subdir, stem);
+    if (n >= 0 && (size_t)n < sizeof(txt_cand) && plat_stat(txt_cand, &st) == 0 && !st.is_dir)
+        str_copy(entry.txt_path, sizeof(entry.txt_path), txt_cand);
     else
-        str_copy(e->txt_path, sizeof(e->txt_path), cat->txt_path);
-    str_copy(e->track, sizeof(e->track), cat->track);
-    str_copy(e->car, sizeof(e->car), cat->car);
-    str_copy(e->filter, sizeof(e->filter), cat->filter);
+        str_copy(entry.txt_path, sizeof(entry.txt_path), cat->txt_path);
+    str_copy(entry.track, sizeof(entry.track), cat->track);
+    str_copy(entry.car, sizeof(entry.car), cat->car);
+    str_copy(entry.filter, sizeof(entry.filter), cat->filter);
+    g_entries[g_entry_count++] = entry;
 }
 
 static void scan_subdir_for_cats(const char *subdir, const DsCategory *cats, int ncats) {
@@ -180,10 +192,11 @@ int ds_scan(const char *game_root) {
     while (plat_dir_read(d, &de) > 0) {
         if (!de.st.is_dir && str_ends_ci(de.name, ".dst") && ncats < 64) {
             char p[256], stem[96];
-            snprintf(p, sizeof(p), "%s/%s", ds_root, de.name);
+            int n = snprintf(p, sizeof(p), "%s/%s", ds_root, de.name);
+            if (n < 0 || (size_t)n >= sizeof(p) || !ds_stem(de.name, stem, sizeof(stem))) continue;
             if (parse_dst(p, &cats[ncats])) {
-                path_stem(de.name, stem, sizeof(stem));
-                snprintf(cats[ncats].txt_path, sizeof(cats[ncats].txt_path), "%s/%s.txt", ds_root, stem);
+                n = snprintf(cats[ncats].txt_path, sizeof(cats[ncats].txt_path), "%s/%s.txt", ds_root, stem);
+                if (n < 0 || (size_t)n >= sizeof(cats[ncats].txt_path)) cats[ncats].txt_path[0] = 0;
                 ncats++;
             }
         }
@@ -195,8 +208,8 @@ int ds_scan(const char *game_root) {
         while (plat_dir_read(d, &de) > 0) {
             if (de.st.is_dir && de.name[0] != '.') {
                 char sub[256];
-                snprintf(sub, sizeof(sub), "%s/%s", ds_root, de.name);
-                scan_subdir_for_cats(sub, cats, ncats);
+                int n = snprintf(sub, sizeof(sub), "%s/%s", ds_root, de.name);
+                if (n >= 0 && (size_t)n < sizeof(sub)) scan_subdir_for_cats(sub, cats, ncats);
             }
         }
         plat_dir_close(d);
