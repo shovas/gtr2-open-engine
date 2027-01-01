@@ -7,6 +7,8 @@ not claim Driving School support as a finished player mode.
 
 ## 2027-01-01 initial scan recovery
 
+Category Track/Car defaults can clip; individual lesson overrides may make those defaults irrelevant. A single-entry synthetic candidate tests per-field rejection only when a clipped fallback is used; per-entry ownership across sorting and original policy remain unresolved. See `evidence/an2/ds_descriptor_default_model_20270101.md`.
+
 Category filters exceeding 31 bytes after parser trimming are rejected if they are the last recognized filter; host fixtures demonstrate the prior clipped-prefix misassignment. See `evidence/an2/ds_descriptor_filter_bounds_20270101.md`.
 
 Discovery checks representability of category and lesson stems, required paths and progress titles before lookup or publication; optional description overflow falls back or stays empty. Exact-fit and prefix-decoy results use synthetic host I/O, not stock or live evidence. See `evidence/an2/ds_discovery_bounds_20270101.md`.

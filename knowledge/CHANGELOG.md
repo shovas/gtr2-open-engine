@@ -1,4 +1,5 @@
 ## 2027-01-01
+- Model Driving School category fallback clipping and per-lesson overrides; candidate ownership and original policy remain unresolved. See `../evidence/an2/ds_descriptor_default_model_20270101.md`.
 - Guard Driving School category filter truncation; actual parser/scanner host seams demonstrate the prior clipped-prefix match. See `../evidence/an2/ds_descriptor_filter_bounds_20270101.md`.
 - Guard Driving School discovery against truncated paths and titles; synthetic host evidence does not establish stock incidence or live parity. See `../evidence/an2/ds_discovery_bounds_20270101.md`.
 - Retry only early failed Driving School root/open scans after a later mod generation; host fixtures cover the boundary, not live VFS. See `../evidence/an2/ds_initial_scan_generation_retry_20270101.md`.
