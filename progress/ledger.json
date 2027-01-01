@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-veh-guard-corpus-census",
+      "label": "Measure conservative vehicle parser guard impact",
+      "status": "completed",
+      "dependencies": ["task-physics-upgrade-reference-truncation", "task-physics-veh-embedded-nul", "task-headphysics-reference-bounds", "task-hdv-reference-bounds"],
+      "acceptance": "Production-parser read-only census accounts for eligible GTR2 and RF1 vehicle files, reports per-guard flags and read/coverage gaps, and has independently reviewed reproducible aggregate; no runtime or content copied.",
+      "budget": "At most 20 minutes and 64 MiB scratch output; read-only corpus and focused host executable; no Wine, game, asset writes, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/veh_guard_corpus_census_20261231.md"]
+    },
+    {
       "id": "task-hdv-reference-bounds",
       "label": "Guard vehicle physics HDV reference identity",
       "status": "completed",
