@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 20:36:46 -0500
+
+- **Physics loading avoids resolving an upgrade file from a clipped vehicle reference.** Ambiguous long lines or entry-limit tails conservatively skip upgrade lookup; runtime fidelity remains unverified (`evidence/an2/physics_upgrade_reference_truncation_20261231.md`).
+
 ## 2026-12-31 17:35:00 -0500
 
 - **Camera numeric settings now accept mixed-case keys consistently.** Focused parser tests passed; original-game parity and runtime appearance remain unverified (`evidence/an2/camera_numeric_key_case_20261231.md`).

@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-physics-upgrade-reference-truncation",
+      "label": "Guard physics upgrade references against parser clipping",
+      "status": "completed",
+      "dependencies": ["task-upgrade-reference-provenance"],
+      "acceptance": "Production-body fixtures cover complete boundaries, line/value clipping, hidden and capped late keys, duplicates, read failure and all three callers; previous regression and Windows build pass with legacy parser unchanged.",
+      "budget": "At most 90 minutes, focused host fixtures and one build after resource preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/physics_upgrade_reference_truncation_20261231.md"]
+    },
+    {
       "id": "task-upgrade-reference-provenance",
       "label": "Discriminate vehicle upgrade references before loading",
       "status": "completed",

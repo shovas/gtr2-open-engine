@@ -114,13 +114,15 @@ static int kv_match(const Kv *k, const char *sec, const char *key) {
    occurrence of a key wins (kv_find). "key+=v", "-=", "*=" and "/=" apply to the key's current value in the same
    section, component by component; with no value before it the operator waits for the default (kv_value). With
    blank_ends (HDV, TBC) an empty line closes the section, a line holding only a comment does not. */
-int parse_kv(const char *text, Kv *out, int max, int blank_ends) {
+int parse_kv_observed(const char *text, Kv *out, int max, int blank_ends, KvParseObservation *observation) {
     const char *cursor = text;
     char sec[24] = "";
     int count = 0;
+    if (observation) memset(observation, 0, sizeof(*observation));
     while (*cursor && count < max) {
         char line[256], *key, *val, *eq;
         Kv *e;
+        if (observation && strcspn(cursor, "\r\n") >= sizeof(line)) observation->line_clipped = 1;
         cursor = text_next_line(cursor, line, sizeof(line));
         if (!str_trim(line)[0]) {
             if (blank_ends) sec[0] = 0;
@@ -157,6 +159,8 @@ int parse_kv(const char *text, Kv *out, int max, int blank_ends) {
             q = strchr(val, '"');
             if (q) *q = 0;
         }
+        if (observation && strcasecmp(e->key, "Upgrades") == 0 && strlen(val) >= sizeof(e->str))
+            observation->upgrades_value_clipped = 1;
         str_copy(e->str, sizeof(e->str), val);
         e->n = parse_tuple(val, e->v, 8);
         if (e->op) {
@@ -179,21 +183,31 @@ int parse_kv(const char *text, Kv *out, int max, int blank_ends) {
         }
         count++;
     }
+    if (observation && *cursor && count >= max) observation->unconsumed_tail = 1;
     return count;
 }
 
-int read_kv(const char *path, Kv *out, int max) {
+int parse_kv(const char *text, Kv *out, int max, int blank_ends) {
+    return parse_kv_observed(text, out, max, blank_ends, 0);
+}
+
+int read_kv_observed(const char *path, Kv *out, int max, KvParseObservation *observation) {
     uint8_t *text = 0;
     size_t size = 0;
     int count;
+    if (observation) memset(observation, 0, sizeof(*observation));
     if (!read_file(path, &text, &size)) {
         return -1;
     }
     text = xrealloc(text, size + 1);
     text[size] = 0;
-    count = parse_kv((const char *)text, out, max, 0);
+    count = parse_kv_observed((const char *)text, out, max, 0, observation);
     free(text);
     return count;
+}
+
+int read_kv(const char *path, Kv *out, int max) {
+    return read_kv_observed(path, out, max, 0);
 }
 
 /* The last value of a key (spec 3.1); an operator still waiting for a default does not count. */

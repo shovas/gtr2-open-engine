@@ -1435,6 +1435,14 @@ extern int g_coll_print;
 
 /* physics_files.c: reading a vehicle's physics files. */
 void strip_comment(char *line);
+/* Per-call input limitations; attached by the caller to the matching Kv array. */
+typedef struct KvParseObservation {
+    int line_clipped;
+    int upgrades_value_clipped;
+    int unconsumed_tail;
+} KvParseObservation;
+int parse_kv_observed(const char *text, Kv *out, int max, int blank_ends, KvParseObservation *observation);
+int read_kv_observed(const char *path, Kv *out, int max, KvParseObservation *observation);
 int parse_kv(const char *text, Kv *out, int max, int blank_ends);
 int read_kv(const char *path, Kv *out, int max);
 const Kv *kv_find(const Kv *kv, int count, const char *sec, const char *key);

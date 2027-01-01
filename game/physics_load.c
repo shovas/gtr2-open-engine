@@ -970,10 +970,11 @@ static const unsigned char *up_code_of(const char *veh_path, int ai) {
    (the game's list, the vehicle's +0x5F30, the one the HDV, the GEN, the cockpit info and the sounds are read with: the
    player's installed levels, an AI car's AIUpgradeClass or a replayed vehicle's code, then the track's configuration; a
    type the list does not name is level 0). Main thread. */
-static void veh_levels_of(const char *veh_path, const Kv *veh, int n, const char *dir, int ai, UpFile *up, int *levels) {
+static void veh_levels_of(const char *veh_path, const Kv *veh, int n, const KvParseObservation *observation, const char *dir, int ai, UpFile *up, int *levels) {
     char up_path[PATH_CAP] = "", up_dir[PATH_CAP] = "";
     const Kv *k = n > 0 ? kv_find(veh, n, 0, "Upgrades") : 0;
-    if (k && k->str[0] && veh_ref_find(dir, vref_vehicles_dir(), k->str, ".INI", up_path, sizeof(up_path))) parent_of(up_path, up_dir, sizeof(up_dir));
+    if (observation && !observation->line_clipped && !observation->upgrades_value_clipped && !observation->unconsumed_tail &&
+        k && k->str[0] && veh_ref_find(dir, vref_vehicles_dir(), k->str, ".INI", up_path, sizeof(up_path))) parent_of(up_path, up_dir, sizeof(up_dir));
     else up_path[0] = 0;
     upfile_load(up, up_path);
     {
@@ -989,6 +990,7 @@ static void veh_levels_of(const char *veh_path, const Kv *veh, int n, const char
    be read. */
 static int veh_hdv_merged(const char *veh_path, int ai, char *hdv_path, size_t hcap, char *sig, size_t scap, unsigned char *code, char **text) {
     static Kv veh[KV_MAX];
+    KvParseObservation observation;
     char dir[PATH_CAP];
     int levels[UP_TYPES], n, t;
     const Kv *k;
@@ -997,11 +999,11 @@ static int veh_hdv_merged(const char *veh_path, int ai, char *hdv_path, size_t h
     if (code) memset(code, 0, UP_CODE_BYTES);
     if (!veh_path || !veh_path[0]) return 0;
     parent_of(veh_path, dir, sizeof(dir));
-    n = read_kv(veh_path, veh, KV_MAX);
+    n = read_kv_observed(veh_path, veh, KV_MAX, &observation);
     k = n > 0 ? kv_find(veh, n, 0, "HDVehicle") : 0;
     /* The VEH's references, from its folder up to VehiclesDir (spec_shared 1, 1.1.4: .HDV, .INI added without a dot). */
     if (!k || !veh_ref_find(dir, vref_vehicles_dir(), k->str, ".HDV", hdv_path, hcap)) return 0;
-    veh_levels_of(veh_path, veh, n, dir, ai, &g_up, levels);
+    veh_levels_of(veh_path, veh, n, &observation, dir, ai, &g_up, levels);
     if (!ai && g_up.types && g_vc_notes[0]) {
         /* The reader's messages of the track's files (the game's trace), one note each. */
         const char *p = g_vc_notes, *e;
@@ -1069,11 +1071,12 @@ const char *phys_upgrade_note(void) {
 /* veh_levels_of for a VEH given by its path. */
 static void veh_up_levels(const char *veh_path, int ai, UpFile *up, int *levels) {
     static Kv veh[KV_MAX];
+    KvParseObservation observation;
     char dir[PATH_CAP];
     int n;
     parent_of(veh_path, dir, sizeof(dir));
-    n = read_kv(veh_path, veh, KV_MAX);
-    veh_levels_of(veh_path, veh, n, dir, ai, up, levels);
+    n = read_kv_observed(veh_path, veh, KV_MAX, &observation);
+    veh_levels_of(veh_path, veh, n, &observation, dir, ai, up, levels);
 }
 
 /* The level of each upgrade type of a vehicle as its session's load takes them (veh_up_levels): its types' names
@@ -1262,6 +1265,7 @@ static int sheet_of(const char *merged, const char *hdv_dir, PhysSheet *out) {
 int phys_sheet(const char *veh_path, const char *const *types, const int *levels_in, int n, PhysSheet *out) {
     static UpFile up;
     static Kv veh[KV_MAX];
+    KvParseObservation observation;
     UpPick picks[UP_TYPES];
     char dir[PATH_CAP], hdv_path[PATH_CAP], hdv_dir[PATH_CAP], up_path[PATH_CAP] = "";
     int levels[UP_TYPES], np = 0, nv, i, ok;
@@ -1270,12 +1274,13 @@ int phys_sheet(const char *veh_path, const char *const *types, const int *levels
     memset(out, 0, sizeof(*out));
     if (!veh_path || !veh_path[0]) return 0;
     parent_of(veh_path, dir, sizeof(dir));
-    nv = read_kv(veh_path, veh, KV_MAX);
+    nv = read_kv_observed(veh_path, veh, KV_MAX, &observation);
     k = nv > 0 ? kv_find(veh, nv, 0, "HDVehicle") : 0;
     if (!k || !veh_ref_find(dir, vref_vehicles_dir(), k->str, ".HDV", hdv_path, sizeof(hdv_path))) return 0;
     parent_of(hdv_path, hdv_dir, sizeof(hdv_dir));
     k = kv_find(veh, nv, 0, "Upgrades");
-    if (!(k && k->str[0] && veh_ref_find(dir, vref_vehicles_dir(), k->str, ".INI", up_path, sizeof(up_path)))) up_path[0] = 0;
+    if (!(nv > 0 && !observation.line_clipped && !observation.upgrades_value_clipped && !observation.unconsumed_tail &&
+          k && k->str[0] && veh_ref_find(dir, vref_vehicles_dir(), k->str, ".INI", up_path, sizeof(up_path)))) up_path[0] = 0;
     upfile_load(&up, up_path);
     for (i = 0; types && i < n && np < UP_TYPES; i++) {
         if (!types[i]) continue;

@@ -58,10 +58,10 @@ static const unsigned char *up_code_of(const char *v,int ai){(void)v;(void)ai;re
 static void up_levels(UpFile *u,const char *d,int ai,const char *ic,const char *cls,const unsigned char *code,int *levels){(void)u;(void)d;(void)ai;(void)ic;(void)cls;(void)code;(void)levels;}
 #include "bodies.inc"
 static void run_case(const char *label,const char *text,const char *menu_want,const char *phys_want,UpFileReadStatus ms,UpFileReadStatus ps){
-    static UpFile up;static Kv kv[768];int levels[UP_TYPES],n;
+    static UpFile up;static Kv kv[768];int levels[UP_TYPES],n;KvParseObservation observation;
     veh_text=text; add_vehicle("cars/team/car.veh","car.veh",NULL);
     str_copy(g_upgrades_for,sizeof(g_upgrades_for),"force-refresh"); menu_loads=0;
-    refresh_upgrades();n=parse_kv(text,kv,768,0);veh_levels_of("cars/team/car.veh",kv,n,"cars/team",0,&up,levels);
+    refresh_upgrades();n=parse_kv_observed(text,kv,768,0,&observation);veh_levels_of("cars/team/car.veh",kv,n,&observation,"cars/team",0,&up,levels);
     if(strcmp(menu_arg,menu_want)||strcmp(phys_arg,phys_want)||menu_status!=ms||phys_status!=ps){fprintf(stderr,"%s: menu=%s/%d phys=%s/%d\n",label,menu_arg,menu_status,phys_arg,phys_status);abort();}
     assert(menu_loads==1);refresh_upgrades();assert(menu_loads==1);
 }
@@ -74,7 +74,7 @@ int main(void){char big[40000],longname[350],line[500];int i;
  run_case("duplicate","Upgrades=good\nUpgrades=missing\n","cars/team/good.ini","",UPFILE_READ,UPFILE_NO_PATH);
  memset(longname,'x',sizeof(longname)-1);longname[sizeof(longname)-1]=0;
  snprintf(line,sizeof(line),"Upgrades=%s\n",longname);
- run_case("overlong-and-line-clipped",line,"","cars/team/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.INI",UPFILE_NO_PATH,UPFILE_READ);
+ run_case("overlong-and-line-clipped",line,"","",UPFILE_NO_PATH,UPFILE_NO_PATH);
  /* The empty cached path skips the loader entirely, even when input provenance differs. */
  veh_text="Upgrades=missing\n";add_vehicle("cars/team/car.veh","car.veh",NULL);g_upgrades_for[0]=0;menu_loads=0;refresh_upgrades();assert(menu_loads==0);
  big[0]=0;for(i=0;i<768;i++)strcat(big,"Other=1\n");strcat(big,"Upgrades=good\n");
