@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-descriptor-default-guard",
+      "label": "Guard clipped Driving School category fallbacks per lesson",
+      "status": "in_progress",
+      "dependencies": ["task-ds-descriptor-default-model"],
+      "acceptance": "Actual multi-category scanner/parser/start fixture proves stable per-entry flags across sorting, boundaries, overrides and sample cleanup; school regressions, independent review and Windows-target consumer rebuild pass.",
+      "budget": "At most 60 minutes focused host code/tests and one Windows-target release build after scratch preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/ds_descriptor_default_model_20270101.md"],
+      "evidence_destination": "evidence/an2/ds_descriptor_default_guard_20270101.md"
+    },
+    {
       "id": "task-ds-descriptor-default-model",
       "label": "Model Driving School category defaults and lesson overrides",
       "status": "completed",
