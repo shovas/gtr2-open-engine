@@ -295,7 +295,7 @@
     {
       "id": "task-filter-proxy-staged-diagnostic",
       "label": "Diagnose guarded opponent-filter proxy with safe stage codes",
-      "status": "in_progress",
+      "status": "blocked",
       "dependencies": [],
       "acceptance": "Privacy-reviewed fixed-code synthetic failure matrix plus one bounded guarded aggregate proxy result or exact safe stop, no retrospective attribution of prior failure and no production routing.",
       "budget": "At most 45 minutes code/review; one guarded attempt with child <=30s/64MiB and <=8MiB/root, <=256KiB/file; no production code, game, Wine, original runtime, network, Windows build, full suite, package, tag or push.",
@@ -303,7 +303,8 @@
         "docs/MISSION.md",
         "evidence/an2/filter_streaming_prototype_20261231.md"
       ],
-      "evidence_destination": "evidence/an2/filter_proxy_staged_diagnostic_20261231.md"
+      "evidence_destination": "evidence/an2/filter_proxy_staged_diagnostic_20261231.md",
+      "blocker": "Pre-corpus stop: post-timeout child cleanup is unbounded and final stdout can fail after partial aggregate output; direct CLI fails closed. Reconsider after reviewed timing/cleanup and output contracts or explicit acceptance revision."
     },
     {
       "id": "task-filter-streaming-prototype",
