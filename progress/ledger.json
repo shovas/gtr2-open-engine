@@ -295,7 +295,7 @@
     {
       "id": "task-controller-preset-failure-flow",
       "label": "Model controller preset failure and Basic Controls fallback",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Test-only well-defined empty-span and actual-body host matrix separate settings-hook, merge, failure and Basic Controls fallback effects, or exact first unfaithful seam; independent review, no production policy claim.",
       "budget": "At most 45 minutes focused host/source model; no production edit, Windows build, game, Wine, original runtime, network, full suite, package, tag or push.",
