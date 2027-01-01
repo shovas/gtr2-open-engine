@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-initial-scan-generation-retry",
+      "label": "Retry failed initial Driving School scans after mod changes",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Actual scanner host seam proves cached early failures retry only after generation changes, successful/empty scans remain cached, generation-during-failure and pick/readback controls pass; independent review and Windows-target build pass.",
+      "budget": "At most 60 minutes focused host code/tests and one Windows-target build after preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md"
+      ],
+      "evidence_destination": "evidence/an2/ds_initial_scan_generation_retry_20270101.md"
+    },
+    {
       "id": "task-ds-progress-numeric-model",
       "label": "Model malformed Driving School progress numbers",
       "status": "completed",
