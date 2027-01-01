@@ -293,6 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-progress-numeric-model",
+      "label": "Model malformed Driving School progress numbers",
+      "status": "in_progress",
+      "dependencies": [
+        "task-ds-progress-unrecognized-guard"
+      ],
+      "acceptance": "Actual-body safe-range host model reproduces numeric-suffix loss and compares test-only checked preservation, with writer/locale and candidate-only overflow controls, or exact unsupported conversion/locale seam; independent review.",
+      "budget": "At most 45 minutes focused host/source model; no production changes, game, Wine, original runtime, network, Windows build, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/ds_progress_unrecognized_guard_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/ds_progress_numeric_model_20270101.md"
+    },
+    {
       "id": "task-no-rfm-fallback-no-ai",
       "label": "Exclude NO_AI from no-rFm opponent fallback",
       "status": "completed",
