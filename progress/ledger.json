@@ -295,7 +295,7 @@
     {
       "id": "task-pool-cache-lifecycle",
       "label": "Characterize opponent pool cache lifecycle",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-checked-pool-readers-model"
       ],
