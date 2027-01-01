@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 23:36:24 -0500
+
+- **Failed season or event rule reads can be retried after mod content changes.** The retry occurs on a later lookup after a mod-generation change; successful cached rules are unchanged and live VFS behavior remains unverified (`evidence/an2/season_failed_read_generation_retry_20261231.md`).
+
 ## 2026-12-31 23:03:42 -0500
 
 - **Driving School avoids overwriting observed unrecognized progress fragments.** The loaded cache suppresses saving for the scoped malformed rows; the UI can still show unsaved results (`evidence/an2/ds_progress_unrecognized_guard_20261231.md`).

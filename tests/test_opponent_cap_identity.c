@@ -10,6 +10,7 @@
 #include <string.h>
 
 static char source[8192], longclass[128], prefix[48];
+unsigned modfs_generation(void) { return 0; }
 static Catalog catalog, *g_cat = &catalog;
 static CatalogItem cars[2];
 static int pool[] = {0, 1}, *g_pool = pool, g_pool_count = 2;

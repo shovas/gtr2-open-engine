@@ -295,7 +295,7 @@
     {
       "id": "task-season-failed-read-generation-retry",
       "label": "Retry failed season rule reads on new mod generations",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-season-same-path-cache-model"
       ],

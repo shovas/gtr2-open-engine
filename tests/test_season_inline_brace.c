@@ -8,6 +8,7 @@
 #include "common.h"
 
 static const char *gdb_text, *rfm_text;
+unsigned modfs_generation(void) { return 0; }
 int read_file(const char *path, uint8_t **out, size_t *size) {
     const char *src = !strcmp(path, "gdb") ? gdb_text : !strcmp(path, "rfm") ? rfm_text : 0;
     if (!src) { *out = 0; *size = 0; return 0; }

@@ -7,6 +7,7 @@
 #include "common.h"
 #include "fsutil.h"
 #include "lang.h"
+#include "modfs.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -27,6 +28,8 @@ typedef struct GTree {
     int count, cap;
     char path[PATH_CAP];
     char *text;
+    int read_failed;
+    unsigned attempted_generation;
 } GTree;
 
 static GTree g_rfm, g_gdb;
@@ -72,7 +75,13 @@ static void tree_load(GTree *t, const char *path) {
     int parent = -1, last = -1;
     tree_free(t);
     str_copy(t->path, sizeof(t->path), path ? path : "");
-    if (!path || !path[0] || !read_file(path, &data, &size) || !data) return;
+    if (!path || !path[0]) return;
+    /* Sample at the read, so a generation change during a failed read is not lost. */
+    t->attempted_generation = modfs_generation();
+    if (!read_file(path, &data, &size) || !data) {
+        t->read_failed = 1;
+        return;
+    }
     t->text = xmalloc(size + 1);
     memcpy(t->text, data, size);
     t->text[size] = 0;
@@ -171,8 +180,10 @@ static int rfm_season_block(void) {
 }
 
 void season_lookup_set(const char *rfm_path, const char *gdb_path, const char *season_name) {
-    if (strcmp(g_rfm.path, rfm_path ? rfm_path : "") != 0) tree_load(&g_rfm, rfm_path);
-    if (strcmp(g_gdb.path, gdb_path ? gdb_path : "") != 0) tree_load(&g_gdb, gdb_path);
+    if (strcmp(g_rfm.path, rfm_path ? rfm_path : "") != 0 ||
+        (g_rfm.read_failed && g_rfm.attempted_generation != modfs_generation())) tree_load(&g_rfm, rfm_path);
+    if (strcmp(g_gdb.path, gdb_path ? gdb_path : "") != 0 ||
+        (g_gdb.read_failed && g_gdb.attempted_generation != modfs_generation())) tree_load(&g_gdb, gdb_path);
     str_copy(g_season_name, sizeof(g_season_name), season_name ? season_name : "");
 }
 

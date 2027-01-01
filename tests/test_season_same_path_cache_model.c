@@ -9,6 +9,7 @@
 
 static const char *rfm_text, *gdb_text;
 static int rfm_reads, gdb_reads, rfm_fail, gdb_fail;
+unsigned modfs_generation(void) { return 0; }
 int read_file(const char *path, uint8_t **out, size_t *size) {
     const char *src;
     int fail;

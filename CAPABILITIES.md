@@ -4,6 +4,7 @@
 
 Lower-level, technically possible actions/workflows this repository currently supports. Items marked "planned" are not implemented yet.
 
+- **Season rule read recovery:** a tree with a reported failed read is retried on a later setter call after the mod generation changes; successful cached trees stay unchanged. The retry bound applies to representable paths; same-generation recovery and live VFS behavior remain unverified (`evidence/an2/season_failed_read_generation_retry_20261231.md`).
 - **Season/event tree parsing:** adjacent inline braces retain the exact node names and values in production-parser host fixtures; stock prevalence, original syntax parity and live gameplay remain unverified (`evidence/an2/season_inline_brace_20261231.md`).
 
 ## Documentation / onboarding

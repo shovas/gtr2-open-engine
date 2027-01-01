@@ -9,7 +9,10 @@
 #include <stddef.h>
 
 /* The files the lookups read: the rFm (its full path), the current track's GDB and the season of the lookups (the
-   championship's, else none: the rFm's root). Read again only when a path changes. */
+   championship's, else none: the rFm's root). Each tree is read when its path changes; a reported failed read is
+   retried at a later call after modfs generation changes when the path fits the cached buffer. A successful tree is
+   not refreshed by generation alone.
+   Reloading a tree invalidates its borrowed strings and section handles; an unchanged successful tree stays owned. */
 void season_lookup_set(const char *rfm_path, const char *gdb_path, const char *season_name);
 /* A key's value as text (first found in the GDB's event block, the season's block, the rFm's root; direct children
    only, without case). 0 when none. */

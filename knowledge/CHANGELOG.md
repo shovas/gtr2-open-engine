@@ -1,4 +1,5 @@
 ## 2026-12-31
+- Added per-tree failed season-read retry on a later mod generation; host seams verify successful-tree ownership, with same-generation and successful-tree refresh still open. See `../evidence/an2/season_failed_read_generation_retry_20261231.md`.
 - Fixed season/event parser inline-brace terminator loss and verified synthetic lookups; original syntax and stock occurrence remain unknown. See `../evidence/an2/season_inline_brace_20261231.md`.
 - Assessed a retained replay timeline for the mode-6 header snapshot; metadata timing is correlated but does not establish a writer or session kind. See `topics/gtr2-results-format.md` and `../evidence/an2/results_header_replay_timeline_20261231.md`.
 - Independently verified a retained pre-run header-only results snapshot with RaceMode 6; its writer and session kind remain unknown. See `topics/gtr2-results-format.md` and `../evidence/an2/results_entry_artifact_provenance_20261231.md`.
