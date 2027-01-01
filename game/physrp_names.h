@@ -326,6 +326,7 @@
 #define pair_product rp_pair_product
 #define pair_product_angular rp_pair_product_angular
 #define parse_kv rp_parse_kv
+#define parse_kv_observed rp_parse_kv_observed
 #define peak_at rp_peak_at
 #define peak_slip rp_peak_slip
 #define phys_accel rp_phys_accel
@@ -674,6 +675,7 @@
 #define pp_mark rp_pp_mark
 #define probe_car rp_probe_car
 #define read_kv rp_read_kv
+#define read_kv_observed rp_read_kv_observed
 #define ref_q rp_ref_q
 #define relief_k rp_relief_k
 #define request_gear rp_request_gear

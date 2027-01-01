@@ -750,6 +750,9 @@ void lists_reload_ex(const char *why, int remount) {
     if (g_career.path[0]) career_save(&g_career);
     career_close(&g_career);
     memset(&g_career, 0, sizeof(g_career));
+    /* A rescan replaces the catalogue even when its previous series is gone. */
+    g_pool_valid = 0;
+    g_pool_count = 0;
     content_scan(g_game_root);
     rfm_scan(g_game_root, &g_rfms);
     g_rfm = file[0] ? rfm_find(&g_rfms, file) : -1;
