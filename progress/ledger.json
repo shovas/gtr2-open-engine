@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-rfm-uncapped-matcher-prototype",
+      "label": "Compare uncapped shared filter matcher semantics and cost",
+      "status": "completed",
+      "dependencies": ["task-opponent-pool-filter-length", "task-opponent-pool-noai-limit"],
+      "acceptance": "Test-only matcher matches legacy for <=48 terms, demonstrates intentional late-term differences, and meets preregistered bounded small/adversarial runtime and memory checks or records exact stop; independent review.",
+      "budget": "At most 45 minutes; synthetic benchmark <=30 seconds and 64 MiB peak RSS under enforced limits, compiler scratch separately bounded/reported; no production edits, corpus writes, Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/rfm_uncapped_matcher_prototype_20261231.md"]
+    },
+    {
       "id": "task-opponent-pool-noai-limit",
       "label": "Preserve opponent NO_AI exclusion across matcher limits",
       "status": "completed",
