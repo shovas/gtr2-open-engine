@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-notai-pool-discriminator",
+      "label": "Discriminate stock NotAI opponent-pool behavior",
+      "status": "completed",
+      "dependencies": ["task-opponent-pool-noai-limit"],
+      "acceptance": "Actual pool/matcher synthetic fixture and source-linked eligibility table distinguish NotAI, NO_AI, filter terms and fallback; original expected semantics supported or exact missing evidence recorded.",
+      "budget": "At most 30 minutes synthetic host fixture/source review; no production changes, corpus writes, Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/notai_pool_discriminator_20261231.md"]
+    },
+    {
       "id": "task-class-standing-identity-census",
       "label": "Assess class-standing identity and 15-byte collisions",
       "status": "blocked",
