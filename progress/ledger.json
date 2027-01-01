@@ -293,9 +293,19 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ai-placement-failure-model",
+      "label": "Model AI placement failure and slot side effects safely",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Source-linked ownership map and actual-body host model characterize fresh/reused slot placement and retry with explicitly initialized test-only seam, plus labeled candidate or precise blocker; independent review.",
+      "budget": "At most 45 minutes host-only source/model; no production edit, game, Wine, original runtime, network, Windows build, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/standings_ai_slot_rank_20270101.md"],
+      "evidence_destination": "evidence/an2/ai_placement_failure_model_20270101.md"
+    },
+    {
       "id": "task-standings-ai-slot-rank",
       "label": "Keep cached standings rank attached to AI slots",
-      "status": "in_progress",
+      "status": "blocked",
       "dependencies": [],
       "acceptance": "Actual standings and lifecycle fixture reproduces survivor tie inversion, verifies stable slot reuse, direct boot, add, player/spectator, DQ/grid/race, cache and index bounds; independent review, regressions and Windows-target build pass.",
       "budget": "At most 60 minutes targeted host code/tests and one Windows-target release build after scratch preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
