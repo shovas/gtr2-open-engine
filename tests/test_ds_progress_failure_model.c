@@ -29,18 +29,19 @@ static ssize_t fake_write(void *cookie,const char *buf,size_t n){(void)cookie;
  memcpy(temporary+temp_size,buf,n);temp_size+=n;temporary[temp_size]=0;return (ssize_t)n;}
 static int close_read(void *cookie){(void)cookie;return 0;}
 static int close_write(void *cookie){(void)cookie;if(close_failure){errno=EIO;return -1;}return 0;}
-static FILE *fake_fopen(const char *path,const char *mode){FILE *f;cookie_io_functions_t io={0};(void)path;
+static FILE *fake_fopen(const char *path,const char *mode){FILE *f;cookie_io_functions_t io={0};
  if(mode[0]=='r'){
+  assert(!strcmp(path,"synthetic/drivingschool.ini"));
   if(open_failure || !target_exists){errno=open_failure?EACCES:ENOENT;return NULL;}
   read_pos=0;io.read=fake_read;io.close=close_read;f=fopencookie(NULL,"r",io);assert(f);assert(!setvbuf(f,NULL,_IONBF,0));return f;
  }
- assert(mode[0]=='w');temp_size=0;temporary[0]=0;temp_exists=1;io.write=fake_write;io.close=close_write;f=fopencookie(NULL,"w",io);assert(f);
+ assert(mode[0]=='w'&&!strcmp(path,"synthetic/drivingschool.ini.tmp"));temp_size=0;temporary[0]=0;temp_exists=1;io.write=fake_write;io.close=close_write;f=fopencookie(NULL,"w",io);assert(f);
  /* Mode 1 exposes fprintf errors immediately; mode 2 buffers until fflush. */
  if(write_mode==1)assert(!setvbuf(f,NULL,_IONBF,0));else assert(!setvbuf(f,write_buffer,_IOFBF,sizeof(write_buffer)));
  return f;
 }
-static int plat_remove(const char *path){(void)path;temp_exists=0;return 0;}
-static int plat_rename(const char *from,const char *to){(void)from;(void)to;attempted_renames++;
+static int plat_remove(const char *path){assert(!strcmp(path,"synthetic/drivingschool.ini.tmp"));temp_exists=0;return 0;}
+static int plat_rename(const char *from,const char *to){assert(!strcmp(from,"synthetic/drivingschool.ini.tmp")&&!strcmp(to,"synthetic/drivingschool.ini"));attempted_renames++;
  if(rename_failure)return -1;assert(temp_exists);memcpy(target,temporary,temp_size+1);target_size=temp_size;target_exists=1;temp_exists=0;return 0;}
 #define fopen fake_fopen
 #include "bodies.inc"
@@ -59,9 +60,9 @@ static void fresh_check(const char *title,int grade,float time){pid_t p=fork();i
 static void print_target(void){size_t i;printf(" target_hex=");for(i=0;i<target_size;i++)printf("%02x",(unsigned char)target[i]);putchar('\n');}
 static void read_ferror_control(void){FILE *f;char line[128];
  reset("A=2,10.000\nC=2,9.000\n",1);read_failure=1;read_fail_after=strlen("A=2,10.000\n");
- f=fake_fopen("synthetic","r");assert(f&&fgets(line,sizeof(line),f));assert(!fgets(line,sizeof(line),f)&&ferror(f)&&observed_read_fault);assert(!fclose(f));}
+ f=fake_fopen("synthetic/drivingschool.ini","r");assert(f&&fgets(line,sizeof(line),f));assert(!fgets(line,sizeof(line),f)&&ferror(f)&&observed_read_fault);assert(!fclose(f));}
 static void write_ferror_control(void){FILE *f;
- reset("A=2,10.000\n",1);write_mode=2;f=fake_fopen("synthetic","w");assert(f);
+ reset("A=2,10.000\n",1);write_mode=2;f=fake_fopen("synthetic/drivingschool.ini.tmp","w");assert(f);
  assert(fprintf(f,"B=1,20.000\n")>0);assert(fflush(f)==EOF && ferror(f) && observed_write_fault);assert(fclose(f)==0);}
 int main(void){const char *gold="A=2,10.000\n";int before;
  read_ferror_control();write_ferror_control();
