@@ -16,7 +16,8 @@ static const char *(*g_class_fn)(void);static char g_veh_class[96];static int wr
 static const CatalogItem *content_selected_vehicle(void *cat){(void)cat;return &car;}
 static void refresh_upgrades(void){}
 static void *career_owned(void *c,const char *p){(void)c;(void)p;return NULL;}
-static const char *upgrades_score_class(UpgradeSet *s,void *o){(void)s;(void)o;return "";}
+static const char *score_class = "";
+static const char *upgrades_score_class(UpgradeSet *s,void *o){(void)s;(void)o;return score_class;}
 static void str_copy(char *out,size_t cap,const char *s){if(cap)snprintf(out,cap,"%s",s);}
 static void *xrealloc(void *p,size_t n){void *q=realloc(p,n);assert(q);return q;}
 static void gal_load(void){}static void gal_write(void){writes++;}static void trk_sync(void){}
@@ -33,4 +34,9 @@ int main(void){char out[PATH_CAP];
  {GalEntry *e=gal_add();str_copy(e->track,sizeof(e->track),"TRACK");str_copy(e->classes,sizeof(e->classes),"A B");str_copy(e->file,sizeof(e->file),"known/qual");e->session=5;}
  g_session_kind=3;assert(garage_fixed_setup("A B",out,sizeof(out))&&!strcmp(out,"known/qual"));
  g_session_kind=0;assert(garage_fixed_setup("A B",out,sizeof(out))&&!strcmp(out,"known/base"));
+ /* Existing producer/lookup behavior with one declared upgrade class and a controlled score. */
+ g_gal_n=0;g_upgrades.class_count=1;g_upgrades.classes[0].name="GT";score_class="GT2";car.classes="A,GT,B";
+ assert(!strcmp(gal_classes(),"A B GT2"));assert(!gal_set("known/upgraded","TRACK",1));
+ assert(!garage_fixed_setup("A,GT,B",out,sizeof(out))&&!out[0]);
+ assert(garage_fixed_setup("A B GT2",out,sizeof(out))&&!strcmp(out,"known/upgraded"));
  free(g_gal);puts("fixed setup class identity: mismatch observed");return 0;}

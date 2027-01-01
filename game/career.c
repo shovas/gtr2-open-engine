@@ -44,13 +44,14 @@ static int split_key(char *line, char **key, char **value) {
 /* The menus' copy of the game's reading (upfile_load): each type's levels with their name, description, minimum class,
    Price and ClassScore, its Incremental and ResaleValue; each class's AIList and MaxScoreForClass; BaseVehiclePrice,
    DisplayClassOverride. A type keeps UPG_LEVELS levels at most (the upgrade code's 64). */
-int upgrades_load(const char *path, UpgradeSet *set) {
+int upgrades_load_observed(const char *path, UpgradeSet *set, UpFileReadStatus *status) {
     static UpFile u;
     UpgradeLevel *pool = set->pool;
     int t, k, n = 0;
     memset(set, 0, sizeof(*set));
     str_copy(set->path, sizeof(set->path), path ? path : "");
-    upfile_load(&u, path ? path : "");
+    UpFileReadStatus observed = upfile_load_observed(&u, path ? path : "");
+    if (status) *status = observed;
     pool = xrealloc(pool, sizeof(UpgradeLevel) * (size_t)(u.levels > 0 ? u.levels : 1));
     set->pool = pool;
     set->base_price = u.base_price;
@@ -86,6 +87,10 @@ int upgrades_load(const char *path, UpgradeSet *set) {
         }
     }
     return 1;
+}
+
+int upgrades_load(const char *path, UpgradeSet *set) {
+    return upgrades_load_observed(path, set, 0);
 }
 
 /* A class's MaxScoreForClass, else the Prices of its AIList: each type of the file at the level its AIList gives (0

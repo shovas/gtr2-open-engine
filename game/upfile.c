@@ -366,7 +366,7 @@ static void types_number(UpFile *u, const UpRead *r) {
    after it up to an empty one or one ending with '}' are its own: MaxScoreForClass, and an AILIST line with its
    "Type=level" lines up to the same end (the first number of the value). DisplayClassOverride, BaseVehiclePrice,
    UnlockExperience anywhere else. */
-void upfile_load(UpFile *u, const char *path) {
+UpFileReadStatus upfile_load_observed(UpFile *u, const char *path) {
     uint8_t *data = 0;
     size_t size = 0;
     const char *cursor;
@@ -376,7 +376,8 @@ void upfile_load(UpFile *u, const char *path) {
     u->base_price = u->unlock_exp = 0;
     u->display_class[0] = 0;
     u->packages = 0;
-    if (!path || !path[0] || !read_file(path, &data, &size)) return;
+    if (!path || !path[0]) return UPFILE_NO_PATH;
+    if (!read_file(path, &data, &size)) return UPFILE_READ_FAILED;
     data = xrealloc(data, size + 1);
     data[size] = 0;
     memset(&r, 0, sizeof(r));
@@ -409,6 +410,11 @@ void upfile_load(UpFile *u, const char *path) {
     free(r.lev);
     free(r.gl);
     free(r.tmp);
+    return UPFILE_READ;
+}
+
+void upfile_load(UpFile *u, const char *path) {
+    (void)upfile_load_observed(u, path);
 }
 
 void upfile_free(UpFile *u) {

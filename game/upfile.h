@@ -50,6 +50,15 @@ typedef struct UpFile {
 
 /* Reads the file at path into u (its buffers kept for the next reading). An empty path or a file that cannot be read
    leaves u empty. */
+/* Observation of read_file only: UPFILE_READ means it reported success, not
+   complete or valid parsing (or a particular post-decryption length). Failure
+   includes missing, inaccessible, empty, oversized and short files. */
+typedef enum UpFileReadStatus {
+    UPFILE_NO_PATH,
+    UPFILE_READ_FAILED,
+    UPFILE_READ
+} UpFileReadStatus;
+UpFileReadStatus upfile_load_observed(UpFile *u, const char *path);
 void upfile_load(UpFile *u, const char *path);
 /* Frees u's buffers (u itself is the caller's). */
 void upfile_free(UpFile *u);

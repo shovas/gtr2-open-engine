@@ -1,0 +1,7 @@
+# Upgrade input observation, 2026-12-31
+
+Card99bj adds opt-in `upfile_load_observed` and `upgrades_load_observed` per-call observations: no configured path, `read_file` reported failure, or `read_file` reported success. Existing entry points, object layouts, reset/pool behavior and the legacy career loader's return value remain unchanged. This does not modify fixed-setup selection. A reported successful read does not establish complete or valid parsing, or a particular post-decryption length. A failed read does not distinguish missing, inaccessible, empty, oversized, allocation-failed or short-read input. The career loader retains its prior static, non-reentrant intermediate.
+
+`python3 tests/test_upgrade_load_observation.py` passes against actual loader bodies with controlled I/O: valid/no path/failure/valid reuse, null and empty path, zero-byte rejection modeled by the fake, legacy wrappers, long line, and actual score controls. `python3 tests/test_fixed_setup_class_identity.py` and `python3 tests/test_fixed_setup_class_key.py` pass. The GAL upgraded-class control uses the actual producer and lookup with a stubbed score, not real upgrade scoring. Independent diff review found no legacy behavior blocker; zero-byte handling was not verified using real platform I/O. No Wine, original/game runtime or network was used.
+
+`./scripts/check_limits.sh` and `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; the latter built the Windows x64 target. No runtime or original-parity claim follows.

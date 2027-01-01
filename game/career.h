@@ -7,6 +7,7 @@
 #include "common.h"
 #include "rfm.h"
 #include "settings.h"
+#include "upfile.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -177,7 +178,9 @@ typedef struct VehicleDeal {
 } VehicleDeal;
 
 /* Reads the upgrade file at path into set (its levels' pool made again: the set is the caller's, zeroed before its first
-   reading). 0 when it cannot be read. */
+   reading). The legacy function returns 1 even when the file cannot be read. */
+/* Optional input observation; return value and parsed set follow upgrades_load. */
+int upgrades_load_observed(const char *path, UpgradeSet *set, UpFileReadStatus *status);
 int upgrades_load(const char *path, UpgradeSet *set);
 /* "Class as configured" of a vehicle (APP_TEXTVALUE_CARCLASS): the upgrade file's DisplayClassOverride, else the class
    its installed levels score (upgrades_score_class), else the last element of the VEH's Category ("Misc" without one).

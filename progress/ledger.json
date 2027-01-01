@@ -295,7 +295,7 @@
     {
       "id": "task-upgrade-load-observation",
       "label": "Expose observed upgrade-file read status for fixed setup identity",
-      "status": "planned",
+      "status": "completed",
       "dependencies": ["task-fixed-setup-class-identity"],
       "acceptance": "Opt-in observation distinguishes no configured path, reported read failure and bytes read; focused fixtures cover zero-byte rejection, readable valid data, failure, reuse and limited input with legacy behavior unchanged; fixed-setup regressions and Windows-target build pass. Read success does not imply parse completeness.",
       "budget": "At most 60 minutes, focused host fixtures and one incremental build after resource preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
