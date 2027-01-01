@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-season-inline-brace-terminator",
+      "label": "Preserve season tree names beside inline braces",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Actual parser and lookup fixture reproduces baseline identity failure and passes adjacent nested/sibling braces, empty values, quoted/comment, CRLF, multiline and reload controls; existing regression, independent review and Windows-target build pass.",
+      "budget": "At most 60 minutes focused host implementation/tests and one Windows-target build; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md"
+      ],
+      "evidence_destination": "evidence/an2/season_inline_brace_20261231.md"
+    },
+    {
       "id": "task-ds-progress-equals-title",
       "label": "Round-trip custom Driving School titles containing equals signs",
       "status": "completed",
