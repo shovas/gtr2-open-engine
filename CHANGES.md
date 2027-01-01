@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 21:13:23 -0500
+
+- **Driving School stops saving a progress cache after an observed input read error.** In-memory results may appear without being saved; input-open and other incomplete-read cases remain unresolved (`evidence/an2/ds_partial_read_guard_20261231.md`).
+
 ## 2026-12-31 20:58:05 -0500
 
 - **Driving School progress no longer publishes a snapshot after a reported write or flush error.** Incomplete reads, fixed temporary-file ownership and retry remain unresolved (`evidence/an2/ds_reported_write_failure_20261231.md`).

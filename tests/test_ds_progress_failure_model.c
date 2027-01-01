@@ -17,7 +17,7 @@ static char target[CAP], temporary[CAP];
 static size_t target_size, temp_size, read_pos, read_fail_after;
 static int target_exists, temp_exists, open_failure, read_failure;
 static int write_mode, close_failure, rename_failure, attempted_renames, observed_read_fault, observed_write_fault;
-static int remove_calls, write_closes, write_reports_failure, last_flush, temp_open_failure;
+static int remove_calls, write_closes, write_reports_failure, last_flush, temp_open_failure, output_opens;
 static FILE *write_stream;
 static char write_buffer[CAP];
 static const char *plat_port_dir(void){return "synthetic";}
@@ -38,7 +38,7 @@ static FILE *fake_fopen(const char *path,const char *mode){FILE *f;cookie_io_fun
   if(open_failure || !target_exists){errno=open_failure?EACCES:ENOENT;return NULL;}
   read_pos=0;io.read=fake_read;io.close=close_read;f=fopencookie(NULL,"r",io);assert(f);assert(!setvbuf(f,NULL,_IONBF,0));return f;
  }
- assert(mode[0]=='w'&&!strcmp(path,"synthetic/drivingschool.ini.tmp"));if(temp_open_failure){errno=EACCES;return NULL;}temp_size=0;temporary[0]=0;temp_exists=1;io.write=fake_write;io.close=close_write;f=fopencookie(NULL,"w",io);assert(f);write_stream=f;
+ assert(mode[0]=='w'&&!strcmp(path,"synthetic/drivingschool.ini.tmp"));output_opens++;if(temp_open_failure){errno=EACCES;return NULL;}temp_size=0;temporary[0]=0;temp_exists=1;io.write=fake_write;io.close=close_write;f=fopencookie(NULL,"w",io);assert(f);write_stream=f;
  /* Mode 1 exposes fprintf errors immediately; mode 2 buffers until fflush. */
  if(write_mode==1)assert(!setvbuf(f,NULL,_IONBF,0));else assert(!setvbuf(f,write_buffer,_IOFBF,sizeof(write_buffer)));
  return f;
@@ -59,15 +59,21 @@ static int fake_fclose(FILE *f){if(f==write_stream){write_closes++;write_stream=
 #undef fflush
 #undef fclose
 static void reset(const char *bytes,int exists){
- memset(g_ds_prog,0,sizeof(g_ds_prog));g_ds_prog_count=0;g_ds_prog_loaded=0;
+ memset(g_ds_prog,0,sizeof(g_ds_prog));g_ds_prog_count=0;g_ds_prog_loaded=0;g_ds_prog_read_error=0;
  target_exists=exists;target_size=strlen(bytes);memcpy(target,bytes,target_size+1);temp_size=0;temp_exists=0;
  open_failure=read_failure=write_mode=close_failure=rename_failure=attempted_renames=observed_read_fault=observed_write_fault=0;read_fail_after=0;
- remove_calls=write_closes=write_reports_failure=temp_open_failure=0;last_flush=99;write_stream=NULL;
+ remove_calls=write_closes=write_reports_failure=temp_open_failure=output_opens=0;last_flush=99;write_stream=NULL;
 }
 static void fresh_check(const char *title,int grade,float time){pid_t p=fork();int status;assert(p>=0);
- if(!p){int i,found=0;memset(g_ds_prog,0,sizeof(g_ds_prog));g_ds_prog_count=0;g_ds_prog_loaded=0;ds_prog_load();
+ if(!p){int i,found=0;memset(g_ds_prog,0,sizeof(g_ds_prog));g_ds_prog_count=0;g_ds_prog_loaded=0;g_ds_prog_read_error=0;ds_prog_load();
   for(i=0;i<g_ds_prog_count;i++)if(!strcmp(g_ds_prog[i].title,title)){found=1;assert(g_ds_prog[i].grade==grade && g_ds_prog[i].best_time==time);}
   assert(found);_exit(0);}
+ assert(waitpid(p,&status,0)==p && WIFEXITED(status) && WEXITSTATUS(status)==0);
+}
+/* Fork inherits statics, so explicitly reset them to model a fresh process. */
+static void fresh_cache_retry_check(void){pid_t p=fork();int status;assert(p>=0);
+ if(!p){memset(g_ds_prog,0,sizeof(g_ds_prog));g_ds_prog_count=0;g_ds_prog_loaded=0;g_ds_prog_read_error=0;read_failure=0;
+  ds_prog_record("E",1,3);assert(!g_ds_prog_read_error && output_opens==1 && attempted_renames==1 && strstr(target,"C=") && strstr(target,"E="));_exit(0);}
  assert(waitpid(p,&status,0)==p && WIFEXITED(status) && WEXITSTATUS(status)==0);
 }
 static void print_target(void){size_t i;printf(" target_hex=");for(i=0;i<target_size;i++)printf("%02x",(unsigned char)target[i]);putchar('\n');}
@@ -81,8 +87,11 @@ int main(void){const char *gold="A=2,10.000\n";int before;
  read_ferror_control();write_ferror_control();
  reset(gold,1);open_failure=1;ds_prog_record("B",1,20);assert(attempted_renames==1 && !strcmp(target,"B=1,20.000\n"));assert(g_ds_prog_count==1);
  printf("read_open_error: published=%d old_A_preserved=%d memory_count=%d",attempted_renames,!!strstr(target,"A="),g_ds_prog_count);print_target();
- reset("A=2,10.000\nC=2,9.000\n",1);read_failure=1;read_fail_after=strlen(gold);ds_prog_record("B",1,20);assert(observed_read_fault && attempted_renames==1 && !strcmp(target,"A=2,10.000\nB=1,20.000\n"));
- printf("read_midstream_ferror: published=%d old_A_preserved=%d old_C_preserved=%d memory_count=%d",attempted_renames,!!strstr(target,"A="),!!strstr(target,"C="),g_ds_prog_count);print_target();
+ reset("A=2,10.000\nC=2,9.000\n",1);read_failure=1;read_fail_after=strlen(gold);ds_prog_record("B",1,20);
+ assert(observed_read_fault && g_ds_prog_read_error && !output_opens && !attempted_renames && !remove_calls && !strcmp(target,"A=2,10.000\nC=2,9.000\n") && g_ds_prog_count==2);
+ read_failure=0;ds_prog_record("B",1,19);ds_prog_record("D",2,8);
+ assert(g_ds_prog_read_error && !output_opens && !attempted_renames && !remove_calls && !strcmp(target,"A=2,10.000\nC=2,9.000\n"));
+ printf("read_midstream_ferror: output_opens=%d published=%d old_A_preserved=%d old_C_preserved=%d memory_count=%d",output_opens,attempted_renames,!!strstr(target,"A="),!!strstr(target,"C="),g_ds_prog_count);print_target();fresh_cache_retry_check();
  reset("",0);ds_prog_record("B",1,20);assert(target_exists&&attempted_renames==1&&strstr(target,"B="));fresh_check("B",1,20);
  printf("absent_control: published=%d created=%d\n",attempted_renames,target_exists);
  reset(gold,1);temp_open_failure=1;ds_prog_record("B",1,20);assert(!attempted_renames&&!remove_calls&&!write_closes&&!strcmp(target,gold));

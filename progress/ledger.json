@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-partial-read-guard",
+      "label": "Prevent school progress overwrite after observed read error",
+      "status": "completed",
+      "dependencies": ["task-ds-progress-failure-model"],
+      "acceptance": "Host cookie fixture preserves A/C and performs no output on partial-read ferror across repeated records; normal, score and write-failure controls, independent review and Windows build pass.",
+      "budget": "At most 45 minutes focused host tests and one build after preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/ds_partial_read_guard_20261231.md"]
+    },
+    {
       "id": "task-results-held-file-prototype",
       "label": "Prototype handle-bound result publication control flow",
       "status": "blocked",

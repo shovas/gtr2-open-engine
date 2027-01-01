@@ -431,6 +431,8 @@ typedef struct DsProgress {
 static DsProgress g_ds_prog[DS_MAX_ENTRIES];
 static int g_ds_prog_count;
 static int g_ds_prog_loaded;
+/* A partially read cache must not replace the source file this process. */
+static int g_ds_prog_read_error;
 
 static void ds_prog_path(char *out, size_t cap) {
     snprintf(out, cap, "%s/drivingschool.ini", plat_port_dir());
@@ -460,6 +462,7 @@ static void ds_prog_load(void) {
         g_ds_prog[g_ds_prog_count].best_time = bt;
         g_ds_prog_count++;
     }
+    if (ferror(f)) g_ds_prog_read_error = 1;
     fclose(f);
 }
 
@@ -467,6 +470,7 @@ static void ds_prog_save(void) {
     char path[512], tmp[520];
     FILE *f;
     int i, write_failed = 0, flush_failed, close_failed;
+    if (g_ds_prog_read_error) return;
     ds_prog_path(path, sizeof(path));
     snprintf(tmp, sizeof(tmp), "%s.tmp", path);
     f = fopen(tmp, "w");

@@ -29,3 +29,5 @@ Failure reporting, avoiding publication after a detected write/flush error, and 
 Independent source and fixture review found no blocking mismatch. The child is a fork with copied synthetic target bytes and cleared statics, not an exec, physical disk read or crash/restart test.
 
 **Subsequent change:** Card99bs prevents the previously observed rename on reported write/flush failures; the output-failure rows above describe the pre-fix baseline. The fixture now asserts the guarded outcomes while retaining the unchanged read-failure and no-retry observations. See [reported write failures](ds_reported_write_failure_20261231.md).
+
+**Further change:** Card99bv suppresses saves after the previously modeled opened-stream `ferror`; the midstream row above is historical. Input-open failure and incomplete-input risks remain. See [partial-read guard](ds_partial_read_guard_20261231.md).
