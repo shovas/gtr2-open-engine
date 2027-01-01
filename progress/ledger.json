@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-standings-ai-slot-rank",
+      "label": "Keep cached standings rank attached to AI slots",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Actual standings and lifecycle fixture reproduces survivor tie inversion, verifies stable slot reuse, direct boot, add, player/spectator, DQ/grid/race, cache and index bounds; independent review, regressions and Windows-target build pass.",
+      "budget": "At most 60 minutes targeted host code/tests and one Windows-target release build after scratch preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/qualifying_dq_standings_20261231.md"],
+      "evidence_destination": "evidence/an2/standings_ai_slot_rank_20270101.md"
+    },
+    {
       "id": "task-ds-discovery-bounds",
       "label": "Guard Driving School discovery paths and titles against truncation",
       "status": "completed",
