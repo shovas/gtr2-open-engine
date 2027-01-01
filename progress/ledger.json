@@ -293,6 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-controller-settings-hook-read-guard",
+      "label": "Prevent settings hook write after controller read failure",
+      "status": "in_progress",
+      "dependencies": [
+        "task-controller-save-hook-read-model"
+      ],
+      "acceptance": "Actual settings-save/controller-hook/writer fixture verifies no hook write after read failure, pending/fallback and retry, explicit missing/empty tradeoff, normal/PC/Vita/fresh/with_keys=0 controls; independent review and Windows-target build pass.",
+      "budget": "At most 60 minutes focused host code/tests and one Windows-target build; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/controller_save_hook_read_model_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/controller_settings_hook_read_guard_20261231.md"
+    },
+    {
       "id": "task-controller-save-hook-read-model",
       "label": "Model controller save hook after read failure",
       "status": "completed",
