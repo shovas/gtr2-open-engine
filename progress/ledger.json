@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-class-standing-identity-census",
+      "label": "Assess class-standing identity and 15-byte collisions",
+      "status": "blocked",
+      "dependencies": ["task-first-class-full-source", "task-veh-guard-corpus-census"],
+      "acceptance": "Read-only corpus census accounts for both inventories and hashed class-prefix collisions; production-body standings control and source-linked ABI/serialization audit identify safe next step or exact missing semantic evidence.",
+      "blocker": "Worker census and synthetic fixture completed, but compiler peak scratch was not measured against 64 MiB and corpus counts were not independently reproduced; original class semantics remain unknown.",
+      "budget": "At most 30 minutes, 64 MiB scratch; read-only corpus and host fixture only; no production edits, build, Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/class_standing_identity_census_20261231.md"]
+    },
+    {
       "id": "task-first-class-full-source",
       "label": "Preserve late first vehicle class for standings",
       "status": "completed",
