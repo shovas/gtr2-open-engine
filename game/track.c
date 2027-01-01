@@ -1571,7 +1571,8 @@ static int track_read_scene_text(const char *gdb_path, char *scn, size_t scn_cap
                buffer and bound the sniff to the bytes the reader returned. */
             while (first < *size && ((*text)[first] == ' ' || (*text)[first] == '\t')) first++;
             ch = first < *size ? (*text)[first] : 0;
-            int looks_text = (ch == 'C' || ch == 'S' || ch == 's' || ch == '/' || ch == '\r' || ch == '\n' || ch == 'M' || ch == 'I'
+            if (ch >= 'a' && ch <= 'z') ch = (unsigned char)(ch - ('a' - 'A'));
+            int looks_text = (ch == 'C' || ch == 'S' || ch == '/' || ch == '\r' || ch == '\n' || ch == 'M' || ch == 'I'
                               || ch == 'L' || ch == 'V');
             if (!looks_text) {
                 /* Binary TRK not supported yet: keep empty stub bootstrap. */

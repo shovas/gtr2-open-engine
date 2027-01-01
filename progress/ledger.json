@@ -295,7 +295,7 @@
     {
       "id": "task-trk-case-insensitive-start",
       "label": "Recognize lowercase text TRK scene starts",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-trk-indented-scene-integration"
       ],

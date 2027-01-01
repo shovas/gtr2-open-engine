@@ -1,4 +1,5 @@
 ## 2027-01-01
+- Fold the TRK text sniff byte using ASCII case rules; host selector/parser fixtures cover lowercase instances, with binary ambiguity and original/runtime behavior unverified. See `../evidence/an2/trk_case_insensitive_start_20270101.md`.
 - Recognize initial space/tab before the existing text TRK whitelist; host selector→real-parser synthetic request passes, with binary ambiguity and real asset loading unverified. See `../evidence/an2/trk_indented_scene_integration_20270101.md`.
 
 ## 2026-12-31

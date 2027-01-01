@@ -9,7 +9,7 @@ Lower-level, technically possible actions/workflows this repository currently su
 
 - **Controller settings hook:** after a reported current-controller read failure, the hook skips its controller write and leaves values pending for the existing fallback. Missing/empty input also skips hook creation; other controller write paths, fallback durability and runtime remain unverified (`evidence/an2/controller_settings_hook_read_guard_20261231.md`).
 
-- **Text TRK scene selection:** a leading space/tab prefix before an existing text-start character is accepted in the integrated host selector/parser fixture. The heuristic can admit binary-looking prefixes; real asset loading and original syntax remain unverified (`evidence/an2/trk_indented_scene_integration_20270101.md`).
+- **Text TRK scene selection:** a leading space/tab prefix and ASCII letter case are handled in integrated host selector/parser fixtures. The heuristic can admit binary-looking prefixes; real asset loading and original syntax remain unverified (`evidence/an2/trk_indented_scene_integration_20270101.md`, `evidence/an2/trk_case_insensitive_start_20270101.md`).
 
 ## Documentation / onboarding
 

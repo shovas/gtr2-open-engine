@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2027-01-01 00:10:18 -0500
+
+- **Lowercase text TRK scene starts can reach the case-insensitive scene parser.** Host integration covers synthetic instances; real asset loading remains unverified, and binary-looking prefixes can still be misclassified (`evidence/an2/trk_case_insensitive_start_20270101.md`).
+
 ## 2027-01-01 00:06:59 -0500
 
 - **Indented text TRK scenes can reach the scene parser.** A host integration fixture verifies a synthetic mesh request; real asset loading remains unverified and the existing text/binary heuristic is not a reliable binary detector (`evidence/an2/trk_indented_scene_integration_20270101.md`).
