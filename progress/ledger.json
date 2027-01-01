@@ -293,6 +293,19 @@
   ],
   "active_tasks": [
     {
+      "id": "task-gal-ambiguous-stat-model",
+      "label": "Model favorite loss on ambiguous setup status failure",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Actual GAL lookup/forget/write host matrix distinguishes present, missing, directory, transient error and explicit deletion, records memory and later fake-sink serialization with independent review, or exact unfaithful seam.",
+      "budget": "At most 45 minutes focused host model/source review; no production changes, Windows build, game, Wine, original runtime, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/fixed_setup_class_identity_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/gal_ambiguous_stat_model_20261231.md"
+    },
+    {
       "id": "task-season-failed-read-generation-retry",
       "label": "Retry failed season rule reads on new mod generations",
       "status": "completed",
