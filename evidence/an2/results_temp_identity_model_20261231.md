@@ -1,0 +1,23 @@
+# Results publication temporary-object identity model
+
+2026-12-31. Card99bt; source revision `343c14f09f373416890986e4ed234fe95572b9c5`; `game/fsutil.c` SHA-256 `79a8b285f40e0b9d0c140bccead35b48b178ef69d846e5f284098ccf857a357d`.
+
+Run `python3 tests/test_results_temp_identity_model.py`. The fixture compiles the **actual** `write_file` body with an in-memory platform seam. It also compiles a **test-only candidate** created from that same body by replacing the path-based replacing rename with a model no-replace path move; it does not execute the production PC no-replace body, is not a production helper and does not implement result retention. The fake tracks a pathname's current object separately from the open handle's bound object. Object A is the exclusive-created temporary, B is an independently substituted object, and D is an existing destination. Controlled substitution is modeled after A's write and close, before the subsequent pathname operation. There are no physical filesystem operations, real races or game assets in the fixture.
+
+| Schedule | Production writer: write / close / move / remove → target | Test-only candidate: write / close / move / remove → target |
+|---|---|---|
+| Normal, no destination | A / A / A / none → A | A / A / A / none → A |
+| Substitute B at temporary name before move; destination absent | A / A / **B** / none → **B** | A / A / **B** / none → **B** |
+| Report short write, substitute B before cleanup; D exists | A / A / none / **B** → D | A / A / none / **B** → D |
+| No swap; destination D collision | A / A / A / none → **A** (D replaced) | A / A / A collision / A → **D** |
+| No swap; report short write; D exists | A / A / none / A → D | A / A / none / A → D |
+
+The controlled fake deliberately permits replacing the temporary pathname; it does not assert that any particular real process can perform that substitution. It shows why exclusive creation establishes identity **at creation**, but a later operation by name does not itself establish that the name still denotes A. A no-replace destination move protects D in the collision model but does not bind its source to A, and the candidate's failure cleanup still acts on whichever object the temporary pathname denotes. Object lifetime after A becomes unnamed is not modeled. The current PC exclusive-open code requests `FILE_SHARE_DELETE` (`platforms/pc/src/platform/plat_pc_fs.c:358–364`); an actual race and OS-dependent sharing behavior were not tested. The only modeled move failure is candidate destination collision; no generic rename-failure case is claimed.
+
+## Candidate direction and limits
+
+A handle-bound publication/cleanup design would need to retain a handle for the exact exclusive-created object through write, publication and failure decisions, with the required access rights and an independently specified result for a destination collision. [Microsoft's SetFileInformationByHandle documentation](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle) identifies `FileRenameInfo` and `FileDispositionInfo` and states that appropriate handle permissions are needed; its example requires `DELETE` access for disposition. [FILE_RENAME_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_rename_info) describes error on an existing target when `ReplaceIfExists` is false and an optional root directory handle for a relative name. [FILE_DISPOSITION_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_disposition_info) describes handle-based deletion disposition. These are API contracts, not evidence that this project requests the needed rights or that a specific Wine/filesystem implementation satisfies the intended behavior.
+
+A held directory can anchor relative lookup, but by itself does not prove the child name still denotes A. The first unsupported edge is a production API and verified behavior that keeps A's identity through publication **and** cleanup; the current `plat_close` followed by path-based `plat_rename`/`plat_remove` does not supply it. A follow-on should first design and independently validate a non-destructive held-file primitive with exact access, sharing, collision and failure ownership semantics before using it for results. Directory ancestry, reparse points, cleanup of old retained result identities, concurrent writers, cross-platform behavior and crash durability remain separate. No result rotation code was changed and no safe publication or original parity is claimed.
+
+Independent source and fixture review verified the modeled writer/candidate distinction and the after-close swap schedule; it did not run a real filesystem race.

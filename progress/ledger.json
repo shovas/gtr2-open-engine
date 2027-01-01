@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-results-temp-identity-model",
+      "label": "Model race result publication temporary identity",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "In-memory production-writer and test-only no-replace candidate schedules record object identities for normal, substitution, failure cleanup and collision; independent review identifies exact ownership prerequisites.",
+      "budget": "At most 30 minutes host-only source and fixture; no production edits, build, Wine, game, original runtime, network, actual file deletion, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/results_temp_identity_model_20261231.md"]
+    },
+    {
       "id": "task-ds-reported-write-failure",
       "label": "Avoid publishing reported incomplete Driving School writes",
       "status": "completed",
