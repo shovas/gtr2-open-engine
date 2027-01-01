@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-discovery-bounds",
+      "label": "Guard Driving School discovery paths and titles against truncation",
+      "status": "in_progress",
+      "dependencies": ["task-ds-initial-scan-generation-retry"],
+      "acceptance": "Actual scanner host seam checks exact-fit and overflow names, paths and titles, prefix decoys, optional-description fallback and subsequent valid entries; related regressions, independent review and Windows-target build pass.",
+      "budget": "At most 60 minutes focused host code/tests and one Windows-target release build after scratch preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/ds_initial_scan_generation_retry_20270101.md"],
+      "evidence_destination": "evidence/an2/ds_discovery_bounds_20270101.md"
+    },
+    {
       "id": "task-ds-initial-scan-generation-retry",
       "label": "Retry failed initial Driving School scans after mod changes",
       "status": "completed",
