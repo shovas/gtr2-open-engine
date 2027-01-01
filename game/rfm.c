@@ -103,10 +103,25 @@ static int checked_term_growth(size_t capacity, size_t *next, size_t *bytes) {
 
 /* Tokens are byte spans: fold ASCII only, independent of process or thread locale. */
 static int checked_ascii_cmp(const char *a, const char *b, size_t length) {
-    size_t i;
-    for (i = 0; i < length; i++) {
+    size_t i = 0;
+    while (length - i >= sizeof(uint64_t)) {
+        uint64_t x, y;
+        size_t k;
+        /* memcpy permits unaligned spans and never accesses past this block. */
+        memcpy(&x, a + i, sizeof(x));
+        memcpy(&y, b + i, sizeof(y));
+        if (x != y) {
+            for (k = 0; k < sizeof(x); k++) {
+                unsigned char c = (unsigned char)a[i + k], d = (unsigned char)b[i + k];
+                if (c >= 0x41 && c <= 0x5a) c = (unsigned char)(c + 0x20);
+                if (d >= 0x41 && d <= 0x5a) d = (unsigned char)(d + 0x20);
+                if (c != d) return c < d ? -1 : 1;
+            }
+        }
+        i += sizeof(x);
+    }
+    for (; i < length; i++) {
         unsigned char x = (unsigned char)a[i], y = (unsigned char)b[i];
-        if (x == y) continue;
         if (x >= 0x41 && x <= 0x5a) x = (unsigned char)(x + 0x20);
         if (y >= 0x41 && y <= 0x5a) y = (unsigned char)(y + 0x20);
         if (x != y) return x < y ? -1 : 1;
