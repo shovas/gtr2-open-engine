@@ -293,6 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-season-same-path-cache-model",
+      "label": "Model season rule cache across same-path content changes",
+      "status": "in_progress",
+      "dependencies": [
+        "task-season-inline-brace-terminator"
+      ],
+      "acceptance": "Actual parser/lookup host matrix and source audit cover same-path epoch/content change, failed read retry, path/name controls, rFm/GDB independence and borrowed pointer/section lifetime, with independent review or precise unfaithful seam.",
+      "budget": "At most 45 minutes focused host fixture/source review; no production changes, Windows build, game, Wine, original runtime, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/season_inline_brace_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/season_same_path_cache_model_20261231.md"
+    },
+    {
       "id": "task-ds-progress-unrecognized-guard",
       "label": "Preserve unrecognized Driving School progress fragments",
       "status": "completed",
