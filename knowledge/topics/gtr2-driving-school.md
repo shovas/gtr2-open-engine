@@ -5,6 +5,10 @@ persisted a PASS through a test-driver ATTEMPT, and has exercised completed FAIL
 paths. Original score parity, earned GOLD, and a complete player-facing journey remain open. Do
 not claim Driving School support as a finished player mode.
 
+## 2026-12-31 progress capacity guard
+
+A production-body host fixture reproduces omitted tail data when a loaded progress file exceeds the cache capacity. The loader now suppresses saves after observing any extra line, including blank or malformed lines; exact-capacity EOF remains eligible. This is synthetic evidence, not live persistence or original parity. An input-open failure remains ambiguous, and below-cap malformed or clipped content remains outside the guard. See `evidence/an2/ds_progress_capacity_guard_20261231.md`.
+
 ## 2026-12-30 school monitor routing and input boundary
 
 **Source/build observed, player return untested:** `game/nav.c` now resolves a GTR2 `MONITORPAGE` request to the installed `MONITOR_SCHOOL` when `ds_current()` is active, before the generic `MONITOR_SINGLE` fallback; RF1 menus with a real `MONITORPAGE` and multiplayer keep their previous paths. `game/main_session.c` now calls `ds_stop()` after `race_unload()` when a lesson is active. `ds_stop()` clears live lesson/status/follower state but does not erase the saved `drivingschool.ini` result or selected row; `ds_prog_record()` runs at terminal classification. The Windows-target release build passed. One rebuilt-port run on NVIDIA Vulkan logged `MONITORPAGE`→`MONITOR_SCHOOL` at session entry and displayed O13 terminal FAIL. Its test input included `log nopad`, which `game/main.c:775,814,816` uses to discard keyboard input while driving, so two actual X11 Escape actions could not test return. No grade was earned in that run. Preserve the distinction between executed fallback, source-backed leave cleanup, and unverified player exit. Evidence: `evidence/an2/ds_monitor_route_cleanup_20261230.md` and its 26-file private bundle.

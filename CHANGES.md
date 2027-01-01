@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 22:52:20 -0500
+
+- **Driving School avoids overwriting progress when extra data is observed beyond its cache capacity.** Saving is suppressed for that loaded cache; the UI can still show an unsaved result, and live behavior remains unverified (`evidence/an2/ds_progress_capacity_guard_20261231.md`).
+
 ## 2026-12-31 22:24:29 -0500
 
 - **Opponent selection retains a final class when the filter exactly fills its supported buffer.** Profile round-trip passed in a host fixture; live UI and PC file replacement remain unverified (`evidence/an2/opponent_filter_exact_fit_20261231.md`).

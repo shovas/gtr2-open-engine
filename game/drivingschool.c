@@ -431,7 +431,7 @@ typedef struct DsProgress {
 static DsProgress g_ds_prog[DS_MAX_ENTRIES];
 static int g_ds_prog_count;
 static int g_ds_prog_loaded;
-/* A partially read cache must not replace the source file this process. */
+/* A partially read or capacity-limited cache must not replace its source file. */
 static int g_ds_prog_read_error;
 
 static void ds_prog_path(char *out, size_t cap) {
@@ -446,10 +446,16 @@ static void ds_prog_load(void) {
     ds_prog_path(path, sizeof(path));
     f = fopen(path, "r");
     if (!f) return;
-    while (fgets(line, sizeof(line), f) && g_ds_prog_count < DS_MAX_ENTRIES) {
-        char *eq = strchr(line, '='), *c2;
+    while (fgets(line, sizeof(line), f)) {
+        char *eq, *c2;
         int grade;
         float bt;
+        /* Any further line may hold an entry that would be lost on save. */
+        if (g_ds_prog_count >= DS_MAX_ENTRIES) {
+            g_ds_prog_read_error = 1;
+            break;
+        }
+        eq = strchr(line, '=');
         if (!eq) continue;
         *eq++ = 0;
         c2 = strchr(eq, ',');
