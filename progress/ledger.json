@@ -295,7 +295,7 @@
     {
       "id": "task-ds-descriptor-filter-bounds",
       "label": "Reject clipped Driving School category filters",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ds-discovery-bounds"],
       "acceptance": "Actual parser/scanner fixture proves baseline prefix mismatch and final-filter exact-fit, overflow, duplicate-key and valid-following controls; independent review, related tests and Windows-target build pass.",
       "budget": "At most 45 minutes focused host code/tests and one Windows-target release build after scratch preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",

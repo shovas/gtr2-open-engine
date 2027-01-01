@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2027-01-01 00:42:36 -0500
+
+- **Driving School skips categories whose filters cannot be represented.** This prevents a clipped filter from matching the wrong lesson; verification uses synthetic host fixtures (`evidence/an2/ds_descriptor_filter_bounds_20270101.md`).
+
 ## 2027-01-01 00:33:00 -0500
 
 - **Driving School discovery avoids using truncated lesson paths and titles.** Overlong required names are skipped and optional descriptions fall back; behavior is verified with synthetic host fixtures (`evidence/an2/ds_discovery_bounds_20270101.md`).

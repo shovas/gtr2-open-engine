@@ -1,4 +1,5 @@
 ## 2027-01-01
+- Guard Driving School category filter truncation; actual parser/scanner host seams demonstrate the prior clipped-prefix match. See `../evidence/an2/ds_descriptor_filter_bounds_20270101.md`.
 - Guard Driving School discovery against truncated paths and titles; synthetic host evidence does not establish stock incidence or live parity. See `../evidence/an2/ds_discovery_bounds_20270101.md`.
 - Retry only early failed Driving School root/open scans after a later mod generation; host fixtures cover the boundary, not live VFS. See `../evidence/an2/ds_initial_scan_generation_retry_20270101.md`.
 - The no-rFm opponent fallback now excludes exact NO_AI in both tiers with accepted-count precedence; original no-rFm and NotAI semantics remain open. See `../evidence/an2/no_rfm_fallback_no_ai_20270101.md`.
