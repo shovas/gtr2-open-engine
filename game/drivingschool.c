@@ -466,15 +466,21 @@ static void ds_prog_load(void) {
 static void ds_prog_save(void) {
     char path[512], tmp[520];
     FILE *f;
-    int i;
+    int i, write_failed = 0, flush_failed, close_failed;
     ds_prog_path(path, sizeof(path));
     snprintf(tmp, sizeof(tmp), "%s.tmp", path);
     f = fopen(tmp, "w");
     if (!f) return;
-    for (i = 0; i < g_ds_prog_count; i++)
-        fprintf(f, "%s=%d,%.3f\n", g_ds_prog[i].title, g_ds_prog[i].grade, g_ds_prog[i].best_time);
-    fflush(f);
-    if (fclose(f) != 0) {
+    for (i = 0; i < g_ds_prog_count; i++) {
+        if (fprintf(f, "%s=%d,%.3f\n", g_ds_prog[i].title, g_ds_prog[i].grade, g_ds_prog[i].best_time) < 0 || ferror(f))
+            write_failed = 1;
+    }
+    flush_failed = fflush(f) != 0;
+    close_failed = fclose(f) != 0;
+    /* The fixed temporary pathname is not proven ours. Do not remove it
+       after a reported write/flush failure, even if close also fails. */
+    if (write_failed || flush_failed) return;
+    if (close_failed) {
         plat_remove(tmp);
         return;
     }

@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-reported-write-failure",
+      "label": "Avoid publishing reported incomplete Driving School writes",
+      "status": "completed",
+      "dependencies": ["task-ds-progress-failure-model"],
+      "acceptance": "Actual host fixture covers write/flush plus close failures, one close and no new rename/remove, close-only/rename and success controls; historical regression updated, independent review and Windows build pass.",
+      "budget": "At most 45 minutes focused host tests and one build after resource preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/ds_reported_write_failure_20261231.md"]
+    },
+    {
       "id": "task-ds-progress-output-failure",
       "label": "Prevent reported incomplete Driving School progress writes",
       "status": "blocked",

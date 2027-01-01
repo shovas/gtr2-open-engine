@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 20:58:05 -0500
+
+- **Driving School progress no longer publishes a snapshot after a reported write or flush error.** Incomplete reads, fixed temporary-file ownership and retry remain unresolved (`evidence/an2/ds_reported_write_failure_20261231.md`).
+
 ## 2026-12-31 20:44:49 -0500
 
 - **Vehicle physics loading rejects ambiguous clipped HDV references.** Some valid cars with unrelated long VEH lines may now fail to load; the existing message can report an ambiguous input as HDV not found (`evidence/an2/hdv_reference_bounds_20261231.md`).

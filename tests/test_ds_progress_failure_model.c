@@ -4,6 +4,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -16,6 +17,8 @@ static char target[CAP], temporary[CAP];
 static size_t target_size, temp_size, read_pos, read_fail_after;
 static int target_exists, temp_exists, open_failure, read_failure;
 static int write_mode, close_failure, rename_failure, attempted_renames, observed_read_fault, observed_write_fault;
+static int remove_calls, write_closes, write_reports_failure, last_flush, temp_open_failure;
+static FILE *write_stream;
 static char write_buffer[CAP];
 static const char *plat_port_dir(void){return "synthetic";}
 static void str_copy(char *dst,size_t cap,const char *s){if(cap)snprintf(dst,cap,"%s",s);}
@@ -35,21 +38,31 @@ static FILE *fake_fopen(const char *path,const char *mode){FILE *f;cookie_io_fun
   if(open_failure || !target_exists){errno=open_failure?EACCES:ENOENT;return NULL;}
   read_pos=0;io.read=fake_read;io.close=close_read;f=fopencookie(NULL,"r",io);assert(f);assert(!setvbuf(f,NULL,_IONBF,0));return f;
  }
- assert(mode[0]=='w'&&!strcmp(path,"synthetic/drivingschool.ini.tmp"));temp_size=0;temporary[0]=0;temp_exists=1;io.write=fake_write;io.close=close_write;f=fopencookie(NULL,"w",io);assert(f);
+ assert(mode[0]=='w'&&!strcmp(path,"synthetic/drivingschool.ini.tmp"));if(temp_open_failure){errno=EACCES;return NULL;}temp_size=0;temporary[0]=0;temp_exists=1;io.write=fake_write;io.close=close_write;f=fopencookie(NULL,"w",io);assert(f);write_stream=f;
  /* Mode 1 exposes fprintf errors immediately; mode 2 buffers until fflush. */
  if(write_mode==1)assert(!setvbuf(f,NULL,_IONBF,0));else assert(!setvbuf(f,write_buffer,_IOFBF,sizeof(write_buffer)));
  return f;
 }
-static int plat_remove(const char *path){assert(!strcmp(path,"synthetic/drivingschool.ini.tmp"));temp_exists=0;return 0;}
+static int plat_remove(const char *path){assert(!strcmp(path,"synthetic/drivingschool.ini.tmp"));remove_calls++;temp_exists=0;return 0;}
 static int plat_rename(const char *from,const char *to){assert(!strcmp(from,"synthetic/drivingschool.ini.tmp")&&!strcmp(to,"synthetic/drivingschool.ini"));attempted_renames++;
  if(rename_failure)return -1;assert(temp_exists);memcpy(target,temporary,temp_size+1);target_size=temp_size;target_exists=1;temp_exists=0;return 0;}
+static int fake_fprintf(FILE *f,const char *fmt,...){int result;va_list args;va_start(args,fmt);result=vfprintf(f,fmt,args);va_end(args);if(result<0 || ferror(f))write_reports_failure=1;return result;}
+static int fake_fflush(FILE *f){int result=fflush(f);if(f==write_stream)last_flush=result;return result;}
+static int fake_fclose(FILE *f){if(f==write_stream){write_closes++;write_stream=NULL;}return fclose(f);}
 #define fopen fake_fopen
+#define fprintf fake_fprintf
+#define fflush fake_fflush
+#define fclose fake_fclose
 #include "bodies.inc"
 #undef fopen
+#undef fprintf
+#undef fflush
+#undef fclose
 static void reset(const char *bytes,int exists){
  memset(g_ds_prog,0,sizeof(g_ds_prog));g_ds_prog_count=0;g_ds_prog_loaded=0;
  target_exists=exists;target_size=strlen(bytes);memcpy(target,bytes,target_size+1);temp_size=0;temp_exists=0;
  open_failure=read_failure=write_mode=close_failure=rename_failure=attempted_renames=observed_read_fault=observed_write_fault=0;read_fail_after=0;
+ remove_calls=write_closes=write_reports_failure=temp_open_failure=0;last_flush=99;write_stream=NULL;
 }
 static void fresh_check(const char *title,int grade,float time){pid_t p=fork();int status;assert(p>=0);
  if(!p){int i,found=0;memset(g_ds_prog,0,sizeof(g_ds_prog));g_ds_prog_count=0;g_ds_prog_loaded=0;ds_prog_load();
@@ -72,16 +85,20 @@ int main(void){const char *gold="A=2,10.000\n";int before;
  printf("read_midstream_ferror: published=%d old_A_preserved=%d old_C_preserved=%d memory_count=%d",attempted_renames,!!strstr(target,"A="),!!strstr(target,"C="),g_ds_prog_count);print_target();
  reset("",0);ds_prog_record("B",1,20);assert(target_exists&&attempted_renames==1&&strstr(target,"B="));fresh_check("B",1,20);
  printf("absent_control: published=%d created=%d\n",attempted_renames,target_exists);
- for(int mode=1;mode<=4;mode++){
-  reset(gold,1);if(mode<=2)write_mode=mode;else if(mode==3)close_failure=1;else rename_failure=1;
-  ds_prog_record("B",1,20);if(mode<=2)assert(observed_write_fault);
-  if(mode<=2)assert(attempted_renames==1 && target_size==0);
-  else if(mode==3)assert(attempted_renames==0 && !strcmp(target,gold));
-  else assert(attempted_renames==1 && !strcmp(target,gold));
-  before=attempted_renames;printf("write_mode_%d: published_attempts=%d old_bytes_preserved=%d memory_count=%d",mode,before,!strcmp(target,gold),g_ds_prog_count);print_target();
-  write_mode=close_failure=rename_failure=0;ds_prog_record("B",1,20);assert(attempted_renames==before);
-  printf("write_mode_%d_equal_retry: new_attempts=%d\n",mode,attempted_renames-before);
-  ds_prog_record("B",1,19);assert(attempted_renames==before+1 && strstr(target,"B=1,19.000"));fresh_check("B",1,19);
+ reset(gold,1);temp_open_failure=1;ds_prog_record("B",1,20);assert(!attempted_renames&&!remove_calls&&!write_closes&&!strcmp(target,gold));
+ for(int mode=1;mode<=6;mode++){
+  reset(gold,1);if(mode==1||mode==5)write_mode=1;else if(mode==2||mode==6)write_mode=2;
+  if(mode==3||mode==5||mode==6)close_failure=1;else if(mode==4)rename_failure=1;
+  ds_prog_record("B",1,20);
+  assert(write_closes==1 && !strcmp(target,gold) && g_ds_prog_count==2);
+  if(mode==1||mode==5){assert(observed_write_fault && write_reports_failure && last_flush==0);}
+  if(mode==2||mode==6){assert(observed_write_fault && last_flush==EOF);}
+  if(mode==3){assert(attempted_renames==0 && remove_calls==1 && !temp_exists);}
+  else if(mode==4){assert(attempted_renames==1 && remove_calls==1 && !temp_exists);}
+  else {assert(attempted_renames==0 && remove_calls==0 && temp_exists);}
+  before=attempted_renames;printf("write_mode_%d: rename=%d remove=%d closes=%d old_preserved=%d\n",mode,before,remove_calls,write_closes,!strcmp(target,gold));
+  write_mode=close_failure=rename_failure=0;ds_prog_record("B",1,20);assert(attempted_renames==before && write_closes==1);
+  ds_prog_record("B",1,19);assert(attempted_renames==before+1 && write_closes==2 && strstr(target,"B=1,19.000"));fresh_check("B",1,19);
  }
  reset(gold,1);ds_prog_record("A",1,12);assert(g_ds_prog[0].grade==2 && g_ds_prog[0].best_time==10 && attempted_renames==0);
  ds_prog_record("A",1,9);assert(g_ds_prog[0].grade==2 && g_ds_prog[0].best_time==9 && attempted_renames==1);fresh_check("A",2,9);
