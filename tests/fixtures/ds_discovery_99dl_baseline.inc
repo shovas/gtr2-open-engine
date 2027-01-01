@@ -118,4 +118,3 @@ int ds_scan(const char *game_root) {
     ds_log("ds: scanned %d categories, %d lessons under %s", g_cat_count, g_entry_count, ds_root);
     return g_entry_count;
 }
-
