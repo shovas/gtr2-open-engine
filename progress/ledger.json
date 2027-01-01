@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-results-entry-artifact-provenance",
+      "label": "Verify retained original entry-style results artifact",
+      "status": "completed",
+      "dependencies": ["task-gtr2-results-header-nul"],
+      "acceptance": "Verify manifest/hash and header-only byte facts, trace original snapshot provenance and port session/overwrite paths, and record a safe next step or exact missing evidence.",
+      "budget": "At most 30 minutes read-only retained artifacts/source; no production edits/build/game/Wine/original runtime/network/full suite/package/tag/push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/results_entry_artifact_provenance_20261231.md"]
+    },
+    {
       "id": "task-checked-matcher-loose-corpus-cost",
       "label": "Measure checked matcher on loose vehicle corpus",
       "status": "completed",

@@ -59,7 +59,7 @@ RaceTime=0:11:48.868
   Steering Help, Throttle Control, Brake Help, Antilock Brakes (levels written one lower), Spin
   Recovery, Invulnerability, Autopit, Opposite Lock, Stability Control (as-is). One sample only
   (it reproduces `0,1,0,1,0,1,1,1,1` for the test profile).
-- `RaceMode`: observed **3 = race** and **5 = Practice1** (dedicated sample). Qualifying / warm-up /
+- `RaceMode`: observed **3 = race** and **5 = Practice1** (dedicated sample). A later manifest-pinned pre-run header-only snapshot contains **6**, but its writer and session kind are unknown; see [provenance](../../evidence/an2/results_entry_artifact_provenance_20261231.md). Qualifying / warm-up /
   test day were not captured (four attempts failed on the weekend state machine); the port writes 5
   for non-race kinds as a documented assumption.
 - `Scene`/`AIDB`: the track's `.TRK`/`.AIW` paths in GTR2 form (uppercase, backslashes, from the GDB).
