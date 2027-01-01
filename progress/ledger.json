@@ -293,6 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-controller-save-hook-read-model",
+      "label": "Model controller save hook after read failure",
+      "status": "in_progress",
+      "dependencies": [
+        "task-controller-preset-failure-flow"
+      ],
+      "acceptance": "Actual settings-save/controller-hook/writer host matrix isolates failed-read, normal merge, write failure, pending/player gates and retry, or precise unfaithful registry/ownership seam; independent review, no real storage claim.",
+      "budget": "At most 45 minutes focused host model/source review; no production edit, Windows build, game, Wine, original runtime, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/controller_preset_failure_flow_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/controller_save_hook_read_model_20261231.md"
+    },
+    {
       "id": "task-controller-preset-failure-flow",
       "label": "Model controller preset failure and Basic Controls fallback",
       "status": "completed",
