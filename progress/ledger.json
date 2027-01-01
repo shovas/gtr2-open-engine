@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-physrp-observed-parser-link",
+      "label": "Repair re-simulation observed-parser duplicate symbols",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Rename both observed parser symbols in re-simulation, pass focused parser checks and Windows-target link, with independent review.",
+      "budget": "At most 30 minutes focused code/tests and one incremental Windows build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/physics_observed_parser_link_20261231.md"
+      ]
+    },
+    {
       "id": "task-pool-reload-invalidate",
       "label": "Invalidate opponent pool before catalogue reload",
       "status": "in_progress",
