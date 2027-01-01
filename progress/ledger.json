@@ -295,7 +295,7 @@
     {
       "id": "task-gal-ambiguous-stat-model",
       "label": "Model favorite loss on ambiguous setup status failure",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Actual GAL lookup/forget/write host matrix distinguishes present, missing, directory, transient error and explicit deletion, records memory and later fake-sink serialization with independent review, or exact unfaithful seam.",
       "budget": "At most 45 minutes focused host model/source review; no production changes, Windows build, game, Wine, original runtime, network, full suite, package, tag or push.",
