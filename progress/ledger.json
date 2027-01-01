@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-checked-pool-readers-model",
+      "label": "Model opponent pool reader failure boundaries",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Actual list/count/ai_nth/Add-AI caller bodies with controlled success/empty/error seam and source table show observed behavior or exact unmodelable edge; independent review, no production integration claim.",
+      "budget": "At most 45 minutes focused host fixture/source review, measured elapsed/RSS and compiler scratch preflight; no production edits/build/game/Wine/original runtime/network/full suite/package/tag/push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/checked_pool_readers_model_20261231.md"]
+    },
+    {
       "id": "task-wine-isolation-containment-design",
       "label": "Design bounded no-game Wine isolation containment",
       "status": "completed",
@@ -361,7 +370,7 @@
       "status": "blocked",
       "dependencies": ["task-rfm-checked-uncapped-api", "task-notai-pool-discriminator", "task-rfm-checked-ascii-fold", "task-rfm-checked-fold-cost", "task-checked-matcher-loose-corpus-cost"],
       "acceptance": "Test-only staged pool model covers first/middle/last errors, stale/partial/fallback/cache/retry and caller side-effect boundaries, plus source-linked caller/locale contract or precise stop.",
-      "blocker": "Staged pool model is synthetic and fixed-size; list/count/bypass paths, real side effects and rollback/UI/fee ownership are unmodeled, so checked matcher integration remains unsafe.",
+      "blocker": "Staged pool model is synthetic and fixed-size; Card99cm isolates readers under fake seams, but real cache/field ownership, bypasses, full helper graph, rollback/UI/fee side effects remain unmodeled, so checked matcher integration remains unsafe.",
       "budget": "At most 45 minutes focused host fixture/source review, measured elapsed/RSS and compiler scratch preflight; no production edits/build/Wine/game/original runtime/network/full suite/package/tag/push.",
       "evidence": ["docs/MISSION.md", "evidence/an2/checked_pool_transition_model_20261231.md"]
     },
