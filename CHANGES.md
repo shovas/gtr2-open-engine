@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 22:56:07 -0500
+
+- **Custom Driving School lesson titles containing `=` retain their progress in host round-trip tests.** Live persistence and ambiguous hand-edited files remain unverified (`evidence/an2/ds_progress_equals_title_20261231.md`).
+
 ## 2026-12-31 22:52:20 -0500
 
 - **Driving School avoids overwriting progress when extra data is observed beyond its cache capacity.** Saving is suppressed for that loaded cache; the UI can still show an unsaved result, and live behavior remains unverified (`evidence/an2/ds_progress_capacity_guard_20261231.md`).

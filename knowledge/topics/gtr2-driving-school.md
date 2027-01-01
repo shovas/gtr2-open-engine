@@ -5,6 +5,10 @@ persisted a PASS through a test-driver ATTEMPT, and has exercised completed FAIL
 paths. Original score parity, earned GOLD, and a complete player-facing journey remain open. Do
 not claim Driving School support as a finished player mode.
 
+## 2026-12-31 custom progress-title delimiter
+
+The progress writer appends numeric grade/time after the final `=`; the loader now uses that delimiter so engine-written custom lesson titles containing `=` round-trip in a synthetic writer/fresh-cache fixture. Some malformed hand-edited rows change interpretation; no stock or live failure was established. See `evidence/an2/ds_progress_equals_title_20261231.md`.
+
 ## 2026-12-31 progress capacity guard
 
 A production-body host fixture reproduces omitted tail data when a loaded progress file exceeds the cache capacity. The loader now suppresses saves after observing any extra line, including blank or malformed lines; exact-capacity EOF remains eligible. This is synthetic evidence, not live persistence or original parity. An input-open failure remains ambiguous, and below-cap malformed or clipped content remains outside the guard. See `evidence/an2/ds_progress_capacity_guard_20261231.md`.

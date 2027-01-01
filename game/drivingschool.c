@@ -455,7 +455,8 @@ static void ds_prog_load(void) {
             g_ds_prog_read_error = 1;
             break;
         }
-        eq = strchr(line, '=');
+        /* The writer puts numeric grade/time after the last '='; titles may contain it. */
+        eq = strrchr(line, '=');
         if (!eq) continue;
         *eq++ = 0;
         c2 = strchr(eq, ',');

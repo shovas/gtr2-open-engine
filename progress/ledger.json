@@ -295,7 +295,7 @@
     {
       "id": "task-ds-progress-equals-title",
       "label": "Round-trip custom Driving School titles containing equals signs",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-ds-progress-capacity-guard"
       ],
