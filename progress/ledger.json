@@ -293,6 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-progress-equals-title",
+      "label": "Round-trip custom Driving School titles containing equals signs",
+      "status": "in_progress",
+      "dependencies": [
+        "task-ds-progress-capacity-guard"
+      ],
+      "acceptance": "Actual writer and fresh-cache loader round-trip ordinary, one/multiple equals and comma-containing titles, boundary and non-downgrade controls; historical baseline fails; capacity/failure regressions, independent review and Windows-target build pass.",
+      "budget": "At most 45 minutes focused host implementation/tests and one Windows-target build; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/ds_progress_capacity_guard_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/ds_progress_equals_title_20261231.md"
+    },
+    {
       "id": "task-ds-progress-capacity-guard",
       "label": "Preserve Driving School progress when input exceeds cache capacity",
       "status": "completed",
