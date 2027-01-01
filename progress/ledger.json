@@ -293,6 +293,19 @@
   ],
   "active_tasks": [
     {
+      "id": "task-controller-preset-failure-flow",
+      "label": "Model controller preset failure and Basic Controls fallback",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Test-only well-defined empty-span and actual-body host matrix separate settings-hook, merge, failure and Basic Controls fallback effects, or exact first unfaithful seam; independent review, no production policy claim.",
+      "budget": "At most 45 minutes focused host/source model; no production edit, Windows build, game, Wine, original runtime, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/controller_preset_read_failure_model_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/controller_preset_failure_flow_20261231.md"
+    },
+    {
       "id": "task-controller-preset-read-failure-model",
       "label": "Model controller preset merge after current-file read failure",
       "status": "blocked",
