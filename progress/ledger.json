@@ -293,6 +293,22 @@
   ],
   "active_tasks": [
     {
+      "id": "task-filter-streaming-prototype",
+      "label": "Evaluate allocation-free longer opponent filter matching",
+      "status": "in_progress",
+      "dependencies": [
+        "task-checked-matcher-loose-corpus-cost"
+      ],
+      "acceptance": "Test-only candidate matches legacy <=48 grammar over >=12000 fixed-seed cases, covers long terms/property cap and actual pool seams, and records independently reviewed bounded paired benchmarks or exact stop; no production routing.",
+      "budget": "At most 60 minutes host development/review; benchmark <=30s/64MiB address space and guarded corpus <=8MiB/root, <=256KiB/file; no game, Wine, original runtime, network, production edits, Windows build, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/checked_matcher_loose_corpus_cost_20261231.md",
+        "evidence/an2/notai_pool_discriminator_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/filter_streaming_prototype_20261231.md"
+    },
+    {
       "id": "task-season-same-path-cache-model",
       "label": "Model season rule cache across same-path content changes",
       "status": "completed",
