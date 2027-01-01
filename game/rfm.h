@@ -156,3 +156,17 @@ int rfm_find(const RfmList *list, const char *file);
 const char *rfm_scan_notes(void);
 /* Same grammar as the game: OR:/AND:/NOT: keywords or |&! prefixes, '*' wildcard, case-insensitive. */
 int rfm_filter_match(const char *filter, const char *properties);
+
+typedef enum RfmMatchStatus {
+    RFM_MATCH_OK = 0,
+    RFM_MATCH_NO_MEMORY,
+    RFM_MATCH_SIZE_OVERFLOW,
+    RFM_MATCH_INVALID_ARGUMENT
+} RfmMatchStatus;
+
+/* Opt-in uncapped matcher. NULL inputs mean empty strings. Only on OK is *matched
+   set to 0 or 1; other statuses leave it unchanged. Inputs must remain valid and
+   LC_CTYPE must use the C locale and remain unchanged throughout the call;
+   other locales have not been verified. No input is retained.
+   Existing rfm_filter_match retains its independent 48-term limits. */
+RfmMatchStatus rfm_filter_match_checked(const char *filter, const char *properties, int *matched);

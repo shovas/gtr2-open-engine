@@ -9,6 +9,7 @@
 #include "plat.h"
 
 #include <ctype.h>
+#include <stdint.h>
 #include <strings.h>
 
 #define FILTER_TERMS 48
@@ -80,6 +81,129 @@ int rfm_filter_match(const char *filter, const char *properties) {
         if (modes[i] == '!' && has_term(props, prop_count, terms[i])) return 0;
     }
     return matched;
+}
+
+/* Private allocator seam: the public checked API always uses malloc/free. */
+typedef struct RfmMatchAllocator {
+    void *(*alloc)(size_t);
+    void (*release)(void *);
+} RfmMatchAllocator;
+
+static int checked_term_bytes(size_t count, size_t *bytes) {
+    if (count > SIZE_MAX / sizeof(FilterTerm)) return 0;
+    *bytes = count * sizeof(FilterTerm);
+    return 1;
+}
+
+static int checked_term_growth(size_t capacity, size_t *next, size_t *bytes) {
+    if (capacity > SIZE_MAX / 2) return 0;
+    *next = capacity * 2;
+    return checked_term_bytes(*next, bytes);
+}
+
+static int checked_term_cmp(FilterTerm a, FilterTerm b) {
+    if (a.len != b.len) return a.len < b.len ? -1 : 1;
+    return strncasecmp(a.text, b.text, a.len);
+}
+
+static int checked_has_term(const FilterTerm *terms, size_t count, FilterTerm term, int sorted) {
+    size_t lo = 0, hi = count, i;
+    if (term.len == 1 && term.text[0] == '*') return count != 0;
+    if (!sorted) {
+        for (i = 0; i < count; i++) if (!checked_term_cmp(terms[i], term)) return 1;
+        return 0;
+    }
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        if (checked_term_cmp(terms[mid], term) < 0) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo < count && !checked_term_cmp(terms[lo], term);
+}
+
+static RfmMatchStatus rfm_match_checked_impl(const char *filter, const char *properties, int *matched,
+                                             const RfmMatchAllocator *allocator) {
+    FilterTerm local[FILTER_TERMS], *terms = local, *tmp = 0;
+    size_t count = 0, capacity = FILTER_TERMS;
+    const char *p = properties ? properties : "";
+    RfmMatchStatus status = RFM_MATCH_OK;
+    int sorted = 0, or_match = 0, and_seen = 0, and_failed = 0, veto = 0;
+    char mode = '|';
+    if (!matched) return RFM_MATCH_INVALID_ARGUMENT;
+    while (*p) {
+        FilterTerm term;
+        p += strspn(p, " ,\t");
+        if (!*p) break;
+        term.text = p;
+        term.len = strcspn(p, " ,\t");
+        p += term.len;
+        if (count == capacity) {
+            size_t next, bytes;
+            FilterTerm *grown;
+            if (!checked_term_growth(capacity, &next, &bytes)) { status = RFM_MATCH_SIZE_OVERFLOW; goto done; }
+            grown = allocator->alloc(bytes);
+            if (!grown) { status = RFM_MATCH_NO_MEMORY; goto done; }
+            memcpy(grown, terms, count * sizeof(*terms));
+            if (terms != local) allocator->release(terms);
+            terms = grown;
+            capacity = next;
+        }
+        terms[count++] = term;
+    }
+    if (count > FILTER_TERMS) {
+        size_t bytes, width;
+        if (!checked_term_bytes(count, &bytes)) { status = RFM_MATCH_SIZE_OVERFLOW; goto done; }
+        tmp = allocator->alloc(bytes);
+        if (!tmp) { status = RFM_MATCH_NO_MEMORY; goto done; }
+        for (width = 1; width < count;) {
+            size_t lo;
+            for (lo = 0; lo < count;) {
+                size_t mid = lo + (width < count - lo ? width : count - lo);
+                size_t hi = mid + (width < count - mid ? width : count - mid);
+                size_t i = lo, j = mid, k = lo;
+                while (i < mid && j < hi) tmp[k++] = checked_term_cmp(terms[i], terms[j]) <= 0 ? terms[i++] : terms[j++];
+                while (i < mid) tmp[k++] = terms[i++];
+                while (j < hi) tmp[k++] = terms[j++];
+                lo = hi;
+            }
+            memcpy(terms, tmp, bytes);
+            if (width > count / 2) break;
+            width *= 2;
+        }
+        sorted = 1;
+    }
+    p = filter ? filter : "";
+    while (*p) {
+        FilterTerm term;
+        int found;
+        while (*p && strchr(" ,\t|&!", *p)) {
+            if (*p == '|' || *p == '&' || *p == '!') mode = *p;
+            p++;
+        }
+        if (!*p) break;
+        term.text = p;
+        term.len = strcspn(p, " ,\t|&!");
+        p += term.len;
+        if (term.len == 3 && !strncasecmp(term.text, "OR:", 3)) mode = '|';
+        else if (term.len == 4 && !strncasecmp(term.text, "AND:", 4)) mode = '&';
+        else if (term.len == 4 && !strncasecmp(term.text, "NOT:", 4)) mode = '!';
+        else {
+            found = checked_has_term(terms, count, term, sorted);
+            if (mode == '|' && found) or_match = 1;
+            if (mode == '&') { and_seen = 1; if (!found) and_failed = 1; }
+            if (mode == '!' && found) veto = 1;
+        }
+    }
+    *matched = !veto && (or_match || (and_seen && !and_failed));
+done:
+    if (terms != local) allocator->release(terms);
+    if (tmp) allocator->release(tmp);
+    return status;
+}
+
+RfmMatchStatus rfm_filter_match_checked(const char *filter, const char *properties, int *matched) {
+    static const RfmMatchAllocator allocator = {malloc, free};
+    return rfm_match_checked_impl(filter, properties, matched, &allocator);
 }
 
 static char *read_all(const char *path) {

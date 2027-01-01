@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-rfm-checked-uncapped-api",
+      "label": "Add checked opt-in uncapped filter matcher",
+      "status": "completed",
+      "dependencies": ["task-rfm-uncapped-matcher-prototype", "task-notai-pool-discriminator"],
+      "acceptance": "Unused checked API preserves legacy callers, returns explicit errors and writes match only on success; under-cap differential, late-term and all allocation/overflow fault tests, bounded benchmark, review and Windows build pass.",
+      "budget": "At most 60 minutes focused host tests and one build; benchmark execution <=30s/64MiB RSS, compiler scratch separately preflighted/reported; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/rfm_checked_uncapped_api_20261231.md"]
+    },
+    {
       "id": "task-notai-pool-discriminator",
       "label": "Discriminate stock NotAI opponent-pool behavior",
       "status": "completed",
