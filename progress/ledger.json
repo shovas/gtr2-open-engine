@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-results-held-file-prototype",
+      "label": "Prototype handle-bound result publication control flow",
+      "status": "blocked",
+      "dependencies": ["task-results-temp-identity-model"],
+      "acceptance": "Non-production host-fake prototype checks exact handle identity, collision, failures, ownership and no pathname operations; Windows x64 cross-link succeeds without execution or first exact unsupported boundary is recorded.",
+      "blocker": "Functional host fake and corrected cross-link passed, but peak scratch use was not measured, so the 64 MiB budget is unverified; unchanged rerun is not warranted.",
+      "budget": "At most 45 minutes and 64 MiB scratch; focused host fake and at most two Windows cross-links (one corrective after review); no real deletion, production edits, Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/results_held_file_prototype_20261231.md"]
+    },
+    {
       "id": "task-results-temp-identity-model",
       "label": "Model race result publication temporary identity",
       "status": "completed",
