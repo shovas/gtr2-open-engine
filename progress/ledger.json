@@ -293,6 +293,22 @@
   ],
   "active_tasks": [
     {
+      "id": "task-guardian-death-negative-control",
+      "label": "Test recovery marker after guardian death with one known detached helper",
+      "status": "planned",
+      "dependencies": [
+        "task-wine-isolation-containment-design"
+      ],
+      "acceptance": "Independently reviewed no-Wine synthetic control proves marker/stage retained after verified guardian death, rejects missing/stale/mismatched acknowledgments and identity-safely accounts for one known detached self-expiring dummy, with bounded ordered raw evidence; otherwise preserve recovery state and record exact stop.",
+      "budget": "At most 60 minutes offline preparation/review, one synthetic execution <=30s and <=1 MiB; no Wine, game, mount, network, original install, broad process signaling, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/wine_isolation_containment_design_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/guardian_death_negative_control_20261231.md",
+      "note": "A pass does not establish real Wine helper discovery, outer-controller survival, aggregate quota, or authorize Card94."
+    },
+    {
       "id": "task-physrp-observed-parser-link",
       "label": "Repair re-simulation observed-parser duplicate symbols",
       "status": "completed",
