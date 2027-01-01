@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-trk-leading-space-classifier",
+      "label": "Recognize indented text TRK scenes",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Actual loader with pinned baseline distinguishes leading-space/tab text from scoped stub controls with unchanged bytes and SCN precedence; actual parser seam where faithful, scene regression, independent review and Windows-target build pass.",
+      "budget": "At most 60 minutes focused host implementation/tests and one Windows-target build; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md"
+      ],
+      "evidence_destination": "evidence/an2/trk_leading_space_classifier_20261231.md"
+    },
+    {
       "id": "task-controller-settings-hook-read-guard",
       "label": "Prevent settings hook write after controller read failure",
       "status": "completed",
