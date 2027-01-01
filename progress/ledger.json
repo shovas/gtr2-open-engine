@@ -323,9 +323,9 @@
       "id": "task-checked-pool-transition-model",
       "label": "Model checked opponent pool error propagation",
       "status": "blocked",
-      "dependencies": ["task-rfm-checked-uncapped-api", "task-notai-pool-discriminator"],
+      "dependencies": ["task-rfm-checked-uncapped-api", "task-notai-pool-discriminator", "task-rfm-checked-ascii-fold", "task-rfm-checked-fold-cost", "task-checked-matcher-loose-corpus-cost"],
       "acceptance": "Test-only staged pool model covers first/middle/last errors, stale/partial/fallback/cache/retry and caller side-effect boundaries, plus source-linked caller/locale contract or precise stop.",
-      "blocker": "Cards99cf/99cg removed locale dependency and mitigated synthetic stress cost; Card99ch measured a loose-corpus proxy. Caller rollback, partial pool, championship fee and UI error contracts remain unmodeled.",
+      "blocker": "Staged pool model is synthetic and fixed-size; list/count/bypass paths, real side effects and rollback/UI/fee ownership are unmodeled, so checked matcher integration remains unsafe.",
       "budget": "At most 45 minutes focused host fixture/source review, measured elapsed/RSS and compiler scratch preflight; no production edits/build/Wine/game/original runtime/network/full suite/package/tag/push.",
       "evidence": ["docs/MISSION.md", "evidence/an2/checked_pool_transition_model_20261231.md"]
     },
