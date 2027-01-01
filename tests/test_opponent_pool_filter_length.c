@@ -61,5 +61,30 @@ int main(void) {
     expect(rfm_filter_match(limit,"LATE NO_AI"), "existing matcher ignores 49th filter term");
     strcpy(props,"LATE"); for (int i=0; i<47; i++) strcat(props," X"); strcat(props," NO_AI");
     expect(rfm_filter_match("* !NO_AI",props), "existing matcher ignores 49th property term");
+    /* Pool-specific full property scan, with the rFm present to avoid its intentional fallback. */
+    items[0].classes="LATE"; items[1].classes=props;
+    items[2].classes="X|NO_AI"; items[3].classes="NO_AI_EXTRA";
+    strcpy(limit,"*"); for (int i=0; i<46; i++) strcat(limit,"|X");
+    pool_make(limit,0);
+    expect(g_pool_count==3 && g_pool[0]==0 && g_pool[1]==2 && g_pool[2]==3,
+           "49th NO_AI property excluded with 47 prior filter terms, decoys retained");
+    strcat(limit,"|X"); pool_make(limit,0);
+    expect(g_pool_count==3 && g_pool[0]==0 && g_pool[1]==2 && g_pool[2]==3,
+           "49th NO_AI property excluded with 48 prior filter terms");
+    strcpy(props,"LATE"); for (int i=0; i<46; i++) strcat(props," X"); strcat(props,",nO_aI");
+    g_career_gen++; pool_make(limit,0);
+    expect(g_pool_count==3 && g_pool[1]==2,"48th mixed-case NO_AI property excluded after cache rebuild");
+    items[1].classes="LATE\tno_ai"; g_career_gen++; pool_make(limit,0);
+    expect(g_pool_count==3 && g_pool[1]==2,"tab-delimited mixed-case NO_AI excluded");
+    items[1].classes="LATE NO_AI"; items[2].classes="X!NO_AI"; items[3].classes="NO_AI\nX";
+    g_career_gen++; pool_make(limit,0);
+    expect(g_pool_count==3 && g_pool[0]==0 && g_pool[1]==2 && g_pool[2]==3,
+           "early NO_AI excluded when filter suffix is beyond cap; punctuation and newline decoys retained");
+    items[1].classes=NULL; items[2].classes=""; g_career_gen++; pool_make("*",0);
+    expect(g_pool_count==2 && g_pool[0]==0 && g_pool[1]==3,
+           "NULL and empty properties retain matcher wildcard behavior");
+    items[0].classes="NO_AI"; items[1].classes="NO_AI"; items[2].classes="NO_AI"; items[3].classes="NO_AI";
+    have_rfm=0; g_career_gen++; pool_make("*",0);
+    expect(g_pool_count==4,"no-rFm empty-pool fallback still admits accepted NO_AI cars");
     puts("PASS: opponent pool complete filters and cache"); return 0;
 }

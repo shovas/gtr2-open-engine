@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 21:26:17 -0500
+
+- **Normal opponent pool selection honors a `NO_AI` class beyond the matcher’s 48-term limit.** The existing no-rFm fallback may still admit those vehicles (`evidence/an2/opponent_pool_noai_limit_20261231.md`).
+
 ## 2026-12-31 21:22:54 -0500
 
 - **Long supported opponent filters now reach pool selection without the prior 599-byte cutoff.** Existing 48-term matcher limits and fallback behavior remain (`evidence/an2/opponent_pool_filter_length_20261231.md`).

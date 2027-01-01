@@ -250,8 +250,20 @@ static int champ_rfm_season(void) {
 
 /* The possible opponents (mode 1): the vehicles of the rFm whose Classes pass SinglePlayerFilter with "!NO_AI", without
    the unlock test. A championship draws from its season's Vehicle Filter. */
+static int has_no_ai(const char *classes) {
+    const char *p = classes ? classes : "";
+    while (*p) {
+        size_t n;
+        p += strspn(p, " ,\t");
+        n = strcspn(p, " ,\t");
+        if (n == 5 && strncasecmp(p, "NO_AI", 5) == 0) return 1;
+        p += n;
+    }
+    return 0;
+}
+
 static int car_in_pool(const CatalogItem *car, const char *filter) {
-    return rfm_admits(car) && rfm_filter_match(filter, car->classes);
+    return rfm_admits(car) && !has_no_ai(car->classes) && rfm_filter_match(filter, car->classes);
 }
 
 /* The opponents' pool, in catalogue order. Made again only when the filter, the career or the mode changes (a series
