@@ -295,7 +295,7 @@
     {
       "id": "task-controller-save-hook-read-model",
       "label": "Model controller save hook after read failure",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-controller-preset-failure-flow"
       ],
