@@ -293,6 +293,19 @@
   ],
   "active_tasks": [
     {
+      "id": "task-scene-parser-request-seam",
+      "label": "Establish real scene parser request observable",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Actual parse_scn host seam yields synthetic indented/unindented mesh request count/name/file and zero stub with safe repeated lifecycle and audited stubs, or exact unsupported edge; independent review.",
+      "budget": "At most 45 minutes focused host fixture/source review; no production changes, game, Wine, original runtime, network, Windows build, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/trk_leading_space_classifier_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/scene_parser_request_seam_20270101.md"
+    },
+    {
       "id": "task-trk-leading-space-classifier",
       "label": "Recognize indented text TRK scenes",
       "status": "blocked",
