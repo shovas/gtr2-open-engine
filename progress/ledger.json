@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-upgrade-reference-provenance",
+      "label": "Discriminate vehicle upgrade references before loading",
+      "status": "completed",
+      "dependencies": ["task-fixed-setup-class-identity", "task-upgrade-load-observation"],
+      "acceptance": "Source-linked caller table and focused production-body fixture cover missing/empty, resolved, unresolved, overlong, duplicate/late keys and read failure with parser/cache limitations and the smallest safe next step.",
+      "budget": "At most 45 minutes focused host fixture/source review; no production edits, build, Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/upgrade_reference_provenance_20261231.md"]
+    },
+    {
       "id": "task-upgrade-load-observation",
       "label": "Expose observed upgrade-file read status for fixed setup identity",
       "status": "completed",
