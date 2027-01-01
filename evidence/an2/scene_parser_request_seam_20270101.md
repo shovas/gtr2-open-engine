@@ -1,0 +1,19 @@
+# Real scene-parser request seam
+
+Card99dg, 2027-01-01. `python3 tests/test_scene_parser_request_seam.py` compiles the actual whole-track source (`tools/filefuzz/whole_track.c` includes production `track.c` and `track_scn.c`) with production `common.c`, filefuzz's external-service stubs, and generated link stubs, then passes these host-only synthetic cases:
+
+- `Instance=Road` with `MeshFile=road.gmt`: one request, `name=Road`, `file=road.gmt`.
+- The same instance line prefixed with space and tab: the same request.
+- The stub text `SearchPath=.`: zero requests.
+- A repeated indented parse after both preceding parses: the same single request.
+- Synthetic 32-character instance and 64-character mesh names: stored request names have 31 and 63 characters respectively, matching the existing request field capacities; this is not a general name-identity guarantee.
+
+Each case calls production `track_unload`, asserts request/instance pointers and capacities are reset, calls production `scene_defaults` and `scene_tables_alloc`, then invokes actual `parse_scn` with `&g_reqs` and a fresh count. It inspects request count/name/file before a second `track_unload` and asserts the same reset. This tests this sequence for these small scenes; it does not prove all scene globals, cleanup resources, or all repeated loads safe. It is not the full `track_load` lifecycle: no file selection, GDB, collision, asset, rendering, or game runtime occurs.
+
+The parser request comes from actual `parse_scn_text` → `scn_announce`/`scn_open_block` → `req_room`/`scn_mesh_line`; names come from actual `scn_value` and `str_copy` in production `common.c`. These are not generated stubs. Stub audit: the generated whole-file link stubs have SHA-256 `72248085d24f93d96ca451e495bd7748005d2f9bf07420e1918c5eced15a86fe` and are generated via `tools/filefuzz/build.py` from link errors; the test refuses a different generated set without review. They return zero or no-op for cockpit/crew, graphics, HAT, MAS search, material registry, movies, objects, omni, particles, physics mode, platform heap, profiling, pylon, rFm, settings, shaders, shadows and water services, plus `find_ci`, `parent_of`, and log calls. Of particular relevance, `objects_type_of` returns zero and thus does **not** model real object classification, `physics_gtr2_mode` returns zero, `settings_value` returns zero rather than its fallback, and `parent_of` is a no-op; the names and counts asserted here do not rely on those services manufacturing requests. The fake MAS operations do not establish a real SearchPath or file window. Their side effects on other scene semantics are untested.
+
+`tools/filefuzz/stubs.c` is separately pinned to SHA-256 `120277fa7c7bccb3d2ce6d38b309b2cda42277892dbc847f560331c548cd3ead`; its `read_file` can serve a fuzz input when `g_ff_in` is set, but this fixture leaves that global NULL and uses no external scene assets. Platform and shader/file access are stubbed. Changed generated or base stubs cause the fixture to stop for re-audit. Stub hashes are a reproducibility/inspection guard, not proof of platform or lifetime correctness.
+
+This resolves the narrow actual-parser request observable that stopped Card99df, within the named synthetic stub environment. It does not prove the loader selects an indented TRK, a mesh exists or loads, real assets or hardware work, or the original game accepts the syntax. No production changes, Windows build, Wine, original game, external corpus, or network access were used.
+
+Independent source review confirmed the real parser/request path and lifecycle assertions. The coordinator reran the focused fixture and separately displayed and inspected the exact generated stub source with the recorded SHA-256; it contains no parser or request-allocation replacement. The review does not establish behavior for services listed as stubbed.

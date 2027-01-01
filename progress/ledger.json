@@ -295,7 +295,7 @@
     {
       "id": "task-scene-parser-request-seam",
       "label": "Establish real scene parser request observable",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Actual parse_scn host seam yields synthetic indented/unindented mesh request count/name/file and zero stub with safe repeated lifecycle and audited stubs, or exact unsupported edge; independent review.",
       "budget": "At most 45 minutes focused host fixture/source review; no production changes, game, Wine, original runtime, network, Windows build, full suite, package, tag or push.",
