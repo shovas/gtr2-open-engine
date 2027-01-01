@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-progress-output-failure",
+      "label": "Prevent reported incomplete Driving School progress writes",
+      "status": "blocked",
+      "dependencies": ["task-ds-progress-failure-model"],
+      "acceptance": "Production-body fault fixtures preserve old bytes without rename on write/flush/close errors, retry same record after failure, cover rename and score controls; related regressions and Windows build pass.",
+      "blocker": "Fixed temp ownership is unproved and equal-record retry after incomplete read can newly overwrite prior progress; requires reviewed ownership and snapshot-completeness policy plus combined-failure test.",
+      "budget": "At most 60 minutes focused host tests and one build after resource preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/ds_progress_output_failure_20261231.md"]
+    },
+    {
       "id": "task-ds-progress-failure-model",
       "label": "Model Driving School progress persistence failures",
       "status": "completed",
