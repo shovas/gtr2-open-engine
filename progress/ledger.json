@@ -293,6 +293,20 @@
   ],
   "active_tasks": [
     {
+      "id": "task-no-rfm-fallback-no-ai",
+      "label": "Exclude NO_AI from no-rFm opponent fallback",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Pinned baseline/current actual pool fixture verifies accepted-count precedence, exact NO_AI exclusion in both fallback passes, empty/downstream controls, normal/rFm and token decoys; independent review, pool regressions and Windows-target build pass.",
+      "budget": "At most 60 minutes focused host code/tests and one Windows-target build after preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/opponent_pool_noai_limit_20261231.md",
+        "evidence/an2/notai_pool_discriminator_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/no_rfm_fallback_no_ai_20270101.md"
+    },
+    {
       "id": "task-trk-case-insensitive-start",
       "label": "Recognize lowercase text TRK scene starts",
       "status": "completed",
