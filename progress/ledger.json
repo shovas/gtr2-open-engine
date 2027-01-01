@@ -293,6 +293,22 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-progress-unrecognized-guard",
+      "label": "Preserve unrecognized Driving School progress fragments",
+      "status": "in_progress",
+      "dependencies": [
+        "task-ds-progress-capacity-guard",
+        "task-ds-progress-equals-title"
+      ],
+      "acceptance": "Actual-body host fixture reproduces baseline dropped fragments and verifies sticky suppression, no output operations and byte preservation for nonblank unrecognized rows, with whitespace and ordinary controls; capacity, title and error regressions, independent review and Windows-target build pass.",
+      "budget": "At most 45 minutes focused host implementation/tests and one Windows-target build; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/ds_progress_capacity_guard_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/ds_progress_unrecognized_guard_20261231.md"
+    },
+    {
       "id": "task-season-inline-brace-terminator",
       "label": "Preserve season tree names beside inline braces",
       "status": "completed",
