@@ -293,6 +293,18 @@
   ],
   "active_tasks": [
     {
+      "id": "task-controller-preset-read-failure-model",
+      "label": "Model controller preset merge after current-file read failure",
+      "status": "in_progress",
+      "dependencies": [],
+      "acceptance": "Actual file_load and merge_over host matrix covers present/read failure/absent, settings-save/write failure, retry, PC/non-game reload order and retained keys with independent review, or exact unfaithful seam.",
+      "budget": "At most 45 minutes focused host model/source review; no production edit, Windows build, game, Wine, original runtime, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md"
+      ],
+      "evidence_destination": "evidence/an2/controller_preset_read_failure_model_20261231.md"
+    },
+    {
       "id": "task-gal-ambiguous-stat-model",
       "label": "Model favorite loss on ambiguous setup status failure",
       "status": "completed",
