@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 21:17:46 -0500
+
+- **GTR2-style result headers now include the twelve NUL bytes seen in the captured original file.** The exporter fixture verifies byte layout; live session output and full format parity remain unverified (`evidence/an2/gtr2_results_header_nul_20261231.md`).
+
 ## 2026-12-31 21:13:23 -0500
 
 - **Driving School stops saving a progress cache after an observed input read error.** In-memory results may appear without being saved; input-open and other incomplete-read cases remain unresolved (`evidence/an2/ds_partial_read_guard_20261231.md`).

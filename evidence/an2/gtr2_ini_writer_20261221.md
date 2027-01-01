@@ -11,7 +11,7 @@ inherited XML feature unchanged.
 
 | field | original | port | |
 |---|---|---|---|
-| first line | `//[[gMa1.000f (c)2004    ]] [[` + 12 NUL + `]]` | same | = |
+| first line | `//[[gMa1.000f (c)2004    ]] [[` + 12 NUL + `]]` | originally emitted no NUL bytes | correction below |
 | Game / Version | GTR2 / 1.100 | GTR2 / 1.100 | = |
 | TimeString | `YYYY/MM/DD hh:mm:ss` | same form | = |
 | Aids | `0,1,0,1,0,1,1,1,1` | `0,1,0,1,0,1,1,1,1` | = (the mapping hypothesis reproduces the sample exactly) |
@@ -235,3 +235,5 @@ So the SP-only INI listing and its assertion hold end-to-end beside the inherite
 Three off-track bursts (`ORIG_CUT_N=3`, `18be749`) then the Autopilot finish: `Penalty=0` again (Laps=6, BestLap 1:56.200, RaceTime 0:11:52.669).
 
 With one cut and three cuts both at 0, the field is not a cut-penalty counter - it may be a served stop-go/time penalty or the ballast, none of which this flow produced. It stays 0 in the port, as in every original sample; a nonzero sample would need a scenario the game actually penalizes (a served penalty or /setmass), which the harness does not script.
+
+**Correction (2026-12-31):** The previous first-line equality claim was wrong: the port used `%s` on a zero-filled array and emitted no NUL bytes. Card99bw adds the twelve bytes and tests the exporter by length; see [header evidence](gtr2_results_header_nul_20261231.md).

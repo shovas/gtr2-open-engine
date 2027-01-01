@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-gtr2-results-header-nul",
+      "label": "Restore observed GTR2 result-header zero bytes",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production exporter fixture asserts 12 NUL bytes and length-aware downstream fields, dotted-path and M3 checker compatibility, independent review and Windows build pass; prior inaccurate claim corrected.",
+      "budget": "At most 45 minutes focused host tests and one build after preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/gtr2_results_header_nul_20261231.md"]
+    },
+    {
       "id": "task-ds-partial-read-guard",
       "label": "Prevent school progress overwrite after observed read error",
       "status": "completed",

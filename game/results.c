@@ -770,8 +770,11 @@ static void ini_game_path(const char *gdb, char *out, size_t cap, const char *ex
 
 static void gtr2_ini(Buf *b, const ResultsDriver *d, int n) {
     int i;
-    static const char zero[13] = {0};
-    buf_add(b, "//[[gMa1.000f (c)2004    ]] [[%s]]\r\n", zero);
+    buf_add(b, "//[[gMa1.000f (c)2004    ]] [[");
+    /* buf_add advances by vsnprintf's returned byte count, including NUL %c
+       bytes; the INI is ultimately written using b->n rather than strlen. */
+    for (i = 0; i < 12; i++) buf_add(b, "%c", 0);
+    buf_add(b, "]]\r\n");
     buf_add(b, "[Header]\r\nGame=GTR2\r\nVersion=1.100\r\nTimeString=%s\r\n", g_ses.date_str);
     /* Aids: the profile's [ DRIVING AIDS ] in its file order, as the one captured sample reads it:
        the first four entries are written one lower than the profile's value (levels stored 1-based
