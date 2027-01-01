@@ -295,7 +295,7 @@
     {
       "id": "task-ds-progress-numeric-model",
       "label": "Model malformed Driving School progress numbers",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-ds-progress-unrecognized-guard"
       ],
