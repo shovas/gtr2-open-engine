@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-progress-failure-model",
+      "label": "Model Driving School progress persistence failures",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production-body host fixture models read-open and midstream failures, synthetic absence, write/flush/close/rename failures and equal-grade retry with old bytes and cache captured; evidence identifies safe next step or exact prerequisite.",
+      "budget": "At most 45 minutes, host-only source and fixture; no production edits, Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/ds_progress_failure_model_20261231.md"]
+    },
+    {
       "id": "task-veh-guard-corpus-census",
       "label": "Measure conservative vehicle parser guard impact",
       "status": "completed",
