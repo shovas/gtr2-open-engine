@@ -103,3 +103,7 @@ RaceTime=0:11:48.868
   clean exit writing `raceresults.txt`.
 - The mechanism is the **pause menu's `Autopilot` row** (Escape → highlight Autopilot at canvas
   y≈297 of 800x600 → Enter), then `K` (time acceleration) - not the `i` Toggle AI Control key.
+
+## Retained mode-6 timeline lead (2026-12-31)
+
+A pinned header-only snapshot with RaceMode 6 has recorded metadata temporally correlated with a retained replay PLAY interval, but the earlier run did not capture the result path before/after or its writer; neither authorship nor the meaning of mode 6 is established. See [timeline evidence](../../evidence/an2/results_header_replay_timeline_20261231.md).

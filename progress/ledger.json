@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-results-header-replay-timeline",
+      "label": "Assess retained result header replay timeline lead",
+      "status": "completed",
+      "dependencies": ["task-results-entry-artifact-provenance"],
+      "acceptance": "Inspect only identified replay bundle and pinned snapshot, independently review file/timestamp/event/clock evidence and report causal attribution or exact unresolved edge without new runtime or copied assets.",
+      "budget": "At most 20 minutes read-only retained metadata/source; no production edits/build/game/Wine/original runtime/network/full suite/package/tag/push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/results_header_replay_timeline_20261231.md"]
+    },
+    {
       "id": "task-results-entry-artifact-provenance",
       "label": "Verify retained original entry-style results artifact",
       "status": "completed",
