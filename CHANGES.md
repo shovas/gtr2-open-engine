@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2027-01-01 00:25:43 -0500
+
+- **Driving School can retry an initially failed root scan after mod sources change.** Successful and partially completed scans remain cached; live VFS recovery has not been verified (`evidence/an2/ds_initial_scan_generation_retry_20270101.md`).
+
 ## 2027-01-01 00:16:08 -0500
 
 - **The no-rFm opponent fallback excludes cars marked `NO_AI`.** If accepted cars are all marked `NO_AI`, the opponent pool is empty; this bootstrap policy has not been compared with the original game (`evidence/an2/no_rfm_fallback_no_ai_20270101.md`).

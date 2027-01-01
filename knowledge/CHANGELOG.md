@@ -1,4 +1,5 @@
 ## 2027-01-01
+- Retry only early failed Driving School root/open scans after a later mod generation; host fixtures cover the boundary, not live VFS. See `../evidence/an2/ds_initial_scan_generation_retry_20270101.md`.
 - The no-rFm opponent fallback now excludes exact NO_AI in both tiers with accepted-count precedence; original no-rFm and NotAI semantics remain open. See `../evidence/an2/no_rfm_fallback_no_ai_20270101.md`.
 - Fold the TRK text sniff byte using ASCII case rules; host selector/parser fixtures cover lowercase instances, with binary ambiguity and original/runtime behavior unverified. See `../evidence/an2/trk_case_insensitive_start_20270101.md`.
 - Recognize initial space/tab before the existing text TRK whitelist; host selector→real-parser synthetic request passes, with binary ambiguity and real asset loading unverified. See `../evidence/an2/trk_indented_scene_integration_20270101.md`.

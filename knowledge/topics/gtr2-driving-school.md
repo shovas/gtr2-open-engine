@@ -5,6 +5,10 @@ persisted a PASS through a test-driver ATTEMPT, and has exercised completed FAIL
 paths. Original score parity, earned GOLD, and a complete player-facing journey remain open. Do
 not claim Driving School support as a finished player mode.
 
+## 2027-01-01 initial scan recovery
+
+The scanner retries reported root-resolution or first directory-open failures after a later mod generation in a production-body host fixture. A successfully opened empty or partial scan stays cached; same-generation recovery, arbitrary physical edits and live VFS behavior remain unverified. See `evidence/an2/ds_initial_scan_generation_retry_20270101.md`.
+
 ## 2026-12-31 unrecognized progress fragments
 
 A host fixture reproduced discarded nonblank no-`=` or no-comma fragments on a later save. The loader now marks that cache unsafe while still reading later valid rows; blank lines remain benign. Comment-like text with both delimiters can still be treated as a row, and input-open failures remain ambiguous. See `evidence/an2/ds_progress_unrecognized_guard_20261231.md`; live behavior remains unverified.

@@ -8,6 +8,7 @@
 #include "common.h"
 #include "fsutil.h"
 #include "glview.h"
+#include "modfs.h"
 #include "physics.h"
 #include "plat.h"
 #include "race.h"
@@ -34,6 +35,9 @@ static DsEntry g_entries[DS_MAX_ENTRIES];
 static int g_entry_count;
 static int g_cat_count;
 static int g_scanned;
+/* Only failures before the first directory handle opens can be retried. */
+static int g_scan_early_failed;
+static unsigned g_scan_attempt_generation;
 static int g_pick;
 static DsLesson g_lesson;
 static DsStatus g_status;
@@ -157,14 +161,22 @@ int ds_scan(const char *game_root) {
     int d, ncats = 0;
     PlatDirEntry de;
     if (!game_root || !game_root[0]) return 0;
-    if (g_scanned) return g_entry_count;
+    if (g_scanned && (!g_scan_early_failed || g_scan_attempt_generation == modfs_generation())) return g_entry_count;
+    g_scan_attempt_generation = modfs_generation();
     g_scanned = 1;
+    g_scan_early_failed = 0;
     g_entry_count = 0;
     g_cat_count = 0;
     g_pick = 0;
-    if (!resolve_from(game_root, "GameData/DrivingSchool", ds_root, sizeof(ds_root))) return 0;
+    if (!resolve_from(game_root, "GameData/DrivingSchool", ds_root, sizeof(ds_root))) {
+        g_scan_early_failed = 1;
+        return 0;
+    }
     d = plat_dir_open(ds_root);
-    if (d < 0) return 0;
+    if (d < 0) {
+        g_scan_early_failed = 1;
+        return 0;
+    }
     while (plat_dir_read(d, &de) > 0) {
         if (!de.st.is_dir && str_ends_ci(de.name, ".dst") && ncats < 64) {
             char p[256], stem[96];
