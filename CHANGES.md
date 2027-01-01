@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2027-01-01 00:16:08 -0500
+
+- **The no-rFm opponent fallback excludes cars marked `NO_AI`.** If accepted cars are all marked `NO_AI`, the opponent pool is empty; this bootstrap policy has not been compared with the original game (`evidence/an2/no_rfm_fallback_no_ai_20270101.md`).
+
 ## 2027-01-01 00:10:18 -0500
 
 - **Lowercase text TRK scene starts can reach the case-insensitive scene parser.** Host integration covers synthetic instances; real asset loading remains unverified, and binary-looking prefixes can still be misclassified (`evidence/an2/trk_case_insensitive_start_20270101.md`).

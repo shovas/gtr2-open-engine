@@ -295,7 +295,7 @@
     {
       "id": "task-no-rfm-fallback-no-ai",
       "label": "Exclude NO_AI from no-rFm opponent fallback",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Pinned baseline/current actual pool fixture verifies accepted-count precedence, exact NO_AI exclusion in both fallback passes, empty/downstream controls, normal/rFm and token decoys; independent review, pool regressions and Windows-target build pass.",
       "budget": "At most 60 minutes focused host code/tests and one Windows-target build after preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",

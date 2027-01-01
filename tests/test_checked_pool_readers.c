@@ -41,7 +41,7 @@ int main(void){
  clear();outcome=2;rows_opponent_cars();check(rows==0&&calls==1,"hidden error clear list");
  clear();outcome=1;rows_opponent_cars();check(rows==0,"empty list same as error");
  clear();outcome=0;pool_fill();outcome=3;rows_opponent_cars();check(rows==2,"stale count hypothetical visible");
- clear();outcome=2;check(apps_ai_count()==0,"hidden error count");outcome=1;check(apps_ai_count()==0,"empty count");
+ clear();outcome=2;check(apps_ai_count()==0,"hidden error count");outcome=1;check(apps_ai_count()==0,"empty count");check(ai_nth(0)==NULL,"empty pool has no AI item");
  outcome=0;requested=0;check(apps_ai_count()==0,"zero requested with nonempty pool");requested=2;
  outcome=1;fallback=1;check(apps_ai_count()==2 && ai_nth(1)==&cat.vehicles[1],"simulated no-rfm fallback");fallback=0;
  outcome=2;g_field_on=1;g_field_n=1;g_field[0]=0;g_field_champ=0;clear();

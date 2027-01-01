@@ -44,7 +44,7 @@ int main(void) {
     strcpy(rfm.vehicle_filter,"2009"); accept_vehicles(&cat,"GameData/Vehicles",&rfm);
     g_career_gen++; pool_make(retained,0); need(!has(2),"catalogue exclusion remains upstream");
     rfm_on=0; accept_vehicles(&cat,"GameData/Vehicles",NULL); g_career_gen++;
-    pool_make("UNMATCHED",0); need(g_pool_count==7 && has(1) && has(6),"no-rFm fallback admits accepted NO_AI");
+    pool_make("UNMATCHED",0); need(g_pool_count==5 && !has(1) && !has(6),"no-rFm fallback excludes accepted NO_AI");
     strcpy(filter,"*"); for(int i=0;i<48;i++) strcat(filter,"|X"); strcat(filter," !2009");
     rfm_on=1; strcpy(rfm.vehicle_filter,"*"); accept_vehicles(&cat,"GameData/Vehicles",&rfm); g_career_gen++;
     pool_make(filter,0);

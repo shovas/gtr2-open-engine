@@ -52,7 +52,7 @@ int main(void) {
     long_filter(large,127,"LATE"); test_setting=large; pool_fill(); expect(g_pool_count==2 && g_pool[1]==1,"max-length championship setting");
     long_filter(test_rfm.seasons[0].vehicle_filter,127,"LATE"); test_rfm.season_count=1; g_season=0;
     pool_fill(); expect(g_pool_count==2 && g_pool[1]==1,"max-length championship season filter");
-    have_rfm=0; pool_make("UNMATCHED",0); expect(g_pool_count==4,"existing no-rFm fallback retained"); have_rfm=1;
+    have_rfm=0; pool_make("UNMATCHED",0); expect(g_pool_count==3,"no-rFm fallback excludes NO_AI"); have_rfm=1;
     strcpy(limit, "*"); for (int i=0; i<46; i++) strcat(limit,"|X");
     strcat(limit," !NO_AI");
     expect(!rfm_filter_match(limit,"LATE NO_AI"), "NO_AI evaluated as 48th term");
@@ -85,6 +85,6 @@ int main(void) {
            "NULL and empty properties retain matcher wildcard behavior");
     items[0].classes="NO_AI"; items[1].classes="NO_AI"; items[2].classes="NO_AI"; items[3].classes="NO_AI";
     have_rfm=0; g_career_gen++; pool_make("*",0);
-    expect(g_pool_count==4,"no-rFm empty-pool fallback still admits accepted NO_AI cars");
+    expect(g_pool_count==0,"no-rFm all-NO_AI fallback stays empty");
     puts("PASS: opponent pool complete filters and cache"); return 0;
 }

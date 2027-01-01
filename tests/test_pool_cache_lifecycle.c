@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-typedef struct { int accepted, matches; } CatalogItem;
+typedef struct { int accepted, matches; const char *classes; } CatalogItem;
 typedef struct { int vehicle_count; CatalogItem vehicles[3]; } Catalog;
 static Catalog catalog, *g_cat=&catalog;
 static int g_pool_valid,g_pool_mode=-1,*g_pool,g_pool_count,g_pool_cap;
@@ -14,6 +14,7 @@ static void *xmalloc(size_t n){void *p=malloc(n);if(!p)abort();allocs++;return p
 static void *xrealloc(void *p,size_t n){void *q=realloc(p,n);if(!q)abort();reallocs++;return q;}
 static void counted_free(void *p){if(p)frees++;free(p);}
 static int car_in_pool(const CatalogItem *c,const char *filter){(void)filter;match_calls++;return c->matches;}
+static int has_no_ai(const char *classes){(void)classes;return 0;}
 static int content_vehicle_accepted(const CatalogItem *c){accept_calls++;return c->accepted;}
 static const void *current_rfm(void){return rfm ? &catalog : NULL;}
 #define free counted_free

@@ -41,6 +41,6 @@ int main(void){
     rfm_on=0;accept_vehicles(&cat,"GameData/Vehicles",NULL);
     expect(cars[0].listed && cars[0].accepted,"no-rFm wildcard catalogue admission of Teams candidate");
     run_pool("*");expect(has(0)&&!has(1)&&has(2),"no-rFm matching pool has no fallback");
-    run_pool("UNMATCHED");expect(g_pool_count==7 && has(1)&&has(6),"no-rFm empty-pool fallback accepts NO_AI");
+    run_pool("UNMATCHED");expect(g_pool_count==5 && !has(1)&&!has(6),"no-rFm empty-pool fallback excludes NO_AI");
     puts("PASS synthetic actual catalogue admission and NotAI pool discriminator");return 0;
 }

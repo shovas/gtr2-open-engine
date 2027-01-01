@@ -311,13 +311,20 @@ void pool_make(const char *classes, int champ) {
     for (i = 0; i < g_cat->vehicle_count; i++) {
         if (car_in_pool(&g_cat->vehicles[i], filter)) g_pool[g_pool_count++] = i;
     }
-    /* GTR2/bootstrap: no rFm filter context can leave pool empty; fall back to all accepted cars. */
+    /* GTR2/bootstrap: retain accepted-car precedence while never adding NO_AI. */
     if (g_pool_count == 0 && !current_rfm()) {
+        int accepted = 0;
         for (i = 0; i < g_cat->vehicle_count; i++) {
-            if (content_vehicle_accepted(&g_cat->vehicles[i])) g_pool[g_pool_count++] = i;
+            const CatalogItem *car = &g_cat->vehicles[i];
+            if (content_vehicle_accepted(car)) {
+                accepted++;
+                if (!has_no_ai(car->classes)) g_pool[g_pool_count++] = i;
+            }
         }
-        if (g_pool_count == 0) {
-            for (i = 0; i < g_cat->vehicle_count; i++) g_pool[g_pool_count++] = i;
+        if (accepted == 0) {
+            for (i = 0; i < g_cat->vehicle_count; i++) {
+                if (!has_no_ai(g_cat->vehicles[i].classes)) g_pool[g_pool_count++] = i;
+            }
         }
     }
     free(filter);

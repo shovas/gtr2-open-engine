@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-typedef struct { int matches,accepted; } CatalogItem;
+typedef struct { int matches,accepted; const char *classes; } CatalogItem;
 typedef struct { int vehicle_count,track_count;CatalogItem vehicles[3]; } Catalog;
 typedef struct { char file[64],path[64]; } Rfm;
 typedef struct { int count; } Rfms;
@@ -18,6 +18,7 @@ static void mark(int n){order[norder++]=n;}
 static void *xmalloc(size_t n){void *p=malloc(n);if(!p)abort();return p;}
 static void *xrealloc(void *p,size_t n){void *q=realloc(p,n);if(!q)abort();realloc_calls++;return q;}
 static int car_in_pool(const CatalogItem *v,const char *f){(void)f;match_calls++;return v->matches;}
+static int has_no_ai(const char *classes){(void)classes;return 0;}
 static int content_vehicle_accepted(const CatalogItem *v){return v->accepted;}
 static const Rfm *current_rfm(void){return g_rfm>=0?&series:NULL;}
 static const Rfm *apps_rfm(void){return current_rfm();}
