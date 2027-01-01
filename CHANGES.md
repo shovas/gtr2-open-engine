@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2027-01-01 00:51:38 -0500
+
+- **Driving School rejects clipped lesson track and car overrides.** Later valid or empty overrides retain their existing behavior; verification uses synthetic host fixtures (`evidence/an2/ds_lesson_metadata_bounds_20270101.md`).
+
 ## 2027-01-01 00:49:12 -0500
 
 - **Driving School avoids starting a lesson with a clipped category track or car default.** A lesson’s own nonempty override remains usable; synthetic host fixtures verify the guard (`evidence/an2/ds_descriptor_default_guard_20270101.md`).

@@ -295,7 +295,7 @@
     {
       "id": "task-ds-lesson-metadata-bounds",
       "label": "Guard clipped Driving School lesson track and car overrides",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ds-descriptor-default-guard"],
       "acceptance": "Actual lesson parser/start host fixture checks boundary, duplicate, fallback and cleanup cases against baseline; school regressions, independent review and Windows-target build pass.",
       "budget": "At most 45 minutes focused host code/tests and one Windows-target release build after scratch preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",

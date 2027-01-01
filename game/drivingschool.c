@@ -379,6 +379,7 @@ static int parse_ds_file(const char *path, const DsEntry *e, DsLesson *l) {
     size_t sz = 0;
     char *p;
     DsSample *cur = 0;
+    int track_override_overflow = 0, car_override_overflow = 0;
     if (!read_file(path, &buf, &sz) || !buf) return 0;
     l->samples = (DsSample *)calloc(DS_MAX_SAMPLES, sizeof(DsSample));
     if (!l->samples) { free(buf); return 0; }
@@ -406,6 +407,10 @@ static int parse_ds_file(const char *path, const DsEntry *e, DsLesson *l) {
             } else if (cur && strcasecmp(k, "Pedals") == 0) {
                 sscanf(v, "(%f,%f)", &cur->brake, &cur->throttle);
             } else {
+                if (strcasecmp(k, "TrackName") == 0)
+                    track_override_overflow = strlen(v) >= sizeof(l->track_name);
+                else if (strcasecmp(k, "CarFile") == 0)
+                    car_override_overflow = strlen(v) >= sizeof(l->car_file);
                 parse_ds_meta(l, k, v);
             }
         }
@@ -413,6 +418,8 @@ static int parse_ds_file(const char *path, const DsEntry *e, DsLesson *l) {
         p = nl;
     }
     free(buf);
+    /* Reject clipped effective overrides before considering category defaults. */
+    if (track_override_overflow || car_override_overflow) return 0;
     /* A clipped category default must not select an unrelated track or car. */
     if ((!l->track_name[0] && e->track_overflow) || (!l->car_file[0] && e->car_overflow)) return 0;
     if (!l->track_name[0]) str_copy(l->track_name, sizeof(l->track_name), e->track);
