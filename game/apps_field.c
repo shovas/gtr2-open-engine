@@ -57,21 +57,6 @@ static void opp_add_class(const char *token) {
     g_opp_count++;
 }
 
-static void opp_each_token(const char *classes, void (*fn)(const char *token, void *ctx), void *ctx) {
-    char buf[256];
-    char *p;
-    str_copy(buf, sizeof(buf), classes ? classes : "");
-    for (p = buf; *p;) {
-        char *start;
-        while (*p == ' ' || *p == '\t' || *p == ',' || *p == '|') p++;
-        if (!*p) break;
-        start = p;
-        while (*p && *p != ' ' && *p != '\t' && *p != ',' && *p != '|') p++;
-        if (*p) *p++ = 0;
-        fn(start, ctx);
-    }
-}
-
 /* The table stores at most 47 bytes per class; consume long words whole without admitting fragments. */
 static void opp_add_classes(const char *classes) {
     const char *p = classes ? classes : "";
@@ -834,27 +819,24 @@ static const char *ai_driver_name(int nth, const CatalogItem *car) {
     return car ? (car->label[0] ? car->label : car->stem) : "";
 }
 
-struct ClassPick {
-    char *out;
-    size_t cap;
-    int found;
-};
-
-static void first_class_cb(const char *token, void *ctx) {
-    struct ClassPick *pick = ctx;
-    if (pick->found || opp_flag(token)) return;
-    str_copy(pick->out, pick->cap, token);
-    pick->found = 1;
-}
-
 static void first_class(const char *classes, char *out, size_t cap) {
-    struct ClassPick pick;
+    const char *p = classes ? classes : "";
     if (!out || cap < 1) return;
     out[0] = 0;
-    pick.out = out;
-    pick.cap = cap;
-    pick.found = 0;
-    opp_each_token(classes, first_class_cb, &pick);
+    while (*p) {
+        size_t n, copy;
+        p += strspn(p, " \t,|");
+        n = strcspn(p, " \t,|");
+        if (!n) break;
+        if (!((n == 1 && p[0] == '*') || (n == 5 && !strncasecmp(p, "NO_AI", 5)) ||
+              (n == 7 && !strncasecmp(p, "AI_ONLY", 7)))) {
+            copy = n < cap - 1 ? n : cap - 1;
+            memmove(out, p, copy);
+            out[copy] = 0;
+            return;
+        }
+        p += n;
+    }
 }
 
 int apps_ai_paint(int nth, char *dir, size_t dcap, char *livery, size_t lcap) {

@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-first-class-full-source",
+      "label": "Preserve late first vehicle class for standings",
+      "status": "completed",
+      "dependencies": ["task-opponent-pool-filter-length"],
+      "acceptance": "Production-body fixture covers late/cross-boundary classes, reserved flags, delimiter and output bounds with caller path; relevant regressions, independent review and Windows build pass.",
+      "budget": "At most 45 minutes focused host tests and one build after preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/first_class_full_source_20261231.md"]
+    },
+    {
       "id": "task-rfm-uncapped-matcher-prototype",
       "label": "Compare uncapped shared filter matcher semantics and cost",
       "status": "completed",

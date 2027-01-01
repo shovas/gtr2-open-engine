@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 21:35:12 -0500
+
+- **First vehicle-class selection no longer stops after 255 input bytes.** Downstream class fields retain their existing length limit; live standings remain unverified (`evidence/an2/first_class_full_source_20261231.md`).
+
 ## 2026-12-31 21:26:17 -0500
 
 - **Normal opponent pool selection honors a `NO_AI` class beyond the matcher’s 48-term limit.** The existing no-rFm fallback may still admit those vehicles (`evidence/an2/opponent_pool_noai_limit_20261231.md`).

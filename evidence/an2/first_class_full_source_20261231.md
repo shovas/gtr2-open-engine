@@ -1,0 +1,7 @@
+# Full-source first vehicle class, 2026-12-31
+
+`first_class` previously copied at most 255 bytes before selecting the first non-flag class. A late class could disappear, a class crossing the boundary could be clipped early, and a boundary-cut flag could become an apparent class. It now scans complete source spans, preserving space/tab/comma/pipe delimiters, exact case-insensitive AI_ONLY/NO_AI and `*` exclusion, first-class selection and caller output truncation.
+
+`python3 tests/test_first_class_full_source.py` passes production bodies with a fake catalogue, including the actual `apps_driver` caller. It covers late flags/classes, crossing class and flag, mixed case, literal punctuation/newline decoys, null/empty input, all flags, cap 0/1/15/16 and long words. The agent observed both late and crossing-class assertions fail on the baseline. `python3 tests/test_opponent_class_table_truncation.py` and `tests/test_opponent_pool_filter_length.py` pass; the agent also ran auto-opponent, qualifying DQ and standings/career timing regressions. Independent review found no blocking issue.
+
+`./scripts/check_limits.sh` and `./scripts/build_pc_linux.sh --mode release --jobs 4` passed; the latter built the Windows x64 target. The AI path through `apps_ai_info` and `Bot.cls[16]` to standings is source-traced, not live-tested. The retained 16-byte class field may still merge distinct long names; original parity and live class positions remain unverified. No Wine, game, original runtime or network run occurred.

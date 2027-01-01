@@ -16,11 +16,16 @@ def extract(anchor):
     raise ValueError(anchor)
 with tempfile.TemporaryDirectory(prefix='opp-class-table.') as tmp:
     folder=pathlib.Path(tmp)
-    names=['static int opp_flag(', 'static void opp_add_class(', 'static void opp_each_token(']
+    names=['static int opp_flag(', 'static void opp_add_class(']
+    if 'static void opp_each_token(' in source:
+        names+=['static void opp_each_token(']
     names+=['static void opp_add_classes(' if 'static void opp_add_classes(' in source else 'static void add_class_cb(']
     names+=['static int class_listed(', 'static int rfm_admits(', 'static void classes_build(void) {', 'void classes_ticks(']
-    start=source.index('struct ClassPick {'); end=source.index('\nstatic void first_class_cb(',start)
-    body='\n'.join(extract(n) for n in names)+'\n'+source[start:end]+'\n'+extract('static void first_class_cb(')+'\n'+extract('static void first_class(')
+    body='\n'.join(extract(n) for n in names)
+    if 'struct ClassPick {' in source:
+        start=source.index('struct ClassPick {'); end=source.index('\nstatic void first_class_cb(',start)
+        body+='\n'+source[start:end]+'\n'+extract('static void first_class_cb(')
+    body+='\n'+extract('static void first_class(')
     (folder/'opponent_table_body.inc').write_text(body)
     exe=folder/'test'
     subprocess.run(['cc','-std=c99','-O0','-I'+str(folder),str(repo/'tests/test_opponent_class_table_truncation.c'),'-o',str(exe)],check=True)
