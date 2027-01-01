@@ -293,6 +293,20 @@
   ],
   "active_tasks": [
     {
+      "id": "task-pool-reload-invalidate",
+      "label": "Invalidate opponent pool before catalogue reload",
+      "status": "in_progress",
+      "dependencies": [
+        "task-pool-reload-missing-series"
+      ],
+      "acceptance": "Clear valid and count before lists_reload_ex rescan; actual-body host fixtures cover missing/no-prior, empty/reordered catalogue, cache rebuild, rediscovered series, fallbacks, remount 0/1, count during scan and allocation reuse; pool regressions and one Windows-target build pass; independently review direct consumers and limits.",
+      "budget": "At most 60 minutes focused code/tests and one incremental Windows build; no game, Wine, original, network, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/pool_reload_invalidation_20261231.md"
+      ]
+    },
+    {
       "id": "task-pool-reload-missing-series",
       "label": "Model pool cache after catalogue reload without series",
       "status": "completed",
