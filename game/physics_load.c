@@ -1000,6 +1000,7 @@ static int veh_hdv_merged(const char *veh_path, int ai, char *hdv_path, size_t h
     if (!veh_path || !veh_path[0]) return 0;
     parent_of(veh_path, dir, sizeof(dir));
     n = read_kv_observed(veh_path, veh, KV_MAX, &observation);
+    if (observation.line_clipped || observation.hdvehicle_value_clipped || observation.unconsumed_tail || observation.embedded_nul) return 0;
     k = n > 0 ? kv_find(veh, n, 0, "HDVehicle") : 0;
     /* The VEH's references, from its folder up to VehiclesDir (spec_shared 1, 1.1.4: .HDV, .INI added without a dot). */
     if (!k || !veh_ref_find(dir, vref_vehicles_dir(), k->str, ".HDV", hdv_path, hcap)) return 0;
@@ -1275,6 +1276,7 @@ int phys_sheet(const char *veh_path, const char *const *types, const int *levels
     if (!veh_path || !veh_path[0]) return 0;
     parent_of(veh_path, dir, sizeof(dir));
     nv = read_kv_observed(veh_path, veh, KV_MAX, &observation);
+    if (observation.line_clipped || observation.hdvehicle_value_clipped || observation.unconsumed_tail || observation.embedded_nul) return 0;
     k = nv > 0 ? kv_find(veh, nv, 0, "HDVehicle") : 0;
     if (!k || !veh_ref_find(dir, vref_vehicles_dir(), k->str, ".HDV", hdv_path, sizeof(hdv_path))) return 0;
     parent_of(hdv_path, hdv_dir, sizeof(hdv_dir));

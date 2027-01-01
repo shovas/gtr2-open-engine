@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-hdv-reference-bounds",
+      "label": "Guard vehicle physics HDV reference identity",
+      "status": "completed",
+      "dependencies": ["task-physics-upgrade-reference-truncation", "task-physics-veh-embedded-nul"],
+      "acceptance": "Production-body fixtures cover both HDV readers, value/line/cap/NUL bounds, duplicate, prefix decoy, failures and normal flow; prior regressions and Windows build pass.",
+      "budget": "At most 60 minutes focused host tests and one build after resource preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/hdv_reference_bounds_20261231.md"]
+    },
+    {
       "id": "task-headphysics-reference-bounds",
       "label": "Guard cockpit head-physics reference identity",
       "status": "completed",

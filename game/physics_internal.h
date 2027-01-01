@@ -1440,6 +1440,7 @@ typedef struct KvParseObservation {
     int line_clipped;
     int upgrades_value_clipped;
     int headphysics_value_clipped;
+    int hdvehicle_value_clipped;
     int unconsumed_tail;
     int embedded_nul; /* NUL within read_file-reported bytes; excludes added terminator. */
 } KvParseObservation;
