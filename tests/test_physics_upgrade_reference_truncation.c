@@ -68,7 +68,7 @@ int main(void){char text[40000],name[128],longline[300];int i;
  longline[255]='x';longline[256]=0;snprintf(text,sizeof(text),"HDVehicle=car\n//%s\nUpgrades=good\n",longline+2);parse_check(text,1,0,0);run(text,0);
  strcpy(text,"HDVehicle=car\nUpgrades=good\n");for(i=0;i<766;i++)strcat(text,"Other=1\n");parse_check(text,0,0,0);run(text,1);
  strcat(text,"Upgrades=other\n");parse_check(text,0,0,1);run(text,0);
- { KvParseObservation obs={1,1,1,1};static Kv kv[KV_MAX];veh_text=NULL;assert(read_kv_observed("x",kv,KV_MAX,&obs)==-1);assert(!obs.line_clipped&&!obs.upgrades_value_clipped&&!obs.unconsumed_tail&&!obs.embedded_nul);veh_text="Upgrades=good\n";assert(read_kv_observed("x",kv,KV_MAX,&obs)==1);assert(!obs.line_clipped&&!obs.upgrades_value_clipped&&!obs.unconsumed_tail&&!obs.embedded_nul); }
+ { KvParseObservation obs={1,1,1,1,1};static Kv kv[KV_MAX];veh_text=NULL;assert(read_kv_observed("x",kv,KV_MAX,&obs)==-1);assert(!obs.line_clipped&&!obs.upgrades_value_clipped&&!obs.unconsumed_tail&&!obs.embedded_nul);veh_text="Upgrades=good\n";assert(read_kv_observed("x",kv,KV_MAX,&obs)==1);assert(!obs.line_clipped&&!obs.upgrades_value_clipped&&!obs.unconsumed_tail&&!obs.embedded_nul); }
  {
     static const char hidden[]="HDVehicle=car\nUpgrades=good\n\0Upgrades=other\n";
     static const char leading[]="\0HDVehicle=car\nUpgrades=good\n";

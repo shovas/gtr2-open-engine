@@ -161,6 +161,8 @@ int parse_kv_observed(const char *text, Kv *out, int max, int blank_ends, KvPars
         }
         if (observation && strcasecmp(e->key, "Upgrades") == 0 && strlen(val) >= sizeof(e->str))
             observation->upgrades_value_clipped = 1;
+        if (observation && strcasecmp(e->key, "HeadPhysics") == 0 && strlen(val) >= sizeof(e->str))
+            observation->headphysics_value_clipped = 1;
         str_copy(e->str, sizeof(e->str), val);
         e->n = parse_tuple(val, e->v, 8);
         if (e->op) {

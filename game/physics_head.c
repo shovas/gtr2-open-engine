@@ -196,10 +196,12 @@ void phys_head_setup(const char *veh_path, const float eye[3]) {
     char dir[PATH_CAP], name[96], path[PATH_CAP];
     const Kv *k;
     static Kv veh[256];
+    KvParseObservation observation;
     int n, i, j, squared = 0;
     memset(&g_head, 0, sizeof(g_head));
     if (!veh_path || !veh_path[0]) return;
-    n = read_kv(veh_path, veh, (int)(sizeof(veh) / sizeof(veh[0])));
+    n = read_kv_observed(veh_path, veh, (int)(sizeof(veh) / sizeof(veh[0])), &observation);
+    if (observation.line_clipped || observation.headphysics_value_clipped || observation.unconsumed_tail || observation.embedded_nul) return;
     k = n > 0 ? kv_find(veh, n, 0, "HeadPhysics") : 0;
     if (!k || !k->str[0]) return;
     str_copy(name, sizeof(name), k->str);

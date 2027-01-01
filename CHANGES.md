@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 20:41:53 -0500
+
+- **Cockpit head-physics lookup avoids clipped vehicle references.** Ambiguous VEH input conservatively disables that lookup; runtime head motion remains unverified (`evidence/an2/headphysics_reference_bounds_20261231.md`).
+
 ## 2026-12-31 20:39:12 -0500
 
 - **Physics upgrade lookup also avoids vehicle data hidden by an embedded NUL.** In-file NUL terminators conservatively skip lookup; runtime fidelity remains unverified (`evidence/an2/physics_veh_embedded_nul_20261231.md`).
