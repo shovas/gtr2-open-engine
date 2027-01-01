@@ -7,6 +7,8 @@ Lower-level, technically possible actions/workflows this repository currently su
 - **Season rule read recovery:** a tree with a reported failed read is retried on a later setter call after the mod generation changes; successful cached trees stay unchanged. The retry bound applies to representable paths; same-generation recovery and live VFS behavior remain unverified (`evidence/an2/season_failed_read_generation_retry_20261231.md`).
 - **Season/event tree parsing:** adjacent inline braces retain the exact node names and values in production-parser host fixtures; stock prevalence, original syntax parity and live gameplay remain unverified (`evidence/an2/season_inline_brace_20261231.md`).
 
+- **Controller settings hook:** after a reported current-controller read failure, the hook skips its controller write and leaves values pending for the existing fallback. Missing/empty input also skips hook creation; other controller write paths, fallback durability and runtime remain unverified (`evidence/an2/controller_settings_hook_read_guard_20261231.md`).
+
 ## Documentation / onboarding
 
 - Read `docs/OPEN_RFACTOR.md` to locate Open-rFactor subsystems (physics, AI, UI, rendering, netcode, packs) and their source-of-truth files.

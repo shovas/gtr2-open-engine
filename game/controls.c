@@ -1437,7 +1437,13 @@ static int write_ctrl_file(const char *path, int crlf_new, int with_keys, int fr
     int c, ok, nkeys = 0, nadd = 0, it = 0, k;
     const char *kk;
     float kv;
-    if (fresh || !read_file(path, &text, &size)) size = 0;
+    if (fresh) size = 0;
+    else if (!read_file(path, &text, &size)) {
+        /* A settings-hook save must not replace unreadable controller contents.
+           A missing or empty file also reports failure; leave the keys pending. */
+        if (with_keys) return 0;
+        size = 0;
+    }
     p = text ? (const char *)text : "";
     end = p + size;
     eol = (size ? memchr(p, '\r', size) != 0 : crlf_new) ? "\r\n" : "\n";

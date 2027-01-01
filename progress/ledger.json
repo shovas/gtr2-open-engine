@@ -295,7 +295,7 @@
     {
       "id": "task-controller-settings-hook-read-guard",
       "label": "Prevent settings hook write after controller read failure",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-controller-save-hook-read-model"
       ],

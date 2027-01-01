@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 23:54:59 -0500
+
+- **Controller settings no longer overwrite the current file through the settings hook after a reported read failure.** Missing or empty files also use the existing fallback; other controller save paths and fallback persistence remain unverified (`evidence/an2/controller_settings_hook_read_guard_20261231.md`).
+
 ## 2026-12-31 23:36:24 -0500
 
 - **Failed season or event rule reads can be retried after mod content changes.** The retry occurs on a later lookup after a mod-generation change; successful cached rules are unchanged and live VFS behavior remains unverified (`evidence/an2/season_failed_read_generation_retry_20261231.md`).

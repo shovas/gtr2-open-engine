@@ -12,7 +12,8 @@ def get(src, anchor):
             d -= 1
             if not d: return src[i:j+1]
     raise ValueError(anchor)
-writer = get(c, 'static int write_ctrl_file(')
+# Pin Card99dd's historical writer; shared helper bodies remain from the tree.
+writer = (r/'tests/fixtures/controller_write_ctrl_file_99dd_baseline.inc').read_text()
 needle = 'if (fresh || !read_file(path, &text, &size)) size = 0;'
 assert writer.count(needle) == 1
 candidate = writer.replace('static int write_ctrl_file(', 'static int guarded_write_ctrl_file(', 1).replace(needle, 'if (fresh) size = 0; else if (!read_file(path, &text, &size)) return 0;')
