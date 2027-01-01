@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-checked-pool-transition-model",
+      "label": "Model checked opponent pool error propagation",
+      "status": "blocked",
+      "dependencies": ["task-rfm-checked-uncapped-api", "task-notai-pool-discriminator"],
+      "acceptance": "Test-only staged pool model covers first/middle/last errors, stale/partial/fallback/cache/retry and caller side-effect boundaries, plus source-linked caller/locale contract or precise stop.",
+      "blocker": "Stable C locale for the checked matcher is not established without global mutation; caller rollback, partial pool, championship fee and UI error contracts also need modeling.",
+      "budget": "At most 45 minutes focused host fixture/source review, measured elapsed/RSS and compiler scratch preflight; no production edits/build/Wine/game/original runtime/network/full suite/package/tag/push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/checked_pool_transition_model_20261231.md"]
+    },
+    {
       "id": "task-rfm-checked-uncapped-api",
       "label": "Add checked opt-in uncapped filter matcher",
       "status": "completed",
