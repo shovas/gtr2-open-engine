@@ -295,7 +295,7 @@
     {
       "id": "task-guardian-death-negative-control",
       "label": "Test recovery marker after guardian death with one known detached helper",
-      "status": "planned",
+      "status": "blocked",
       "dependencies": [
         "task-wine-isolation-containment-design"
       ],
@@ -306,7 +306,8 @@
         "evidence/an2/wine_isolation_containment_design_20261231.md"
       ],
       "evidence_destination": "evidence/an2/guardian_death_negative_control_20261231.md",
-      "note": "A pass does not establish real Wine helper discovery, outer-controller survival, aggregate quota, or authorize Card94."
+      "note": "A pass does not establish real Wine helper discovery, outer-controller survival, aggregate quota, or authorize Card94.",
+      "blocker": "Pre-execution stop: select deadlines do not bound blocking write/fsync; no independently enforceable <=30-second wall bound is established. Reconsider after reviewed deadline/ownership design or explicitly reviewed timing-contract revision; no synthetic process launched."
     },
     {
       "id": "task-physrp-observed-parser-link",
