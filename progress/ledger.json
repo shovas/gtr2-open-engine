@@ -293,6 +293,20 @@
   ],
   "active_tasks": [
     {
+      "id": "task-pool-reload-missing-series",
+      "label": "Model pool cache after catalogue reload without series",
+      "status": "in_progress",
+      "dependencies": [
+        "task-pool-cache-lifecycle"
+      ],
+      "acceptance": "Actual lists_reload_ex and pool_make bodies with source-faithful synthetic catalogue replacement and missing-series, rediscovered-series, invalidation and empty/fallback controls demonstrate or refute stale index retention without dereferencing, or identify exact unfaithful seam; independent review.",
+      "budget": "At most 45 minutes host compilation/tests and source review, elapsed/RSS and scratch preflight; no production edits, game, Wine, original, network, Windows build, full suite, package, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/pool_reload_missing_series_20261231.md"
+      ]
+    },
+    {
       "id": "task-pool-cache-lifecycle",
       "label": "Characterize opponent pool cache lifecycle",
       "status": "completed",
