@@ -295,7 +295,7 @@
     {
       "id": "task-season-same-path-cache-model",
       "label": "Model season rule cache across same-path content changes",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-season-inline-brace-terminator"
       ],
