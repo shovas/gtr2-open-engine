@@ -4,6 +4,8 @@
 
 Lower-level, technically possible actions/workflows this repository currently supports. Items marked "planned" are not implemented yet.
 
+- **Season/event tree parsing:** adjacent inline braces retain the exact node names and values in production-parser host fixtures; stock prevalence, original syntax parity and live gameplay remain unverified (`evidence/an2/season_inline_brace_20261231.md`).
+
 ## Documentation / onboarding
 
 - Read `docs/OPEN_RFACTOR.md` to locate Open-rFactor subsystems (physics, AI, UI, rendering, netcode, packs) and their source-of-truth files.

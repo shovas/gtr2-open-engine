@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 23:00:49 -0500
+
+- **Season and event tree lookups retain names and values adjacent to inline braces.** Host parser fixtures pass; stock-content occurrence and live compatibility remain unverified (`evidence/an2/season_inline_brace_20261231.md`).
+
 ## 2026-12-31 22:56:07 -0500
 
 - **Custom Driving School lesson titles containing `=` retain their progress in host round-trip tests.** Live persistence and ambiguous hand-edited files remain unverified (`evidence/an2/ds_progress_equals_title_20261231.md`).

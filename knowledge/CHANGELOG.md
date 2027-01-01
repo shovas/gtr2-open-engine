@@ -1,4 +1,5 @@
 ## 2026-12-31
+- Fixed season/event parser inline-brace terminator loss and verified synthetic lookups; original syntax and stock occurrence remain unknown. See `../evidence/an2/season_inline_brace_20261231.md`.
 - Assessed a retained replay timeline for the mode-6 header snapshot; metadata timing is correlated but does not establish a writer or session kind. See `topics/gtr2-results-format.md` and `../evidence/an2/results_header_replay_timeline_20261231.md`.
 - Independently verified a retained pre-run header-only results snapshot with RaceMode 6; its writer and session kind remain unknown. See `topics/gtr2-results-format.md` and `../evidence/an2/results_entry_artifact_provenance_20261231.md`.
 - Closed Card86 as the final rolling-steer calibration after package import closure and 41 offline cases. One zero-AI port run read back gear, throttle/movement, steering/yaw and brake plus a bounded post-release low-speed window; the fixed steering pulse did not continuously enforce its 10 km/h precondition. No pit-entry or parity claim. See `topics/gtr2-pit-hud-lifecycle.md` and `../evidence/an2/player_rolling_steer_import_closure_20261231.md`.

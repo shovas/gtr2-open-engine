@@ -103,7 +103,7 @@ static void tree_load(GTree *t, const char *path) {
                 continue;
             }
             {
-                /* A node, up to a brace on the same line (handled at the next turn). */
+                /* A node, up to a brace on the same line. */
                 char *brace = line, keep;
                 int q = 0;
                 for (; *brace; brace++) {
@@ -120,8 +120,15 @@ static void tree_load(GTree *t, const char *path) {
                     last = tree_add(t, parent, trim_in_place(line), 0);
                 }
                 if (!keep) break;
-                *brace = keep;
-                line = brace;
+                /* Keep the terminating NUL: tree_add stores pointers into this text. */
+                if (keep == '{') {
+                    if (last >= 0) parent = last;
+                    last = -1;
+                } else {
+                    last = parent;
+                    parent = parent >= 0 ? t->n[parent].parent : -1;
+                }
+                line = trim_in_place(brace + 1);
             }
         }
         p = nl ? nl + 1 : 0;

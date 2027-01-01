@@ -6,6 +6,7 @@ Master discovery index. Target <=16 KiB (soft, warn-only since 2026-12-15). Upda
 
 | Topic | Keywords / aliases | Summary | Detail |
 |---|---|---|---|
+| Season/event inline tree parsing | season, championship, rFm, GDB, inline braces, adjacent braces, tree_load, tree_child, season lookup | Host fixtures verify delimiter and parent/sibling preservation; stock/original/live behavior remains unverified | [Card99cu evidence](../evidence/an2/season_inline_brace_20261231.md) |
 | Open-rFactor reference | open-rfactor, rfpc, rfactor 1, parent engine, port base, vulkan, pc build | Local parent engine checkout; build/layout/constraints reference for Open-GTR2 | [../docs/OPEN_RFACTOR.md](../docs/OPEN_RFACTOR.md), [topics/open-rfactor-porting.md](topics/open-rfactor-porting.md) |
 | /home/agentshare resources | agentshare, gtr2.1, gtr2-agent-tools, gtr2-agent-conv, isimotor, simwiki, rfactortools | Local machine reference materials for GTR2/ISI research and tooling | [../docs/AGENTSHARE.md](../docs/AGENTSHARE.md) |
 | ../isimotor asset library | isimotor, gtr2steam, rf1vanilla, race07, gtl, quickbms, mas, game installs | External-mount ISI-motor game/tool/doc corpus used for evidence | [../docs/ISIMOTOR.md](../docs/ISIMOTOR.md), [topics/local-test-installs.md](topics/local-test-installs.md) |
