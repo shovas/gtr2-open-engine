@@ -1440,6 +1440,7 @@ typedef struct KvParseObservation {
     int line_clipped;
     int upgrades_value_clipped;
     int unconsumed_tail;
+    int embedded_nul; /* NUL within read_file-reported bytes; excludes added terminator. */
 } KvParseObservation;
 int parse_kv_observed(const char *text, Kv *out, int max, int blank_ends, KvParseObservation *observation);
 int read_kv_observed(const char *path, Kv *out, int max, KvParseObservation *observation);

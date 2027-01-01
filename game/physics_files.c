@@ -202,6 +202,7 @@ int read_kv_observed(const char *path, Kv *out, int max, KvParseObservation *obs
     text = xrealloc(text, size + 1);
     text[size] = 0;
     count = parse_kv_observed((const char *)text, out, max, 0, observation);
+    if (observation) observation->embedded_nul = memchr(text, 0, size) != 0;
     free(text);
     return count;
 }

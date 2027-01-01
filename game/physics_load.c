@@ -973,7 +973,7 @@ static const unsigned char *up_code_of(const char *veh_path, int ai) {
 static void veh_levels_of(const char *veh_path, const Kv *veh, int n, const KvParseObservation *observation, const char *dir, int ai, UpFile *up, int *levels) {
     char up_path[PATH_CAP] = "", up_dir[PATH_CAP] = "";
     const Kv *k = n > 0 ? kv_find(veh, n, 0, "Upgrades") : 0;
-    if (observation && !observation->line_clipped && !observation->upgrades_value_clipped && !observation->unconsumed_tail &&
+    if (observation && !observation->line_clipped && !observation->upgrades_value_clipped && !observation->unconsumed_tail && !observation->embedded_nul &&
         k && k->str[0] && veh_ref_find(dir, vref_vehicles_dir(), k->str, ".INI", up_path, sizeof(up_path))) parent_of(up_path, up_dir, sizeof(up_dir));
     else up_path[0] = 0;
     upfile_load(up, up_path);
@@ -1279,7 +1279,7 @@ int phys_sheet(const char *veh_path, const char *const *types, const int *levels
     if (!k || !veh_ref_find(dir, vref_vehicles_dir(), k->str, ".HDV", hdv_path, sizeof(hdv_path))) return 0;
     parent_of(hdv_path, hdv_dir, sizeof(hdv_dir));
     k = kv_find(veh, nv, 0, "Upgrades");
-    if (!(nv > 0 && !observation.line_clipped && !observation.upgrades_value_clipped && !observation.unconsumed_tail &&
+    if (!(nv > 0 && !observation.line_clipped && !observation.upgrades_value_clipped && !observation.unconsumed_tail && !observation.embedded_nul &&
           k && k->str[0] && veh_ref_find(dir, vref_vehicles_dir(), k->str, ".INI", up_path, sizeof(up_path)))) up_path[0] = 0;
     upfile_load(&up, up_path);
     for (i = 0; types && i < n && np < UP_TYPES; i++) {

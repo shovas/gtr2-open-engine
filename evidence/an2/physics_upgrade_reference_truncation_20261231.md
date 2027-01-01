@@ -10,3 +10,5 @@ This is conservative: any clipped VEH line, or any clipped `Upgrades` value even
 - `python3 tests/test_upgrade_reference_provenance.py` and `python3 tests/test_upgrade_load_observation.py`: pass. The earlier provenance fixture now asserts suppression of the previously demonstrated prefix lookup; its historical observation remains recorded.
 - Independent source review found no blocking issue; its two requested fixture additions were added and passed. Real filesystem resolution and error handling are not tested.
 - `./scripts/check_limits.sh` and `./scripts/build_pc_linux.sh --mode release --jobs 4`: pass; Windows x64 target built. No Wine, game, original runtime or network test was performed.
+
+**Subsequent change:** Card99bm observes NULs within the returned byte span and suppresses lookup for those inputs; it does not establish parser validity or physical identity. See [embedded NUL observation](physics_veh_embedded_nul_20261231.md).

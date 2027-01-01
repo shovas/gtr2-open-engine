@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-physics-veh-embedded-nul",
+      "label": "Guard physics upgrade lookup against hidden NUL tails",
+      "status": "completed",
+      "dependencies": ["task-physics-upgrade-reference-truncation"],
+      "acceptance": "Explicit-length fixture covers embedded NUL positions, hidden override, appended terminator, reuse and all three paths; legacy and prior regressions plus Windows build pass.",
+      "budget": "At most 45 minutes, focused host tests and one build after resource preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/physics_veh_embedded_nul_20261231.md"]
+    },
+    {
       "id": "task-physics-upgrade-reference-truncation",
       "label": "Guard physics upgrade references against parser clipping",
       "status": "completed",
