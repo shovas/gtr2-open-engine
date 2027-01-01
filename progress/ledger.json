@@ -295,7 +295,7 @@
     {
       "id": "task-pool-reload-missing-series",
       "label": "Model pool cache after catalogue reload without series",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-pool-cache-lifecycle"
       ],
