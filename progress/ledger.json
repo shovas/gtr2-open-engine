@@ -293,6 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-season-failed-read-generation-retry",
+      "label": "Retry failed season rule reads on new mod generations",
+      "status": "in_progress",
+      "dependencies": [
+        "task-season-same-path-cache-model"
+      ],
+      "acceptance": "Production-body fixture demonstrates per-tree failure retry once per new generation for representable paths, no same-epoch retry or successful-tree invalidation, explicit empty/comment-only and generation-during-failure controls; season regressions, independent review and Windows-target build pass.",
+      "budget": "At most 60 minutes focused host implementation/tests and one Windows-target build; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/season_same_path_cache_model_20261231.md"
+      ],
+      "evidence_destination": "evidence/an2/season_failed_read_generation_retry_20261231.md"
+    },
+    {
       "id": "task-filter-proxy-staged-diagnostic",
       "label": "Diagnose guarded opponent-filter proxy with safe stage codes",
       "status": "blocked",
