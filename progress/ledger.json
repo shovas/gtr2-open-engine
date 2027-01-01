@@ -293,6 +293,16 @@
   ],
   "active_tasks": [
     {
+      "id": "task-ds-descriptor-default-model",
+      "label": "Model Driving School category defaults and lesson overrides",
+      "status": "in_progress",
+      "dependencies": ["task-ds-discovery-bounds", "task-ds-descriptor-filter-bounds"],
+      "acceptance": "Actual parser host model demonstrates clipped defaults and independent lesson overrides with exact byte boundaries, duplicates, cleanup and display controls; test-only candidate or precise unsupported seam; independent review.",
+      "budget": "At most 45 minutes targeted host source/model; no production edit, game, Wine, original runtime, network, Windows build, full suite, package, VERSION, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/ds_descriptor_filter_bounds_20270101.md"],
+      "evidence_destination": "evidence/an2/ds_descriptor_default_model_20270101.md"
+    },
+    {
       "id": "task-ds-descriptor-filter-bounds",
       "label": "Reject clipped Driving School category filters",
       "status": "completed",
