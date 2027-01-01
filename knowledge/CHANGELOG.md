@@ -1,4 +1,5 @@
 ## 2027-01-01
+- Guard use of clipped Driving School category defaults while preserving lesson overrides; public entry layout changed and original policy remains unknown. See `../evidence/an2/ds_descriptor_default_guard_20270101.md`.
 - Model Driving School category fallback clipping and per-lesson overrides; candidate ownership and original policy remain unresolved. See `../evidence/an2/ds_descriptor_default_model_20270101.md`.
 - Guard Driving School category filter truncation; actual parser/scanner host seams demonstrate the prior clipped-prefix match. See `../evidence/an2/ds_descriptor_filter_bounds_20270101.md`.
 - Guard Driving School discovery against truncated paths and titles; synthetic host evidence does not establish stock incidence or live parity. See `../evidence/an2/ds_discovery_bounds_20270101.md`.

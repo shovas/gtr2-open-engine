@@ -11,6 +11,10 @@ def get(src, anchor):
    depth-=1
    if not depth: return src[i:j+1]
  raise ValueError(anchor)
+# Preserve this historical model's pre-99dr production bodies.
+for name, ret in (("parse_dst", "int"), ("add_entry_from_ds", "void"), ("parse_ds_file", "int")):
+ anchor = "static " + ret + " " + name + "("
+ s = s.replace(get(s, anchor), (r / ("tests/fixtures/" + name + "_99dq_baseline.inc")).read_text().rstrip())
 helpers='\n'.join(get((r/p).read_text(),a) for p,a in [('game/common.c','void str_copy('),('game/fsutil.c','const char *path_base('),('game/common.c','int str_ends_ci(')])
 discovery=s[s.index('static int ds_stem('):s.index('\nint ds_count(')]
 # One category and one entry in this fixture; markers are explicit test-only state.

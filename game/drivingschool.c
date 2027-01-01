@@ -29,6 +29,7 @@ typedef struct DsCategory {
     char car[128];
     char filter[32];
     char txt_path[256];
+    int track_overflow, car_overflow;
 } DsCategory;
 
 static DsEntry g_entries[DS_MAX_ENTRIES];
@@ -110,8 +111,14 @@ static int parse_dst(const char *path, DsCategory *out) {
         if (nl) *nl++ = 0;
         line = trim_line(p);
         if (split_kv(line, &k, &v)) {
-            if (strcasecmp(k, "Track") == 0) str_copy(out->track, sizeof(out->track), v);
-            else if (strcasecmp(k, "Car") == 0) str_copy(out->car, sizeof(out->car), v);
+            if (strcasecmp(k, "Track") == 0) {
+                out->track_overflow = strlen(v) >= sizeof(out->track);
+                str_copy(out->track, sizeof(out->track), v);
+            }
+            else if (strcasecmp(k, "Car") == 0) {
+                out->car_overflow = strlen(v) >= sizeof(out->car);
+                str_copy(out->car, sizeof(out->car), v);
+            }
             else if (strcasecmp(k, "Filter") == 0) {
                 filter_too_long = strlen(v) >= sizeof(out->filter);
                 str_copy(out->filter, sizeof(out->filter), v);
@@ -144,6 +151,8 @@ static void add_entry_from_ds(const DsCategory *cat, const char *subdir, const c
     str_copy(entry.track, sizeof(entry.track), cat->track);
     str_copy(entry.car, sizeof(entry.car), cat->car);
     str_copy(entry.filter, sizeof(entry.filter), cat->filter);
+    entry.track_overflow = cat->track_overflow;
+    entry.car_overflow = cat->car_overflow;
     g_entries[g_entry_count++] = entry;
 }
 
@@ -404,6 +413,8 @@ static int parse_ds_file(const char *path, const DsEntry *e, DsLesson *l) {
         p = nl;
     }
     free(buf);
+    /* A clipped category default must not select an unrelated track or car. */
+    if ((!l->track_name[0] && e->track_overflow) || (!l->car_file[0] && e->car_overflow)) return 0;
     if (!l->track_name[0]) str_copy(l->track_name, sizeof(l->track_name), e->track);
     if (!l->car_file[0]) str_copy(l->car_file, sizeof(l->car_file), e->car);
     return l->sample_count > 0;

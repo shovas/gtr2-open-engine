@@ -9,7 +9,7 @@
 #include <strings.h>
 #include "drivingschool.h"
 #include "plat.h"
-typedef struct DsCategory {char name[96],track[64],car[128],filter[32],txt_path[256];} DsCategory;
+typedef struct DsCategory {char name[96],track[64],car[128],filter[32],txt_path[256];int track_overflow,car_overflow;} DsCategory;
 static DsEntry g_entries[DS_MAX_ENTRIES];static int g_entry_count,g_cat_count,g_scanned,g_pick,g_scan_early_failed;
 static unsigned g_scan_attempt_generation,generation=1;
 static DsLesson g_lesson;static DsStatus g_status;static int g_clock_set;static double g_last_clock;static float g_next_log_t,g_next_follow_log;

@@ -7,6 +7,8 @@ not claim Driving School support as a finished player mode.
 
 ## 2027-01-01 initial scan recovery
 
+Per-entry markers now reject use of clipped category Track/Car defaults after lesson parsing, without rejecting independent nonempty overrides. Whole entries carry the flags through sorting; host fixtures do not establish external ABI or original behavior. See `evidence/an2/ds_descriptor_default_guard_20270101.md`.
+
 Category Track/Car defaults can clip; individual lesson overrides may make those defaults irrelevant. A single-entry synthetic candidate tests per-field rejection only when a clipped fallback is used; per-entry ownership across sorting and original policy remain unresolved. See `evidence/an2/ds_descriptor_default_model_20270101.md`.
 
 Category filters exceeding 31 bytes after parser trimming are rejected if they are the last recognized filter; host fixtures demonstrate the prior clipped-prefix misassignment. See `evidence/an2/ds_descriptor_filter_bounds_20270101.md`.

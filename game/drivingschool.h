@@ -35,6 +35,7 @@ typedef struct DsEntry {
     char track[64];
     char car[128];
     char filter[32];
+    int track_overflow, car_overflow; /* category defaults were clipped */
 } DsEntry;
 
 typedef struct DsLesson {
