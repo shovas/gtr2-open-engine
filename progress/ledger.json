@@ -293,6 +293,21 @@
   ],
   "active_tasks": [
     {
+      "id": "task-trk-case-insensitive-start",
+      "label": "Recognize lowercase text TRK scene starts",
+      "status": "in_progress",
+      "dependencies": [
+        "task-trk-indented-scene-integration"
+      ],
+      "acceptance": "Pinned baseline plus actual selector-to-parser host seam demonstrate lowercase/mixed-case instance lost then correctly parsed with bytes preserved; old starts/precedence/stubs and binary ambiguity controls, independent review and Windows-target build pass.",
+      "budget": "At most 45 minutes focused host code/tests and one Windows-target build after preflight; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
+      "evidence": [
+        "docs/MISSION.md",
+        "evidence/an2/trk_indented_scene_integration_20270101.md"
+      ],
+      "evidence_destination": "evidence/an2/trk_case_insensitive_start_20270101.md"
+    },
+    {
       "id": "task-trk-indented-scene-integration",
       "label": "Integrate indented TRK selector with real scene parser",
       "status": "completed",
