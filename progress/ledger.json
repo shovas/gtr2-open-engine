@@ -293,6 +293,15 @@
   ],
   "active_tasks": [
     {
+      "id": "task-opponent-pool-filter-length",
+      "label": "Preserve supported long filters in opponent pool selection",
+      "status": "completed",
+      "dependencies": [],
+      "acceptance": "Production pool/matcher fixture covers >599-byte late term, NO_AI, cache suffix changes, single/dedicated multiplayer, championship, boundaries and short/wildcard; regressions/review/Windows build pass.",
+      "budget": "At most 60 minutes focused host tests and one build after preflight; no Wine, game, original runtime, network, full suite, package, tag or push.",
+      "evidence": ["docs/MISSION.md", "evidence/an2/opponent_pool_filter_length_20261231.md"]
+    },
+    {
       "id": "task-gtr2-results-header-nul",
       "label": "Restore observed GTR2 result-header zero bytes",
       "status": "completed",

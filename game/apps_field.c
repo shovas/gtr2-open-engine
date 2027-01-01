@@ -36,7 +36,7 @@ int g_opp_list_pick;
 int g_pool_valid;
 static unsigned g_pool_gen;
 static int g_pool_mode = -1;
-static char g_pool_filter[600];
+static char *g_pool_filter;
 
 static int opp_flag(const char *token) {
     return !token[0] || strcasecmp(token, "AI_ONLY") == 0 || strcasecmp(token, "NO_AI") == 0 || strcasecmp(token, "*") == 0;
@@ -285,15 +285,27 @@ void season_vehicle_filter(const RfmSeason *rs, char *out, size_t cap) {
 }
 
 void pool_make(const char *classes, int champ) {
-    char filter[700];
+    char *filter, *cache;
+    const char *input = classes ? classes : "";
+    const char *expr = input[0] ? input : "*";
+    size_t len = strlen(expr), input_len = strlen(input);
     int i;
-    if (g_pool_valid && g_pool_gen == g_career_gen && g_pool_mode == champ && strcmp(g_pool_filter, classes) == 0) return;
+    if (g_pool_valid && g_pool_gen == g_career_gen && g_pool_mode == champ && strcmp(g_pool_filter, input) == 0) return;
     if (!g_cat) return;
+    if (len > (size_t)-1 - sizeof(" !NO_AI") || input_len == (size_t)-1) {
+        g_pool_count = 0;
+        g_pool_valid = 0;
+        return;
+    }
+    filter = xmalloc(len + sizeof(" !NO_AI"));
+    memcpy(filter, expr, len);
+    memcpy(filter + len, " !NO_AI", sizeof(" !NO_AI"));
+    cache = xmalloc(input_len + 1);
+    memcpy(cache, input, input_len + 1);
     if (g_pool_cap < g_cat->vehicle_count + 1) {
         g_pool_cap = g_cat->vehicle_count + 1;
         g_pool = xrealloc(g_pool, (size_t)g_pool_cap * sizeof(int));
     }
-    snprintf(filter, sizeof(filter), "%s !NO_AI", (classes && classes[0]) ? classes : "*");
     g_pool_count = 0;
     for (i = 0; i < g_cat->vehicle_count; i++) {
         if (car_in_pool(&g_cat->vehicles[i], filter)) g_pool[g_pool_count++] = i;
@@ -307,7 +319,9 @@ void pool_make(const char *classes, int champ) {
             for (i = 0; i < g_cat->vehicle_count; i++) g_pool[g_pool_count++] = i;
         }
     }
-    str_copy(g_pool_filter, sizeof(g_pool_filter), classes);
+    free(filter);
+    free(g_pool_filter);
+    g_pool_filter = cache;
     g_pool_valid = 1;
     g_pool_gen = g_career_gen;
     g_pool_mode = champ;
@@ -316,7 +330,7 @@ void pool_make(const char *classes, int champ) {
 static int g_no_player; /* below: the kiosk's session, the dedicated server */
 
 void pool_fill(void) {
-    char classes[600];
+    char classes[sizeof(g_sp_filter)];
     int champ = g_game_mode == GAME_MODE_CHAMPIONSHIP;
     if (champ) {
         const Rfm *rfm = current_rfm();

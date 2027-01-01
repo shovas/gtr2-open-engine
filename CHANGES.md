@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2026-12-31 21:22:54 -0500
+
+- **Long supported opponent filters now reach pool selection without the prior 599-byte cutoff.** Existing 48-term matcher limits and fallback behavior remain (`evidence/an2/opponent_pool_filter_length_20261231.md`).
+
 ## 2026-12-31 21:17:46 -0500
 
 - **GTR2-style result headers now include the twelve NUL bytes seen in the captured original file.** The exporter fixture verifies byte layout; live session output and full format parity remain unverified (`evidence/an2/gtr2_results_header_nul_20261231.md`).
