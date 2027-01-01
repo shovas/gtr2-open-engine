@@ -1,3 +1,6 @@
+## 2027-01-01
+- Recognize initial space/tab before the existing text TRK whitelist; host selector→real-parser synthetic request passes, with binary ambiguity and real asset loading unverified. See `../evidence/an2/trk_indented_scene_integration_20270101.md`.
+
 ## 2026-12-31
 - Guarded controller settings-hook writes on reported current-file read failure; first-use and other controller paths remain open. See `../evidence/an2/controller_settings_hook_read_guard_20261231.md`.
 - Added per-tree failed season-read retry on a later mod generation; host seams verify successful-tree ownership, with same-generation and successful-tree refresh still open. See `../evidence/an2/season_failed_read_generation_retry_20261231.md`.

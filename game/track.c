@@ -1565,8 +1565,14 @@ static int track_read_scene_text(const char *gdb_path, char *scn, size_t scn_cap
         *text = 0; *size = 0;
         if (sibling(gdb_path, ".trk", trk, sizeof(trk)) && read_file(trk, text, size) && *size > 0) {
             /* Text scene (CUBEASF/Instance/SearchPath) -> use directly. */
-            int looks_text = ((*text)[0] == 'C' || (*text)[0] == 'S' || (*text)[0] == 's' || (*text)[0] == '/' || (*text)[0] == '\r' || (*text)[0] == '\n' || (*text)[0] == 'M' || (*text)[0] == 'I'
-                              || (*text)[0] == 'L' || (*text)[0] == 'V');
+            size_t first = 0;
+            unsigned char ch;
+            /* The scene parser accepts horizontal indentation. Keep the original
+               buffer and bound the sniff to the bytes the reader returned. */
+            while (first < *size && ((*text)[first] == ' ' || (*text)[first] == '\t')) first++;
+            ch = first < *size ? (*text)[first] : 0;
+            int looks_text = (ch == 'C' || ch == 'S' || ch == 's' || ch == '/' || ch == '\r' || ch == '\n' || ch == 'M' || ch == 'I'
+                              || ch == 'L' || ch == 'V');
             if (!looks_text) {
                 /* Binary TRK not supported yet: keep empty stub bootstrap. */
                 free(*text); *text = 0; *size = 0;

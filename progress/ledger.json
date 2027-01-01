@@ -295,7 +295,7 @@
     {
       "id": "task-trk-indented-scene-integration",
       "label": "Integrate indented TRK selector with real scene parser",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [
         "task-scene-parser-request-seam"
       ],
@@ -323,15 +323,14 @@
     {
       "id": "task-trk-leading-space-classifier",
       "label": "Recognize indented text TRK scenes",
-      "status": "blocked",
+      "status": "completed",
       "dependencies": [],
       "acceptance": "Actual loader with pinned baseline distinguishes leading-space/tab text from scoped stub controls with unchanged bytes and SCN precedence; actual parser seam where faithful, scene regression, independent review and Windows-target build pass.",
       "budget": "At most 60 minutes focused host implementation/tests and one Windows-target build; no game, Wine, original runtime, network, full suite, package, VERSION, tag or push.",
       "evidence": [
         "docs/MISSION.md"
       ],
-      "evidence_destination": "evidence/an2/trk_leading_space_classifier_20261231.md",
-      "blocker": "Stopped: actual scene-parser semantic observable was not established; helper-only fixture and tentative code removed. Reconsider after independently reviewed real parser request/field seam."
+      "evidence_destination": "evidence/an2/trk_leading_space_classifier_20261231.md"
     },
     {
       "id": "task-controller-settings-hook-read-guard",

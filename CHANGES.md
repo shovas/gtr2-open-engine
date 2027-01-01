@@ -2,6 +2,10 @@
 
 Newest-first change log. Entries are timestamped to support release-note generation.
 
+## 2027-01-01 00:06:59 -0500
+
+- **Indented text TRK scenes can reach the scene parser.** A host integration fixture verifies a synthetic mesh request; real asset loading remains unverified and the existing text/binary heuristic is not a reliable binary detector (`evidence/an2/trk_indented_scene_integration_20270101.md`).
+
 ## 2026-12-31 23:54:59 -0500
 
 - **Controller settings no longer overwrite the current file through the settings hook after a reported read failure.** Missing or empty files also use the existing fallback; other controller save paths and fallback persistence remain unverified (`evidence/an2/controller_settings_hook_read_guard_20261231.md`).
