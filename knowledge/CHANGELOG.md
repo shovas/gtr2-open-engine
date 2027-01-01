@@ -1,4 +1,5 @@
 ## 2027-01-01
+- Model Driving School launch selection and pre-selection side effects; content identity and rollback policy remain open. See `../evidence/an2/ds_launch_selection_model_20270101.md`.
 - Guard Driving School lesson track/car override truncation while preserving final-key and fallback behavior. See `../evidence/an2/ds_lesson_metadata_bounds_20270101.md`.
 - Guard use of clipped Driving School category defaults while preserving lesson overrides; public entry layout changed and original policy remains unknown. See `../evidence/an2/ds_descriptor_default_guard_20270101.md`.
 - Model Driving School category fallback clipping and per-lesson overrides; candidate ownership and original policy remain unresolved. See `../evidence/an2/ds_descriptor_default_model_20270101.md`.

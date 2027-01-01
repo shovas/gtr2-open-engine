@@ -295,7 +295,7 @@
     {
       "id": "task-ds-launch-selection-model",
       "label": "Model Driving School content selection and launch side effects",
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": ["task-ds-descriptor-default-guard", "task-ds-lesson-metadata-bounds"],
       "acceptance": "Actual launch/selector host model compares missing, ambiguous, invisible, valid and empty selections with identity and side-effect snapshots, or records exact unsupported seam; independent review.",
       "budget": "At most 45 minutes host-only source/model; no production edit, game, Wine, original runtime, network, Windows build, full suite, package, VERSION, tag or push.",

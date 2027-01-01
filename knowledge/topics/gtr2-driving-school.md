@@ -7,6 +7,8 @@ not claim Driving School support as a finished player mode.
 
 ## 2027-01-01 initial scan recovery
 
+Synthetic actual-launch/selector seams show missing/ambiguous content can retain prior selections while requesting a load; profile/settings effects begin before selection. A test-only exact/unique preflight is not an established identity or rollback policy. See `evidence/an2/ds_launch_selection_model_20270101.md`.
+
 Lesson-supplied final TrackName/CarFile overrides are checked against their destination byte limits before category fallback; later short or empty keys reset the check. Synthetic host evidence does not establish content selection or original parity. See `evidence/an2/ds_lesson_metadata_bounds_20270101.md`.
 
 Per-entry markers now reject use of clipped category Track/Car defaults after lesson parsing, without rejecting independent nonempty overrides. Whole entries carry the flags through sorting; host fixtures do not establish external ABI or original behavior. See `evidence/an2/ds_descriptor_default_guard_20270101.md`.
